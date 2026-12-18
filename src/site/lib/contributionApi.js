@@ -160,19 +160,30 @@ export function isAnonymouslySubmittable(action) {
 export function actionUrl({ apiBase, appId, action }) {
 	const base = String(apiBase || '').replace(/\/$/, '')
 
-	if ((action && action.type) === 'create') {
-		const register = encodeURIComponent(String(action.register || ''))
-		const schema = encodeURIComponent(String(action.schema || ''))
-		// The create names its action, so the server writes through THAT
-		// action's whitelist and defaults when two creates share a schema
-		// (create-names-its-action).
-		const id = String(action.id || '')
-		const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
-		return `${base}/collections/${register}/${schema}${query}`
+	if (action?.type === 'create') {
+		return createUrl(base, action)
 	}
 
-	const id = encodeURIComponent(String((action && action.id) || ''))
+	const id = encodeURIComponent(String(action?.id || ''))
 	return `${base}/actions/${encodeURIComponent(appId)}/${id}`
+}
+
+/**
+ * The URL a declared `create` action posts to.
+ *
+ * @param {string} base   The portal base, without a trailing slash.
+ * @param {object} action The declared create action.
+ * @return {string} The absolute URL.
+ */
+function createUrl(base, action) {
+	const register = encodeURIComponent(String(action.register || ''))
+	const schema = encodeURIComponent(String(action.schema || ''))
+	// The create names its action, so the server writes through THAT
+	// action's whitelist and defaults when two creates share a schema
+	// (create-names-its-action).
+	const id = String(action.id || '')
+	const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
+	return `${base}/collections/${register}/${schema}${query}`
 }
 
 /**

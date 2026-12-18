@@ -67,16 +67,7 @@ export const PAYMENT_STEP_WORDS = Object.freeze({
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function paymentStepTarget(step, subject) {
-	const target = {
-		register: String(subject?.register ?? ''),
-		schema: String(subject?.schema ?? ''),
-		id: String(subject?.id ?? ''),
-		action: String(step?.action || DEFAULT_PAYMENT_ACTION),
-		collection: String(step?.collection || ''),
-		// The provider attaches the action to the subject's collection, so the
-		// forward finds it as an attached action of that app (REQ-WJE-004).
-		actionApp: String(step?.provider || ''),
-	}
+	const target = { ...subjectPart(subject), ...stepPart(step) }
 	const segments = [
 		target.register,
 		target.schema,
@@ -84,13 +75,59 @@ export function paymentStepTarget(step, subject) {
 		target.action,
 		target.actionApp,
 	]
-	if (!segments.every((segment) => SEGMENT.test(segment))) {
-		return null
+	return segmentsPlain(segments, target.collection) ? target : null
+}
+
+/**
+ * The row the step asks about, as plain text.
+ *
+ * @param {object|null} subject The object an earlier step wrote.
+ * @return {{register: string, schema: string, id: string}} The row.
+ */
+function subjectPart(subject) {
+	const row = subject ?? {}
+	return { register: text(row.register), schema: text(row.schema), id: text(row.id) }
+}
+
+/**
+ * The action the step asks, as plain text.
+ *
+ * @param {object|null} step The journey step.
+ * @return {{action: string, collection: string, actionApp: string}} The action.
+ */
+function stepPart(step) {
+	const asked = step ?? {}
+	return {
+		action: String(asked.action || DEFAULT_PAYMENT_ACTION),
+		collection: String(asked.collection || ''),
+		// The provider attaches the action to the subject's collection, so the
+		// forward finds it as an attached action of that app (REQ-WJE-004).
+		actionApp: String(asked.provider || ''),
 	}
-	if (target.collection !== '' && !SEGMENT.test(target.collection)) {
-		return null
-	}
-	return target
+}
+
+/**
+ * A value as text, '' when it is missing.
+ *
+ * @param {unknown} value Any value.
+ * @return {string} The text.
+ */
+function text(value) {
+	return String(value ?? '')
+}
+
+/**
+ * Whether every segment is a plain path segment and the optional collection is too.
+ *
+ * @param {Array<string>} segments   The segments that must all be plain.
+ * @param {string}        collection The optional collection, '' when none.
+ * @return {boolean} True when none of them could break out of the path.
+ */
+function segmentsPlain(segments, collection) {
+	return (
+		segments.every((segment) => SEGMENT.test(segment))
+		&& (collection === '' || SEGMENT.test(collection))
+	)
 }
 
 /**

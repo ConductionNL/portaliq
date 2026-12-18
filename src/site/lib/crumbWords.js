@@ -31,16 +31,32 @@ export function crumbLabel({
 	choice,
 	fromPage = '',
 }) {
-	if (isLast && choice === 'page' && String(pageTitle || '').trim() !== '') {
-		return String(pageTitle).trim()
-	}
-	if (fromMenu) {
-		return fromMenu
-	}
+	const own = lastTitle(isLast, choice, pageTitle)
 	// A crumb above the page no menu names reads its own page's title
 	// ("Home › Verhuizing doorgeven › Aanvragen"), never the bare slug.
-	const titled = String(fromPage || '').trim()
-	return titled !== '' ? titled : fromRoute
+	return own || fromMenu || trimmed(fromPage) || fromRoute
+}
+
+/**
+ * The page's own title when the portal wants it on the last crumb, else ''.
+ *
+ * @param {boolean} isLast    Whether this is the last crumb.
+ * @param {string}  choice    The portal's `breadcrumb` choice.
+ * @param {string}  pageTitle The page's own title.
+ * @return {string} The title, or ''.
+ */
+function lastTitle(isLast, choice, pageTitle) {
+	return isLast && choice === 'page' ? trimmed(pageTitle) : ''
+}
+
+/**
+ * A value as trimmed text, '' when it is missing.
+ *
+ * @param {unknown} value Any value.
+ * @return {string} The trimmed text.
+ */
+function trimmed(value) {
+	return String(value || '').trim()
 }
 
 /**

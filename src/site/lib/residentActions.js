@@ -56,17 +56,24 @@ export function withSignedIn(props, signedIn) {
 export function offeredActions(manifest, appId) {
 	const ids = new Set()
 	for (const contribution of (manifest && manifest.contributions) || []) {
-		if (!contribution || contribution.app !== appId) {
-			continue
-		}
-		for (const action of contribution.actions || []) {
-			if (action && typeof action.id === 'string') {
-				ids.add(action.id)
-			}
+		if (contribution?.app === appId) {
+			actionIdsOf(contribution).forEach((id) => ids.add(id))
 		}
 	}
 
 	return ids
+}
+
+/**
+ * The ids of the actions a contribution declares.
+ *
+ * @param {object} contribution One contribution of the manifest.
+ * @return {Array<string>} The action ids.
+ */
+function actionIdsOf(contribution) {
+	return (contribution.actions || [])
+		.map((action) => action?.id)
+		.filter((id) => typeof id === 'string')
 }
 
 /**

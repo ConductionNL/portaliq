@@ -238,7 +238,17 @@ function keepCase(hash, storage) {
  * @return {object}
  */
 function caseValues(where) {
-	return where && where.case ? { case: where.case, kind: where.kind || '' } : {}
+	return where?.case ? casePair(where) : {}
+}
+
+/**
+ * The kept case and its kind.
+ *
+ * @param {{case: string, kind?: string}} where The kept pair.
+ * @return {{case: string, kind: string}} The pair, with a kind.
+ */
+function casePair(where) {
+	return { case: where.case, kind: where.kind || '' }
 }
 
 /**

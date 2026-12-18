@@ -38,7 +38,7 @@ export async function readForSignedInReader(
 	id,
 	{ apiBase, token, fetchImpl = globalThis.fetch },
 ) {
-	if (!token || !id || typeof fetchImpl !== 'function') {
+	if (!canRead(token, id, fetchImpl)) {
 		return null
 	}
 
@@ -49,14 +49,32 @@ export async function readForSignedInReader(
 				Authorization: `Bearer ${token}`,
 			},
 		})
-		if (response.ok !== true) {
-			return null
-		}
-		const body = await response.json()
-		return body && typeof body === 'object' && !Array.isArray(body) ? body : null
+		return response.ok === true ? recordOrNull(await response.json()) : null
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Whether there is a session, a publication and a fetch to read it with.
+ *
+ * @param {string}   token     The resident's bearer.
+ * @param {string}   id        The publication id.
+ * @param {(url: string, init: object) => Promise<object>} fetchImpl The fetch to use.
+ * @return {boolean} True when the read can be tried.
+ */
+function canRead(token, id, fetchImpl) {
+	return Boolean(token && id) && typeof fetchImpl === 'function'
+}
+
+/**
+ * The body when it is a plain record, else null.
+ *
+ * @param {unknown} body The parsed response body.
+ * @return {object|null} The record, or null for a list or a scalar.
+ */
+function recordOrNull(body) {
+	return body && typeof body === 'object' && !Array.isArray(body) ? body : null
 }
 
 /**

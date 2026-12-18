@@ -76,9 +76,31 @@ export function toSuggestions(body) {
  */
 function suggestionOf(row) {
 	const self = row?.['@self'] || {}
-	const id = String(self.id || row?.id || '')
-	const title = String(row?.name || row?.title || self.name || '').trim()
+	const id = idOf(row, self)
+	const title = String(titleOf(row, self)).trim()
 	return id !== '' && title !== '' ? { id, title, kind: resultKind(row) } : null
+}
+
+/**
+ * The id a row carries, from its `@self` block or itself.
+ *
+ * @param {object|null} row  One row of the answer.
+ * @param {object}      self The row's `@self` block.
+ * @return {string} The id, or ''.
+ */
+function idOf(row, self) {
+	return String(self.id || row?.id || '')
+}
+
+/**
+ * The first name a row carries.
+ *
+ * @param {object|null} row  One row of the answer.
+ * @param {object}      self The row's `@self` block.
+ * @return {string} The title, or ''.
+ */
+function titleOf(row, self) {
+	return row?.name || row?.title || self.name || ''
 }
 
 /**

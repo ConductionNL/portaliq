@@ -76,13 +76,33 @@ export function isSiteRoute(link) {
  */
 export function linkAddress(link, addressOf, here = globalThis.location?.href) {
 	const language = languageOfLink(link)
-	if (language !== '' && typeof here === 'string' && here !== '') {
+	if (switchesLanguage(language, here)) {
 		return hrefForLocale(here, language)
 	}
 
+	return siteAddressed(link, addressOf) ? addressOf(link) : link
+}
+
+/**
+ * Whether a link switches the page language and the address on screen is known.
+ *
+ * @param {string} language The language the link switches to, or ''.
+ * @param {unknown}      here     The address on screen.
+ * @return {boolean} True when the link can be answered with a language address.
+ */
+function switchesLanguage(language, here) {
+	return language !== '' && typeof here === 'string' && here !== ''
+}
+
+/**
+ * Whether a link is a site route and the caller can address it.
+ *
+ * @param {string} link      The link.
+ * @param {unknown}      addressOf The caller's addressing function, if any.
+ * @return {boolean} True when `addressOf` should answer the link.
+ */
+function siteAddressed(link, addressOf) {
 	return typeof addressOf === 'function' && isSiteRoute(link)
-		? addressOf(link)
-		: link
 }
 
 /**
@@ -383,24 +403,40 @@ function ownLabel(item, wanted) {
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
  */
 export function footerIn(footer, locale) {
-	const own = footer && typeof footer === 'object' ? footer : {}
-	const all =
-		own.translations && typeof own.translations === 'object'
-			? own.translations
-			: {}
+	const own = plainObject(footer)
+	const all = plainObject(own.translations)
 	const lang = String(locale || '')
 	const block = all[lang] || all[lang.split('-')[0]]
 	if (!block || typeof block !== 'object') {
 		return own
 	}
-	// How the footer stands on the page is the same in every language.
+	return { ...footerLook(own), ...block }
+}
+
+/**
+ * The value when it is an object, else an empty one.
+ *
+ * @param {unknown} value Any value.
+ * @return {object} The object, or `{}`.
+ */
+function plainObject(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
+ * How the footer stands on the page: the same in every language.
+ *
+ * @param {object} own The site's own footer.
+ * @return {object} Its `ground`, `brandColumn` and `layout`, where set.
+ */
+function footerLook(own) {
 	const look = {}
 	for (const key of ['ground', 'brandColumn', 'layout']) {
 		if (key in own) {
 			look[key] = own[key]
 		}
 	}
-	return { ...look, ...block }
+	return look
 }
 
 /**
