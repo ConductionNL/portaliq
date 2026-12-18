@@ -497,16 +497,48 @@ function settingValue(kind, value) {
 		return value === true
 	}
 	if (kind === 'number') {
-		const number = Number(value)
-		return value === '' || value === null || !Number.isFinite(number)
-			? undefined
-			: number
+		return numberSetting(value)
 	}
 	if (kind === 'options') {
-		const lines = Array.isArray(value) ? value : String(value ?? '').split('\n')
-		return lines.map((line) => String(line).trim()).filter((line) => line !== '')
+		return optionLines(value)
 	}
 	return String(value ?? '')
+}
+
+/**
+ * @param {*} value The typed value.
+ * @return {number|undefined} The number, undefined when empty or not finite.
+ */
+function numberSetting(value) {
+	const number = Number(value)
+	return [undefined, null, ''].includes(value) || !Number.isFinite(number)
+		? undefined
+		: number
+}
+
+/**
+ * @param {*} value A list, or text with one option per line.
+ * @return {string[]} The options, trimmed, without empty lines.
+ */
+function optionLines(value) {
+	const lines = Array.isArray(value) ? value : String(value ?? '').split('\n')
+	return lines.map((line) => String(line).trim()).filter((line) => line !== '')
+}
+
+/**
+ * A field renamed; null when the new id is empty or taken.
+ *
+ * @param {object} field The field.
+ * @param {Array<object>} list The form's fields.
+ * @param {*} stored The new id.
+ * @return {object|null} The renamed field.
+ */
+function fieldWithId(field, list, stored) {
+	// Unique over the whole form: a field in a group submits under its
+	// own name, next to the fields outside it.
+	const wanted = String(stored).trim()
+	const taken = wanted !== field.id && allIds(list).includes(wanted)
+	return wanted === '' || taken ? null : { ...field, id: wanted }
 }
 
 /**
@@ -519,11 +551,7 @@ function settingValue(kind, value) {
 function fieldWithSetting(field, { list, name, stored }) {
 	const next = { ...field }
 	if (name === 'id') {
-		// Unique over the whole form: a field in a group submits under its
-		// own name, next to the fields outside it.
-		const wanted = String(stored).trim()
-		const taken = wanted !== field.id && allIds(list).includes(wanted)
-		return wanted === '' || taken ? null : { ...field, id: wanted }
+		return fieldWithId(field, list, stored)
 	}
 	if (stored === undefined) {
 		delete next[name]

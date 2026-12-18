@@ -38,6 +38,16 @@ function mediaPath(portal) {
 function listedItem(item) {
 	return {
 		id: String(item.id ?? item['@self']?.id ?? ''),
+		...textsOf(item),
+	}
+}
+
+/**
+ * @param {object} item A library item.
+ * @return {{title: string, alt: string, kind: string}} Its words and kind.
+ */
+function textsOf(item) {
+	return {
 		title: item.title || '',
 		alt: item.alt || '',
 		kind: item.kind || 'file',
@@ -82,13 +92,20 @@ function filesPath(id) {
  */
 export function newestFileName(data) {
 	const files = Array.isArray(data?.results) ? data.results : []
-	let newest = null
-	for (const file of files) {
-		if (newest === null || Number(file?.id) > Number(newest?.id)) {
-			newest = file
-		}
-	}
+	const newest = files.reduce(
+		(best, file) => (best === null || isNewer(file, best) ? file : best),
+		null,
+	)
 	return String(newest?.title || newest?.name || '')
+}
+
+/**
+ * @param {object} file A file.
+ * @param {object} other Another file.
+ * @return {boolean} Whether the file's id is greater.
+ */
+function isNewer(file, other) {
+	return Number(file?.id) > Number(other?.id)
 }
 
 /**
