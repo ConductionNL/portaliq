@@ -70,10 +70,7 @@ const BYTE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB']
  * @return {object|null} The source.
  */
 export function sourceOf(source) {
-	if (!source || typeof source !== 'object' || Array.isArray(source)) {
-		return null
-	}
-	const collection = textOf(source.collection)
+	const collection = isPlainObject(source) ? textOf(source.collection) : ''
 	if (collection === '') {
 		return null
 	}
@@ -85,9 +82,26 @@ export function sourceOf(source) {
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
 		suffix: textOf(source.suffix),
-		format: field !== '' && FORMATS.includes(source.format) ? source.format : '',
+		format: formatOf(source, field),
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that is not an array.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {object} source The figure's `source`.
+ * @param {string} field The source's field.
+ * @return {string} The format when the source has a field and it is known, else ''.
+ */
+function formatOf(source, field) {
+	return field !== '' && FORMATS.includes(source.format) ? source.format : ''
 }
 
 /**
@@ -106,17 +120,24 @@ export function bytesText(bytes, locale) {
 		value /= 1000
 		unit++
 	}
-	const signed = bytes < 0 ? -value : value
 	const decimals = unit === 0 ? 0 : 2
-	let text
-	try {
-		text = new Intl.NumberFormat(locale || 'nl', {
-			maximumFractionDigits: decimals,
-		}).format(signed)
-	} catch {
-		text = String(Number(signed.toFixed(decimals)))
-	}
+	const text = numberText(bytes < 0 ? -value : value, { decimals, locale })
 	return `${text} ${BYTE_UNITS[unit]}`
+}
+
+/**
+ * @param {number} value The number.
+ * @param {{decimals: number, locale: string}} format The most decimals to show and the page language.
+ * @return {string} The number in the page language, in plain digits when the language is unknown.
+ */
+function numberText(value, { decimals, locale }) {
+	try {
+		return new Intl.NumberFormat(locale || 'nl', {
+			maximumFractionDigits: decimals,
+		}).format(value)
+	} catch {
+		return String(Number(value.toFixed(decimals)))
+	}
 }
 
 /**
@@ -124,21 +145,25 @@ export function bytesText(bytes, locale) {
  * for `format: bytes`, anything else as it is.
  *
  * @param {object} source The figure's source.
- * @param {unknown} value The field's value.
- * @param {string} locale The page language.
+ * @param {{value: unknown, locale: string}} reading The field's value and the page language.
  * @return {unknown} The value to show.
  */
-function formattedValue(source, value, locale) {
-	if (
-		source.format !== 'bytes'
-		|| typeof value === 'boolean'
-		|| value === null
-		|| value === ''
-	) {
-		return value
+function formattedValue(source, { value, locale }) {
+	const number = bytesInput(source, value)
+	return number === null ? value : bytesText(number, locale)
+}
+
+/**
+ * @param {object} source The figure's source.
+ * @param {unknown} value The field's value.
+ * @return {number|null} The value as a byte count when the source asks for bytes and it is a number, else null.
+ */
+function bytesInput(source, value) {
+	if (source.format !== 'bytes' || typeof value === 'boolean' || value === null || value === '') {
+		return null
 	}
 	const number = Number(value)
-	return Number.isFinite(number) ? bytesText(number, locale) : value
+	return Number.isFinite(number) ? number : null
 }
 
 /**
@@ -435,7 +460,7 @@ function readFigure(source, { rows, empty, locale, now }) {
 	}
 	if (source.field) {
 		return firstFieldValue(
-			formattedValue(source, countedValue(rows[0]?.[source.field]), locale),
+			formattedValue(source, { value: countedValue(rows[0]?.[source.field]), locale }),
 			empty,
 		)
 	}
