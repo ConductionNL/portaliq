@@ -468,7 +468,15 @@ export async function staffMessaging(method, path, body = null, session = {}) {
 	}
 }
 
-export function createPortalApi(config, store = {}) {
+/**
+ * The request plumbing of the portal API: addresses, headers and the
+ * fetch helpers every call of {@link createPortalApi} is built from.
+ *
+ * @param {object} config The portal config (`apiBase`, `organisationSlug`, `language`).
+ * @param {object} store Optional `{getToken, setToken}` bearer storage.
+ * @return {object} The helpers.
+ */
+function portalTransport(config, store) {
 	const base = config.apiBase
 	const readToken = store.getToken || (() => null)
 	const writeToken = store.setToken || (() => {})
@@ -756,6 +764,56 @@ export function createPortalApi(config, store = {}) {
 		}
 		return rows === null && !orNull ? [] : rows
 	}
+
+	return {
+		base,
+		portalHeader,
+		authHeaders,
+		get,
+		send,
+		answer,
+		attachOnce,
+		appRoot,
+		draftUrl,
+		col,
+		mandateQuery,
+		citizenCase,
+		citizenCaseUrl,
+		rowActionUrl,
+		saveDocument,
+		saveDownload,
+		fetchList,
+		readSourced,
+		jsonInit,
+		caseRefusal,
+		writeToken,
+	}
+}
+
+export function createPortalApi(config, store = {}) {
+	const {
+		base,
+		portalHeader,
+		authHeaders,
+		get,
+		send,
+		answer,
+		attachOnce,
+		appRoot,
+		draftUrl,
+		col,
+		mandateQuery,
+		citizenCase,
+		citizenCaseUrl,
+		rowActionUrl,
+		saveDocument,
+		saveDownload,
+		fetchList,
+		readSourced,
+		jsonInit,
+		caseRefusal,
+		writeToken,
+	} = portalTransport(config, store)
 
 	return {
 		/**
