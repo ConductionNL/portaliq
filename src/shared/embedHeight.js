@@ -82,6 +82,14 @@ function currentWindow() {
 }
 
 /**
+ * @param {Window|null} win The window.
+ * @return {boolean} Whether the page is framed by another window.
+ */
+function isFramed(win) {
+	return win !== null && win.parent !== win
+}
+
+/**
  * A function that reports the document's height, once per new height.
  *
  * @param {Window} win The window.
@@ -119,7 +127,7 @@ export function startHeightReporting({
 	win = currentWindow(),
 	onReport = null,
 } = {}) {
-	if (win === null || win.parent === win) {
+	if (!isFramed(win)) {
 		return () => {}
 	}
 

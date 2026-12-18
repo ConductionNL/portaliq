@@ -155,7 +155,7 @@ function valueOf(row, field) {
  * @spec openspec/changes/collection-group-order/tasks.md#T1
  */
 export function groupRows(rows, field, labelRows = [], order = 'heading') {
-	if (!field || !hasRows(rows)) {
+	if (!canGroup(field, rows)) {
 		return []
 	}
 	const groups = groupsOf(rows, { field, names: namesOf(labelRows) })
@@ -178,6 +178,15 @@ function namedThenRest(groups, order) {
 	}
 	const rest = groups.get('')
 	return rest ? [...named, rest] : named
+}
+
+/**
+ * @param {string} field The group field.
+ * @param {*} rows The collection's rows.
+ * @return {boolean} Whether there is a field and something to group.
+ */
+function canGroup(field, rows) {
+	return Boolean(field) && hasRows(rows)
 }
 
 /**
