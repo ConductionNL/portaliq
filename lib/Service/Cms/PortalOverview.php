@@ -224,6 +224,11 @@ class PortalOverview {
 			$out['omit'] = $omit;
 		}
 
+		$columns = $this->columns(block: $block, type: $type);
+		if ($columns !== []) {
+			$out['columns'] = $columns;
+		}
+
 		return $out;
 	}//end options()
 
@@ -392,5 +397,35 @@ class PortalOverview {
 
 		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
 	}//end omit()
+
+	/**
+	 * The columns a `collection` block draws, in its order: a pick of the
+	 * collection's own columns, so "Open tickets" on the overview shows the
+	 * board's four while the tickets page keeps them all (board conduction/PtHome).
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 * @param string               $type  Its type.
+	 *
+	 * @return list<string> The field names, possibly none.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+	 */
+	private function columns(array $block, string $type): array {
+		$columns = ($block['columns'] ?? null);
+		if ($type !== 'collection' || is_array($columns) === false) {
+			return [];
+		}
+
+		$fields = array_values(
+			array_unique(
+				array_filter(
+					array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $columns),
+					static fn (string $field): bool => $field !== ''
+				)
+			)
+		);
+
+		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
+	}//end columns()
 
 }//end class

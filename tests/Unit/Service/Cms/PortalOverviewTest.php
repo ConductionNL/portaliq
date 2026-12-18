@@ -231,6 +231,33 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testACollectionBlockKeepsTheRowsItNames()
 
+	/**
+	 * A collection block picks its columns in its order; names that are no identifier, repeats, and columns on another block type are dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockPicksItsColumns(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', '', 7, 'title', 'agreement']],
+				['type' => 'collection', ...$tickets, 'columns' => 'title'],
+				['type' => 'detail', ...$tickets, 'columns' => ['title']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', 'agreement']],
+				['type' => 'collection', ...$tickets],
+				['type' => 'detail', ...$tickets],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockPicksItsColumns()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));

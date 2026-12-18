@@ -104,3 +104,19 @@ condition MUST be dropped, and the block then shows every row as before.
 - **AND** the organisation has a resolved ticket
 - **WHEN** the client opens `/mijn`
 - **THEN** the resolved ticket is not in the block and the open ones are
+
+### Requirement: A collection block on the overview may pick its columns
+
+A `collection` block of the declared overview MAY carry `columns`, a list of field names. Its table
+MUST then draw only the collection's columns for those fields, in that order, so "Open tickets" on
+the overview shows Ticket, Status, Afspraak and Behandelaar while the tickets page keeps every
+column (board conduction/PtHome). A name the collection has no column for MUST be skipped; when no
+name is left, or `columns` is malformed, the table draws the collection's own columns as before.
+
+#### Scenario: The overview shows the board's ticket columns
+
+- **GIVEN** the overview's "Open tickets" block picks `title`, `status` and `agreement`
+- **AND** the tickets collection declares Onderwerp, Categorie, Prioriteit, Status, Ingediend and Afspraak
+- **WHEN** the client opens `/mijn`
+- **THEN** the block's table draws Onderwerp, Status and Afspraak, in that order
+- **AND** the tickets page still draws all six columns
