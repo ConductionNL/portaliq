@@ -42,26 +42,41 @@ export function columnLink(link) {
  */
 export function linkColumns(columns) {
 	return (Array.isArray(columns) ? columns : [])
-		.map((column) => ({
-			title: String(column?.title ?? '').trim(),
-			text: String(column?.text ?? '').trim(),
-			items: listLines(column?.items),
-			links: (Array.isArray(column?.links) ? column.links : [])
-				.map(columnLink)
-				.filter((link) => link !== null),
-			more:
-				column?.more && typeof column.more === 'object'
-					? columnLink(column.more)
-					: null,
-		}))
-		.filter(
-			(column) =>
-				column.links.length > 0
-				|| column.text !== ''
-				|| column.items.length > 0
-				|| column.more !== null,
-		)
+		.map(columnOf)
+		.filter(hasContent)
 		.slice(0, MAX_COLUMNS)
+}
+
+/**
+ * @param {object} column The authored column.
+ * @return {object} The column with its links and more link made safe.
+ */
+function columnOf(column) {
+	return {
+		title: String(column?.title ?? '').trim(),
+		text: String(column?.text ?? '').trim(),
+		items: listLines(column?.items),
+		links: (Array.isArray(column?.links) ? column.links : [])
+			.map(columnLink)
+			.filter((link) => link !== null),
+		more:
+			column?.more && typeof column.more === 'object'
+				? columnLink(column.more)
+				: null,
+	}
+}
+
+/**
+ * @param {object} column A made-safe column.
+ * @return {boolean} Whether it holds more than its title.
+ */
+function hasContent(column) {
+	return (
+		column.links.length > 0
+		|| column.text !== ''
+		|| column.items.length > 0
+		|| column.more !== null
+	)
 }
 
 /**

@@ -300,19 +300,33 @@ function galleryProblems(meta, key) {
 	}
 
 	const sample = meta.sampleContent
-	if (!sample || typeof sample !== 'object' || Array.isArray(sample)) {
+	if (!isPlainObject(sample)) {
 		problems.push(`${key}: sampleContent is not an object`)
 		return problems
 	}
 
-	const names = new Set((meta.fields || []).map((field) => field.name))
-	for (const name of Object.keys(sample)) {
-		if (!names.has(name) && !/^sample[A-Z]/.test(name)) {
-			problems.push(`${key}: sampleContent.${name} is not one of its fields`)
-		}
-	}
+	return problems.concat(sampleProblems(meta, key, sample))
+}
 
-	return problems
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is an object that is not an array.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {object} meta The candidate.
+ * @param {string} key The key it is registered under.
+ * @param {object} sample Its sample content.
+ * @return {Array<string>} A problem for each sample name that is not a field or a `sample…` prop.
+ */
+function sampleProblems(meta, key, sample) {
+	const names = new Set((meta.fields || []).map((field) => field.name))
+	return Object.keys(sample)
+		.filter((name) => !names.has(name) && !/^sample[A-Z]/.test(name))
+		.map((name) => `${key}: sampleContent.${name} is not one of its fields`)
 }
 
 /** The checks of a meta, in the order their problems are reported. */
