@@ -224,6 +224,15 @@ function poster(fetchImpl) {
 	return (url, body) => postJson(fetchImpl, { url, body })
 }
 
+/** The browser's fetch, looked up when called so a spec can replace it. */
+const browserFetch = (...args) => fetch(...args)
+
+/** The headers of a request that asks for JSON. */
+const ACCEPT_JSON = { Accept: 'application/json' }
+
+/** The headers of a request that sends and asks for JSON. */
+const JSON_HEADERS = { ...ACCEPT_JSON, 'Content-Type': 'application/json' }
+
 /**
  * The query of a challenge request.
  *
@@ -250,15 +259,6 @@ async function readChallenge(fetchImpl, url) {
 		return null
 	}
 }
-
-/** The browser's fetch, looked up when called so a spec can replace it. */
-const browserFetch = (...args) => fetch(...args)
-
-/** The headers of a request that asks for JSON. */
-const ACCEPT_JSON = { Accept: 'application/json' }
-
-/** The headers of a request that sends and asks for JSON. */
-const JSON_HEADERS = { ...ACCEPT_JSON, 'Content-Type': 'application/json' }
 
 /**
  * POST a JSON body and read the answer as `{ok, status, error, data}`.
