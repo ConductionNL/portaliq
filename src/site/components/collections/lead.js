@@ -29,6 +29,16 @@ function counts(row, where) {
 }
 
 /**
+ * Whether a value is an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
  * The sentence above a collection's table, or ''.
  *
  * @param {object} collection The collection.
@@ -38,7 +48,7 @@ function counts(row, where) {
  */
 export function collectionLead(collection, rows, context) {
 	const lead = collection?.lead
-	if (!lead || typeof lead !== 'object' || !Array.isArray(rows)) {
+	if (!isObject(lead) || !Array.isArray(rows)) {
 		return ''
 	}
 	const matching = rows.filter((row) => counts(row, lead.where))
