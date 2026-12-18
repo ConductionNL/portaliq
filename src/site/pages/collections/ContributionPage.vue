@@ -220,7 +220,9 @@
 				<GridFreeWidget
 					v-if="part.widget"
 					:widget="part.widget"
-					:portal="String((portal && portal.slug) || '')" />
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
 				<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -238,7 +240,9 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
@@ -946,7 +950,9 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 			</div>
@@ -1240,6 +1246,28 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
+		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
+		 * the live widgets of a grid cell or a side note read their rows from it.
+		 *
+		 * @return {object|null} The context.
+		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 */
+		mijnContext() {
+			if (!this.session || !this.api) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * Whether the page draws a steps block, which then holds the case's
 		 * button at the current step instead of the case block.

@@ -542,6 +542,17 @@ test('the side column hands the note its widget', () => {
 	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
 })
 
+// A live widget in a side note reads the signed-in visitor's rows: it gets the
+// shell's data, as WidgetGrid hands it, so a signed-in visitor never sees
+// "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
+test('a side note hands its live widgets the signed-in data', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
+	assert.match(page, /mijnContext\(\) \{\n\t\t\tif \(!this\.session \|\| !this\.api\) \{\n\t\t\t\treturn null/)
+	const free = read('src/site/pages/collections/GridFreeWidget.vue')
+	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)
+})
+
 // A side-column note may draw several live widgets in order (board
 // commonground/PtTickets "Storingen en onderhoud": the state, then the next
 // planned maintenance).
