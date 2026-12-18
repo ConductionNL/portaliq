@@ -145,7 +145,9 @@ class PortalOverview {
 			return null;
 		}
 
-		$one = [...$one, ...$this->figures->wording(entry: $block, field: 'label'), ...$this->options(block: $block, type: $one['type'])];
+		$type = $one['type'];
+		$one  = [...$one, ...$this->figures->wording(entry: $block, field: 'label'), ...$this->options(block: $block, type: $type)];
+		$one  = [...$one, ...$this->collectionKeys(block: $block, type: $type)];
 		if ($one['type'] !== 'figures') {
 			return $one;
 		}
@@ -224,12 +226,26 @@ class PortalOverview {
 			$out['omit'] = $omit;
 		}
 
-		return [
-			...$out,
-			...$this->rowsOf(block: $block, display: ($out['display'] ?? '')),
-			...$this->where(block: $block, type: $type),
-		];
+		return $out;
 	}//end options()
+
+	/**
+	 * What only a `collection` block carries besides its options: how its
+	 * rows read as a list or tiles, and the rows it keeps.
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, mixed> `rows` and `where`, each only when valid.
+	 */
+	private function collectionKeys(array $block, string $type): array {
+		if ($type !== 'collection') {
+			return [];
+		}
+
+		$display = (string) ($block['display'] ?? '');
+		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+	}//end collectionKeys()
 
 	/**
 	 * How a collection block drawn as a list or as tiles reads its rows (its
@@ -311,18 +327,29 @@ class PortalOverview {
 		}
 
 		$field  = $this->figures->identifier(value: ($when['field'] ?? ''));
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::OPENS_ROW_VALUE_LENGTH
-			)
-		);
+		$values = $this->conditionValues(values: $when['in']);
 		if ($field === '' || $values === []) {
 			return null;
 		}
 
-		return ['field' => $field, 'in' => array_slice($values, 0, self::OPENS_ROW_VALUES)];
+		return ['field' => $field, 'in' => $values];
 	}//end condition()
+
+	/**
+	 * A condition's values: non-empty strings of a bounded length, at most
+	 * {@see self::OPENS_ROW_VALUES}.
+	 *
+	 * @param array<mixed> $values The declared values.
+	 *
+	 * @return list<string> The values kept.
+	 */
+	private function conditionValues(array $values): array {
+		$kept = array_filter(
+			$values,
+			static fn (mixed $value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::OPENS_ROW_VALUE_LENGTH
+		);
+		return array_slice(array_values($kept), 0, self::OPENS_ROW_VALUES);
+	}//end conditionValues()
 
 	/**
 	 * The fields a `detail` block leaves off its card, so the overview shows

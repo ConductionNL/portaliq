@@ -997,12 +997,11 @@ export function rowsInTab(tabs, rows, chosen) {
  */
 export function rowsWhere(where, rows) {
 	const all = Array.isArray(rows) ? rows : []
-	const field = typeof where?.field === 'string' ? where.field : ''
-	if (field === '' || !Array.isArray(where?.in) || where.in.length === 0) {
+	const values = Array.isArray(where?.in) ? where.in.map(String) : []
+	if (!where?.field || values.length === 0) {
 		return all
 	}
-	const values = where.in.map(String)
-	return all.filter((row) => values.includes(String(row?.[field] ?? '')))
+	return all.filter((row) => values.includes(String(row?.[where.field] ?? '')))
 }
 
 /**

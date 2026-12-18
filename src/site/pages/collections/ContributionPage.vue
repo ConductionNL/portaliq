@@ -3098,8 +3098,10 @@ export default {
 			const rows = item.block?.rows
 			// A declared overview block keeps its translations; a blockLayout
 			// entry arrives with them merged, so reading them again is a no-op.
-			const drawn = ['list', 'tiles'].includes(item.block?.display)
-			return drawn ? rowsIn(rows, this.lang) : null
+			if (!['list', 'tiles'].includes(item.block?.display)) {
+				return null
+			}
+			return rowsIn(rows, this.lang)
 		},
 
 		rowsProps(item) {
