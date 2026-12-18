@@ -646,6 +646,10 @@
 						"notes": {
 							"en": "of your environment"
 						},
+						"noteFrom": "{title}, {startsAt:time} tot {endsAt:time}",
+						"noteFroms": {
+							"en": "{title}, {startsAt:time} to {endsAt:time}"
+						},
 						"state": "Gepland",
 						"states": {
 							"en": "Planned"

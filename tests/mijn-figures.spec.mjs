@@ -15,6 +15,7 @@ import { test } from 'node:test'
 import {
 	DEFAULT_EMPTY,
 	figureNoteOf,
+	figureRowNoteOf,
 	figureShownOf,
 	figuresIn,
 	figureSources,
@@ -229,4 +230,43 @@ test('a shown figure carries its value, note and state from its source rows', ()
 	assert.equal(shown.state, 'Open')
 	const failed = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': 'failed' }, locale: 'nl' })
 	assert.deepEqual([failed.value, failed.note, failed.state], ['Geen open facturen', '', ''])
+})
+
+test('a figure note may be filled from the row its value comes from, never half', () => {
+	const declared = [{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		note: 'van je omgeving',
+		noteFrom: '{title}, {startsAt:time} tot {endsAt:time}',
+		noteFroms: { en: '{title}, {startsAt:time} to {endsAt:time}' },
+		source: { app: 'stackiq', collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest', where: { field: 'status', in: ['planned'] } },
+	}]
+	const now = new Date('2026-12-15T12:00:00')
+	const windows = [
+		{ status: 'planned', title: 'Later', startsAt: '2027-01-05T02:00:00', endsAt: '2027-01-05T04:00:00' },
+		{ status: 'completed', title: 'Done', startsAt: '2026-12-16T20:00:00', endsAt: '2026-12-16T22:00:00' },
+		{ status: 'planned', title: 'Release 2026.12', startsAt: '2026-12-18T20:00:00', endsAt: '2026-12-18T22:00:00' },
+	]
+	const [nl] = figuresIn(declared, 'nl')
+	const shown = figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': windows }, locale: 'nl', now })
+	assert.equal(shown.value, '18 dec')
+	assert.equal(shown.note, 'Release 2026.12, 20:00 tot 22:00')
+	const [en] = figuresIn(declared, 'en')
+	assert.equal(
+		figureShownOf(en, { rowsBySource: { 'stackiq:clientMaintenance': windows }, locale: 'en', now }).note,
+		'Release 2026.12, 20:00 to 22:00',
+	)
+	// A window without an end leaves the plain note.
+	const open = [{ status: 'planned', title: 'Release', startsAt: '2026-12-18T20:00:00' }]
+	assert.equal(figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': open }, locale: 'nl', now }).note, 'van je omgeving')
+	// No value, no row note.
+	assert.equal(figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': [] }, locale: 'nl', now }).note, '')
+	assert.equal(figureRowNoteOf(nl, { row: null, locale: 'nl' }), '')
+	assert.equal(figureRowNoteOf({ noteFrom: '{title}' }, { row: { title: 'Plan' }, locale: 'nl' }), 'Plan')
+	assert.equal(figureRowNoteOf({ noteFrom: '{startsAt:day}' }, { row: { startsAt: 'no date' }, locale: 'nl' }), '')
+})
+
+test('a count figure has no row behind it, so its note stays plain', () => {
+	const [figure] = figuresIn([{ label: 'Tickets', note: 'open tickets', noteFrom: '{title}', source: { app: 'pipelinq', collection: 'clientRequests' } }], 'nl')
+	assert.equal(figureShownOf(figure, { rowsBySource: { 'pipelinq:clientRequests': [{ title: 'A' }] }, locale: 'nl' }).note, 'open tickets')
 })
