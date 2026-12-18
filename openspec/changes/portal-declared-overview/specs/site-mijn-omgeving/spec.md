@@ -30,7 +30,11 @@ of its first row. A figure without a source, or whose source cannot be read, MUS
 empty value for it and MUST NOT show an error or a zero. While a figure shows its empty value it MUST
 show its own `emptyNote` under it, or no note, never the note written for a value. A figure MAY name a
 `state` (board conduction/PtHome: "Gepland"); it MUST be shown beside the label only while the
-figure shows a real value, never beside its empty value.
+figure shows a real value, never beside its empty value. A figure MAY name a `noteFrom` (board
+conduction/PtHome: "Nextcloud 32, 20:00 tot 22:00"): a note filled from the row its value comes from
+(the soonest row of a `soonest` figure, the first row of a field figure), where `{field}` is that
+field, `{field:time}` its time of day and `{field:day}` its day. It MUST stand under the value
+instead of the plain note only when every placeholder has a value; otherwise the plain note stands.
 
 #### Scenario: A figure without a source
 
@@ -51,6 +55,14 @@ figure shows a real value, never beside its empty value.
 - **WHEN** no maintenance is planned
 - **THEN** the figure shows "Nog niet gepland" without a state
 - **AND** once a maintenance window is planned, it shows its date with "Gepland" beside the label
+
+#### Scenario: The next update names its window
+
+- **GIVEN** the figure "Volgende update" with the note "van je omgeving" and the `noteFrom` "{title}, {startsAt:time} tot {endsAt:time}"
+- **AND** the soonest planned window is "Release 2026.12" on 18 December from 20:00 to 22:00
+- **WHEN** the overview renders
+- **THEN** the figure shows "18 dec" with "Release 2026.12, 20:00 tot 22:00" under it
+- **AND** a planned window without an end shows "van je omgeving" instead
 
 #### Scenario: A figure counts open tickets
 

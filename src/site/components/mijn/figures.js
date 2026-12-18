@@ -182,6 +182,46 @@ function meanText(mean, shown) {
 }
 
 /**
+ * The row whose date in a field is the earliest still to come, or null.
+ *
+ * @param {object} source The figure's source.
+ * @param {{rows: Array<object>, now: Date}} reading The rows and the moment that counts as now.
+ * @return {{row: object, date: Date}|null} The row and its date.
+ */
+function soonestRowOf(source, { rows, now }) {
+	const dated = rows
+		.map((row) => ({ row, value: row?.[source.field] }))
+		.filter(({ value }) => typeof value === 'string' && value.trim() !== '')
+		.map(({ row, value }) => ({ row, date: new Date(value) }))
+		.filter(
+			({ date }) =>
+				Number.isFinite(date.getTime()) && date.getTime() >= now.getTime(),
+		)
+		.sort((a, b) => a.date.getTime() - b.date.getTime())
+	return dated.length === 0 ? null : dated[0]
+}
+
+/**
+ * A date as day and short month in the page language ("18 dec").
+ *
+ * @param {Date} date The date.
+ * @param {string} locale The page language.
+ * @return {string} The day.
+ */
+function shortDayOf(date, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'short',
+		})
+			.format(date)
+			.replace(/\.$/, '')
+	} catch {
+		return date.toISOString().slice(0, 10)
+	}
+}
+
+/**
  * The earliest date in a field that is still to come, as day and short
  * month in the page language ("18 dec"), or null when none is.
  *
@@ -190,28 +230,8 @@ function meanText(mean, shown) {
  * @return {string|null} The value.
  */
 function soonestOf(source, { rows, locale, now }) {
-	const times = rows
-		.map((row) => row?.[source.field])
-		.filter((value) => typeof value === 'string' && value.trim() !== '')
-		.map((value) => new Date(value))
-		.filter(
-			(date) =>
-				Number.isFinite(date.getTime()) && date.getTime() >= now.getTime(),
-		)
-		.sort((a, b) => a.getTime() - b.getTime())
-	if (times.length === 0) {
-		return null
-	}
-	try {
-		return new Intl.DateTimeFormat(locale || 'nl', {
-			day: 'numeric',
-			month: 'short',
-		})
-			.format(times[0])
-			.replace(/\.$/, '')
-	} catch {
-		return times[0].toISOString().slice(0, 10)
-	}
+	const soonest = soonestRowOf(source, { rows, now })
+	return soonest === null ? null : shortDayOf(soonest.date, locale)
 }
 
 /**
@@ -220,7 +240,7 @@ function soonestOf(source, { rows, locale, now }) {
  *
  * @param {Array<object>|null} figures The block's `figures`.
  * @param {string} locale The page language.
- * @return {Array<object>} `{key, label, empty, note, emptyNote, state, source}`.
+ * @return {Array<object>} `{key, label, empty, note, noteFrom, emptyNote, state, source}`.
  */
 export function figuresIn(figures, locale) {
 	return (Array.isArray(figures) ? figures : [])
@@ -233,7 +253,7 @@ export function figuresIn(figures, locale) {
  *
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
- * @return {object} `{key, label, empty, note, emptyNote, state, source}`.
+ * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source}`.
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -244,6 +264,7 @@ function figureIn(figure, at) {
 		label: text('label', 'labels'),
 		empty: text('empty', 'empties') || DEFAULT_EMPTY,
 		note: text('note', 'notes'),
+		noteFrom: text('noteFrom', 'noteFroms'),
 		emptyNote: text('emptyNote', 'emptyNotes'),
 		state: text('state', 'states'),
 		source: sourceOf(figure?.source),
@@ -455,18 +476,179 @@ function figureRowsOf(figure, rowsBySource) {
 }
 
 /**
+ * The row a figure's value comes from: the row of the soonest date for a
+ * `soonest` figure, the first row for a field figure, null for a count or a
+ * mean (no single row stands behind those).
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{rows: Array<object>|null, now: Date}} reading The source's rows (null while unknown) and now.
+ * @return {object|null} The row.
+ */
+function figureRowOf(figure, { rows, now }) {
+	const source = figure?.source
+	if (!source || !source.field || !Array.isArray(rows)) {
+		return null
+	}
+	return sourceRowOf(source, { rows, now })
+}
+
+/**
+ * The row behind a field source's value: the soonest matching row, the first
+ * row of a plain field, null for any other aggregate.
+ *
+ * @param {object} source The figure's source, with a field.
+ * @param {{rows: Array<object>, now: Date}} reading The source's rows and now.
+ * @return {object|null} The row.
+ */
+function sourceRowOf(source, { rows, now }) {
+	if (source.aggregate === 'soonest') {
+		return (
+			soonestRowOf(source, { rows: matchingRows(source, rows), now })?.row
+			|| null
+		)
+	}
+	return source.aggregate === '' ? rows[0] || null : null
+}
+
+/**
+ * A row field as plain text: a finite number or a trimmed string.
+ *
+ * @param {*} value The field's value.
+ * @return {string} The text, '' for anything else.
+ */
+function plainNoteText(value) {
+	if (typeof value === 'number') {
+		return Number.isFinite(value) ? String(value) : ''
+	}
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * A row field as a date.
+ *
+ * @param {*} value The field's value.
+ * @return {Date|null} The date, null when the field is empty or no date.
+ */
+function noteDateOf(value) {
+	if (typeof value !== 'string' || value.trim() === '') {
+		return null
+	}
+	const date = new Date(value)
+	return Number.isFinite(date.getTime()) ? date : null
+}
+
+/**
+ * A date's time of day ("20:00") in the page language.
+ *
+ * @param {Date} date The date.
+ * @param {string} locale The page language.
+ * @return {string} The time.
+ */
+function timeOfDayOf(date, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23',
+		}).format(date)
+	} catch {
+		return date.toISOString().slice(11, 16)
+	}
+}
+
+/**
+ * One placeholder of a row note: a field as text, or with `:time` its time
+ * of day ("20:00") and with `:day` its day ("18 dec") in the page language.
+ *
+ * @param {object} row The row.
+ * @param {{name: string, form: string, locale: string}} placeholder The field, its form and the page language.
+ * @return {string} The value, '' when the field is empty or no date.
+ */
+function rowNoteValue(row, { name, form, locale }) {
+	const value = row?.[name]
+	if (form === '') {
+		return plainNoteText(value)
+	}
+	const date = noteDateOf(value)
+	if (!date) {
+		return ''
+	}
+	return form === 'day' ? shortDayOf(date, locale) : timeOfDayOf(date, locale)
+}
+
+/**
+ * The `noteFrom` template of a figure when a row stands behind its value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {object|null} row The row the value comes from.
+ * @return {string} The trimmed template, or ''.
+ */
+function noteTemplateOf(figure, row) {
+	if (!row || typeof row !== 'object') {
+		return ''
+	}
+	return typeof figure?.noteFrom === 'string' ? figure.noteFrom.trim() : ''
+}
+
+/**
+ * A figure's `noteFrom` filled from the row its value comes from, such as
+ * "{title}, {startsAt:time} tot {endsAt:time}" into "Release 2026.12, 20:00
+ * tot 22:00". '' when the figure has no such note, no row stands behind its
+ * value, or a placeholder has no value: a half note never shows, the
+ * figure's plain `note` stands instead.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{row: object|null, locale: string}} context The row and the page language.
+ * @return {string} The note, or ''.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureRowNoteOf(figure, { row, locale }) {
+	const template = noteTemplateOf(figure, row)
+	if (template === '') {
+		return ''
+	}
+	let missing = false
+	const note = template.replace(
+		/\{([A-Za-z][A-Za-z0-9_]*)(?::(time|day))?\}/g,
+		(match, name, form) => {
+			const value = rowNoteValue(row, { name, form: form || '', locale })
+			missing = missing || value === ''
+			return value
+		},
+	)
+	return missing ? '' : note
+}
+
+/**
+ * A figure's note read from the row its value comes from.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{rows: Array<object>|null, known: boolean, locale: string, now: Date}} reading The rows, whether the value is known, the page language and now.
+ * @return {string} The note, '' while the value is unknown or no row note fits.
+ */
+function figureNoteFromRow(figure, { rows, known, locale, now }) {
+	if (!known) {
+		return ''
+	}
+	const row = figureRowOf(figure, { rows, now })
+	return figureRowNoteOf(figure, { row, locale })
+}
+
+/**
  * A figure as the block shows it: its value read from the rows of its
  * source, with the note and the state that go with that value.
  *
  * @param {object} figure A figure from {@link figuresIn}.
- * @param {{rowsBySource: object, locale: string}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read) and the page language.
- * @return {object} The figure with `value`, `known`, `note` and `state`.
+ * @param {{rowsBySource: object, locale: string, now: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and the moment that counts as now (default now).
+ * @return {object} The figure with `value`, `known`, `note` and `state`; the note filled from the value's row (`noteFrom`) when it can be.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
-export function figureShownOf(figure, { rowsBySource, locale }) {
+export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }) {
 	const rows = figureRowsOf(figure, rowsBySource)
 	const read = Array.isArray(rows) ? rows : null
-	const { value, known } = figureValueOf(figure, read, rows === 'failed', locale)
-	const note = figureNoteOf(figure, known)
+	const failed = rows === 'failed'
+	const { value, known } = figureValueOf(figure, read, failed, locale, now)
+	const fromRow = figureNoteFromRow(figure, { rows: read, known, locale, now })
+	const note = fromRow || figureNoteOf(figure, known)
 	return { ...figure, value, known, note, state: figureStateOf(figure, known) }
 }
