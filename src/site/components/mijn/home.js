@@ -195,12 +195,20 @@ function overviewItem(block, i, byApp) {
 		return null
 	}
 	const app = typeof block.app === 'string' ? block.app : ''
-	if (app === '') {
-		return ownOverviewItem(block, i)
-	}
-	const contribution = byApp.get(app)
+	return app === ''
+		? ownOverviewItem(block, i)
+		: appOverviewItem(block, i, byApp.get(app))
+}
+
+/**
+ * @param {object} block A block that names an app.
+ * @param {number} i Its place.
+ * @param {object|undefined} contribution The app's contribution.
+ * @return {{key: string, block: object, contribution: object}|null} The item, null without a contribution.
+ */
+function appOverviewItem(block, i, contribution) {
 	return contribution
-		? { key: `__overview__:${i}:${app}`, block, contribution }
+		? { key: `__overview__:${i}:${block.app}`, block, contribution }
 		: null
 }
 

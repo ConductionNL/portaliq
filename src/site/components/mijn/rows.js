@@ -34,12 +34,22 @@ export function mijnTranslator(t, locale) {
 	const own = strings[pageLanguage(locale)] || strings.en
 	return function translate(key, vars) {
 		const site = typeof t === 'function' ? t(key) : key
-		let text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
-		for (const [name, value] of Object.entries(vars || {})) {
-			text = String(text).split(`{${name}}`).join(String(value))
-		}
-		return String(text)
+		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
+		return fillVars(text, vars || {})
 	}
+}
+
+/**
+ * @param {unknown} text The text with `{name}` places.
+ * @param {object} vars The values by name.
+ * @return {string} The text with the places filled.
+ */
+function fillVars(text, vars) {
+	let filled = text
+	for (const [name, value] of Object.entries(vars)) {
+		filled = String(filled).split(`{${name}}`).join(String(value))
+	}
+	return String(filled)
 }
 
 /**
@@ -277,7 +287,7 @@ function isOnDay(value, date) {
  */
 export function isTaskToday(row, block, today) {
 	const rule = block?.today
-	if (!rule || !rule.weekdays || !rule.doneDates) {
+	if (!isTodayRule(rule)) {
 		return true
 	}
 	const day = validDay(today)
@@ -290,6 +300,14 @@ export function isTaskToday(row, block, today) {
 		return false
 	}
 	return !listOf(row, rule.doneDates).some((value) => isOnDay(value, date))
+}
+
+/**
+ * @param {object|undefined} rule The block's `today` rule.
+ * @return {boolean} Whether it names weekdays and done dates.
+ */
+function isTodayRule(rule) {
+	return Boolean(rule) && Boolean(rule.weekdays) && Boolean(rule.doneDates)
 }
 
 /**
@@ -381,14 +399,22 @@ export function inboxRows(messages, block, app) {
 				!wanted || isFromInbox(message, { collection: wanted, app }),
 		)
 		.map((message, index) => ({ message, index }))
-		.sort(
-			(a, b) =>
-				Number(a.message.read === true) - Number(b.message.read === true)
-				|| receivedMs(b.message) - receivedMs(a.message)
-				|| a.index - b.index,
-		)
+		.sort(unreadThenNewest)
 		.map(({ message }) => message)
 		.slice(0, limitOf(block))
+}
+
+/**
+ * @param {{message: object, index: number}} a One message and its place.
+ * @param {{message: object, index: number}} b Another.
+ * @return {number} Unread first, then newest first, then the original order.
+ */
+function unreadThenNewest(a, b) {
+	return (
+		Number(a.message.read === true) - Number(b.message.read === true)
+		|| receivedMs(b.message) - receivedMs(a.message)
+		|| a.index - b.index
+	)
 }
 
 /**
@@ -448,12 +474,29 @@ function receivedMs(message) {
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function receivedInWords(value, today, tr, locale = 'nl') {
+	const moments = momentsOf(value, today)
+	return moments ? receivedWords(moments, tr, locale) : ''
+}
+
+/**
+ * @param {string} value An ISO date-time.
+ * @param {Date} today Today.
+ * @return {{at: Date, day: Date, now: Date}|null} The moment, its day and today's, null when the value is no date.
+ */
+function momentsOf(value, today) {
 	const at = value ? new Date(value) : null
 	const day = localDay(value)
 	const now = localDay(today || new Date())
-	if (!at || !day || !now) {
-		return ''
-	}
+	return at && day && now ? { at, day, now } : null
+}
+
+/**
+ * @param {{at: Date, day: Date, now: Date}} moments The moment, its day and today.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @return {string} "Today at <time>", else the date and time.
+ */
+function receivedWords({ at, day, now }, tr, locale) {
 	const time = clockTime(at, locale)
 	if (day.getTime() === now.getTime()) {
 		return tr('Today at {time}', { time })
@@ -518,20 +561,29 @@ export function statusNoteInWords(note, context) {
 	if (!note.who) {
 		return ''
 	}
+	const vars = noteVars(note, context)
+	let text = note.template
+	for (const [name, value] of Object.entries(vars)) {
+		text = text.split(`{${name}}`).join(value)
+	}
+	return text.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * @param {{who: string, at: string}} note The name and the ISO moment.
+ * @param {{today: Date, locale?: string}} context Today and the page language.
+ * @return {{name: string, date: string, time: string}} The values of the template's places.
+ */
+function noteVars(note, context) {
 	const day = localDay(note.at)
 	const at = day ? new Date(note.at) : null
-	const vars = {
+	return {
 		name: note.who,
 		date: day
 			? dayInWords(day, localDay(context.today || new Date()), context.locale)
 			: '',
 		time: at ? shortClockTime(at, context.locale) : '',
 	}
-	let text = note.template
-	for (const [name, value] of Object.entries(vars)) {
-		text = text.split(`{${name}}`).join(value)
-	}
-	return text.replace(/\s+/g, ' ').trim()
 }
 
 /**
