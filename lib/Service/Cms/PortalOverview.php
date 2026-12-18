@@ -219,12 +219,12 @@ class PortalOverview {
 			$out['opensRow'] = $opensRow;
 		}
 
-		$omit = $this->omit(block: $block, type: $type);
+		$omit = $this->fieldNames(block: $block, type: $type, key: 'omit', forType: 'detail');
 		if ($omit !== []) {
 			$out['omit'] = $omit;
 		}
 
-		$columns = $this->columns(block: $block, type: $type);
+		$columns = $this->fieldNames(block: $block, type: $type, key: 'columns', forType: 'collection');
 		if ($columns !== []) {
 			$out['columns'] = $columns;
 		}
@@ -372,60 +372,39 @@ class PortalOverview {
 	}//end conditionValues()
 
 	/**
-	 * The fields a `detail` block leaves off its card, so the overview shows
-	 * the few facts its board draws and the record page keeps the rest.
+	 * The field names a block lists under `key`, only on the block type that
+	 * takes them: a `detail` block's `omit` (the fields its card leaves off, so
+	 * the overview shows the few facts its board draws) and a `collection`
+	 * block's `columns` (the collection's columns it draws, in that order, so
+	 * "Open tickets" shows the board's four while the tickets page keeps them
+	 * all, board conduction/PtHome).
 	 *
-	 * @param array<string, mixed> $block The declared block.
-	 * @param string               $type  Its type.
+	 * @param array<string, mixed> $block   The declared block.
+	 * @param string               $type    Its type.
+	 * @param string               $key     `omit` or `columns`.
+	 * @param string               $forType The block type that takes the key.
 	 *
-	 * @return list<string> The field names, possibly none.
+	 * @return list<string> The field names, once each, possibly none.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
-	 */
-	private function omit(array $block, string $type): array {
-		$omit = ($block['omit'] ?? null);
-		if ($type !== 'detail' || is_array($omit) === false) {
-			return [];
-		}
-
-		$fields = array_values(
-			array_filter(
-				array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $omit),
-				static fn (string $field): bool => $field !== ''
-			)
-		);
-
-		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
-	}//end omit()
-
-	/**
-	 * The columns a `collection` block draws, in its order: a pick of the
-	 * collection's own columns, so "Open tickets" on the overview shows the
-	 * board's four while the tickets page keeps them all (board conduction/PtHome).
-	 *
-	 * @param array<string, mixed> $block The declared block.
-	 * @param string               $type  Its type.
-	 *
-	 * @return list<string> The field names, possibly none.
-	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 	 */
-	private function columns(array $block, string $type): array {
-		$columns = ($block['columns'] ?? null);
-		if ($type !== 'collection' || is_array($columns) === false) {
+	private function fieldNames(array $block, string $type, string $key, string $forType): array {
+		$names = ($block[$key] ?? null);
+		if ($type !== $forType || is_array($names) === false) {
 			return [];
 		}
 
 		$fields = array_values(
 			array_unique(
 				array_filter(
-					array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $columns),
+					array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $names),
 					static fn (string $field): bool => $field !== ''
 				)
 			)
 		);
 
 		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
-	}//end columns()
+	}//end fieldNames()
 
 }//end class
