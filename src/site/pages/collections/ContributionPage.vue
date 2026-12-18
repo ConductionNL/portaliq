@@ -1053,6 +1053,7 @@ import {
 	rowsIn,
 	rowsInTab,
 	rowsMatching,
+	rowsWhere,
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
@@ -2710,7 +2711,7 @@ export default {
 			const rows = rowsMatching(
 				rowsInTab(
 					item.block.tabs,
-					this.rowsOf(item),
+					rowsWhere(item.block.where, this.rowsOf(item)),
 					this.chosenTabs[item.index],
 				),
 				item.block.search ? this.searchQueries[item.index] || '' : '',

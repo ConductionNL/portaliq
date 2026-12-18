@@ -224,7 +224,11 @@ class PortalOverview {
 			$out['omit'] = $omit;
 		}
 
-		return [...$out, ...$this->rowsOf(block: $block, display: ($out['display'] ?? ''))];
+		return [
+			...$out,
+			...$this->rowsOf(block: $block, display: ($out['display'] ?? '')),
+			...$this->where(block: $block, type: $type),
+		];
 	}//end options()
 
 	/**
@@ -248,6 +252,32 @@ class PortalOverview {
 	}//end rowsOf()
 
 	/**
+	 * The rows a `collection` block keeps: those whose `field` holds one of
+	 * the `in` values, so "Open tickets" lists only the open ones (boards
+	 * conduction/PtHome, commonground/PtStart).
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, array{field: string, in: list<string>}> `['where' => condition]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+	 */
+	private function where(array $block, string $type): array {
+		$when = ($block['where'] ?? null);
+		if ($type !== 'collection' || is_array($when) === false) {
+			return [];
+		}
+
+		$condition = $this->condition(when: $when);
+		if ($condition === null) {
+			return [];
+		}
+
+		return ['where' => $condition];
+	}//end where()
+
+	/**
 	 * The row a `detail` block opens on: the first whose `field` holds one of
 	 * the `in` values (blockLayout's `opensRow`), so the overview shows one
 	 * record as a card ('Je omgeving', board conduction/PtOverview).
@@ -261,7 +291,22 @@ class PortalOverview {
 	 */
 	private function opensRow(array $block, string $type): ?array {
 		$when = ($block['opensRow'] ?? null);
-		if ($type !== 'detail' || is_array($when) === false || is_array(($when['in'] ?? null)) === false) {
+		if ($type !== 'detail' || is_array($when) === false) {
+			return null;
+		}
+
+		return $this->condition(when: $when);
+	}//end opensRow()
+
+	/**
+	 * A `{field, in}` condition, well formed, or null.
+	 *
+	 * @param array<mixed> $when The declared condition.
+	 *
+	 * @return array{field: string, in: list<string>}|null The condition, or null.
+	 */
+	private function condition(array $when): ?array {
+		if (is_array(($when['in'] ?? null)) === false) {
 			return null;
 		}
 
@@ -277,7 +322,7 @@ class PortalOverview {
 		}
 
 		return ['field' => $field, 'in' => array_slice($values, 0, self::OPENS_ROW_VALUES)];
-	}//end opensRow()
+	}//end condition()
 
 	/**
 	 * The fields a `detail` block leaves off its card, so the overview shows

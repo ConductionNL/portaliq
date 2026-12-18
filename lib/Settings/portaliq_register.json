@@ -4742,6 +4742,29 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
+                                "where": {
+                                    "title": "Keeps rows",
+                                    "type": "object",
+                                    "description": "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).",
+                                    "properties": {
+                                        "field": {
+                                            "type": "string",
+                                            "maxLength": 64,
+                                            "title": "Field",
+                                            "description": "Field the condition reads."
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "maxItems": 20,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "title": "Values",
+                                            "description": "Values a kept row holds."
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",

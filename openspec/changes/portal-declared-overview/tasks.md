@@ -30,4 +30,6 @@
 - [x] 5.4 A `collection` block with `display: tiles` draws its rows as status tiles: `PortalOverview`
       keeps the block's `rows`, `CollectionTable` lays the list out as a grid (the render of 18 Dec
       showed the health block as a raw table).
+- [x] 5.5 A `collection` block may keep only the rows it names (`where: {field, in}`); both client
+      portals' "Open tickets" keep the open statuses (the render of 18 Dec listed a resolved one).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

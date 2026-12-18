@@ -153,3 +153,22 @@ test('without tiles the list keeps its pill and draws no mark', async () => {
 	assert.doesNotMatch(html, /collection-tile-mark/)
 	assert.doesNotMatch(html, /pq-collection-table__list--tiles/)
 })
+
+// portal-declared-overview 5.5: a block keeps only the rows its `where` names,
+// so the overview's "Open tickets" leaves a resolved one out.
+test('a block keeps the rows its where names; without a usable condition, all rows', async () => {
+	const { rowsWhere } = await import('../src/site/lib/blockLayout.js')
+	const tickets = [
+		{ id: '1', status: 'open' },
+		{ id: '2', status: 'resolved' },
+		{ id: '3', status: 'awaiting_customer' },
+	]
+	const open = { field: 'status', in: ['new', 'open', 'in_progress', 'awaiting_customer'] }
+	assert.deepEqual(rowsWhere(open, tickets).map((row) => row.id), ['1', '3'])
+	assert.equal(rowsWhere(null, tickets).length, 3)
+	assert.equal(rowsWhere({ field: 'status', in: [] }, tickets).length, 3)
+	assert.equal(rowsWhere({ in: ['open'] }, tickets).length, 3)
+	assert.deepEqual(rowsWhere(open, null), [])
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /rowsWhere\(item\.block\.where, this\.rowsOf\(item\)\)/, 'the table reads the kept rows')
+})

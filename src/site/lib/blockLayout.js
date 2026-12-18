@@ -985,6 +985,27 @@ export function rowsInTab(tabs, rows, chosen) {
 }
 
 /**
+ * The rows a block keeps by its own condition (`where: {field, in}`), such as
+ * an overview's "Open tickets" that lists only the open ones (boards
+ * conduction/PtHome, commonground/PtStart). Without a usable condition, all
+ * rows.
+ *
+ * @param {{field: string, in: Array<string>}|null|undefined} where The block's condition.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<object>}
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+ */
+export function rowsWhere(where, rows) {
+	const all = Array.isArray(rows) ? rows : []
+	const field = typeof where?.field === 'string' ? where.field : ''
+	if (field === '' || !Array.isArray(where?.in) || where.in.length === 0) {
+		return all
+	}
+	const values = where.in.map(String)
+	return all.filter((row) => values.includes(String(row?.[field] ?? '')))
+}
+
+/**
  * The id of the tab a table shows: the chosen one when it exists, else the first.
  *
  * @param {{items: Array<object>}} tabs The block's tabs.

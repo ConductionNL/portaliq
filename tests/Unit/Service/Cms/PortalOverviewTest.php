@@ -203,6 +203,34 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testATilesBlockKeepsHowItsRowsRead()
 
+	/**
+	 * A collection block keeps the rows it names; a malformed condition, or one on another block type, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockKeepsTheRowsItNames(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$where   = ['field' => 'status', 'in' => ['open', '', 7, 'awaiting_customer']];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$tickets, 'where' => $where],
+				['type' => 'collection', ...$tickets, 'where' => ['field' => 'status']],
+				['type' => 'detail', ...$tickets, 'where' => $where],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$tickets, 'where' => ['field' => 'status', 'in' => ['open', 'awaiting_customer']]],
+				['type' => 'collection', ...$tickets],
+				['type' => 'detail', ...$tickets],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockKeepsTheRowsItNames()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));
