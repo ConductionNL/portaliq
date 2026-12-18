@@ -486,7 +486,7 @@ export function withKindField(fields, hideKind = false) {
  */
 export function withAddressFields(fields, search) {
 	const own = Array.isArray(fields) ? [...fields] : []
-	for (const key of new URLSearchParams(search || '').keys()) {
+	for (const key of new URLSearchParams(search).keys()) {
 		const field = key.startsWith('f.') ? key.slice(2) : ''
 		if (isAddressField(field, own)) {
 			own.push(field)
