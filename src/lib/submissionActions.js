@@ -74,11 +74,44 @@ export function conversationName(submission) {
  */
 export function roomAddress(room) {
 	const url = String(room?.url ?? '')
-	if (url.startsWith('/') || /^https:\/\//i.test(url)) {
+	if (isOpenable(url)) {
 		return url
 	}
-	const token = String(room?.roomToken ?? room?.token ?? '').trim()
-	return token === '' ? '' : `/index.php/call/${encodeURIComponent(token)}`
+	const token = tokenOf(room)
+	return token === '' ? '' : callAddress(token)
+}
+
+/**
+ * @param {object} room A linked room.
+ * @return {string} Its Talk token, '' for none.
+ */
+function tokenOf(room) {
+	return String(room?.roomToken ?? room?.token ?? '').trim()
+}
+
+/**
+ * @param {string} token A Talk room token.
+ * @return {string} The address of the call.
+ */
+function callAddress(token) {
+	return `/index.php/call/${encodeURIComponent(token)}`
+}
+
+/**
+ * @param {string} url A room's address.
+ * @return {boolean} Whether it is a path of this server or an https address.
+ */
+function isOpenable(url) {
+	return url.startsWith('/') || /^https:\/\//i.test(url)
+}
+
+/**
+ * @param {string|null} chosen The form the employee chose.
+ * @param {Array<{id: string}>} options The forms offered.
+ * @return {boolean} Whether one was chosen and it is among the offered.
+ */
+function isOffered(chosen, options) {
+	return Boolean(chosen) && options.some((option) => option.id === chosen)
 }
 
 /**
@@ -179,6 +212,60 @@ export function createSubmissionHandlers({
 		return formOptions(portals, await rowsAt(FORM_BINDINGS_PATH))
 	}
 
+	const failStart = () => {
+		notifyError(translate('The conversation could not be started.'))
+		return false
+	}
+	const createRoom = async (item, links) => {
+		const { data } = await post(links + '/new', {
+			name: conversationName(item) || translate('Submission'),
+			description: '',
+			type: GROUP_ROOM,
+		})
+		return roomAddress(data?.link ?? data) || (await linkedRoomOf(links))
+	}
+	const openRoom = async (item, id) => {
+		const links = generateUrl(SUBMISSION_PATH + encodeURIComponent(id) + '/talk')
+		const linked = await linkedRoomOf(links)
+		if (linked) {
+			open(linked)
+			return true
+		}
+		const created = await createRoom(item, links)
+		if (!created) {
+			return false
+		}
+		open(created)
+		return true
+	}
+	const optionsOrNotify = async (id, organisation) => {
+		let options
+		try {
+			options = await formOptionsFor(id, organisation)
+		} catch {
+			notifyError(translate('The request forms could not be loaded.'))
+			return null
+		}
+		if (options.length === 0) {
+			notifyError(translate('This portal has no request forms to link.'))
+			return null
+		}
+		return options
+	}
+	const storeBinding = async (id, formBinding) => {
+		try {
+			await patch(generateUrl(SUBMISSION_PATH + encodeURIComponent(id)), {
+				formBinding,
+			})
+		} catch {
+			notifyError(translate('The form could not be linked.'))
+			return false
+		}
+		notify(translate('The form is linked.'))
+		reload()
+		return true
+	}
+
 	return {
 		/**
 		 * `Gesprek in Talk`: open the submission's linked room, or start one
@@ -191,34 +278,12 @@ export function createSubmissionHandlers({
 		async startSubmissionConversation({ item }) {
 			const id = idOf(item)
 			if (id === '') {
-				notifyError(translate('The conversation could not be started.'))
-				return false
+				return failStart()
 			}
-			const links = generateUrl(
-				SUBMISSION_PATH + encodeURIComponent(id) + '/talk',
-			)
 			try {
-				const linked = await linkedRoomOf(links)
-				if (linked) {
-					open(linked)
-					return true
-				}
-				const { data } = await post(links + '/new', {
-					name: conversationName(item) || translate('Submission'),
-					description: '',
-					type: GROUP_ROOM,
-				})
-				const created =
-					roomAddress(data?.link ?? data) || (await linkedRoomOf(links))
-				if (!created) {
-					notifyError(translate('The conversation could not be started.'))
-					return false
-				}
-				open(created)
-				return true
+				return (await openRoom(item, id)) || failStart()
 			} catch {
-				notifyError(translate('The conversation could not be started.'))
-				return false
+				return failStart()
 			}
 		},
 
@@ -233,32 +298,15 @@ export function createSubmissionHandlers({
 		async linkSubmissionForm({ item }) {
 			const id = idOf(item)
 			const organisation = String(item?.organisation ?? '').trim()
-			let options
-			try {
-				options = await formOptionsFor(id, organisation)
-			} catch {
-				notifyError(translate('The request forms could not be loaded.'))
-				return false
-			}
-			if (options.length === 0) {
-				notifyError(translate('This portal has no request forms to link.'))
+			const options = await optionsOrNotify(id, organisation)
+			if (options === null) {
 				return false
 			}
 			const chosen = await chooseForm(options, String(item?.formBinding ?? ''))
-			if (!chosen || !options.some((option) => option.id === chosen)) {
+			if (!isOffered(chosen, options)) {
 				return false
 			}
-			try {
-				await patch(generateUrl(SUBMISSION_PATH + encodeURIComponent(id)), {
-					formBinding: chosen,
-				})
-			} catch {
-				notifyError(translate('The form could not be linked.'))
-				return false
-			}
-			notify(translate('The form is linked.'))
-			reload()
-			return true
+			return storeBinding(id, chosen)
 		},
 	}
 }
