@@ -543,7 +543,8 @@ function clauseText(clause, counters, lang, base) {
  * @return {object} The wording (`one`, `other`).
  */
 function wordingOf(clause, lang, base) {
-	const labels = clause.labels && typeof clause.labels === 'object' ? clause.labels : {}
+	const labels =
+		clause.labels && typeof clause.labels === 'object' ? clause.labels : {}
 	return labels[lang] || labels[base] || clause
 }
 

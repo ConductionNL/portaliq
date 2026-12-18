@@ -57,7 +57,8 @@ function authoredTile(tile, index) {
 	if (label === '' || app === '' || collection === '') {
 		return null
 	}
-	const narrowed = tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where)
+	const narrowed =
+		tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where)
 	return {
 		key: text(tile.key) || `${app}:${collection}:${index}`,
 		label,

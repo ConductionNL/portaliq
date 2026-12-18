@@ -55,7 +55,10 @@ export function sourceOf(source) {
 		app: textOf(source.app),
 		collection,
 		field,
-		aggregate: field !== '' && AGGREGATES.includes(source.aggregate) ? source.aggregate : '',
+		aggregate:
+			field !== '' && AGGREGATES.includes(source.aggregate)
+				? source.aggregate
+				: '',
 		decimals: decimalsOf(source.decimals),
 		suffix: textOf(source.suffix),
 		where: whereOf(source.where),

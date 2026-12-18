@@ -66,7 +66,11 @@ function viewingActions(context, t) {
 		{ key: 'add', label: t('Add widget… (while editing)'), disabled: true },
 		place('pages', t('Pages…')),
 		place('menu', t('Menu…')),
-		linkOrNothing('designer', t('Open in the admin environment'), context.designerUrl),
+		linkOrNothing(
+			'designer',
+			t('Open in the admin environment'),
+			context.designerUrl,
+		),
 	].filter(Boolean)
 }
 

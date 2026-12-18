@@ -222,7 +222,10 @@ function stepsOf(form, declared) {
 		.map((step) =>
 			step.review === true
 				? step
-				: { ...step, fields: step.fields.filter((f) => declared.includes(f)) },
+				: {
+						...step,
+						fields: step.fields.filter((f) => declared.includes(f)),
+					},
 		)
 		.filter((step) => step.review === true || step.fields.length > 0)
 }
@@ -250,7 +253,10 @@ function wordField(action, field, words, configs, providers) {
 		if (shaped.length > 0) {
 			providers[field] = {
 				...providers[field],
-				options: [...shaped.map((s) => ({ ...s })), ...restOf(known, shaped)],
+				options: [
+					...shaped.map((s) => ({ ...s })),
+					...restOf(known, shaped),
+				],
 			}
 			config.choiceOptions = shaped.map((s) => s.value)
 		}

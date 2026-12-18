@@ -286,7 +286,8 @@ function segmentsOf(run) {
 	for (let index = 0; index < cuts.length - 1; index++) {
 		const widgets = cells
 			.filter(
-				({ cell }) => cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1],
+				({ cell }) =>
+					cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1],
 			)
 			.map(({ widget }) => widget)
 		if (widgets.length > 0) {

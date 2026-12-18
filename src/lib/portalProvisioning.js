@@ -175,7 +175,10 @@ function refusalOf(error) {
 		return 'Only an instance administrator can add a portal.'
 	}
 	const code = String(error?.response?.data?.error || '')
-	return REFUSALS[code] || 'The portal could not be written. Nothing else was created.'
+	return (
+		REFUSALS[code]
+		|| 'The portal could not be written. Nothing else was created.'
+	)
 }
 
 /**
