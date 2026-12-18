@@ -121,7 +121,16 @@ export function fieldInput(action, field, options) {
 	if (Array.isArray(options) || providers[field]) {
 		return 'select'
 	}
-	const config = fieldConfig(action, field)
+	return textInputOf(fieldConfig(action, field))
+}
+
+/**
+ * The input of a field that is no file and has no options.
+ *
+ * @param {{size?: string, input?: string}} config The field config.
+ * @return {string} 'textarea' for a large field, else the hinted input or 'text'.
+ */
+function textInputOf(config) {
 	if (config.size === 'large' || config.size === 'full') {
 		return 'textarea'
 	}
@@ -180,17 +189,21 @@ export function withSingleOptions(action, values, options) {
 	const out = { ...(values || {}) }
 	for (const field of formFields(action)) {
 		const only = singleOption(action, { field, options })
-		const current = out[field]
-		if (
-			(current === undefined || current === null || String(current) === '')
-			&& only !== undefined
-			&& only !== null
-			&& String(only) !== ''
-		) {
+		if (isUnset(out[field]) && !isUnset(only)) {
 			out[field] = String(only)
 		}
 	}
 	return out
+}
+
+/**
+ * Whether a value is missing: undefined, null or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it is.
+ */
+function isUnset(value) {
+	return value === undefined || value === null || String(value) === ''
 }
 
 /**
@@ -359,21 +372,32 @@ export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
 	const body = {}
 	for (const field of formFields(action)) {
-		if (files.includes(field)) {
-			continue
-		}
-		const input = fieldInput(action, field, options[field])
-		const value = sentAnswer(
-			valueTypeOf(action, field),
-			input,
-			sentValue(input, (values || {})[field]),
-		)
+		const value = files.includes(field)
+			? undefined
+			: sentField(action, field, { values, options })
 		if (value !== undefined) {
 			body[field] = value
 		}
 	}
 	// A one-day answer to a range question sends its day as the end too (REQ-SDR-001).
 	return withRangeEnds(action, values, body)
+}
+
+/**
+ * One field's value as the body carries it, or undefined when it is left out.
+ *
+ * @param {object} action The action.
+ * @param {string} field The field.
+ * @param {{values: Record<string, string>|null, options: Record<string, Array>}} ask The typed values and resolved options.
+ * @return {string|number|boolean|Array<string>|undefined} The value.
+ */
+function sentField(action, field, { values, options }) {
+	const input = fieldInput(action, field, options[field])
+	return sentAnswer(
+		valueTypeOf(action, field),
+		input,
+		sentValue(input, (values || {})[field]),
+	)
 }
 
 /**
@@ -389,14 +413,24 @@ export function formBody(action, values, options = {}) {
  * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 function sentAnswer(type, input, text) {
-	const empty = text.trim() === ''
-	if (empty && (UNANSWERED_LEFT_OUT.includes(input) || type !== 'string')) {
+	if (text.trim() === '' && isLeftOutWhenEmpty(type, input)) {
 		return undefined
 	}
 	if (type === 'array') {
 		return [text]
 	}
 	return type === 'string' ? text : typedValue(type, text)
+}
+
+/**
+ * Whether an unanswered field of a type and input is left out of the body.
+ *
+ * @param {string} type The value type.
+ * @param {string} input The input kind.
+ * @return {boolean} True when it is.
+ */
+function isLeftOutWhenEmpty(type, input) {
+	return UNANSWERED_LEFT_OUT.includes(input) || type !== 'string'
 }
 
 /**
@@ -464,19 +498,48 @@ function fieldError(field, { action, values, files, translate, fileNames }) {
 	const config = fieldConfig(action, field)
 	const label = fieldLabel(action, field)
 	const own = ownRequiredMessage(config)
+	const required = config.required === true
 	if (fileNames.includes(field)) {
-		const missing = config.required === true && (files[field] || []).length === 0
-		return missing
-			? own || translate('Please choose a file for {field}.', { field: label })
-			: null
+		return fileError(
+			{ required, own, label },
+			(files[field] || []).length,
+			translate,
+		)
 	}
 	const value = values[field]
 	if (isBlank(value)) {
-		return config.required === true
-			? own || translate('{field} is required.', { field: label })
-			: null
+		return requiredError({ required, own, label }, translate)
 	}
 	return answerError(action, field, value, translate, label)
+}
+
+/**
+ * The error of a file field: a required one with no file picked.
+ *
+ * @param {{required: boolean, own: string, label: string}} field Whether it is required, the app's own words and its label.
+ * @param {number} picked How many files are picked.
+ * @param {(key: string, vars?: object) => string} translate The translator.
+ * @return {string|null} The message, or null.
+ */
+function fileError({ required, own, label }, picked, translate) {
+	if (!required || picked > 0) {
+		return null
+	}
+	return own || translate('Please choose a file for {field}.', { field: label })
+}
+
+/**
+ * The error of an empty field: a required one.
+ *
+ * @param {{required: boolean, own: string, label: string}} field Whether it is required, the app's own words and its label.
+ * @param {(key: string, vars?: object) => string} translate The translator.
+ * @return {string|null} The message, or null.
+ */
+function requiredError({ required, own, label }, translate) {
+	if (!required) {
+		return null
+	}
+	return own || translate('{field} is required.', { field: label })
 }
 
 /**
@@ -750,16 +813,33 @@ export function proposalStateKey(state) {
  */
 export function endpointFileSlot(action) {
 	const files = action && action.files
-	if (
-		!action
-		|| action.type !== 'endpoint-forward'
-		|| !files
-		|| typeof files.field !== 'string'
-		|| files.field === ''
-	) {
+	if (action?.type !== 'endpoint-forward' || !hasFileField(files)) {
 		return null
 	}
 	return files
+}
+
+/**
+ * Whether a `files` declaration names its field.
+ *
+ * @param {object|undefined} files The declaration.
+ * @return {boolean} True when `field` is a non-empty string.
+ */
+function hasFileField(files) {
+	return Boolean(files) && typeof files.field === 'string' && files.field !== ''
+}
+
+/**
+ * Whether a picked file is larger than the slot's limit.
+ *
+ * @param {File|null} file The file.
+ * @param {{maxBytes: number}} slot The slot.
+ * @return {boolean} True when it is.
+ */
+function isTooLarge(file, slot) {
+	return (
+		Number.isInteger(slot.maxBytes) && Boolean(file) && file.size > slot.maxBytes
+	)
 }
 
 /**
@@ -777,10 +857,7 @@ export function fileSlotRefusal(slot, files) {
 	if (Number.isInteger(slot.max) && picked.length > slot.max) {
 		return { key: 'Add up to {max} files.', vars: { max: slot.max } }
 	}
-	const large = picked.filter(
-		(file) =>
-			Number.isInteger(slot.maxBytes) && file && file.size > slot.maxBytes,
-	)
+	const large = picked.filter((file) => isTooLarge(file, slot))
 	if (large.length > 0) {
 		return {
 			key: 'These files are too large: {files}',
