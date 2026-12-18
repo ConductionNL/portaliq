@@ -54,19 +54,23 @@ function stringOr(value) {
 /** How a field figure folds its rows: average a number, or the next date. */
 const AGGREGATES = ['mean', 'soonest']
 
+/** How a field figure writes its number: `bytes` as kB, MB, GB or TB. */
+const FORMATS = ['bytes']
+
+/** The units of a byte count, each a thousand times the one before. */
+const BYTE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB']
+
 /**
  * The source of a figure, or null: `{app, collection, field, aggregate,
- * decimals, suffix, where}`. A source needs a collection; `where` is
- * `{field, in: [...]}`; `aggregate` (mean, soonest) only goes with a field.
+ * decimals, suffix, format, where}`. A source needs a collection; `where` is
+ * `{field, in: [...]}`; `aggregate` (mean, soonest) and `format` (bytes)
+ * only go with a field.
  *
  * @param {object|null} source The figure's `source`.
  * @return {object|null} The source.
  */
 export function sourceOf(source) {
-	if (!source || typeof source !== 'object' || Array.isArray(source)) {
-		return null
-	}
-	const collection = textOf(source.collection)
+	const collection = isPlainObject(source) ? textOf(source.collection) : ''
 	if (collection === '') {
 		return null
 	}
@@ -78,8 +82,96 @@ export function sourceOf(source) {
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
 		suffix: textOf(source.suffix),
+		format: formatOf(source, field),
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that is not an array.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {object} source The figure's `source`.
+ * @param {string} field The source's field.
+ * @return {string} The format when the source has a field and it is known, else ''.
+ */
+function formatOf(source, field) {
+	return field !== '' && FORMATS.includes(source.format) ? source.format : ''
+}
+
+/**
+ * A byte count in the page language with the largest unit that keeps it at
+ * one or more, in steps of a thousand ("1,84 TB", "612 GB"), with at most
+ * two decimals and none for bytes.
+ *
+ * @param {number} bytes The byte count.
+ * @param {string} locale The page language.
+ * @return {string} The text.
+ */
+export function bytesText(bytes, locale) {
+	let value = Math.abs(bytes)
+	let unit = 0
+	while (value >= 1000 && unit < BYTE_UNITS.length - 1) {
+		value /= 1000
+		unit++
+	}
+	const decimals = unit === 0 ? 0 : 2
+	const text = numberText(bytes < 0 ? -value : value, { decimals, locale })
+	return `${text} ${BYTE_UNITS[unit]}`
+}
+
+/**
+ * @param {number} value The number.
+ * @param {{decimals: number, locale: string}} format The most decimals to show and the page language.
+ * @return {string} The number in the page language, in plain digits when the language is unknown.
+ */
+function numberText(value, { decimals, locale }) {
+	try {
+		return new Intl.NumberFormat(locale || 'nl', {
+			maximumFractionDigits: decimals,
+		}).format(value)
+	} catch {
+		return String(Number(value.toFixed(decimals)))
+	}
+}
+
+/**
+ * A first-row field value written the way its source asks: a number as bytes
+ * for `format: bytes`, anything else as it is.
+ *
+ * @param {object} source The figure's source.
+ * @param {{value: unknown, locale: string}} reading The field's value and the page language.
+ * @return {unknown} The value to show.
+ */
+function formattedValue(source, { value, locale }) {
+	const number = bytesInput(source, value)
+	return number === null ? value : bytesText(number, locale)
+}
+
+/**
+ * @param {object} source The figure's source.
+ * @param {unknown} value The field's value.
+ * @return {number|null} The value as a byte count when the source asks for bytes and it is a number, else null.
+ */
+function bytesInput(source, value) {
+	return source.format === 'bytes' ? finiteNumber(value) : null
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {number|null} The value as a finite number, or null for a boolean, null, '' or anything not a number.
+ */
+function finiteNumber(value) {
+	if (typeof value === 'boolean' || value === null || value === '') {
+		return null
+	}
+	const number = Number(value)
+	return Number.isFinite(number) ? number : null
 }
 
 /**
@@ -300,6 +392,17 @@ function matchingRows(source, rows) {
 }
 
 /**
+ * A field's value as a figure reads it: a list as how many entries it
+ * holds ("12" apps), anything else as it is.
+ *
+ * @param {unknown} value The field's value.
+ * @return {unknown} The length of a list, else the value.
+ */
+function countedValue(value) {
+	return Array.isArray(value) ? value.length : value
+}
+
+/**
  * One field of the first row as a figure's value, or the empty value.
  *
  * @param {unknown} value The field's value in the first row.
@@ -346,7 +449,8 @@ function foldedValue(source, { rows, locale, now }) {
 
 /**
  * The value a figure shows: a count of the rows (that match `where`), one
- * field of the first row, or a field folded over the matching rows (the
+ * field of the first row (a list field as its length, a number as bytes for
+ * `format: bytes`), or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
  * a source, while the rows are unknown or when they could not be read.
  *
@@ -384,9 +488,19 @@ function readFigure(source, { rows, empty, locale, now }) {
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		return firstFieldValue(rows[0]?.[source.field], empty)
+		return firstRowFigure(source, { rows, empty, locale })
 	}
 	return { value: String(matching.length), known: true }
+}
+
+/**
+ * @param {object} source The figure's source, with a field.
+ * @param {{rows: Array<object>, empty: {value: string, known: boolean}, locale: string}} context The source's rows, the empty value and the page language.
+ * @return {{value: string, known: boolean}} The first row's field, formatted.
+ */
+function firstRowFigure(source, { rows, empty, locale }) {
+	const value = countedValue(rows[0]?.[source.field])
+	return firstFieldValue(formattedValue(source, { value, locale }), empty)
 }
 
 /**

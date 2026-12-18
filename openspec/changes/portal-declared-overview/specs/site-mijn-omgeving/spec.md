@@ -26,7 +26,8 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 
 The `figures` block MUST show each figure with its label and value. A figure's value MUST come from
 the collection it names: a count of its rows, a count of the rows that match a filter, or one field
-of its first row. A figure without a source, or whose source cannot be read, MUST show the portal's
+of its first row, a byte count written as kB, MB, GB or TB when the source says `format: bytes`.
+A figure without a source, or whose source cannot be read, MUST show the portal's
 empty value for it and MUST NOT show an error or a zero. While a figure shows its empty value it MUST
 show its own `emptyNote` under it, or no note, never the note written for a value. A figure MAY name a
 `state` (board conduction/PtHome: "Gepland"); it MUST be shown beside the label only while the
@@ -70,6 +71,20 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** three of the organisation's tickets are open
 - **WHEN** the overview renders
 - **THEN** the figure shows 3
+
+#### Scenario: A figure counts the apps of the environment
+
+- **GIVEN** the figure "Apps" reads the field `apps` of the first row of `clientEnvironments`
+- **AND** the organisation's environment lists twelve apps
+- **WHEN** the overview renders
+- **THEN** the figure shows 12
+
+#### Scenario: A figure writes a byte count as storage
+
+- **GIVEN** the figure "Opslag" reads the field `storageUsedBytes` of the first row of `clientEnvironments` with `format: bytes`
+- **AND** the organisation's environment uses 1840000000000 bytes
+- **WHEN** the overview renders in Dutch
+- **THEN** the figure shows "1,84 TB"
 
 ### Requirement: A detail block on the overview opens on one record
 

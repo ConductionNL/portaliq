@@ -64,6 +64,11 @@ class PortalOverviewFigures {
 	private const AGGREGATES = ['mean', 'soonest'];
 
 	/**
+	 * How a field figure writes its value: `bytes` as kB, MB, GB or TB.
+	 */
+	private const FORMATS = ['bytes'];
+
+	/**
 	 * The most decimals a `mean` figure shows.
 	 */
 	private const MAX_DECIMALS = 3;
@@ -154,8 +159,9 @@ class PortalOverviewFigures {
 
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
-	 * suffix?, where?}`, or null without app or collection. `aggregate`
-	 * (mean, soonest) only stands beside a field.
+	 * suffix?, format?, where?}`, or null without app or collection.
+	 * `aggregate` (mean, soonest) and `format` (bytes) only stand beside a
+	 * field.
 	 *
 	 * @param mixed $source The figure's `source`.
 	 *
@@ -172,29 +178,72 @@ class PortalOverviewFigures {
 			return null;
 		}
 
-		$out   = ['app' => $app, 'collection' => $collection];
-		$field = $this->identifier(value: ($source['field'] ?? ''));
-		if ($field !== '') {
-			$out['field'] = $field;
-			$out = [...$out, ...$this->aggregate(source: $source)];
-		}
-
-		$where = ($source['where'] ?? null);
-		if (is_array($where) === true && is_array(($where['in'] ?? null)) === true) {
-			$whereField = $this->identifier(value: ($where['field'] ?? ''));
-			$values     = array_values(
-				array_filter(
-					array_map(fn (mixed $value): string => $this->text(value: $value), $where['in']),
-					static fn (string $value): bool => $value !== ''
-				)
-			);
-			if ($whereField !== '' && $values !== []) {
-				$out['where'] = ['field' => $whereField, 'in' => array_slice($values, 0, self::MAX_WHERE_VALUES)];
-			}
+		$out   = ['app' => $app, 'collection' => $collection, ...$this->fieldPart(source: $source)];
+		$where = $this->where(source: $source);
+		if ($where !== []) {
+			$out['where'] = $where;
 		}
 
 		return $out;
 	}//end source()
+
+	/**
+	 * A source's field, with its fold and format, or [] without a field.
+	 *
+	 * @param array<mixed> $source The figure's `source`.
+	 *
+	 * @return array<string, mixed> The field part.
+	 */
+	private function fieldPart(array $source): array {
+		$field = $this->identifier(value: ($source['field'] ?? ''));
+		if ($field === '') {
+			return [];
+		}
+
+		$out    = ['field' => $field, ...$this->aggregate(source: $source)];
+		$format = $this->identifier(value: ($source['format'] ?? ''));
+		if (in_array($format, self::FORMATS, true) === true) {
+			$out['format'] = $format;
+		}
+
+		return $out;
+	}//end fieldPart()
+
+	/**
+	 * A source's `where`, `{field, in: [...]}`, or [] when it is not one.
+	 *
+	 * @param array<mixed> $source The figure's `source`.
+	 *
+	 * @return array<string, mixed> The filter.
+	 */
+	private function where(array $source): array {
+		$where = ($source['where'] ?? null);
+		if (is_array($where) === false || is_array(($where['in'] ?? null)) === false) {
+			return [];
+		}
+
+		$field  = $this->identifier(value: ($where['field'] ?? ''));
+		$values = $this->whereValues(values: $where['in']);
+		if ($field === '' || $values === []) {
+			return [];
+		}
+
+		return ['field' => $field, 'in' => $values];
+	}//end where()
+
+	/**
+	 * A `where`'s `in` values as non-empty texts, capped at the most a filter takes.
+	 *
+	 * @param array<mixed> $values The `in` values.
+	 *
+	 * @return list<string> The values.
+	 */
+	private function whereValues(array $values): array {
+		$texts = array_map(fn (mixed $value): string => $this->text(value: $value), $values);
+		$texts = array_values(array_filter($texts, static fn (string $value): bool => $value !== ''));
+
+		return array_slice($texts, 0, self::MAX_WHERE_VALUES);
+	}//end whereValues()
 
 	/**
 	 * A field figure's fold: `{aggregate, decimals?, suffix?}`, or [] when

@@ -515,6 +515,11 @@
 						"note": "gebruikers actief",
 						"notes": {
 							"en": "active users"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "usersActive30d"
 						}
 					},
 					{
@@ -530,6 +535,12 @@
 						"note": "opslag in gebruik",
 						"notes": {
 							"en": "storage in use"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "storageUsedBytes",
+							"format": "bytes"
 						}
 					},
 					{
@@ -545,6 +556,11 @@
 						"note": "apps aan",
 						"notes": {
 							"en": "apps on"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "apps"
 						}
 					},
 					{
