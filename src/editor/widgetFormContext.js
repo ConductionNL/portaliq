@@ -63,13 +63,34 @@ export function configuresOnAdd(
 	if (!placement || !formFor(placement.widgetKey)) {
 		return false
 	}
-	const fields = fieldsFor(placement.widgetKey) || []
 	const content = placement.props || {}
-	if (missingRequired(fields, content).length > 0) {
-		return true
-	}
+	return (
+		hasMissingRequired(placement.widgetKey, content, {
+			fieldsFor,
+			missingRequired,
+		}) || isMissingDestination(lacksDestination, placement.widgetKey, content)
+	)
+}
+
+/**
+ * @param {string} widgetKey The widget.
+ * @param {object} content Its content.
+ * @param {{fieldsFor: Function, missingRequired: Function}} lookups The field lookups.
+ * @return {boolean} Whether a required field is empty.
+ */
+function hasMissingRequired(widgetKey, content, { fieldsFor, missingRequired }) {
+	return missingRequired(fieldsFor(widgetKey) || [], content).length > 0
+}
+
+/**
+ * @param {Function|undefined} lacksDestination Tells whether a widget lacks its destination.
+ * @param {string} widgetKey The widget.
+ * @param {object} content Its content.
+ * @return {boolean} Whether the check exists and says it lacks one.
+ */
+function isMissingDestination(lacksDestination, widgetKey, content) {
 	return (
 		typeof lacksDestination === 'function'
-		&& lacksDestination(placement.widgetKey, content)
+		&& lacksDestination(widgetKey, content)
 	)
 }
