@@ -92,8 +92,8 @@ import {
 	recordRevisionOf,
 	refreshRecordAnswer,
 } from './recordAnswer.js'
-import { mijnTranslator } from './rows.js'
 import { stepMoment } from './stepMoment.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003

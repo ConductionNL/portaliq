@@ -210,7 +210,7 @@ import {
 	learnMandates,
 } from '../../components/e/actingFor.js'
 import { caseCard } from '../../components/mijn/cases.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { EVERYONE, mergedAnswer, readsFor } from './caseParties.js'
 import { longDate, readerLocale } from './format.js'
 

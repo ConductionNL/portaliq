@@ -380,7 +380,7 @@ import {
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
-import { mijnTranslator } from '../mijn/rows.js'
+import { mijnTranslator } from '../mijn/translator.js'
 import {
 	collectionProviders,
 	endpointFileSlot,

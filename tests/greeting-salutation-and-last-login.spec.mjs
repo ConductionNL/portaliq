@@ -16,7 +16,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { greetingFor, lastLoginLineOf, salutationOf } from '../src/site/components/mijn/greeting.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 
 const esther = {
 	displayName: 'Esther van Dam',

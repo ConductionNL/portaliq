@@ -94,7 +94,7 @@
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { authoredSources, recordRows } from './records.js'
 

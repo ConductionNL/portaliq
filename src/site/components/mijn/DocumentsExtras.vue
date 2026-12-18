@@ -62,7 +62,7 @@
 import FileItem from './FileItem.vue'
 import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { paperLine } from './documents.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2

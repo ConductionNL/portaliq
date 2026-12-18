@@ -203,7 +203,7 @@
 <script>
 import icons from '../../lib/menuIcons.js'
 import { lineParts } from './blockNotes.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block

@@ -110,7 +110,7 @@ import { redirectTarget } from '../../../shared/rowAction.js'
 import { withActionForm } from '../../lib/actionForm.js'
 import { forwardApi } from '../../lib/residentActions.js'
 import { residentAuthBase, residentToken } from '../../lib/residentSession.js'
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 import { asksInput, forwardResult, isEndpointAction } from './forms.js'
 
 /**

@@ -26,7 +26,7 @@ import {
 	newestMessagesFirst,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'

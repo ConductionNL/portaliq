@@ -345,7 +345,9 @@ import {
 	homeSectionsOf,
 	ownTasksBlock,
 } from './home.js'
-import { deadlineBadge, mijnTranslator, siteHref } from './rows.js'
+import { deadlineBadge } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007

@@ -8,11 +8,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
-import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
-import strings from './strings.js'
-
-/** The languages this folder's words are written in. */
-const CARRIED = Object.keys(strings)
+import { formatTag } from '../../../shared/readingLanguage.js'
+import { CARRIED, pageLanguage } from './translator.js'
 
 /** From this many days out a deadline counts down in days. */
 export const COUNTDOWN_DAYS = 7
@@ -21,47 +18,6 @@ export const COUNTDOWN_DAYS = 7
 export const DEFAULT_LIMIT = 5
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-/**
- * A translator that falls back to this folder's strings.
- *
- * @param {((key: string) => string)|null} t The site's translator.
- * @param {string} [locale] The page language.
- * @return {(key: string, vars?: object) => string}
- * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
- */
-export function mijnTranslator(t, locale) {
-	const own = strings[pageLanguage(locale)] || strings.en
-	return function translate(key, vars) {
-		const site = typeof t === 'function' ? t(key) : key
-		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
-		return fillVars(text, vars || {})
-	}
-}
-
-/**
- * @param {unknown} text The text with `{name}` places.
- * @param {object} vars The values by name.
- * @return {string} The text with the places filled.
- */
-function fillVars(text, vars) {
-	let filled = text
-	for (const [name, value] of Object.entries(vars)) {
-		filled = String(filled).split(`{${name}}`).join(String(value))
-	}
-	return String(filled)
-}
-
-/**
- * The page language: one this folder carries (`nl`, `en`, `fr`, `de`),
- * English for any other.
- *
- * @param {string} [locale] The locale handed in.
- * @return {string}
- */
-function pageLanguage(locale) {
-	return textLanguage(locale, CARRIED)
-}
 
 /**
  * A date at local midnight, or null when the value is no date.
@@ -640,33 +596,4 @@ function momentInWords(value, { today, tr, locale }) {
 				date: dayInWords(day, { today: now, locale }),
 				time,
 			})
-}
-
-/**
- * A real address for an in-site route, so a link opens in a new tab and works
- * without the bundle; the route itself outside a browser.
- *
- * @param {string} route The in-site route.
- * @return {string}
- * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
- */
-export function siteHref(route) {
-	if (!route) {
-		return ''
-	}
-	try {
-		const url = new URL(window.location.href)
-		// As App.vue's hrefForRoute: the portal the page is served as stays
-		// on the address, or a new tab opens another portal.
-		const portal = url.searchParams.get('portal')
-		url.search = ''
-		url.hash = ''
-		if (portal) {
-			url.searchParams.set('portal', portal)
-		}
-		url.searchParams.set('route', route)
-		return url.toString()
-	} catch {
-		return route
-	}
 }
