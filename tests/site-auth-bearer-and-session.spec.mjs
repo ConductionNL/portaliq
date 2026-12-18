@@ -101,6 +101,35 @@ test('without a link the tab keeps its own bearer, else none', () => {
 })
 
 /**
+ * A bearer shaped like the edge's, bound to a portal.
+ *
+ * @param {string} portal The `portal` claim, or '' for none.
+ * @return {string} The bearer.
+ */
+function boundToken(portal) {
+	const claims = portal === '' ? { sub: 'fatima' } : { sub: 'fatima', portal }
+	const part = Buffer.from(JSON.stringify(claims)).toString('base64url')
+	return `eyJhbGciOiJIUzI1NiJ9.${part}.sig`
+}
+
+test("a bearer of another portal on the same host is not adopted, and stays for its own portal", () => {
+	const conduction = boundToken('mijn-conduction')
+	const win = browser({ session: storage({ [TOKEN_KEY]: conduction }) })
+	win.location.search = '?portal=mijn-commonground'
+	assert.equal(adoptSessionToken(), '', 'mijn-commonground does not take a mijn-conduction session')
+	assert.deepEqual(win.sessionStorage.kept, { [TOKEN_KEY]: conduction }, 'nor forgets it')
+	win.location.search = '?portal=mijn-conduction'
+	assert.equal(adoptSessionToken(), conduction)
+	win.location.search = '?route=/mijn'
+	assert.equal(adoptSessionToken(), conduction, 'a page that names no portal keeps the bearer')
+	const unbound = boundToken('')
+	browser({ session: storage({ [TOKEN_KEY]: unbound }) }).location.search = '?portal=mijn-commonground'
+	assert.equal(adoptSessionToken(), unbound, 'a bearer bound to no portal is left to the server')
+	browser({ session: storage({ [TOKEN_KEY]: 'opaque' }) }).location.search = '?portal=mijn-commonground'
+	assert.equal(adoptSessionToken(), 'opaque', 'an unreadable bearer is left to the server')
+})
+
+/**
  * A fetch that answers from `respond` and notes each call.
  *
  * @param {(url: string) => object|Error} respond The answer, or an Error to throw.
