@@ -233,6 +233,36 @@ class ObjectAccountServiceTest extends TestCase {
 	}//end testAnExistingUserGetsNoPassword()
 
 	/**
+	 * The record's own address is vouched for, so the account's address is verified; a typed one is not.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordsOwnAddressIsVerified(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(array_merge(self::OBJECT, ['email' => ' Fenna@Example.org ']));
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->provisioner->expects($this->once())->method('provision')
+			->with('portaliq', 'fenna@example.org', 'mijn-kvk', 'supplier', 'kvk', 'fenna@example.org', 'Fenna Roelofs', true)
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
+
+		$this->assertIsArray($this->service()->provision(ask: self::ASK));
+	}//end testTheRecordsOwnAddressIsVerified()
+
+	/**
+	 * An address only typed into the ask leaves the account unverified.
+	 *
+	 * @return void
+	 */
+	public function testATypedAddressStaysUnverified(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(array_merge(self::OBJECT, ['email' => 'someone.else@example.org']));
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->provisioner->expects($this->once())->method('provision')
+			->with('portaliq', 'fenna@example.org', 'mijn-kvk', 'supplier', 'kvk', 'fenna@example.org', 'Fenna Roelofs', false)
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
+
+		$this->assertIsArray($this->service()->provision(ask: self::ASK));
+	}//end testATypedAddressStaysUnverified()
+
+	/**
 	 * An existing user who never signed in gets the set-password mail too.
 	 *
 	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005

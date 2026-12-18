@@ -154,7 +154,8 @@ class ObjectAccountService {
 			audience: $this->orDefault(value: $this->text(ask: $ask, key: 'audience'), default: self::DEFAULT_AUDIENCE),
 			organisation: (string)($portal['organisation'] ?? ''),
 			email: $email,
-			displayName: $displayName
+			displayName: $displayName,
+			verifiedEmail: $this->fields->holdsAddress(object: $object, email: $email)
 		);
 		if (is_string($answer) === true) {
 			// A refusal leaves nothing behind: not a user nobody can use.

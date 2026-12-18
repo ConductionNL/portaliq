@@ -106,3 +106,19 @@ organisation. A request that asks for JSON SHALL keep the `no_portal_account` an
 - **GIVEN** a Nextcloud user without an account on `mijn-conduction`
 - **WHEN** they sign in to `mijn-conduction` with their Nextcloud account in a browser
 - **THEN** they see the sign-in page of `mijn-conduction` with the no-access sentence, not `{"error":"no_portal_account"}`
+
+### Requirement: The record's own address is a verified address (REQ-PIS-OBJ-008)
+
+An account made for a register object SHALL carry `verifiedEmail: true` only when the object itself
+holds the account's address in its `email` field, because the operator's own record vouches for it
+out of band. An address only typed into the ask SHALL leave the account unverified.
+
+#### Scenario: A contact's account links to its client
+- **GIVEN** a pipelinq contact whose `email` is `d.mulder@zuiddrecht.example` and whose `client` is a client
+- **WHEN** the clerk creates an account for that contact with that address
+- **THEN** the account's `verifiedEmail` is true, so the client link stamps the client claims at sign-in
+- **AND** the contact sees that client's tickets on the portal
+
+#### Scenario: A typed address
+- **WHEN** the clerk creates an account with an address the object does not hold
+- **THEN** the account's `verifiedEmail` is false
