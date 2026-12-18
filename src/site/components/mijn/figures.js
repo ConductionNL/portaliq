@@ -423,3 +423,50 @@ export function figureCollectionOf(source, contributions) {
 export function figureNoteOf(figure, known) {
 	return (known ? figure?.note : figure?.emptyNote) || ''
 }
+
+/**
+ * The state chip beside a figure's label ("Gepland"): its `state` while the
+ * figure has a real value, none while it is empty. A state over "Nog niet
+ * gepland" would vouch for something that is not there.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {boolean} known Whether the figure has a real value.
+ * @return {string} The state, possibly empty.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureStateOf(figure, known) {
+	return (known && figure?.state) || ''
+}
+
+/**
+ * The rows a figure's source has, from the rows read per `app:collection`:
+ * an array, 'failed' after a failed read, or undefined while unknown.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {object} rowsBySource Rows per `app:collection`.
+ * @return {Array<object>|string|undefined} The rows.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+function figureRowsOf(figure, rowsBySource) {
+	const source = figure.source
+	return source
+		? (rowsBySource || {})[`${source.app}:${source.collection}`]
+		: undefined
+}
+
+/**
+ * A figure as the block shows it: its value read from the rows of its
+ * source, with the note and the state that go with that value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{rowsBySource: object, locale: string}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read) and the page language.
+ * @return {object} The figure with `value`, `known`, `note` and `state`.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureShownOf(figure, { rowsBySource, locale }) {
+	const rows = figureRowsOf(figure, rowsBySource)
+	const read = Array.isArray(rows) ? rows : null
+	const { value, known } = figureValueOf(figure, read, rows === 'failed', locale)
+	const note = figureNoteOf(figure, known)
+	return { ...figure, value, known, note, state: figureStateOf(figure, known) }
+}
