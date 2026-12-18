@@ -56,7 +56,10 @@
 			</button>
 		</form>
 
-		<template v-if="session">
+		<!-- One box for the signed-in controls: on a wide screen it adds
+		     nothing (display: contents), on a phone it keeps the bell, the
+		     help and the person on the logo row (board conduction/PtHeader). -->
+		<div v-if="session" class="pq-header-tools__session">
 			<!-- The bell and help buttons the portal declares in headerTools
 			     (boards conduction/PtHeader, commonground/PtHeader). -->
 			<a
@@ -208,7 +211,7 @@
 				@click="$emit('signout')">
 				{{ signOutLabel }}
 			</button>
-		</template>
+		</div>
 		<a
 			v-else-if="accountLabel"
 			class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action pq-header-tools__account"

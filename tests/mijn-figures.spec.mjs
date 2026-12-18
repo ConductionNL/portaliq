@@ -15,8 +15,10 @@ import { test } from 'node:test'
 import {
 	DEFAULT_EMPTY,
 	figureNoteOf,
+	figureShownOf,
 	figuresIn,
 	figureSources,
+	figureStateOf,
 	figureValueOf,
 	sourceOf,
 } from '../src/site/components/mijn/figures.js'
@@ -202,4 +204,36 @@ test('a list field of the first row reads as how many entries it holds', () => {
 	assert.deepEqual(figureValueOf(figure, [{ apps: [{ appId: 'files' }, { appId: 'mail' }, { appId: 'calendar' }] }]), { value: '3', known: true })
 	assert.deepEqual(figureValueOf(figure, [{ apps: [] }]), { value: '0', known: true })
 	assert.deepEqual(figureValueOf(figure, [{}]), { value: 'Nog niet bekend', known: false })
+})
+
+test('a state chip stands only beside a real value, in the page language', () => {
+	const declared = [{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		state: 'Gepland',
+		states: { en: 'Planned' },
+		source: { collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest' },
+	}]
+	const [nl] = figuresIn(declared, 'nl')
+	const [en] = figuresIn(declared, 'en')
+	assert.equal(figureStateOf(nl, true), 'Gepland')
+	assert.equal(figureStateOf(en, true), 'Planned')
+	assert.equal(figureStateOf(nl, false), '')
+	assert.equal(figureStateOf(figuresIn([{ label: 'Tickets' }], 'nl')[0], true), '')
+})
+
+test('a shown figure carries its value, note and state from its source rows', () => {
+	const [figure] = figuresIn([{
+		label: 'Facturen',
+		empty: 'Geen open facturen',
+		note: 'open facturen',
+		state: 'Open',
+		source: { app: 'shillinq', collection: 'salesInvoices' },
+	}], 'nl')
+	const shown = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': [{}, {}] }, locale: 'nl' })
+	assert.equal(shown.value, '2')
+	assert.equal(shown.note, 'open facturen')
+	assert.equal(shown.state, 'Open')
+	const failed = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': 'failed' }, locale: 'nl' })
+	assert.deepEqual([failed.value, failed.note, failed.state], ['Geen open facturen', '', ''])
 })
