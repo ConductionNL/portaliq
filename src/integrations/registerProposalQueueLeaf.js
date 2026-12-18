@@ -157,11 +157,35 @@ export const proposalQueueLeafDescriptor = {
  * @return {void}
  */
 export function registerProposalQueueLeaf(globalRef) {
-	const target = globalRef || (typeof window !== 'undefined' ? window : null)
+	const target = globalTarget(globalRef)
 	if (target === null) {
 		return
 	}
 
+	registryOn(target).register(proposalQueueLeafDescriptor)
+}
+
+/**
+ * The global to attach to: the one given, else `window` when there is one.
+ *
+ * @param {object} [globalRef] The global passed in.
+ * @return {object|null} The global, or null outside a browser.
+ */
+function globalTarget(globalRef) {
+	if (globalRef) {
+		return globalRef
+	}
+	return typeof window !== 'undefined' ? window : null
+}
+
+/**
+ * The integration registry on a global, with a queue stub installed when
+ * OpenRegister has not installed the real one yet.
+ *
+ * @param {object} target The global.
+ * @return {{register: function(object): void}} The registry.
+ */
+function registryOn(target) {
 	target.OCA = target.OCA || {}
 	target.OCA.OpenRegister = target.OCA.OpenRegister || {}
 	target.OCA.OpenRegister.integrations = target.OCA.OpenRegister.integrations || {
@@ -170,6 +194,5 @@ export function registerProposalQueueLeaf(globalRef) {
 			this._queue.push(entry)
 		},
 	}
-
-	target.OCA.OpenRegister.integrations.register(proposalQueueLeafDescriptor)
+	return target.OCA.OpenRegister.integrations
 }
