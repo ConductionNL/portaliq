@@ -432,6 +432,30 @@ function withRunningCases(item, entry, ctx) {
 }
 
 /**
+ * Whether a page names the menu group it belongs to.
+ *
+ * @param {object} entry The navigation entry.
+ * @return {boolean} True with a non-empty group name.
+ */
+function hasDeclaredGroup(entry) {
+	return typeof entry.page?.group === 'string' && entry.page.group.trim() !== ''
+}
+
+/**
+ * The key a portal's layout and leave-out use for an entry: `app:page`, or
+ * `app:collection` for a step-up entry (locked, no page).
+ *
+ * @param {object} entry The navigation entry.
+ * @return {string} The key.
+ */
+function itemKeyOf(entry) {
+	const app = ownerOf(entry).app
+	return entry.page
+		? `${app}:${entry.page.id || ''}`
+		: `${app}:${entry.stepUp?.collection || ''}`
+}
+
+/**
  * The groups of the contributed pages: a page in its declared or its app's
  * group, a `perRecord` page once per known row. A page with `menu: false`
  * is left out, unless the portal's own groups name it.
@@ -453,9 +477,7 @@ function contributedGroups(ctx) {
 			// With a declared group the rows are items of that group, each
 			// with its subtitle ("Mijn kinderen": Vera, Sami); without one
 			// each row heads a group of its own, as before.
-			const grouped =
-				typeof entry.page?.group === 'string'
-				&& entry.page.group.trim() !== ''
+			const grouped = hasDeclaredGroup(entry)
 			addPerRecordItems(
 				{ groups: grouped ? appGroups : recordGroups, entry, rows, grouped },
 				ctx,
@@ -467,9 +489,7 @@ function contributedGroups(ctx) {
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
 				// A step-up entry (locked) has no page: it goes by `app:collection`,
 				// so a portal's layout and leaveOut reach it too.
-				entry.page
-					? `${ownerOf(entry).app}:${entry.page.id || ''}`
-					: `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
+				itemKeyOf(entry),
 			),
 		)
 	}

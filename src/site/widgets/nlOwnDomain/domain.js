@@ -14,6 +14,23 @@ import { factsRecord, factText } from '../nlOwnFacts/facts.js'
 export { factsRecord as domainRecord }
 
 /**
+ * The second-step setting in words, '' when it is not stated.
+ *
+ * @param {unknown} second The stored value.
+ * @param {(key: string) => string} tr The translator.
+ * @return {string} The words.
+ */
+function secondStepText(second, tr) {
+	if (second === true || second === 'true') {
+		return tr('Required')
+	}
+	if (second === false || second === 'false') {
+		return tr('Not required')
+	}
+	return ''
+}
+
+/**
  * The facts of the domain block as list items, in the order the board draws
  * them. A fact without a value is left out.
  *
@@ -27,13 +44,7 @@ export function domainItems(row, tr, formatDay) {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	const second = row.adminSecondStep
-	let secondText = ''
-	if (second === true || second === 'true') {
-		secondText = tr('Required')
-	} else if (second === false || second === 'false') {
-		secondText = tr('Not required')
-	}
+	const secondText = secondStepText(row.adminSecondStep, tr)
 	const candidates = [
 		['domain', tr('Address of the workplace'), factText(row.domain)],
 		['aliases', tr('Other addresses'), factText(row.aliases)],

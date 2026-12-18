@@ -439,6 +439,31 @@ export function hasSample(sample) {
 }
 
 /**
+ * The gallery entry of a widget that has its own meta.
+ *
+ * @param {string} key The widget key.
+ * @param {object} meta The widget's meta.
+ * @return {object} The entry.
+ */
+function metaEntry(key, meta) {
+	const synonyms = [...meta.synonyms]
+	if (meta.nlds && !synonyms.includes(meta.nlds)) {
+		synonyms.push(meta.nlds)
+	}
+	return {
+		type: key,
+		kind: meta.group,
+		displayName: meta.label,
+		description: meta.description,
+		synonyms,
+		defaultSize: { ...meta.defaultSize },
+		sampleContent: meta.sampleContent,
+		fields: meta.fields,
+		icon: KIND_ICONS[meta.group] || KIND_ICONS.content,
+	}
+}
+
+/**
  * The gallery fields of one public key.
  *
  * @param {string} key The widget key.
@@ -451,21 +476,7 @@ export function hasSample(sample) {
 export function portalWidgetEntry(key, { metas, fieldsFor, defaultSizeFor }) {
 	const meta = metas[key]
 	if (meta) {
-		const synonyms = [...meta.synonyms]
-		if (meta.nlds && !synonyms.includes(meta.nlds)) {
-			synonyms.push(meta.nlds)
-		}
-		return {
-			type: key,
-			kind: meta.group,
-			displayName: meta.label,
-			description: meta.description,
-			synonyms,
-			defaultSize: { ...meta.defaultSize },
-			sampleContent: meta.sampleContent,
-			fields: meta.fields,
-			icon: KIND_ICONS[meta.group] || KIND_ICONS.content,
-		}
+		return metaEntry(key, meta)
 	}
 
 	const block = PORTAL_BLOCKS[key]
