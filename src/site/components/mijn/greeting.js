@@ -163,15 +163,7 @@ export function greetingLineFor(template, session) {
 	if (text === '') {
 		return ''
 	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
+	const facts = factsOf(session)
 	let missing = false
 	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
 		const value = Object.hasOwn(facts, name)
@@ -220,6 +212,87 @@ export function greetingActionsFor(actions, locale) {
 }
 
 /**
+ * The company facts a session carries: its name and its extra facts.
+ *
+ * @param {object|null} session The session.
+ * @return {object} The facts by name.
+ */
+function factsOf(session) {
+	return {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+}
+
+/**
+ * The rows of the company card that have a key, a label and a value.
+ *
+ * @param {Array<object>} rows The card's rows.
+ * @param {object} facts The session's facts.
+ * @param {(map: object, fallback: string) => string} inLanguage Picks a text in the page language.
+ * @return {Array<{key: string, label: string, value: string}>} The rows to show.
+ */
+function cardRows(rows, facts, inLanguage) {
+	return rows
+		.map((row) => {
+			const fact = String(row?.fact || '')
+			const change = linkIn(row?.change, inLanguage)
+			return {
+				key: fact,
+				label: inLanguage(row?.labels, row?.label),
+				value: Object.hasOwn(facts, fact)
+					? String(facts[fact] ?? '').trim()
+					: '',
+				...(change ? { change } : {}),
+			}
+		})
+		.filter(
+			({ key, label, value }) => key !== '' && label !== '' && value !== '',
+		)
+}
+
+/**
+ * The values of the named facts that are not empty, longest first.
+ *
+ * @param {object} facts The session's facts.
+ * @param {Array<string>|null} names The placeholder names.
+ * @return {Array<string>} The values.
+ */
+function valuesOf(facts, names) {
+	return (Array.isArray(names) ? names : [])
+		.map((name) =>
+			Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : '',
+		)
+		.filter((value) => value !== '')
+		.sort((a, b) => b.length - a.length)
+}
+
+/**
+ * The first place in a text where one of the values occurs.
+ *
+ * @param {string} rest The text.
+ * @param {Array<string>} values The values, longest first.
+ * @return {{at: number, hit: string}} Where and which; `at` is -1 for none.
+ */
+function earliestHit(rest, values) {
+	let at = -1
+	let hit = ''
+	for (const value of values) {
+		const index = rest.indexOf(value)
+		if (index !== -1 && (at === -1 || index < at)) {
+			at = index
+			hit = value
+		}
+	}
+	return { at, hit }
+}
+
+/**
  * The card about the signed-in company a portal places on the overview
  * (`organisationCard`), in the page language and filled from what the
  * session says about the company: `{title, rows: [{key, label, value}], note}`.
@@ -242,31 +315,8 @@ export function organisationCardFor(card, session, locale) {
 		const texts = map && typeof map === 'object' ? map : {}
 		return String(texts[lang] || texts[base] || fallback || '').trim()
 	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
-	const rows = card.rows
-		.map((row) => {
-			const fact = String(row?.fact || '')
-			const change = linkIn(row?.change, inLanguage)
-			return {
-				key: fact,
-				label: inLanguage(row?.labels, row?.label),
-				value: Object.hasOwn(facts, fact)
-					? String(facts[fact] ?? '').trim()
-					: '',
-				...(change ? { change } : {}),
-			}
-		})
-		.filter(
-			({ key, label, value }) => key !== '' && label !== '' && value !== '',
-		)
+	const facts = factsOf(session)
+	const rows = cardRows(card.rows, facts, inLanguage)
 	const title = inLanguage(card.titles, card.title)
 	if (title === '' || rows.length === 0) {
 		return null
@@ -361,33 +411,12 @@ export function greetingLinePartsFor(line, session, names) {
 	if (text === '') {
 		return []
 	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
-	const values = (Array.isArray(names) ? names : [])
-		.map((name) =>
-			Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : '',
-		)
-		.filter((value) => value !== '')
-		.sort((a, b) => b.length - a.length)
+	const facts = factsOf(session)
+	const values = valuesOf(facts, names)
 	const parts = []
 	let rest = text
 	while (rest !== '') {
-		let at = -1
-		let hit = ''
-		for (const value of values) {
-			const index = rest.indexOf(value)
-			if (index !== -1 && (at === -1 || index < at)) {
-				at = index
-				hit = value
-			}
-		}
+		const { at, hit } = earliestHit(rest, values)
 		if (at === -1) {
 			parts.push({ text: rest, strong: false })
 			break
