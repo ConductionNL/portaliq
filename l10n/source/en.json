@@ -4527,7 +4527,13 @@
         "OpenRegister is not available, so nothing was saved.": "OpenRegister is not available, so nothing was saved.",
         "Give the address you checked.": "Give the address you checked.",
         "{uid} already has an active account on {portal}. Nothing was changed.": "{uid} already has an active account on {portal}. Nothing was changed.",
-        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} can now sign in to {portal} with their Nextcloud account."
+        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} can now sign in to {portal} with their Nextcloud account.",
+        "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).": "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).",
+        "Field the condition reads.": "Field the condition reads.",
+        "How the rows of a list or tiles block read": "How the rows of a list or tiles block read",
+        "Keeps rows": "Keeps rows",
+        "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.": "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.",
+        "Values a kept row holds.": "Values a kept row holds."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

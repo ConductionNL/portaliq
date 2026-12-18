@@ -586,7 +586,18 @@
 					"en": "Health of your environment"
 				},
 				"display": "tiles",
-				"place": "main"
+				"place": "main",
+				"rows": {
+					"titleTemplate": "{service}",
+					"subtitleTemplate": "{text}",
+					"statusField": "state",
+					"statusTones": {
+						"ok": "success",
+						"warning": "warning",
+						"failed": "error",
+						"unknown": "neutral"
+					}
+				}
 			},
 			{
 				"type": "collection",
@@ -598,7 +609,16 @@
 				},
 				"display": "table",
 				"place": "main",
-				"limit": 5
+				"limit": 5,
+				"where": {
+					"field": "status",
+					"in": [
+						"new",
+						"open",
+						"in_progress",
+						"awaiting_customer"
+					]
+				}
 			}
 		],
 		"blockLayout": [

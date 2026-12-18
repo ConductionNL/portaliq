@@ -497,6 +497,7 @@
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
+								:tiles="item.block.display === 'tiles'"
 								@select="select(item.collection, $event)"
 								@rowAction="
 									(action, row) => onRowAction(item, action, row)
@@ -516,6 +517,7 @@
 							:t="tr"
 							:locale="lang"
 							:rowsLayout="listLayoutOf(item)"
+							:tiles="item.block.display === 'tiles'"
 							@select="select(item.collection, $event)"
 							@rowAction="
 								(action, row) => onRowAction(item, action, row)
@@ -1048,8 +1050,10 @@ import {
 	activeTab,
 	openingRow,
 	pageParts,
+	rowsIn,
 	rowsInTab,
 	rowsMatching,
+	rowsWhere,
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
@@ -2707,7 +2711,7 @@ export default {
 			const rows = rowsMatching(
 				rowsInTab(
 					item.block.tabs,
-					this.rowsOf(item),
+					rowsWhere(item.block.where, this.rowsOf(item)),
 					this.chosenTabs[item.index],
 				),
 				item.block.search ? this.searchQueries[item.index] || '' : '',
@@ -3082,8 +3086,9 @@ export default {
 		},
 
 		/**
-		 * How a table's rows read when the portal draws it as a list, or null
-		 * for the table (zuidwaard/PtInvoices: Al je facturen aside).
+		 * How a table's rows read when the portal draws it as a list or as
+		 * tiles, or null for the table (zuidwaard/PtInvoices: Al je facturen
+		 * aside; commonground/PtStart: Gezondheid van je omgeving).
 		 *
 		 * @param {object} item The resolved block.
 		 * @return {object|null}
@@ -3091,9 +3096,12 @@ export default {
 		 */
 		listLayoutOf(item) {
 			const rows = item.block?.rows
-			return item.block?.display === 'list' && rows && typeof rows === 'object'
-				? rows
-				: null
+			// A declared overview block keeps its translations; a blockLayout
+			// entry arrives with them merged, so reading them again is a no-op.
+			if (!['list', 'tiles'].includes(item.block?.display)) {
+				return null
+			}
+			return rowsIn(rows, this.lang)
 		},
 
 		rowsProps(item) {

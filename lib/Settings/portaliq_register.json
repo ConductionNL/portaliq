@@ -4742,6 +4742,29 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
+                                "where": {
+                                    "title": "Keeps rows",
+                                    "type": "object",
+                                    "description": "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).",
+                                    "properties": {
+                                        "field": {
+                                            "type": "string",
+                                            "maxLength": 64,
+                                            "title": "Field",
+                                            "description": "Field the condition reads."
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "maxItems": 20,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "title": "Values",
+                                            "description": "Values a kept row holds."
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",
@@ -4749,6 +4772,97 @@
                                     "properties": {
                                         "field": {"type": "string", "maxLength": 64, "title": "Field", "description": "Field for the opens row of the portal."},
                                         "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}, "title": "Context", "description": "Context for the portal."}
+                                    }
+                                },
+                                "rows": {
+                                    "title": "How the rows of a list or tiles block read",
+                                    "type": "object",
+                                    "description": "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.",
+                                    "properties": {
+                                        "titleTemplate": {
+                                            "title": "Title template",
+                                            "description": "Title template for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplate": {
+                                            "title": "Subtitle template",
+                                            "description": "Subtitle template for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplates": {
+                                            "title": "Subtitle templates",
+                                            "description": "Subtitle templates for the rows of the portal.",
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                            }
+                                        },
+                                        "amountField": {
+                                            "title": "Amount field",
+                                            "description": "Amount field for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusField": {
+                                            "title": "Status field",
+                                            "description": "Status field for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusTones": {
+                                            "title": "Status tones",
+                                            "description": "Status tones for the rows of the portal.",
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "neutral",
+                                                    "success",
+                                                    "warning",
+                                                    "error"
+                                                ]
+                                            }
+                                        },
+                                        "translations": {
+                                            "title": "Translations",
+                                            "description": "Translations for the rows of the portal.",
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "titleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplates": {
+                                                        "type": "object",
+                                                        "maxProperties": 20,
+                                                        "additionalProperties": {
+                                                            "type": "string",
+                                                            "maxLength": 200
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "titleTemplate": "{invoiceLines.0.itemName}",
+                                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                                        "amountField": "grossAmount",
+                                        "statusField": "lifecycleState",
+                                        "statusTones": {
+                                            "paid": "success"
+                                        }
                                     }
                                 },
                                 "figures": {

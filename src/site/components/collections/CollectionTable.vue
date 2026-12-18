@@ -31,9 +31,14 @@
 		     zuidwaard/PtInvoices "Al je facturen"): a title and a line, on
 		     the right an amount over a status pill. A row opens its record;
 		     its actions stay on the record's card. -->
+		<!-- With `tiles` the same entries stand as tiles, three to a row
+		     (board commonground/PtStart "Gezondheid van je omgeving"): a
+		     status mark in the row's tone, the title and its line; the
+		     status reads in words for a screen reader. -->
 		<ul
 			v-if="rowsLayout"
 			class="pq-collection-table__list"
+			:class="{ 'pq-collection-table__list--tiles': tiles }"
 			:aria-labelledby="labelledby || undefined"
 			data-testid="collection-list">
 			<li
@@ -45,6 +50,12 @@
 				}"
 				:aria-current="isCurrent(entry.row) ? 'true' : undefined"
 				data-testid="collection-list-row">
+				<span
+					v-if="tiles"
+					class="pq-collection-table__item-mark"
+					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-tile-mark" />
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -62,9 +73,15 @@
 						class="pq-collection-table__item-meta"
 						>{{ entry.subtitle }}</span
 					>
+					<span
+						v-if="tiles && entry.status"
+						class="sr-only"
+						data-testid="collection-tile-status"
+						>{{ entry.status }}</span
+					>
 				</span>
 				<span
-					v-if="entry.amount || entry.status"
+					v-if="!tiles && (entry.amount || entry.status)"
 					class="pq-collection-table__item-end">
 					<strong
 						v-if="entry.amount"
@@ -294,6 +311,8 @@ export default {
 		 * statusField, statusTones}`. Null draws the table.
 		 */
 		rowsLayout: { type: Object, default: null },
+		/** Draw the list as tiles, three to a row (a portal's `display: tiles`). */
+		tiles: { type: Boolean, default: false },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -498,6 +517,61 @@ export default {
 
 .pq-collection-table__item + .pq-collection-table__item {
 	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-collection-table__list--tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.pq-collection-table__list--tiles .pq-collection-table__item {
+	padding: 0.75rem;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: var(--utrecht-border-radius-md, 6px);
+	font-size: 0.875rem;
+}
+
+.pq-collection-table__list--tiles
+	.pq-collection-table__item
+	+ .pq-collection-table__item {
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+@media (max-width: 767px) {
+	.pq-collection-table__list--tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-collection-table__item-mark {
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: 0.375rem;
+	border-radius: 50%;
+	background-color: var(--nldesign-color-text-muted, #6b6b6b);
+}
+
+.pq-collection-table__item-mark--success {
+	background-color: var(
+		--utrecht-data-badge-success-background-color,
+		var(--color-success, #1a7f37)
+	);
+}
+
+.pq-collection-table__item-mark--warning {
+	background-color: var(
+		--utrecht-data-badge-warning-background-color,
+		var(--color-warning, #9a3412)
+	);
+}
+
+.pq-collection-table__item-mark--error {
+	background-color: var(
+		--utrecht-data-badge-error-background-color,
+		var(--color-error, #c00)
+	);
 }
 
 .pq-collection-table__item--current {

@@ -65,3 +65,33 @@ the rest. Without a matching row it MUST show nothing rather than an empty table
 - **THEN** "Je omgeving" shows that environment's address, status, package, Nextcloud version and users as labelled facts
 - **AND** it shows no table and no column headers
 
+
+### Requirement: A collection block on the overview may draw its rows as tiles
+
+A `collection` block of the declared overview MAY take `display: tiles` with the same `rows` keys a
+blockLayout list takes (`titleTemplate`, `subtitleTemplate`, `statusField`, `statusTones`,
+`translations`). The overview MUST then draw one tile per row: a status mark in the row's tone,
+the title and the line under it, three to a row on a wide screen and one on a narrow screen
+(board commonground/PtStart, "Gezondheid van je omgeving"). The status MUST also read in words, so
+the colour is never the only signal. Without `rows` the block MUST draw as before.
+
+#### Scenario: The health of the environment shows as tiles
+
+- **GIVEN** mijn-commonground's overview declares stackiq's `clientEnvironmentChecks` with
+  `display: tiles` and rows titled by the service, the check's text under it and the state as status
+- **WHEN** Sanne opens `/mijn`
+- **THEN** she sees one tile per service with its state, not a table with column headers
+### Requirement: A collection block on the overview may keep only the rows it names
+
+A `collection` block of the declared overview MAY carry `where: {field, in}`. The block MUST then
+show only the rows whose `field` holds one of the `in` values, before its `limit` applies, so
+"Open tickets" lists only open ones (boards conduction/PtHome, commonground/PtStart). A malformed
+condition MUST be dropped, and the block then shows every row as before.
+
+#### Scenario: A resolved ticket stays off the overview
+
+- **GIVEN** the overview's "Open tickets" block keeps `status` in new, open, in_progress and
+  awaiting_customer
+- **AND** the organisation has a resolved ticket
+- **WHEN** the client opens `/mijn`
+- **THEN** the resolved ticket is not in the block and the open ones are

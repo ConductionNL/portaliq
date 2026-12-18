@@ -94,9 +94,11 @@ class PortalOverview {
 	 * Constructor.
 	 *
 	 * @param PortalOverviewFigures $figures The figures of a figures block, and the shared text rules.
+	 * @param PortalBlockLayoutRows $rows    How a list or tiles block reads its rows.
 	 */
 	public function __construct(
 		private readonly PortalOverviewFigures $figures=new PortalOverviewFigures(),
+		private readonly PortalBlockLayoutRows $rows=new PortalBlockLayoutRows(),
 	) {
 	}//end __construct()
 
@@ -143,7 +145,7 @@ class PortalOverview {
 			return null;
 		}
 
-		$one = [...$one, ...$this->figures->wording(entry: $block, field: 'label'), ...$this->options(block: $block, type: $one['type'])];
+		$one = [...$one, ...$this->keysOf(block: $block, type: $one['type'])];
 		if ($one['type'] !== 'figures') {
 			return $one;
 		}
@@ -226,6 +228,87 @@ class PortalOverview {
 	}//end options()
 
 	/**
+	 * Everything a block carries besides its head: its label in each
+	 * language, its options and, for a collection block, its rows and condition.
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function keysOf(array $block, string $type): array {
+		return [
+			...$this->figures->wording(entry: $block, field: 'label'),
+			...$this->options(block: $block, type: $type),
+			...$this->collectionKeys(block: $block, type: $type),
+		];
+	}//end keysOf()
+
+	/**
+	 * What only a `collection` block carries besides its options: how its
+	 * rows read as a list or tiles, and the rows it keeps.
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, mixed> `rows` and `where`, each only when valid.
+	 */
+	private function collectionKeys(array $block, string $type): array {
+		if ($type !== 'collection') {
+			return [];
+		}
+
+		$display = (string) ($block['display'] ?? '');
+		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+	}//end collectionKeys()
+
+	/**
+	 * How a collection block drawn as a list or as tiles reads its rows (its
+	 * `rows`, as blockLayout takes them): title, line, status and tone
+	 * (board commonground/PtStart "Gezondheid van je omgeving").
+	 *
+	 * @param array<mixed> $block   The declared block.
+	 * @param string       $display The block's valid display, '' without one.
+	 *
+	 * @return array<string, array<string, mixed>> `['rows' => keys]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 */
+	private function rowsOf(array $block, string $display): array {
+		if (in_array($display, ['list', 'tiles'], true) === false) {
+			return [];
+		}
+
+		return $this->rows->forEntry(entry: $block);
+	}//end rowsOf()
+
+	/**
+	 * The rows a `collection` block keeps: those whose `field` holds one of
+	 * the `in` values, so "Open tickets" lists only the open ones (boards
+	 * conduction/PtHome, commonground/PtStart).
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, array{field: string, in: list<string>}> `['where' => condition]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+	 */
+	private function where(array $block, string $type): array {
+		$when = ($block['where'] ?? null);
+		if ($type !== 'collection' || is_array($when) === false) {
+			return [];
+		}
+
+		$condition = $this->condition(when: $when);
+		if ($condition === null) {
+			return [];
+		}
+
+		return ['where' => $condition];
+	}//end where()
+
+	/**
 	 * The row a `detail` block opens on: the first whose `field` holds one of
 	 * the `in` values (blockLayout's `opensRow`), so the overview shows one
 	 * record as a card ('Je omgeving', board conduction/PtOverview).
@@ -239,23 +322,49 @@ class PortalOverview {
 	 */
 	private function opensRow(array $block, string $type): ?array {
 		$when = ($block['opensRow'] ?? null);
-		if ($type !== 'detail' || is_array($when) === false || is_array(($when['in'] ?? null)) === false) {
+		if ($type !== 'detail' || is_array($when) === false) {
+			return null;
+		}
+
+		return $this->condition(when: $when);
+	}//end opensRow()
+
+	/**
+	 * A `{field, in}` condition, well formed, or null.
+	 *
+	 * @param array<mixed> $when The declared condition.
+	 *
+	 * @return array{field: string, in: list<string>}|null The condition, or null.
+	 */
+	private function condition(array $when): ?array {
+		if (is_array(($when['in'] ?? null)) === false) {
 			return null;
 		}
 
 		$field  = $this->figures->identifier(value: ($when['field'] ?? ''));
-		$values = array_values(
-			array_filter(
-				$when['in'],
-				static fn (mixed $value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::OPENS_ROW_VALUE_LENGTH
-			)
-		);
+		$values = $this->conditionValues(values: $when['in']);
 		if ($field === '' || $values === []) {
 			return null;
 		}
 
-		return ['field' => $field, 'in' => array_slice($values, 0, self::OPENS_ROW_VALUES)];
-	}//end opensRow()
+		return ['field' => $field, 'in' => $values];
+	}//end condition()
+
+	/**
+	 * A condition's values: non-empty strings of a bounded length, at most
+	 * {@see self::OPENS_ROW_VALUES}.
+	 *
+	 * @param array<mixed> $values The declared values.
+	 *
+	 * @return list<string> The values kept.
+	 */
+	private function conditionValues(array $values): array {
+		$kept = array_filter(
+			$values,
+			static fn (mixed $value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::OPENS_ROW_VALUE_LENGTH
+		);
+		return array_slice(array_values($kept), 0, self::OPENS_ROW_VALUES);
+	}//end conditionValues()
 
 	/**
 	 * The fields a `detail` block leaves off its card, so the overview shows
