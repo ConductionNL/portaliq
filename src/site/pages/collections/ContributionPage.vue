@@ -1040,9 +1040,10 @@ import {
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
-import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
 	openingRow,

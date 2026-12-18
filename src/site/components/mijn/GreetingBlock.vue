@@ -132,7 +132,8 @@ import {
 	lastLoginLineOf,
 	salutationOf,
 } from './greeting.js'
-import { mijnTranslator, siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview

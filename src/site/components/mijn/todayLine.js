@@ -50,8 +50,9 @@ function sameDay(a, b) {
  */
 export function nextToday(rows, next, now) {
 	let found = null
+	const ctx = { next, now }
 	for (const row of Array.isArray(rows) ? rows : []) {
-		const candidate = laterToday(row, next, now)
+		const candidate = laterToday(row, ctx)
 		if (isEarlier(candidate, found)) {
 			found = candidate
 		}
@@ -70,11 +71,11 @@ function isEarlier(candidate, found) {
 
 /**
  * @param {object} row One row.
- * @param {{startField: string, titleField: string}} next The block's `next`.
- * @param {Date} now The site's clock.
+ * @param {{next: {startField: string, titleField: string}, now: Date}} ctx The block's `next` and the site's clock.
  * @return {{start: Date, title: string}|null} The row as an item, null unless it starts later today and has a title.
  */
-function laterToday(row, next, now) {
+function laterToday(row, ctx) {
+	const { next, now } = ctx
 	const start = momentOf(row?.[next.startField])
 	const title = String(row?.[next.titleField] ?? '').trim()
 	return title !== '' && startsLaterToday(start, now) ? { start, title } : null
@@ -106,34 +107,35 @@ function startsLaterToday(start, now) {
 export function todayValues(record, block, loaded, now, locale) {
 	const out = {}
 	if (record && block?.status) {
-		Object.assign(out, statusValues(record, block, loaded, now))
+		Object.assign(out, statusValues(record, { block, loaded, now }))
 	}
 	if (record && block?.next) {
-		Object.assign(out, nextValues(loaded.nextRows, block.next, now, locale))
+		Object.assign(
+			out,
+			nextValues(loaded.nextRows, { next: block.next, now, locale }),
+		)
 	}
 	return out
 }
 
 /**
  * @param {object} record The open record.
- * @param {object} block The text block.
- * @param {object} loaded The loaded rows.
- * @param {Date} now The site's clock.
+ * @param {{block: object, loaded: object, now: Date}} ctx The text block, the loaded rows and the site's clock.
  * @return {{today?: string, todayTone?: string}} The values, none without a status text.
  */
-function statusValues(record, block, loaded, now) {
+function statusValues(record, ctx) {
+	const { block, loaded, now } = ctx
 	const chip = cardStatus(record, block.status, loaded.statusRows, now)
 	return chip && chip.text ? { today: chip.text, todayTone: chip.tone } : {}
 }
 
 /**
  * @param {Array<object>} rows The next collection's rows.
- * @param {{startField: string, titleField: string}} next The block's `next`.
- * @param {Date} now The site's clock.
- * @param {string} locale The page language.
+ * @param {{next: {startField: string, titleField: string}, now: Date, locale: string}} ctx The block's `next`, the site's clock and the page language.
  * @return {{nextTime?: string, nextTitle?: string}} The values, none when nothing comes next today.
  */
-function nextValues(rows, next, now, locale) {
+function nextValues(rows, ctx) {
+	const { next, now, locale } = ctx
 	const item = nextToday(rows, next, now)
 	if (!item) {
 		return {}

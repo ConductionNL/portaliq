@@ -10,7 +10,7 @@
 //
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @param {string} value The authored address.

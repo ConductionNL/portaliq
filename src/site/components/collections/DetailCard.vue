@@ -316,7 +316,7 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import {

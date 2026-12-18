@@ -325,7 +325,10 @@
         "There is no account for this address on this portal yet.": "Er is nog geen account voor dit adres op dit portaal.",
         "This person already signed in. They can reset their own password from the sign-in page.": "Deze persoon is al eens ingelogd en kan zelf een nieuw wachtwoord aanvragen op de inlogpagina.",
         "The invitation was sent several times already. Try again in an hour.": "De uitnodiging is al een paar keer verstuurd. Probeer het over een uur opnieuw.",
-        "A new invitation went to %1$s.": "Er is een nieuwe uitnodiging naar %1$s gestuurd."
+        "A new invitation went to %1$s.": "Er is een nieuwe uitnodiging naar %1$s gestuurd.",
+        "There is no Nextcloud user with this id.": "Er is geen Nextcloud-gebruiker met deze id.",
+        "This portal belongs to no organisation, so it has no accounts.": "Dit portaal hoort bij geen organisatie, dus het heeft geen accounts.",
+        "This portal belongs to another organisation.": "Dit portaal hoort bij een andere organisatie."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

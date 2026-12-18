@@ -8,11 +8,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
-import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
-import strings from './strings.js'
-
-/** The languages this folder's words are written in. */
-const CARRIED = Object.keys(strings)
+import { formatTag } from '../../../shared/readingLanguage.js'
+import { CARRIED, pageLanguage } from './translator.js'
 
 /** From this many days out a deadline counts down in days. */
 export const COUNTDOWN_DAYS = 7
@@ -21,47 +18,6 @@ export const COUNTDOWN_DAYS = 7
 export const DEFAULT_LIMIT = 5
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-/**
- * A translator that falls back to this folder's strings.
- *
- * @param {((key: string) => string)|null} t The site's translator.
- * @param {string} [locale] The page language.
- * @return {(key: string, vars?: object) => string}
- * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
- */
-export function mijnTranslator(t, locale) {
-	const own = strings[pageLanguage(locale)] || strings.en
-	return function translate(key, vars) {
-		const site = typeof t === 'function' ? t(key) : key
-		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
-		return fillVars(text, vars || {})
-	}
-}
-
-/**
- * @param {unknown} text The text with `{name}` places.
- * @param {object} vars The values by name.
- * @return {string} The text with the places filled.
- */
-function fillVars(text, vars) {
-	let filled = text
-	for (const [name, value] of Object.entries(vars)) {
-		filled = String(filled).split(`{${name}}`).join(String(value))
-	}
-	return String(filled)
-}
-
-/**
- * The page language: one this folder carries (`nl`, `en`, `fr`, `de`),
- * English for any other.
- *
- * @param {string} [locale] The locale handed in.
- * @return {string}
- */
-function pageLanguage(locale) {
-	return textLanguage(locale, CARRIED)
-}
 
 /**
  * A date at local midnight, or null when the value is no date.
@@ -81,11 +37,11 @@ function localDay(value) {
  * A day in words: "12 oktober", with the year when it is not this year's.
  *
  * @param {Date} day The day.
- * @param {Date} today Today.
- * @param {string} locale The page language.
+ * @param {{today: Date, locale: string}} context Today and the page language.
  * @return {string}
  */
-function dayInWords(day, today, locale) {
+function dayInWords(day, context) {
+	const { today, locale } = context
 	const options = { day: 'numeric', month: 'long' }
 	if (day.getFullYear() !== today.getFullYear()) {
 		options.year = 'numeric'
@@ -141,7 +97,7 @@ function countdown(day, { now, tr, locale }) {
 		return { text: tr('{count} days left', { count: days }), state: 'warning' }
 	}
 	return {
-		text: tr('Before {date}', { date: dayInWords(day, now, locale) }),
+		text: tr('Before {date}', { date: dayInWords(day, { today: now, locale }) }),
 		state: 'neutral',
 	}
 }
@@ -236,12 +192,12 @@ function listOf(row, field) {
  * (`from`/`until`): a missing bound is open.
  *
  * @param {object} row The row.
- * @param {object} rule The block's `today` rule.
- * @param {string} date The day (YYYY-MM-DD).
+ * @param {{rule: object, date: string}} when The block's `today` rule and the day (YYYY-MM-DD).
  * @return {boolean}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
  */
-function isInPeriod(row, rule, date) {
+function isInPeriod(row, when) {
+	const { rule, date } = when
 	const from = dayOfField(row, rule.from)
 	const until = dayOfField(row, rule.until)
 	return !((from && date < from) || (until && date > until))
@@ -296,7 +252,7 @@ export function isTaskToday(row, block, today) {
 		return false
 	}
 	const date = localDate(day)
-	if (!isInPeriod(row, rule, date)) {
+	if (!isInPeriod(row, { rule, date })) {
 		return false
 	}
 	return !listOf(row, rule.doneDates).some((value) => isOnDay(value, date))
@@ -475,7 +431,7 @@ function receivedMs(message) {
  */
 export function receivedInWords(value, today, tr, locale = 'nl') {
 	const moments = momentsOf(value, today)
-	return moments ? receivedWords(moments, tr, locale) : ''
+	return moments ? receivedWords(moments, { tr, locale }) : ''
 }
 
 /**
@@ -500,16 +456,19 @@ function momentsOf(value, today) {
 
 /**
  * @param {{at: Date, day: Date, now: Date}} moments The moment, its day and today.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {string} locale The page language.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string}} words The translator and the page language.
  * @return {string} "Today at <time>", else the date and time.
  */
-function receivedWords({ at, day, now }, tr, locale) {
+function receivedWords({ at, day, now }, words) {
+	const { tr, locale } = words
 	const time = clockTime(at, locale)
 	if (day.getTime() === now.getTime()) {
 		return tr('Today at {time}', { time })
 	}
-	return tr('{date} at {time}', { date: dayInWords(day, now, locale), time })
+	return tr('{date} at {time}', {
+		date: dayInWords(day, { today: now, locale }),
+		time,
+	})
 }
 
 /**
@@ -588,7 +547,10 @@ function noteVars(note, context) {
 	return {
 		name: note.who,
 		date: day
-			? dayInWords(day, localDay(context.today || new Date()), context.locale)
+			? dayInWords(day, {
+					today: localDay(context.today || new Date()),
+					locale: context.locale,
+				})
 			: '',
 		time: at ? shortClockTime(at, context.locale) : '',
 	}
@@ -630,34 +592,8 @@ function momentInWords(value, { today, tr, locale }) {
 	const now = localDay(today || new Date())
 	return day.getTime() === now.getTime()
 		? tr('today {time}', { time })
-		: tr('{date} {time}', { date: dayInWords(day, now, locale), time })
-}
-
-/**
- * A real address for an in-site route, so a link opens in a new tab and works
- * without the bundle; the route itself outside a browser.
- *
- * @param {string} route The in-site route.
- * @return {string}
- * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
- */
-export function siteHref(route) {
-	if (!route) {
-		return ''
-	}
-	try {
-		const url = new URL(window.location.href)
-		// As App.vue's hrefForRoute: the portal the page is served as stays
-		// on the address, or a new tab opens another portal.
-		const portal = url.searchParams.get('portal')
-		url.search = ''
-		url.hash = ''
-		if (portal) {
-			url.searchParams.set('portal', portal)
-		}
-		url.searchParams.set('route', route)
-		return url.toString()
-	} catch {
-		return route
-	}
+		: tr('{date} {time}', {
+				date: dayInWords(day, { today: now, locale }),
+				time,
+			})
 }

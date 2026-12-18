@@ -76,10 +76,31 @@ export function isSiteRoute(link) {
  */
 export function linkAddress(link, addressOf, here = globalThis.location?.href) {
 	const language = languageOfLink(link)
-	if (language !== '' && typeof here === 'string' && here !== '') {
+	if (language !== '' && isAddress(here)) {
 		return hrefForLocale(here, language)
 	}
 
+	return siteHref(link, addressOf)
+}
+
+/**
+ * Whether a value is a non-empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isAddress(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * The link in the site's own addressing when it is a site route, else as it is.
+ *
+ * @param {string} link The authored link.
+ * @param {function(string): string|null} addressOf A route to the address that opens it.
+ * @return {string} The href.
+ */
+function siteHref(link, addressOf) {
 	return typeof addressOf === 'function' && isSiteRoute(link)
 		? addressOf(link)
 		: link
@@ -347,16 +368,23 @@ export function menuLabelFor(menus, route) {
  */
 function menuItemLabel(items, wanted) {
 	for (const item of items || []) {
-		const label = ownLabel(item, wanted)
+		const label =
+			ownLabel(item, wanted) || menuItemLabel(childrenOf(item), wanted)
 		if (label !== '') {
 			return label
 		}
-		const below = menuItemLabel(item?.children || item?.items, wanted)
-		if (below !== '') {
-			return below
-		}
 	}
 	return ''
+}
+
+/**
+ * The items below a menu item.
+ *
+ * @param {object|null} item The menu item.
+ * @return {Array<object>|undefined} The children, if any.
+ */
+function childrenOf(item) {
+	return item?.children || item?.items
 }
 
 /**
@@ -383,24 +411,40 @@ function ownLabel(item, wanted) {
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
  */
 export function footerIn(footer, locale) {
-	const own = footer && typeof footer === 'object' ? footer : {}
-	const all =
-		own.translations && typeof own.translations === 'object'
-			? own.translations
-			: {}
+	const own = objectOr(footer)
+	const all = objectOr(own.translations)
 	const lang = String(locale || '')
 	const block = all[lang] || all[lang.split('-')[0]]
 	if (!block || typeof block !== 'object') {
 		return own
 	}
-	// How the footer stands on the page is the same in every language.
+	return { ...footerLook(own), ...block }
+}
+
+/**
+ * The value when it is a non-null object, else an empty object.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+function objectOr(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
+ * How the footer stands on the page, the same in every language.
+ *
+ * @param {object} own The site's own footer.
+ * @return {object} The look keys it carries.
+ */
+function footerLook(own) {
 	const look = {}
 	for (const key of ['ground', 'brandColumn', 'layout']) {
 		if (key in own) {
 			look[key] = own[key]
 		}
 	}
-	return { ...look, ...block }
+	return look
 }
 
 /**
@@ -417,21 +461,42 @@ export function footerBarLinks(menus, legalLinks) {
 	const links = []
 	const seen = new Set()
 	const add = (label, href) => {
-		const text = String(label || '').trim()
-		const address = String(href || '').trim()
-		if (text === '' || address === '' || seen.has(address)) {
-			return
+		const link = footerLink(label, href)
+		if (link && !seen.has(link.href)) {
+			seen.add(link.href)
+			links.push(link)
 		}
-		seen.add(address)
-		links.push({ label: text, href: address })
 	}
-	for (const menu of Array.isArray(menus) ? menus : []) {
-		for (const item of Array.isArray(menu?.items) ? menu.items : []) {
+	for (const menu of arrayOr(menus)) {
+		for (const item of arrayOr(menu?.items)) {
 			add(item?.name, item?.link)
 		}
 	}
-	for (const link of Array.isArray(legalLinks) ? legalLinks : []) {
+	for (const link of arrayOr(legalLinks)) {
 		add(link?.label, link?.href)
 	}
 	return links
+}
+
+/**
+ * The value when it is an array, else an empty array.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The array.
+ */
+function arrayOr(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * A footer link with trimmed words, or null when it names nothing or leads nowhere.
+ *
+ * @param {unknown} label The link's name.
+ * @param {unknown} href The link's address.
+ * @return {{label: string, href: string}|null} The link.
+ */
+function footerLink(label, href) {
+	const text = String(label || '').trim()
+	const address = String(href || '').trim()
+	return text === '' || address === '' ? null : { label: text, href: address }
 }

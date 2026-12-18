@@ -764,7 +764,25 @@
         "This page cannot be previewed as this account.": "This page cannot be previewed as this account.",
         "Your account for the portal of %1$s": "Your account for the portal of %1$s",
         "Set your password": "Set your password",
-        "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.": "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address."
+        "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.": "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.",
+        "Give a Nextcloud user access": "Give a Nextcloud user access",
+        "Nextcloud user": "Nextcloud user",
+        "Search by name, or type the user id.": "Search by name, or type the user id.",
+        "The portal must offer sign-in with a Nextcloud account.": "The portal must offer sign-in with a Nextcloud account.",
+        "E-mail address (optional)": "E-mail address (optional)",
+        "Give access": "Give access",
+        "Give the portal and the user.": "Give the portal and the user.",
+        "There is no Nextcloud user with this id.": "There is no Nextcloud user with this id.",
+        "There is no published portal with this name.": "There is no published portal with this name.",
+        "This portal belongs to no organisation, so it has no accounts.": "This portal belongs to no organisation, so it has no accounts.",
+        "This portal belongs to another organisation.": "This portal belongs to another organisation.",
+        "This portal does not offer sign-in with a Nextcloud account. Turn it on in the portal settings first.": "This portal does not offer sign-in with a Nextcloud account. Turn it on in the portal settings first.",
+        "Another account already holds this user or this address. Nothing was changed.": "Another account already holds this user or this address. Nothing was changed.",
+        "This user has an account that is not active. A clerk closed it, so nothing was changed.": "This user has an account that is not active. A clerk closed it, so nothing was changed.",
+        "OpenRegister is not available, so nothing was saved.": "OpenRegister is not available, so nothing was saved.",
+        "Give the address you checked.": "Give the address you checked.",
+        "{uid} already has an active account on {portal}. Nothing was changed.": "{uid} already has an active account on {portal}. Nothing was changed.",
+        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} can now sign in to {portal} with their Nextcloud account."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

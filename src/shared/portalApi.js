@@ -623,12 +623,14 @@ function portalTransport(config, store) {
 	}
 
 	/**
+	 * Send a JSON write and read the answer as `{ ok, status, object }`, or a refusal.
 	 *
-	 * @param method
-	 * @param path
-	 * @param body
+	 * @param {{method: string, path: string}} route The HTTP method and the path under the portal API.
+	 * @param {object} body The JSON body.
+	 * @return {Promise<object>} The envelope.
 	 */
-	async function send(method, path, body) {
+	async function send(route, body) {
+		const { method, path } = route
 		const res = await fetch(`${base}${path}`, jsonInit(method, body || {}))
 		if (!res.ok) {
 			return writeRefusal(res.status, await jsonOf(res))
@@ -676,14 +678,14 @@ function portalTransport(config, store) {
 	 * Send a write and keep the refusal the server named (identity-profile-page):
 	 * `{ ok, status, error, data }`, where `error` is the answer's `error` code.
 	 *
-	 * @param {string} method The HTTP method.
-	 * @param {string} path The path under the portal API.
+	 * @param {{method: string, path: string}} route The HTTP method and the path under the portal API.
 	 * @param {object} body The JSON body.
 	 * @return {Promise<object>} The envelope.
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 	 */
-	async function answer(method, path, body) {
+	async function answer(route, body) {
+		const { method, path } = route
 		try {
 			const res = await fetch(`${base}${path}`, jsonInit(method, body || {}))
 			const data = await jsonOf(res)
@@ -890,6 +892,11 @@ function portalTransport(config, store) {
 	}
 }
 
+/**
+ *
+ * @param config
+ * @param store
+ */
 export function createPortalApi(config, store = {}) {
 	const {
 		base,
@@ -919,13 +926,12 @@ export function createPortalApi(config, store = {}) {
 	 * Post a forwarded action and relay the answer: multipart when it has
 	 * files, JSON otherwise; status 0 on a network error.
 	 *
-	 * @param {string} url The address.
-	 * @param {FormData|null} form The multipart body, when files travel.
-	 * @param {object} json The JSON body, when none do.
+	 * @param {{url: string, form: FormData|null, json: object}} post The address, the multipart body when files travel, and the JSON body when none do.
 	 * @param {object} options The form's submission key.
 	 * @return {Promise<{ok: boolean, status: number, body: object}>} The relayed answer.
 	 */
-	async function relay(url, form, json, options) {
+	async function relay(post, options) {
+		const { url, form, json } = post
 		try {
 			const res = await fetch(url, {
 				method: 'POST',
@@ -1208,7 +1214,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('PATCH', path, {})
+			return send({ method: 'PATCH', path }, {})
 		},
 
 		/**
@@ -1224,7 +1230,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('DELETE', path, {})
+			return send({ method: 'DELETE', path }, {})
 		},
 
 		/**
@@ -1289,7 +1295,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('DELETE', path, {})
+			return send({ method: 'DELETE', path }, {})
 		},
 
 		/**
@@ -1307,7 +1313,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0, object: null, error: '', errors: {} }
 			}
-			return send('POST', path, data)
+			return send({ method: 'POST', path }, data)
 		},
 
 		/**
@@ -1556,7 +1562,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
 		 */
 		async signOutDevice(id) {
-			return answer('DELETE', `/session/devices/${encodeURIComponent(id)}`)
+			return answer({
+				method: 'DELETE',
+				path: `/session/devices/${encodeURIComponent(id)}`,
+			})
 		},
 
 		/**
@@ -1567,7 +1576,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
 		 */
 		async signOutEverywhere() {
-			return answer('DELETE', '/session/devices')
+			return answer({ method: 'DELETE', path: '/session/devices' })
 		},
 
 		/**
@@ -1579,7 +1588,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
 		 */
 		async requestExport() {
-			return answer('POST', '/account/export')
+			return answer({ method: 'POST', path: '/account/export' })
 		},
 
 		/**
@@ -1655,7 +1664,10 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status }` result envelope.
 		 */
 		async setMessageLanguage(language) {
-			return send('PATCH', '/identity/details', { messageLanguage: language })
+			return send(
+				{ method: 'PATCH', path: '/identity/details' },
+				{ messageLanguage: language },
+			)
 		},
 
 		/**
@@ -1667,7 +1679,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async setDisplayName(displayName) {
-			return answer('PATCH', '/identity/details', { displayName })
+			return answer(
+				{ method: 'PATCH', path: '/identity/details' },
+				{ displayName },
+			)
 		},
 
 		/**
@@ -1680,7 +1695,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async addContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1693,7 +1711,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async preferContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses/preferred', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses/preferred' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1706,7 +1727,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async removeContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses/remove', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses/remove' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1718,7 +1742,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async setContactChannel(channel) {
-			return answer('PUT', '/identity/contact-channel', { channel })
+			return answer(
+				{ method: 'PUT', path: '/identity/contact-channel' },
+				{ channel },
+			)
 		},
 
 		/**
@@ -1730,7 +1757,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async confirmEmail(token) {
-			return answer('POST', '/identity/email/confirm', { token })
+			return answer(
+				{ method: 'POST', path: '/identity/email/confirm' },
+				{ token },
+			)
 		},
 
 		/**
@@ -1748,9 +1778,12 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/specs/portal-identity-space/spec.md
 		 */
 		async claimInvitation(secret) {
-			const result = await answer('POST', '/identity/invitation/redeem', {
-				secret,
-			})
+			const result = await answer(
+				{ method: 'POST', path: '/identity/invitation/redeem' },
+				{
+					secret,
+				},
+			)
 			if (
 				result.ok
 				&& typeof result.data?.token === 'string'
@@ -1769,7 +1802,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async removeOwnAccount() {
-			return answer('POST', '/identity/remove', {})
+			return answer({ method: 'POST', path: '/identity/remove' }, {})
 		},
 
 		/**
@@ -2041,8 +2074,10 @@ export function createPortalApi(config, store = {}) {
 					'?',
 				)
 			return send(
-				'POST',
-				`${col(action.register, action.schema)}${query}`,
+				{
+					method: 'POST',
+					path: `${col(action.register, action.schema)}${query}`,
+				},
 				data,
 			)
 		},
@@ -2088,11 +2123,8 @@ export function createPortalApi(config, store = {}) {
 		async updateObject(action, id, data) {
 			// Name the action (`?action=`) so the server applies THIS transition's
 			// `set`, not just the first update action declared for the schema.
-			return send(
-				'PATCH',
-				`${col(action.register, action.schema)}/${encodeURIComponent(id)}?action=${encodeURIComponent(action.id)}`,
-				data,
-			)
+			const path = `${col(action.register, action.schema)}/${encodeURIComponent(id)}?action=${encodeURIComponent(action.id)}`
+			return send({ method: 'PATCH', path }, data)
 		},
 
 		/**
@@ -2109,13 +2141,16 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status, object }` result envelope (`object` is the queued proposal).
 		 */
 		async proposeChange(action, id, changes, note) {
-			return send('POST', '/proposals', {
-				register: action.register,
-				schema: action.schema,
-				id,
-				changes,
-				note,
-			})
+			return send(
+				{ method: 'POST', path: '/proposals' },
+				{
+					register: action.register,
+					schema: action.schema,
+					id,
+					changes,
+					note,
+				},
+			)
 		},
 
 		/**
@@ -2125,7 +2160,13 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status, object }` result envelope.
 		 */
 		async withdrawProposal(id) {
-			return send('POST', `/proposals/${encodeURIComponent(id)}/withdraw`, {})
+			return send(
+				{
+					method: 'POST',
+					path: `/proposals/${encodeURIComponent(id)}/withdraw`,
+				},
+				{},
+			)
 		},
 
 		/**
@@ -2331,12 +2372,8 @@ export function createPortalApi(config, store = {}) {
 			// Files an endpoint form carries go multipart beside its fields
 			// (an-endpoint-form-may-carry-files); without them it stays JSON.
 			const form = rowActionFormData(body, options.upload || null)
-			return relay(
-				`${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`,
-				form,
-				body,
-				options,
-			)
+			const url = `${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`
+			return relay({ url, form, json: body }, options)
 		},
 
 		/**
@@ -2368,12 +2405,8 @@ export function createPortalApi(config, store = {}) {
 			// Files the action lets the resident add go multipart; without
 			// them the body stays JSON (row-action-carries-files REQ-RAF-001).
 			const multipart = rowActionFormData(answers, upload)
-			return relay(
-				rowActionUrl(collection, { rowId, actionId, actionApp }),
-				multipart,
-				answers,
-				options,
-			)
+			const url = rowActionUrl(collection, { rowId, actionId, actionApp })
+			return relay({ url, form: multipart, json: answers }, options)
 		},
 
 		/**

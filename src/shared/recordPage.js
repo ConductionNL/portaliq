@@ -93,11 +93,11 @@ export function recordValue(record, key = 'id') {
  * record's value, or holds it when the field is a list.
  *
  * @param {object} row The row.
- * @param {string} field The row's record field.
- * @param {string} value The record's value.
+ * @param {{field: string, value: string}} match The row's record field and the record's value.
  * @return {boolean}
  */
-function belongs(row, field, value) {
+function belongs(row, match) {
+	const { field, value } = match
 	const own = row ? row[field] : undefined
 	if (Array.isArray(own)) {
 		return own.map(String).includes(value)
@@ -110,11 +110,11 @@ function belongs(row, field, value) {
  * no group (a school-wide event) is for everyone.
  *
  * @param {object} row The row.
- * @param {string} field The row's group field.
- * @param {Set<string>} groups The groups that count.
+ * @param {{field: string, groups: Set<string>}} match The row's group field and the groups that count.
  * @return {boolean}
  */
-function inGroups(row, field, groups) {
+function inGroups(row, match) {
+	const { field, groups } = match
 	const own = row ? row[field] : undefined
 	const list = (Array.isArray(own) ? own : [own]).filter(
 		(value) => value !== null && value !== undefined && value !== '',
@@ -136,7 +136,7 @@ function inGroups(row, field, groups) {
  * @return {Array<object>}
  */
 export function narrowToRecord(rows, scope, record, groups = null) {
-	const list = narrowToGroups(Array.isArray(rows) ? rows : [], scope, groups)
+	const list = narrowToGroups(Array.isArray(rows) ? rows : [], { scope, groups })
 	if (!hasRecordScope(record, scope)) {
 		return list
 	}
@@ -144,7 +144,7 @@ export function narrowToRecord(rows, scope, record, groups = null) {
 	if (value === '') {
 		return []
 	}
-	return list.filter((row) => belongs(row, scope.recordField, value))
+	return list.filter((row) => belongs(row, { field: scope.recordField, value }))
 }
 
 /**
@@ -161,16 +161,16 @@ function hasRecordScope(record, scope) {
  * which field holds it.
  *
  * @param {Array<object>} list The rows.
- * @param {object|null} scope The block or source.
- * @param {Array<string>|null} groups The groups that count, null to skip.
+ * @param {{scope: object|null, groups: Array<string>|null}} narrow The block or source, and the groups that count (null to skip).
  * @return {Array<object>}
  */
-function narrowToGroups(list, scope, groups) {
+function narrowToGroups(list, narrow) {
+	const { scope, groups } = narrow
 	if (!scope || !scope.recordGroupsField || !Array.isArray(groups)) {
 		return list
 	}
-	const set = new Set(groups)
-	return list.filter((row) => inGroups(row, scope.recordGroupsField, set))
+	const match = { field: scope.recordGroupsField, groups: new Set(groups) }
+	return list.filter((row) => inGroups(row, match))
 }
 
 /**
@@ -189,11 +189,11 @@ export function withLookups(rows, lookups, store, record) {
 	if (!Array.isArray(lookups) || lookups.length === 0) {
 		return rows
 	}
-	const indexes = lookups.map((lookup) => lookupIndex(lookup, store, record))
+	const indexes = lookups.map((lookup) => lookupIndex(lookup, { store, record }))
 	return rows.map((row) => {
 		const out = { ...row }
 		lookups.forEach((lookup, i) => {
-			out[lookup.as] = lookedUp(lookup, indexes[i], row)
+			out[lookup.as] = lookedUp(lookup, { index: indexes[i], row })
 		})
 		return out
 	})
@@ -203,11 +203,11 @@ export function withLookups(rows, lookups, store, record) {
  * The value of each lookup row, by the key its `matchField` holds.
  *
  * @param {object} lookup The lookup.
- * @param {object} store Loaded rows.
- * @param {object|null} record The open record.
+ * @param {{store: object, record: object|null}} from Loaded rows and the open record.
  * @return {Map<string, unknown>} The values by key.
  */
-function lookupIndex(lookup, store, record) {
+function lookupIndex(lookup, from) {
+	const { store, record } = from
 	const index = new Map()
 	for (const row of narrowToRecord(
 		store?.[lookup.collection]?.objects,
@@ -232,11 +232,11 @@ function lookupIndex(lookup, store, record) {
  * the fallback.
  *
  * @param {object} lookup The lookup.
- * @param {Map<string, unknown>} index Its values by key.
- * @param {object} row The row.
+ * @param {{index: Map<string, unknown>, row: object}} of Its values by key and the row.
  * @return {unknown} The value.
  */
-function lookedUp(lookup, index, row) {
+function lookedUp(lookup, of) {
+	const { index, row } = of
 	const key = lookupKey(lookup, row)
 	const raw = key === '' ? undefined : index.get(key)
 	return labelOf(lookup, raw) ?? raw ?? lookup.fallback ?? ''

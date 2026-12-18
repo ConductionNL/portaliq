@@ -387,7 +387,8 @@ import {
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
-import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { keepTaskToOpen, sessionStore } from '../inbox/inbox.js'
 import { dayInYear, longDate, readerLocale } from './format.js'
 import {

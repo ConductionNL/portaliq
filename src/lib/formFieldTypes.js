@@ -363,16 +363,15 @@ function placeOf(list, id) {
  * group's fields.
  *
  * @param {Array<object>} list The top-level field list.
- * @param {object|null} group The group whose fields change, or null for the top level.
- * @param {Array<object>} siblings The new siblings.
+ * @param {{group: object|null, siblings: Array<object>}} place The group whose fields change (null for the top level) and the new siblings.
  * @return {Array<object>} The new list.
  */
-function withSiblings(list, group, siblings) {
-	if (!group) {
-		return siblings
+function withSiblings(list, place) {
+	if (!place.group) {
+		return place.siblings
 	}
 	return list.map((field) =>
-		field === group ? { ...field, fields: siblings } : field,
+		field === place.group ? { ...field, fields: place.siblings } : field,
 	)
 }
 
@@ -419,11 +418,11 @@ function freeId(fields, type) {
  * A fresh field of a declared type.
  *
  * @param {Array<object>} list The form's fields.
- * @param {string} type The field type.
- * @param {{label: string, settings: Array<object>}} declared The declared type.
+ * @param {string} type The declared field type.
  * @return {object} The new field.
  */
-function newField(list, type, declared) {
+function newField(list, type) {
+	const declared = fieldType(type)
 	const field = { id: freeId(list, type), type, label: declared.label }
 	if (type === GROUP_TYPE) {
 		field.fields = []
@@ -440,14 +439,10 @@ function newField(list, type, declared) {
  * The group a new field goes into, null for a group or an unknown name.
  *
  * @param {Array<object>} list The form's fields.
- * @param {string} type The new field's type.
  * @param {string} into The id of the wanted group.
  * @return {object|null} The group.
  */
-function groupNamed(list, type, into) {
-	if (type === GROUP_TYPE) {
-		return null
-	}
+function groupNamed(list, into) {
 	return (
 		list.find((candidate) => isFieldGroup(candidate) && candidate.id === into)
 		|| null
@@ -477,10 +472,13 @@ export function addField(fields, type, into = '') {
 	if (!declared) {
 		return list
 	}
-	const field = newField(list, type, declared)
-	const group = groupNamed(list, type, into)
+	const field = newField(list, type)
+	const group = type === GROUP_TYPE ? null : groupNamed(list, into)
 	if (group) {
-		return withSiblings(list, group, [...groupFields(group), field])
+		return withSiblings(list, {
+			group,
+			siblings: [...groupFields(group), field],
+		})
 	}
 	return [...list, field]
 }
@@ -529,11 +527,11 @@ function optionLines(value) {
  * A field renamed; null when the new id is empty or taken.
  *
  * @param {object} field The field.
- * @param {Array<object>} list The form's fields.
- * @param {*} stored The new id.
+ * @param {{list: Array<object>, stored: unknown}} change The form's fields and the new id.
  * @return {object|null} The renamed field.
  */
-function fieldWithId(field, list, stored) {
+function fieldWithId(field, change) {
+	const { list, stored } = change
 	// Unique over the whole form: a field in a group submits under its
 	// own name, next to the fields outside it.
 	const wanted = String(stored).trim()
@@ -551,7 +549,7 @@ function fieldWithId(field, list, stored) {
 function fieldWithSetting(field, { list, name, stored }) {
 	const next = { ...field }
 	if (name === 'id') {
-		return fieldWithId(field, list, stored)
+		return fieldWithId(field, { list, stored })
 	}
 	if (stored === undefined) {
 		delete next[name]
@@ -599,7 +597,7 @@ export function updateField(fields, id, name, value) {
 		return list
 	}
 	const changed = siblings.map((other) => (other === field ? next : other))
-	return withSiblings(list, group, changed)
+	return withSiblings(list, { group, siblings: changed })
 }
 
 /**
@@ -618,11 +616,10 @@ export function removeField(fields, id) {
 		return list
 	}
 	// Removing a group removes the fields in it with it.
-	return withSiblings(
-		list,
-		place.group,
-		place.siblings.filter((field) => field !== place.field),
-	)
+	return withSiblings(list, {
+		group: place.group,
+		siblings: place.siblings.filter((field) => field !== place.field),
+	})
 }
 
 /**
@@ -652,7 +649,7 @@ export function moveField(fields, id, by) {
 	const next = [...place.siblings]
 	const [moved] = next.splice(from, 1)
 	next.splice(to, 0, moved)
-	return withSiblings(list, place.group, next)
+	return withSiblings(list, { group: place.group, siblings: next })
 }
 
 /**

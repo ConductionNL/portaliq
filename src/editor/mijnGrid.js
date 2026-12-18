@@ -58,17 +58,17 @@ const APPLIED_PRESENTATION = [
  * @return {object} `{app, page, type, collection, blockDisplay?, blockTogether?}`.
  */
 export function blockReference(block, app, page) {
-	const ref = { ...referenceWords(block, app, page), ...displayOf(block) }
+	const ref = { ...referenceWords(block, { app, page }), ...displayOf(block) }
 	return block?.together === true ? { ...ref, blockTogether: true } : ref
 }
 
 /**
  * @param {object|undefined} block The block.
- * @param {string} app The contributing app.
- * @param {string} page The page.
+ * @param {{app: string, page: string}} ids The contributing app and the page.
  * @return {{app: string, page: string, type: string, collection: string}} The block's words.
  */
-function referenceWords(block, app, page) {
+function referenceWords(block, ids) {
+	const { app, page } = ids
 	return {
 		app: String(app || ''),
 		page: String(page || ''),
@@ -117,12 +117,11 @@ export function presentationOf(applied, entry) {
  * order a resident sees them) and those hidden.
  *
  * @param {object} page The contribution page.
- * @param {Array<object>|null} layout The portal's `blockLayout`.
- * @param {string} app The contributing app.
- * @param {string} locale The page language.
+ * @param {{layout: Array<object>|null, app: string, locale: string}} context The portal's `blockLayout`, the contributing app and the page language.
  * @return {{shown: Array<object>, hidden: Array<object>}} Each `{block, applied, entry, place}`.
  */
-function sortedBlocks(page, layout, app, locale) {
+function sortedBlocks(page, context) {
+	const { layout, app, locale } = context
 	const sources = new Map()
 	const all = (Array.isArray(page?.blocks) ? page.blocks : []).map((block) => {
 		const entry = entryFor(
@@ -152,11 +151,10 @@ function sortedBlocks(page, layout, app, locale) {
  * One block as a widget (without geometry), or null for a type no widget is registered for.
  *
  * @param {object} item `{block, applied, entry}`.
- * @param {string} app The contributing app.
- * @param {string} page The page id.
+ * @param {{app: string, page: string}} ids The contributing app and the page id.
  * @return {{widgetKey: string, props: object, gridHeight: number}|null} The widget.
  */
-function widgetOf(item, app, page) {
+function widgetOf(item, ids) {
 	const registered = mijnWidgetEntry(item.block?.type)
 	if (!registered) {
 		return null
@@ -164,7 +162,7 @@ function widgetOf(item, app, page) {
 	return {
 		widgetKey: mijnWidgetType(item.block.type),
 		props: {
-			block: blockReference(item.block, app, page),
+			block: blockReference(item.block, ids.app, ids.page),
 			...presentationOf(item.applied, item.entry),
 		},
 		gridHeight: registered.defaultSize.gridHeight,
@@ -183,13 +181,14 @@ function widgetOf(item, app, page) {
  */
 export function firstGrid(page, layout, app, locale = '') {
 	const pageId = String(page?.id || '')
-	const { shown, hidden } = sortedBlocks(page, layout, app, locale)
-	const { widgets, origins } = gridOf(placedWidgets(shown, app, pageId))
+	const { shown, hidden } = sortedBlocks(page, { layout, app, locale })
+	const ids = { app, page: pageId }
+	const { widgets, origins } = gridOf(placedWidgets(shown, ids))
 	return {
 		body: { type: 'grid', widgets },
 		origins,
 		hidden: hidden
-			.map((item) => widgetOf(item, app, pageId))
+			.map((item) => widgetOf(item, ids))
 			.filter(Boolean)
 			.map(({ widgetKey, props }) => ({ widgetKey, props })),
 	}
@@ -199,15 +198,14 @@ export function firstGrid(page, layout, app, locale = '') {
  * The shown blocks as widgets that know their old place and its position.
  *
  * @param {Array<object>} shown The shown blocks, in order.
- * @param {string} app The contributing app.
- * @param {string} pageId The page id.
+ * @param {{app: string, page: string}} ids The contributing app and the page id.
  * @return {Array<object>} The widgets with `place` and `index`.
  */
-function placedWidgets(shown, app, pageId) {
+function placedWidgets(shown, ids) {
 	const counts = { top: 0, main: 0, aside: 0 }
 	const placed = []
 	for (const item of shown) {
-		const widget = widgetOf(item, app, pageId)
+		const widget = widgetOf(item, ids)
 		if (!widget) {
 			continue
 		}
@@ -232,7 +230,7 @@ function gridOf(placed) {
 	const widgets = []
 	const origins = {}
 
-	const put = (widget, gridX, gridY, gridWidth) => {
+	const put = (widget, { gridX, gridY, gridWidth }) => {
 		const id = `${widget.widgetKey}-${widgets.length + 1}`
 		widgets.push({
 			id,
@@ -254,12 +252,13 @@ function gridOf(placed) {
  * Put each placed widget on the grid: top across, main beneath, aside beside.
  *
  * @param {Array<object>} placed The widgets with `place` and `index`.
- * @param {(widget: object, gridX: number, gridY: number, gridWidth: number) => void} put Adds a widget.
+ * @param {(widget: object, at: {gridX: number, gridY: number, gridWidth: number}) => void} put Adds a widget.
  * @return {void}
  */
 function layOut(placed, put) {
 	const onPlace = (place) => placed.filter((one) => one.place === place)
-	let y = stack(onPlace('top'), put, {
+	let y = stack(onPlace('top'), {
+		put,
 		gridX: 0,
 		gridY: 0,
 		gridWidth: GRID_COLUMNS,
@@ -270,10 +269,15 @@ function layOut(placed, put) {
 	for (const widget of mains) {
 		const besideAside = hasAside && widget === mains[mains.length - 1]
 		asideY = besideAside ? y : asideY
-		put(widget, 0, y, besideAside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS)
+		put(widget, {
+			gridX: 0,
+			gridY: y,
+			gridWidth: besideAside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS,
+		})
 		y += widget.gridHeight
 	}
-	stack(onPlace('aside'), put, {
+	stack(onPlace('aside'), {
+		put,
 		gridX: GRID_COLUMNS - ASIDE_COLUMNS,
 		gridY: asideY,
 		gridWidth: ASIDE_COLUMNS,
@@ -284,14 +288,14 @@ function layOut(placed, put) {
  * Put widgets one beneath the other.
  *
  * @param {Array<object>} widgets The widgets.
- * @param {Function} put Adds a widget.
- * @param {{gridX: number, gridY: number, gridWidth: number}} at The first cell and the width.
+ * @param {{put: Function, gridX: number, gridY: number, gridWidth: number}} at The adder of a widget, the first cell and the width.
  * @return {number} The row beneath the last widget.
  */
-function stack(widgets, put, { gridX, gridY, gridWidth }) {
+function stack(widgets, at) {
+	const { put, gridX, gridY, gridWidth } = at
 	let y = gridY
 	for (const widget of widgets) {
-		put(widget, gridX, y, gridWidth)
+		put(widget, { gridX, gridY: y, gridWidth })
 		y += widget.gridHeight
 	}
 	return y

@@ -27,7 +27,7 @@
 
 <script>
 import ContactTimeline from '../mijn/ContactTimeline.vue'
-import { mijnTranslator } from '../mijn/rows.js'
+import { mijnTranslator } from '../mijn/translator.js'
 import { newestFirst } from './timeline.js'
 
 /**

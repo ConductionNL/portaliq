@@ -123,7 +123,7 @@ export function momentInWords(value, locale, now = new Date()) {
 	if (when.toDateString() === now.toDateString()) {
 		return `${todayWord(dutch)}, ${time}`
 	}
-	return `${dayOf(when, lang, value)}, ${time}`
+	return `${dayOf(when, { lang, value })}, ${time}`
 }
 
 /**
@@ -164,11 +164,11 @@ function timeOfDay(when, dutch) {
  * The day of a moment in the reader's language, else the ISO date.
  *
  * @param {Date} when The moment.
- * @param {string} lang The language.
- * @param {string} value The ISO 8601 moment.
+ * @param {{lang: string, value: string}} source The language and the ISO 8601 moment.
  * @return {string} The day.
  */
-function dayOf(when, lang, value) {
+function dayOf(when, source) {
+	const { lang, value } = source
 	try {
 		return new Intl.DateTimeFormat(lang, {
 			day: 'numeric',
@@ -182,12 +182,12 @@ function dayOf(when, lang, value) {
 /**
  * How each named format writes a trimmed text.
  *
- * @type {Object<string, function(string, string, Date): string>}
+ * @type {Object<string, function(string, {locale: string, now: Date}): string>}
  */
 const TEXT_FORMATS = {
-	date: (text, locale) => calendarDate(text.slice(0, 10), locale),
-	moment: (text, locale, now) => momentInWords(text, locale, now),
-	lower: (text, locale) => text.toLocaleLowerCase(locale || 'nl'),
+	date: (text, how) => calendarDate(text.slice(0, 10), how.locale),
+	moment: (text, how) => momentInWords(text, how.locale, how.now),
+	lower: (text, how) => text.toLocaleLowerCase(how.locale || 'nl'),
 	initials: (text) =>
 		text
 			.split(/\s+/)
@@ -195,8 +195,8 @@ const TEXT_FORMATS = {
 			.map((part) => part[0])
 			.join('')
 			.slice(0, 2),
-	age: (text, locale, now) => ageFrom(text, now),
-	language: (text, locale) => languageName(text, locale),
+	age: (text, how) => ageFrom(text, how.now),
+	language: (text, how) => languageName(text, how.locale),
 	postcode: (text) => text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2'),
 	masked: (text) => text.replace(/^\*+/, '•••• '),
 }
@@ -228,7 +228,7 @@ function asText(value, { format, locale, now }) {
 	}
 	const text = String(value).trim()
 	return Object.hasOwn(TEXT_FORMATS, format)
-		? TEXT_FORMATS[format](text, locale, now)
+		? TEXT_FORMATS[format](text, { locale, now })
 		: text
 }
 
@@ -367,11 +367,11 @@ function linkOf(link, locale) {
  * The download-everything button, or null without a label.
  *
  * @param {object} action The config action.
- * @param {string} tone The button's tone.
- * @param {string} locale The reader's locale.
+ * @param {{tone: string, locale: string}} look The button's tone and the reader's locale.
  * @return {object|null} The button.
  */
-function exportAction(action, tone, locale) {
+function exportAction(action, look) {
+	const { tone, locale } = look
 	const label = textIn(action, 'label', locale)
 	if (label === '') {
 		return null
@@ -398,7 +398,7 @@ function actionOf(action, locale) {
 		? action.tone
 		: 'primary'
 	if (action.do === 'exportAll') {
-		return exportAction(action, tone, locale)
+		return exportAction(action, { tone, locale })
 	}
 	const link = linkOf(action, locale)
 	return link ? { ...link, tone, do: '' } : null
@@ -409,12 +409,11 @@ function actionOf(action, locale) {
  *
  * @param {object} list The config list (`path`, `where`, `code`, `mark`, `title`, `text`, `badge`; the badge's
  *                     `tone` fixed, or read from `badgeTone`: true is info, false done).
- * @param {object} record The record.
- * @param {string} locale The reader's locale.
- * @param {Date} now Now.
+ * @param {{record: object, locale: string, now: Date}} reading The record, the reader's locale and now.
  * @return {Array<object>}
  */
-function itemsOf(list, record, locale, now) {
+function itemsOf(list, reading) {
+	const { record, locale, now } = reading
 	const items = valueAt(record, list?.path)
 	if (!Array.isArray(items)) {
 		return []
@@ -428,7 +427,7 @@ function itemsOf(list, record, locale, now) {
 				isObject(item)
 				&& where.every(([path, value]) => valueAt(item, path) === value),
 		)
-		.map((item) => itemOf(list, item, locale, now))
+		.map((item) => itemOf(list, { item, locale, now }))
 		.filter((item) => item.title !== '' || item.code !== '')
 }
 
@@ -451,12 +450,11 @@ function toneOf(list, item) {
  * One list item read through the config's templates.
  *
  * @param {object} list The config list.
- * @param {object} item The record's item.
- * @param {string} locale The reader's locale.
- * @param {Date} now Now.
+ * @param {{item: object, locale: string, now: Date}} reading The record's item, the reader's locale and now.
  * @return {object} The item.
  */
-function itemOf(list, item, locale, now) {
+function itemOf(list, reading) {
+	const { item, locale, now } = reading
 	const fill = (key) => filledFrom(textIn(list, key, locale), item, locale, now)
 	return {
 		code: fill('code'),
@@ -481,10 +479,11 @@ export function sectionOf(section, record, locale, now) {
 	if (!isObject(section)) {
 		return null
 	}
+	const reading = { record, locale, now }
 	const fill = (source, key) =>
 		filledFrom(textIn(source, key, locale), record, locale, now)
-	const rows = rowsOf(section, locale, fill)
-	const notes = notesOf(section, locale, fill)
+	const rows = rowsOf(section, { locale, fill })
+	const notes = notesOf(section, { locale, fill })
 	const out = {
 		title: fill(section, 'title'),
 		tone: section.tone === 'tint' ? 'tint' : '',
@@ -497,10 +496,10 @@ export function sectionOf(section, record, locale, now) {
 		// gets that third column.
 		rowEnds: rows.some((row) => Boolean(row.meta || row.link)),
 		labelWidth: labelWidthOf(section),
-		items: itemsIn(section.list, record, locale, now),
-		people: itemsIn(section.people, record, locale, now),
+		items: itemsIn(section.list, reading),
+		people: itemsIn(section.people, reading),
 		notes,
-		notice: noticeOf(section.notice, locale, fill),
+		notice: noticeOf(section.notice, { locale, fill }),
 		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
 		note: filledFrom(
 			textIn(
@@ -521,13 +520,11 @@ export function sectionOf(section, record, locale, now) {
  * The items of an optional config list.
  *
  * @param {object|undefined} list The config list.
- * @param {object} record The record.
- * @param {string} locale The reader's locale.
- * @param {Date} now Now.
+ * @param {{record: object, locale: string, now: Date}} reading The record, the reader's locale and now.
  * @return {Array<object>} The items.
  */
-function itemsIn(list, record, locale, now) {
-	return list ? itemsOf(list, record, locale, now) : []
+function itemsIn(list, reading) {
+	return list ? itemsOf(list, reading) : []
 }
 
 /**
@@ -561,11 +558,11 @@ function isEmptySection(out) {
  * where the value comes from) and a link (`link`: "wijzig").
  *
  * @param {object} section The config section.
- * @param {string} locale The reader's locale.
- * @param {function(object, string): string} fill Reads a filled text.
+ * @param {{locale: string, fill: function(object, string): string}} reading The reader's locale and the reader of a filled text.
  * @return {Array<object>} The rows that have a label and a value.
  */
-function rowsOf(section, locale, fill) {
+function rowsOf(section, reading) {
+	const { locale, fill } = reading
 	return listOf(section.rows)
 		.map((row) => {
 			const meta = fill(row, 'meta')
@@ -584,11 +581,11 @@ function rowsOf(section, locale, fill) {
  * The note cards of a section.
  *
  * @param {object} section The config section.
- * @param {string} locale The reader's locale.
- * @param {function(object, string): string} fill Reads a filled text.
+ * @param {{locale: string, fill: function(object, string): string}} reading The reader's locale and the reader of a filled text.
  * @return {Array<object>} The notes that have a title or a text.
  */
-function notesOf(section, locale, fill) {
+function notesOf(section, reading) {
+	const { locale, fill } = reading
 	return listOf(section.notes)
 		.map((note) => ({
 			title: fill(note, 'title'),
@@ -602,11 +599,11 @@ function notesOf(section, locale, fill) {
  * The notice of a section, or null without a title.
  *
  * @param {unknown} notice The config notice.
- * @param {string} locale The reader's locale.
- * @param {function(object, string): string} fill Reads a filled text.
+ * @param {{locale: string, fill: function(object, string): string}} reading The reader's locale and the reader of a filled text.
  * @return {object|null} The notice.
  */
-function noticeOf(notice, locale, fill) {
+function noticeOf(notice, reading) {
+	const { locale, fill } = reading
 	if (!isObject(notice)) {
 		return null
 	}
@@ -623,12 +620,11 @@ function noticeOf(notice, locale, fill) {
  * The sections of a column of the page.
  *
  * @param {unknown} list The config sections.
- * @param {object} record The record.
- * @param {string} locale The reader's locale.
- * @param {Date} now Now.
+ * @param {{record: object, locale: string, now: Date}} reading The record, the reader's locale and now.
  * @return {Array<object>} The sections with something to show.
  */
-function sectionsOf(list, record, locale, now) {
+function sectionsOf(list, reading) {
+	const { record, locale, now } = reading
 	return listOf(list)
 		.map((section) => sectionOf(section, record, locale, now))
 		.filter(Boolean)
@@ -658,7 +654,7 @@ export function recordPage(config, record, locale = 'nl', now = new Date()) {
 	if (!isObject(config) || !isObject(record)) {
 		return null
 	}
-	const sections = (list) => sectionsOf(list, record, locale, now)
+	const sections = (list) => sectionsOf(list, { record, locale, now })
 	return {
 		meta: filledFrom(textIn(config, 'meta', locale), record, locale, now),
 		title: filledFrom(textIn(config, 'title', locale), record, locale, now),
