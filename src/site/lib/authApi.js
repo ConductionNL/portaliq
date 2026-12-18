@@ -127,15 +127,28 @@ function tabToken() {
 	} catch {
 		return ''
 	}
+	return belongsHere(token) ? token : ''
+}
+
+/**
+ * Whether a bearer may be used on this page: always, unless both the page and
+ * the bearer name a portal and they differ.
+ *
+ * @param {string} token The bearer.
+ * @return {boolean} True when the bearer is not another portal's.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function belongsHere(token) {
 	const page = pagePortal()
 	const bound = tokenPortal(token)
-	return page !== '' && bound !== '' && bound !== page ? '' : token
+	return page === '' || bound === '' || bound === page
 }
 
 /**
  * The portal the page names in its query (`?portal=<slug>`), or ''.
  *
  * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  */
 function pagePortal() {
 	try {
@@ -154,6 +167,7 @@ function pagePortal() {
  *
  * @param {string} token The bearer.
  * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  */
 function tokenPortal(token) {
 	const part = String(token).split('.')[1]
