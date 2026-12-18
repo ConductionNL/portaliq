@@ -634,7 +634,9 @@ function relatedName(value, names) {
  * @return {string|undefined} The name, or undefined when the id has none.
  */
 function knownName(names, id) {
-	return typeof id === 'string' && typeof names[id] === 'string' ? names[id] : undefined
+	return typeof id === 'string' && typeof names[id] === 'string'
+		? names[id]
+		: undefined
 }
 
 /**
@@ -737,6 +739,23 @@ function withdrawalTexts(row) {
 	return withdrawal
 }
 
+const WITHDRAWN_WORDS = {
+	en: {
+		heading: 'Publication withdrawn',
+		plain: 'This publication was withdrawn.',
+		dated: (date) => `This publication was withdrawn on ${date}`,
+		reasonLabel: 'Reason',
+		titleLabel: 'Title',
+	},
+	nl: {
+		heading: 'Publicatie ingetrokken',
+		plain: 'Deze publicatie is ingetrokken.',
+		dated: (date) => `Deze publicatie is ingetrokken op ${date}`,
+		reasonLabel: 'Reden',
+		titleLabel: 'Titel',
+	},
+}
+
 /**
  * The words of the withdrawal page: the heading, the sentence with the date,
  * the reason and the title, each '' when the answer carried none.
@@ -770,23 +789,6 @@ function orEmpty(value) {
 }
 
 /** The words of the withdrawal page per language. */
-const WITHDRAWN_WORDS = {
-	en: {
-		heading: 'Publication withdrawn',
-		plain: 'This publication was withdrawn.',
-		dated: (date) => `This publication was withdrawn on ${date}`,
-		reasonLabel: 'Reason',
-		titleLabel: 'Title',
-	},
-	nl: {
-		heading: 'Publicatie ingetrokken',
-		plain: 'Deze publicatie is ingetrokken.',
-		dated: (date) => `Deze publicatie is ingetrokken op ${date}`,
-		reasonLabel: 'Reden',
-		titleLabel: 'Titel',
-	},
-}
-
 /**
  * The documents held back from a publication, with their grounds, while the
  * portal shows withheld notices (publication-error-reports-and-withheld-notices

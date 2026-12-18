@@ -215,6 +215,8 @@ function requestAmount(request, locale) {
 	)
 }
 
+const SILENT_OUTCOMES = ['noFee', 'unpriced']
+
 /**
  * What the step shows for an answered outcome: which sentence, the amount,
  * and whether the resident may check again.
@@ -238,8 +240,6 @@ export function paymentStepView(body, locale = 'nl') {
 		again,
 	}
 }
-
-const SILENT_OUTCOMES = ['noFee', 'unpriced']
 
 /**
  * @param {string} outcome The forward's outcome.
