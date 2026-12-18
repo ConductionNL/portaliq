@@ -104,19 +104,10 @@ class PortalOverviewFigures {
 				continue;
 			}
 
-			$one = [];
-			$key = $this->identifier(value: ($figure['key'] ?? ''));
-			if ($key !== '') {
-				$one['key'] = $key;
-			}
-
 			$one = [
-				...$one,
+				...$this->keyed(figure: $figure),
 				...$label,
-				...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
-				...$this->wording(entry: $figure, field: 'note'),
-				...$this->wording(entry: $figure, field: 'emptyNote'),
-				...$this->wording(entry: $figure, field: 'state'),
+				...$this->wordings(figure: $figure),
 			];
 
 			$source = $this->source(source: ($figure['source'] ?? null));
@@ -132,6 +123,39 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * A figure's `key`, when it has a valid one.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, string> `['key' => ...]`, or an empty array.
+	 */
+	private function keyed(array $figure): array {
+		$key = $this->identifier(value: ($figure['key'] ?? ''));
+		if ($key === '') {
+			return [];
+		}
+
+		return ['key' => $key];
+	}//end keyed()
+
+	/**
+	 * A figure's wordings besides its label, per language.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, string> The wordings.
+	 */
+	private function wordings(array $figure): array {
+		return [
+			...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
+			...$this->wording(entry: $figure, field: 'note'),
+			...$this->wording(entry: $figure, field: 'emptyNote'),
+			...$this->wording(entry: $figure, field: 'noteFrom'),
+			...$this->wording(entry: $figure, field: 'state'),
+		];
+	}//end wordings()
 
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
@@ -199,18 +223,27 @@ class PortalOverviewFigures {
 		}
 
 		$field  = $this->identifier(value: ($where['field'] ?? ''));
-		$values = array_values(
-			array_filter(
-				array_map(fn (mixed $value): string => $this->text(value: $value), $where['in']),
-				static fn (string $value): bool => $value !== ''
-			)
-		);
+		$values = $this->whereValues(values: $where['in']);
 		if ($field === '' || $values === []) {
 			return [];
 		}
 
-		return ['field' => $field, 'in' => array_slice($values, 0, self::MAX_WHERE_VALUES)];
+		return ['field' => $field, 'in' => $values];
 	}//end where()
+
+	/**
+	 * A `where`'s `in` values as non-empty texts, capped at the most a filter takes.
+	 *
+	 * @param array<mixed> $values The `in` values.
+	 *
+	 * @return list<string> The values.
+	 */
+	private function whereValues(array $values): array {
+		$texts = array_map(fn (mixed $value): string => $this->text(value: $value), $values);
+		$texts = array_values(array_filter($texts, static fn (string $value): bool => $value !== ''));
+
+		return array_slice($texts, 0, self::MAX_WHERE_VALUES);
+	}//end whereValues()
 
 	/**
 	 * A field figure's fold: `{aggregate, decimals?, suffix?}`, or [] when

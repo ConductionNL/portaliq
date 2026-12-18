@@ -485,7 +485,7 @@
 								{{ group.label || tr('Other') }}
 							</h3>
 							<CollectionTable
-								:collection="item.collection"
+								:collection="tableCollectionOf(item)"
 								:objects="group.rows"
 								:loading="loadedOf(item.collection).loading"
 								:selectable="true"
@@ -505,7 +505,7 @@
 						</template>
 						<CollectionTable
 							v-if="groupsOf(item).length === 0"
-							:collection="item.collection"
+							:collection="tableCollectionOf(item)"
 							:objects="tableWindow(item).rows"
 							:loading="loadedOf(item.collection).loading"
 							:selectable="true"
@@ -1048,6 +1048,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	columnsPicked,
 	openingRow,
 	pageParts,
 	rowsIn,
@@ -2696,6 +2697,17 @@ export default {
 				recordRef: String(this.recordId),
 				staffRef: String(this.activeRecord?.[block.messageTo] ?? ''),
 			})
+		},
+
+		/**
+		 * The collection a table block draws, with the columns the block picks.
+		 *
+		 * @param {object} item The table block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 */
+		tableCollectionOf(item) {
+			return columnsPicked(item.collection, item.block.columns)
 		},
 
 		/**

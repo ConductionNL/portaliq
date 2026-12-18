@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	columnsPicked,
 	omittedFields,
 	openingRow,
 	pageParts,
@@ -732,4 +733,23 @@ test('mijn-conduction keeps the ticket reply form open under the conversation', 
 	assert.ok(entry, 'a messages entry on organisationRequests')
 	assert.equal(entry.askOpen, true)
 	assert.equal(entry.askLabel, 'Je antwoord')
+})
+
+test('a table block picks the collection columns it names, in its order', () => {
+	const collection = {
+		id: 'clientRequests',
+		columns: [
+			{ field: 'title', label: 'Onderwerp' },
+			{ field: 'category', label: 'Categorie' },
+			{ field: 'status', label: 'Status' },
+			{ field: 'agreement', label: 'Afspraak' },
+		],
+	}
+	const picked = columnsPicked(collection, ['agreement', 'title', 'handlerName', 'status'])
+	assert.deepEqual(picked.columns.map((column) => column.label), ['Afspraak', 'Onderwerp', 'Status'])
+	assert.equal(picked.id, 'clientRequests')
+	assert.equal(collection.columns.length, 4)
+	assert.equal(columnsPicked(collection, undefined), collection)
+	assert.equal(columnsPicked(collection, ['nope']), collection)
+	assert.equal(columnsPicked(null, ['title']), null)
 })
