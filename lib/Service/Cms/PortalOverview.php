@@ -94,9 +94,11 @@ class PortalOverview {
 	 * Constructor.
 	 *
 	 * @param PortalOverviewFigures $figures The figures of a figures block, and the shared text rules.
+	 * @param PortalBlockLayoutRows $rows    How a list or tiles block reads its rows.
 	 */
 	public function __construct(
 		private readonly PortalOverviewFigures $figures=new PortalOverviewFigures(),
+		private readonly PortalBlockLayoutRows $rows=new PortalBlockLayoutRows(),
 	) {
 	}//end __construct()
 
@@ -222,8 +224,28 @@ class PortalOverview {
 			$out['omit'] = $omit;
 		}
 
-		return $out;
+		return [...$out, ...$this->rowsOf(block: $block, display: ($out['display'] ?? ''))];
 	}//end options()
+
+	/**
+	 * How a collection block drawn as a list or as tiles reads its rows (its
+	 * `rows`, as blockLayout takes them): title, line, status and tone
+	 * (board commonground/PtStart "Gezondheid van je omgeving").
+	 *
+	 * @param array<mixed> $block   The declared block.
+	 * @param string       $display The block's valid display, '' without one.
+	 *
+	 * @return array<string, array<string, mixed>> `['rows' => keys]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 */
+	private function rowsOf(array $block, string $display): array {
+		if (in_array($display, ['list', 'tiles'], true) === false) {
+			return [];
+		}
+
+		return $this->rows->forEntry(entry: $block);
+	}//end rowsOf()
 
 	/**
 	 * The row a `detail` block opens on: the first whose `field` holds one of

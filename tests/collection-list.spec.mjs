@@ -106,3 +106,50 @@ test('Mijn Zuidwaard draws Al je facturen as the board, aside', () => {
 	assert.equal(entry.rows.amountField, 'grossAmount')
 	assert.equal(entry.rows.subtitleTemplates.paid, 'factuur {invoiceNumber} · {invoiceDate}')
 })
+
+// portal-declared-overview 5.4: `display: tiles` draws the same entries as
+// tiles (board commonground/PtStart "Gezondheid van je omgeving"): a mark in
+// the row's tone, the title and its line, the status in words for a reader.
+test('the list drawn as tiles: a mark per tone, title and line, the status in words, no pill', async () => {
+	const checks = {
+		id: 'clientEnvironmentChecks',
+		columns: [{ field: 'service', label: 'Service', render: 'text' }],
+		fieldConfigs: { service: { valueLabels: { workplace: 'Werkplek', mail: 'Mail' } }, state: { valueLabels: { ok: 'Werkt', failed: 'Werkt niet' } } },
+	}
+	const rows = [
+		{ id: 'w', service: 'workplace', state: 'ok', text: 'noorderwaard.commonground.nu, 212 ms' },
+		{ id: 'm', service: 'mail', state: 'failed', text: 'wachtrij loopt op' },
+	]
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection: checks,
+		objects: rows,
+		loading: false,
+		selectable: false,
+		rowsLayout: { titleTemplate: '{service}', subtitleTemplate: '{text}', statusField: 'state', statusTones: { ok: 'success', failed: 'error' } },
+		tiles: true,
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.match(html, /pq-collection-table__list--tiles/)
+	assert.equal((html.match(/data-testid="collection-tile-mark"/g) || []).length, 2)
+	assert.match(html, /pq-collection-table__item-mark--success/)
+	assert.match(html, /pq-collection-table__item-mark--error/)
+	assert.match(html, /Werkplek/)
+	assert.match(html, /noorderwaard\.commonground\.nu, 212 ms/)
+	assert.match(html, /data-testid="collection-tile-status"[^>]*>Werkt niet</)
+	assert.doesNotMatch(html, /nl-data-badge/, 'the mark replaces the pill')
+})
+
+test('without tiles the list keeps its pill and draws no mark', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection,
+		objects,
+		loading: false,
+		selectable: true,
+		rowsLayout: ROWS,
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.doesNotMatch(html, /collection-tile-mark/)
+	assert.doesNotMatch(html, /pq-collection-table__list--tiles/)
+})

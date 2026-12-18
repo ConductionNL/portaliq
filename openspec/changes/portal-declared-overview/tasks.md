@@ -27,4 +27,7 @@
       Je omgeving, next step, open tickets, messages (boards PtHome, PtHomeMkb).
 - [x] 5.2 mijn-commonground: band, five figures (availability, users, storage, apps, tickets),
       health tiles, open tickets, next update (board PtStart).
+- [x] 5.4 A `collection` block with `display: tiles` draws its rows as status tiles: `PortalOverview`
+      keeps the block's `rows`, `CollectionTable` lays the list out as a grid (the render of 18 Dec
+      showed the health block as a raw table).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

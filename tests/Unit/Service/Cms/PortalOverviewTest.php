@@ -163,6 +163,46 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits()
 
+	/**
+	 * A list or tiles block keeps how its rows read; a table or any other block does not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 *
+	 * @return void
+	 */
+	public function testATilesBlockKeepsHowItsRowsRead(): void {
+		$checks = ['app' => 'stackiq', 'collection' => 'clientEnvironmentChecks'];
+		$rows   = [
+			'titleTemplate'    => '{service}',
+			'subtitleTemplate' => '{text}',
+			'statusField'      => 'state',
+			'statusTones'      => ['ok' => 'success', 'failed' => 'error', 'odd' => 'purple'],
+			'unknownKey'       => 'dropped',
+		];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => $rows],
+				['type' => 'collection', ...$checks, 'display' => 'table', 'rows' => $rows],
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => 'not a map'],
+			]
+		);
+
+		$kept = [
+			'titleTemplate'    => '{service}',
+			'subtitleTemplate' => '{text}',
+			'statusField'      => 'state',
+			'statusTones'      => ['ok' => 'success', 'failed' => 'error'],
+		];
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => $kept],
+				['type' => 'collection', ...$checks, 'display' => 'table'],
+				['type' => 'collection', ...$checks, 'display' => 'tiles'],
+			],
+			actual: $blocks
+		);
+	}//end testATilesBlockKeepsHowItsRowsRead()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));

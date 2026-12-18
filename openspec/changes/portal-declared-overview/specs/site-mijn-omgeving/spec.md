@@ -65,3 +65,19 @@ the rest. Without a matching row it MUST show nothing rather than an empty table
 - **THEN** "Je omgeving" shows that environment's address, status, package, Nextcloud version and users as labelled facts
 - **AND** it shows no table and no column headers
 
+
+### Requirement: A collection block on the overview may draw its rows as tiles
+
+A `collection` block of the declared overview MAY take `display: tiles` with the same `rows` keys a
+blockLayout list takes (`titleTemplate`, `subtitleTemplate`, `statusField`, `statusTones`,
+`translations`). The overview MUST then draw one tile per row: a status mark in the row's tone,
+the title and the line under it, three to a row on a wide screen and one on a narrow screen
+(board commonground/PtStart, "Gezondheid van je omgeving"). The status MUST also read in words, so
+the colour is never the only signal. Without `rows` the block MUST draw as before.
+
+#### Scenario: The health of the environment shows as tiles
+
+- **GIVEN** mijn-commonground's overview declares stackiq's `clientEnvironmentChecks` with
+  `display: tiles` and rows titled by the service, the check's text under it and the state as status
+- **WHEN** Sanne opens `/mijn`
+- **THEN** she sees one tile per service with its state, not a table with column headers
