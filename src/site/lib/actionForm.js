@@ -92,16 +92,13 @@ function optionIn(raw, locale) {
 }
 
 /**
- * One field's words and widget in the page language.
+ * The words of a raw field in the page language: its label, help and so on.
  *
- * @param {unknown} raw The stored field.
+ * @param {object} raw The raw field.
  * @param {string} locale The page language.
- * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ * @return {object} The words that exist, by name.
  */
-function fieldIn(raw, locale) {
-	if (!raw || typeof raw !== 'object') {
-		return null
-	}
+function fieldWords(raw, locale) {
 	const out = {}
 	for (const [one, many] of [
 		['label', 'labels'],
@@ -114,6 +111,21 @@ function fieldIn(raw, locale) {
 			out[one] = words
 		}
 	}
+	return out
+}
+
+/**
+ * One field's words and widget in the page language.
+ *
+ * @param {unknown} raw The stored field.
+ * @param {string} locale The page language.
+ * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ */
+function fieldIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const out = fieldWords(raw, locale)
 	if (WIDGETS.includes(raw.widget)) {
 		out.widget = raw.widget
 	}
