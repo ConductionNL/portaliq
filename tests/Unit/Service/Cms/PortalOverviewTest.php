@@ -244,6 +244,7 @@ class PortalOverviewTest extends TestCase {
 			overview: [
 				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', '', 7, 'title', 'agreement']],
 				['type' => 'collection', ...$tickets, 'columns' => 'title'],
+				['type' => 'collection', ...$tickets, 'columns' => ['', 7]],
 				['type' => 'detail', ...$tickets, 'columns' => ['title']],
 			]
 		);
@@ -251,6 +252,7 @@ class PortalOverviewTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', 'agreement']],
+				['type' => 'collection', ...$tickets],
 				['type' => 'collection', ...$tickets],
 				['type' => 'detail', ...$tickets],
 			],
