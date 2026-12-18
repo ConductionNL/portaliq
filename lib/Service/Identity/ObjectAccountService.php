@@ -34,12 +34,6 @@ use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\IAppConfig;
-use OCP\IUser;
-use OCP\IUserManager;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Security\Events\GenerateSecurePasswordEvent;
-use OCP\Security\ISecureRandom;
-use Throwable;
 
 /**
  * Creates, or finds, the account a register object's person signs in with.
@@ -64,35 +58,26 @@ class ObjectAccountService {
 	public const PORTAL_SETTING = 'object_account_portal';
 
 	/**
-	 * The length of the first password, which nobody is told.
-	 */
-	private const PASSWORD_LENGTH = 16;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param PortalObjectReader                   $reader      Reads the object as the clerk.
-	 * @param IUserManager                         $users       Finds or creates the Nextcloud user.
-	 * @param ISecureRandom                        $random      Makes the unshared first password.
+	 * @param ObjectAccountUser                    $users       Finds or creates the Nextcloud user.
 	 * @param NextcloudAccountProvisionerInterface $provisioner Writes the active portal account.
 	 * @param PortalAccountServiceInterface        $accounts    Writes the account's claims.
 	 * @param PublishedPortals                     $portals     The published portals.
 	 * @param IAppConfig                           $appConfig   The portal the deployment names.
 	 * @param AccountInvitation                    $invitation  Mails the set-password link.
 	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
-	 * @param IEventDispatcher|null                $events      Asks the password policy for an initial password.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
-		private readonly IUserManager $users,
-		private readonly ISecureRandom $random,
+		private readonly ObjectAccountUser $users,
 		private readonly NextcloudAccountProvisionerInterface $provisioner,
 		private readonly PortalAccountServiceInterface $accounts,
 		private readonly PublishedPortals $portals,
 		private readonly IAppConfig $appConfig,
 		private readonly AccountInvitation $invitation,
 		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
-		private readonly ?IEventDispatcher $events = null,
 	) {
 	}//end __construct()
 
@@ -157,7 +142,7 @@ class ObjectAccountService {
 		$email = strtolower($this->text(ask: $ask, key: 'email'));
 		$displayName = $this->orDefault(value: $this->text(ask: $ask, key: 'displayName'), default: $name);
 
-		$user = $this->nextcloudUser(uid: $email, displayName: $displayName);
+		$user = $this->users->findOrCreate(uid: $email, displayName: $displayName);
 		if ($user === null) {
 			return 'unavailable';
 		}
@@ -329,76 +314,6 @@ class ObjectAccountService {
 
 		return $this->orDefault(value: $audience, default: self::DEFAULT_AUDIENCE);
 	}//end portalBusinessAudience()
-
-	/**
-	 * Find the Nextcloud user, or create it with a random password nobody is told:
-	 * the holder sets their own from the mailed link.
-	 *
-	 * An existing user keeps its password, name and address.
-	 *
-	 * @param string $uid         The user id (the lower-cased address).
-	 * @param string $displayName The name for a new user.
-	 *
-	 * @return array{user: IUser, isNew: bool}|null The user and whether this call created it,
-	 *                                              or null when it could not be created.
-	 */
-	private function nextcloudUser(string $uid, string $displayName): ?array {
-		$existing = $this->users->get($uid);
-		if ($existing !== null) {
-			return ['user' => $existing, 'isNew' => false];
-		}
-
-		$password = $this->random->generate(self::PASSWORD_LENGTH, ISecureRandom::CHAR_HUMAN_READABLE);
-		try {
-			$user = $this->users->createUser($uid, $password);
-		} catch (Throwable $exception) {
-			// The password_policy app refuses it (for example: no special character); use its own.
-			$password = $this->policyPassword();
-			if ($password === null) {
-				return null;
-			}
-
-			try {
-				$user = $this->users->createUser($uid, $password);
-			} catch (Throwable $again) {
-				return null;
-			}
-		}
-
-		if (($user instanceof IUser) === false) {
-			return null;
-		}
-
-		if ($displayName !== '') {
-			$user->setDisplayName($displayName);
-		}
-
-		$user->setSystemEMailAddress($uid);
-
-		return ['user' => $user, 'isNew' => true];
-	}//end nextcloudUser()
-
-	/**
-	 * A password the instance's password policy accepts, or null when no policy answers.
-	 *
-	 * The password_policy app answers GenerateSecurePasswordEvent with a password that meets its rules.
-	 *
-	 * @return string|null
-	 */
-	private function policyPassword(): ?string {
-		if ($this->events === null) {
-			return null;
-		}
-
-		$event = new GenerateSecurePasswordEvent();
-		$this->events->dispatchTyped($event);
-		$password = $event->getPassword();
-		if (is_string($password) === false || $password === '') {
-			return null;
-		}
-
-		return $password;
-	}//end policyPassword()
 
 	/**
 	 * Write the claims, skipping an empty value.

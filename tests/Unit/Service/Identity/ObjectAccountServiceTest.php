@@ -17,6 +17,7 @@ use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Identity\AccountInvitation;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
+use OCA\Portaliq\Service\Identity\ObjectAccountUser;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -107,7 +108,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($setting);
 
-		return new ObjectAccountService($this->reader, $this->users, $random, $this->provisioner, $this->accounts, $portals, $appConfig, $this->invitation, events: $events);
+		return new ObjectAccountService($this->reader, new ObjectAccountUser($this->users, $random, $events), $this->provisioner, $this->accounts, $portals, $appConfig, $this->invitation);
 	}//end service()
 
 	/**
