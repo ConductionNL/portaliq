@@ -23,7 +23,7 @@
 export function intakeUrl(base, path, query = {}) {
 	const params = new URLSearchParams()
 	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined && value !== null && value !== '') {
+		if (![undefined, null, ''].includes(value)) {
 			params.set(key, String(value))
 		}
 	}
