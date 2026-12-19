@@ -895,11 +895,13 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **GIVEN** a `type: create` endpoint action with `label` "Grof afval laten ophalen"
 - **WHEN** the domain app answers 2xx to the forward
 - **THEN** the proof-log record carries `actionTitle` "Grof afval laten ophalen"
+- @e2e exclude covered by ContributionControllerTest::testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord and SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle (phpunit)
 
 #### Scenario: A completed task is recorded by the task's title
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
+- @e2e exclude covered by PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle (phpunit)
 
 #### Scenario: An action without a label leaves the title out
 - **GIVEN** a create action declared without a `label`, or with a blank one

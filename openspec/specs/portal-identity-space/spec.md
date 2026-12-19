@@ -201,6 +201,7 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a signed-in account that typed five wrong codes inside an hour
 - **WHEN** it types the right code, from any session
 - **THEN** the answer is `429` and the pending account stays `pending`
+- @e2e exclude covered by WaitingAccountInvitationTest::testFiveWrongSecretsLockTheAccountEvenForTheRightOne and PortalAccountClaimControllerTest::testALockedCallerIsToldToWait (phpunit)
 
 #### Scenario: A wrong, an expired and a used code read the same
 - **GIVEN** a signed-in guardian on "My account"
