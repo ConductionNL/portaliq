@@ -277,7 +277,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'resultLinkOf: an https link with its label, the default words without one, nothing else' (node)
 
 #### Scenario: A link to a foreign host is not shown
-<!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAForeignHostIsDropped. -->
+<!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAnyOtherLinkIsDroppedWithOneWarning ("foreign host" case). -->
 - **GIVEN** a `resultLink` with url `http://example.com/x`
 - **WHEN** the case page is built
 - **THEN** no link is shown and one warning is logged

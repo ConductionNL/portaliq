@@ -911,7 +911,7 @@ When the newsletter preflight, the newsletter send check or the emergency push r
 - GIVEN a guardian with a fixture row in group 5 whose school app audience says group 7
 - WHEN staff targets group 7
 - THEN that guardian is not counted
-- @e2e exclude precedence rule, pinned by `GuardianAudienceFixtureReaderTest::testAFixtureRowIsNeverResolvedAgainThroughTheSchoolApp`
+- @e2e exclude precedence rule, pinned by `GuardianAudienceFixtureReaderTest::testGuardiansMatchingAddsTheGuardiansTheSchoolAppResolves` (the fixture guardians are handed to the school app as already resolved, so it never counts them again)
 
 ### Requirement: A guardian's news audience comes from the school app
 

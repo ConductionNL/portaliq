@@ -94,7 +94,7 @@ SHALL get the same 404 as for a report that does not exist.
 - **GIVEN** a signed-in Nextcloud user in neither the handler nor the custodian group
 - **WHEN** they call `GET /api/reports/{id}` for an existing report
 - **THEN** the response is 404, the same as for an unknown id
-- @e2e exclude Server-side authorization; pinned by ReportControllerTest::testNonHandlerGets404
+- @e2e exclude Server-side authorization; pinned by ReportControllerTest::testAColleagueOutsideTheGroupsCannotReadAnswerOrAskAboutAReport
 
 ### Requirement: The custodian decides a reveal on a screen of their own (REQ-IRP-006)
 
