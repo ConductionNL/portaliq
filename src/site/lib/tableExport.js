@@ -12,7 +12,8 @@
  */
 function csvField(text) {
 	const value = String(text ?? '')
-	return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+	const quoted = [',', '"', '\r', '\n'].some((mark) => value.includes(mark))
+	return quoted ? '"' + value.replaceAll('"', '""') + '"' : value
 }
 
 /**
@@ -21,12 +22,13 @@ function csvField(text) {
  * starts with a byte order mark, so a spreadsheet opens accents as written.
  *
  * @param {Array<object>} rows The rows, in the order the table shows them.
- * @param {Array<{field: string, label?: string}>} columns The columns the table draws.
- * @param {function(object, object): string} cellText A cell's text, as the table writes it.
+ * @param {object} table The table's columns and how it writes a cell.
+ * @param {Array<{field: string, label?: string}>} table.columns The columns the table draws.
+ * @param {function(object, object): string} table.cellText A cell's text, as the table writes it.
  * @return {string} The CSV text.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
  */
-export function tableCsv(rows, columns, cellText) {
+export function tableCsv(rows, { columns, cellText }) {
 	const header = columns.map((column) => csvField(column.label || column.field))
 	const lines = rows.map((row) =>
 		columns.map((column) => csvField(cellText(row, column))).join(','),

@@ -794,11 +794,10 @@ test('a table exports as CSV with its labels, its words and quoted fields', () =
 	const words = { high: 'Hoog' }
 	const csv = tableCsv(
 		[{ title: 'Koppeling, 502', priority: 'high', note: 'zegt "nee"' }, { title: 'Opslag\nextra', priority: 'low' }],
-		columns,
-		(row, column) => (column.field === 'priority' ? words[row.priority] ?? row.priority : row[column.field] ?? ''),
+		{ columns, cellText: (row, column) => (column.field === 'priority' ? words[row.priority] ?? row.priority : row[column.field] ?? '') },
 	)
 	assert.equal(csv, '\uFEFFOnderwerp,Prioriteit,note\r\n"Koppeling, 502",Hoog,"zegt ""nee"""\r\n"Opslag\nextra",low,\r\n')
-	assert.equal(tableCsv([], [{ field: 'a', label: 'A' }], () => ''), '\uFEFFA\r\n')
+	assert.equal(tableCsv([], { columns: [{ field: 'a', label: 'A' }], cellText: () => '' }), '\uFEFFA\r\n')
 	assert.equal(csvFileName('Je tickets'), 'Je tickets.csv')
 	assert.equal(csvFileName('a/b: c?'), 'a b c.csv')
 	assert.equal(csvFileName(''), 'export.csv')

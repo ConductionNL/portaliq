@@ -2818,9 +2818,14 @@ export default {
 			const rows = sortRows(this.tableRowsChosen(item), listOrder(item.block, item.collection))
 			const collection = this.tableCollectionOf(item)
 			const options = { locale: this.lang, t: this.tr }
-			const csv = tableCsv(rows, deriveColumns(collection, rows), (row, column) =>
-				formatCell(row?.[column.field], column.render, { ...options, valueLabels: column.valueLabels }),
-			)
+			const csv = tableCsv(rows, {
+				columns: deriveColumns(collection, rows),
+				cellText: (row, column) =>
+					formatCell(row?.[column.field], column.render, {
+						...options,
+						valueLabels: column.valueLabels,
+					}),
+			})
 			const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
 			const link = document.createElement('a')
 			link.href = url
