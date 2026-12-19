@@ -2416,6 +2416,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN dossiq's `startWooVerzoek` is an endpoint action posting to `/api/portal/woo-verzoek` and declares the four steps
 - WHEN the contribution is normalised
 - THEN the action keeps its `steps`, `draft` and `confirmation`
+- @e2e exclude covered by FormStepsApplyTest::testTheWooEndpointActionKeepsItsStepsDraftAndConfirmation (phpunit)
 
 ### Requirement: An action may name its required fields (REQ-SMF-023)
 

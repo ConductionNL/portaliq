@@ -514,6 +514,7 @@ SHALL be dropped. Without the key the note SHALL be drawn as before.
 - GIVEN a portal declares `"/><script>` as `detailNoteIconPath`
 - WHEN the shell is projected
 - THEN `detailNoteIconPath` is empty and the note has no mark
+- @e2e exclude covered by PortalShellTest::testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue (phpunit)
 
 ### Requirement: A message may carry what it is about, its own facts and a note on its files
 A portaliq message MAY carry `about`, `details` (label and value) and `fileNote`. The split inbox SHALL

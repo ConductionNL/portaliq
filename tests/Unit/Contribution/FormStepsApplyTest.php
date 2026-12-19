@@ -80,6 +80,41 @@ class FormStepsApplyTest extends TestCase {
 	}//end testEndpointActionAndRejections()
 
 	/**
+	 * Dossiq's Woo request: an endpoint action that declares four steps, a
+	 * draft and a confirmation keeps all three on normalisation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-the-woo-endpoint-action-runs-in-steps
+	 */
+	public function testTheWooEndpointActionKeepsItsStepsDraftAndConfirmation(): void {
+		$fields = ['onderwerp', 'omschrijving', 'periode', 'naam', 'email'];
+		$steps  = [
+			['id' => 'verzoek', 'title' => 'Uw verzoek', 'fields' => ['onderwerp', 'omschrijving']],
+			['id' => 'periode', 'title' => 'Periode', 'fields' => ['periode']],
+			['id' => 'gegevens', 'title' => 'Uw gegevens', 'fields' => ['naam', 'email']],
+			['id' => 'controle', 'title' => 'Controleren', 'fields' => [], 'review' => true],
+		];
+		$action = [
+			'id' => 'startWooVerzoek',
+			'type' => 'endpoint',
+			'endpoint' => '/api/portal/woo-verzoek',
+			'fields' => $fields,
+			'steps' => $steps,
+			'draft' => ['retentionDays' => 30],
+			'confirmation' => ['title' => 'Uw Woo-verzoek is ontvangen', 'next' => 'U krijgt binnen vier weken antwoord.'],
+		];
+
+		$out = (new FormStepsNormaliser())->applyToAction($action, $fields);
+
+		$this->assertSame(['verzoek', 'periode', 'gegevens', 'controle'], array_column($out['steps'], 'id'));
+		$this->assertSame(['onderwerp', 'omschrijving'], $out['steps'][0]['fields']);
+		$this->assertTrue($out['steps'][3]['review'] ?? false);
+		$this->assertSame(['retentionDays' => 30], $out['draft']);
+		$this->assertSame(['title' => 'Uw Woo-verzoek is ontvangen', 'next' => 'U krijgt binnen vier weken antwoord.'], $out['confirmation']);
+	}//end testTheWooEndpointActionKeepsItsStepsDraftAndConfirmation()
+
+	/**
 	 * Draft retention is clamped to 1..90 days.
 	 *
 	 * @return void

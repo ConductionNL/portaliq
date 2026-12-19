@@ -1089,6 +1089,7 @@ Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dia
 - **GIVEN** any submission
 - **WHEN** someone saves it with a different `payloadCopy`
 - **THEN** the save is refused and the record is unchanged
+- @e2e exclude covered by SubmissionWriteGuardListenerTest::testAProofFieldChangeIsRefused (phpunit, needs PORTALIQ_OPENREGISTER_LIB)
 
 ### Requirement: The submission row menu reads as the board
 

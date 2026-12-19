@@ -265,6 +265,7 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`
 - WHEN the portal record is projected for the site
 - THEN the group holds no item for it
+- @e2e exclude covered by PortalResidentMenuTest::testAGroupMayHoldAPlainLink (phpunit)
 
 #### Scenario: a link reads its name in the page language
 - GIVEN `{name: "Wijziging doorgeven", names: {en: "Report a change"}, link: "/verhuizing-doorgeven"}`
