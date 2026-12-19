@@ -395,6 +395,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - GIVEN `reasonKind` declares `choiceOptions: [illness, holiday]` and has no option `holiday`
 - WHEN the contribution is normalised
 - THEN `choiceOptions` holds only `illness`
+- @e2e exclude covered by FieldWidgetNormaliserTest::testAStaticProviderNarrowsTheSubset (phpunit)
 
 #### Scenario: The absence form offers named days
 - GIVEN learniq's absence action declares `fieldConfigs.lastDay.widget: dateChoices` and names no number of days
@@ -406,6 +407,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - GIVEN an action declares `fieldConfigs.reasonKind.widget: slider`
 - WHEN the contribution is normalised
 - THEN the field config has no `widget` and the field renders as a select
+- @e2e exclude covered by FieldWidgetNormaliserTest::testAnUnknownWidgetLeavesTheEntry (phpunit)
 
 ### Requirement: A date typed or pasted whole fills day, month and year (REQ-RR3-001)
 

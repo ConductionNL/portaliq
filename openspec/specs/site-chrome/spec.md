@@ -372,3 +372,4 @@ the same in every language. Any other value, or none, MUST keep the column foote
 - GIVEN a portal with `footer.layout` `stack`
 - WHEN the content API serves the footer
 - THEN it carries no `layout`, and the site draws the column footer
+- @e2e exclude covered by PortalShellTest::testAFooterServesItsBarLayout (phpunit)
