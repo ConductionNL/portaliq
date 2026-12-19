@@ -72,12 +72,14 @@ the write happens rather than only in the interface that offers it.
 - **WHEN** an administrator clears the setting
 - **THEN** page writes are restricted to administrators, not opened to every
   authenticated user
+- @e2e exclude covered by PageEditorServiceTest::testClearingTheSettingClosesTheSchema (phpunit)
 
 #### Scenario: The read rules survive the write
 
 - **GIVEN** the `page` schema's public read rule for published pages
 - **WHEN** the editor groups are saved
 - **THEN** anonymous visitors can still read published pages
+- @e2e exclude covered by PageEditorServiceTest::testThePublicReadRuleSurvives (phpunit)
 
 ### Requirement: A CMS read MUST NOT inherit another app's OpenRegister context
 
