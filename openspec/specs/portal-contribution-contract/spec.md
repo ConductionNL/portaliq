@@ -3030,6 +3030,7 @@ A tasks block MAY declare `today: {weekdays, doneDates}`, each the name of a fie
 - AND the overview's tasks block declares `today: {weekdays: workdays, doneDates: hourDayDates}`
 - WHEN he opens his overview on Tuesday 6 October 2026
 - THEN the task shows; on Monday 5 October and on Thursday 8 October it does not
+- @e2e exclude covered by tests/task-on-its-own-weekdays.spec.mjs 'a workday without hours is a task, titled by the plain sentence' (node), tests/task-on-its-own-weekdays.spec.mjs 'a workday with hours written is not a task' (node) and tests/task-on-its-own-weekdays.spec.mjs 'a day off is not a task' (node)
 
 #### Scenario: A placement that has ended
 - GIVEN the same block with `from: periodFrom` and `until: periodTo`, and a placement that ended on 5 October 2026
