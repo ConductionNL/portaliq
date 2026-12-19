@@ -80,6 +80,7 @@ Portaliq SHALL find or create the `portalAccount` with `identityType` set to the
 - **GIVEN** an organisation routed to the broker and an integriq envelope with `provider` `digid`, `trust` `substantial`
 - **WHEN** the resident completes the login
 - **THEN** the portal shows them signed in with audience `client` and trust `substantial`
+- @e2e exclude covered by BrokerLoginTest::testEnvelopeMintsASessionWithItsTrust (phpunit)
 
 #### Scenario: Confidential papers open at substantial trust
 - **GIVEN** a contribution collection with `minTrust` `substantial`
@@ -185,6 +186,7 @@ A session minted from an eIDAS sign-in SHALL carry the identity type `eidas` and
 - **GIVEN** an organisation offering eIDAS on the broker route
 - **WHEN** a visitor completes an eIDAS sign-in with level `substantial` mapped to `substantial`
 - **THEN** the session's identity type is `eidas`, its audience is `client` and its trust is `substantial`
+- @e2e exclude covered by BrokerLoginTest::testAnEidasEnvelopeMintsAClientSession (phpunit)
 
 #### Scenario: An unmapped level stays low
 - **GIVEN** an eIDAS sign-in whose level the organisation's map does not name

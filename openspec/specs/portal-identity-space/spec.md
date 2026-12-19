@@ -376,6 +376,7 @@ When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an
 - **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`
 - **WHEN** an unbound account redeems a link for a `participant` invitation and for a `parent` invitation
 - **THEN** the first organisation lets only `parent` through, the second only `participant`, and `supplier` is never let through
+- @e2e exclude covered by WaitingAccountInvitationTest::testTheAudiencesAnUnboundAccountMayTakeOnAreTheOrganisations (phpunit)
 
 #### Scenario: The invited address hears that its invitation was accepted
 - **GIVEN** an audience move on 9 October 2026
@@ -608,11 +609,13 @@ is none or it is no time. A failed stamp never blocks the sign-in.
 - **WHEN** she signs in today
 - **THEN** her account's `lastLoginAt` is now and its `previousLoginAt` is 28 November 2026 19:12
 - **AND** the session answers `previousLoginAt` 28 November 2026 19:12
+- @e2e exclude covered by PortalAccountServiceTest::testASignInKeepsTheTimeOfTheSignInBeforeIt and SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: The first sign-in
 - **GIVEN** an account that never signed in
 - **WHEN** the person signs in
 - **THEN** only `lastLoginAt` is written and the session answers `previousLoginAt` ''
+- @e2e exclude covered by PortalAccountServiceTest::testASignInKeepsTheTimeOfTheSignInBeforeIt and SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: The session serves the person's salutation
 

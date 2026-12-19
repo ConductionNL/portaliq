@@ -3985,6 +3985,7 @@ under the collection's scope and checks the action's `rowWhen` on it; the key wi
 #### Scenario: A follow-up on an update
 - **WHEN** an update action declares a `followUp`
 - **THEN** the key is dropped and the action is offered without it
+- @e2e exclude covered by CreateFollowUpKeysTest::testMalformedFollowUpIsDropped (phpunit)
 
 ### Requirement: A collection block may link to another page beside its heading
 
@@ -4011,6 +4012,7 @@ A create action MAY declare `partyField`, a plain property name. When it does, t
 - **GIVEN** dossiq's case create declares `partyField: portalParty`
 - **WHEN** an employee of KVK 12345678 signed in with eHerkenning files a case
 - **THEN** the case's `portalParty` is "kvk:12345678"
+- @e2e exclude covered by SessionPartyFieldTest::testACompanySessionFilesAsItsCompany (phpunit)
 
 #### Scenario: A resident files as themselves
 - **GIVEN** the same action
@@ -4876,6 +4878,7 @@ the key.
 
 - WHEN a collection declares `appointments` without a provider, or with a name that is not a plain method
 - THEN the normalised collection has no `appointments` key
+- @e2e exclude covered by AppointmentsProviderMethodTest::testAnUnsoundDeclarationIsDropped (phpunit)
 
 ### Requirement: One record's appointments are served to the person it is about
 
