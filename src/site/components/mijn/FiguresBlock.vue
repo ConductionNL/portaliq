@@ -155,13 +155,16 @@ export default {
 
 .pq-figures--over-edge {
 	margin-block-start: calc(-1 * var(--pq-figures-overlap, 2.5rem));
-	padding-inline: var(--utrecht-space-inline-lg, 1.5rem);
+	padding-inline: var(
+		--pq-figures-over-edge-padding-inline,
+		var(--utrecht-space-inline-lg, 1.5rem)
+	);
 }
 
 .pq-figures__row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	gap: var(--utrecht-space-column-md, 1rem);
+	gap: var(--pq-figures-gap, var(--utrecht-space-column-md, 1rem));
 	margin: 0;
 }
 
@@ -170,11 +173,11 @@ export default {
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-content: start;
 	gap: var(--utrecht-space-row-2xs, 0.25rem) var(--utrecht-space-column-sm, 0.5rem);
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1.25rem);
+	padding: var(--pq-figures-padding-block, var(--utrecht-space-block-md, 1rem))
+		var(--pq-figures-padding-inline, var(--utrecht-space-inline-md, 1.25rem));
 	background: var(--utrecht-document-background-color, #fff);
 	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-90, #e5e7eb);
+		var(--pq-figures-border-color, var(--utrecht-color-grey-90, #e5e7eb));
 	border-radius: var(--utrecht-border-radius-md, 0.5rem);
 	box-shadow: var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%));
 }
@@ -204,7 +207,11 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
 
-/* Label and state chip share the first row; value and note run across. */
+/* Label and state chip share the first row; value and note run across.
+   A portal sets the card's geometry by tokens (--pq-figures-gap,
+   --pq-figures-padding-block/-inline, --pq-figures-border-color,
+   --pq-figures-shadow, --pq-figures-over-edge-padding-inline; board
+   conduction/PtHome: four 289px cards over the full row, no shadow). */
 .pq-figures__label {
 	grid-column: 1;
 	grid-row: 1;

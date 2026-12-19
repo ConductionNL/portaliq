@@ -120,6 +120,10 @@ class PortalShell {
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
 			// That line in the site's other languages (greeting-line-in-the-page-language).
 			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
+			// The short line over the greeting instead of today's date, with the same {placeholders}
+			// (board conduction/PtHome 'Gemeente Zuiddrecht · klant sinds 2024'), and per language.
+			'greetingEyebrow'  => mb_substr($this->text(value: ($portal['greetingEyebrow'] ?? '')), 0, 200),
+			'greetingEyebrows' => $this->greetingLines(lines: ($portal['greetingEyebrows'] ?? null)),
 			// The sentence under the heading of My details, per language (board zuidwaard/PtAccount).
 			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),

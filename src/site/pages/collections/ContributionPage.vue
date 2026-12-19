@@ -293,6 +293,7 @@
 						:dateCapitalised="portal?.greetingDateCapitalised !== false"
 						:salutation="portal?.greetingSalutation === true"
 						:dateLine="portal?.greetingDateLine || 'today'"
+						:eyebrow="greetingEyebrow"
 						:lineStrong="portal?.greetingLineStrong || []"
 						:organisation="greetingOrganisation"
 						:t="tr"
@@ -1094,6 +1095,7 @@ import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.j
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
+	greetingEyebrowFor,
 	greetingLineFor,
 	greetingOrganisationFor,
 	portalTextIn,
@@ -1387,6 +1389,23 @@ export default {
 				portalTextIn(
 					this.portal?.greetingLine,
 					this.portal?.greetingLines,
+					this.lang,
+				),
+				this.session,
+			)
+		},
+
+		/**
+		 * The portal's line over the greeting, filled from the session: '' shows the date.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		greetingEyebrow() {
+			return greetingEyebrowFor(
+				portalTextIn(
+					this.portal?.greetingEyebrow,
+					this.portal?.greetingEyebrows,
 					this.lang,
 				),
 				this.session,

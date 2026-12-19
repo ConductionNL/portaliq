@@ -127,6 +127,15 @@
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
 			"--pq-heading-eyebrow-mark-color": "#f36c21",
+			"--pq-figures-gap": "20px",
+			"--pq-figures-padding-block": "20px",
+			"--pq-figures-padding-inline": "24px",
+			"--pq-figures-over-edge-padding-inline": "0px",
+			"--pq-figures-shadow": "none",
+			"--nldesign-website-account-greeting-eyebrow-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "11px",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.08em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
 			"--nldesign-website-masthead-height": "72px",
 			"--nldesign-website-nav-font-size": "15px",
 			"--nldesign-website-nav-padding-inline": "13px",
@@ -708,6 +717,10 @@
 					}
 				}
 			}
+		},
+		"greetingEyebrow": "{organisationName} · klant sinds {clientSince}",
+		"greetingEyebrows": {
+			"en": "{organisationName} · client since {clientSince}"
 		},
 		"greetingActions": [
 			{
