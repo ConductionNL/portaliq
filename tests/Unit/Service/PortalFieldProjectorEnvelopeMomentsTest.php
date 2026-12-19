@@ -61,8 +61,12 @@ class PortalFieldProjectorEnvelopeMomentsTest extends TestCase {
 			->projectRow(row: self::TICKET_ROW, fields: ['title', '@self.updated']);
 
 		$this->assertSame(
-			['title' => 'Koppeling met het zaaksysteem geeft 502', 'id' => 't-1', '@self' => ['id' => 't-1', 'uuid' => 'u-1', 'updated' => '2026-12-19T09:40:00+00:00']],
-			$row
+			expected: [
+				'title' => 'Koppeling met het zaaksysteem geeft 502',
+				'id'    => 't-1',
+				'@self' => ['id' => 't-1', 'uuid' => 'u-1', 'updated' => '2026-12-19T09:40:00+00:00'],
+			],
+			actual: $row
 		);
 	}//end testANamedMomentIsKept()
 
@@ -75,7 +79,7 @@ class PortalFieldProjectorEnvelopeMomentsTest extends TestCase {
 		$row = (new PortalFieldProjector(logger: new NullLogger()))
 			->projectRow(row: self::TICKET_ROW, fields: ['title', '@self.owner', '@self.organisation']);
 
-		$this->assertSame(['id' => 't-1', 'uuid' => 'u-1'], $row['@self']);
+		$this->assertSame(expected: ['id' => 't-1', 'uuid' => 'u-1'], actual: $row['@self']);
 	}//end testAnotherEnvelopeMemberStaysOut()
 
 	/**
@@ -87,7 +91,7 @@ class PortalFieldProjectorEnvelopeMomentsTest extends TestCase {
 		$row = (new PortalFieldProjector(logger: new NullLogger()))
 			->projectRow(row: self::TICKET_ROW, fields: ['title']);
 
-		$this->assertSame(['id' => 't-1', 'uuid' => 'u-1'], $row['@self']);
+		$this->assertSame(expected: ['id' => 't-1', 'uuid' => 'u-1'], actual: $row['@self']);
 	}//end testWithoutANamedMomentOnlyIdentifiersStay()
 
 	/**
@@ -99,8 +103,11 @@ class PortalFieldProjectorEnvelopeMomentsTest extends TestCase {
 		$projector = new PortalFieldProjector(logger: new NullLogger());
 		$row       = $projector->projectRow(row: self::TICKET_ROW, fields: ['@self.created', '@self.updated']);
 
-		$this->assertSame('2026-12-18T08:00:00+00:00', $row['@self']['created']);
-		$this->assertSame('2026-12-19T09:40:00+00:00', $row['@self']['updated']);
-		$this->assertSame(['id' => 'x', 'title' => 'y'], $projector->projectRow(row: ['id' => 'x', 'title' => 'y'], fields: ['title', '@self.updated']));
+		$this->assertSame(expected: '2026-12-18T08:00:00+00:00', actual: $row['@self']['created']);
+		$this->assertSame(expected: '2026-12-19T09:40:00+00:00', actual: $row['@self']['updated']);
+		$this->assertSame(
+			expected: ['title' => 'y', 'id' => 'x'],
+			actual: $projector->projectRow(row: ['id' => 'x', 'title' => 'y'], fields: ['title', '@self.updated'])
+		);
 	}//end testBothMomentsAndARowWithoutEnvelope()
 }//end class
