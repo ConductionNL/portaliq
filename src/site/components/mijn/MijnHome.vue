@@ -380,9 +380,9 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
-	overviewWidgetOf,
 	overviewLayoutOf,
 	overviewRegionsOf,
+	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
 import { deadlineBadge } from './rows.js'
