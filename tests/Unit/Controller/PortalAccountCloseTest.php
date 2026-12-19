@@ -123,6 +123,36 @@ class PortalAccountCloseTest extends TestCase {
 
 	}//end testTheCloserRevokesTheSessionsOfTheAccountItClosed()
 
+	public function testTheHandlerRefusesOnItsOwnWithoutAClerk(): void {
+		$closer = $this->closer();
+		$closer->expects($this->never())->method('closeActive');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$handler = new PortalAccountCloseHandler(clerk: new StaffClerk(userSession: $session, actionAuth: $this->createMock(ActionAuthServiceInterface::class)), closer: $closer);
+
+		$answer = $handler->close(subjectRef: 'subject-1', reason: 'Test account');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $answer['status']);
+		$this->assertSame(['error' => 'not_authenticated'], $answer['data']);
+
+	}//end testTheHandlerRefusesOnItsOwnWithoutAClerk()
+
+	public function testTheCloserClosesNothingWithoutASubjectAndRevokesNothingWithoutAnOrganisation(): void {
+		$accounts = $this->getMockBuilder(PortalAccountService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findBySubjectRef', 'withdraw'])
+			->getMock();
+		$accounts->expects($this->never())->method('findBySubjectRef');
+		$accounts->expects($this->never())->method('withdraw');
+		$sessions = $this->createMock(PortalSessionServiceInterface::class);
+		$sessions->expects($this->never())->method('revokeAllForOrganisation');
+		$closer = new PortalAccountCloser(accounts: $accounts, sessions: $sessions);
+
+		$this->assertNull($closer->closeActive(subjectRef: '', reason: 'Test account'));
+		$this->assertSame(0, $closer->revokeSessions(account: ['subjectRef' => 'subject-1'], closedBy: 'clerk-anna'));
+
+	}//end testTheCloserClosesNothingWithoutASubjectAndRevokesNothingWithoutAnOrganisation()
+
 	/**
 	 * The closer with closeActive and revokeSessions mocked.
 	 *
