@@ -15,6 +15,7 @@ token sets. An id absent from the catalogue MUST resolve to nothing.
 - **WHEN** a portal declares a `theme` no installed token set provides
 - **THEN** the portal renders with no token layer
 - **AND** it MUST NOT fall back to another token set
+- @e2e exclude covered by PortalThemeResolverTest::testAnUnknownThemeResolvesToNullRatherThanADefault (phpunit)
 
 A portal wearing another municipality's colours looks correct in every
 screenshot and is wrong in the only way that matters.
@@ -90,6 +91,7 @@ app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
 - **GIVEN** an installed theme app whose dark variant has no `:root` scope
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
+- @e2e exclude covered by PortalThemeResolverTest::testABodyScopedDarkVariantIsNotLinked (phpunit)
 
 ### Requirement: An adopted theme MUST be contrast-checked against the surfaces the portal paints
 
