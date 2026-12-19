@@ -646,6 +646,43 @@
 }
 
 /*
+ * A selectable table opens a row from its first cell, a subtle button
+ * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
+ * subtle button's own size, weight, ink, height and side padding. A set may
+ * make it read as the row's title instead (board conduction/PtTickets: the
+ * ticket title 15px/600 in the text's ink, flush with the cell's own 16px
+ * inset): it names the role with --nldesign-website-table-title-*.
+ * Utrecht's appearance properties carry size, weight and ink, so hover and
+ * focus keep working; the focus ring is untouched.
+ */
+.pq-site .pq-collection-table__select {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-title-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	--_utrecht-button-appearance-font-weight: var(
+		--nldesign-website-table-title-font-weight,
+		var(--utrecht-button-subtle-font-weight)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-table-title-color,
+		var(--utrecht-button-subtle-color)
+	);
+	min-block-size: var(
+		--nldesign-website-table-title-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+}
+
+/*
  * A set may give a table's column heads their own look (board
  * conduction/PtTickets .cn-th: mono 11px/500 over 13.2px, uppercase, 0.08em,
  * cobalt). The portal does not load Utrecht's table CSS, so this rule reads
