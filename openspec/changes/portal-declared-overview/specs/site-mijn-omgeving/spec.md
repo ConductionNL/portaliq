@@ -68,6 +68,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **GIVEN** the figure "Uptime" names no collection and the empty value "Nog niet gemeten"
 - **WHEN** the overview renders
 - **THEN** the figure shows "Nog niet gemeten"
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure without a source shows the empty value' (node)
 
 #### Scenario: An empty figure does not repeat itself
 
@@ -75,6 +76,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** its source cannot be read
 - **WHEN** the overview renders
 - **THEN** the figure shows "Geen open facturen" with no note under it
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'an empty figure shows its own note or none, never the note of a value' (node)
 
 #### Scenario: A state only over a real value
 
@@ -82,6 +84,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **WHEN** no maintenance is planned
 - **THEN** the figure shows "Nog niet gepland" without a state
 - **AND** once a maintenance window is planned, it shows its date with "Gepland" beside the label
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a state chip stands only beside a real value, in the page language' (node)
 
 #### Scenario: The next update names its window
 
@@ -97,6 +100,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** three of the organisation's tickets are open
 - **WHEN** the overview renders
 - **THEN** the figure shows 3
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure counts the rows that match its filter' (node)
 
 #### Scenario: A figure counts the apps of the environment
 
@@ -104,6 +108,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the organisation's environment lists twelve apps
 - **WHEN** the overview renders
 - **THEN** the figure shows 12
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a list field of the first row reads as how many entries it holds' (node)
 
 #### Scenario: A figure writes a byte count as storage
 
@@ -111,6 +116,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the organisation's environment uses 1840000000000 bytes
 - **WHEN** the overview renders in Dutch
 - **THEN** the figure shows "1,84 TB"
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a field with format bytes reads as kB, MB, GB or TB in the page language' (node)
 
 ### Requirement: A detail block on the overview opens on one record
 
