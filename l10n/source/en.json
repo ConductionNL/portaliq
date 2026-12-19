@@ -4584,7 +4584,11 @@
         "Start in the own area": "Start in the own area",
         "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.",
         "Route the entry opens, such as /mijn/details.": "Route the entry opens, such as /mijn/details.",
-        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "The entry's word per language, such as {nl: Je gegevens, en: Your details}."
+        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "The entry's word per language, such as {nl: Je gegevens, en: Your details}.",
+        "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.",
+        "Placeholders": "Placeholders",
+        "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.": "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.",
+        "The placeholder per language, keyed by language code.": "The placeholder per language, keyed by language code."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
