@@ -66,6 +66,7 @@ Before acting on an envelope, portaliq SHALL check that `use` is `idp-envelope`,
 - **GIVEN** a login started for DigiD
 - **WHEN** the exchange returns an envelope whose `provider` is `eherkenning`
 - **THEN** no session is minted and the failure message is shown
+- @e2e exclude covered by BrokerLoginTest::testAnEnvelopeForAnotherProviderIsRefused (phpunit)
 
 #### Scenario: A leaked envelope is not a session
 - **GIVEN** an envelope returned by the exchange

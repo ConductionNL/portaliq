@@ -580,6 +580,24 @@ class BrokerLoginTest extends TestCase {
 		$this->assertSame([], $this->accountCalls);
 	}//end testAnEnvelopeForAnotherOrganisationIsRefused()
 
+	/**
+	 * A login started for DigiD whose exchange returns an eHerkenning
+	 * envelope mints no session; the failure still names the portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#scenario-an-envelope-for-another-provider-is-refused
+	 */
+	public function testAnEnvelopeForAnotherProviderIsRefused(): void {
+		$login = $this->login($this->routed(), 200, $this->exchangeBody(['provider' => 'eherkenning']));
+		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'digid', returnTo: '/p', callbackUrl: 'https://p/cb'))['relayState'];
+
+		$this->assertSame(['token' => '', 'returnTo' => '/p'], $login->complete(state: $state, code: 'c'));
+		$this->assertSame([], $this->accountCalls);
+		$this->assertSame([], $this->sessionCalls);
+	}//end testAnEnvelopeForAnotherProviderIsRefused()
+
+
 
 	/**
 	 * A start address that already carries a query gets the login's

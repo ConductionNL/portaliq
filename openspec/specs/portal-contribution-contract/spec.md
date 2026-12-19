@@ -4059,6 +4059,7 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** a resident holds a mandate
 - **WHEN** they file a case with `mandate=self`, or with no mandate
 - **THEN** the case's `portalParty` is their own party
+- @e2e exclude covered by ContributionControllerMandateTest::testYourselfFilesAsThePerson (phpunit)
 
 #### Scenario: An action without a party field ignores the mandate
 - **GIVEN** a create action that declares no `partyField`
@@ -4070,6 +4071,7 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** a resident holds an active mandate on behalf of KVK 12345678 without case-type limits
 - **WHEN** they file a case under that mandate on an action with `partyField: portalParty`
 - **THEN** the case's `portalParty` is "kvk:12345678"
+- @e2e exclude covered by ContributionControllerMandateTest::testACaseFiledUnderAHeldMandateIsTheCompanys (phpunit)
 
 #### Scenario: A mandate for objections does not file a complaint
 - **GIVEN** the mandate covers case type "bezwaar" only
