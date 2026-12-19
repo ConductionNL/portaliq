@@ -238,6 +238,7 @@ switch persistence on.
 #### Scenario: A stale client sends an id the portal does not persist
 - **WHEN** an event carries a `clientId` for a portal whose `persistClientId` is off
 - **THEN** the event is stored without it
+- @e2e exclude covered by TrafficEventValidatorTest::testAClientIdIsDroppedUnlessThePortalPersistsIds (phpunit)
 
 #### Scenario: The same browser visits two portals
 @e2e exclude two portal domains need a second host the rig does not serve; the client keeps its id in localStorage, which a browser scopes to the origin
@@ -257,6 +258,7 @@ A client that posts one of these fields directly has it ignored.
 #### Scenario: A client posts a region
 - **WHEN** an event carries `region` from the client
 - **THEN** the stored record's region is the one derived on the server, or empty
+- @e2e exclude covered by TrafficEventValidatorTest::testADerivedDimensionFromTheClientIsIgnored (phpunit)
 
 ### Requirement: An IP address MUST NOT be stored
 
