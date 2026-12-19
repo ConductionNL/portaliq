@@ -237,11 +237,13 @@ Portaliq SHALL handle `PortalAccountInvitationRequestedEvent` by minting a one-t
 - **GIVEN** a `pending` account learniq provisioned
 - **WHEN** another app dispatches the event for it
 - **THEN** nothing is stored, nothing is mailed and the event answers `refused`
+- @e2e exclude covered by PortalAccountInvitationListenerTest::testAnAccountThatMayNotBeInvitedIsRefusedAndNothingIsMailed and WaitingAccountInvitationTest::testOnlyTheAppThatProvisionedAWaitingAccountMayInviteForIt (phpunit)
 
 #### Scenario: The secret never reaches the app
 - **GIVEN** an invitation that was mailed
 - **WHEN** the app reads the event's answer
 - **THEN** it reads the result and the expiry, and no accessor returns the secret
+- @e2e exclude covered by PortalAccountInvitationListenerTest::testTheSecretIsMailedToTheWaitingAccountsAddressAndNeverAnswered (phpunit)
 
 ### Requirement: A signed-in person redeems an invitation and the waiting account joins theirs (REQ-PIS-008)
 
@@ -308,6 +310,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a redeem that fails below the controller
 - **WHEN** the failure is handled
 - **THEN** the answer is `503 try_again`, the log names the exception class only, and the secret parameter is marked sensitive
+- @e2e exclude covered by PortalAccountClaimControllerTest::testAFailureIsLoggedWithoutTheSecret (phpunit)
 
 #### Scenario: The site keeps the invitation through the sign-in
 - **GIVEN** a visitor who opens the invitation link without a session
