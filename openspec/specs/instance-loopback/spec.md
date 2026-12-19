@@ -69,6 +69,7 @@ Any HTTP response, whatever its status, MUST be returned as it is. A failure tha
 - GIVEN the connection was made and the answer timed out
 - WHEN portaliq completes a task
 - THEN the completion is not sent again
+- @e2e exclude covered by InstanceLoopbackTest::testOnlyATimeoutBeforeTheConnectionIsRetried (phpunit)
 
 ### Requirement: An administrator can name the internal address
 

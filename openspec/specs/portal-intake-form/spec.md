@@ -485,6 +485,7 @@ The portal MUST accept a submit to a form whose portal, binding and form ask no 
 - **GIVEN** the Buurtfeest form, which asks a sign-in
 - **WHEN** a visitor without a session sends answers to it
 - **THEN** the answer is 401 `sign_in_required` and nothing is written
+- @e2e exclude covered by PortalIntakeControllerTest::testAFormRequiringDigidAcceptsNothingFromAnAnonymousVisitor (phpunit)
 
 ### Requirement: A binding may stamp values from the signed-in account
 
