@@ -670,6 +670,11 @@ test('a search field takes its words in the page language, or is left out', () =
 	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
 	assert.equal(searchIn({ label: '' }, 'nl'), null)
 	assert.equal(searchIn(true, 'nl'), null)
+	// The hint inside the field may be worded apart from the label (board commonground/PtTickets).
+	const worded = { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp', placeholders: { en: 'Search by number or subject' } }
+	assert.deepEqual(searchIn(worded, 'nl'), { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp' })
+	assert.deepEqual(searchIn({ ...worded, labels: { en: 'Find a ticket' } }, 'en'), { label: 'Find a ticket', placeholder: 'Search by number or subject' })
+	assert.equal(searchIn({ label: '', placeholder: 'Zoek' }, 'nl'), null, 'a placeholder alone does not make a search field')
 	const page = withBlockLayout(
 		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
 		[

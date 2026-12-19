@@ -990,6 +990,10 @@
 					"label": "Zoek in tickets",
 					"labels": {
 						"en": "Search tickets"
+					},
+					"placeholder": "Zoek op nummer, onderwerp of app",
+					"placeholders": {
+						"en": "Search by number, subject or app"
 					}
 				},
 				"export": {

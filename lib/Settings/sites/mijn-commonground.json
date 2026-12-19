@@ -960,6 +960,10 @@
 					"label": "Zoek een ticket",
 					"labels": {
 						"en": "Find a ticket"
+					},
+					"placeholder": "Zoek op nummer of onderwerp",
+					"placeholders": {
+						"en": "Search by number or subject"
 					}
 				}
 			},

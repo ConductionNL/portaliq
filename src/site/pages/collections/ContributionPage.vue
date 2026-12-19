@@ -461,7 +461,10 @@
 								type="search"
 								class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
 								:aria-label="item.block.search.label"
-								:placeholder="item.block.search.label"
+								:placeholder="
+									item.block.search.placeholder
+									|| item.block.search.label
+								"
 								:value="searchQueries[item.index] || ''"
 								data-testid="contribution-page-search"
 								@input="searchTable(item, $event.target.value)" />
