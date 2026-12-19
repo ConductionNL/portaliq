@@ -1,5 +1,7 @@
 {
     "translations": {
+        "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.",
+        "Only fields": "Only fields",
         "Format": "Format",
         "How a field figure writes its value: bytes as kB, MB, GB or TB.": "How a field figure writes its value: bytes as kB, MB, GB or TB.",
         "Add page": "Add page",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.": "Een detailblok: de enige velden die de kaart toont, als het bord één of twee gegevens van een record met veel velden tekent (Apps op het overzicht). Leeg: alle velden.",
+        "Only fields": "Alleen velden",
         "Format": "Opmaak",
         "How a field figure writes its value: bytes as kB, MB, GB or TB.": "Hoe een veldcijfer zijn waarde schrijft: bytes als kB, MB, GB of TB.",
         "Add page": "Pagina toevoegen",
