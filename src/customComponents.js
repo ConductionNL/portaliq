@@ -32,7 +32,7 @@
 
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import FormEmbedDialog from './dialogs/FormEmbedDialog.vue'
 import InviteDialog from './dialogs/InviteDialog.vue'
@@ -74,6 +74,7 @@ import { portalOptionsOf, userOptionsOf } from './lib/provisionUserOptions.js'
 import { createPublicationReportHandlers } from './lib/publicationReportActions.js'
 import { createRevealHandlers } from './lib/revealActions.js'
 import { createSessionHandlers } from './lib/sessionActions.js'
+import { createSiteReloadHandlers } from './lib/siteReload.js'
 import {
 	createStaffAccountActions,
 	createStaffAccountHandlers,
@@ -269,6 +270,31 @@ const submissionHandlers = createSubmissionHandlers({
 		refreshList('portaliq-portalSubmission') || window.location.reload(),
 })
 /**
+ * `Ontwerp opnieuw laden` on a portal's detail page (example-site-reload):
+ * loads the shipped site definition again, keeps what staff changed, and asks
+ * before replacing objects installed before the install kept a record of them.
+ */
+const siteReloadHandlers = createSiteReloadHandlers({
+	post: (url, body) => axios.post(url, body),
+	generateUrl,
+	confirmUnrecorded: (count) =>
+		showConfirmation({
+			name: t('portaliq', 'Replace objects without a record?'),
+			text: n(
+				'portaliq',
+				'%n object was installed before changes were recorded. Replacing it also overwrites any change made to it.',
+				'%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them.',
+				count,
+			),
+			labelConfirm: t('portaliq', 'Replace'),
+			labelReject: t('portaliq', 'Keep them'),
+		}),
+	reload: () => window.location.reload(),
+	translate: (text, vars) => t('portaliq', text, vars),
+	notifyError: showError,
+	notify: showSuccess,
+})
+/**
  * `Toestaan` and `Weigeren` on the Reveal requests page
  * (intake-report-pages T09). Each asks the reason and posts the custodian's
  * decision; an allowed reveal shows the contact once, in its own dialog.
@@ -428,6 +454,10 @@ export default {
 	 * The Submissions list's Talk and form-link row actions (submission-row-actions).
 	 */
 	...submissionHandlers,
+	/**
+	 * The portal detail page's `Ontwerp opnieuw laden` (example-site-reload).
+	 */
+	...siteReloadHandlers,
 	/**
 	 * The Reveal requests page's row actions (intake-report-pages T09).
 	 */

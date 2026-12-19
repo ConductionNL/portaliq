@@ -4883,6 +4883,13 @@
             "target": "_blank"
           },
           {
+            "id": "reload-design",
+            "label": "Load the shipped design again",
+            "icon": "Refresh",
+            "type": "handler",
+            "handler": "reloadPortalDesign"
+          },
+          {
             "id": "new-notice",
             "label": "New notice",
             "icon": "Plus",

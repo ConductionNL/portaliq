@@ -56,6 +56,13 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	];
 
 	/**
+	 * Writes a reloaded declaration over unchanged objects and keeps the fingerprints.
+	 *
+	 * @var ExampleSiteReloader
+	 */
+	private readonly ExampleSiteReloader $reloader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSiteStore    $store  Writes rows.
@@ -67,6 +74,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		private readonly ExampleSiteStore $store,
@@ -77,12 +86,18 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly PortalNameSetting $name,
 		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
+		$this->reloader = new ExampleSiteReloader(store: $store, fingerprint: new ExampleSiteFingerprint());
 	}//end __construct()
 
 	/**
 	 * Write what the declaration holds and the instance lacks, then prove it.
 	 *
-	 * @param array<string, mixed> $site A declaration from ExampleSiteCatalogue.
+	 * With a reload mode, objects that still hold what the install last wrote
+	 * take their new declaration and the report names what was `replaced`,
+	 * kept as `edited` by staff and kept as `unrecorded` (see ExampleSiteReloader).
+	 *
+	 * @param array<string, mixed>       $site A declaration from ExampleSiteCatalogue.
+	 * @param ExampleSiteReloadMode|null $mode Reload over the installed site; null only adds what is missing.
 	 *
 	 * @return array<string, mixed> `site`, `portal`, `available`, `themeOffered`,
 	 *                              `types` (per schema: declared, created, kept,
@@ -90,7 +105,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function install(array $site): array {
+	public function install(array $site, ?ExampleSiteReloadMode $mode=null): array {
 		$report = $this->opening(site: $site);
 		if ($report['available'] === false) {
 			return $report;
@@ -103,7 +118,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$site = $this->binding->bound(site: $site);
 		}
 
-		$run = new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site']));
+		$run = $this->reloader->begin(run: new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site'])), mode: $mode);
 
 		$report['types']['portal'] = $this->installPortal(run: $run);
 		$this->name->fillFrom(portal: $run->site['portal']);
@@ -116,7 +131,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		$this->record->write(site: $report['site'], record: $run->record);
 
-		return $this->proven(report: $report, run: $run);
+		return $this->proven(report: $this->reloader->reported(report: $report, run: $run), run: $run);
 	}//end install()
 
 	/**
@@ -214,6 +229,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSiteInstallRun $run  The run; what is created is kept on it.
 	 *
 	 * @return array{declared: int, created: int, kept: int, arrived: int} The counts.
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function installList(string $list, ExampleSiteInstallRun $run): array {
 		$schema   = self::SCHEMAS[$list];
@@ -222,18 +239,16 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$locale   = $this->firstLocale(site: $run->site);
 		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug, defaultLocale: $locale);
 		foreach ($objects as $object) {
-			$key = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
-			if (isset($existing[$key]) === true) {
-				$counts['kept']++;
+			$key   = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
+			$entry = ['schema' => $schema, 'key' => $key, 'stored' => ($existing[$key] ?? null)];
+			$entry['data'] = $this->owned(schema: $schema, object: $object, run: $run);
+			if ($entry['stored'] !== null) {
+				$counts['kept'] += (int) ($this->reloader->replaced(entry: $entry, run: $run) === false);
 				continue;
 			}
 
-			$id = $this->store->create(schema: $schema, data: $this->owned(schema: $schema, object: $object, run: $run));
-			if ($id !== null) {
-				$counts['created']++;
-				$run->record[$schema][]  = $id;
-				$run->created[$schema][] = $key;
-			}
+			$entry['id'] = $this->store->create(schema: $schema, data: $entry['data']);
+			$counts['created'] += (int) $this->reloader->created(entry: $entry, run: $run);
 		}
 
 		return $counts;
