@@ -1230,10 +1230,10 @@ body:has(.pq-site) {
  * three put a fourth menu ("Over deze website") under the logo on desktop.
  */
 .ac-footer section.pq-footer__band--designed.pq-footer__band .container {
-	grid-template-columns: minmax(0, 1.4fr);
+	grid-template-columns: minmax(0, 2fr);
 	grid-auto-columns: minmax(0, 1fr);
 	grid-auto-flow: column;
-	column-gap: 40px;
+	column-gap: 48px;
 }
 
 @media screen and (max-width: 1024px) {
@@ -3007,10 +3007,18 @@ body:has(.pq-site) {
 	margin-block-end: 0;
 }
 
+/*
+ * The brand column and the gap between the columns come from the set, so a
+ * board with another footer grid needs no portal CSS: commonground's Voet is
+ * 1.4fr 1fr 1fr 1fr with 40px between. Unset, board Voet's 420px and 32px.
+ */
 @media screen and (min-width: 1025px) {
 	.ac-footer section.pq-footer__band--designed.pq-footer__band .container {
-		grid-template-columns: minmax(0, 420px);
-		column-gap: 32px;
+		grid-template-columns: minmax(
+			0,
+			var(--nldesign-website-footer-brand-column-width, 420px)
+		);
+		column-gap: var(--nldesign-website-footer-column-gap, 32px);
 	}
 
 	.pq-site .pq-footer__band--designed .ac-footer__logo {
