@@ -155,13 +155,19 @@ export default {
 
 .pq-figures--over-edge {
 	margin-block-start: calc(-1 * var(--pq-figures-overlap, 2.5rem));
-	padding-inline: var(--utrecht-space-inline-lg, 1.5rem);
+	padding-inline: var(
+		--nldesign-website-account-figures-over-edge-padding-inline,
+		var(--utrecht-space-inline-lg, 1.5rem)
+	);
 }
 
 .pq-figures__row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	gap: var(--utrecht-space-column-md, 1rem);
+	gap: var(
+		--nldesign-website-account-figures-gap,
+		var(--utrecht-space-column-md, 1rem)
+	);
 	margin: 0;
 }
 
@@ -170,13 +176,25 @@ export default {
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-content: start;
 	gap: var(--utrecht-space-row-2xs, 0.25rem) var(--utrecht-space-column-sm, 0.5rem);
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1.25rem);
+	padding: var(
+			--nldesign-website-account-figure-padding-block,
+			var(--utrecht-space-block-md, 1rem)
+		)
+		var(
+			--nldesign-website-account-figure-padding-inline,
+			var(--utrecht-space-inline-md, 1.25rem)
+		);
 	background: var(--utrecht-document-background-color, #fff);
 	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-90, #e5e7eb);
+		var(
+			--nldesign-website-account-figure-border-color,
+			var(--utrecht-color-grey-90, #e5e7eb)
+		);
 	border-radius: var(--utrecht-border-radius-md, 0.5rem);
-	box-shadow: var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%));
+	box-shadow: var(
+		--nldesign-website-account-figure-box-shadow,
+		var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%))
+	);
 }
 
 .pq-figures__label {

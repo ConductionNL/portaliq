@@ -60,3 +60,29 @@ test("mijn-conduction opens on the band, at the board's measures", () => {
 	)
 	assert.equal(portal.overview[1].display, 'overEdge')
 })
+
+test('the figures over the band read their card look from tokens', () => {
+	const figures = read('src/site/components/mijn/FiguresBlock.vue')
+	const css = figures.slice(figures.indexOf('<style'))
+	for (const token of [
+		'--nldesign-website-account-figures-over-edge-padding-inline',
+		'--nldesign-website-account-figures-gap',
+		'--nldesign-website-account-figure-border-color',
+		'--nldesign-website-account-figure-box-shadow',
+		'--nldesign-website-account-figure-padding-block',
+		'--nldesign-website-account-figure-padding-inline',
+	]) {
+		assert.ok(css.includes(token), token)
+	}
+	// Board conduction/PtHome: four cards of 289 over the full 1216 row
+	// (gap 20), cobalt-200 border, no shadow, padding 20/24.
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+		.tokens
+	assert.equal(
+		tokens['--nldesign-website-account-figures-over-edge-padding-inline'],
+		'0px',
+	)
+	assert.equal(tokens['--nldesign-website-account-figures-gap'], '20px')
+	assert.equal(tokens['--nldesign-website-account-figure-border-color'], '#b6c2dd')
+	assert.equal(tokens['--nldesign-website-account-figure-box-shadow'], 'none')
+})
