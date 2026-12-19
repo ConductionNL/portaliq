@@ -808,6 +808,61 @@
                 }
             }
         },
+        "/accounts/close": {
+            "post": {
+                "operationId": "portal-account-admin-close",
+                "summary": "Close an active account, with the reason on the row",
+                "description": "Close an active account, with the reason on the row, and revoke every live session of it. Behind the same right as void. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subjectRef": {
+                                        "type": "string",
+                                        "description": "The account to close."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "description": "Why it is closed."
+                                    }
+                                },
+                                "required": [
+                                    "subjectRef"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/accounts/{subjectRef}/approve": {
             "post": {
                 "operationId": "portal-account-admin-approve",

@@ -112,3 +112,18 @@ Staff who may manage portal accounts SHALL be able to withdraw an account that i
 - **WHEN** a staff member opens an account that is already active
 - **THEN** no "Withdraw this account" action is offered
 @e2e tests/e2e/identity-staff-account-screens.spec.ts (node: tests/staff-account-screens.spec.mjs)
+
+### Requirement: Staff close an active account with a reason (REQ-ISA-012)
+
+Staff who may manage portal accounts (`portal.provision`, the same right as withdrawing a pending account) SHALL be able to close an account that is active, with a reason. The reason SHALL be kept on the account. A closed account SHALL never sign in again, and every live session of it SHALL be revoked. The cases it was linked to SHALL stay with the organisation.
+
+#### Scenario: Staff close an active test account
+- **GIVEN** an active portal account that was made to test the portal
+- **WHEN** a staff member chooses "Close this account" on the account and gives the reason "test account"
+- **THEN** the account is void with that reason on it, its sessions are revoked, and a new sign-in with the same identity gets a new account
+@e2e tests/e2e/identity-staff-account-screens.spec.ts (unit: tests/Unit/Controller/PortalAccountCloseTest.php, tests/Unit/Service/PortalAccountProvisionTest.php; node: tests/staff-account-screens.spec.mjs)
+
+#### Scenario: Closing needs a reason and an active account
+- **WHEN** a staff member closes an account without a reason, or an account that is pending, void or removed
+- **THEN** nothing is changed and the staff member is told why
+@e2e tests/e2e/identity-staff-account-screens.spec.ts (unit: tests/Unit/Controller/PortalAccountCloseTest.php)
