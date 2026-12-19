@@ -388,13 +388,24 @@ function applyCollection({ changed, entry, locale }) {
 	if (search) {
 		changed.search = search
 	}
-	// The collection's columns the table draws, in this order (board conduction/PtTickets).
+	applyColumns({ changed, entry })
+	if (changed.display === 'list') {
+		changed.rows = rowsIn(entry.rows, locale) || {}
+	}
+}
+
+/**
+ * The collection's columns a table draws, in this order (board conduction/PtTickets).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyColumns({ changed, entry }) {
 	const columns = omittedFields(entry.columns)
 	if (columns.length > 0) {
 		changed.columns = columns
-	}
-	if (changed.display === 'list') {
-		changed.rows = rowsIn(entry.rows, locale) || {}
 	}
 }
 
