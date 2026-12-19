@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { pageHeadFor } from '../src/site/lib/pageHead.js'
+import { headActions, pageHeadFor } from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const heads = {
@@ -44,6 +44,55 @@ test('no heads, no entry, an unknown page or only blanks give null', () => {
 	assert.equal(pageHeadFor(heads, null, 'nl'), null)
 	assert.equal(pageHeadFor(heads, { key: 'shillinq:salesInvoices' }, 'nl'), null)
 	assert.equal(pageHeadFor(heads, { key: 'empty' }, 'nl'), null)
+})
+
+test('a head carries its buttons in the page language, a known tone, none without action or words', () => {
+	const own = {
+		eyebrow: 'Tickets',
+		actions: [
+			{
+				action: 'createRequest',
+				label: 'Storing melden',
+				labels: { en: 'Report an outage' },
+				tone: 'danger',
+			},
+			{ action: 'createRequest', label: 'Ticket aanmaken', tone: 'loud' },
+			{ action: '', label: 'No action' },
+			{ action: 'createRequest', label: '  ' },
+			null,
+		],
+	}
+	assert.deepEqual(
+		pageHeadFor({ 'pipelinq:x': own }, { key: 'pipelinq:x' }, 'en-GB').actions,
+		[
+			{ action: 'createRequest', label: 'Report an outage', tone: 'danger' },
+			{ action: 'createRequest', label: 'Ticket aanmaken', tone: 'secondary' },
+		],
+	)
+	assert.deepEqual(
+		pageHeadFor(
+			{ only: { actions: [{ action: 'a', label: 'A', tone: 'primary' }] } },
+			{ key: 'only' },
+			'nl',
+		),
+		{
+			eyebrow: '',
+			lede: '',
+			actions: [{ action: 'a', label: 'A', tone: 'primary' }],
+		},
+	)
+	assert.deepEqual(headActions('not a list', 'nl'), [])
+	assert.equal('actions' in pageHeadFor(heads, { special: 'inbox' }, 'nl'), false)
+})
+
+test('AccountArea draws the head buttons beside the words, opening the page call to action', () => {
+	const vue = read('src/site/components/AccountArea.vue')
+	const words = vue.indexOf('class="pq-account__head-words"')
+	const lede = vue.indexOf('data-testid="site-account-lede"', words)
+	const buttons = vue.indexOf('data-testid="site-account-head-actions"', lede)
+	assert.ok(words > 0 && lede > words && buttons > lede)
+	assert.match(vue, /page\.openFromAction\(action\)/)
+	assert.match(vue, /ref="page"/)
 })
 
 test('AccountArea draws the eyebrow above the title and the lede under it', () => {
@@ -123,7 +172,10 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 	).portal.pageHeads
 	assert.equal(commonground['pipelinq:organisationRequests'].eyebrow, 'Tickets')
 	// Board commonground/PtEnvironment: the environment page's eyebrow.
-	assert.equal(commonground['stackiq:clientEnvironments'].eyebrow, 'Omgeving en apps')
+	assert.equal(
+		commonground['stackiq:clientEnvironments'].eyebrow,
+		'Omgeving en apps',
+	)
 	assert.equal(
 		commonground['stackiq:clientEnvironments'].translations.en.eyebrow,
 		'Environment and apps',
