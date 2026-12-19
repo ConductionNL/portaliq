@@ -82,24 +82,37 @@ class CollectionLeadKey {
 			return $collection;
 		}
 
-		$leads = [];
-		foreach ($declared as $entry) {
-			$lead = [];
-			if (is_array($entry) === true) {
-				$lead = $this->sentence(declared: $entry, projected: $projected);
-			}
-
-			if ($lead !== [] && count($leads) < self::MAX_SENTENCES) {
-				$leads[] = $lead;
-			}
-		}
-
+		$leads = $this->sentences(declared: $declared, projected: $projected);
 		if ($leads !== []) {
 			$collection[self::KEY] = $leads;
 		}
 
 		return $collection;
 	}//end normalise()
+
+	/**
+	 * The well-formed leads of a list, in order, at most four.
+	 *
+	 * @param array<mixed>      $declared  The declared list.
+	 * @param array<mixed>|null $projected The fields the collection projects.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function sentences(array $declared, mixed $projected): array {
+		$leads = [];
+		foreach ($declared as $entry) {
+			if (is_array($entry) === false || count($leads) >= self::MAX_SENTENCES) {
+				continue;
+			}
+
+			$lead = $this->sentence(declared: $entry, projected: $projected);
+			if ($lead !== []) {
+				$leads[] = $lead;
+			}
+		}
+
+		return $leads;
+	}//end sentences()
 
 	/**
 	 * One well-formed lead sentence, or [] when it does not hold.
