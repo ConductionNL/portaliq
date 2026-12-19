@@ -377,7 +377,7 @@ class PortalOverviewTest extends TestCase {
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection', 'collection', 'detail'],
+				['greeting', 'figures', 'collection', 'collection', 'collection', 'detail', 'detail'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];

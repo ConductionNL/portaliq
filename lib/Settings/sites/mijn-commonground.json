@@ -657,8 +657,7 @@
 						"planned"
 					]
 				}
-			}
-,
+			},
 			{
 				"type": "detail",
 				"app": "stackiq",
@@ -678,6 +677,29 @@
 				},
 				"only": [
 					"apps"
+				]
+			},
+			{
+				"type": "detail",
+				"app": "pipelinq",
+				"collection": "clientContracts",
+				"label": "Contract en facturen",
+				"labels": {
+					"en": "Contract and invoices"
+				},
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"expiring"
+					]
+				},
+				"only": [
+					"title",
+					"valuePerInterval",
+					"startDate"
 				]
 			}
 		],
