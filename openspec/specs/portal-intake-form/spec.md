@@ -460,11 +460,13 @@ The catalogue read SHALL add to each entry the fee its binding's case type decla
 - **GIVEN** an entry whose case type declares no fee
 - **WHEN** the catalogue renders
 - **THEN** the entry shows no cost line
+- @e2e exclude covered by PortalCatalogueCostsTest::testAnEntryWhoseCaseTypeDeclaresNoFeeHasNone (phpunit)
 
 #### Scenario: Conditions as a list
 - **GIVEN** a publication with `conditions` ["U woont in de gemeente", "U heeft een auto op uw naam"]
 - **WHEN** the catalogue renders
 - **THEN** both lines are listed under the entry's summary
+- @e2e exclude covered by PortalCatalogueCostsTest::testConditionsAreListedTrimmed (phpunit)
 
 ### Requirement: A public form takes a submit without a session (REQ-PFS-001)
 
