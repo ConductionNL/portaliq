@@ -122,6 +122,51 @@ class WaitingAccountJoinTest extends TestCase {
 	}//end testAJoinWithinOneAudienceSkipsAMalformedClaimEntry()
 
 	/**
+	 * A sign-in on a verified address whose pending account names another
+	 * value for a claim the account already holds joins nothing: the account
+	 * keeps its own value only and the pending account stays pending.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#scenario-a-sign-in-with-a-conflicting-claim-joins-nothing
+	 */
+	public function testASignInWithAConflictingClaimJoinsNothing(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting(['claims' => ['learniq' => ['guardianRef' => 'guardian-2']]]));
+		$account = $this->seedRow(
+			'portalAccount',
+			$this->unbound(['audience' => 'parent', 'email' => 'ouder@example.org', 'verifiedEmail' => true, 'claims' => ['learniq' => ['guardianRef' => 'guardian-1']]])
+		);
+
+		$joined = $this->join()->join(account: $this->rows[$account], verifiedEmail: 'ouder@example.org', organisation: 'gemeente-x');
+
+		$this->assertNull($joined);
+		$this->assertSame(['learniq' => ['guardianRef' => 'guardian-1']], $this->rows[$account]['claims']);
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertSame(['learniq' => ['guardianRef' => 'guardian-2']], $this->rows[$waiting]['claims']);
+	}//end testASignInWithAConflictingClaimJoinsNothing()
+
+	/**
+	 * Without a conflict, a sign-in on the verified address brings the
+	 * pending account's claims across within the same audience.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function testASignInOnTheVerifiedAddressGainsTheClaimsItLacked(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting(['claims' => ['learniq' => ['guardianRef' => 'guardian-1'], 'dossiq' => ['caseRef' => 'case-3']]]));
+		$account = $this->seedRow(
+			'portalAccount',
+			$this->unbound(['audience' => 'parent', 'email' => 'ouder@example.org', 'verifiedEmail' => true, 'claims' => ['learniq' => ['guardianRef' => 'guardian-1']]])
+		);
+
+		$this->assertSame($waiting, $this->join()->join(account: $this->rows[$account], verifiedEmail: 'ouder@example.org', organisation: 'gemeente-x'));
+		$this->assertSame('guardian-1', $this->rows[$account]['claims']['learniq']['guardianRef']);
+		$this->assertSame(['caseRef' => 'case-3'], $this->rows[$account]['claims']['dossiq']);
+		$this->assertSame('void', $this->rows[$waiting]['status']);
+	}//end testASignInOnTheVerifiedAddressGainsTheClaimsItLacked()
+
+	/**
 	 * An account without an id joins nothing, and a receiving write that
 	 * does not land leaves the waiting account pending.
 	 *

@@ -168,6 +168,7 @@ The join a sign-in with a verified address runs (REQ-PIS-005, portal-invitation-
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1` and a `pending` account with `guardian-2` on her verified address
 - **WHEN** she signs in with that address
 - **THEN** her account keeps `guardian-1` only and the pending account stays `pending`
+- @e2e exclude covered by WaitingAccountJoinTest::testASignInWithAConflictingClaimJoinsNothing (phpunit)
 
 ### Requirement: A waiting account's invitation can be a code for a paper letter (REQ-PIS-009)
 
