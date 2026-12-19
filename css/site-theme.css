@@ -7721,6 +7721,21 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin-block-end: 0;
 }
 
+/* On a designed site the content paragraph rule (0,2,0) outweighed the lede's
+   own size, so the lede read at the content size. A set may name the lede's
+   size and its distance under the title (boards conduction/PtTickets and
+   commonground/PtTickets: 15px); unset, both stay as they rendered. */
+.pq-site:has(.pq-site__header--designed) .pq-account__lede.utrecht-paragraph {
+	margin-block-start: var(--nldesign-website-page-lede-gap, 4px);
+	font-size: var(
+		--nldesign-website-page-lede-font-size,
+		var(
+			--nldesign-website-content-font-size,
+			var(--utrecht-paragraph-font-size, inherit)
+		)
+	);
+}
+
 .pq-account__head-actions {
 	display: flex;
 	flex-wrap: wrap;
