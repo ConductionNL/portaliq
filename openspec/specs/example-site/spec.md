@@ -278,6 +278,7 @@ path with `..` or an image the app does not ship SHALL write no logo.
 #### Scenario: The KVK portal carries the KVK logo
 - **WHEN** `mijn-kvk` is installed
 - **THEN** its `logo` is the address of `img/example-sites/kvk-logo.svg`
+- @e2e exclude covered by ExampleSitePortalBindingTest::testALogoAssetBecomesTheLogoAddress and ExampleSitePortalBindingTest::testTheShippedKvkSiteDeclaresBoth (phpunit)
 
 ### Requirement: Portaliq ships a business portal example site (REQ-EXS-KVK-001)
 
