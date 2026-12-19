@@ -3419,6 +3419,7 @@ A collection MAY declare `visibleFromField`, naming the field that holds a date 
 - WHEN the pupil opens the inbox on Sunday
 - THEN the notice is not there, and its own address answers 404
 - AND on Monday after 08.00 it is there
+- @e2e exclude covered by ContributionControllerTest::testANoticeBeforeItsVisibleFromMomentIsA404ByItsOwnAddress, PortalInboxReaderTest::testAMessageWaitsForItsVisibleFromMoment and VisibleFromGateTest::testARowWaitsUntilItsMomentHasPassed (phpunit)
 
 ### Requirement: A collection block may leave the page while it is empty
 

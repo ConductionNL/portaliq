@@ -2439,6 +2439,7 @@ brute-force throttle, and no answer MAY be cached.
 - GIVEN the same project
 - WHEN a visitor asks for `ZI-2026-0917` and `2999 DB`
 - THEN the answer is 404, the same as for a number that does not exist
+- @e2e exclude covered by ReferenceLookupTest::testAWrongPostcodeIsNoMatch and ContentLookupControllerTest::testAMissIsAThrottled404 (phpunit)
 
 ### Requirement: The page a lookup form opens may show the app's answer
 
