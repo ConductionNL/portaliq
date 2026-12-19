@@ -2502,6 +2502,7 @@ A required field is never only a marker in the form. Portaliq MUST check every r
 - GIVEN a required field left empty
 - WHEN it arrives on a signed-in create, an anonymous create, an endpoint action, a row or attached action, or a guest action
 - THEN each answers 400 with `error: required_missing` before anything is written or forwarded
+- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testACreateWithAnEmptyRequiredFieldIsRefusedBeforeTheWrite, ContributionControllerRequiredFieldsTest::testAnAnonymousCreateIsRefusedToo, ContributionControllerRequiredFieldsTest::testAnEndpointActionIsRefusedBeforeTheForward, PortalRowActionControllerTest::testAnEmptyRequiredFieldIsRefusedBeforeTheForward and GuestActionControllerTest::testAnEmptyRequiredFieldIsRefusedBeforeTheForward (phpunit)
 
 #### Scenario: Without its own message the entry is empty
 - GIVEN a required `onderwerp` without a `requiredMessage`
@@ -4555,6 +4556,7 @@ A tasks block with `display: rows` MAY list a dotted path in `textFields` (`miss
 - GIVEN `textFields` ["secret.item"] and a collection that does not project `secret`
 - WHEN the portal is projected
 - THEN the block keeps no such text field
+- @e2e exclude covered by SchoolBlockKeysDirectTest::testTheRowsDisplayKeepsItsDatedRowKeys (phpunit)
 
 ### Requirement: Task rows and own-area buttons may take their measures from the theme
 The task rows' panel, row, text, date and badge measures, and a task row button's height, MUST read the `--nldesign-website-account-task-*` tokens, each falling back to today's value. An own-area button MUST take a plain face (edge width, weight, no underline) only when the theme sets `--nldesign-website-account-button-plain: on`.
