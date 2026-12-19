@@ -648,6 +648,7 @@ withheld documents.
 - **GIVEN** `showWithheldNotices` false and a withdrawn publication
 - **WHEN** a visitor opens its link
 - **THEN** the not-found page SHALL render and no reason or date SHALL be shown
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'a 410 with notices off shows not found' (node)
 
 ### Requirement: A withdrawn link says it was withdrawn, and why (REQ-PER-004)
 
@@ -672,6 +673,7 @@ and label of each ground. It SHALL show only what the read carries.
 - **GIVEN** `showWithheldNotices` true and a publication read carrying two withheld documents, one on 5.1.2.e and one on 5.2.1
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL list both with "5.1.2.e" and "5.2.1" and their labels
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'two withheld documents list their grounds' (node)
 
 ### Requirement: A search with a term can be sorted by relevance (REQ-SSR-001)
 
