@@ -4898,6 +4898,7 @@ not an empty list.
 
 - WHEN the subject asks for the appointments of a record that is not theirs
 - THEN the answer is 404 and the provider is not asked
+- @e2e exclude covered by PortalTimelineControllerTest::testTheAppointmentsOfAForeignRecordAreA404WithoutAskingTheProvider (phpunit)
 
 ### Requirement: An appointments block draws an appointment as a date tile, a title, a line and a badge
 

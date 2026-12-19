@@ -363,6 +363,24 @@ class PortalTimelineControllerTest extends TestCase {
 	}//end testTheAppointmentsOfTheOwnersCaseAreServedAndAFailedReadIsA502()
 
 	/**
+	 * The appointments of a record that is not the subject's are one 404,
+	 * and the app's provider is never asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-foreign-record
+	 */
+	public function testTheAppointmentsOfAForeignRecordAreA404WithoutAskingTheProvider(): void {
+		$collection = self::COLLECTION + ['appointments' => ['label' => 'Afspraken', 'provider' => 'caseAppointments']];
+		$controller = $this->controller(collection: $collection, owned: null);
+		$this->doubles['timelines']->expects($this->never())->method('entries');
+
+		$response = $controller->appointments(register: 'dossiq', schema: 'case', id: 'someone-elses');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testTheAppointmentsOfAForeignRecordAreA404WithoutAskingTheProvider()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The subject behind the bearer.
