@@ -4147,6 +4147,24 @@ not hold.
 - **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
 - **AND** choosing "Alle apps" again shows every ticket of the chosen tab
 
+### Requirement: A collection table may offer an export of its rows
+
+A `blockLayout` entry for a `collection` block MAY give `export: {label, labels?}`, `labels` per language
+code. The shell MUST keep it only with a label, and leave it out on any other block type. The site MUST
+draw a button with the label in the page language over the table, beside its search field and filters.
+Pressing it MUST download a CSV file named after the table, holding every row the chosen tab, the search
+and the filters keep (not only the first rows the table shows), in the table's order, with a header line
+of the table's column labels and each cell in the words the table writes it. The file starts with a byte
+order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
+holds, so it never shows a field the collection does not project.
+
+#### Scenario: board conduction/PtTickets, Exporteren
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
+- **AND** Fatima chose the tab "Open" and "OpenCatalogi" under "Alle apps"
+- **WHEN** she presses "Exporteren"
+- **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
+- **AND** a priority reads in the words the table shows, not its stored value
+
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
 A `fieldConfigs` entry MAY carry `format: iban`; the normaliser MUST keep it, and the site MUST write

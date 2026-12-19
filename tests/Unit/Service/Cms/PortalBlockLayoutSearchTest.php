@@ -76,4 +76,40 @@ class PortalBlockLayoutSearchTest extends TestCase {
 			$this->assertSame(expected: [$label, 'clientRequests'], actual: [$found[0]['search']['label'], $found[0]['collection']], message: $site);
 		}
 	}//end testTheClientPortalsSearchTheirTicketList()
+
+	/**
+	 * An export button keeps its words like a search field, on a collection table only; the client portal's ticket list has one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+	 */
+	public function testAnExportButtonKeepsItsWordsOnACollectionTable(): void {
+		$search = new PortalBlockLayoutSearch();
+		$this->assertSame(
+			expected: ['export' => ['label' => 'Exporteren', 'labels' => ['en' => 'Export']]],
+			actual: $search->forEntry(entry: ['export' => ['label' => ' Exporteren ', 'labels' => ['en' => 'Export']]], key: 'export'),
+		);
+		$this->assertSame(expected: [], actual: $search->forEntry(entry: ['export' => ['label' => '']], key: 'export'));
+		$this->assertSame(expected: [], actual: $search->forEntry(entry: ['search' => ['label' => 'Zoek']], key: 'export'));
+
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'collection', 'collection' => 'clientRequests', 'export' => ['label' => 'Exporteren']],
+				['type' => 'action', 'collection' => '', 'behindButton' => true, 'export' => ['label' => 'Exporteren']],
+			],
+		);
+		$this->assertSame(expected: ['label' => 'Exporteren'], actual: $out[0]['export']);
+		$this->assertArrayNotHasKey(key: 'export', array: $out[1]);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-conduction.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['export']) === true
+			)
+		);
+		$this->assertSame(expected: [['label' => 'Exporteren', 'labels' => ['en' => 'Export']]], actual: array_column($found, 'export'));
+	}//end testAnExportButtonKeepsItsWordsOnACollectionTable()
 }//end class

@@ -466,6 +466,17 @@
 								data-testid="contribution-page-search"
 								@input="searchTable(item, $event.target.value)" />
 						</div>
+						<!-- The rows as a file (blockLayout `export`, board
+				     conduction/PtTickets 'Exporteren'): what the tab, the search
+				     and the filters keep, every row of it. -->
+						<button
+							v-if="item.block.export && groupsOf(item).length === 0"
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
+							data-testid="contribution-page-export"
+							@click="exportTable(item)">
+							{{ item.block.export.label }}
+						</button>
 						<!-- Choice filters over the rows (blockLayout `filters`, board
 				     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
 				     choice keeps every row, the others are the rows' own values. -->
@@ -1056,7 +1067,11 @@ import {
 } from '../../../shared/recordPage.js'
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
-import { rowIdOf } from '../../components/collections/cells.js'
+import {
+	deriveColumns,
+	formatCell,
+	rowIdOf,
+} from '../../components/collections/cells.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1108,6 +1123,7 @@ import {
 	recordHeadFor,
 	trailCurrentOf,
 } from '../../lib/recordHead.js'
+import { csvFileName, tableCsv } from '../../lib/tableExport.js'
 import { filterChoices, rowsChosen } from '../../lib/tableFilters.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
@@ -2767,6 +2783,58 @@ export default {
 		},
 
 		/**
+		 * The rows of a table in its chosen tab that hold the search and the
+		 * chosen filters, before its order and its limit.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		tableRowsChosen(item) {
+			const matched = rowsMatching(
+				rowsInTab(
+					item.block.tabs,
+					rowsWhere(item.block.where, this.rowsOf(item)),
+					this.chosenTabs[item.index],
+				),
+				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
+			return rowsChosen(matched, {
+				filters: item.block.filters,
+				chosen: this.chosenFilters[item.index],
+			})
+		},
+
+		/**
+		 * Downloads the rows a table holds for the chosen tab, search and
+		 * filters, all of them and in its order, as CSV with the table's
+		 * columns and its words for each cell.
+		 *
+		 * @param {object} item The table block.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+		 */
+		exportTable(item) {
+			const rows = sortRows(this.tableRowsChosen(item), listOrder(item.block, item.collection))
+			const collection = this.tableCollectionOf(item)
+			const options = { locale: this.lang, t: this.tr }
+			const csv = tableCsv(rows, {
+				columns: deriveColumns(collection, rows),
+				cellText: (row, column) =>
+					formatCell(row?.[column.field], column.render, {
+						...options,
+						valueLabels: column.valueLabels,
+					}),
+			})
+			const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+			const link = document.createElement('a')
+			link.href = url
+			link.download = csvFileName(item.block.label || collection?.label || '')
+			link.click()
+			URL.revokeObjectURL(url)
+		},
+
+		/**
 		 * The rows a table shows: in its declared order, at most its limit
 		 * until the resident asks for the rest.
 		 *
@@ -2776,18 +2844,7 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const matched = rowsMatching(
-				rowsInTab(
-					item.block.tabs,
-					rowsWhere(item.block.where, this.rowsOf(item)),
-					this.chosenTabs[item.index],
-				),
-				item.block.search ? this.searchQueries[item.index] || '' : '',
-			)
-			const rows = rowsChosen(matched, {
-				filters: item.block.filters,
-				chosen: this.chosenFilters[item.index],
-			})
+			const rows = this.tableRowsChosen(item)
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).

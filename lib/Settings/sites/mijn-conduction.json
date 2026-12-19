@@ -834,6 +834,12 @@
 						"en": "Search tickets"
 					}
 				},
+				"export": {
+					"label": "Exporteren",
+					"labels": {
+						"en": "Export"
+					}
+				},
 				"columns": [
 					"title",
 					"priority",

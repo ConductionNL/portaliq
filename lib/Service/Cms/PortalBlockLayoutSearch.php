@@ -28,23 +28,25 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 /**
- * Holds a collection table's search field to a fixed shape.
+ * Holds a collection table's search field, or its export button, to a fixed shape.
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 class PortalBlockLayoutSearch {
 
 	/**
-	 * The entry's `search` as `{label, labels?}`, or nothing without a label.
+	 * The entry's `search` (or the part `$key` names, such as `export`) as
+	 * `{label, labels?}`, or nothing without a label.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $key   The part of the entry: `search` or `export`.
 	 *
-	 * @return array<string, array<string, mixed>> `['search' => ...]`, or empty.
+	 * @return array<string, array<string, mixed>> `[$key => ...]`, or empty.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
-	public function forEntry(array $entry): array {
-		$search = ($entry['search'] ?? null);
+	public function forEntry(array $entry, string $key='search'): array {
+		$search = ($entry[$key] ?? null);
 		if (is_array($search) === false) {
 			return [];
 		}
@@ -61,6 +63,6 @@ class PortalBlockLayoutSearch {
 			$out['labels'] = $labels;
 		}
 
-		return ['search' => $out];
+		return [$key => $out];
 	}//end forEntry()
 }//end class
