@@ -212,6 +212,7 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN an app's inbox collection without `deletable: true`
 - WHEN a parent sends a delete for one of its messages
 - THEN the answer is 403 and the page offers no delete for it
+- @e2e exclude covered by ContributionControllerTest::testDeleteMessageFromAnAppsInboxNeedsItsConsent and PortalInboxReaderTest::testEachRowSaysWhetherTheResidentMayDeleteIt (phpunit)
 
 ### Requirement: Portaliq's own notices reach the resident's inbox (REQ-NAP-009)
 
