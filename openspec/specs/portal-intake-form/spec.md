@@ -580,6 +580,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **WHEN** OpenRegister is about to save that schema without `toelichting` and asks which published forms write into it
 - **THEN** portaliq announces the binding as a form of app `portaliq`, with the mapping a submit of it sends and audience `public`
 - **AND** when OpenRegister has the form unpublished, the binding goes back to `draft` and keeps everything else
+- @e2e exclude covered by FormDestinationDependentsListenerTest::testEachPublishedBindingOfTheSchemaIsAnnounced and FormDestinationDependentsListenerTest::testABreakingSchemaChangeUnpublishesTheBinding (phpunit, needs PORTALIQ_OPENREGISTER_LIB)
 
 ### Requirement: A saved form is a draft of its destination object (REQ-PIFO-008)
 
