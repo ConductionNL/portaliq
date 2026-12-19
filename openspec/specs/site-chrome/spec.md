@@ -360,3 +360,25 @@ the same in every language. Any other value, or none, MUST keep the column foote
 - GIVEN a portal with `footer.layout` `stack`
 - WHEN the content API serves the footer
 - THEN it carries no `layout`, and the site draws the column footer
+
+### Requirement: A designed header names the signed-in organisation
+
+A portal whose `headerTools.organisation` is a route MUST draw, while a session that names an
+organisation is signed in, a chip left of the languages with a building, the organisation's name
+and a chevron (board commonground/PtHeader). The chip MUST open that route, and its accessible name
+MUST start with the visible name. Without a route, without a session or without an organisation
+name, the header MUST draw no chip.
+
+#### Scenario: A client of Mijn commonground.nu sees its organisation
+
+- GIVEN the portal mijn-commonground with `headerTools.organisation` `/mijn/details`
+- AND a session whose organisation name is "Gemeente Voorbeeld"
+- WHEN the client opens any signed-in page
+- THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
+- AND the chip opens /mijn/details
+
+#### Scenario: Signed out, there is no chip
+
+- GIVEN the same portal
+- WHEN a visitor opens the sign-in page
+- THEN the header shows no organisation chip

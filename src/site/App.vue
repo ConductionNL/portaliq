@@ -2042,6 +2042,7 @@ export default {
 				t: this.t,
 				unread: this.unreadCount,
 				locale: this.locale,
+				session: this.session,
 			})
 		},
 

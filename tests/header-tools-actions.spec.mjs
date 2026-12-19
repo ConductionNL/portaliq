@@ -57,6 +57,40 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	})
 }
 
+// Board commonground/PtHeader: a building, the client's name and a chevron
+// left of NL/EN, opening the organisation's details.
+test('a signed-in organisation becomes a chip on the declared route', () => {
+	const tools = headerToolsOf({ organisation: '/mijn/details' }, { session: { organisationName: ' Gemeente Voorbeeld ' } })
+	assert.deepEqual(tools.organisation, {
+		route: '/mijn/details',
+		name: 'Gemeente Voorbeeld',
+		label: 'Gemeente Voorbeeld, your organisation',
+	})
+})
+
+test('no route, no session or no organisation name draws no chip', () => {
+	const session = { organisationName: 'Gemeente Voorbeeld' }
+	assert.equal(headerToolsOf({}, { session }).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: 'https://example.org' }, { session }).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: '/mijn/details' }, {}).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: '/mijn/details' }, { session: { displayName: 'An' } }).organisation, undefined)
+})
+
+test('mijn-commonground opens its details from the organisation chip', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	const tools = headerToolsOf(portal.headerTools, { session: { organisationName: 'Gemeente Voorbeeld' } })
+	assert.equal(tools.organisation.route, '/mijn/details')
+})
+
+test('the chip sits left of the languages in both designed header rows', () => {
+	const vue = read('src/site/components/BrandHeader.vue')
+	const chips = [...vue.matchAll(/<OrganisationChip[\s\S]*?\/>\s*<NlLanguageNav/g)]
+	assert.equal(chips.length, 2)
+	const chip = read('src/site/components/chrome/OrganisationChip.vue')
+	assert.match(chip, /:aria-label="organisation.label"/)
+	assert.match(chip, /data-testid="site-header-organisation"/)
+})
+
 // At 390 px the person's hexagon dropped under the logo: the tools box is
 // display: contents on a phone, so the bell and the account menu were grid
 // items without an area. They now share one box in the logo row's end cell.

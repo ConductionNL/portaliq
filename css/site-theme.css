@@ -1090,6 +1090,48 @@ body:has(.pq-site) {
 	block-size: 16px;
 }
 
+/* The signed-in organisation of board commonground/PtHeader: a building, the
+   client's name and a chevron, left of the languages. On a phone only the
+   building stays; the name is in the link's accessible name. */
+.pq-header-organisation {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 44px;
+	padding-inline: 12px;
+	border: 1px solid var(--nldesign-color-border, var(--tilburg-line-border-color));
+	border-radius: var(--nldesign-website-border-radius-large, 999px);
+	color: var(--nldesign-color-text, var(--tilburg-document-color));
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-organisation:hover {
+	background-color: var(
+		--nldesign-color-background-hover,
+		var(--tilburg-color-gray-100)
+	);
+}
+
+.pq-header-organisation__icon {
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--nldesign-website-header-link-color, currentColor);
+}
+
+.pq-header-organisation__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+@media (max-width: 599px) {
+	.pq-header-organisation__name,
+	.pq-header-organisation__chevron {
+		display: none;
+	}
+}
+
 .pq-header-tools__menu-list {
 	position: absolute;
 	inset-block-start: calc(100% + 4px);

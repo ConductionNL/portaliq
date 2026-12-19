@@ -67,9 +67,9 @@ function unreadCount(ctx) {
 /**
  * The header's signed-in tools for a portal.
  *
- * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help, signIn}`.
- * @param {object} ctx `{t, unread, locale}`: the translator, the inbox's unread count and the page's language.
- * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>}} The tools.
+ * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help, signIn, organisation}`.
+ * @param {object} ctx `{t, unread, locale, session}`: the translator, the inbox's unread count, the page's language and the portal session.
+ * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>, organisation?: {route: string, name: string, label: string}}} The tools.
  */
 export function headerToolsOf(config, ctx) {
 	const tools = { accountMenu: false, actions: [] }
@@ -84,7 +84,36 @@ export function headerToolsOf(config, ctx) {
 	if (isRoute(config.help)) {
 		tools.actions.push(helpAction(config.help, t))
 	}
-	return withSignIn(tools, config.signIn, ctx?.locale)
+	return withOrganisation(
+		withSignIn(tools, config.signIn, ctx?.locale),
+		config.organisation,
+		ctx?.session,
+		t,
+	)
+}
+
+/**
+ * The tools with the signed-in organisation as a chip that opens the route
+ * the portal names, such as its registered details (board
+ * commonground/PtHeader: a building, the client's name and a chevron left of
+ * the languages). Only with a route and a session that names an organisation.
+ *
+ * @param {object} tools The tools so far.
+ * @param {unknown} route The portal's `organisation` route.
+ * @param {object|null} session The portal session.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {object} The tools.
+ */
+function withOrganisation(tools, route, session, t) {
+	const name = String(session?.organisationName || '').trim()
+	if (isRoute(route) && name !== '') {
+		tools.organisation = {
+			route,
+			name,
+			label: t('{name}, your organisation', { name }),
+		}
+	}
+	return tools
 }
 
 /**

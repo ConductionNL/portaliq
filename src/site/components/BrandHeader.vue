@@ -46,6 +46,13 @@
 						data-testid="site-signin-failed">
 						{{ signinFailedMessage }}
 					</p>
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
@@ -273,6 +280,13 @@
 				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
@@ -474,6 +488,10 @@ export default {
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).
 		HeaderTools: defineAsyncComponent(() => import('./chrome/HeaderTools.vue')),
+		// Only a portal that names headerTools.organisation draws it.
+		OrganisationChip: defineAsyncComponent(
+			() => import('./chrome/OrganisationChip.vue'),
+		),
 	},
 
 	props: {

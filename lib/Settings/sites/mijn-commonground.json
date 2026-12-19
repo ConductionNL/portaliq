@@ -48,6 +48,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"notifications": "/mijn/inbox",
+			"organisation": "/mijn/details",
 			"signIn": {
 				"nl": "Inloggen",
 				"en": "Log in"

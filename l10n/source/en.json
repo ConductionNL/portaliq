@@ -4575,7 +4575,8 @@
         ],
         "Sign-in word": "Sign-in word",
         "The signed-out way in as a plain link with this word, per language ({nl: Inloggen, en: Log in}); without it a visitor sees the filled account button.": "The signed-out way in as a plain link with this word, per language ({nl: Inloggen, en: Log in}); without it a visitor sees the filled account button.",
-        "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end)."
+        "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
+        "{name}, your organisation": "{name}, your organisation"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
