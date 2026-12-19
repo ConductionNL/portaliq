@@ -63,6 +63,7 @@ submission to arrive.
 - **WHEN** a visitor submits it
 - **THEN** a case is created through the contribution contract
 - **AND** the submission records the origin it came from
+- @e2e exclude covered by PortalEmbedControllerTest::testASubmissionRecordsTheOriginItCameFrom (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: Validation is the schema's, not the frame's
@@ -95,6 +96,7 @@ authenticating inside the frame.
 - **GIVEN** a form whose portal requires an identified submission
 - **WHEN** a visitor opens the embed
 - **THEN** the frame offers a link to the portal's own page and renders no login field
+- @e2e exclude covered by PortalEmbedControllerTest::testAnIdentifiedIntakeLinksToThePortalRatherThanLoggingIn (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 ### Requirement: Nothing in the frame carries a session (REQ-EIF-005)
