@@ -289,10 +289,10 @@ const siteReloadHandlers = createSiteReloadHandlers({
 			labelConfirm: t('portaliq', 'Replace'),
 			labelReject: t('portaliq', 'Keep them'),
 		}),
-	notify: showSuccess,
-	notifyError: showError,
-	translate: (text, vars) => t('portaliq', text, vars),
 	reload: () => window.location.reload(),
+	translate: (text, vars) => t('portaliq', text, vars),
+	notifyError: showError,
+	notify: showSuccess,
 })
 /**
  * `Toestaan` and `Weigeren` on the Reveal requests page

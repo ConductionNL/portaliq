@@ -14,6 +14,7 @@
  *
  * @param {string} slug The portal's slug.
  * @return {string} The path.
+ * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
 export function reloadPath(slug) {
 	return `/apps/portaliq/api/sites/${encodeURIComponent(slug)}/reload`
@@ -24,6 +25,7 @@ export function reloadPath(slug) {
  *
  * @param {object|Array|undefined} perSchema Schema to keys, as the route answers.
  * @return {number} The count.
+ * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
 export function countOf(perSchema) {
 	if (
@@ -40,23 +42,44 @@ export function countOf(perSchema) {
 }
 
 /**
+ * The toast after a reload.
+ */
+const RELOADED =
+	'Design loaded again: {replaced} replaced, {edited} kept because they were changed.'
+
+/**
+ * How many objects a reload replaced and kept as edited.
+ *
+ * @param {object} answer The route's answer.
+ * @return {{replaced: number, edited: number}} The counts.
+ * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+ */
+export function reloadCounts(answer) {
+	return { replaced: countOf(answer.replaced), edited: countOf(answer.edited) }
+}
+
+/**
+ * The error text per answer status.
+ */
+const RELOAD_FAILURES = {
+	401: 'Only an administrator may load the shipped design again.',
+	403: 'Only an administrator may load the shipped design again.',
+	404: 'This portal has no shipped design.',
+	503: 'OpenRegister is not available. Try again later.',
+}
+
+/**
  * The error text for a failed reload.
  *
  * @param {object} error The axios error.
  * @return {string} The English text, translated by the caller.
+ * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
 export function reloadFailure(error) {
-	const status = error?.response?.status ?? 0
-	if (status === 401 || status === 403) {
-		return 'Only an administrator may load the shipped design again.'
-	}
-	if (status === 404) {
-		return 'This portal has no shipped design.'
-	}
-	if (status === 503) {
-		return 'OpenRegister is not available. Try again later.'
-	}
-	return 'The design could not be loaded again. Try again.'
+	return (
+		RELOAD_FAILURES[error?.response?.status ?? 0]
+		?? 'The design could not be loaded again. Try again.'
+	)
 }
 
 /**
@@ -73,31 +96,28 @@ export function reloadFailure(error) {
  * @return {{reloadPortalDesign: (payload: {item: object}) => Promise<boolean>}}
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
-export function createSiteReloadHandlers({
-	post,
-	generateUrl,
-	confirmUnrecorded,
-	notify,
-	notifyError,
-	translate,
-	reload,
-}) {
+export function createSiteReloadHandlers(deps) {
 	const send = async (slug, unrecorded) =>
-		(await post(generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded, {}))
-			?.data ?? {}
+		(
+			await deps.post(
+				deps.generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded,
+				{},
+			)
+		)?.data ?? {}
 
 	const done = (answer) => {
-		notify(
-			translate(
-				'Design loaded again: {replaced} replaced, {edited} kept because they were changed.',
-				{
-					replaced: countOf(answer.replaced),
-					edited: countOf(answer.edited),
-				},
-			),
-		)
-		reload()
+		deps.notify(deps.translate(RELOADED, reloadCounts(answer)))
+		deps.reload()
 		return true
+	}
+
+	// Reload, and replace the unrecorded objects too once the administrator confirms.
+	const reloadOf = async (slug) => {
+		const answer = await send(slug, 'keep')
+		const unrecorded = countOf(answer.unrecorded)
+		const confirmed =
+			unrecorded > 0 && (await deps.confirmUnrecorded(unrecorded)) === true
+		return confirmed ? send(slug, 'replace') : answer
 	}
 
 	return {
@@ -111,21 +131,15 @@ export function createSiteReloadHandlers({
 		async reloadPortalDesign({ item }) {
 			const slug = String(item?.slug ?? '').trim()
 			if (slug === '') {
-				notifyError(translate(reloadFailure({ response: { status: 404 } })))
+				deps.notifyError(
+					deps.translate(reloadFailure({ response: { status: 404 } })),
+				)
 				return false
 			}
 			try {
-				const answer = await send(slug, 'keep')
-				const unrecorded = countOf(answer.unrecorded)
-				if (
-					unrecorded === 0
-					|| (await confirmUnrecorded(unrecorded)) !== true
-				) {
-					return done(answer)
-				}
-				return done(await send(slug, 'replace'))
+				return done(await reloadOf(slug))
 			} catch (error) {
-				notifyError(translate(reloadFailure(error)))
+				deps.notifyError(deps.translate(reloadFailure(error)))
 				return false
 			}
 		},

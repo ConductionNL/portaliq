@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 use OCA\Portaliq\Service\ExampleSiteSetup;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 use OCA\Portaliq\Settings\PortaliqAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -47,6 +47,8 @@ class SiteReloadController extends Controller {
 	 * @param ExampleSiteSetup $sites   The shipped sites and their installer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		IRequest $request,

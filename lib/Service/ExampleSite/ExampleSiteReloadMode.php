@@ -38,6 +38,8 @@ final class ExampleSiteReloadMode {
 	 * @param bool $replacesUnrecorded Whether objects with no fingerprint are replaced too.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		public readonly bool $replacesUnrecorded,

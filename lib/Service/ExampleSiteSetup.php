@@ -59,6 +59,8 @@ class ExampleSiteSetup {
 	 *
 	 * @param ExampleSiteCatalogueInterface $catalogue The example sites this app ships.
 	 * @param ExampleSiteInstallerInterface $installer Installs an example site.
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		private readonly ExampleSiteCatalogueInterface $catalogue,
@@ -141,6 +143,20 @@ class ExampleSiteSetup {
 			return ['status' => self::UNAVAILABLE, 'ok' => false];
 		}
 
+		return $this->reloaded(report: $report, site: $site);
+	}//end reload()
+
+	/**
+	 * What a reload answers: its outcome and what it replaced and kept.
+	 *
+	 * @param array<string, mixed> $report The installer's report.
+	 * @param array<string, mixed> $site   The declaration.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function reloaded(array $report, array $site): array {
 		return [
 			'status'     => self::RELOADED,
 			'ok'         => (($report['ok'] ?? false) === true),
@@ -149,7 +165,7 @@ class ExampleSiteSetup {
 			'edited'     => ($report['edited'] ?? []),
 			'unrecorded' => ($report['unrecorded'] ?? []),
 		];
-	}//end reload()
+	}//end reloaded()
 
 	/**
 	 * The shipped declaration whose portal has this slug.
@@ -157,6 +173,8 @@ class ExampleSiteSetup {
 	 * @param string $portal The portal's slug.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function siteOf(string $portal): ?array {
 		foreach ($this->catalogue->ids() as $id) {

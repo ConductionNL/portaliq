@@ -39,6 +39,8 @@ class ExampleSiteReloader {
 	 * @param ExampleSiteFingerprint $fingerprint Tells an unchanged object from an edited one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		private readonly ExampleSiteStore $store,
@@ -52,75 +54,65 @@ class ExampleSiteReloader {
 	 * @param ExampleSiteInstallRun      $run  The run.
 	 * @param ExampleSiteReloadMode|null $mode The reload mode.
 	 *
-	 * @return void
+	 * @return ExampleSiteInstallRun The run.
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
-	public function begin(ExampleSiteInstallRun $run, ?ExampleSiteReloadMode $mode): void {
-		if ($mode === null) {
-			return;
-		}
+	public function begin(ExampleSiteInstallRun $run, ?ExampleSiteReloadMode $mode): ExampleSiteInstallRun {
+		$run->reload            = ($mode !== null);
+		$run->replaceUnrecorded = ($mode?->replacesUnrecorded === true);
 
-		$run->reload            = true;
-		$run->replaceUnrecorded = $mode->replacesUnrecorded;
+		return $run;
 	}//end begin()
 
 	/**
 	 * On a reload, write the new declaration over a stored object that still
 	 * holds what the install last wrote; name it when it does not.
 	 *
-	 * @param string                $schema The schema.
-	 * @param string                $key    The object's key.
-	 * @param array<string, mixed>  $stored The stored row.
-	 * @param array<string, mixed>  $data   The declared object as it is written.
-	 * @param ExampleSiteInstallRun $run    The run.
+	 * @param array<string, mixed>  $entry `schema`, `key`, `data` (as written) and `stored` (the stored row).
+	 * @param ExampleSiteInstallRun $run   The run.
 	 *
 	 * @return bool Whether the object was replaced; always false outside a reload.
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
-	public function replaced(string $schema, string $key, array $stored, array $data, ExampleSiteInstallRun $run): bool {
-		if ($run->reload === false) {
+	public function replaced(array $entry, ExampleSiteInstallRun $run): bool {
+		if ($run->reload === false || $this->replaceable(entry: $entry, run: $run) === false) {
 			return false;
 		}
 
-		$recorded = ($run->record['installed'][$schema][$key] ?? null);
-		if (is_array($recorded) === false && $run->replaceUnrecorded === false) {
-			$run->unrecorded[$schema][] = $key;
+		$id = $this->store->idOf(row: $entry['stored']);
+		if ($id === '' || $this->store->update(schema: $entry['schema'], id: $id, row: array_merge($entry['stored'], $entry['data'])) === false) {
 			return false;
 		}
 
-		if (is_array($recorded) === true && $this->fingerprint->matches(stored: $stored, fingerprint: $recorded) === false) {
-			$run->edited[$schema][] = $key;
-			return false;
-		}
-
-		$id = $this->store->idOf(row: $stored);
-		if ($id === '' || $this->store->update(schema: $schema, id: $id, row: array_merge($stored, $data)) === false) {
-			return false;
-		}
-
-		$run->replaced[$schema][] = $key;
-		$this->written(schema: $schema, key: $key, data: $data, run: $run);
+		$run->replaced[$entry['schema']][] = $entry['key'];
+		$this->fingerprinted(entry: $entry, run: $run);
 
 		return true;
 	}//end replaced()
 
 	/**
-	 * Keep the fingerprint of what was just written for an object.
+	 * Keep a created object in the run: its id, its key and its fingerprint.
 	 *
-	 * @param string                $schema The schema.
-	 * @param string                $key    The object's key.
-	 * @param array<string, mixed>  $data   What was written.
-	 * @param ExampleSiteInstallRun $run    The run; its record takes the fingerprint.
+	 * @param array<string, mixed>  $entry `schema`, `key`, `data` (as written) and `id` (null when the write failed).
+	 * @param ExampleSiteInstallRun $run   The run.
 	 *
-	 * @return void
+	 * @return bool Whether the object was created.
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
-	public function written(string $schema, string $key, array $data, ExampleSiteInstallRun $run): void {
-		$run->record['installed'][$schema][$key] = $this->fingerprint->fingerprintOf(written: $data);
-	}//end written()
+	public function created(array $entry, ExampleSiteInstallRun $run): bool {
+		if ($entry['id'] === null) {
+			return false;
+		}
+
+		$run->record[$entry['schema']][]  = $entry['id'];
+		$run->created[$entry['schema']][] = $entry['key'];
+		$this->fingerprinted(entry: $entry, run: $run);
+
+		return true;
+	}//end created()
 
 	/**
 	 * The report with what a reload replaced, kept as edited and kept as unrecorded.
@@ -137,10 +129,66 @@ class ExampleSiteReloader {
 			return $report;
 		}
 
-		$report['replaced']   = $run->replaced;
-		$report['edited']     = $run->edited;
-		$report['unrecorded'] = $run->unrecorded;
-
-		return $report;
+		return $report + ['replaced' => $run->replaced, 'edited' => $run->edited, 'unrecorded' => $run->unrecorded];
 	}//end reported()
+
+	/**
+	 * Whether a stored object may take its new declaration: it still matches
+	 * its fingerprint, or it has none and the reload replaces those too.
+	 *
+	 * @param array<string, mixed>  $entry The entry.
+	 * @param ExampleSiteInstallRun $run   The run; an object kept is named on it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function replaceable(array $entry, ExampleSiteInstallRun $run): bool {
+		$recorded = ($run->record['installed'][$entry['schema']][$entry['key']] ?? null);
+		if (is_array($recorded) === false) {
+			return $this->unrecordedReplaceable(entry: $entry, run: $run);
+		}
+
+		if ($this->fingerprint->matches(stored: $entry['stored'], fingerprint: $recorded) === true) {
+			return true;
+		}
+
+		$run->edited[$entry['schema']][] = $entry['key'];
+
+		return false;
+	}//end replaceable()
+
+	/**
+	 * Whether an object with no fingerprint may be replaced; named when not.
+	 *
+	 * @param array<string, mixed>  $entry The entry.
+	 * @param ExampleSiteInstallRun $run   The run.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function unrecordedReplaceable(array $entry, ExampleSiteInstallRun $run): bool {
+		if ($run->replaceUnrecorded === true) {
+			return true;
+		}
+
+		$run->unrecorded[$entry['schema']][] = $entry['key'];
+
+		return false;
+	}//end unrecordedReplaceable()
+
+	/**
+	 * Keep the fingerprint of what was just written for an object.
+	 *
+	 * @param array<string, mixed>  $entry `schema`, `key` and `data`.
+	 * @param ExampleSiteInstallRun $run   The run; its record takes the fingerprint.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function fingerprinted(array $entry, ExampleSiteInstallRun $run): void {
+		$run->record['installed'][$entry['schema']][$entry['key']] = $this->fingerprint->fingerprintOf(written: $entry['data']);
+	}//end fingerprinted()
 }//end class

@@ -19,13 +19,11 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteCatalogue;
-use OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller;
 use OCA\Portaliq\Service\ExampleSite\ExampleSitePortalBinding;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteProof;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRecord;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
-use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloader;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRemover;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRows;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
@@ -868,6 +866,6 @@ class ExampleSiteInstallerTest extends TestCase {
 		$record = new ExampleSiteRecord($appConfig);
 		$this->remover = new ExampleSiteRemover($store, $rows, $record);
 
-		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig), new ExampleSiteReloader($store, new ExampleSiteFingerprint()), $binding);
+		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig), $binding);
 	}//end installer()
 }//end class

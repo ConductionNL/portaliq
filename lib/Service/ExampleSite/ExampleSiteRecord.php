@@ -68,7 +68,6 @@ class ExampleSiteRecord {
 	 */
 	public function read(string $site): array {
 		$record  = ['portal' => '', 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []];
-		$record['installed'] = [];
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::PREFIX . $site, ''), true);
 		if (is_array($decoded) === false) {
 			return $record;
@@ -82,14 +81,31 @@ class ExampleSiteRecord {
 			$record[$schema] = array_values(
 				array_filter((array)($decoded[$schema] ?? []), static fn ($id): bool => is_string($id) === true && $id !== '')
 			);
-			$installed = ($decoded['installed'][$schema] ?? []);
-			if (is_array($installed) === true && $installed !== []) {
-				$record['installed'][$schema] = array_filter($installed, 'is_array');
+		}
+
+		return $record + ['installed' => $this->installedOf(decoded: $decoded)];
+	}//end read()
+
+	/**
+	 * The fingerprints of what the install last wrote, per schema and key.
+	 *
+	 * @param array<string, mixed> $decoded The stored record.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>>
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function installedOf(array $decoded): array {
+		$installed = [];
+		foreach (self::SCHEMAS as $schema) {
+			$fingerprints = ($decoded['installed'][$schema] ?? []);
+			if (is_array($fingerprints) === true && $fingerprints !== []) {
+				$installed[$schema] = array_filter($fingerprints, 'is_array');
 			}
 		}
 
-		return $record;
-	}//end read()
+		return $installed;
+	}//end installedOf()
 
 	/**
 	 * Whether a record names nothing.

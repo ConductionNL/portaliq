@@ -78,6 +78,8 @@ final class ExampleSiteFingerprint {
 	 * @param list<string>         $fields The fields.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function only(array $row, array $fields): array {
 		$only = [];
@@ -94,6 +96,8 @@ final class ExampleSiteFingerprint {
 	 * @param array<string, mixed> $values The values.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function hash(array $values): string {
 		return sha1((string) json_encode($this->canonical(value: $values)));
@@ -105,6 +109,8 @@ final class ExampleSiteFingerprint {
 	 * @param mixed $value The value.
 	 *
 	 * @return mixed
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function canonical(mixed $value): mixed {
 		if (is_array($value) === false) {
