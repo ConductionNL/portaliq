@@ -129,12 +129,14 @@ cacheable response, and SHALL keep answering an anonymous visitor with one.
 - **WHEN** the editor changes it in place, publishes and leaves edit mode
 - **THEN** the site shows the published version at once, not the copy the browser cached
 - test: `tests/site-edit-mode.spec.mjs` ("a fresh page read goes past the browser cache, an ordinary one does not", "the editor tells the site it published, and the site re-reads the page fresh")
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs ("a fresh page read goes past the browser cache, an ordinary one does not", "the editor tells the site it published, and the site re-reads the page fresh") (node, named by this scenario)
 
 #### Scenario: A signed-in reader gets no cacheable page
 - **GIVEN** a signed-in Nextcloud user and no resident bearer
 - **WHEN** they read a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: private, no-store`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadBySignedInNextcloudUserIsNeverCached")
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php ("testAPageReadBySignedInNextcloudUserIsNeverCached") (phpunit, named by this scenario)
 
 #### Scenario: An anonymous visitor's page stays cacheable
 - **GIVEN** no Nextcloud session and no resident bearer

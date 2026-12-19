@@ -22,6 +22,7 @@ the new path.
 - **WHEN** `npm run check:specs` runs
 - **THEN** `tests/row-action.spec.mjs` reads the new path and passes
 - test: `tests/row-action.spec.mjs`
+- @e2e exclude covered by tests/row-action.spec.mjs (node, named by this scenario)
 
 ### Requirement: The site MUST boot from its own runtime config (REQ-SRP-001)
 
@@ -35,6 +36,7 @@ through that block or the public content API.
 - **WHEN** the bundle mounts
 - **THEN** it renders the portal without reading `OC`, `OCA` or a `requesttoken`
 - test: `tests/site-head.spec.mjs`
+- @e2e exclude covered by tests/site-head.spec.mjs (node, named by this scenario)
 
 ### Requirement: The site MUST adopt and keep one bearer for the resident (REQ-SRP-002)
 
@@ -49,6 +51,7 @@ localStorage.
 - **WHEN** the site boots
 - **THEN** the address no longer carries the token and the session read sends it
 - test: `tests/site-auth.spec.mjs`
+- @e2e exclude covered by tests/site-auth.spec.mjs (node, named by this scenario)
 
 ### Requirement: A signed-out resident MUST see a sign-in screen (REQ-SRP-003)
 
@@ -63,6 +66,7 @@ sign-in screen, not an error.
 - **WHEN** a signed-out visitor opens `/site?portal=wilgenboom`
 - **THEN** they see a sign-in screen with a DigiD button, not "Er ging iets mis"
 - test: `tests/broker-login.spec.mjs`, `tests/site-auth.spec.mjs`
+- @e2e exclude covered by tests/broker-login.spec.mjs, tests/site-auth.spec.mjs (node, named by this scenario)
 
 ### Requirement: Silent sign-in MUST be tried once per browser session (REQ-SRP-004)
 
@@ -75,6 +79,7 @@ inactivity sign-out or a failed sign-in.
 - **WHEN** they load the site again in the same tab
 - **THEN** the site does not navigate to the silent sign-in address
 - test: `tests/idle-session.spec.mjs`
+- @e2e exclude covered by tests/idle-session.spec.mjs (node, named by this scenario)
 
 ### Requirement: The idle window MUST warn, refresh and sign out (REQ-SRP-005)
 
@@ -87,6 +92,7 @@ region. At expiry the site SHALL sign the resident out and say why.
 - **WHEN** the window ends
 - **THEN** the sign-in screen says "U bent uitgelogd omdat u een tijd niets deed." (board Inloggen) in the site's language
 - test: `tests/idle-session.spec.mjs`
+- @e2e exclude covered by tests/idle-session.spec.mjs (node, named by this scenario)
 
 ### Requirement: Sign-out MUST end the session at the edge and at the broker (REQ-SRP-006)
 
@@ -127,6 +133,7 @@ The document title and the header SHALL name the serving portal, never
 - **WHEN** any site page loads
 - **THEN** the tab title contains "Ouderportaal De Wilgenboom"
 - test: `tests/site-head.spec.mjs`, `tests/site-shell-blocks.spec.mjs`
+- @e2e exclude covered by tests/site-head.spec.mjs, tests/site-shell-blocks.spec.mjs (node, named by this scenario)
 
 ### Requirement: Every visible string MUST be translated (REQ-SRP-009)
 
@@ -139,6 +146,7 @@ to the English source, never to an empty string.
 - **WHEN** a signed-in screen renders
 - **THEN** no Dutch literal from the shell appears on it
 - test: `tests/message-box-channel.spec.mjs`, `tests/open-record.spec.mjs` (key presence)
+- @e2e exclude covered by tests/message-box-channel.spec.mjs, tests/open-record.spec.mjs (key presence) (node, named by this scenario)
 
 ### Requirement: Notices MUST show above every page (REQ-SRP-010)
 
@@ -150,6 +158,7 @@ or not, decided by the shared `notices.js`, without an alert role.
 - **WHEN** a resident opens any page
 - **THEN** the notice shows above the content
 - test: `tests/notices.spec.mjs`
+- @e2e exclude covered by tests/notices.spec.mjs (node, named by this scenario)
 
 ### Requirement: A business user MUST be able to choose a branch (REQ-SRP-011)
 
@@ -162,6 +171,7 @@ text. A refused choice SHALL say "That branch could not be chosen."
 - **WHEN** the user picks one
 - **THEN** the session bearer names that branch and the lists read again
 - test: `tests/branch-choice.spec.mjs`, `tests/branch-in-effect.spec.mjs`
+- @e2e exclude covered by tests/branch-choice.spec.mjs, tests/branch-in-effect.spec.mjs (node, named by this scenario)
 
 ### Requirement: Loading MUST be announced politely (REQ-SRP-012)
 
@@ -173,6 +183,7 @@ announces as "Loading…" in the site's language.
 - **WHEN** the site waits for it
 - **THEN** a `role="status"` region reads the translated "Loading…"
 - test: `tests/portal-live-regions.spec.mjs`
+- @e2e exclude covered by tests/portal-live-regions.spec.mjs (node, named by this scenario)
 
 ### Requirement: Ported screens MUST be styled with tokens only (REQ-SRP-013)
 
@@ -197,6 +208,7 @@ collection. An unknown block type SHALL render nothing.
 - **WHEN** the resident opens it
 - **THEN** the table and the form both show
 - test: `tests/attached-actions.spec.mjs`, `tests/my-dossiers.spec.mjs` (rewritten against the Vue page)
+- @e2e exclude covered by tests/attached-actions.spec.mjs, tests/my-dossiers.spec.mjs (rewritten against the Vue page) (node, named by this scenario)
 
 ### Requirement: A collection table MUST follow the declared columns (REQ-SRP-015)
 
@@ -209,6 +221,7 @@ formatter, else the row keys. Rows SHALL be selectable with the keyboard. Only
 - **WHEN** the resident moves to the second row and presses Enter
 - **THEN** that row opens in the detail block
 - test: `tests/collection-table-keyboard.spec.mjs`
+- @e2e exclude covered by tests/collection-table-keyboard.spec.mjs (node, named by this scenario)
 
 ### Requirement: Collections MUST reload after a write (REQ-SRP-016)
 
@@ -221,6 +234,7 @@ the inbox unread count SHALL refresh.
 - **WHEN** the resident submits the form
 - **THEN** the new row is in the table without a reload
 - test: new `tests/collection-loader.spec.mjs`
+- @e2e exclude covered by new tests/collection-loader.spec.mjs (node, named by this scenario)
 
 ### Requirement: A detail card MUST show one record (REQ-SRP-017)
 
@@ -233,6 +247,7 @@ attached actions and its timeline.
 - **WHEN** the resident downloads it
 - **THEN** the file arrives through `/portal/api` with their bearer
 - test: `tests/my-dossiers.spec.mjs`
+- @e2e exclude covered by tests/my-dossiers.spec.mjs (node, named by this scenario)
 
 ### Requirement: Rich text MUST stay text only (REQ-SRP-018)
 
@@ -244,6 +259,7 @@ HTML from the manifest.
 - **WHEN** it renders
 - **THEN** no script element is created
 - test: new `tests/rich-text.spec.mjs`
+- @e2e exclude covered by new tests/rich-text.spec.mjs (node, named by this scenario)
 
 ### Requirement: A record's timeline MUST show as its app returned it (REQ-SRP-019)
 
@@ -255,6 +271,7 @@ adding and filtering nothing.
 - **WHEN** the resident opens the case
 - **THEN** both entries show under the timeline label
 - test: `tests/case-timeline.spec.mjs`
+- @e2e exclude covered by tests/case-timeline.spec.mjs (node, named by this scenario)
 
 ### Requirement: An item list MUST show and remove items (REQ-SRP-020)
 
@@ -281,6 +298,7 @@ say so and show nothing of it.
 - **WHEN** they sign in
 - **THEN** the record's page opens with the record selected
 - test: `tests/open-record.spec.mjs`
+- @e2e exclude covered by tests/open-record.spec.mjs (node, named by this scenario)
 
 ### Requirement: A schema form MUST render only whitelisted fields (REQ-SRP-022)
 
@@ -293,6 +311,7 @@ It SHALL replace `ActionFieldsForm.jsx` as well.
 - **WHEN** the form opens
 - **THEN** the dropdown lists only that resident's rows
 - test: new `tests/schema-form.spec.mjs`
+- @e2e exclude covered by new tests/schema-form.spec.mjs (node, named by this scenario)
 
 ### Requirement: A file field MUST upload after the record exists (REQ-SRP-023)
 
@@ -304,6 +323,7 @@ each picked file to it, and report a partial failure in words.
 - **WHEN** the resident submits
 - **THEN** the record exists and the message names the failed file
 - test: `tests/schema-form-file-field.spec.mjs`
+- @e2e exclude covered by tests/schema-form-file-field.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to propose a change (REQ-SRP-024)
 
@@ -315,6 +335,7 @@ the row, plus a note, and send only the changed fields.
 - **WHEN** the resident changes only the phone number and submits
 - **THEN** the proposal carries only the phone number and the note
 - test: new `tests/propose-change.spec.mjs`
+- @e2e exclude covered by new tests/propose-change.spec.mjs (node, named by this scenario)
 
 ### Requirement: A status transition MUST send no field data (REQ-SRP-025)
 
@@ -326,6 +347,7 @@ A `type: update` row action SHALL be sent with no field data, so the server's
 - **WHEN** the resident presses it
 - **THEN** the request body is empty and the table reloads
 - test: new `tests/collection-loader.spec.mjs`
+- @e2e exclude covered by new tests/collection-loader.spec.mjs (node, named by this scenario)
 
 ### Requirement: An endpoint row action MUST confirm before it runs (REQ-SRP-026)
 
@@ -338,6 +360,7 @@ SHALL show only on rows its `rowWhen` names.
 - **WHEN** the guardian presses it
 - **THEN** a confirm step says the contribution is voluntary and nothing is sent yet
 - test: `tests/row-action.spec.mjs`
+- @e2e exclude covered by tests/row-action.spec.mjs (node, named by this scenario)
 
 ### Requirement: An endpoint action MUST show its answer or follow its redirect (REQ-SRP-027)
 
@@ -350,6 +373,7 @@ The answer SHALL clear when the resident moves to another screen.
 - **WHEN** the resident runs it
 - **THEN** the message shows in a status region on that page
 - test: `tests/row-action.spec.mjs`
+- @e2e exclude covered by tests/row-action.spec.mjs (node, named by this scenario)
 
 ### Requirement: Another app's actions MUST show on a record (REQ-SRP-028)
 
@@ -361,6 +385,7 @@ forward them through the row-action route with `actionApp`.
 - **WHEN** the resident fills it in and sends it
 - **THEN** the forward names pipelinq as `actionApp`
 - test: `tests/attached-actions.spec.mjs`
+- @e2e exclude covered by tests/attached-actions.spec.mjs (node, named by this scenario)
 
 ### Requirement: A document MUST be signable and declinable from its row (REQ-SRP-029)
 
@@ -373,6 +398,7 @@ open with the answer when refused.
 - **WHEN** the resident declines with a reason
 - **THEN** the reason is forwarded and the outcome shows
 - test: `tests/signing-dialog.spec.mjs`
+- @e2e exclude covered by tests/signing-dialog.spec.mjs (node, named by this scenario)
 
 ### Requirement: The inbox MUST merge every app's messages (REQ-SRP-030)
 
@@ -399,6 +425,7 @@ box channel when the organisation offers it.
 - **WHEN** the resident unticks e-mail for one kind and saves
 - **THEN** the saved preferences carry that change only
 - test: `tests/message-box-channel.spec.mjs`
+- @e2e exclude covered by tests/message-box-channel.spec.mjs (node, named by this scenario)
 
 ### Requirement: A guardian MUST read messages in their chosen language (REQ-SRP-032)
 
@@ -411,6 +438,7 @@ It SHALL show only when the guardian takes part in a thread.
 - **WHEN** the guardian picks English
 - **THEN** messages show their English translation with the AI notice
 - test: `tests/news-item-translation.spec.mjs`
+- @e2e exclude covered by tests/news-item-translation.spec.mjs (node, named by this scenario)
 
 ### Requirement: A guardian MUST read school news (REQ-SRP-033)
 
@@ -422,6 +450,7 @@ language, and SHALL show only when the feed holds an item.
 - **WHEN** the guardian signs in
 - **THEN** there is no News entry in the menu
 - test: `tests/news-title-and-newsletter-translation.spec.mjs`, `tests/newsletter-title-translation.spec.mjs`
+- @e2e exclude covered by tests/news-title-and-newsletter-translation.spec.mjs, tests/newsletter-title-translation.spec.mjs (node, named by this scenario)
 
 ### Requirement: A machine translation MUST say so (REQ-SRP-034)
 
@@ -433,6 +462,7 @@ from Dutch" in an `aside` landmark, with a way to read the original.
 - **WHEN** the reader asks for the original
 - **THEN** the Dutch text shows
 - test: `tests/translated-message-notice.spec.mjs`
+- @e2e exclude covered by tests/translated-message-notice.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to complete their tasks (REQ-SRP-035)
 
@@ -444,6 +474,7 @@ complete it with a comment and files within the task's upload limits.
 - **WHEN** the resident presses "View task"
 - **THEN** "My tasks" opens with that task open
 - test: new `tests/tasks-page.spec.mjs` (none exists today)
+- @e2e exclude covered by new tests/tasks-page.spec.mjs (none exists today) (node, named by this scenario)
 
 ### Requirement: A pupil MUST be able to take a timed task (REQ-SRP-036)
 
@@ -456,6 +487,7 @@ result, through the collection's five endpoint actions.
 - **WHEN** the clock reaches zero
 - **THEN** the saved answers are submitted and the screen says so
 - test: `tests/timed-task.spec.mjs`
+- @e2e exclude covered by tests/timed-task.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST manage their own account (REQ-SRP-037)
 
@@ -482,6 +514,7 @@ state.
 - **WHEN** the resident opens "My details"
 - **THEN** the screen says the details are unavailable
 - test: `tests/registered-details.spec.mjs`
+- @e2e exclude covered by tests/registered-details.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to ask for access to cases (REQ-SRP-039)
 
@@ -493,6 +526,7 @@ with a reason, and list every request they made with its state.
 - **WHEN** they ask for access for a company with a reason
 - **THEN** the request is listed as pending
 - test: `tests/access-request-asker.spec.mjs`
+- @e2e exclude covered by tests/access-request-asker.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST see every case in one list (REQ-SRP-040)
 
@@ -518,6 +552,7 @@ SHALL NOT forget the mandates.
 - **WHEN** they choose to act for it
 - **THEN** "My cases" lists the cases read under that mandate
 - test: `tests/my-cases-acting-for.spec.mjs`
+- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs (node, named by this scenario)
 
 ### Requirement: A citizen MUST work on their own case (REQ-SRP-042)
 
@@ -530,6 +565,7 @@ them.
 - **WHEN** the citizen adds one
 - **THEN** it shows under "what you sent"
 - test: `tests/case-documents-screen.spec.mjs`, `tests/case-type-portal-header.spec.mjs`
+- @e2e exclude covered by tests/case-documents-screen.spec.mjs, tests/case-type-portal-header.spec.mjs (node, named by this scenario)
 
 ### Requirement: A citizen MUST be able to withdraw a request (REQ-SRP-043)
 
@@ -542,6 +578,7 @@ until confirmed.
 - **WHEN** the citizen cancels
 - **THEN** nothing is sent and focus returns to the withdraw button
 - test: `tests/case-withdraw-screen.spec.mjs`
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs (node, named by this scenario)
 
 ### Requirement: The site MUST be installable (REQ-SRP-044)
 
@@ -596,6 +633,7 @@ height to the host page.
 - **WHEN** the frame renders
 - **THEN** it shows the refusal and reports a height above zero
 - test: `tests/embed-copy.spec.mjs`, `tests/embed-height.spec.mjs` (both wired into `check:specs`)
+- @e2e exclude covered by tests/embed-copy.spec.mjs, tests/embed-height.spec.mjs (both wired into check:specs) (node, named by this scenario)
 
 ### Requirement: Old portal links MUST land on the site (REQ-SRP-048)
 

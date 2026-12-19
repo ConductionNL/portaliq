@@ -522,3 +522,4 @@ as something to do.
 - WHEN she opens her overview
 - THEN Vraagt uw actie lists "Maak uw aanvraag Uittreksel bevolkingsregister af", "Concept, opgeslagen op ... · 2 van 4 onderdelen ingevuld" and the tag Concept, after the questions the ministry asks her (board frankendesk/PtOverview)
 - test: `tests/mijn-components.spec.mjs` ('a tasks block with drafts lists the unfinished forms after its own rows'), PHPUnit `ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot`, `PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms`
+- @e2e exclude covered by tests/mijn-components.spec.mjs ('a tasks block with drafts lists the unfinished forms after its own rows'), ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot, PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms (node, named by this scenario)

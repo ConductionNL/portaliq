@@ -1089,18 +1089,21 @@ to its own app's collection forwards without being one of that collection's
 - **WHEN** the aggregate is resolved
 - **THEN** `myQuestions` lists `replyToQuestion` and `ownRequests` does not
 - test: PHPUnit `tests/Unit/Contribution/AttachedActionResolverTest.php` ("attach to collection narrows to that collection")
+- @e2e exclude covered by tests/Unit/Contribution/AttachedActionResolverTest.php ("attach to collection narrows to that collection") (phpunit, named by this scenario)
 
 #### Scenario: The reply is forwarded with the proven question
 - **GIVEN** the resident's question is waiting for them
 - **WHEN** they send "Dank u, nog een vraag." on it
 - **THEN** pipelinq receives `{ ticket: <question id>, message: "Dank u, nog een vraag." }`, never a ticket id from the browser
 - test: PHPUnit `tests/Unit/Controller/PortalRowActionControllerTest.php` ("an action attached to its own collection forwards")
+- @e2e exclude covered by tests/Unit/Controller/PortalRowActionControllerTest.php ("an action attached to its own collection forwards") (phpunit, named by this scenario)
 
 #### Scenario: A forged listing on another collection
 - **GIVEN** a request names `replyToQuestion` on `ownRequests`
 - **WHEN** the forward looks the action up
 - **THEN** nothing is found and the answer is 403
 - test: PHPUnit `tests/Unit/Contribution/AttachedActionResolverTest.php` ("the forward lookup honours the collection")
+- @e2e exclude covered by tests/Unit/Contribution/AttachedActionResolverTest.php ("the forward lookup honours the collection") (phpunit, named by this scenario)
 
 ### Requirement: An attached action MUST carry its rowWhen to the renderer (REQ-ATO-002)
 
@@ -1113,12 +1116,14 @@ values. The forward SHALL refuse such a record with 409 and forward nothing.
 - **WHEN** the resident opens a question with status `awaiting_customer`, and then one with status `converted`
 - **THEN** the first shows "Reageren op het antwoord" and the second does not
 - test: `tests/attached-actions.spec.mjs` ("an attached action shows only on the rows its rowWhen names")
+- @e2e exclude covered by tests/attached-actions.spec.mjs ("an attached action shows only on the rows its rowWhen names") (node, named by this scenario)
 
 #### Scenario: A reply on a converted question
 - **GIVEN** a question with status `converted`
 - **WHEN** a client forwards `replyToQuestion` on it anyway
 - **THEN** the answer is 409 and nothing is forwarded
 - test: PHPUnit `tests/Unit/Controller/PortalRowActionControllerTest.php` ("an attached action outside its rowWhen is 409")
+- @e2e exclude covered by tests/Unit/Controller/PortalRowActionControllerTest.php ("an attached action outside its rowWhen is 409") (phpunit, named by this scenario)
 
 ### Requirement: A claim-scoped create stamps the claim
 
@@ -1368,18 +1373,21 @@ shared".
 - **WHEN** they open it on the portal
 - **THEN** they see both items with their titles, links and notes
 - test: PHPUnit `tests/Unit/Controller/PortalItemListControllerTest.php` ("own object, items returned")
+- @e2e exclude covered by tests/Unit/Controller/PortalItemListControllerTest.php ("own object, items returned") (phpunit, named by this scenario)
 
 #### Scenario: A resident guesses another resident's dossier id
 - **GIVEN** a dossier owned by someone else
 - **WHEN** a resident asks for its items
 - **THEN** the answer is 404 and the provider method is not called
 - test: PHPUnit `tests/Unit/Controller/PortalItemListControllerTest.php` ("foreign object, provider not called")
+- @e2e exclude covered by tests/Unit/Controller/PortalItemListControllerTest.php ("foreign object, provider not called") (phpunit, named by this scenario)
 
 #### Scenario: An unsafe link in an item
 - **GIVEN** an item whose `url` is `javascript:alert(1)`
 - **WHEN** the items are read
 - **THEN** that item has no `url`
 - test: PHPUnit `tests/Unit/Service/PortalItemReaderTest.php` ("unsafe url dropped")
+- @e2e exclude covered by tests/Unit/Service/PortalItemReaderTest.php ("unsafe url dropped") (phpunit, named by this scenario)
 
 ### Requirement: An item that is no longer public MUST say so (REQ-MYD-002)
 
@@ -1392,6 +1400,7 @@ only what is public at the moment it is read" (the owner's view).
 - **WHEN** the owner opens the dossier
 - **THEN** the item shows with "Niet meer openbaar"
 - test: `tests/my-dossiers.spec.mjs` ("not public marker")
+- @e2e exclude covered by tests/my-dossiers.spec.mjs ("not public marker") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to remove one item (REQ-MYD-003)
 
@@ -1405,6 +1414,7 @@ forwards `{ itemId }` with the proven dossier id. A `removeAction` without
 - **WHEN** the resident removes the first item
 - **THEN** `removeCollectionItem` is forwarded with `{ itemId: <first item id> }` and the dossier id
 - test: `tests/my-dossiers.spec.mjs` ("remove body")
+- @e2e exclude covered by tests/my-dossiers.spec.mjs ("remove body") (node, named by this scenario)
 
 #### Scenario: A remove action that cannot say which item
 - **GIVEN** a `removeAction` whose fields lack `itemId`
@@ -1427,6 +1437,7 @@ another origin SHALL NOT be shown.
 - **WHEN** the resident runs it
 - **THEN** the link shows in a read-only field with "Kopieer link"
 - test: `tests/my-dossiers.spec.mjs` ("answer link")
+- @e2e exclude covered by tests/my-dossiers.spec.mjs ("answer link") (node, named by this scenario)
 
 #### Scenario: A share link on the site's own origin
 - **GIVEN** the site on `http://localhost:8080` and a share action that answers `{ link: "http://localhost:8080/index.php/apps/portaliq/site?route=/gedeeld-dossier/tok-1" }`
@@ -1894,18 +1905,21 @@ and from pipelinq alike" (the portal half of each).
 - **WHEN** a resident opens their dossier and sends "Wanneer wordt dit besloten?" through "Stel een vraag over dit dossier"
 - **THEN** pipelinq's endpoint receives `{ question: "Wanneer wordt dit besloten?", collectionId: <dossier id> }` with the resident's subject assertion
 - test: PHPUnit `tests/Unit/Controller/PortalRowActionControllerTest.php` ("attached action forwards with the proven row")
+- @e2e exclude covered by tests/Unit/Controller/PortalRowActionControllerTest.php ("attached action forwards with the proven row") (phpunit, named by this scenario)
 
 #### Scenario: A resident tries another resident's dossier
 - **GIVEN** a dossier owned by someone else
 - **WHEN** a resident forwards `askAboutDossier` on its id
 - **THEN** the answer is 404 and nothing is forwarded
 - test: PHPUnit `tests/Unit/Controller/PortalRowActionControllerTest.php` ("attached action on a foreign row")
+- @e2e exclude covered by tests/Unit/Controller/PortalRowActionControllerTest.php ("attached action on a foreign row") (phpunit, named by this scenario)
 
 #### Scenario: An app that is gone
 - **GIVEN** dossiq is disabled
 - **WHEN** a resident opens their dossier
 - **THEN** "Start een Woo-verzoek" does not show
 - test: PHPUnit `tests/Unit/Contribution/AttachedActionResolverTest.php` ("no declaring app, no attachment")
+- @e2e exclude covered by tests/Unit/Contribution/AttachedActionResolverTest.php ("no declaring app, no attachment") (phpunit, named by this scenario)
 
 ### Requirement: A news block on an account page shows rows, not bodies
 

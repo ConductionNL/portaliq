@@ -90,18 +90,21 @@ signed in".
 - **WHEN** they search and open a publication
 - **THEN** neither "Bewaar deze zoekopdracht" nor "Bewaar in mijn dossier" shows
 - test: `tests/woo-entry-points.spec.mjs` ("anonymous sees no save action")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("anonymous sees no save action") (node, named by this scenario)
 
 #### Scenario: A portal without opencatalogi's actions
 - **GIVEN** a signed-in resident whose manifest has no opencatalogi `addToDossier` action
 - **WHEN** they open a publication
 - **THEN** "Bewaar in mijn dossier" does not show
 - test: `tests/woo-entry-points.spec.mjs` ("offered actions")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("offered actions") (node, named by this scenario)
 
 #### Scenario: Page configuration cannot switch the buttons on
 - **GIVEN** a page placement whose authored props set `signedIn: true`
 - **WHEN** an anonymous visitor opens the page
 - **THEN** the block receives `signedIn: false`
 - test: `tests/woo-entry-points.spec.mjs` ("host props win")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("host props win") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to keep a publication or one document in a dossier (REQ-WJE-002)
 
@@ -120,12 +123,14 @@ unless shared" (the portal half).
 - **WHEN** they choose "Bewaar in mijn dossier", pick "Nieuw dossier" and name it "Fietspad Oost"
 - **THEN** the action receives `{ title: "Fietspad Oost", publication: <id>, attachment: null }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("add to collection body") (node, named by this scenario)
 
 #### Scenario: A resident keeps one document in an existing dossier
 - **GIVEN** a signed-in resident with the dossier "Fietspad Oost"
 - **WHEN** they keep the document "besluit.pdf" in it
 - **THEN** the action receives `{ collection: <dossier id>, publication: <id>, attachment: <file id> }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("add to collection body") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to save the current search (REQ-WJE-003)
 
@@ -160,12 +165,14 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("facets per field") (node, named by this scenario)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
 - **WHEN** a visitor opens it
 - **THEN** "parkeren" is selected in the first facet field
 - test: `tests/federated-search.spec.mjs` ("old _facets parameter")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("old _facets parameter") (node, named by this scenario)
 
 ### Requirement: The search block MUST filter on a publication period (REQ-WSD-002)
 
@@ -179,12 +186,14 @@ SHALL NOT be sent.
 - **WHEN** they set "Van" to 2026-01-01 and "Tot" to 2026-12-31
 - **THEN** the request carries `publicationDate[gte]=2026-01-01` and `publicationDate[lte]=2026-12-31T23:59:59Z`
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 #### Scenario: A typed date that is not a date
 - **GIVEN** a page address with `periodFrom=gisteren`
 - **WHEN** the block builds its request
 - **THEN** no `publicationDate[gte]` is sent
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 ### Requirement: Every filter MUST survive a shared link (REQ-WSD-003)
 
@@ -196,6 +205,7 @@ the page address, so a link opens the same search.
 - **WHEN** another visitor opens the page address
 - **THEN** they see the same text, the same ticked category and the same from date
 - test: `tests/federated-search.spec.mjs` ("address round trip")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("address round trip") (node, named by this scenario)
 
 ### Requirement: The block MUST describe its search as the saved-search query (REQ-WSD-004)
 
@@ -227,12 +237,14 @@ public, searchable publication".
 - **WHEN** a resident opens its page
 - **THEN** the section "Documenten" lists both with a download link, and "besluit.pdf" shows "PDF" and "120 kB"
 - test: `tests/publication-documents.spec.mjs` ("documents from the envelope")
+- @e2e exclude covered by tests/publication-documents.spec.mjs ("documents from the envelope") (node, named by this scenario)
 
 #### Scenario: A file with an unsafe link
 - **GIVEN** an attachment whose `downloadUrl` is `javascript:alert(1)`
 - **WHEN** the page renders
 - **THEN** the row shows the name without a link
 - test: `tests/publication-documents.spec.mjs` ("unsafe link")
+- @e2e exclude covered by tests/publication-documents.spec.mjs ("unsafe link") (node, named by this scenario)
 
 ### Requirement: A link with q opens the search for that term (REQ-SRQ-001)
 
