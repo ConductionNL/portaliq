@@ -2149,6 +2149,7 @@ follow at most four `extends` hops and SHALL stop at a set already in the chain.
 - **GIVEN** two sets that extend each other
 - **WHEN** a portal on either renders
 - **THEN** each set is linked once and the page renders
+- @e2e exclude covered by PortalThemeResolverTest::testACycleLinksEachSetOnceAndAChainStopsAtFourHops (phpunit)
 
 ### Requirement: The header MUST be a block whose shape the portal chooses (REQ-PTB-004)
 
@@ -3343,6 +3344,7 @@ another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands.
 #### Scenario: A band with a tone the site does not know
 - **GIVEN** `bands: [{from: 0, to: 2, tone: red}]`
 - **THEN** the page renders as without bands
+- @e2e exclude covered by tests/site-grid.spec.mjs 'a page names its row bands; a band without a range or a known tone is left out' (node)
 
 ### Requirement: A collection scoped on the row's own id reads that row
 
