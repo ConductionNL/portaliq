@@ -280,7 +280,11 @@ class ClientContactLink {
 	private static function clientSince(ClientLinkConfig $config, array $row): ?string {
 		// No sinceField reads $row[''], which a record never holds: no claim.
 		$value = ($row[$config->sinceField] ?? null);
-		$text  = is_string($value) === true || is_int($value) === true ? (string)$value : '';
+		$text  = '';
+		if (is_string($value) === true || is_int($value) === true) {
+			$text = (string)$value;
+		}
+
 		if (preg_match('/^\s*((?:19|2\d)\d{2})(?:$|[-\/T ])/', $text, $match) !== 1) {
 			return null;
 		}
