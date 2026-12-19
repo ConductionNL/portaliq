@@ -167,6 +167,42 @@ class WaitingAccountJoinTest extends TestCase {
 	}//end testASignInOnTheVerifiedAddressGainsTheClaimsItLacked()
 
 	/**
+	 * A pending account whose address nobody verified is not found by a
+	 * sign-in that reports that address as verified: both stay as they were.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#scenario-an-address-nobody-verified-joins-nothing
+	 */
+	public function testAnAddressNobodyVerifiedJoinsNothing(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting(['verifiedEmail' => false]));
+		$account = $this->seedRow('portalAccount', $this->unbound(['audience' => 'parent']));
+		$before  = $this->rows;
+
+		$this->assertNull($this->join()->join(account: $this->rows[$account], verifiedEmail: 'ouder@example.org', organisation: 'gemeente-x'));
+		$this->assertSame($before[$account], $this->rows[$account]);
+		$this->assertSame($before[$waiting], $this->rows[$waiting]);
+	}//end testAnAddressNobodyVerifiedJoinsNothing()
+
+	/**
+	 * A sign-in whose broker reports the pending account's verified address
+	 * brings its claims, and the account keeps its own e-mail address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#scenario-an-address-of-her-own-is-kept
+	 */
+	public function testAnAddressOfHerOwnIsKeptAndTheClaimsArrive(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting());
+		$account = $this->seedRow('portalAccount', $this->unbound(['audience' => 'parent', 'email' => 'eigen@example.org', 'verifiedEmail' => true]));
+
+		$this->assertSame($waiting, $this->join()->join(account: $this->rows[$account], verifiedEmail: 'ouder@example.org', organisation: 'gemeente-x'));
+		$this->assertSame('eigen@example.org', $this->rows[$account]['email']);
+		$this->assertSame(['learniq' => ['guardianRef' => 'guardian-7']], $this->rows[$account]['claims']);
+		$this->assertSame('void', $this->rows[$waiting]['status']);
+	}//end testAnAddressOfHerOwnIsKeptAndTheClaimsArrive()
+
+	/**
 	 * An account without an id joins nothing, and a receiving write that
 	 * does not land leaves the waiting account pending.
 	 *

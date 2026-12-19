@@ -341,11 +341,13 @@ When a sign-in matches an account on `(identityType, identityRef, organisation)`
 - **AND** a `pending` account on a different, verified address
 - **WHEN** she signs in and the broker reports that other address
 - **THEN** her own address stays as it is and the claims still arrive
+- @e2e exclude covered by WaitingAccountJoinTest::testAnAddressOfHerOwnIsKeptAndTheClaimsArrive (phpunit)
 
 #### Scenario: An address nobody verified joins nothing
 - **GIVEN** a signed-in account and a `pending` account whose address was not verified
 - **WHEN** a sign-in reports that address as verified
 - **THEN** both accounts stay as they were
+- @e2e exclude covered by WaitingAccountJoinTest::testAnAddressNobodyVerifiedJoinsNothing (phpunit)
 
 #### Scenario: A claim already held is kept
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1`
