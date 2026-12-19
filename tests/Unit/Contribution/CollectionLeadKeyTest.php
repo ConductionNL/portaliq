@@ -150,4 +150,18 @@ class CollectionLeadKeyTest extends TestCase {
 		$oneBad    = $key->normalise(collection: ['fields' => ['status'], 'lead' => ['none' => 'x', 'where' => $twoWheres]]);
 		$this->assertSame(expected: ['fields' => ['status']], actual: $oneBad);
 	}//end testNoneAndAllConditionsStay()
+	/**
+	 * A `where` that is no condition, a list of more than three conditions or
+	 * a list holding something other than a condition drops the lead.
+	 *
+	 * @return void
+	 */
+	public function testMalformedConditionsDropTheLead(): void {
+		$key       = new CollectionLeadKey();
+		$condition = ['field' => 'a', 'values' => ['x']];
+		foreach (['where' => 'a', 'four' => [$condition, $condition, $condition, $condition], 'scalar' => [$condition, 'a']] as $case => $where) {
+			$normalised = $key->normalise(collection: ['fields' => ['a'], 'lead' => ['none' => 'x', 'where' => $where]]);
+			$this->assertSame(expected: ['fields' => ['a']], actual: $normalised, message: $case);
+		}
+	}//end testMalformedConditionsDropTheLead()
 }//end class
