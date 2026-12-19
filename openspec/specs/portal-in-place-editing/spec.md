@@ -59,6 +59,7 @@ is no Nextcloud session, the editing context SHALL answer `canEdit: false`.
 - **GIVEN** a visitor signed in with DigiD
 - **WHEN** the site asks the editing context
 - **THEN** it answers `canEdit: false` and no edit control is shown
+- @e2e exclude covered by CmsEditorControllerTest::testARefusalNamesNoPage (phpunit) and tests/editing-context-golden.spec.mjs 'every refusal and every failure is null' (node)
 
 ### Requirement: Pages MUST form a tree an editor manages from the portal (REQ-PIE-010)
 

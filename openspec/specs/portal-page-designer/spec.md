@@ -256,6 +256,7 @@ while focus is in a text field.
 - **GIVEN** 60 changes in a row
 - **WHEN** the editor undoes as far as it can
 - **THEN** it undoes 50 of them
+- @e2e exclude covered by tests/page-editor.spec.mjs 'the history holds 50 steps' (node)
 
 ### Requirement: A save MUST NOT overwrite a newer save by someone else (REQ-PIE-005)
 
@@ -269,11 +270,13 @@ the page, keep the unsaved work on screen, and offer to reload.
 - **GIVEN** an editor who loaded a page at `updated` 10:00
 - **WHEN** another editor saves it at 10:05 and the first editor then saves a draft
 - **THEN** no write is sent, the editor sees that the page was changed by someone else, and the unsaved widgets stay
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a save after someone else saved is refused before the write' (node)
 
 #### Scenario: The store refuses a racing write
 - **GIVEN** a re-read that still shows 10:00
 - **WHEN** the PUT with `If-Match: 10:00` is answered 409
 - **THEN** the editor reports the same conflict
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a 409 from the store is a conflict' (node)
 
 ### Requirement: An editor MUST be able to shape a text block without knowing markdown
 
