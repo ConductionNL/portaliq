@@ -1296,12 +1296,14 @@ A create MUST be matched to the subject's `create` action by the id the client s
 - GIVEN a create naming an id the subject has no create action for on that register and schema
 - WHEN it is submitted
 - THEN the answer is 403 and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testCreateNamingAnUnknownActionIsRefused (phpunit)
 
 #### Scenario: Two actions and no id is refused, not guessed
 
 - GIVEN two create actions on one schema
 - WHEN a create arrives without an action id
 - THEN the answer is 400 `action_required` and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testCreateWithoutAnIdBetweenTwoActionsIsRefusedNotGuessed (phpunit)
 
 #### Scenario: One action and no id keeps working
 
@@ -1479,6 +1481,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
 - WHEN the manifest is normalised
 - THEN those entries are dropped, and the key goes when nothing is left
+- @e2e exclude covered by CollectionFieldConfigNormaliserTest::testMalformedConfigsAreDropped (phpunit)
 
 #### Scenario: An empty label leaves the field without one
 - GIVEN dossiq's permit collection declares `fieldConfigs.adres: {label: ""}` and `metaFields` names `adres`
@@ -1826,6 +1829,7 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - GIVEN a declared filter that names the collection's scope field with another learner's reference
 - WHEN the guardian reads the collection
 - THEN only the guardian's own child's rows are returned
+- @e2e exclude covered by PortalObjectReaderViaQueryTest::testADeclaredFilterOnTheScopeFieldCannotWidenTheVia (phpunit)
 
 #### Scenario: A report card under review is not readable by id
 
@@ -1967,11 +1971,13 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
+- @e2e exclude covered by CollectionIntroKeyTest::testAnIntroIsKeptAsTypedWithoutInterpretingMarkup (phpunit)
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
+- @e2e exclude covered by CollectionIntroKeyTest::testAnEmptyOrNonTextIntroIsDropped (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
