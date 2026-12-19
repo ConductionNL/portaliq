@@ -49,26 +49,6 @@ class PortalAccountCloser {
 	}//end __construct()
 
 	/**
-	 * Close an active account and sign it out everywhere.
-	 *
-	 * @param string $subjectRef The account to close.
-	 * @param string $reason     Why it is closed, kept on the row.
-	 * @param string $closedBy   The clerk's Nextcloud user id.
-	 *
-	 * @return int|null The sessions revoked, or null when nothing was closed.
-	 *
-	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
-	 */
-	public function close(string $subjectRef, string $reason, string $closedBy): ?int {
-		$closed = $this->closeActive(subjectRef: $subjectRef, reason: $reason);
-		if ($closed === null) {
-			return null;
-		}
-
-		return $this->revokeSessions(account: $closed, closedBy: $closedBy);
-	}//end close()
-
-	/**
 	 * Close an active account, with the reason on the row.
 	 *
 	 * Only an `active` account is closed here: a pending one is withdrawn
@@ -84,13 +64,12 @@ class PortalAccountCloser {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function closeActive(string $subjectRef, string $reason): ?array {
-		$reason = trim($reason);
-		if ($subjectRef === '' || $reason === '') {
+		if (trim($reason) === '') {
 			return null;
 		}
 
 		$account = $this->activeAccount(subjectRef: $subjectRef);
-		if ($account === null || $this->accounts->withdraw(account: $account, reason: $reason) === false) {
+		if ($account === null || $this->accounts->withdraw(account: $account, reason: trim($reason)) === false) {
 			return null;
 		}
 
@@ -105,6 +84,10 @@ class PortalAccountCloser {
 	 * @return array<string, mixed>|null The account, or null.
 	 */
 	private function activeAccount(string $subjectRef): ?array {
+		if ($subjectRef === '') {
+			return null;
+		}
+
 		$account = $this->accounts->findBySubjectRef(subjectRef: $subjectRef);
 		if (($account['status'] ?? '') !== PortalAccountServiceInterface::STATUS_ACTIVE) {
 			return null;
@@ -120,8 +103,10 @@ class PortalAccountCloser {
 	 * @param string               $closedBy The clerk's Nextcloud user id.
 	 *
 	 * @return int The sessions revoked.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
-	private function revokeSessions(array $account, string $closedBy): int {
+	public function revokeSessions(array $account, string $closedBy): int {
 		$organisation = (string)($account['organisation'] ?? '');
 		if ($organisation === '') {
 			return 0;

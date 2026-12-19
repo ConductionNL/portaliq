@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\Identity\PortalAccountCloseHandler;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -53,7 +54,7 @@ class PortalAccountCloseController extends Controller {
 
 	/**
 	 * Close an active account, with the reason on the row, and sign it out
-	 * everywhere. Behind portal.provision, checked in the handler first.
+	 * everywhere. Behind portal.provision (requireClerk), checked first.
 	 *
 	 * @param string $subjectRef The account to close.
 	 * @param string $reason     Why it is closed.
@@ -64,8 +65,34 @@ class PortalAccountCloseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function close(string $subjectRef, string $reason = ''): JSONResponse {
+		$refusal = $this->requireClerk();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		$answer = $this->handler->close(subjectRef: $subjectRef, reason: $reason);
 
 		return new JSONResponse(data: $answer['data'], statusCode: $answer['status']);
 	}//end close()
+
+	/**
+	 * The refusal when the signed-in user does not hold portal.provision:
+	 * 401 without a user, 403 without the action.
+	 *
+	 * @return JSONResponse|null The refusal, or null for a clerk who may.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+	 */
+	private function requireClerk(): ?JSONResponse {
+		$refusal = $this->handler->refusal();
+		if ($refusal === null) {
+			return null;
+		}
+
+		if ($refusal['status'] === Http::STATUS_UNAUTHORIZED) {
+			return new JSONResponse(data: $refusal['data'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		return new JSONResponse(data: $refusal['data'], statusCode: Http::STATUS_FORBIDDEN);
+	}//end requireClerk()
 }//end class

@@ -44,7 +44,7 @@ class PortalAccountCloseTest extends TestCase {
 
 	public function testAnAnonymousCallerIsRefused(): void {
 		$closer = $this->closer();
-		$closer->expects($this->never())->method('close');
+		$closer->expects($this->never())->method('closeActive');
 
 		$response = $this->controller(closer: $closer, user: null)->close(subjectRef: 'subject-1', reason: 'Test account');
 
@@ -54,7 +54,7 @@ class PortalAccountCloseTest extends TestCase {
 
 	public function testAClerkWithoutTheActionIsRefused(): void {
 		$closer = $this->closer();
-		$closer->expects($this->never())->method('close');
+		$closer->expects($this->never())->method('closeActive');
 
 		$response = $this->controller(closer: $closer, user: $this->user(), allowed: false)->close(subjectRef: 'subject-1', reason: 'Test account');
 
@@ -65,7 +65,7 @@ class PortalAccountCloseTest extends TestCase {
 
 	public function testClosingWithoutAReasonIsRefused(): void {
 		$closer = $this->closer();
-		$closer->expects($this->never())->method('close');
+		$closer->expects($this->never())->method('closeActive');
 
 		$response = $this->controller(closer: $closer, user: $this->user())->close(subjectRef: 'subject-1', reason: '   ');
 
@@ -76,7 +76,7 @@ class PortalAccountCloseTest extends TestCase {
 
 	public function testAnAccountThatIsNotActiveIsRefused(): void {
 		$closer = $this->closer();
-		$closer->method('close')->willReturn(null);
+		$closer->method('closeActive')->willReturn(null);
 
 		$response = $this->controller(closer: $closer, user: $this->user())->close(subjectRef: 'subject-1', reason: 'Test account');
 
@@ -88,8 +88,12 @@ class PortalAccountCloseTest extends TestCase {
 	public function testAnActiveAccountIsClosedAndSaysHowManySessionsEnded(): void {
 		$closer = $this->closer();
 		$closer->expects($this->once())
-			->method('close')
-			->with('subject-1', 'Test account', 'clerk-anna')
+			->method('closeActive')
+			->with('subject-1', 'Test account')
+			->willReturn(['subjectRef' => 'subject-1', 'organisation' => 'conduction']);
+		$closer->expects($this->once())
+			->method('revokeSessions')
+			->with(['subjectRef' => 'subject-1', 'organisation' => 'conduction'], 'clerk-anna')
 			->willReturn(2);
 
 		$response = $this->controller(closer: $closer, user: $this->user())->close(subjectRef: 'subject-1', reason: 'Test account');
@@ -113,20 +117,21 @@ class PortalAccountCloseTest extends TestCase {
 			->willReturn(['revoked' => 3, 'failed' => 0, 'complete' => true]);
 
 		$closer = new PortalAccountCloser(accounts: $accounts, sessions: $sessions);
+		$closed = $closer->closeActive(subjectRef: 'subject-1', reason: 'Test account');
 
-		$this->assertSame(3, $closer->close(subjectRef: 'subject-1', reason: 'Test account', closedBy: 'clerk-anna'));
+		$this->assertSame(3, $closer->revokeSessions(account: $closed, closedBy: 'clerk-anna'));
 
 	}//end testTheCloserRevokesTheSessionsOfTheAccountItClosed()
 
 	/**
-	 * The closer with close mocked.
+	 * The closer with closeActive and revokeSessions mocked.
 	 *
 	 * @return PortalAccountCloser&MockObject
 	 */
 	private function closer(): PortalAccountCloser {
 		return $this->getMockBuilder(PortalAccountCloser::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['close'])
+			->onlyMethods(['closeActive', 'revokeSessions'])
 			->getMock();
 	}//end closer()
 

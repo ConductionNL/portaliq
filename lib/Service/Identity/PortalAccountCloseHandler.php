@@ -50,6 +50,22 @@ class PortalAccountCloseHandler {
 	}//end __construct()
 
 	/**
+	 * Why the signed-in user may not close accounts, or null when they may.
+	 *
+	 * @return array{status: int, data: array<string, string>}|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+	 */
+	public function refusal(): ?array {
+		$user = $this->clerk->holding(action: StaffAction::PROVISION);
+		if (is_array($user) === true) {
+			return $user;
+		}
+
+		return null;
+	}//end refusal()
+
+	/**
 	 * Close an account for the signed-in clerk.
 	 *
 	 * @param string $subjectRef The account to close.
@@ -69,10 +85,12 @@ class PortalAccountCloseHandler {
 			return ['status' => Http::STATUS_BAD_REQUEST, 'data' => ['error' => 'reason_required']];
 		}
 
-		$revoked = $this->closer->close(subjectRef: $subjectRef, reason: $reason, closedBy: $user->getUID());
-		if ($revoked === null) {
+		$closed = $this->closer->closeActive(subjectRef: $subjectRef, reason: $reason);
+		if ($closed === null) {
 			return ['status' => Http::STATUS_BAD_REQUEST, 'data' => ['error' => 'not_active']];
 		}
+
+		$revoked = $this->closer->revokeSessions(account: $closed, closedBy: $user->getUID());
 
 		return ['status' => Http::STATUS_OK, 'data' => ['status' => PortalAccountServiceInterface::STATUS_VOID, 'sessionsRevoked' => $revoked]];
 	}//end close()
