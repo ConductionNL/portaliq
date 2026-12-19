@@ -1641,6 +1641,49 @@ class PortalObjectReaderTest extends TestCase {
 	}//end testReadObjectReturnsNullForANonExistentId()
 
 	/**
+	 * A row outside the collection's declared filter reads as not found by
+	 * id, though it is the subject's own; a row inside the filter is returned
+	 * (a draft quote or a report card under review is never handed out).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-a-filter
+	 */
+	public function testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter(): void {
+		$objectService = $this->objectService(
+			[
+				'quote' => [
+					['id' => 'q-sent', 'subjectRef' => 's1', 'status' => 'sent', 'title' => 'Sent'],
+					['id' => 'q-draft', 'subjectRef' => 's1', 'status' => 'draft', 'title' => 'Draft'],
+				],
+			]
+		);
+
+		$reader = new PortalObjectReader($this->container($objectService), $this->createMock(LoggerInterface::class), $this->projector());
+		$read   = static fn (string $id): ?array => $reader->readObject(
+			register: 'pipelinq',
+			schema: 'quote',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			id: $id,
+			filter: ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']]
+		);
+
+		$this->assertNull($read('q-draft'), 'a draft reads as not found');
+		$this->assertSame('Sent', $read('q-sent')['title'] ?? null, 'a sent quote is returned');
+
+		$list = $reader->readCollection(
+			register: 'pipelinq',
+			schema: 'quote',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			filter: ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']]
+		);
+		$this->assertNotEmpty($list);
+		$sent = ['sent', 'accepted', 'rejected', 'expired', 'ordered'];
+		$this->assertSame($sent, $objectService->calls[array_key_last($objectService->calls)]['config']['filters']['status'], 'the list of statuses rides into the query');
+
+	}//end testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter()
+
+	/**
 	 * ISOLATION: a claim-scoped single read resolves the claim server-side and
 	 * only returns the object matching the RESOLVED claim value; an absent
 	 * claim fails closed to null WITHOUT the object fetch.

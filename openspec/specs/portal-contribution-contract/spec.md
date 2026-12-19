@@ -1888,6 +1888,7 @@ A collection's declared `filter` MAY give a field a list of values: a row MUST t
 - AND Ahmed Benali has a sent quote and a draft quote
 - WHEN he opens Offertes, or asks for the draft by its id
 - THEN he sees the sent quote only, and the draft reads as not found
+- @e2e exclude covered by PortalObjectReaderTest::testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter (phpunit)
 
 ### Requirement: An endpoint action MUST be able to attach to another app's collection (REQ-WJE-004)
 
