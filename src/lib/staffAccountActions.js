@@ -30,6 +30,7 @@ const REFUSALS = {
 		'This invitation was already accepted, so it cannot be withdrawn.',
 	not_found: 'This invitation was not found in its organisation.',
 	not_pending: 'Only an account that was never used can be withdrawn.',
+	not_active: 'Only an active account can be closed.',
 	reason_required: 'Give a reason.',
 	mail_not_sent:
 		'The invitation mail could not be sent, so nobody was invited. Try again.',
@@ -90,6 +91,17 @@ export function failureKey(error) {
  */
 export function canWithdrawAccount(account) {
 	return account?.status === 'pending'
+}
+
+/**
+ * Whether an account can be closed: only one that is active, in use.
+ *
+ * @param {object|null} account The account row.
+ * @return {boolean}
+ * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+ */
+export function canCloseAccount(account) {
+	return account?.status === 'active'
 }
 
 /**
@@ -232,7 +244,7 @@ function refusalKey(error, refusals) {
  * @param {(path: string, params?: object) => string} deps.generateUrl Nextcloud's URL generator.
  * @param {(text: string, vars?: object) => string} deps.translate Translator.
  * @param {(iso: string) => string} deps.formatDate Formats a date for the clerk.
- * @return {object} `issue`, `invite`, `withdrawInvitation`, `voidAccount`, each answering `{ok, message}`.
+ * @return {object} `issue`, `invite`, `withdrawInvitation`, `voidAccount`, `closeAccount`, each answering `{ok, message}`.
  * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
  */
 export function createStaffAccountActions({
@@ -459,6 +471,37 @@ export function createStaffAccountActions({
 			)
 			return sent.ok
 				? { ok: true, message: translate('The account is withdrawn.') }
+				: sent
+		},
+
+		/**
+		 * Close an active account, with the reason on it; its sessions are
+		 * revoked by the route.
+		 *
+		 * @param {object} account The account row.
+		 * @param {string} reason Why it is closed.
+		 * @return {Promise<{ok: boolean, message: string}>}
+		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+		 */
+		async closeAccount(account, reason) {
+			if (text(reason) === '') {
+				return { ok: false, message: translate('Give a reason.') }
+			}
+			const sent = await send(
+				'/apps/portaliq/api/accounts/close',
+				{},
+				{
+					subjectRef: text(account?.subjectRef),
+					reason: text(reason),
+				},
+			)
+			return sent.ok
+				? {
+						ok: true,
+						message: translate(
+							'The account is closed and signed out everywhere.',
+						),
+					}
 				: sent
 		},
 	}
