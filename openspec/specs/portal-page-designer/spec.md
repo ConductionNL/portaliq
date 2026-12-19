@@ -190,11 +190,13 @@ source.
 - **GIVEN** a page whose `body` is `{type: 'markdown', markdown: '## Over ons'}`
 - **WHEN** an editor opens it in the designer and publishes
 - **THEN** the stored `body` is still `{type: 'markdown', markdown: '## Over ons'}`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'publishing a markdown page keeps its markdown' (node)
 
 #### Scenario: A markdown page opens as markdown
 - **GIVEN** the same page
 - **WHEN** the designer loads it
 - **THEN** the editor state is `markdown`, it holds the source, and adding a widget changes nothing
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a markdown page opens as markdown and refuses grid edits' (node)
 
 ### Requirement: The admin designer and the portal edit mode MUST share one editor core (REQ-PIE-002)
 
@@ -204,6 +206,7 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **GIVEN** `src/views/PageLayoutDesigner.vue`
 - **WHEN** its source is read
 - **THEN** it creates its editor through `src/editor/index.js` and builds no body payload of its own
+- @e2e exclude covered by tests/page-editor.spec.mjs 'the designer delegates to the editor core' (node)
 
 #### Scenario: A widget added from the palette lands below the page
 - **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
@@ -241,6 +244,7 @@ while focus is in a text field.
 - **GIVEN** a page with two widgets
 - **WHEN** the editor removes one, presses Ctrl+Z, then Ctrl+Shift+Z
 - **THEN** the widget is back after the undo and gone again after the redo
+- @e2e exclude covered by tests/page-editor.spec.mjs 'undo and redo a removal' (node)
 
 #### Scenario: The history is capped
 - **GIVEN** 60 changes in a row

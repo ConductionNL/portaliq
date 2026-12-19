@@ -86,6 +86,7 @@ The first time an editor opens a contribution page in edit mode, the editor SHAL
 - **WHEN** an editor opens it in edit mode for the first time
 - **THEN** the draft places the greeting across 12 columns at the top, the tasks and the cases below it across 12 columns, the details 8 columns wide from column 0, and the organisation card 4 columns wide from column 8 beside the details
 - **AND** the cases' strip reads "Mijn zaken (dossiq) · was: hoofd, 2"
+- @e2e exclude covered by tests/mijn-first-grid.spec.mjs 'the first grid follows blockLayout: top, main stacked, aside beside the last main' (node)
 
 #### Scenario: A hidden block can be brought back
 - **GIVEN** a page whose `blockLayout` hides the messages block
@@ -122,6 +123,7 @@ On a contribution page, the buildiq square SHALL stand in the header's utility r
 - **GIVEN** an editor who loaded a Mijn page's grid at `updated` 10:00
 - **WHEN** another editor publishes it at 10:05 and the first then saves a draft
 - **THEN** no write is sent and the editor sees that the page was changed by someone else
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'someone else saved first: no write is sent and the editor says so' (node)
 
 ### Requirement: Writes to a Mijn page's grid MUST be governed by the editor groups (REQ-MPG-007)
 

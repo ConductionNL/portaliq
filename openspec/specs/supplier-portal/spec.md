@@ -1061,6 +1061,7 @@ While Talk (`spreed`) is installed, every row of the Submissions list SHALL offe
 - **WHEN** Pieter chooses "Gesprek in Talk"
 - **THEN** a room named "Grof afval laten ophalen" with the submission's reference opens
 - **AND** the submission lists that room under its Talk links
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'a conversation starts from the row, linked to the submission, and opens' (node)
 
 #### Scenario: The second time opens the same room
 - **GIVEN** the submission already has a linked room
@@ -1095,6 +1096,7 @@ The row menu of the Submissions list SHALL list, in this order: Edit, Link a for
 - **GIVEN** any submission on the Submissions list
 - **WHEN** Pieter opens its row menu, or selects rows and opens the list's Acties menu
 - **THEN** neither menu offers Kopiëren, Verwijderen, Selectie kopiëren or Selectie verwijderen
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'a submission cannot be copied or deleted from the list' (node)
 
 ### Requirement: An app MUST be able to register a supplier portal contribution
 

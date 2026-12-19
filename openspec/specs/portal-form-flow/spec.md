@@ -20,6 +20,7 @@ A published form field of type `group` with `repeat` SHALL render as a list of i
 #### Scenario: Removing an item
 - **WHEN** the resident chooses "Verwijderen" on "Bewoner 2"
 - **THEN** the card is gone and the remaining cards are numbered again from 1
+- @e2e exclude covered by tests/form-flow.spec.mjs 'removing an item numbers the rest from 1 again' (node)
 
 #### Scenario: The server checks each item
 - **WHEN** a submission arrives with a neighbour whose required name is empty

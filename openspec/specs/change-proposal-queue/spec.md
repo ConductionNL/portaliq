@@ -162,6 +162,7 @@ be withdrawable from the same surface via
 - **GIVEN** a user without read access to case 2026-0082
 - **WHEN** the case page would place the widget
 - **THEN** the widget shows nothing
+- @e2e exclude covered by tests/proposal-queue-widget.spec.mjs 'a user who may not read the record sees nothing, a failure is an error' (node)
 
 #### Scenario: The case page lists the tab for whoever may review or propose
 - **GIVEN** a colleague with read but no review right on case 2026-0082, whose proposable properties are `applicantPhone` and `applicantEmail`

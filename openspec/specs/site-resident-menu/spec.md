@@ -187,6 +187,7 @@ they were.
 - GIVEN a portal with `myCases.display: rows` and a contribution whose cases collection names a due field
 - WHEN Mijn zaken renders
 - THEN each case MUST be a row with "Uiterlijk klaar op" and the day in words
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'Mijn zaken as rows when the portal says so, folder cards otherwise' (node)
 
 ### Requirement: A group title may name itself in each language of the site
 A group in `residentMenu.groups` MAY declare `titles`: its heading in another language of the

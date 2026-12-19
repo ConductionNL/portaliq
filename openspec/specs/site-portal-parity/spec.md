@@ -266,6 +266,7 @@ declared.
 - **WHEN** the resident removes one
 - **THEN** one item remains
 - test: `tests/my-dossiers.spec.mjs`
+- @e2e exclude covered by tests/my-dossiers.spec.mjs 'site: removing one item forwards the remove action and reads the list again' (node)
 
 ### Requirement: A record link MUST open its record after sign-in (REQ-SRP-021)
 
@@ -383,6 +384,7 @@ task" for a task link.
 - **WHEN** the resident marks it read
 - **THEN** the unread count in the menu drops by one
 - test: `tests/message-box-channel.spec.mjs`, `tests/translated-message-notice.spec.mjs`
+- @e2e exclude covered by tests/site-inbox-pages.spec.mjs 'marking a message read flips that row only and drops the unread count by one' (node)
 
 ### Requirement: Notification choices MUST be settable per kind (REQ-SRP-031)
 
@@ -501,6 +503,7 @@ selected, also when read under a mandate.
 - **WHEN** the resident opens it
 - **THEN** dossiq's case page opens with that case selected
 - test: `tests/my-cases-page.spec.mjs`
+- @e2e exclude covered by tests/my-cases-page.spec.mjs 'site: opening a case hands the shell the target and the row' (node)
 
 ### Requirement: A resident MUST be able to act for someone else (REQ-SRP-041)
 
@@ -679,6 +682,7 @@ A mandate's `label` MUST be the name of the party it acts for, as the holder rea
 - GIVEN Linda Bakker holds the example mandate for Henk Bakker
 - WHEN she chooses to act for him
 - THEN the bar reads "U regelt nu zaken voor Henk Bakker"
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'Linda acts for her father: one bar with "Wissel naar" inside it' (node)
 
 ### Requirement: A date and time reads to the minute
 

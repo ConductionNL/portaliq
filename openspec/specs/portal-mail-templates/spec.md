@@ -20,6 +20,7 @@ The admin screen E-mailsjablonen SHALL list one row per template key with its su
 #### Scenario: Back to the default
 - **WHEN** the admin chooses "Standaardtekst terugzetten"
 - **THEN** the stored template is removed and the default text is sent again
+- @e2e exclude covered by tests/mail-template-editing.spec.mjs 'Back to the default text removes the stored row only after the admin confirms' (node)
 
 ### Requirement: A template accepts only its own variables and no record content (REQ-PMT-002)
 

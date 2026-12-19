@@ -1672,6 +1672,7 @@ route instead; every portal without one SHALL keep the generated statement.
 - **GIVEN** a measurement with a `color-contrast` violation of impact serious on two pages
 - **WHEN** an anonymous visitor opens `/toegankelijkheid`
 - **THEN** the known issues SHALL name insufficient colour contrast, serious, on two pages, and the measurement date
+- @e2e exclude covered by tests/site-accessibility-statement.spec.mjs 'the statement follows the measurement and lists the measurement date' (node)
 
 #### Scenario: A newer measurement updates it
 - **GIVEN** the statement above
@@ -1752,6 +1753,7 @@ organisation type SHALL say "Van de organisatie".
 - **GIVEN** a portal with `organisationType` the TOOI concept for waterschap and label "waterschap"
 - **WHEN** a signed-in resident opens a message from the organisation
 - **THEN** it SHALL read "Van het waterschap" and nowhere "Van de gemeente"
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'a water authority is not called a municipality' (node)
 
 #### Scenario: No type set
 - **GIVEN** a portal without an organisation type
@@ -2146,18 +2148,21 @@ render only when the portal declares a register destination.
 - **WHEN** it renders
 - **THEN** its header markup matches the hard-coded header on `development`
   before this change, apart from Vue's scoped-style attributes
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'an existing portal keeps its header: same markup as the hard-coded header, except the site name is not a heading' (node)
 
 #### Scenario: A single-bar header lists each link once
 
 - **GIVEN** a portal with `headerVariant: "single"`
 - **WHEN** it renders
 - **THEN** the accessibility tree holds exactly one "Home" link
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a single-bar header lists each link once, and an unknown variant renders double' (node)
 
 #### Scenario: No register destination, no register control
 
 - **GIVEN** a portal whose auth settings name no register destination
 - **WHEN** it renders
 - **THEN** only the sign-in control appears
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'no register destination, no register control; a declared one renders beside sign-in' (node)
 
 ### Requirement: The footer MUST be a block whose bands are styled by role (REQ-PTB-005)
 
@@ -2174,6 +2179,7 @@ label or a destination. An empty colophon SHALL fall back to the portal title.
 - **WHEN** a third band is appended
 - **THEN** the first two compute the same background, padding, font and colour
   as before
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a third band changes nothing about the first two: every positional footer rule is restated by role' (node)
 
 #### Scenario: A link without a destination is dropped
 
@@ -2186,6 +2192,7 @@ label or a destination. An empty colophon SHALL fall back to the portal title.
 - **GIVEN** a portal with no `footer.colophon`
 - **WHEN** it renders
 - **THEN** the legal bar shows the portal title
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'the legal bar always names someone: the colophon, else the portal title' (node)
 
 ### Requirement: The hero MUST cap its calls to action and keep one outline entry (REQ-PTB-006)
 
@@ -2200,18 +2207,21 @@ empty grid rows above or below it.
 - **GIVEN** a hero with four actions
 - **WHEN** it renders
 - **THEN** exactly the first two appear, as links
+- @e2e exclude covered by tests/site-grid.spec.mjs 'a third action is not rendered, and an action without a destination is dropped' (node)
 
 #### Scenario: The eyebrow is not a heading
 
 - **GIVEN** a hero with an eyebrow "Diensten" and a title
 - **WHEN** a screen reader lists the headings
 - **THEN** only the title is listed for the hero
+- @e2e exclude covered by tests/site-grid.spec.mjs 'the eyebrow is not a heading: one heading for the hero, and the icon is hidden' (node)
 
 #### Scenario: A band leaves no hole in the grid
 
 - **GIVEN** a page with a hero band at `gridY` 0 and markdown at `gridY` 4
 - **WHEN** it renders
 - **THEN** the markdown starts directly below the band, with no empty row between
+- @e2e exclude covered by tests/site-grid.spec.mjs 'a band leaves no hole in the grid: the run below starts at its own first row' (node)
 
 ### Requirement: Blocks MUST take their data as props and nothing else (REQ-PTB-007)
 
@@ -2232,6 +2242,7 @@ from authored props.
 - **GIVEN** the header block
 - **WHEN** it is mounted at a public origin with no Nextcloud globals
 - **THEN** it renders its default strings and emits `navigate` on a link click
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a block mounts without Nextcloud and renders its default strings' (node)
 
 ### Requirement: A widget's slot MUST select one of five regions (REQ-PTB-008)
 
@@ -2267,12 +2278,14 @@ SHALL test for a key's presence, never for an empty value.
 - **GIVEN** a portal whose `regions.header` holds a brand header
 - **WHEN** a page with no header widgets renders
 - **THEN** it shows the portal's header
+- @e2e exclude covered by tests/site-regions.spec.mjs 'a page inherits the portal header, and with no portal regions the default shell renders' (node)
 
 #### Scenario: A page replaces one region
 
 - **GIVEN** a portal hero and a landing page with its own hero widget
 - **WHEN** the landing page renders
 - **THEN** exactly one hero and one `h1` appear, and they are the page's
+- @e2e exclude covered by tests/site-regions.spec.mjs 'a page replaces one region: exactly one hero, and it is the page's' (node)
 
 #### Scenario: A page clears a region
 
@@ -2280,6 +2293,7 @@ SHALL test for a key's presence, never for an empty value.
   `clearedRegions: ["hero"]`
 - **WHEN** that page renders
 - **THEN** no hero renders on it and every other page still shows the portal's
+- @e2e exclude covered by tests/site-regions.spec.mjs 'a page clears a region, and every other page still shows the portal's' (node)
 
 ### Requirement: The page designer MUST preserve regions it does not edit (REQ-PTB-010)
 
@@ -2314,6 +2328,7 @@ unknown app or page SHALL show the site's not-found state.
 - **GIVEN** a contribution entry with no declared page
 - **WHEN** the contributions block renders
 - **THEN** the entry is not a link
+- @e2e exclude covered by tests/site-contribution.spec.mjs 'an entry without a page stays text' (node)
 
 #### Scenario: An unknown page is not found
 
@@ -2344,6 +2359,7 @@ holds a Nextcloud session.
 - **GIVEN** an action of another type marked `anonymous: true`
 - **WHEN** a signed-out visitor opens the page
 - **THEN** the page shows that sign-in is needed and no form
+- @e2e exclude covered by tests/site-contribution.spec.mjs 'the flag on another type raises no form' (node)
 
 #### Scenario: A Nextcloud session does not claim an anonymous report
 
@@ -2847,6 +2863,7 @@ The card MAY name `emailLabel`, the label of the e-mail field it lists (board zu
 - **GIVEN** a portal offering only `digid`
 - **WHEN** a card lists `["email-link"]`
 - **THEN** it lists nothing and shows its one button
+- @e2e exclude covered by tests/sign-in-card-lists-ways.spec.mjs 'a kind the portal does not offer lists nothing' (node)
 
 #### Scenario: Signed in
 - **WHEN** a visitor with a session opens the page

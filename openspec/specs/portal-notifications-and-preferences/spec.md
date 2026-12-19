@@ -307,6 +307,7 @@ it. In a list line it SHALL keep the line's title. Every other address SHALL sta
 - **AND** its record link is that question, which a page of the resident shows
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Er is een antwoord op uw vraag "X"." and has "Openen"
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an answered question reads without its link and its lead-in' (node)
 
 #### Scenario: An address that leads elsewhere
 - **GIVEN** a notice whose address leads to another record or route than its "Open" button
@@ -331,6 +332,7 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 

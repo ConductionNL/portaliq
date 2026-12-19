@@ -65,6 +65,7 @@ other footer MUST keep its order.
 - GIVEN a portal whose footer has a button and a contact column
 - WHEN the footer renders
 - THEN the brand column comes first, the contact column second, the menus after them
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed footer reads brand, contact, menus; any other footer keeps the menus first' (node)
 
 #### Scenario: An existing footer
 - GIVEN a footer without a button or contact column
@@ -235,14 +236,17 @@ A route that does not exist or is not published SHALL render "Pagina niet gevond
 #### Scenario: A mistyped address
 - **WHEN** a visitor opens `/parkeren-vergunning`, which does not exist
 - **THEN** the page shows the search box and links to De homepage, Mijn Zuiddrecht and Contact
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'a mistyped address: search and links to the homepage, the resident area and contact' (node)
 
 #### Scenario: A portal without a contact page
 - **WHEN** the portal has no `/contact` route
 - **THEN** the not-found page shows no Contact link and no report sentence
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'a portal without a contact page shows no contact link and no report sentence' (node)
 
 #### Scenario: Draft and missing look the same
 - **WHEN** a visitor opens an unpublished page and a route that never existed
 - **THEN** both answers are identical
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'draft and missing look the same: the page takes no word that says which' (node)
 
 ### Requirement: A portal's own words reach what an app writes on its pages (REQ-PTX-002)
 

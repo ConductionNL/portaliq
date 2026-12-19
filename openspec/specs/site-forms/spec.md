@@ -379,6 +379,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - WHEN the guardian chooses "Een andere reden"
 - THEN a select with the other four kinds appears
 - AND the chosen kind is sent as `reasonKind`
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'three cards out of six kinds; the other card reveals a select with the rest' (node)
 
 #### Scenario: A choice option the field does not have is dropped
 - GIVEN `reasonKind` declares `choiceOptions: [illness, holiday]` and has no option `holiday`

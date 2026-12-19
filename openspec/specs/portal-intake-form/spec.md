@@ -168,6 +168,7 @@ binding resolves to.
 - **WHEN** the entry point is opened
 - **THEN** the entry is gone without a portal change
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'the catalogue is read, never kept: each call asks the endpoint again' (node)
 
 ### Requirement: A Woo request form submits into the dossiq Woo case
 
@@ -311,6 +312,7 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - GIVEN step 3 whose fields are all hidden by the answers given so far
 - WHEN the resident presses "Volgende stap" on step 2, or "Vorige stap" on step 4
 - THEN step 3 is skipped in both directions
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a step whose fields are all hidden is skipped, and a refusal on send opens the step that holds it' (node)
 
 #### Scenario: A phone shows the short progress
 - GIVEN a phone-width screen

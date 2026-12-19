@@ -2229,6 +2229,7 @@ A cta block MAY declare `messageTo`, the name of a field of the open record that
 - WHEN she presses "Stuur Sander Bos een bericht"
 - THEN the messages page opens with "Sander Bos, over Fenna (3HV-B)" chosen in "Aan"
 - AND a teacher none of her records offers chooses no one
+- @e2e exclude covered by tests/site-messages-per-record.spec.mjs '"Stuur meneer Bos een bericht" on a subject page chooses that teacher on her class' (node)
 
 #### Scenario: Before the first message
 - GIVEN Fatima has no conversation yet and learniq's `parentChildren` collection declares `contacts`
@@ -2259,6 +2260,7 @@ The site MUST draw a code and a link for a `qr` value only when it is an `http` 
 - GIVEN a certificate row whose `walletOfferUri` is `openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42`
 - WHEN the participant opens it on the detail card
 - THEN the card shows a QR code that encodes exactly that address, and a link "Add to wallet" to it
+- @e2e exclude covered by tests/site-qr-field.spec.mjs 'a wallet offer is drawn, and the drawn code reads back as the offer' (node)
 
 #### Scenario: A script address is never drawn
 - GIVEN a `qr` value `javascript:alert(1)`
@@ -2587,6 +2589,7 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - GIVEN a summary with `{when}` and no phrase for it, on Monday 5 October 2026
 - WHEN the parent picks Monday 12 October in the date choices
 - THEN `{when}` reads "maandag 12 oktober", and picking today reads "vandaag"
+- @e2e exclude covered by tests/action-summary-sentence.spec.mjs 'a date answer reads as a day in words, and a phrase still wins' (node)
 
 #### Scenario: The old object shape under summary
 - GIVEN an app that still declares the sentence object under `summary`
@@ -2607,11 +2610,13 @@ when `schoolDaysOnly` is set, and nothing while the rows load or after their rea
 - GIVEN Sam's card and a submitted absence report for Sam from 6 to 6 October
 - WHEN the guardian opens the overview on Tuesday 6 October
 - THEN Sam's card shows "Ziek gemeld" as a warning chip
+- @e2e exclude covered by tests/site-today-line.spec.mjs 'reported sick today: the status says so' (node)
 
 #### Scenario: A report without an end day stays open
 - GIVEN a submitted absence report for Sam from Monday 5 October without an end day
 - WHEN the guardian opens the overview on Tuesday 6 October
 - THEN Sam's card shows "Ziek gemeld"
+- @e2e exclude covered by tests/site-look/card-status.spec.mjs 'a report without an end day stays open until it gets one' (node)
 
 #### Scenario: Another school day
 - GIVEN no report for Sam covers today, or only a rejected one
@@ -4484,6 +4489,7 @@ A `tasks` block MAY declare `display: rows`. Each task then reads as a row in on
 - GIVEN the same block with `badgeLater` "Geen haast"
 - WHEN a task has no due day
 - THEN its tile shows "–" over "Geen datum" with a dashed border and the badge reads "Geen haast"
+- @e2e exclude covered by tests/tasks-dated-rows.spec.mjs 'a task without a due day reads "Geen datum" and the later badge' (node)
 
 #### Scenario: Keys that do not fit are dropped
 - GIVEN a block with `soonDays` 400, a `subtitleFormats` entry without `{value}` and a `textFields` entry the collection does not project
@@ -4922,6 +4928,7 @@ route out of the site SHALL NOT be kept.
 - **GIVEN** a detail block whose `kindRoutes` route `environment` to `https://example.org`
 - **WHEN** the layout is read
 - **THEN** that route is left out and the row reads as text
+- @e2e exclude covered by tests/link-rows.spec.mjs 'a route out of the site is never kept' (node)
 
 ### Requirement: A block may draw link rows as a section of their own
 

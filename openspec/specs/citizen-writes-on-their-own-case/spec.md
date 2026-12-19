@@ -233,6 +233,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **THEN** dossiq receives the answer through `beantwoordVraag`
 - **AND** the banner reads "Wij hebben uw antwoord. De behandelaar kijkt ernaar."
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "the resident answers the question on the case"
+- @e2e exclude covered by tests/citizen-case-question.spec.mjs 'site: the resident answers the question on the case' (node)
 
 #### Scenario: A question on another case is not shown
 <!-- @e2e exclude Scope at the API seam; proven by CitizenCaseControllerTest::testQuestionsOfAnotherCaseAreNotAnswered. -->
@@ -259,6 +260,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **GIVEN** a `termNote` that contains `<b>`
 - **WHEN** the case page renders it
 - **THEN** the angle brackets show as text
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'site: markup in the sentence stays text' (node)
 
 ### Requirement: The case links to where its result is public (REQ-WDM-003)
 
@@ -291,11 +293,13 @@ When a case has ended and the field its collection names as `outcome.labelField`
 - **GIVEN** an ended case whose `labelField` holds `3f1c2a9e-8b7d-4c1e-9a2b-5d6e7f8a9b0c`
 - **WHEN** the case page renders
 - **THEN** no outcome is shown
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a reference is never an outcome: a uuid, a URL or a $ref object' (node)
 
 #### Scenario: A running case has no outcome yet
 - **GIVEN** a running case
 - **WHEN** the resident opens it
 - **THEN** no "Uitkomst" heading is shown
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a running case has no outcome yet' (node)
 
 ### Requirement: A collection names the fields of its outcome (REQ-COC-002)
 
@@ -322,3 +326,4 @@ A `citizenCase` block that declares `display: outcome` SHALL render only the out
 - **GIVEN** a running case
 - **WHEN** a block with `display: outcome` renders
 - **THEN** it renders nothing
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a running case has no outcome yet' (node)

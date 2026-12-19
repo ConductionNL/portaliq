@@ -130,6 +130,7 @@ Portaliq SHALL NOT receive, store or check a password.
 - **GIVEN** a portal whose modes are `["email-link"]` and that names a resident group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and the sign-in page shows no "Account aanmaken"
+- @e2e exclude covered by tests/nextcloud-registration-link.spec.mjs 'an e-mail link portal never draws the link, whatever the config says' (node)
 
 ### Requirement: A resident who opens the workplace is sent back to their portal (REQ-NCL-006)
 

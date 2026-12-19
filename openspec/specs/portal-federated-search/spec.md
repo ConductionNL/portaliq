@@ -456,6 +456,7 @@ subject is unknown or not public, the route SHALL render the site's not-found pa
 - **GIVEN** no subject with slug `bestaat-niet`
 - **WHEN** a visitor opens `/onderwerp/bestaat-niet`
 - **THEN** the site's not-found page SHALL render with status 404
+- @e2e exclude covered by tests/subject-landing.spec.mjs 'an unknown subject renders not found' (node)
 
 ### Requirement: The home page features subjects from the register (REQ-HTL-003)
 

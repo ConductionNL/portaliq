@@ -76,6 +76,7 @@ stay the page's address, so a move never changes a link.
 - **GIVEN** a published page
 - **WHEN** the editor opens its actions
 - **THEN** delete is not offered
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'a published page cannot be deleted from the portal, a draft can' (node)
 
 ### Requirement: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)
 
@@ -198,6 +199,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - **GIVEN** an editor on a route that resolves to no page
 - **WHEN** they open the buildiq square
 - **THEN** "Pagina bewerken" is not offered, and "Pagina's…", which also makes a new page, is
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'a route without a page offers no edit, and Pagina’s… is the app’s page list' (node)
 
 ### Requirement: A site address MUST open edit mode with `cn_edit=1` (REQ-PGW-005)
 

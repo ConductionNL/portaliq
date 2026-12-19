@@ -116,6 +116,7 @@ review MUST name the files.
 - GIVEN the same field, which takes one file
 - WHEN Sanne drops two photos on the dashed zone
 - THEN the first is chosen as if she had picked it with "Kies een bestand", and the inbox reply's file button, which declares no zone, is unchanged
+- @e2e exclude covered by tests/intake-file-field.spec.mjs 'a file dropped on the zone is chosen; one only when the field takes one' (node)
 
 ### Requirement: A request form may ask for a place
 
