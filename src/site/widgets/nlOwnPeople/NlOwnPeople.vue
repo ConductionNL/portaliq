@@ -1,0 +1,189 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<!--
+	The people one of the visitor's own records names (board conduction/PtHome
+	"Je team bij Conduction"): initials, the name, the role and one action
+	each, with an optional line under the list. The record is the first row
+	the shell's subject-scoped read answered for the named collection, so
+	another organisation's people never show. Signed out the widget shows a
+	sign-in prompt and reads nothing (REQ-SNW-012).
+-->
+<template>
+	<div class="nl-own-people" data-testid="nl-own-people">
+		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
+		<template v-else-if="people.length > 0">
+			<h2 v-if="heading" class="utrecht-heading-2 pq-people__title">
+				{{ heading }}
+			</h2>
+			<ul class="pq-people">
+				<li
+					v-for="person in people"
+					:key="person.key"
+					class="pq-people__row"
+					data-testid="nl-own-people-row">
+					<span
+						v-if="person.initials"
+						class="pq-people__initials"
+						aria-hidden="true"
+						>{{ person.initials }}</span
+					>
+					<span class="pq-people__who">
+						<strong class="pq-people__name">{{ person.name }}</strong>
+						<span v-if="person.role" class="pq-people__role">{{
+							person.role
+						}}</span>
+					</span>
+					<a
+						v-if="person.actionLabel"
+						class="utrecht-link pq-people__action"
+						:href="person.href"
+						data-testid="nl-own-people-action"
+						>{{ person.actionLabel }}</a
+					>
+				</li>
+			</ul>
+			<p
+				v-if="noteText"
+				class="utrecht-paragraph pq-people__note"
+				data-testid="nl-own-people-note">
+				{{ noteText }}
+			</p>
+		</template>
+		<p
+			v-else-if="failed"
+			class="utrecht-paragraph"
+			data-testid="nl-own-people-failed">
+			{{ tr('Not available right now.') }}
+		</p>
+	</div>
+</template>
+
+<script>
+import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import { mijnTranslator } from '../../components/mijn/translator.js'
+import ownRows from '../ownRowsMixin.js'
+import { noteIn, peopleOf } from './people.js'
+
+import '@utrecht/link-css/dist/index.css'
+import '@utrecht/paragraph-css/dist/index.css'
+
+/**
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
+ */
+export default {
+	name: 'NlOwnPeople',
+
+	components: { SignInPrompt },
+
+	mixins: [ownRows],
+
+	props: {
+		/** The heading per language, `{en: '...'}`; `label` is the default. */
+		labels: { type: Object, default: () => ({}) },
+		/** The record's list field that names the people, `portalTeam` when empty. */
+		field: { type: String, default: '' },
+		/** A line under the list ("Support bereikbaar, werkdagen 8:30 tot 17:30."). */
+		note: { type: String, default: '' },
+		/** The line per language, `{en: '...'}`. */
+		notes: { type: Object, default: () => ({}) },
+	},
+
+	computed: {
+		/**
+		 * @return {Array<object>} The people of the visitor's own record.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
+		 */
+		people() {
+			return peopleOf(this.rows[0] || null, this.field)
+		},
+
+		/**
+		 * @return {string} The heading in the page language.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
+		 */
+		heading() {
+			return noteIn(this.label, this.labels, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {string} The line under the list in the page language.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
+		 */
+		noteText() {
+			return noteIn(this.note, this.notes, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {(key: string) => string} The translator.
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		tr() {
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
+		},
+	},
+}
+</script>
+
+<style scoped>
+/* Board conduction/PtHome "Je team bij Conduction": a row per person, the
+   initials in a round mark, name over role, and the action at the end. */
+.pq-people__title {
+	margin-block: 0 0.75rem;
+}
+
+.pq-people {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-people__row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-people__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: 50%;
+	background-color: var(--utrecht-data-badge-background-color, Canvas);
+	color: var(--utrecht-data-badge-color, CanvasText);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.pq-people__who {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.pq-people__role,
+.pq-people__note {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.875rem;
+}
+
+.pq-people__action {
+	flex: none;
+	font-size: 0.875rem;
+}
+
+.pq-people__note {
+	margin-block: 0.75rem 0;
+}
+</style>

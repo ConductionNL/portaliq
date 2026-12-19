@@ -379,3 +379,23 @@ both opt-ins SHALL be unchanged.
 - GIVEN a set with `--nldesign-website-account-ground: on` only
 - WHEN a resident opens `/mijn`
 - THEN the site element keeps its background and only the main is grey
+
+### Requirement: An own record may name its people, each with a role and one action
+
+The `nlOwnPeople` widget SHALL draw the people a list field (`field`, `portalTeam` by default) of
+the visitor's own record names, read through the shell's subject-scoped collection read: per
+person the initials, the name, the role and one action, with an optional line under the list
+(`note`, `notes` per language) and the heading per language (`label`, `labels`). An action SHALL
+show only with its words and an address that is a portal path, an http(s) address or a mailto:
+or tel: link. Board conduction/PtHome "Je team bij Conduction" places it in the overview aside
+over pipelinq's `clientOrganisation.portalTeam`.
+
+#### Scenario: the client reads its team at Conduction
+- GIVEN a contact of Gemeente Zuiddrecht whose client record names Noor de Vries (Je consultant, "Plan een gesprek" to `/aanvragen`)
+- WHEN they open `/mijn` on mijn-conduction
+- THEN the aside shows "Je team bij Conduction" with NV, Noor de Vries, Je consultant and the link "Plan een gesprek"
+
+#### Scenario: an unsafe action address is dropped
+- GIVEN a team entry whose `actionHref` is `javascript:alert(1)`
+- WHEN the widget draws it
+- THEN the person shows without an action
