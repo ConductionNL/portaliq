@@ -17,6 +17,13 @@
 	<div class="nl-plan-order" data-testid="nl-plan-order">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<p
+			v-else-if="state === 'quoteSent'"
+			class="utrecht-paragraph"
+			role="status"
+			data-testid="nl-plan-order-quote-sent">
+			{{ ow('quoteSent') }}
+		</p>
+		<p
 			v-else-if="state === 'sent'"
 			class="utrecht-paragraph"
 			role="status"
@@ -123,6 +130,14 @@
 					data-testid="nl-plan-order-confirm">
 					{{ state === 'sending' ? ow('sending') : ow('confirm') }}
 				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					:disabled="summary === null || state === 'sending'"
+					data-testid="nl-plan-order-quote"
+					@click="askQuote">
+					{{ ow('quote') }}
+				</button>
 			</aside>
 		</form>
 	</div>
@@ -144,6 +159,7 @@ import {
 	orderAction,
 	orderSummary,
 	orderWord,
+	quoteRequestOf,
 	summaryRows,
 	ticketFields,
 	ticketOf,
@@ -314,12 +330,37 @@ export default {
 		},
 
 		/**
-		 * Place the order: one ticket with the summary, through the visitor's own action.
+		 * Place the order: one ticket with the summary (REQ-CPO-003).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
 		 */
-		async place() {
+		place() {
+			return this.write(() => ticketOf(this.summary), 'sent')
+		},
+
+		/**
+		 * Ask for a quote with the current choice instead of ordering (REQ-CPO-006).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-client-asks-for-a-quote-instead-of-ordering-req-cpo-006
+		 */
+		askQuote() {
+			return this.write(
+				() => quoteRequestOf(this.summary, this.quote.lines),
+				'quoteSent',
+			)
+		},
+
+		/**
+		 * Write one ticket through the visitor's own action.
+		 *
+		 * @param {() => {title: string, body: string}} ticketFor Makes the ticket from the current summary.
+		 * @param {string} done The state once the ticket is written.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+		 */
+		async write(ticketFor, done) {
 			if (
 				this.summary === null
 				|| this.action === null
@@ -330,12 +371,12 @@ export default {
 			this.state = 'sending'
 			const fields = ticketFields(
 				this.action,
-				ticketOf(this.summary),
+				ticketFor(),
 				this.ticket?.category || '',
 			)
 			try {
 				const answer = await this.mijn.api.createObject(this.action, fields)
-				this.state = answer?.ok ? 'sent' : 'failed'
+				this.state = answer?.ok ? done : 'failed'
 			} catch {
 				this.state = 'failed'
 			}

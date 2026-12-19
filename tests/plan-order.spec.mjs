@@ -15,6 +15,7 @@ import {
 	orderAction,
 	orderSummary,
 	prorated,
+	quoteRequestOf,
 	summaryRows,
 	ticketFields,
 	ticketOf,
@@ -154,4 +155,16 @@ test('the order writes only through a create action the visitor is offered (REQ-
 		['title', 'description'],
 		'no category when the page names none',
 	)
+})
+
+test('a quote request carries the choice and places no order (REQ-CPO-006)', () => {
+	const summary = orderSummary({ monthlyCents: 134000 }, change('2026-12-17'))
+	const request = quoteRequestOf(summary, [
+		{ label: 'Gemeente', cents: 120000 },
+		{ label: 'Opslag 4 TB', cents: 22000 },
+	])
+	assert.equal(request.title, 'Quote request Noorderwaard')
+	assert.match(request.body, /^Quote requested, no order placed\.\n/)
+	assert.ok(request.body.includes(ticketOf(summary).body), 'the order facts')
+	assert.ok(request.body.endsWith('Lines:\n- Gemeente: 120000 cents\n- Opslag 4 TB: 22000 cents'))
 })

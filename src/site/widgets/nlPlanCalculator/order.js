@@ -251,6 +251,9 @@ const PAGE_WORDS = {
 		sending: 'Bezig…',
 		sent: 'Je bestelling staat als ticket klaar. We voeren hem uit en je ziet het in dat ticket.',
 		failed: 'Je bestelling is niet verstuurd. Probeer het opnieuw.',
+		quote: 'Offerte aanvragen',
+		quoteSent:
+			'Je offerteaanvraag staat als ticket klaar. Je krijgt de offerte binnen één werkdag in dat ticket.',
 	},
 	en: {
 		noCurrent:
@@ -264,6 +267,9 @@ const PAGE_WORDS = {
 		sending: 'Sending…',
 		sent: 'Your order is a ticket now. We carry it out and you follow it in that ticket.',
 		failed: 'Your order was not sent. Try again.',
+		quote: 'Ask for a quote',
+		quoteSent:
+			'Your quote request is a ticket now. You get the quote within one working day in that ticket.',
 	},
 }
 
@@ -277,4 +283,30 @@ const PAGE_WORDS = {
  */
 export function orderWord(locale, key) {
 	return (PAGE_WORDS[locale] || PAGE_WORDS.en)[key] || key
+}
+
+/**
+ * The quote request the order page writes instead of an order (REQ-CPO-006):
+ * the same facts as the order ticket plus each line of the choice, so the
+ * operator can write the quote for the client's purchase file.
+ *
+ * @param {object} summary The summary of orderSummary().
+ * @param {Array<{label: string, cents: number}>} lines The quote's lines.
+ * @return {{title: string, body: string}} The ticket.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-client-asks-for-a-quote-instead-of-ordering-req-cpo-006
+ */
+export function quoteRequestOf(summary, lines) {
+	const order = ticketOf(summary)
+	const rows = (Array.isArray(lines) ? lines : []).map(
+		(line) => `- ${line.label}: ${line.cents} cents`,
+	)
+	return {
+		title: `Quote request ${summary.organisation}`.trim(),
+		body: [
+			'Quote requested, no order placed.',
+			order.body,
+			'Lines:',
+			...rows,
+		].join('\n'),
+	}
 }
