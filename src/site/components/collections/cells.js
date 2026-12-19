@@ -416,6 +416,7 @@ export function formatRender(config) {
  * @param {object} collection The collection.
  * @param {string} field The field.
  * @return {object|undefined} The value labels.
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
  */
 export function fieldValueLabels(collection, field) {
 	return (

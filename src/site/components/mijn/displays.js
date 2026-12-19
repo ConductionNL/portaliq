@@ -25,6 +25,7 @@ const TONES = ['neutral', 'success', 'warning', 'error']
  * @param {string} field The field.
  * @param {object} [collection] The collection, for its value labels.
  * @return {string} The text.
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
  */
 export function textOf(row, field, collection) {
 	if (!field) {

@@ -1632,6 +1632,9 @@ export default {
 		 * overview's own side column, board conduction/PtHome) is one column,
 		 * else its content sat in a third of the block beside an empty two
 		 * thirds.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		hasAside() {
 			return (
