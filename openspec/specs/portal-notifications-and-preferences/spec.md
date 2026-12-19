@@ -53,6 +53,7 @@ When OpenRegister reports an update to a record of a collection with a change ru
 - **GIVEN** the same rule
 - **WHEN** a handler changes only an internal note on the case
 - **THEN** no message is written and nothing is dispatched
+- @e2e exclude covered by PortalRecordChangeListenerTest::testUnchangedFieldDoesNothing (phpunit)
 
 ### Requirement: A resident is not told about their own change (REQ-NAP-003)
 
@@ -62,6 +63,7 @@ A change portaliq writes on the resident's behalf SHALL NOT produce a change mes
 - **GIVEN** a rule on a field the resident may amend
 - **WHEN** the resident saves a correction from the case screen
 - **THEN** no change message appears in their own inbox
+- @e2e exclude covered by PortalRecordChangeListenerTest::testResidentsOwnWriteIsNotReported (phpunit)
 
 ### Requirement: A case app's message triggers an e-mail (REQ-NAP-004)
 
