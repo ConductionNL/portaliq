@@ -42,6 +42,8 @@ class PortalAccountStatusChange {
 	 *
 	 * @param PortalAccountLookup $lookup Finds the account by its subject reference.
 	 * @param Closure             $update Writes fields onto an account row and says whether it landed.
+	 *
+	 * @phpstan-param Closure(array<string, mixed> $account, array<string, mixed> $data): bool $update
 	 */
 	public function __construct(
 		private readonly PortalAccountLookup $lookup,
