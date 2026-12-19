@@ -18,7 +18,7 @@ in was that occ command on the box, which the people who look after the portal d
   confirms that those may be replaced too.
 - `POST /api/sites/{portal}/reload` (with `unrecorded=replace` for the confirmed run), behind the
   right that installs sites in the setup wizard.
-- An action "Ontwerp opnieuw laden" on the portal's detail page (follows in this change).
+- An action "Ontwerp opnieuw laden" (Load the shipped design again) on the portal's detail page: it reloads, and asks before replacing unrecorded objects.
 
 ## Decision
 
