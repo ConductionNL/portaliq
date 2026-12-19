@@ -18,6 +18,7 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a collection that does not declare `exportPdf`
 - **WHEN** a resident opens it
 - **THEN** no "Downloaden als pdf" button is shown, and `GET .../export.pdf` answers 404
+- @e2e exclude covered by tests/pdf-download.spec.mjs 'the button shows only for a collection that opted in, and only with an api' (node)
 
 ### Requirement: The export reads exactly what the screen reads (REQ-OPX-002)
 

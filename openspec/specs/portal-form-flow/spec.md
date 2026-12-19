@@ -16,6 +16,7 @@ A published form field of type `group` with `repeat` SHALL render as a list of i
 #### Scenario: Two neighbours are the minimum
 - **WHEN** the street party form declares `repeat.min: 2` and the resident adds one neighbour and presses "Volgende stap"
 - **THEN** the error summary says "Voeg nog 1 bewoner toe" and links to "Nog een bewoner toevoegen"
+- @e2e exclude covered by tests/form-flow.spec.mjs 'the add button goes at the maximum and the minimum says what is missing' (node)
 
 #### Scenario: Removing an item
 - **WHEN** the resident chooses "Verwijderen" on "Bewoner 2"

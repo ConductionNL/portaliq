@@ -187,6 +187,7 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
+- @e2e exclude covered by tests/inbox-delete.spec.mjs 'one deleted message reads singular' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
@@ -385,6 +386,7 @@ An inbox collection MAY name a sender role field, an about field with an optiona
 - **GIVEN** learniq projects sender role "Praktijkopleider, Bakker Techniek BV", about "Uren week 40" and action `{label: Uren aanpassen, href: /mijn/bpv-uren/2026-09-29}`
 - **WHEN** Milan opens the notice
 - **THEN** he reads the role line, "Over: Uren week 40", and the button "Uren aanpassen" that opens that day
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'Petra's question shows the role, the about line and the action button' (node)
 
 #### Scenario: An address outside the portal
 - **GIVEN** an action whose address is `https://example.org/pay`
@@ -483,6 +485,7 @@ was.
 #### Scenario: Fenna opens her Berichten
 - **WHEN** Fenna has six messages, two unread, and the kvk site sets `inboxSplit` with the intro "Je hebt {count} berichten, {unread} zijn nieuw."
 - **THEN** the line reads "Je hebt 6 berichten, 2 zijn nieuw.", the tabs read Alle 6 and Nieuw 2, and "Bevestiging van je inschrijving", the newest unread, is open beside the list
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the line under the heading takes the counts' (node)
 
 #### Scenario: Fenna chooses another message
 - **WHEN** Fenna chooses "We hebben nog een document nodig voor Marktplein 4"

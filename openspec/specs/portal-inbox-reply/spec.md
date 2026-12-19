@@ -95,6 +95,7 @@ An action field whose options come from a collection MAY ask `widget: timeChoice
 - **GIVEN** free times on Tuesday 13 October 16:10 and 16:30 and Thursday 15 October 18:30
 - **WHEN** the field is drawn in Dutch
 - **THEN** it shows "Dinsdag 13 oktober" over "16:10 uur" and "16:30 uur", then "Donderdag 15 oktober" over "18:30 uur"
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'timeDays: the times under their day, in start order, a time without a moment last' (node)
 
 ### Requirement: The button may name the chosen time
 
@@ -104,6 +105,7 @@ An action MAY declare `choiceSubmitLabel`, a text with a `{choice}` place. When 
 - **GIVEN** the booking declares `{choice} vastleggen` and Fenna chose Tuesday 16:30
 - **WHEN** the message's form is drawn in Dutch
 - **THEN** the button reads "Dinsdag 16:30 uur vastleggen" (board vaartveld/Berichten)
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'SchemaForm: the button names the chosen time when the action gives it words for it' (node)
 
 ### Requirement: A message may ask only some of its form's fields
 

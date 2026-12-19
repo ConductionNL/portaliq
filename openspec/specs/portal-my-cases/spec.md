@@ -134,6 +134,7 @@ Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a 
 - WHEN she opens Mijn zaken
 - THEN "Wissel naar" offers "Uzelf, Linda de Vries", "Henk de Vries" and "Iedereen voor wie u zaken regelt"
 - AND choosing "Henk de Vries" lists Henk's cases
+- @e2e exclude covered by tests/my-cases-parties.spec.mjs 'the choices are the resident by name, each party, and everyone' (node)
 
 #### Scenario: Everyone lists every case once
 - GIVEN Linda chooses "Iedereen voor wie u zaken regelt"
@@ -176,6 +177,7 @@ Mijn zaken SHALL open on "Iedereen voor wie u zaken regelt" unless the page is f
 - **WHEN** she opens Mijn zaken
 - **THEN** "Wissel naar" shows "Iedereen voor wie u zaken regelt" and the bar reads "U ziet nu de zaken van iedereen voor wie u zaken regelt." (board huisstijl/NamensBalk; for herself it reads "U regelt nu uw eigen zaken.")
 - **AND** the list holds her own cases and Henk's, each once
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'Linda acts for her father: one bar with "Wissel naar" inside it' (node)
 
 ### Requirement: The case page shows the open tasks of that case (REQ-CPT-001)
 
@@ -216,6 +218,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 - **WHEN** a case sits in status "In behandeling" and its case type maps that status to `{label: "Stuur de ontbrekende stukken", kind: "task", target: "aanvullen"}` with an open task of that type
 - **THEN** the current step shows "Stuur de ontbrekende stukken", which opens that task
 - **AND** the next step reads "Volgende stap: besluit" in grey
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'the button follows the case type: a task that is open, a page, an action that is offered' (node)
 
 #### Scenario: The task is already done
 - **WHEN** the mapped task type has no open task on the case

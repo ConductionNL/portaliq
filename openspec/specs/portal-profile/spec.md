@@ -89,6 +89,7 @@ and SHALL be dismissible for the rest of the session.
 - **GIVEN** a resident signing in for the first time, with no e-mail address on the account
 - **WHEN** the portal opens
 - **THEN** they see "Voeg een e-mailadres toe. Dan laten we u weten als er iets verandert." (board MyOverview) with a link to "Mijn account"
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'a je-portal words the e-mail prompt with je, a u-portal keeps u' (node)
 
 ### Requirement: You can remove your own account and keep your cases (REQ-IPP-006)
 

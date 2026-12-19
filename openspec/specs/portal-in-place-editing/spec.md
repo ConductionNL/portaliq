@@ -174,6 +174,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is German
 - **WHEN** the editor opens the picker
 - **THEN** the cards read "Registerkarten", "Sprachauswahl" and "Problem melden"
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 #### Scenario: An unknown language reads English
 - **GIVEN** an editor whose Nextcloud language is Spanish
@@ -189,6 +190,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - **WHEN** they open the buildiq square
 - **THEN** "Widget toevoegen…" is disabled
 - **AND** after choosing "Pagina bewerken" and opening the square again, "Widget toevoegen…" opens the widget picker
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order' (node)
 
 #### Scenario: Concept opslaan saves a draft
 - **GIVEN** the edit mode on `/over-ons` with one widget added

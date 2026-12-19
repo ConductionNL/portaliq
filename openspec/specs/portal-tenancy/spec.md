@@ -118,6 +118,7 @@ portal already holds, and SHALL NOT publish the portal.
 - **WHEN** an administrator provisions a portal for `org-c` with the same host
 - **THEN** the request is refused with "This web address is already used by another portal." and nothing is written
 - e2e: `tests/e2e/operate-portals-per-organisation.spec.ts`
+- @e2e exclude covered by tests/portal-provisioning.spec.mjs 'a taken host, a taken slug, a refused caller and a failure each read their own sentence' (node)
 
 ### Requirement: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)
 

@@ -296,6 +296,7 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - WHEN step 2 renders
 - THEN the progress shows step 1 as done and step 2 as current with `aria-current="step"`
 - AND the heading "Stap 2 van 4: periode en documenten" has focus
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'the step helpers: a review last, skipping hidden steps, the heading, a confirmation without a missing value' (node)
 
 #### Scenario: A missing answer keeps the resident on the step
 - GIVEN step 2 with the required start date empty
@@ -653,3 +654,4 @@ the binding's configuration; no code knows the Woo request.
 - **GIVEN** the binding translates the cards and the step buttons into English
 - **WHEN** the form opens on the English page
 - **THEN** every card, the note, both statements and "Start: your request" read in English, "And then?" still numbered
+- @e2e exclude covered by tests/form-step-zero-cards.spec.mjs 'the cards and the step buttons read in the page language, keeping numbering and tone' (node)

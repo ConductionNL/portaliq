@@ -953,6 +953,7 @@ Publishing a news item MUST set `publishedAt` to the server's current time, neve
 - GIVEN a published item with `publishedAt` 2026-10-03
 - WHEN the parent opens Nieuws
 - THEN the item says "Gepubliceerd op 3-10-2026"
+- @e2e exclude covered by tests/site-inbox-pages.spec.mjs 'a news item says when it was published, and nothing while it has no date' (node)
 
 ### Requirement: The header must never name a person by a number
 
@@ -1501,6 +1502,7 @@ A `newsItem` MAY reference an event; the article MUST then show the event's when
 - **GIVEN** the article about the information evening
 - **WHEN** an anonymous visitor reads it
 - **THEN** the card reads "Je logt eerst in bij Mijn Vaartveld" with a sign-in button
+- @e2e exclude covered by tests/site-news-event.spec.mjs 'signed out, the article shows the facts and asks the visitor to sign in first' (node)
 
 ### Requirement: A pupil's own school and groups decide which events reach her
 
