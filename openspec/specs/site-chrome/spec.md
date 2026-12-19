@@ -129,6 +129,7 @@ the plain list of buttons.
 - GIVEN cards for `public` and for a mode with no text
 - WHEN `/api/content/site` is read
 - THEN neither card is served
+- @e2e exclude covered by PortalSignInTextTest::testACardForPublicOrWithoutTextIsNotServed (phpunit)
 
 ### Requirement: The sign-in page may speak each language of the site
 
@@ -149,6 +150,7 @@ site's own.
 - GIVEN a translation with only a card title and a staff-line label
 - WHEN `/api/content/site` is read
 - THEN that language keeps the site's own intro, card button and staff link
+- @e2e exclude covered by PortalSignInTextTest::testATranslationThatLeavesPartsOutKeepsTheSitesOwn (phpunit)
 
 ### Requirement: The portal may show a status page after a sign-in link is asked for
 
