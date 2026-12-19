@@ -39,7 +39,7 @@ final class ExampleSiteReloadMode {
 	 *
 	 * @return void
 	 */
-	private function __construct(
+	public function __construct(
 		public readonly bool $replacesUnrecorded,
 	) {
 	}//end __construct()

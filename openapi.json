@@ -9158,6 +9158,102 @@
                     }
                 }
             }
+        },
+        "/sites/{portal}/reload": {
+            "post": {
+                "operationId": "site-reload-reload",
+                "summary": "Load a portal's shipped site definition again",
+                "description": "Objects nobody changed since the install take the new definition; objects staff edited are kept and listed under `edited`. Objects installed before fingerprints were kept are listed under `unrecorded` and kept, unless `unrecorded` is `replace`. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "setup"
+                ],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The portal's slug.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9\\-]+$"
+                        }
+                    },
+                    {
+                        "name": "unrecorded",
+                        "in": "query",
+                        "required": false,
+                        "description": "`keep` (default) or `replace`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "keep",
+                                "replace"
+                            ],
+                            "default": "keep"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The site was loaded again.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "`unrecorded` is neither keep nor replace.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No shipped site defines this portal.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "OpenRegister is not available.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {

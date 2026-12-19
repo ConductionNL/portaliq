@@ -24,6 +24,7 @@ namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\ExampleSiteCatalogueInterface;
 use OCA\Portaliq\Kernel\Contracts\ExampleSiteInstallerInterface;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 
 /**
  * Joins the catalogue of example sites to the installer that writes one, so
@@ -47,6 +48,11 @@ class ExampleSiteSetup {
 	 * Outcome: the installer ran.
 	 */
 	public const INSTALLED = 'installed';
+
+	/**
+	 * Outcome: the site was loaded again over the installed portal.
+	 */
+	public const RELOADED = 'reloaded';
 
 	/**
 	 * Constructor.
@@ -111,4 +117,55 @@ class ExampleSiteSetup {
 
 		return ['status' => self::INSTALLED, 'ok' => (($report['ok'] ?? false) === true)];
 	}//end install()
+
+	/**
+	 * Load the shipped declaration of a portal again, through the same
+	 * installer as an install: unchanged objects take the new declaration,
+	 * edited ones are kept and named.
+	 *
+	 * @param string                $portal The portal's slug.
+	 * @param ExampleSiteReloadMode $mode   Whether objects with no install fingerprint are replaced.
+	 *
+	 * @return array<string, mixed> `status`, `ok`, and per schema the keys `replaced`, `edited` and `unrecorded`.
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	public function reload(string $portal, ExampleSiteReloadMode $mode): array {
+		$site = $this->siteOf(portal: $portal);
+		if ($site === null) {
+			return ['status' => self::UNKNOWN, 'ok' => false];
+		}
+
+		$report = $this->installer->install(site: $site, mode: $mode);
+		if (($report['available'] ?? false) === false) {
+			return ['status' => self::UNAVAILABLE, 'ok' => false];
+		}
+
+		return [
+			'status'     => self::RELOADED,
+			'ok'         => (($report['ok'] ?? false) === true),
+			'site'       => (string) ($site['id'] ?? ''),
+			'replaced'   => ($report['replaced'] ?? []),
+			'edited'     => ($report['edited'] ?? []),
+			'unrecorded' => ($report['unrecorded'] ?? []),
+		];
+	}//end reload()
+
+	/**
+	 * The shipped declaration whose portal has this slug.
+	 *
+	 * @param string $portal The portal's slug.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function siteOf(string $portal): ?array {
+		foreach ($this->catalogue->ids() as $id) {
+			$site = $this->catalogue->byId(id: $id);
+			if ($site !== null && (string) ($site['portal']['slug'] ?? '') === $portal) {
+				return $site;
+			}
+		}
+
+		return null;
+	}//end siteOf()
 }//end class
