@@ -224,13 +224,7 @@ class PortalBlockNotes {
 			$out['tone'] = $note['tone'];
 		}
 
-		// `icon`: a Material Design Icons name drawn before the title; on an
-		// inverse note a tile above it (board conduction/PtTickets: the
-		// orange hexagon with the alert sign over "Storing? Bel direct.").
-		$icon = ($note['icon'] ?? null);
-		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
-			$out['icon'] = $icon;
-		}
+		$out += $this->icon(note: $note);
 
 		// `at: top`: in the side column, above the blocks placed there (board
 		// kvk/PtStatus "Termijn" over "Afspraak"). Without it a note stands
@@ -255,6 +249,25 @@ class PortalBlockNotes {
 
 		return $out;
 	}//end placing()
+
+	/**
+	 * The note's `icon`: a Material Design Icons name drawn before the
+	 * title; on an inverse note a tile above it (board conduction/PtTickets:
+	 * the orange hexagon with the alert sign over "Storing? Bel direct.").
+	 * Anything else than such a name is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, string> The icon, only when it is a name.
+	 */
+	private function icon(array $note): array {
+		$icon = ($note['icon'] ?? null);
+		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
+			return ['icon' => $icon];
+		}
+
+		return [];
+	}//end icon()
 
 
 
