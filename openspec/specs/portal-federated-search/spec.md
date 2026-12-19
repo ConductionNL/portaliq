@@ -727,7 +727,7 @@ rate limited.
 - **GIVEN** a term whose closest correction also returns 0 results
 - **WHEN** the suggest route is asked
 - **THEN** it SHALL answer `suggestion` null and the block SHALL offer nothing
-- @e2e exclude covered by SpellingSuggesterTest::testNoSuggestionThatFindsNothing (phpunit; the block shows nothing for a null suggestion)
+- @e2e exclude covered by SpellingSuggesterTest::testNoSuggestionThatFindsNothing (phpunit) and tests/federated-search.spec.mjs suggestionText('') is '' (node)
 
 #### Scenario: Nothing non-public reaches the word list
 - **GIVEN** a draft publication titled "Reorganisatie geheim"
