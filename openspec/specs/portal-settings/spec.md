@@ -110,6 +110,7 @@ A request on a host that matches no verified domain of a published portal MUST g
 - GIVEN reading the published portals fails
 - WHEN a visitor opens the bare address of a portal host
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testAPortalReadThatFailsGetsNoRedirect (phpunit)
 
 ### Requirement: An employee must still reach the sign-in of Nextcloud on a portal host (REQ-HRR-003)
 
@@ -217,3 +218,4 @@ A sign-in's `returnTo` MUST be accepted as a short address when the request host
 - GIVEN the domain `www.gemeente.example` declares `servedAtRoot: true`
 - WHEN a sign-in arrives with `returnTo=/index.php/apps/files`
 - THEN that address is refused
+- @e2e exclude covered by SiteReturnAddressTest::testAHostServedAtRootRefusesWhatIsNotASitePage (phpunit)
