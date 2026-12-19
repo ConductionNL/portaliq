@@ -57,6 +57,7 @@ not found.
 #### Scenario: Co-signing your own request
 - **WHEN** the submitter opens the co-sign link and signs in with the same DigiD
 - **THEN** the portal refuses the co-signature
+- @e2e exclude covered by PortalCosignControllerTest::testEachRefusalHasItsStatus (phpunit)
 
 #### Scenario: A wrong code
 - **WHEN** somebody signs in with DigiD and opens the co-sign page of Sanne's case with a code that is not the one mailed to Henk
@@ -69,6 +70,7 @@ not found.
 #### Scenario: A destination that cannot keep the co-signer
 - **WHEN** Sanne submits a form that needs co-signing whose destination does not declare `intakeObligations`
 - **THEN** the portal refuses the submit as unavailable and no case and no held request exist
+- @e2e exclude covered by PortalIntakeControllerTest::testACoSignedFormTheCaseCannotTakeIsRefusedAndNotDelivered (phpunit)
 
 ### Requirement: A resident can sign in with Yivi and share only what the form asks (REQ-RIF-004)
 
