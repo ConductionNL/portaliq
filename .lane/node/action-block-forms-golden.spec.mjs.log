@@ -1,0 +1,69 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:893876) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/rowAction.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: action-create: closed and open
+ok 1 - action-create: closed and open
+  ---
+  duration_ms: 490.974385
+  type: 'test'
+  ...
+# Subtest: action-create-headless: closed and open
+ok 2 - action-create-headless: closed and open
+  ---
+  duration_ms: 119.181958
+  type: 'test'
+  ...
+# Subtest: action-update-unlabelled: closed and open
+ok 3 - action-update-unlabelled: closed and open
+  ---
+  duration_ms: 275.922289
+  type: 'test'
+  ...
+# Subtest: action-endpoint: closed and open
+ok 4 - action-endpoint: closed and open
+  ---
+  duration_ms: 76.368037
+  type: 'test'
+  ...
+# Subtest: cta-record: closed and open
+ok 5 - cta-record: closed and open
+  ---
+  duration_ms: 43.275983
+  type: 'test'
+  ...
+# Subtest: cta-record-unlabelled: closed and open
+ok 6 - cta-record-unlabelled: closed and open
+  ---
+  duration_ms: 36.91707
+  type: 'test'
+  ...
+# Subtest: cta-endpoint: closed and open
+ok 7 - cta-endpoint: closed and open
+  ---
+  duration_ms: 77.789727
+  type: 'test'
+  ...
+# Subtest: cta-create: closed and open
+ok 8 - cta-create: closed and open
+  ---
+  duration_ms: 41.600812
+  type: 'test'
+  ...
+# Subtest: save the golden
+ok 9 - save the golden
+  ---
+  duration_ms: 49.115698
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11594.448333

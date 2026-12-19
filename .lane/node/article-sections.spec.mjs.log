@@ -1,0 +1,170 @@
+TAP version 13
+# (node:897393) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/articleStatus.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the article given as a prop wins over the one the section read
+ok 1 - the article given as a prop wins over the one the section read
+  ---
+  duration_ms: 7.603189
+  type: 'test'
+  ...
+# Subtest: the body is rendered from markdown, an absent one as empty
+ok 2 - the body is rendered from markdown, an absent one as empty
+  ---
+  duration_ms: 0.61516
+  type: 'test'
+  ...
+# Subtest: the chip, its label and the moves follow the status
+ok 3 - the chip, its label and the moves follow the status
+  ---
+  duration_ms: 6.756194
+  type: 'test'
+  ...
+# Subtest: every status has its own label
+ok 4 - every status has its own label
+  ---
+  duration_ms: 0.79232
+  type: 'test'
+  ...
+# Subtest: the hero image is a web address as given, an app image resolved, a file previewed
+ok 5 - the hero image is a web address as given, an app image resolved, a file previewed
+  ---
+  duration_ms: 6.137629
+  type: 'test'
+  ...
+# Subtest: a new hero image clears the failed state
+ok 6 - a new hero image clears the failed state
+  ---
+  duration_ms: 0.925189
+  type: 'test'
+  ...
+# Subtest: the id comes from the prop, then the article, then the page context, then the route
+ok 7 - the id comes from the prop, then the article, then the page context, then the route
+  ---
+  duration_ms: 4.541366
+  type: 'test'
+  ...
+# Subtest: without an article prop the section reads the article by its id
+ok 8 - without an article prop the section reads the article by its id
+  ---
+  duration_ms: 1.270688
+  type: 'test'
+  ...
+# Subtest: a read without an article leaves none, and a failed read says so
+ok 9 - a read without an article leaves none, and a failed read says so
+  ---
+  duration_ms: 1.083353
+  type: 'test'
+  ...
+# Subtest: the id watcher reads only when no article was given and an id is known
+ok 10 - the id watcher reads only when no article was given and an id is known
+  ---
+  duration_ms: 1.006088
+  type: 'test'
+  ...
+# Subtest: the section listens for page refreshes while it is mounted
+ok 11 - the section listens for page refreshes while it is mounted
+  ---
+  duration_ms: 0.553258
+  type: 'test'
+  ...
+# Subtest: a refresh tells the page, re-reads a section-held article quietly and tells the other widgets
+ok 12 - a refresh tells the page, re-reads a section-held article quietly and tells the other widgets
+  ---
+  duration_ms: 1.117606
+  type: 'test'
+  ...
+# Subtest: a refresh with an article prop leaves the reading to the page
+ok 13 - a refresh with an article prop leaves the reading to the page
+  ---
+  duration_ms: 0.409595
+  type: 'test'
+  ...
+# Subtest: a page refresh re-reads, unless it came from this section, the article is a prop or there is no id
+ok 14 - a page refresh re-reads, unless it came from this section, the article is a prop or there is no id
+  ---
+  duration_ms: 0.742543
+  type: 'test'
+  ...
+# Subtest: a saved edit closes the modal and refreshes
+ok 15 - a saved edit closes the modal and refreshes
+  ---
+  duration_ms: 22.391714
+  type: 'test'
+  ...
+# Subtest: each move has its label, an unknown one its own name
+ok 16 - each move has its label, an unknown one its own name
+  ---
+  duration_ms: 0.736172
+  type: 'test'
+  ...
+# Subtest: publish and archive use their own routes; the rest the transition route
+ok 17 - publish and archive use their own routes; the rest the transition route
+  ---
+  duration_ms: 0.979378
+  type: 'test'
+  ...
+# Subtest: a refused move shows the reason and refreshes nothing
+ok 18 - a refused move shows the reason and refreshes nothing
+  ---
+  duration_ms: 0.56
+  type: 'test'
+  ...
+# Subtest: a move that fails without a reason says it could not be applied
+ok 19 - a move that fails without a reason says it could not be applied
+  ---
+  duration_ms: 0.350869
+  type: 'test'
+  ...
+# Subtest: without an id no move is sent
+ok 20 - without an id no move is sent
+  ---
+  duration_ms: 0.746634
+  type: 'test'
+  ...
+# Subtest: the usage section groups the rows by app, portaliq first
+ok 21 - the usage section groups the rows by app, portaliq first
+  ---
+  duration_ms: 1.072347
+  type: 'test'
+  ...
+# Subtest: the usage section takes a bare list as well as the envelope
+ok 22 - the usage section takes a bare list as well as the envelope
+  ---
+  duration_ms: 0.533334
+  type: 'test'
+  ...
+# Subtest: the usage section reads the id from the page and reads nothing without one
+ok 23 - the usage section reads the id from the page and reads nothing without one
+  ---
+  duration_ms: 0.479402
+  type: 'test'
+  ...
+# Subtest: a failed usage read says so
+ok 24 - a failed usage read says so
+  ---
+  duration_ms: 0.42335
+  type: 'test'
+  ...
+# Subtest: apps and kinds read in words, unknown ones as given
+ok 25 - apps and kinds read in words, unknown ones as given
+  ---
+  duration_ms: 2.885165
+  type: 'test'
+  ...
+# Subtest: the usage section reads once it is mounted
+ok 26 - the usage section reads once it is mounted
+  ---
+  duration_ms: 0.531864
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3741.768698

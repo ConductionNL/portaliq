@@ -1,0 +1,50 @@
+TAP version 13
+# (node:906837) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/e/caseActions.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an open action is a button with its form, a closed one its sentence
+ok 1 - an open action is a button with its form, a closed one its sentence
+  ---
+  duration_ms: 5.253475
+  type: 'test'
+  ...
+# Subtest: a case without case actions draws nothing
+ok 2 - a case without case actions draws nothing
+  ---
+  duration_ms: 0.394911
+  type: 'test'
+  ...
+# Subtest: an open entry without a form is not drawn as a button
+ok 3 - an open entry without a form is not drawn as a button
+  ---
+  duration_ms: 0.40653
+  type: 'test'
+  ...
+# Subtest: the onCase value names the case
+ok 4 - the onCase value names the case
+  ---
+  duration_ms: 6.566949
+  type: 'test'
+  ...
+# Subtest: the receipt gives the reference and where the new case is
+ok 5 - the receipt gives the reference and where the new case is
+  ---
+  duration_ms: 3.167886
+  type: 'test'
+  ...
+# Subtest: a closed window shows the server sentence, any other refusal nothing
+ok 6 - a closed window shows the server sentence, any other refusal nothing
+  ---
+  duration_ms: 0.791118
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 314.217979

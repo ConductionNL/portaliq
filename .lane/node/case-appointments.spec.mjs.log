@@ -1,0 +1,56 @@
+TAP version 13
+# (node:903091) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/mijn/appointmentRows.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the line reads the day, the hour and the place as the board writes it
+ok 1 - the line reads the day, the hour and the place as the board writes it
+  ---
+  duration_ms: 253.506921
+  type: 'test'
+  ...
+# Subtest: the tile is the short month over the day of the month
+ok 2 - the tile is the short month over the day of the month
+  ---
+  duration_ms: 2.612537
+  type: 'test'
+  ...
+# Subtest: the badge says whether the appointment is still to come
+ok 3 - the badge says whether the appointment is still to come
+  ---
+  duration_ms: 0.512634
+  type: 'test'
+  ...
+# Subtest: the rows keep the provider order and drop an appointment without a title
+ok 4 - the rows keep the provider order and drop an appointment without a title
+  ---
+  duration_ms: 1.67573
+  type: 'test'
+  ...
+# Subtest: the block is a lazy mijn block and reads its own route
+ok 5 - the block is a lazy mijn block and reads its own route
+  ---
+  duration_ms: 1.908876
+  type: 'test'
+  ...
+# Subtest: a side-column note may stand above the blocks (at: top)
+ok 6 - a side-column note may stand above the blocks (at: top)
+  ---
+  duration_ms: 2.924014
+  type: 'test'
+  ...
+# Subtest: the kvk portal draws the appointment card in the side column, under Termijn
+ok 7 - the kvk portal draws the appointment card in the side column, under Termijn
+  ---
+  duration_ms: 5.906072
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 797.7565

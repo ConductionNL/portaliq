@@ -1,0 +1,75 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:915958) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/caseQuestions.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: questionOutcome: a 2xx is sent, 404 and 409 are closed, anything else failed
+ok 1 - questionOutcome: a 2xx is sent, 404 and 409 are closed, anything else failed
+  ---
+  duration_ms: 4.891792
+  type: 'test'
+  ...
+# Subtest: caseQuestions keeps only questions with a row, a collection and an action
+ok 2 - caseQuestions keeps only questions with a row, a collection and an action
+  ---
+  duration_ms: 8.906942
+  type: 'test'
+  ...
+# Subtest: questionFields and questionComplete read the action the case app declared
+ok 3 - questionFields and questionComplete read the action the case app declared
+  ---
+  duration_ms: 0.989167
+  type: 'test'
+  ...
+# Subtest: answerQuestion forwards only the declared fields of the proven row
+ok 4 - answerQuestion forwards only the declared fields of the proven row
+  ---
+  duration_ms: 2.557205
+  type: 'test'
+  ...
+# Subtest: site: the question stands in the warning banner with its term and form
+ok 5 - site: the question stands in the warning banner with its term and form
+  ---
+  duration_ms: 8703.749446
+  type: 'test'
+  ...
+# Subtest: site: a sent question reads the sentence and offers no second form
+ok 6 - site: a sent question reads the sentence and offers no second form
+  ---
+  duration_ms: 926.109572
+  type: 'test'
+  ...
+# Subtest: site: the resident answers the question on the case
+ok 7 - site: the resident answers the question on the case
+  ---
+  duration_ms: 2249.184192
+  type: 'test'
+  ...
+# Subtest: site: an empty answer is not sent
+ok 8 - site: an empty answer is not sent
+  ---
+  duration_ms: 3192.912221
+  type: 'test'
+  ...
+# Subtest: site: a refused answer says the question was dealt with and reads the case again
+ok 9 - site: a refused answer says the question was dealt with and reads the case again
+  ---
+  duration_ms: 2900.025454
+  type: 'test'
+  ...
+# Subtest: site: an answer that did not arrive keeps the form and says so
+ok 10 - site: an answer that did not arrive keeps the form and says so
+  ---
+  duration_ms: 2437.715333
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24456.302314

@@ -1,0 +1,39 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:911374) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/mijn/dates.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one page is asked with the words, types, filters, sort, a bounded size and the facets
+ok 1 - one page is asked with the words, types, filters, sort, a bounded size and the facets
+  ---
+  duration_ms: 5.92287
+  type: 'test'
+  ...
+# Subtest: the page size is kept between 5 and 20, 10 when unusable
+ok 2 - the page size is kept between 5 and 20, 10 when unusable
+  ---
+  duration_ms: 23.523056
+  type: 'test'
+  ...
+# Subtest: the facets asked follow the block's choices
+ok 3 - the facets asked follow the block's choices
+  ---
+  duration_ms: 2.080434
+  type: 'test'
+  ...
+# Subtest: an unavailable catalogue is failed, not empty
+ok 4 - an unavailable catalogue is failed, not empty
+  ---
+  duration_ms: 1.447198
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1574.96961

@@ -1,0 +1,27 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:894563) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/fileFieldSubmit.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a tick field draws one checkbox with the sentence as its label
+ok 1 - a tick field draws one checkbox with the sentence as its label
+  ---
+  duration_ms: 2935.871923
+  type: 'test'
+  ...
+# Subtest: the answer true reads as ticked
+ok 2 - the answer true reads as ticked
+  ---
+  duration_ms: 1758.947552
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8701.808611

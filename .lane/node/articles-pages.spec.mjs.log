@@ -1,0 +1,44 @@
+TAP version 13
+# (node:898345) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/articleStatus.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the menu carries Articles under Website, right after News
+ok 1 - the menu carries Articles under Website, right after News
+  ---
+  duration_ms: 1.657111
+  type: 'test'
+  ...
+# Subtest: the index lists articles with title and status, and never opens the object form
+ok 2 - the index lists articles with title and status, and never opens the object form
+  ---
+  duration_ms: 2.686638
+  type: 'test'
+  ...
+# Subtest: the new and detail pages mount the registered article components
+ok 3 - the new and detail pages mount the registered article components
+  ---
+  duration_ms: 0.99681
+  type: 'test'
+  ...
+# Subtest: usages are grouped by the app that reported them, portaliq first
+ok 4 - usages are grouped by the app that reported them, portaliq first
+  ---
+  duration_ms: 18.080158
+  type: 'test'
+  ...
+# Subtest: the lifecycle offers only the declared moves
+ok 5 - the lifecycle offers only the declared moves
+  ---
+  duration_ms: 0.732322
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 481.449634

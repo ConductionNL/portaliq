@@ -1,0 +1,200 @@
+TAP version 13
+# (node:899778) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/mijn/blockNotes.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a block the layout names takes its display, heading and place
+ok 1 - a block the layout names takes its display, heading and place
+  ---
+  duration_ms: 6.730888
+  type: 'test'
+  ...
+# Subtest: the heading follows the page language, its language for a regional code
+ok 2 - the heading follows the page language, its language for a regional code
+  ---
+  duration_ms: 0.719798
+  type: 'test'
+  ...
+# Subtest: an unknown display or place is ignored, and an entry for another app does nothing
+ok 3 - an unknown display or place is ignored, and an entry for another app does nothing
+  ---
+  duration_ms: 0.388175
+  type: 'test'
+  ...
+# Subtest: an entry that names a page lays out the block on that page only
+ok 4 - an entry that names a page lays out the block on that page only
+  ---
+  duration_ms: 0.394385
+  type: 'test'
+  ...
+# Subtest: without a layout the page is the same object
+ok 5 - without a layout the page is the same object
+  ---
+  duration_ms: 0.246944
+  type: 'test'
+  ...
+# Subtest: a page that places nothing is one part, so it draws as before
+ok 6 - a page that places nothing is one part, so it draws as before
+  ---
+  duration_ms: 0.844632
+  type: 'test'
+  ...
+# Subtest: placed blocks stand in top, main and aside, in page order
+ok 7 - placed blocks stand in top, main and aside, in page order
+  ---
+  duration_ms: 1.658728
+  type: 'test'
+  ...
+# Subtest: notes for the side column alone still open the side column
+ok 8 - notes for the side column alone still open the side column
+  ---
+  duration_ms: 0.366588
+  type: 'test'
+  ...
+# Subtest: a note placed aside is not drawn under its block
+ok 9 - a note placed aside is not drawn under its block
+  ---
+  duration_ms: 0.989648
+  type: 'test'
+  ...
+# Subtest: aside notes show where their block is on the page, each line a list item
+ok 10 - aside notes show where their block is on the page, each line a list item
+  ---
+  duration_ms: 1.509335
+  type: 'test'
+  ...
+# Subtest: the ministry portal lays out its case page as board PtCase
+ok 11 - the ministry portal lays out its case page as board PtCase
+  ---
+  duration_ms: 2.360309
+  type: 'test'
+  ...
+# Subtest: the page draws its parts and the side column
+ok 12 - the page draws its parts and the side column
+  ---
+  duration_ms: 1.620978
+  type: 'test'
+  ...
+# Subtest: an entry may hide a block, order blocks and tell two blocks on one collection apart by display (board rijkshuisstijl/PtOverview)
+ok 13 - an entry may hide a block, order blocks and tell two blocks on one collection apart by display (board rijkshuisstijl/PtOverview)
+  ---
+  duration_ms: 1.22487
+  type: 'test'
+  ...
+# Subtest: a portal tells the papers of the shown row from those gathered in one card
+ok 14 - a portal tells the papers of the shown row from those gathered in one card
+  ---
+  duration_ms: 0.598836
+  type: 'test'
+  ...
+# Subtest: a detail block may open on the first row meeting a condition
+ok 15 - a detail block may open on the first row meeting a condition
+  ---
+  duration_ms: 0.490145
+  type: 'test'
+  ...
+# Subtest: a portal may let an open-only cases block list the closed cases too
+ok 16 - a portal may let an open-only cases block list the closed cases too
+  ---
+  duration_ms: 0.282909
+  type: 'test'
+  ...
+# Subtest: a portal may let a tasks block list the unfinished forms too
+ok 17 - a portal may let a tasks block list the unfinished forms too
+  ---
+  duration_ms: 0.25309
+  type: 'test'
+  ...
+# Subtest: an unknown cases display is ignored
+ok 18 - an unknown cases display is ignored
+  ---
+  duration_ms: 0.281803
+  type: 'test'
+  ...
+# Subtest: a cases row takes the line the layout gives it, in the page language (board rijkshuisstijl/PtOverview)
+ok 19 - a cases row takes the line the layout gives it, in the page language (board rijkshuisstijl/PtOverview)
+  ---
+  duration_ms: 125.325804
+  type: 'test'
+  ...
+# Subtest: the case card draws the line and the step line only on a lined row, the number without one
+ok 20 - the case card draws the line and the step line only on a lined row, the number without one
+  ---
+  duration_ms: 0.93702
+  type: 'test'
+  ...
+# Subtest: the Berichtenbox rows take the line "sender · day", a square while unread (board rijkshuisstijl/PtOverview)
+ok 21 - the Berichtenbox rows take the line "sender · day", a square while unread (board rijkshuisstijl/PtOverview)
+  ---
+  duration_ms: 6.709945
+  type: 'test'
+  ...
+# Subtest: a documents block may leave out its add button (record-cards)
+ok 22 - a documents block may leave out its add button (record-cards)
+  ---
+  duration_ms: 2.020674
+  type: 'test'
+  ...
+# Subtest: a case block may leave out its withdraw button
+ok 23 - a case block may leave out its withdraw button
+  ---
+  duration_ms: 8.619385
+  type: 'test'
+  ...
+# Subtest: a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)
+ok 24 - a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)
+  ---
+  duration_ms: 0.496834
+  type: 'test'
+  ...
+# Subtest: a heading link out of the site, or on another block type, is left out
+ok 25 - a heading link out of the site, or on another block type, is left out
+  ---
+  duration_ms: 0.343321
+  type: 'test'
+  ...
+# Subtest: a detail block may leave fields out (omit); other blocks and bad names keep nothing
+ok 26 - a detail block may leave fields out (omit); other blocks and bad names keep nothing
+  ---
+  duration_ms: 4.835595
+  type: 'test'
+  ...
+# Subtest: a steps block may draw only the reached steps with a count line (steps-reached-and-count)
+ok 27 - a steps block may draw only the reached steps with a count line (steps-reached-and-count)
+  ---
+  duration_ms: 1.757917
+  type: 'test'
+  ...
+# Subtest: the reached steps are those done or current; the count fills {done} and {total}
+ok 28 - the reached steps are those done or current; the count fills {done} and {total}
+  ---
+  duration_ms: 0.493623
+  type: 'test'
+  ...
+# Subtest: a tasks block may draw as a checklist whose done rows are ticked (board kvk/PtStatus)
+ok 29 - a tasks block may draw as a checklist whose done rows are ticked (board kvk/PtStatus)
+  ---
+  duration_ms: 0.400659
+  type: 'test'
+  ...
+# Subtest: a block may stand without its heading and a highlight button may be the secondary one
+ok 30 - a block may stand without its heading and a highlight button may be the secondary one
+  ---
+  duration_ms: 1.479325
+  type: 'test'
+  ...
+# Subtest: an inbox or cases block may count its all-link; only true, on those two types
+ok 31 - an inbox or cases block may count its all-link; only true, on those two types
+  ---
+  duration_ms: 2.478309
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 500.455675

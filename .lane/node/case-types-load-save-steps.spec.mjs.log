@@ -1,0 +1,57 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:909168) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/caseTypeVisibility.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: loading reads the portal's case types, columns and fields
+ok 1 - loading reads the portal's case types, columns and fields
+  ---
+  duration_ms: 6.445304
+  type: 'test'
+  ...
+# Subtest: a load answer without parts reads as empty
+ok 2 - a load answer without parts reads as empty
+  ---
+  duration_ms: 0.678609
+  type: 'test'
+  ...
+# Subtest: without a portal nothing is read
+ok 3 - without a portal nothing is read
+  ---
+  duration_ms: 2.640924
+  type: 'test'
+  ...
+# Subtest: a failed load says so
+ok 4 - a failed load says so
+  ---
+  duration_ms: 0.716298
+  type: 'test'
+  ...
+# Subtest: saving sends the hidden list and takes the answer as stored
+ok 5 - saving sends the hidden list and takes the answer as stored
+  ---
+  duration_ms: 1.131952
+  type: 'test'
+  ...
+# Subtest: a failed save says so and keeps the rows
+ok 6 - a failed save says so and keeps the rows
+  ---
+  duration_ms: 0.70716
+  type: 'test'
+  ...
+# Subtest: load and save ask the same address
+ok 7 - load and save ask the same address
+  ---
+  duration_ms: 4.456877
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3301.025477

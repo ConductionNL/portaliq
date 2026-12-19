@@ -1,0 +1,26 @@
+TAP version 13
+# (node:918201) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/pages/collections/collectionLoader.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: nothing is read or stored without a collection, an id or an api that reads
+ok 1 - nothing is read or stored without a collection, an id or an api that reads
+  ---
+  duration_ms: 2.652661
+  type: 'test'
+  ...
+# Subtest: while a read is out the rows stay, then the answer or the failure lands
+ok 2 - while a read is out the rows stay, then the answer or the failure lands
+  ---
+  duration_ms: 10.276905
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.102581

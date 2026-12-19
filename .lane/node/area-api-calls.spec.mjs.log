@@ -1,0 +1,32 @@
+TAP version 13
+# (node:897069) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/areaApi.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: each contact action sends its request
+ok 1 - each contact action sends its request
+  ---
+  duration_ms: 4.018799
+  type: 'test'
+  ...
+# Subtest: each plan action sends its request
+ok 2 - each plan action sends its request
+  ---
+  duration_ms: 5.449692
+  type: 'test'
+  ...
+# Subtest: a plan file is sent with its previous version when there is one
+ok 3 - a plan file is sent with its previous version when there is one
+  ---
+  duration_ms: 56.165275
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381.329082

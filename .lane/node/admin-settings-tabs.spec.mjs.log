@@ -1,0 +1,39 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:896920) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/actionGrants.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General
+ok 1 - the shell draws four tabs, underline, lazy, the tab in the fragment, the version card on General
+  ---
+  duration_ms: 4.201581
+  type: 'test'
+  ...
+# Subtest: every section sits on the tab the board draws it on
+ok 2 - every section sits on the tab the board draws it on
+  ---
+  duration_ms: 0.841067
+  type: 'test'
+  ...
+# Subtest: a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is
+ok 3 - a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is
+  ---
+  duration_ms: 1.240511
+  type: 'test'
+  ...
+# Subtest: every section a connection links to has a tab
+ok 4 - every section a connection links to has a tab
+  ---
+  duration_ms: 5.138355
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5507.664063

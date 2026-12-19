@@ -1,0 +1,86 @@
+TAP version 13
+# (node:900585) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/editor/signedInLanguage.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a visitor who may not edit gets no square at all
+ok 1 - a visitor who may not edit gets no square at all
+  ---
+  duration_ms: 3.270107
+  type: 'test'
+  ...
+# Subtest: outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order
+ok 2 - outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order
+  ---
+  duration_ms: 1.326544
+  type: 'test'
+  ...
+# Subtest: a route without a page offers no edit, and Pagina’s… is the app’s page list
+ok 3 - a route without a page offers no edit, and Pagina’s… is the app’s page list
+  ---
+  duration_ms: 0.541422
+  type: 'test'
+  ...
+# Subtest: a Mijn page offers Pagina bewerken without a page object (mijn-pages-on-grid REQ-MPG-006)
+ok 4 - a Mijn page offers Pagina bewerken without a page object (mijn-pages-on-grid REQ-MPG-006)
+  ---
+  duration_ms: 0.672797
+  type: 'test'
+  ...
+# Subtest: in edit mode: Concept opslaan, Widget toevoegen…, Pagina’s…, Menu…, Annuleren
+ok 5 - in edit mode: Concept opslaan, Widget toevoegen…, Pagina’s…, Menu…, Annuleren
+  ---
+  duration_ms: 0.481854
+  type: 'test'
+  ...
+# Subtest: the menu is English source strings, and every site language translates them
+ok 6 - the menu is English source strings, and every site language translates them
+  ---
+  duration_ms: 127.028142
+  type: 'test'
+  ...
+# Subtest: the square speaks the signed-in editor’s Nextcloud language, not the page’s
+ok 7 - the square speaks the signed-in editor’s Nextcloud language, not the page’s
+  ---
+  duration_ms: 27.343969
+  type: 'test'
+  ...
+# Subtest: cn_edit=1 asks for edit mode, and is taken off the address afterwards
+ok 8 - cn_edit=1 asks for edit mode, and is taken off the address afterwards
+  ---
+  duration_ms: 0.875735
+  type: 'test'
+  ...
+# Subtest: the designer’s link to the site carries cn_edit=1
+ok 9 - the designer’s link to the site carries cn_edit=1
+  ---
+  duration_ms: 3.461859
+  type: 'test'
+  ...
+# Subtest: the shell opens edit mode from the address only once the context said yes
+ok 10 - the shell opens edit mode from the address only once the context said yes
+  ---
+  duration_ms: 18.762179
+  type: 'test'
+  ...
+# Subtest: the square sits in the header row on every header kind, and last in the page without a brand header
+ok 11 - the square sits in the header row on every header kind, and last in the page without a brand header
+  ---
+  duration_ms: 2.554983
+  type: 'test'
+  ...
+# Subtest: in edit mode every square choice goes to the editor
+ok 12 - in edit mode every square choice goes to the editor
+  ---
+  duration_ms: 17.759951
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 797.613379

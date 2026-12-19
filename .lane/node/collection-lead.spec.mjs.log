@@ -1,0 +1,39 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:917620) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/collections/lead.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one matching row fills the one sentence from that row
+ok 1 - one matching row fills the one sentence from that row
+  ---
+  duration_ms: 38.586179
+  type: 'test'
+  ...
+# Subtest: more matching rows read their count
+ok 2 - more matching rows read their count
+  ---
+  duration_ms: 0.495588
+  type: 'test'
+  ...
+# Subtest: no matching row, no lead, a missing text or an empty place say nothing
+ok 3 - no matching row, no lead, a missing text or an empty place say nothing
+  ---
+  duration_ms: 0.421018
+  type: 'test'
+  ...
+# Subtest: the site table opens with the lead
+ok 4 - the site table opens with the lead
+  ---
+  duration_ms: 1529.029544
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3297.403605

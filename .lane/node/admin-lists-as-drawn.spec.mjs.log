@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: PtSubmissions and PtNews name their rows as a 14px name in the main ink
+ok 1 - PtSubmissions and PtNews name their rows as a 14px name in the main ink
+  ---
+  duration_ms: 1.613518
+  type: 'test'
+  ...
+# Subtest: PtApplicationForms starts its rows with an ordinary cell
+ok 2 - PtApplicationForms starts its rows with an ordinary cell
+  ---
+  duration_ms: 0.318131
+  type: 'test'
+  ...
+# Subtest: PtPortals underlines the portal name, as every index list does
+ok 3 - PtPortals underlines the portal name, as every index list does
+  ---
+  duration_ms: 0.280942
+  type: 'test'
+  ...
+# Subtest: PtAccessRequests shows the requester with initials
+ok 4 - PtAccessRequests shows the requester with initials
+  ---
+  duration_ms: 0.325465
+  type: 'test'
+  ...
+# Subtest: the header buttons carry the icons the boards draw
+ok 5 - the header buttons carry the icons the boards draw
+  ---
+  duration_ms: 7.818441
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 572.755523

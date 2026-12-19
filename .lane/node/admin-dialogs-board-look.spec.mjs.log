@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: every dialog renders CnDialog and passes its look prop on
+ok 1 - every dialog renders CnDialog and passes its look prop on
+  ---
+  duration_ms: 105.386022
+  type: 'test'
+  ...
+# Subtest: the media picker is the wide dialog, the others keep the form width
+ok 2 - the media picker is the wide dialog, the others keep the form width
+  ---
+  duration_ms: 6.77942
+  type: 'test'
+  ...
+# Subtest: every spawned dialog goes through spawnLookDialog
+ok 3 - every spawned dialog goes through spawnLookDialog
+  ---
+  duration_ms: 55.480059
+  type: 'test'
+  ...
+# Subtest: spawnLookDialog hands the manifest look over, and an explicit look wins
+ok 4 - spawnLookDialog hands the manifest look over, and an explicit look wins
+  ---
+  duration_ms: 54.055282
+  type: 'test'
+  ...
+# Subtest: the invite, issue and media dialogs carry the boards' context line
+ok 5 - the invite, issue and media dialogs carry the boards' context line
+  ---
+  duration_ms: 60.929224
+  type: 'test'
+  ...
+# Subtest: the media picker draws the library as selectable cards with one action bar
+ok 6 - the media picker draws the library as selectable cards with one action bar
+  ---
+  duration_ms: 0.748669
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 864.841241

@@ -1,0 +1,63 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:903866) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/portalApi.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the API asks the scoped messages route of the open case
+ok 1 - the API asks the scoped messages route of the open case
+  ---
+  duration_ms: 3.4131
+  type: 'test'
+  ...
+# Subtest: a refused or failed messages read is null, not a case without messages
+ok 2 - a refused or failed messages read is null, not a case without messages
+  ---
+  duration_ms: 0.627829
+  type: 'test'
+  ...
+# Subtest: a messages block resolves on its collection with the ask action it names
+ok 3 - a messages block resolves on its collection with the ask action it names
+  ---
+  duration_ms: 1.497974
+  type: 'test'
+  ...
+# Subtest: the ask button is a cta that carries the open case, worded per language
+ok 4 - the ask button is a cta that carries the open case, worded per language
+  ---
+  duration_ms: 0.661007
+  type: 'test'
+  ...
+# Subtest: messages run newest first, undated ones last, none dropped or changed
+ok 5 - messages run newest first, undated ones last, none dropped or changed
+  ---
+  duration_ms: 1.470567
+  type: 'test'
+  ...
+# Subtest: each message says who wrote it
+ok 6 - each message says who wrote it
+  ---
+  duration_ms: 0.341571
+  type: 'test'
+  ...
+# Subtest: the block renders the messages under the heading, newest first, the answer marked unread
+ok 7 - the block renders the messages under the heading, newest first, the answer marked unread
+  ---
+  duration_ms: 389.085344
+  type: 'test'
+  ...
+# Subtest: a case without messages says so; a failed read says it failed
+ok 8 - a case without messages says so; a failed read says it failed
+  ---
+  duration_ms: 123.251727
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1111.011054

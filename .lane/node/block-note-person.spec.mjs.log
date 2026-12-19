@@ -1,0 +1,62 @@
+TAP version 13
+# (node:899839) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/mijn/blockNotes.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: initials are the first letters of the first and last word
+ok 1 - initials are the first letters of the first and last word
+  ---
+  duration_ms: 3.418064
+  type: 'test'
+  ...
+# Subtest: a person note draws the person, the sentence and the button
+ok 2 - a person note draws the person, the sentence and the button
+  ---
+  duration_ms: 2.918518
+  type: 'test'
+  ...
+# Subtest: the line under the name is left out when its value is empty
+ok 3 - the line under the name is left out when its value is empty
+  ---
+  duration_ms: 0.552908
+  type: 'test'
+  ...
+# Subtest: a person note whose person the record does not name draws nothing
+ok 4 - a person note whose person the record does not name draws nothing
+  ---
+  duration_ms: 0.388303
+  type: 'test'
+  ...
+# Subtest: an action without a label, or a bad action name, draws no button
+ok 5 - an action without a label, or a bad action name, draws no button
+  ---
+  duration_ms: 0.546729
+  type: 'test'
+  ...
+# Subtest: a note with an in-site route keeps its link and no action
+ok 6 - a note with an in-site route keeps its link and no action
+  ---
+  duration_ms: 0.277549
+  type: 'test'
+  ...
+# Subtest: rows notes are unchanged: a row whose value is empty is still left out
+ok 7 - rows notes are unchanged: a row whose value is empty is still left out
+  ---
+  duration_ms: 0.612267
+  type: 'test'
+  ...
+# Subtest: Mijn KVK shows who handles the case as a person with a question button
+ok 8 - Mijn KVK shows who handles the case as a person with a question button
+  ---
+  duration_ms: 7.236584
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182.677993

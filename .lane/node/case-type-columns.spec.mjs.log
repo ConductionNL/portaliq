@@ -1,0 +1,70 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# [Vue warn]: Missing required prop: "t" 
+#   at <CollectionTable collection= {
+#   kind: 'cases',
+#   columns: [
+#     { field: 'title', label: 'Zaak' },
+#     {
+#       field: 'permitProof',
+#       label: 'Vergunningsbewijs',
+#       render: 'link'
+#     }
+#   ]
+# } objects= [
+#   {
+#     id: 'a',
+#     title: 'Parkeren',
+#     permitProof: 'https://zuiddrecht.nl/wallet/aanbod/8f2c1d',
+#     _columns: { permitProof: [Object] }
+#   },
+#   {
+#     id: 'b',
+#     title: 'Afval',
+#     permitProof: 'https://zuiddrecht.nl/wallet/aanbod/8f2c1d'
+#   }
+# ] locale="nl" > 
+#   at <App>
+# (node:907894) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/caseTypeColumns.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a row with settings for its case type reads the column as set
+ok 1 - a row with settings for its case type reads the column as set
+  ---
+  duration_ms: 2.306468
+  type: 'test'
+  ...
+# Subtest: the record page follows the settings, and `_columns` is not a field
+ok 2 - the record page follows the settings, and `_columns` is not a field
+  ---
+  duration_ms: 3.423463
+  type: 'test'
+  ...
+# Subtest: one table draws a QR toggle on the set row and a link on the other
+ok 3 - one table draws a QR toggle on the set row and a link on the other
+  ---
+  duration_ms: 759.653765
+  type: 'test'
+  ...
+# Subtest: the admin rows start from what is stored and a save sends only chosen columns
+ok 4 - the admin rows start from what is stored and a save sends only chosen columns
+  ---
+  duration_ms: 1.447379
+  type: 'test'
+  ...
+# Subtest: the admin section previews a QR column with nextcloud-vue's CnQrCode
+ok 5 - the admin section previews a QR column with nextcloud-vue's CnQrCode
+  ---
+  duration_ms: 1.995719
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1769.332331

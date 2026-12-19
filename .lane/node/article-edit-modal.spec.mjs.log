@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: a new article starts blank, in Dutch, with no tags or links
+ok 1 - a new article starts blank, in Dutch, with no tags or links
+  ---
+  duration_ms: 5.192913
+  type: 'test'
+  ...
+# Subtest: an edited article starts from its own fields
+ok 2 - an edited article starts from its own fields
+  ---
+  duration_ms: 0.739006
+  type: 'test'
+  ...
+# Subtest: editing the links never changes the article it was opened with
+ok 3 - editing the links never changes the article it was opened with
+  ---
+  duration_ms: 0.751685
+  type: 'test'
+  ...
+# Subtest: tags or links that are no list start empty
+ok 4 - tags or links that are no list start empty
+  ---
+  duration_ms: 0.550566
+  type: 'test'
+  ...
+# Subtest: the language choice offers Dutch and English and falls back to Dutch
+ok 5 - the language choice offers Dutch and English and falls back to Dutch
+  ---
+  duration_ms: 1.59117
+  type: 'test'
+  ...
+# Subtest: only an article with a title can be saved, and not while it saves
+ok 6 - only an article with a title can be saved, and not while it saves
+  ---
+  duration_ms: 0.641299
+  type: 'test'
+  ...
+# Subtest: the payload splits the tags, drops the empty ones and carries the links
+ok 7 - the payload splits the tags, drops the empty ones and carries the links
+  ---
+  duration_ms: 0.702274
+  type: 'test'
+  ...
+# Subtest: a new article is created and the saved one emitted
+ok 8 - a new article is created and the saved one emitted
+  ---
+  duration_ms: 0.783665
+  type: 'test'
+  ...
+# Subtest: an edited article is updated on its own id
+ok 9 - an edited article is updated on its own id
+  ---
+  duration_ms: 0.856288
+  type: 'test'
+  ...
+# Subtest: an article without an id is updated on its uuid, else its @self id
+ok 10 - an article without an id is updated on its uuid, else its @self id
+  ---
+  duration_ms: 0.872996
+  type: 'test'
+  ...
+# Subtest: nothing is sent without a title
+ok 11 - nothing is sent without a title
+  ---
+  duration_ms: 0.482322
+  type: 'test'
+  ...
+# Subtest: a refused save shows the server's reason and emits nothing
+ok 12 - a refused save shows the server's reason and emits nothing
+  ---
+  duration_ms: 0.519925
+  type: 'test'
+  ...
+# Subtest: a save that fails without a reason says the article could not be saved
+ok 13 - a save that fails without a reason says the article could not be saved
+  ---
+  duration_ms: 74.187841
+  type: 'test'
+  ...
+# Subtest: the hero picker offers one image file and fills the hero with its path
+ok 14 - the hero picker offers one image file and fills the hero with its path
+  ---
+  duration_ms: 1.020133
+  type: 'test'
+  ...
+# Subtest: a single picked node is taken as it comes
+ok 15 - a single picked node is taken as it comes
+  ---
+  duration_ms: 0.364805
+  type: 'test'
+  ...
+# Subtest: closing the picker keeps the hero and shows no error
+ok 16 - closing the picker keeps the hero and shows no error
+  ---
+  duration_ms: 0.503259
+  type: 'test'
+  ...
+# Subtest: a picker that fails says so and keeps the hero
+ok 17 - a picker that fails says so and keeps the hero
+  ---
+  duration_ms: 0.614846
+  type: 'test'
+  ...
+# Subtest: picking nothing keeps the hero
+ok 18 - picking nothing keeps the hero
+  ---
+  duration_ms: 0.426906
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2807.107519

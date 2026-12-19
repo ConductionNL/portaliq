@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: the overview routes answer at the admin controller
+ok 1 - the overview routes answer at the admin controller
+  ---
+  duration_ms: 1.628234
+  type: 'test'
+  ...
+# Subtest: the KPI row holds the board's four figures, opening with visitors and availability
+ok 2 - the KPI row holds the board's four figures, opening with visitors and availability
+  ---
+  duration_ms: 1.939914
+  type: 'test'
+  ...
+# Subtest: the availability card lists each portal of last month
+ok 3 - the availability card lists each portal of last month
+  ---
+  duration_ms: 0.497811
+  type: 'test'
+  ...
+# Subtest: the traffic card holds four figures and the most viewed pages
+ok 4 - the traffic card holds four figures and the most viewed pages
+  ---
+  duration_ms: 0.601417
+  type: 'test'
+  ...
+# Subtest: the right column reads availability, traffic, pages, then Mijn Zuiddrecht nu
+ok 5 - the right column reads availability, traffic, pages, then Mijn Zuiddrecht nu
+  ---
+  duration_ms: 0.532006
+  type: 'test'
+  ...
+# Subtest: the traffic card and Mijn Zuiddrecht nu show their titles, as the board draws them
+ok 6 - the traffic card and Mijn Zuiddrecht nu show their titles, as the board draws them
+  ---
+  duration_ms: 0.329091
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.622999

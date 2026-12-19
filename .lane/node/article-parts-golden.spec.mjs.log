@@ -1,0 +1,68 @@
+TAP version 13
+# (node:897368) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/widgets/nlNewsArticle/article.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: parts: plain
+ok 1 - parts: plain
+  ---
+  duration_ms: 13.761106
+  type: 'test'
+  ...
+# Subtest: parts: facts
+ok 2 - parts: facts
+  ---
+  duration_ms: 0.835364
+  type: 'test'
+  ...
+# Subtest: parts: mixed-list
+ok 3 - parts: mixed-list
+  ---
+  duration_ms: 0.303255
+  type: 'test'
+  ...
+# Subtest: parts: facts-first-and-last
+ok 4 - parts: facts-first-and-last
+  ---
+  duration_ms: 0.31849
+  type: 'test'
+  ...
+# Subtest: parts: blank-blocks
+ok 5 - parts: blank-blocks
+  ---
+  duration_ms: 0.424128
+  type: 'test'
+  ...
+# Subtest: parts: two-markdown-around-facts
+ok 6 - parts: two-markdown-around-facts
+  ---
+  duration_ms: 0.325266
+  type: 'test'
+  ...
+# Subtest: parts: empty
+ok 7 - parts: empty
+  ---
+  duration_ms: 0.355173
+  type: 'test'
+  ...
+# Subtest: no body
+ok 8 - no body
+  ---
+  duration_ms: 0.382544
+  type: 'test'
+  ...
+# Subtest: save the golden
+ok 9 - save the golden
+  ---
+  duration_ms: 5.138657
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 730.410923

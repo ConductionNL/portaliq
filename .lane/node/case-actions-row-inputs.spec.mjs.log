@@ -1,0 +1,122 @@
+TAP version 13
+# (node:902115) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/rowAction.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the row declares the inputs, and only well-formed ones are asked
+ok 1 - the row declares the inputs, and only well-formed ones are asked
+  ---
+  duration_ms: 5.284429
+  type: 'test'
+  ...
+# Subtest: an action is offered only where its field equals the value, and the reason shows elsewhere
+ok 2 - an action is offered only where its field equals the value, and the reason shows elsewhere
+  ---
+  duration_ms: 0.639669
+  type: 'test'
+  ...
+# Subtest: the table shows no button on an unavailable row, and the reason instead
+ok 3 - the table shows no button on an unavailable row, and the reason instead
+  ---
+  duration_ms: 699.604426
+  type: 'test'
+  ...
+# Subtest: the confirmation step shows the contribution's words and sends the typed inputs
+ok 4 - the confirmation step shows the contribution's words and sends the typed inputs
+  ---
+  duration_ms: 1175.511813
+  type: 'test'
+  ...
+# Subtest: without a sentence from the target the contribution's success text, then ours
+ok 5 - without a sentence from the target the contribution's success text, then ours
+  ---
+  duration_ms: 645.395662
+  type: 'test'
+  ...
+# Subtest: a refusal names its inputs, stays open, and the next try can still be sent
+ok 6 - a refusal names its inputs, stays open, and the next try can still be sent
+  ---
+  duration_ms: 334.40849
+  type: 'test'
+  ...
+# Subtest: the server's own required marker reads as a sentence
+ok 7 - the server's own required marker reads as a sentence
+  ---
+  duration_ms: 239.02169
+  type: 'test'
+  ...
+# Subtest: the answer's words are read defensively
+ok 8 - the answer's words are read defensively
+  ---
+  duration_ms: 4.557772
+  type: 'test'
+  ...
+# Subtest: an action with files offers a file input and sends the chosen files
+ok 9 - an action with files offers a file input and sends the chosen files
+  ---
+  duration_ms: 609.842068
+  type: 'test'
+  ...
+# Subtest: too many or too large files are refused before anything is sent
+ok 10 - too many or too large files are refused before anything is sent
+  ---
+  duration_ms: 703.457304
+  type: 'test'
+  ...
+# Subtest: an action without files shows no file input and sends no upload
+ok 11 - an action without files shows no file input and sends no upload
+  ---
+  duration_ms: 630.789725
+  type: 'test'
+  ...
+# Subtest: the multipart body carries the answers as fields and the files under the declared field
+ok 12 - the multipart body carries the answers as fields and the files under the declared field
+  ---
+  duration_ms: 170.317664
+  type: 'test'
+  ...
+# Subtest: a declared field with a static options provider is a select of those options
+ok 13 - a declared field with a static options provider is a select of those options
+  ---
+  duration_ms: 178.454156
+  type: 'test'
+  ...
+# Subtest: a member cancels and says why: the picked reason is forwarded
+ok 14 - a member cancels and says why: the picked reason is forwarded
+  ---
+  duration_ms: 537.351575
+  type: 'test'
+  ...
+# Subtest: a member cancels without a reason: the forward carries no reasonCode
+ok 15 - a member cancels without a reason: the forward carries no reasonCode
+  ---
+  duration_ms: 199.023523
+  type: 'test'
+  ...
+# Subtest: a required declared field left empty is said under it and nothing is sent
+ok 16 - a required declared field left empty is said under it and nothing is sent
+  ---
+  duration_ms: 354.337231
+  type: 'test'
+  ...
+# Subtest: the target's refusal of a declared field shows under it and the dialog stays open
+ok 17 - the target's refusal of a declared field shows under it and the dialog stays open
+  ---
+  duration_ms: 414.703227
+  type: 'test'
+  ...
+# Subtest: declared fields and row inputs travel together; file and hidden fields are not asked
+ok 18 - declared fields and row inputs travel together; file and hidden fields are not asked
+  ---
+  duration_ms: 301.010483
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8307.275011

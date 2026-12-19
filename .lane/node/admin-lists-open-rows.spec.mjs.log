@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: an invitation still open (sent or opened) is tinted as asking for attention
+ok 1 - an invitation still open (sent or opened) is tinted as asking for attention
+  ---
+  duration_ms: 3.225825
+  type: 'test'
+  ...
+# Subtest: an access request awaiting a decision is tinted as asking for attention
+ok 2 - an access request awaiting a decision is tinted as asking for attention
+  ---
+  duration_ms: 0.369913
+  type: 'test'
+  ...
+# Subtest: the invitation states take the board's pill tones and a sent one reads Sent
+ok 3 - the invitation states take the board's pill tones and a sent one reads Sent
+  ---
+  duration_ms: 0.469927
+  type: 'test'
+  ...
+# Subtest: the address carries the audience as its second line, in words
+ok 4 - the address carries the audience as its second line, in words
+  ---
+  duration_ms: 0.32184
+  type: 'test'
+  ...
+# Subtest: the inviter is named, not shown as an account id
+ok 5 - the inviter is named, not shown as an account id
+  ---
+  duration_ms: 0.218883
+  type: 'test'
+  ...
+# Subtest: an answered access request names who answered and when, under its state
+ok 6 - an answered access request names who answered and when, under its state
+  ---
+  duration_ms: 0.277137
+  type: 'test'
+  ...
+# Subtest: an access request reads Open, Approved or Refused, as the list's tabs do
+ok 7 - an access request reads Open, Approved or Refused, as the list's tabs do
+  ---
+  duration_ms: 0.334977
+  type: 'test'
+  ...
+# Subtest: the requester stands beside the grey initials chip, as dossiq draws a person
+ok 8 - the requester stands beside the grey initials chip, as dossiq draws a person
+  ---
+  duration_ms: 0.193044
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 834.631931

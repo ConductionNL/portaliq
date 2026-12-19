@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: the list reads one page of articles with the page size in the query
+ok 1 - the list reads one page of articles with the page size in the query
+  ---
+  duration_ms: 3.696549
+  type: 'test'
+  ...
+# Subtest: the list asks for a hundred articles unless told otherwise
+ok 2 - the list asks for a hundred articles unless told otherwise
+  ---
+  duration_ms: 0.642059
+  type: 'test'
+  ...
+# Subtest: the page size is encoded, so it cannot add a parameter of its own
+ok 3 - the page size is encoded, so it cannot add a parameter of its own
+  ---
+  duration_ms: 0.535471
+  type: 'test'
+  ...
+# Subtest: a list answer without data is an empty list
+ok 4 - a list answer without data is an empty list
+  ---
+  duration_ms: 0.49764
+  type: 'test'
+  ...
+# Subtest: the usages are read for one article and the envelope is returned whole
+ok 5 - the usages are read for one article and the envelope is returned whole
+  ---
+  duration_ms: 1.164824
+  type: 'test'
+  ...
+# Subtest: a new article is posted with its fields and the created article answered
+ok 6 - a new article is posted with its fields and the created article answered
+  ---
+  duration_ms: 0.891299
+  type: 'test'
+  ...
+# Subtest: a change is patched onto the article it names
+ok 7 - a change is patched onto the article it names
+  ---
+  duration_ms: 0.653254
+  type: 'test'
+  ...
+# Subtest: publish and archive have their own routes and send no body
+ok 8 - publish and archive have their own routes and send no body
+  ---
+  duration_ms: 0.60658
+  type: 'test'
+  ...
+# Subtest: the other moves go through the transition route with the move named in the body
+ok 9 - the other moves go through the transition route with the move named in the body
+  ---
+  duration_ms: 0.840516
+  type: 'test'
+  ...
+# Subtest: a write answer without an article is null, never the envelope
+ok 10 - a write answer without an article is null, never the envelope
+  ---
+  duration_ms: 3.457822
+  type: 'test'
+  ...
+# Subtest: a refused call reaches the caller as the error axios raised
+ok 11 - a refused call reaches the caller as the error axios raised
+  ---
+  duration_ms: 2.51317
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 550.049676

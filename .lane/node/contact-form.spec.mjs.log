@@ -1,0 +1,63 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:918873) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/portalApi.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: signed out: no form, the sign-in routes, and nothing is read
+ok 1 - signed out: no form, the sign-in routes, and nothing is read
+  ---
+  duration_ms: 1527.012534
+  type: 'test'
+  ...
+# Subtest: signed out: every sign-in way reads the theme link colour
+ok 2 - signed out: every sign-in way reads the theme link colour
+  ---
+  duration_ms: 522.229144
+  type: 'test'
+  ...
+# Subtest: load finds the create action of the named app and shows the form
+ok 3 - load finds the create action of the named app and shows the form
+  ---
+  duration_ms: 349.886501
+  type: 'test'
+  ...
+# Subtest: "Naar Mijn vragen" keeps the site's own address under the app path
+ok 4 - "Naar Mijn vragen" keeps the site's own address under the app path
+  ---
+  duration_ms: 416.615547
+  type: 'test'
+  ...
+# Subtest: the block says what happened after a question was sent
+ok 5 - the block says what happened after a question was sent
+  ---
+  duration_ms: 307.10015
+  type: 'test'
+  ...
+# Subtest: the form reads in the page language, and its optional mark is spaced
+ok 6 - the form reads in the page language, and its optional mark is spaced
+  ---
+  duration_ms: 518.652398
+  type: 'test'
+  ...
+# Subtest: contactForm is a registered block the host feeds portal, session and ways
+ok 7 - contactForm is a registered block the host feeds portal, session and ways
+  ---
+  duration_ms: 5373.406795
+  type: 'test'
+  ...
+# Subtest: the example contact page binds to the question action pipelinq contributes
+ok 8 - the example contact page binds to the question action pipelinq contributes
+  ---
+  duration_ms: 63.67486
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10834.850754

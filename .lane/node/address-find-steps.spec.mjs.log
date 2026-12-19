@@ -1,0 +1,39 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:895747) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/forms/address.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a whole address with the lookup on takes the register's street and town
+ok 1 - a whole address with the lookup on takes the register's street and town
+  ---
+  duration_ms: 5.084029
+  type: 'test'
+  ...
+# Subtest: the lookup off, or an address that is not whole, asks nothing
+ok 2 - the lookup off, or an address that is not whole, asks nothing
+  ---
+  duration_ms: 1.000118
+  type: 'test'
+  ...
+# Subtest: a miss changes nothing
+ok 3 - a miss changes nothing
+  ---
+  duration_ms: 0.997237
+  type: 'test'
+  ...
+# Subtest: an address changed while the register was asked is left alone
+ok 4 - an address changed while the register was asked is left alone
+  ---
+  duration_ms: 6.418519
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3730.596751

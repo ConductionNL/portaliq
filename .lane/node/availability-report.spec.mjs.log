@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: the Reports hub offers the report
+ok 1 - the Reports hub offers the report
+  ---
+  duration_ms: 1.817478
+  type: 'test'
+  ...
+# Subtest: the portal is a page filter over the published portals, by slug
+ok 2 - the portal is a page filter over the published portals, by slug
+  ---
+  duration_ms: 1.174032
+  type: 'test'
+  ...
+# Subtest: three KPI cards read the summary of the chosen portal
+ok 3 - three KPI cards read the summary of the chosen portal
+  ---
+  duration_ms: 0.855712
+  type: 'test'
+  ...
+# Subtest: the months and the outages are tables side by side, the note under the outages
+ok 4 - the months and the outages are tables side by side, the note under the outages
+  ---
+  duration_ms: 0.982332
+  type: 'test'
+  ...
+# Subtest: Download sits in the header and downloads the chosen portal
+ok 5 - Download sits in the header and downloads the chosen portal
+  ---
+  duration_ms: 0.700933
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.811114

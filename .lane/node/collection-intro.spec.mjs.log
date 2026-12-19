@@ -1,0 +1,38 @@
+TAP version 13
+# (node:917597) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/collectionIntro.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a collection's intro is its text, trimmed, or ''
+ok 1 - a collection's intro is its text, trimmed, or ''
+  ---
+  duration_ms: 1.978035
+  type: 'test'
+  ...
+# Subtest: My cases reads the intros of the cases collections, once each
+ok 2 - My cases reads the intros of the cases collections, once each
+  ---
+  duration_ms: 2.009912
+  type: 'test'
+  ...
+# Subtest: the collection renderer shows the intro as text above the collection's table
+ok 3 - the collection renderer shows the intro as text above the collection's table
+  ---
+  duration_ms: 5.80272
+  type: 'test'
+  ...
+# Subtest: My cases shows the intros as text under its heading
+ok 4 - My cases shows the intros as text under its heading
+  ---
+  duration_ms: 1.347677
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 437.098091

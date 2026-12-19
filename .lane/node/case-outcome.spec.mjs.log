@@ -1,0 +1,45 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:904291) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/caseOutcome.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an ended case shows the label and the explanation above the status steps
+ok 1 - an ended case shows the label and the explanation above the status steps
+  ---
+  duration_ms: 1482.825634
+  type: 'test'
+  ...
+# Subtest: a label without an explanation shows the label alone
+ok 2 - a label without an explanation shows the label alone
+  ---
+  duration_ms: 326.722043
+  type: 'test'
+  ...
+# Subtest: a reference is never an outcome: a uuid, a URL or a $ref object
+ok 3 - a reference is never an outcome: a uuid, a URL or a $ref object
+  ---
+  duration_ms: 358.342175
+  type: 'test'
+  ...
+# Subtest: a running case has no outcome yet
+ok 4 - a running case has no outcome yet
+  ---
+  duration_ms: 273.590955
+  type: 'test'
+  ...
+# Subtest: a collection without an outcome declaration shows none
+ok 5 - a collection without an outcome declaration shows none
+  ---
+  duration_ms: 253.884727
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3382.208761

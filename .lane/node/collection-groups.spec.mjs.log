@@ -1,0 +1,80 @@
+TAP version 13
+# (node:917552) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/collectionGroups.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rows are grouped per child, headed by the child's name
+ok 1 - rows are grouped per child, headed by the child's name
+  ---
+  duration_ms: 22.807224
+  type: 'test'
+  ...
+# Subtest: one child, or no group field, renders ungrouped
+ok 2 - one child, or no group field, renders ungrouped
+  ---
+  duration_ms: 0.550247
+  type: 'test'
+  ...
+# Subtest: a value without a name shows as it is, and rows without a value go last
+ok 3 - a value without a name shows as it is, and rows without a value go last
+  ---
+  duration_ms: 0.857353
+  type: 'test'
+  ...
+# Subtest: a name falls back from given and family name to name and title
+ok 4 - a name falls back from given and family name to name and title
+  ---
+  duration_ms: 0.496992
+  type: 'test'
+  ...
+# Subtest: the names come from the contribution's guardianAudience children
+ok 5 - the names come from the contribution's guardianAudience children
+  ---
+  duration_ms: 0.669371
+  type: 'test'
+  ...
+# Subtest: the site page groups a collection that declares groupByField
+ok 6 - the site page groups a collection that declares groupByField
+  ---
+  duration_ms: 2.354925
+  type: 'test'
+  ...
+# Subtest: groupOrder 'rows': the group of the first row comes first
+ok 7 - groupOrder 'rows': the group of the first row comes first
+  ---
+  duration_ms: 7.834561
+  type: 'test'
+  ...
+# Subtest: without groupOrder the groups read in the order of their headings
+ok 8 - without groupOrder the groups read in the order of their headings
+  ---
+  duration_ms: 0.71666
+  type: 'test'
+  ...
+# Subtest: groupOrder 'rows' still puts rows without a value last
+ok 9 - groupOrder 'rows' still puts rows without a value last
+  ---
+  duration_ms: 0.95678
+  type: 'test'
+  ...
+# Subtest: groupOrderOf reads 'rows' only, everything else is 'heading'
+ok 10 - groupOrderOf reads 'rows' only, everything else is 'heading'
+  ---
+  duration_ms: 0.834624
+  type: 'test'
+  ...
+# Subtest: the site page passes the collection group order to groupRows
+ok 11 - the site page passes the collection group order to groupRows
+  ---
+  duration_ms: 1.672812
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 474.462642

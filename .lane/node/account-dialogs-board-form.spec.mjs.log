@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: both dialogs pick the audience from the shared options
+ok 1 - both dialogs pick the audience from the shared options
+  ---
+  duration_ms: 24.694729
+  type: 'test'
+  ...
+# Subtest: an audience the options do not know is kept
+ok 2 - an audience the options do not know is kept
+  ---
+  duration_ms: 0.458258
+  type: 'test'
+  ...
+# Subtest: the issue-account fields sit in a two-column grid, the check spanning it
+ok 3 - the issue-account fields sit in a two-column grid, the check spanning it
+  ---
+  duration_ms: 1.850921
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1104.47408

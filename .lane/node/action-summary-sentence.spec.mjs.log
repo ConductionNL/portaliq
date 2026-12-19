@@ -1,0 +1,50 @@
+TAP version 13
+# (node:895160) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/forms/summary.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the answers read as one sentence, by phrase, then option label
+ok 1 - the answers read as one sentence, by phrase, then option label
+  ---
+  duration_ms: 2.187208
+  type: 'test'
+  ...
+# Subtest: no sentence until every answer it names is given
+ok 2 - no sentence until every answer it names is given
+  ---
+  duration_ms: 0.48923
+  type: 'test'
+  ...
+# Subtest: a typed answer stands as typed, a list joins, and the sentence opens with a capital
+ok 3 - a typed answer stands as typed, a list joins, and the sentence opens with a capital
+  ---
+  duration_ms: 0.605985
+  type: 'test'
+  ...
+# Subtest: the sentence is text, never markup
+ok 4 - the sentence is text, never markup
+  ---
+  duration_ms: 2.050239
+  type: 'test'
+  ...
+# Subtest: a date answer reads as a day in words, and a phrase still wins
+ok 5 - a date answer reads as a day in words, and a phrase still wins
+  ---
+  duration_ms: 157.802579
+  type: 'test'
+  ...
+# Subtest: the form reads the sentence from answerSummary, never from the tile summary (decision 127)
+ok 6 - the form reads the sentence from answerSummary, never from the tile summary (decision 127)
+  ---
+  duration_ms: 1.105754
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1397.235729

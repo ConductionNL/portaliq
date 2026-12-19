@@ -1,0 +1,68 @@
+TAP version 13
+# (node:921029) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/lib/datasetViews.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a reader switches a bar chart to a table: one row per group with its value
+ok 1 - a reader switches a bar chart to a table: one row per group with its value
+  ---
+  duration_ms: 97.343955
+  type: 'test'
+  ...
+# Subtest: a sum chart names its value column after y
+ok 2 - a sum chart names its value column after y
+  ---
+  duration_ms: 1.01231
+  type: 'test'
+  ...
+# Subtest: a map reads as a table of its points, label and coordinates
+ok 3 - a map reads as a table of its points, label and coordinates
+  ---
+  duration_ms: 6.79139
+  type: 'test'
+  ...
+# Subtest: a table view keeps only its own columns, in its order
+ok 4 - a table view keeps only its own columns, in its order
+  ---
+  duration_ms: 0.769669
+  type: 'test'
+  ...
+# Subtest: later pages of a table view read the rows endpoint with the page and its size
+ok 5 - later pages of a table view read the rows endpoint with the page and its size
+  ---
+  duration_ms: 0.86668
+  type: 'test'
+  ...
+# Subtest: only tables with readable views are listed, views in their saved order
+ok 6 - only tables with readable views are listed, views in their saved order
+  ---
+  duration_ms: 0.792079
+  type: 'test'
+  ...
+# Subtest: bars stand on the baseline, the highest reaches the top of the plot
+ok 7 - bars stand on the baseline, the highest reaches the top of the plot
+  ---
+  duration_ms: 0.791685
+  type: 'test'
+  ...
+# Subtest: a line runs through one dot per group, left to right
+ok 8 - a line runs through one dot per group, left to right
+  ---
+  duration_ms: 0.765723
+  type: 'test'
+  ...
+# Subtest: every string the views read is in both bundles
+ok 9 - every string the views read is in both bundles
+  ---
+  duration_ms: 1.355068
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 397.986202

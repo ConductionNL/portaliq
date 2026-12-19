@@ -1,0 +1,74 @@
+TAP version 13
+# (node:917536) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/collections/cells.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a row id is its own, its uuid or its envelope id
+ok 1 - a row id is its own, its uuid or its envelope id
+  ---
+  duration_ms: 2.233748
+  type: 'test'
+  ...
+# Subtest: declared columns keep their own label, render and value labels, else the field config
+ok 2 - declared columns keep their own label, render and value labels, else the field config
+  ---
+  duration_ms: 2.933621
+  type: 'test'
+  ...
+# Subtest: without declared columns every field of the rows shows, minus the envelope and identifier-only fields
+ok 3 - without declared columns every field of the rows shows, minus the envelope and identifier-only fields
+  ---
+  duration_ms: 1.598519
+  type: 'test'
+  ...
+# Subtest: a derived column carries its field config value labels
+ok 4 - a derived column carries its field config value labels
+  ---
+  duration_ms: 0.74425
+  type: 'test'
+  ...
+# Subtest: detail fields follow the declared list, else the row, with column or config labels
+ok 5 - detail fields follow the declared list, else the row, with column or config labels
+  ---
+  duration_ms: 0.915427
+  type: 'test'
+  ...
+# Subtest: a field config is the collection's own object for that field, else none
+ok 6 - a field config is the collection's own object for that field, else none
+  ---
+  duration_ms: 0.333888
+  type: 'test'
+  ...
+# Subtest: a scalar reads as yes or no, a number, a date, nothing for an identifier, else itself
+ok 7 - a scalar reads as yes or no, a number, a date, nothing for an identifier, else itself
+  ---
+  duration_ms: 48.748661
+  type: 'test'
+  ...
+# Subtest: a value label is the declared non-blank label of a string or number value
+ok 8 - a value label is the declared non-blank label of a string or number value
+  ---
+  duration_ms: 0.574838
+  type: 'test'
+  ...
+# Subtest: a QR cell takes wallet and web addresses, makes a path absolute, and nothing else
+ok 9 - a QR cell takes wallet and web addresses, makes a path absolute, and nothing else
+  ---
+  duration_ms: 1.770366
+  type: 'test'
+  ...
+# Subtest: a field config format writes a plate with its dashes and an amount in euros
+ok 10 - a field config format writes a plate with its dashes and an amount in euros
+  ---
+  duration_ms: 2.117273
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 358.913818

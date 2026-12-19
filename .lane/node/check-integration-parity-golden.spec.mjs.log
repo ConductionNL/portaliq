@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: check-integration-parity matches the golden record
+ok 1 - check-integration-parity matches the golden record
+  ---
+  duration_ms: 1811.156263
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1987.101307

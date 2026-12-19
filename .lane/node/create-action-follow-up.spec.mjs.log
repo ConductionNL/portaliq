@@ -1,0 +1,56 @@
+TAP version 13
+# (node:920480) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/createFollowUp.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: followUpOf keeps a whole follow-up on a create and nothing else
+ok 1 - followUpOf keeps a whole follow-up on a create and nothing else
+  ---
+  duration_ms: 2.452912
+  type: 'test'
+  ...
+# Subtest: runFollowUp forwards the row action on the new record through its collection
+ok 2 - runFollowUp forwards the row action on the new record through its collection
+  ---
+  duration_ms: 2.05421
+  type: 'test'
+  ...
+# Subtest: the form offers the second button and the note beside its submit button
+ok 3 - the form offers the second button and the note beside its submit button
+  ---
+  duration_ms: 2085.899299
+  type: 'test'
+  ...
+# Subtest: a form without a follow-up has one button and no note
+ok 4 - a form without a follow-up has one button and no note
+  ---
+  duration_ms: 1068.628512
+  type: 'test'
+  ...
+# Subtest: the submit button creates the record and runs the follow-up on it
+ok 5 - the submit button creates the record and runs the follow-up on it
+  ---
+  duration_ms: 657.732833
+  type: 'test'
+  ...
+# Subtest: the second button creates the record only
+ok 6 - the second button creates the record only
+  ---
+  duration_ms: 406.440519
+  type: 'test'
+  ...
+# Subtest: a follow-up that does not go through keeps the record and says so
+ok 7 - a follow-up that does not go through keeps the record and says so
+  ---
+  duration_ms: 339.588929
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5167.445433

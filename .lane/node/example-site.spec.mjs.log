@@ -1,0 +1,362 @@
+TAP version 13
+# (node:921364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/widgets/nlAccordion/meta.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a site ships, and each file names itself
+ok 1 - a site ships, and each file names itself
+  ---
+  duration_ms: 2.222961
+  type: 'test'
+  ...
+# Subtest: the Zuiddrecht site holds what the design shows
+ok 2 - the Zuiddrecht site holds what the design shows
+  ---
+  duration_ms: 2.389458
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: every object fits the schema it is imported into
+ok 3 - mijn-commonground.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 1.684659
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: the portal is one a visitor can open
+ok 4 - mijn-commonground.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.31352
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: what tells objects apart is unique
+ok 5 - mijn-commonground.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.572053
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: every widget is one the site renders, with props it takes
+ok 6 - mijn-commonground.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 0.715349
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: every link leads to a page of the site or the own area
+ok 7 - mijn-commonground.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 1.844798
+  type: 'test'
+  ...
+# Subtest: mijn-commonground.json: the text follows the house style
+ok 8 - mijn-commonground.json: the text follows the house style
+  ---
+  duration_ms: 2.516428
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: every object fits the schema it is imported into
+ok 9 - mijn-conduction.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 1.028548
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: the portal is one a visitor can open
+ok 10 - mijn-conduction.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.706928
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: what tells objects apart is unique
+ok 11 - mijn-conduction.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.410507
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: every widget is one the site renders, with props it takes
+ok 12 - mijn-conduction.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 0.242383
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: every link leads to a page of the site or the own area
+ok 13 - mijn-conduction.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 0.576488
+  type: 'test'
+  ...
+# Subtest: mijn-conduction.json: the text follows the house style
+ok 14 - mijn-conduction.json: the text follows the house style
+  ---
+  duration_ms: 0.737757
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: every object fits the schema it is imported into
+ok 15 - mijn-kvk.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 1.478456
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: the portal is one a visitor can open
+ok 16 - mijn-kvk.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.143861
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: what tells objects apart is unique
+ok 17 - mijn-kvk.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.181545
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: every widget is one the site renders, with props it takes
+ok 18 - mijn-kvk.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 0.388046
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: every link leads to a page of the site or the own area
+ok 19 - mijn-kvk.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 1.052268
+  type: 'test'
+  ...
+# Subtest: mijn-kvk.json: the text follows the house style
+ok 20 - mijn-kvk.json: the text follows the house style
+  ---
+  duration_ms: 5.339802
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: every object fits the schema it is imported into
+ok 21 - mijn-lindenmark.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 5.045447
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: the portal is one a visitor can open
+ok 22 - mijn-lindenmark.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.122199
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: what tells objects apart is unique
+ok 23 - mijn-lindenmark.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.358922
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: every widget is one the site renders, with props it takes
+ok 24 - mijn-lindenmark.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 3.811093
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: every link leads to a page of the site or the own area
+ok 25 - mijn-lindenmark.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 7.239562
+  type: 'test'
+  ...
+# Subtest: mijn-lindenmark.json: the text follows the house style
+ok 26 - mijn-lindenmark.json: the text follows the house style
+  ---
+  duration_ms: 9.839338
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: every object fits the schema it is imported into
+ok 27 - mijn-zuidwaard.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 2.555765
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: the portal is one a visitor can open
+ok 28 - mijn-zuidwaard.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.173827
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: what tells objects apart is unique
+ok 29 - mijn-zuidwaard.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.328817
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: every widget is one the site renders, with props it takes
+ok 30 - mijn-zuidwaard.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 1.67322
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: every link leads to a page of the site or the own area
+ok 31 - mijn-zuidwaard.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 3.956101
+  type: 'test'
+  ...
+# Subtest: mijn-zuidwaard.json: the text follows the house style
+ok 32 - mijn-zuidwaard.json: the text follows the house style
+  ---
+  duration_ms: 6.358941
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: every object fits the schema it is imported into
+ok 33 - mijnoverheid-voorbeeld.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 1.201778
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: the portal is one a visitor can open
+ok 34 - mijnoverheid-voorbeeld.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.210605
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: what tells objects apart is unique
+ok 35 - mijnoverheid-voorbeeld.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.36131
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: every widget is one the site renders, with props it takes
+ok 36 - mijnoverheid-voorbeeld.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 0.755495
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: every link leads to a page of the site or the own area
+ok 37 - mijnoverheid-voorbeeld.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 1.054805
+  type: 'test'
+  ...
+# Subtest: mijnoverheid-voorbeeld.json: the text follows the house style
+ok 38 - mijnoverheid-voorbeeld.json: the text follows the house style
+  ---
+  duration_ms: 1.988509
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: every object fits the schema it is imported into
+ok 39 - open-publicaties.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 0.610281
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: the portal is one a visitor can open
+ok 40 - open-publicaties.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.18696
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: what tells objects apart is unique
+ok 41 - open-publicaties.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.312517
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: every widget is one the site renders, with props it takes
+ok 42 - open-publicaties.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 0.492171
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: every link leads to a page of the site or the own area
+ok 43 - open-publicaties.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 0.717438
+  type: 'test'
+  ...
+# Subtest: open-publicaties.json: the text follows the house style
+ok 44 - open-publicaties.json: the text follows the house style
+  ---
+  duration_ms: 0.393461
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: every object fits the schema it is imported into
+ok 45 - zuiddrecht.json: every object fits the schema it is imported into
+  ---
+  duration_ms: 2.176759
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: the portal is one a visitor can open
+ok 46 - zuiddrecht.json: the portal is one a visitor can open
+  ---
+  duration_ms: 0.255517
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: what tells objects apart is unique
+ok 47 - zuiddrecht.json: what tells objects apart is unique
+  ---
+  duration_ms: 0.539572
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: every widget is one the site renders, with props it takes
+ok 48 - zuiddrecht.json: every widget is one the site renders, with props it takes
+  ---
+  duration_ms: 4.32237
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: every link leads to a page of the site or the own area
+ok 49 - zuiddrecht.json: every link leads to a page of the site or the own area
+  ---
+  duration_ms: 4.656622
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: the text follows the house style
+ok 50 - zuiddrecht.json: the text follows the house style
+  ---
+  duration_ms: 4.38583
+  type: 'test'
+  ...
+# Subtest: a link in a link list or a button link is the site's own address
+ok 51 - a link in a link list or a button link is the site's own address
+  ---
+  duration_ms: 6.26345
+  type: 'test'
+  ...
+# Subtest: the current menu item may sit in the line under the menu
+ok 52 - the current menu item may sit in the line under the menu
+  ---
+  duration_ms: 2.801058
+  type: 'test'
+  ...
+# Subtest: the Zuiddrecht site offers its three ways in as the Inloggen board shows
+ok 53 - the Zuiddrecht site offers its three ways in as the Inloggen board shows
+  ---
+  duration_ms: 0.709048
+  type: 'test'
+  ...
+# Subtest: the own area carries the name the portal gives it
+ok 54 - the own area carries the name the portal gives it
+  ---
+  duration_ms: 11.0164
+  type: 'test'
+  ...
+# Subtest: a trail keeps its own room under the menu line
+ok 55 - a trail keeps its own room under the menu line
+  ---
+  duration_ms: 2.000182
+  type: 'test'
+  ...
+# Subtest: the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards draw it
+ok 56 - the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards draw it
+  ---
+  duration_ms: 0.521875
+  type: 'test'
+  ...
+# Subtest: the Zuiddrecht site names its organisation and no placeholder text
+ok 57 - the Zuiddrecht site names its organisation and no placeholder text
+  ---
+  duration_ms: 2.738652
+  type: 'test'
+  ...
+# Subtest: a page opened for one record ends its trail on that record, as the menu names it
+ok 58 - a page opened for one record ends its trail on that record, as the menu names it
+  ---
+  duration_ms: 1.124428
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 405.078259

@@ -1,0 +1,176 @@
+TAP version 13
+# (node:899854) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/mijn/blockNotes.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the note under its block, in Dutch
+ok 1 - the note under its block, in Dutch
+  ---
+  duration_ms: 4.590044
+  type: 'test'
+  ...
+# Subtest: in English, also for en-GB
+ok 2 - in English, also for en-GB
+  ---
+  duration_ms: 0.727125
+  type: 'test'
+  ...
+# Subtest: another app or another block gets no note
+ok 3 - another app or another block gets no note
+  ---
+  duration_ms: 4.27322
+  type: 'test'
+  ...
+# Subtest: no notes, no text, or a link that leaves the site
+ok 4 - no notes, no text, or a link that leaves the site
+  ---
+  duration_ms: 0.663406
+  type: 'test'
+  ...
+# Subtest: Mijn Zuidwaard places the maintenance contract under the installations, nl and en
+ok 5 - Mijn Zuidwaard places the maintenance contract under the installations, nl and en
+  ---
+  duration_ms: 5.952341
+  type: 'test'
+  ...
+# Subtest: the page draws the note under a collection block or a detail card
+ok 6 - the page draws the note under a collection block or a detail card
+  ---
+  duration_ms: 1.826858
+  type: 'test'
+  ...
+# Subtest: the term counts its days from the first filled start to the deadline
+ok 7 - the term counts its days from the first filled start to the deadline
+  ---
+  duration_ms: 37.395239
+  type: 'test'
+  ...
+# Subtest: the term card in Dutch and English
+ok 8 - the term card in Dutch and English
+  ---
+  duration_ms: 2.555577
+  type: 'test'
+  ...
+# Subtest: who sees the case: one row per line, a line without its value left out
+ok 9 - who sees the case: one row per line, a line without its value left out
+  ---
+  duration_ms: 1.069978
+  type: 'test'
+  ...
+# Subtest: no record, or nothing left to show, draws no note; a plain note is untouched
+ok 10 - no record, or nothing left to show, draws no note; a plain note is untouched
+  ---
+  duration_ms: 1.259583
+  type: 'test'
+  ...
+# Subtest: the page fills its side-column notes from the open record
+ok 11 - the page fills its side-column notes from the open record
+  ---
+  duration_ms: 1.414224
+  type: 'test'
+  ...
+# Subtest: the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en
+ok 12 - the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en
+  ---
+  duration_ms: 3.643187
+  type: 'test'
+  ...
+# Subtest: a side-column note without a record names the viewer and draws its lines as terms (board rijkshuisstijl/PtOverview)
+ok 13 - a side-column note without a record names the viewer and draws its lines as terms (board rijkshuisstijl/PtOverview)
+  ---
+  duration_ms: 0.658057
+  type: 'test'
+  ...
+# Subtest: a plain note without a placeholder or display comes back as it is
+ok 14 - a plain note without a placeholder or display comes back as it is
+  ---
+  duration_ms: 0.274241
+  type: 'test'
+  ...
+# Subtest: a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate
+ok 15 - a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate
+  ---
+  duration_ms: 22.3773
+  type: 'test'
+  ...
+# Subtest: the mandates read as one list in the page language, each label once
+ok 16 - the mandates read as one list in the page language, each label once
+  ---
+  duration_ms: 0.54591
+  type: 'test'
+  ...
+# Subtest: a note without emptyText whose every line is left out draws nothing
+ok 17 - a note without emptyText whose every line is left out draws nothing
+  ---
+  duration_ms: 0.258003
+  type: 'test'
+  ...
+# Subtest: the page passes the mandates held to its side-column notes, and the note draws the bold parts
+ok 18 - the page passes the mandates held to its side-column notes, and the note draws the bold parts
+  ---
+  duration_ms: 1.763053
+  type: 'test'
+  ...
+# Subtest: an overview note fills {address} from the registered details and drops the line without one
+ok 19 - an overview note fills {address} from the registered details and drops the line without one
+  ---
+  duration_ms: 3.161996
+  type: 'test'
+  ...
+# Subtest: the page asks for the registered details only when a note shows {address}
+ok 20 - the page asks for the registered details only when a note shows {address}
+  ---
+  duration_ms: 10.409566
+  type: 'test'
+  ...
+# Subtest: an overview note fills {bsn} with the masked BSN and drops the line without one
+ok 21 - an overview note fills {bsn} with the masked BSN and drops the line without one
+  ---
+  duration_ms: 3.068021
+  type: 'test'
+  ...
+# Subtest: Mijn Zuidwaard notes the direct debit under the payment card
+ok 22 - Mijn Zuidwaard notes the direct debit under the payment card
+  ---
+  duration_ms: 4.022978
+  type: 'test'
+  ...
+# Subtest: Mijn Zuidwaard says how to change the e-mail address under the Contact card
+ok 23 - Mijn Zuidwaard says how to change the e-mail address under the Contact card
+  ---
+  duration_ms: 3.537935
+  type: 'test'
+  ...
+# Subtest: Mijn Zuidwaard notes what withdrawing does under the consents
+ok 24 - Mijn Zuidwaard notes what withdrawing does under the consents
+  ---
+  duration_ms: 2.116232
+  type: 'test'
+  ...
+# Subtest: a line may link in the site or open a call to action of the page
+ok 25 - a line may link in the site or open a call to action of the page
+  ---
+  duration_ms: 0.776638
+  type: 'test'
+  ...
+# Subtest: the ministry portal links in gebreke stellen and intrekken in Uw rechten, nl and en
+ok 26 - the ministry portal links in gebreke stellen and intrekken in Uw rechten, nl and en
+  ---
+  duration_ms: 2.152398
+  type: 'test'
+  ...
+# Subtest: a line's action opens what the case screen offers, also without its withdraw button
+ok 27 - a line's action opens what the case screen offers, also without its withdraw button
+  ---
+  duration_ms: 2.208769
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 331.170054

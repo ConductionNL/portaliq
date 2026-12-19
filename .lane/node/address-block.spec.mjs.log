@@ -1,0 +1,57 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:895232) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/components/forms/address.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the register is asked only for a whole postcode and number
+ok 1 - the register is asked only for a whole postcode and number
+  ---
+  duration_ms: 1.998141
+  type: 'test'
+  ...
+# Subtest: a lookup fills street and town, but never over what the resident typed
+ok 2 - a lookup fills street and town, but never over what the resident typed
+  ---
+  duration_ms: 1.403544
+  type: 'test'
+  ...
+# Subtest: lookupAddress reads the route and turns every failure into null
+ok 3 - lookupAddress reads the route and turns every failure into null
+  ---
+  duration_ms: 2.218293
+  type: 'test'
+  ...
+# Subtest: the block says what is missing, and reads on one line
+ok 4 - the block says what is missing, and reads on one line
+  ---
+  duration_ms: 0.631561
+  type: 'test'
+  ...
+# Subtest: an address field starts as an empty block
+ok 5 - an address field starts as an empty block
+  ---
+  duration_ms: 0.604144
+  type: 'test'
+  ...
+# Subtest: site: the block renders the board labels, the found sentence only after a hit
+ok 6 - site: the block renders the board labels, the found sentence only after a hit
+  ---
+  duration_ms: 1023.425901
+  type: 'test'
+  ...
+# Subtest: AddressNL asks the register on blur only when the lookup is on, and keeps hand edits
+ok 7 - AddressNL asks the register on blur only when the lookup is on, and keeps hand edits
+  ---
+  duration_ms: 525.964686
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3192.070703

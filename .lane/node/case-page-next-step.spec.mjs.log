@@ -1,0 +1,111 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:905135) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/casePage.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: tasksOfCase keeps the open tasks of this case, soonest first, and no other
+ok 1 - tasksOfCase keeps the open tasks of this case, soonest first, and no other
+  ---
+  duration_ms: 3.492635
+  type: 'test'
+  ...
+# Subtest: a collection without caseField, and a closed row, add no task
+ok 2 - a collection without caseField, and a closed row, add no task
+  ---
+  duration_ms: 0.325942
+  type: 'test'
+  ...
+# Subtest: the banner names the earliest due day and the legal decision date
+ok 3 - the banner names the earliest due day and the legal decision date
+  ---
+  duration_ms: 95.898242
+  type: 'test'
+  ...
+# Subtest: site: one open task shows the banner with a link to the task; another case's task shows none
+ok 4 - site: one open task shows the banner with a link to the task; another case's task shows none
+  ---
+  duration_ms: 4169.919102
+  type: 'test'
+  ...
+# Subtest: site: a failed task read says so and never shows an empty banner
+ok 5 - site: a failed task read says so and never shows an empty banner
+  ---
+  duration_ms: 1598.891207
+  type: 'test'
+  ...
+# Subtest: loadTasks marks the list failed when one collection cannot be read
+ok 6 - loadTasks marks the list failed when one collection cannot be read
+  ---
+  duration_ms: 606.844213
+  type: 'test'
+  ...
+# Subtest: decisionDateRows shows each date only when set
+ok 7 - decisionDateRows shows each date only when set
+  ---
+  duration_ms: 1.85024
+  type: 'test'
+  ...
+# Subtest: site: Gegevens shows both dates, or only the one that is set
+ok 8 - site: Gegevens shows both dates, or only the one that is set
+  ---
+  duration_ms: 643.7234
+  type: 'test'
+  ...
+# Subtest: the case card takes the legal decision date as its due day
+ok 9 - the case card takes the legal decision date as its due day
+  ---
+  duration_ms: 2.138109
+  type: 'test'
+  ...
+# Subtest: the button follows the case type: a task that is open, a page, an action that is offered
+ok 10 - the button follows the case type: a task that is open, a page, an action that is offered
+  ---
+  duration_ms: 1.167649
+  type: 'test'
+  ...
+# Subtest: site: the current step shows its button and the next step in grey
+ok 11 - site: the current step shows its button and the next step in grey
+  ---
+  duration_ms: 615.669929
+  type: 'test'
+  ...
+# Subtest: a task takes its due day from the field the collection names
+ok 12 - a task takes its due day from the field the collection names
+  ---
+  duration_ms: 1.506435
+  type: 'test'
+  ...
+# Subtest: site: the block above the steps (display outcome) shows the banner of a running case
+ok 13 - site: the block above the steps (display outcome) shows the banner of a running case
+  ---
+  duration_ms: 977.015813
+  type: 'test'
+  ...
+# Subtest: site: the case screen at the bottom (display actions) draws no second banner
+ok 14 - site: the case screen at the bottom (display actions) draws no second banner
+  ---
+  duration_ms: 300.698055
+  type: 'test'
+  ...
+# Subtest: a question without a title reads under its summary
+ok 15 - a question without a title reads under its summary
+  ---
+  duration_ms: 0.532309
+  type: 'test'
+  ...
+# Subtest: site: the block above the steps (display outcome) shows the step's button, without a status label
+ok 16 - site: the block above the steps (display outcome) shows the step's button, without a status label
+  ---
+  duration_ms: 877.429978
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11514.869343

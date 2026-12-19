@@ -1,0 +1,38 @@
+TAP version 13
+# (node:893677) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/site/pages/e/index.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a key the shell lacks is answered from the account strings, in the page language
+ok 1 - a key the shell lacks is answered from the account strings, in the page language
+  ---
+  duration_ms: 3.00458
+  type: 'test'
+  ...
+# Subtest: the wrapped page gets the falling-back t and only the props it declares
+ok 2 - the wrapped page gets the falling-back t and only the props it declares
+  ---
+  duration_ms: 35.784557
+  type: 'test'
+  ...
+# Subtest: every account page loader wraps its page
+ok 3 - every account page loader wraps its page
+  ---
+  duration_ms: 1.568708
+  type: 'test'
+  ...
+# Subtest: an example mandate is named by its party, not by a sentence
+ok 4 - an example mandate is named by its party, not by a sentence
+  ---
+  duration_ms: 47.808412
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1361.891839

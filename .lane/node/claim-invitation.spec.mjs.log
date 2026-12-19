@@ -1,0 +1,135 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:917395) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/claimInvitation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the secret is read from the fragment, stripped from the address and kept
+ok 1 - the secret is read from the fragment, stripped from the address and kept
+  ---
+  duration_ms: 3.971535
+  type: 'test'
+  ...
+# Subtest: another fragment is left alone
+ok 2 - another fragment is left alone
+  ---
+  duration_ms: 0.637389
+  type: 'test'
+  ...
+# Subtest: a browser without storage does not throw
+ok 3 - a browser without storage does not throw
+  ---
+  duration_ms: 0.426411
+  type: 'test'
+  ...
+# Subtest: without a kept invitation nothing is asked and nothing is shown
+ok 4 - without a kept invitation nothing is asked and nothing is shown
+  ---
+  duration_ms: 0.484006
+  type: 'test'
+  ...
+# Subtest: a visitor who is not signed in is asked to sign in, and the invitation is kept
+ok 5 - a visitor who is not signed in is asked to sign in, and the invitation is kept
+  ---
+  duration_ms: 0.564659
+  type: 'test'
+  ...
+# Subtest: signed in, the invitation is handed back once and forgotten
+ok 6 - signed in, the invitation is handed back once and forgotten
+  ---
+  duration_ms: 0.618701
+  type: 'test'
+  ...
+# Subtest: a dead invitation is one sentence and is forgotten
+ok 7 - a dead invitation is one sentence and is forgotten
+  ---
+  duration_ms: 0.586423
+  type: 'test'
+  ...
+# Subtest: each refusal has its own sentence, and an unknown one a general sentence
+ok 8 - each refusal has its own sentence, and an unknown one a general sentence
+  ---
+  duration_ms: 0.224645
+  type: 'test'
+  ...
+# Subtest: an answer about the caller keeps the invitation; an answer about the invitation forgets it (review L6)
+ok 9 - an answer about the caller keeps the invitation; an answer about the invitation forgets it (review L6)
+  ---
+  duration_ms: 0.937986
+  type: 'test'
+  ...
+# Subtest: a server that could not be reached keeps the invitation for the next page
+ok 10 - a server that could not be reached keeps the invitation for the next page
+  ---
+  duration_ms: 0.695792
+  type: 'test'
+  ...
+# Subtest: every sentence is in both site bundles, without an em-dash
+ok 11 - every sentence is in both site bundles, without an em-dash
+  ---
+  duration_ms: 4.266528
+  type: 'test'
+  ...
+# Subtest: the shell keeps the secret at boot, redeems it before the account loads and forgets it at sign-out
+ok 12 - the shell keeps the secret at boot, redeems it before the account loads and forgets it at sign-out
+  ---
+  duration_ms: 3.538775
+  type: 'test'
+  ...
+# Subtest: the API adapter posts the secret to the redeem route
+ok 13 - the API adapter posts the secret to the redeem route
+  ---
+  duration_ms: 1.770983
+  type: 'test'
+  ...
+# Subtest: a reissued bearer from a claim is stored, and a refusal stores nothing
+ok 14 - a reissued bearer from a claim is stored, and a refusal stores nothing
+  ---
+  duration_ms: 0.885103
+  type: 'test'
+  ...
+# Subtest: the shell reads the session again after a claim, before the account loads
+ok 15 - the shell reads the session again after a claim, before the account loads
+  ---
+  duration_ms: 2.19632
+  type: 'test'
+  ...
+# Subtest: a typed code has its own sentences, and shares the lock and trust sentences
+ok 16 - a typed code has its own sentences, and shares the lock and trust sentences
+  ---
+  duration_ms: 0.393993
+  type: 'test'
+  ...
+# Subtest: the form asks for the code with a label, and shows an outcome with its role
+ok 17 - the form asks for the code with a label, and shows an outcome with its role
+  ---
+  duration_ms: 2416.985296
+  type: 'test'
+  ...
+# Subtest: submitting posts the trimmed code once, reports a right code and keeps a wrong one in the field
+ok 18 - submitting posts the trimmed code once, reports a right code and keeps a wrong one in the field
+  ---
+  duration_ms: 42.793002
+  type: 'test'
+  ...
+# Subtest: "My account" carries the form, and a right code has the shell show the sentence and read the account again
+ok 19 - "My account" carries the form, and a right code has the shell show the sentence and read the account again
+  ---
+  duration_ms: 2.391135
+  type: 'test'
+  ...
+# Subtest: the sentences of the code form are in both site bundles, without an em-dash
+ok 20 - the sentences of the code form are in both site bundles, without an em-dash
+  ---
+  duration_ms: 31.746745
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3337.479389

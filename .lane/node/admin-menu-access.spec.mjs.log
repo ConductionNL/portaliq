@@ -1,0 +1,74 @@
+TAP version 13
+# (node:896547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/adminAccess.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a teacher sees the dashboard, News, Conversations and the documentation, and no administration
+ok 1 - a teacher sees the dashboard, News, Conversations and the documentation, and no administration
+  ---
+  duration_ms: 62.522496
+  type: 'test'
+  ...
+# Subtest: a missing answer gives no administration either
+ok 2 - a missing answer gives no administration either
+  ---
+  duration_ms: 1.612531
+  type: 'test'
+  ...
+# Subtest: each flag opens its own pages
+ok 3 - each flag opens its own pages
+  ---
+  duration_ms: 1.758803
+  type: 'test'
+  ...
+# Subtest: an administrator sees every entry
+ok 4 - an administrator sees every entry
+  ---
+  duration_ms: 0.616546
+  type: 'test'
+  ...
+# Subtest: a page hidden from the menu does not open by its address
+ok 5 - a page hidden from the menu does not open by its address
+  ---
+  duration_ms: 0.715177
+  type: 'test'
+  ...
+# Subtest: only access predicates are read by the guard
+ok 6 - only access predicates are read by the guard
+  ---
+  duration_ms: 0.383505
+  type: 'test'
+  ...
+# Subtest: a non-administrator reads the Portals list from the administrable-portals endpoint
+ok 7 - a non-administrator reads the Portals list from the administrable-portals endpoint
+  ---
+  duration_ms: 0.718402
+  type: 'test'
+  ...
+# Subtest: a non-administrator is not offered New portal, which only an administrator may use
+ok 8 - a non-administrator is not offered New portal, which only an administrator may use
+  ---
+  duration_ms: 0.788867
+  type: 'test'
+  ...
+# Subtest: an instance administrator keeps the Portals list as declared
+ok 9 - an instance administrator keeps the Portals list as declared
+  ---
+  duration_ms: 0.856704
+  type: 'test'
+  ...
+# Subtest: only the Portals list narrows
+ok 10 - only the Portals list narrows
+  ---
+  duration_ms: 1.865875
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1878.71641

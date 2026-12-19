@@ -1,0 +1,68 @@
+TAP version 13
+# (node:891850) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/accessibilityMeasure.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the five tags are the ones the e2e suite uses
+ok 1 - the five tags are the ones the e2e suite uses
+  ---
+  duration_ms: 72.386603
+  type: 'test'
+  ...
+# Subtest: a page that cannot be framed is posted as not measured
+ok 2 - a page that cannot be framed is posted as not measured
+  ---
+  duration_ms: 1.508054
+  type: 'test'
+  ...
+# Subtest: a run measures each page in turn and keeps only what the server stores
+ok 3 - a run measures each page in turn and keeps only what the server stores
+  ---
+  duration_ms: 4.691615
+  type: 'test'
+  ...
+# Subtest: the frame asks for the measurement of this portal
+ok 4 - the frame asks for the measurement of this portal
+  ---
+  duration_ms: 5.668387
+  type: 'test'
+  ...
+# Subtest: the admin refuses an A or B claim without an audit
+ok 5 - the admin refuses an A or B claim without an audit
+  ---
+  duration_ms: 1.011816
+  type: 'test'
+  ...
+# Subtest: the calls name the portal and report a refusal in its own words
+ok 6 - the calls name the portal and report a refusal in its own words
+  ---
+  duration_ms: 5.592358
+  type: 'test'
+  ...
+# Subtest: axe-core is a lazy admin chunk and never enters the site
+ok 7 - axe-core is a lazy admin chunk and never enters the site
+  ---
+  duration_ms: 5.44908
+  type: 'test'
+  ...
+# Subtest: the widget sits on the portal page and is registered
+ok 8 - the widget sits on the portal page and is registered
+  ---
+  duration_ms: 80.966369
+  type: 'test'
+  ...
+# Subtest: the frame gets the published axe-core text, not a rebuilt function source
+ok 9 - the frame gets the published axe-core text, not a rebuilt function source
+  ---
+  duration_ms: 7.206729
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1067.617836

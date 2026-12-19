@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: there is at least one shipped example-set fragment
+ok 1 - there is at least one shipped example-set fragment
+  ---
+  duration_ms: 2.738739
+  type: 'test'
+  ...
+# Subtest: frankendesk.json: names its example residents, their site and the way in
+ok 2 - frankendesk.json: names its example residents, their site and the way in
+  ---
+  duration_ms: 0.844776
+  type: 'test'
+  ...
+# Subtest: frankendesk.json: the residents' portal accounts fit the portalAccount schema
+ok 3 - frankendesk.json: the residents' portal accounts fit the portalAccount schema
+  ---
+  duration_ms: 0.439481
+  type: 'test'
+  ...
+# Subtest: frankendesk.json: every object is well formed and every placeholder can be filled
+ok 4 - frankendesk.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 5.718932
+  type: 'test'
+  ...
+# Subtest: frankendesk.json: the texts follow the house rules
+ok 5 - frankendesk.json: the texts follow the house rules
+  ---
+  duration_ms: 3.044273
+  type: 'test'
+  ...
+# Subtest: kvk.json: names its example residents, their site and the way in
+ok 6 - kvk.json: names its example residents, their site and the way in # SKIP no exampleResident
+  ---
+  duration_ms: 0.209134
+  type: 'test'
+  ...
+# Subtest: kvk.json: the residents' portal accounts fit the portalAccount schema
+ok 7 - kvk.json: the residents' portal accounts fit the portalAccount schema # SKIP no exampleResident
+  ---
+  duration_ms: 0.334393
+  type: 'test'
+  ...
+# Subtest: kvk.json: every object is well formed and every placeholder can be filled
+ok 8 - kvk.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 0.45011
+  type: 'test'
+  ...
+# Subtest: kvk.json: the texts follow the house rules
+ok 9 - kvk.json: the texts follow the house rules
+  ---
+  duration_ms: 0.885914
+  type: 'test'
+  ...
+# Subtest: voorbeeldzaken.json: names its example residents, their site and the way in
+ok 10 - voorbeeldzaken.json: names its example residents, their site and the way in
+  ---
+  duration_ms: 0.642656
+  type: 'test'
+  ...
+# Subtest: voorbeeldzaken.json: the residents' portal accounts fit the portalAccount schema
+ok 11 - voorbeeldzaken.json: the residents' portal accounts fit the portalAccount schema
+  ---
+  duration_ms: 0.56021
+  type: 'test'
+  ...
+# Subtest: voorbeeldzaken.json: every object is well formed and every placeholder can be filled
+ok 12 - voorbeeldzaken.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 2.788043
+  type: 'test'
+  ...
+# Subtest: voorbeeldzaken.json: the texts follow the house rules
+ok 13 - voorbeeldzaken.json: the texts follow the house rules
+  ---
+  duration_ms: 0.541554
+  type: 'test'
+  ...
+# Subtest: wilgenboom.json: names its example residents, their site and the way in
+ok 14 - wilgenboom.json: names its example residents, their site and the way in # SKIP no exampleResident
+  ---
+  duration_ms: 0.102403
+  type: 'test'
+  ...
+# Subtest: wilgenboom.json: the residents' portal accounts fit the portalAccount schema
+ok 15 - wilgenboom.json: the residents' portal accounts fit the portalAccount schema # SKIP no exampleResident
+  ---
+  duration_ms: 0.097318
+  type: 'test'
+  ...
+# Subtest: wilgenboom.json: every object is well formed and every placeholder can be filled
+ok 16 - wilgenboom.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 0.178912
+  type: 'test'
+  ...
+# Subtest: wilgenboom.json: the texts follow the house rules
+ok 17 - wilgenboom.json: the texts follow the house rules
+  ---
+  duration_ms: 0.305215
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: names its example residents, their site and the way in
+ok 18 - zuiddrecht.json: names its example residents, their site and the way in
+  ---
+  duration_ms: 0.29738
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: the residents' portal accounts fit the portalAccount schema
+ok 19 - zuiddrecht.json: the residents' portal accounts fit the portalAccount schema
+  ---
+  duration_ms: 0.14401
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: every object is well formed and every placeholder can be filled
+ok 20 - zuiddrecht.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 9.308875
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: the texts follow the house rules
+ok 21 - zuiddrecht.json: the texts follow the house rules
+  ---
+  duration_ms: 8.862326
+  type: 'test'
+  ...
+# Subtest: zuidwaard.json: names its example residents, their site and the way in
+ok 22 - zuidwaard.json: names its example residents, their site and the way in
+  ---
+  duration_ms: 0.264365
+  type: 'test'
+  ...
+# Subtest: zuidwaard.json: the residents' portal accounts fit the portalAccount schema
+ok 23 - zuidwaard.json: the residents' portal accounts fit the portalAccount schema
+  ---
+  duration_ms: 0.15418
+  type: 'test'
+  ...
+# Subtest: zuidwaard.json: every object is well formed and every placeholder can be filled
+ok 24 - zuidwaard.json: every object is well formed and every placeholder can be filled
+  ---
+  duration_ms: 0.916882
+  type: 'test'
+  ...
+# Subtest: zuidwaard.json: the texts follow the house rules
+ok 25 - zuidwaard.json: the texts follow the house rules
+  ---
+  duration_ms: 0.434045
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json: every portal account and mandate fits its schema, and the four residents are the one-click residents
+ok 26 - zuiddrecht.json: every portal account and mandate fits its schema, and the four residents are the one-click residents
+  ---
+  duration_ms: 1.950388
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json gives Sanne the addresses of the MyAccount board, with her confirmed address in use
+ok 27 - zuiddrecht.json gives Sanne the addresses of the MyAccount board, with her confirmed address in use
+  ---
+  duration_ms: 0.476323
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json lets Sanne act for a company and follow two access requests, as the Machtigingen board draws her
+ok 28 - zuiddrecht.json lets Sanne act for a company and follow two access requests, as the Machtigingen board draws her
+  ---
+  duration_ms: 0.83548
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json puts the residents in the group the portal names
+ok 29 - zuiddrecht.json puts the residents in the group the portal names
+  ---
+  duration_ms: 0.392534
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json puts the business contacts in the business group the portal names, never in inwoners
+ok 30 - zuiddrecht.json puts the business contacts in the business group the portal names, never in inwoners
+  ---
+  duration_ms: 0.346204
+  type: 'test'
+  ...
+# Subtest: zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case's related cases and the resident boards
+ok 31 - zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case's related cases and the resident boards
+  ---
+  duration_ms: 0.307145
+  type: 'test'
+  ...
+# Subtest: Sanne has an open portal task on her parking permit: a copy of her ID, at most two files
+ok 32 - Sanne has an open portal task on her parking permit: a copy of her ID, at most two files
+  ---
+  duration_ms: 0.250166
+  type: 'test'
+  ...
+# Subtest: Sanne has one saved Woo request: a draft of the case, owned by her portal subject
+ok 33 - Sanne has one saved Woo request: a draft of the case, owned by her portal subject
+  ---
+  duration_ms: 0.330107
+  type: 'test'
+  ...
+# Subtest: Plannen: the portal switches on plans, contacts and actions, and Sanne has two running plans and one done
+ok 34 - Plannen: the portal switches on plans, contacts and actions, and Sanne has two running plans and one done
+  ---
+  duration_ms: 0.702908
+  type: 'test'
+  ...
+# Subtest: Plannen: the municipality offers three plan templates
+ok 35 - Plannen: the municipality offers three plan templates
+  ---
+  duration_ms: 0.446965
+  type: 'test'
+  ...
+# Subtest: Plan and EditAction: Schuldhulp op orde with Mark Jansen, five actions, two done, and his note
+ok 36 - Plan and EditAction: Schuldhulp op orde with Mark Jansen, five actions, two done, and his note
+  ---
+  duration_ms: 0.511673
+  type: 'test'
+  ...
+# Subtest: Contacten and InviteContact: four contacts, a request from Ahmed Bakker and an open invitation
+ok 37 - Contacten and InviteContact: four contacts, a request from Ahmed Bakker and an open invitation
+  ---
+  duration_ms: 0.587351
+  type: 'test'
+  ...
+# Subtest: Gesprek: conversations with Mark Jansen, Linda Smit and Henk de Vries; two new messages from Mark today
+ok 38 - Gesprek: conversations with Mark Jansen, Linda Smit and Henk de Vries; two new messages from Mark today
+  ---
+  duration_ms: 0.829776
+  type: 'test'
+  ...
+# Subtest: portal boards part: every placeholder is a form the loader fills, and no key is declared twice in the set
+ok 39 - portal boards part: every placeholder is a form the loader fills, and no key is declared twice in the set
+  ---
+  duration_ms: 3.103749
+  type: 'test'
+  ...
+# Subtest: Editor and EditorMenu: the zuiddrecht portal has the page "Werk in uitvoering" with the three blocks the boards edit
+ok 40 - Editor and EditorMenu: the zuiddrecht portal has the page "Werk in uitvoering" with the three blocks the boards edit
+  ---
+  duration_ms: 3.935422
+  type: 'test'
+  ...
+# Subtest: PtAnnouncementsActions: the zuiddrecht portal has 14 notices, 3 coming, 1 concept, and none showing today
+ok 41 - PtAnnouncementsActions: the zuiddrecht portal has 14 notices, 3 coming, 1 concept, and none showing today
+  ---
+  duration_ms: 2.296592
+  type: 'test'
+  ...
+# Subtest: PtInvitations: 24 invitations for Mijn Zuiddrecht, 6 open, 14 accepted, 3 expired, 1 withdrawn, each sent by a named person
+ok 42 - PtInvitations: 24 invitations for Mijn Zuiddrecht, 6 open, 14 accepted, 3 expired, 1 withdrawn, each sent by a named person
+  ---
+  duration_ms: 1.868911
+  type: 'test'
+  ...
+# Subtest: PtAccessRequests: the eight drawn requests, three open, decided by Pieter Jansen, Anouk Bakker or Lars de Koning
+ok 43 - PtAccessRequests: the eight drawn requests, three open, decided by Pieter Jansen, Anouk Bakker or Lars de Koning
+  ---
+  duration_ms: 1.159362
+  type: 'test'
+  ...
+# Subtest: MyTasks: Sanne has two open portal tasks, none on the Woo case DqCaseTasks measures; the verklaring is a request, not a second task
+ok 44 - MyTasks: Sanne has two open portal tasks, none on the Woo case DqCaseTasks measures; the verklaring is a request, not a second task
+  ---
+  duration_ms: 0.558685
+  type: 'test'
+  ...
+# Subtest: Mijn menu: the portal lays out the groups every Mijn board draws, Thema’s with Parkeren and Samenwerken among them
+ok 45 - Mijn menu: the portal lays out the groups every Mijn board draws, Thema’s with Parkeren and Samenwerken among them
+  ---
+  duration_ms: 3.292329
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 258.877522

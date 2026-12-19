@@ -1,0 +1,56 @@
+TAP version 13
+# (node:906858) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/casePage.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: no reads, no keys or a collection without a case field give no task
+ok 1 - no reads, no keys or a collection without a case field give no task
+  ---
+  duration_ms: 6.066025
+  type: 'test'
+  ...
+# Subtest: a row is kept when its case value matches a trimmed key and it is not closed
+ok 2 - a row is kept when its case value matches a trimmed key and it is not closed
+  ---
+  duration_ms: 1.542394
+  type: 'test'
+  ...
+# Subtest: each task carries its id, title, due day, type, collection and row
+ok 3 - each task carries its id, title, due day, type, collection and row
+  ---
+  duration_ms: 0.969476
+  type: 'test'
+  ...
+# Subtest: tasks come soonest due first, undated and unreadable last, ties in read order
+ok 4 - tasks come soonest due first, undated and unreadable last, ties in read order
+  ---
+  duration_ms: 0.413248
+  type: 'test'
+  ...
+# Subtest: a day reads in the page language, with the year when asked, and nothing for no date
+ok 5 - a day reads in the page language, with the year when asked, and nothing for no date
+  ---
+  duration_ms: 30.861933
+  type: 'test'
+  ...
+# Subtest: the banner names what it knows and leaves the rest out
+ok 6 - the banner names what it knows and leaves the rest out
+  ---
+  duration_ms: 1.222492
+  type: 'test'
+  ...
+# Subtest: the step button follows its kind, and the next step its label
+ok 7 - the step button follows its kind, and the next step its label
+  ---
+  duration_ms: 0.766796
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.458977

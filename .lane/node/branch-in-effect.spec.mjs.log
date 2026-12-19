@@ -1,0 +1,44 @@
+TAP version 13
+# (node:900353) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/shared/branch.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a login for one branch is named as such
+ok 1 - a login for one branch is named as such
+  ---
+  duration_ms: 2.113912
+  type: 'test'
+  ...
+# Subtest: a chosen branch is named without the login wording
+ok 2 - a chosen branch is named without the login wording
+  ---
+  duration_ms: 0.507599
+  type: 'test'
+  ...
+# Subtest: a whole-company session and a malformed branch show nothing
+ok 3 - a whole-company session and a malformed branch show nothing
+  ---
+  duration_ms: 17.017885
+  type: 'test'
+  ...
+# Subtest: both strings are translated for every locale the portal ships
+ok 4 - both strings are translated for every locale the portal ships
+  ---
+  duration_ms: 4.684042
+  type: 'test'
+  ...
+# Subtest: Mijn zaken shows the branch in effect
+ok 5 - Mijn zaken shows the branch in effect
+  ---
+  duration_ms: 1.005631
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 534.816531

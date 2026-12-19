@@ -1,0 +1,27 @@
+TAP version 13
+# [1m[33m[@vue/compiler-sfc][0m[33m compileTemplate is called with `ssr: true` but no corresponding `cssVars` option.[0m
+# (node:891286) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/accessibilityMeasure.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a stored run measures every page in order, keeps the reasons, says so and reloads
+ok 1 - a stored run measures every page in order, keeps the reasons, says so and reloads
+  ---
+  duration_ms: 38.291616
+  type: 'test'
+  ...
+# Subtest: a run the server does not store says so and does not reload
+ok 2 - a run the server does not store says so and does not reload
+  ---
+  duration_ms: 2.334778
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3156.670677

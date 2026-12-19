@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: News shows 6 rows per page, as its board
+ok 1 - News shows 6 rows per page, as its board
+  ---
+  duration_ms: 2.873831
+  type: 'test'
+  ...
+# Subtest: Invitations shows 6 rows per page, as its board
+ok 2 - Invitations shows 6 rows per page, as its board
+  ---
+  duration_ms: 0.274916
+  type: 'test'
+  ...
+# Subtest: AccessRequests shows 8 rows per page, as its board
+ok 3 - AccessRequests shows 8 rows per page, as its board
+  ---
+  duration_ms: 13.903134
+  type: 'test'
+  ...
+# Subtest: PortalSubmissions shows 8 rows per page, as its board
+ok 4 - PortalSubmissions shows 8 rows per page, as its board
+  ---
+  duration_ms: 22.966963
+  type: 'test'
+  ...
+# Subtest: PortalAccounts shows 7 rows per page, as its board
+ok 5 - PortalAccounts shows 7 rows per page, as its board
+  ---
+  duration_ms: 0.408686
+  type: 'test'
+  ...
+# Subtest: PtPortals keeps the default page size: the board lists every portal on one page
+ok 6 - PtPortals keeps the default page size: the board lists every portal on one page
+  ---
+  duration_ms: 0.418527
+  type: 'test'
+  ...
+# Subtest: every column of the staff lists carries the board's width
+ok 7 - every column of the staff lists carries the board's width
+  ---
+  duration_ms: 1.943721
+  type: 'test'
+  ...
+# Subtest: PtInvitations names its rows as bold text without an underline
+ok 8 - PtInvitations names its rows as bold text without an underline
+  ---
+  duration_ms: 0.29747
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1850.590502

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: the help lines stand on the normal line in the board look
+ok 1 - the help lines stand on the normal line in the board look
+  ---
+  duration_ms: 11.415506
+  type: 'test'
+  ...
+# Subtest: the audience select is full width with no bottom margin in the board look
+ok 2 - the audience select is full width with no bottom margin in the board look
+  ---
+  duration_ms: 2.487554
+  type: 'test'
+  ...
+# Subtest: the issue-account grid rows stand 16px apart in the board look
+ok 3 - the issue-account grid rows stand 16px apart in the board look
+  ---
+  duration_ms: 14.407499
+  type: 'test'
+  ...
+# Subtest: the check help sits under its text and the note 16px under the grid
+ok 4 - the check help sits under its text and the note 16px under the grid
+  ---
+  duration_ms: 1.475708
+  type: 'test'
+  ...
+# Subtest: the Nextcloud look keeps its own rhythm
+ok 5 - the Nextcloud look keeps its own rhythm
+  ---
+  duration_ms: 1.63448
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1530.162525

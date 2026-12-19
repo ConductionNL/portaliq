@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: balanced honours quotes, escapes and comments
+ok 1 - balanced honours quotes, escapes and comments
+  ---
+  duration_ms: 3.881769
+  type: 'test'
+  ...
+# Subtest: splitTopLevel splits on depth-zero commas only
+ok 2 - splitTopLevel splits on depth-zero commas only
+  ---
+  duration_ms: 2.5493
+  type: 'test'
+  ...
+# Subtest: resolvePhp reads literals, translations, constants and arrays
+ok 3 - resolvePhp reads literals, translations, constants and arrays
+  ---
+  duration_ms: 3.486
+  type: 'test'
+  ...
+# Subtest: resolveJs reads literals, t() calls, arrays and local names
+ok 4 - resolveJs reads literals, t() calls, arrays and local names
+  ---
+  duration_ms: 1.712149
+  type: 'test'
+  ...
+# Subtest: const tables resolve what they can and skip the rest
+ok 5 - const tables resolve what they can and skip the rest
+  ---
+  duration_ms: 1.471304
+  type: 'test'
+  ...
+# Subtest: importSourceOf finds named, aliased and default bindings
+ok 6 - importSourceOf finds named, aliased and default bindings
+  ---
+  duration_ms: 0.99607
+  type: 'test'
+  ...
+# Subtest: collectServerFaces reads descriptors and providers
+ok 7 - collectServerFaces reads descriptors and providers
+  ---
+  duration_ms: 37.661781
+  type: 'test'
+  ...
+# Subtest: collectJsRegistrations reads inline, named and shorthand members
+ok 8 - collectJsRegistrations reads inline, named and shorthand members
+  ---
+  duration_ms: 18.579853
+  type: 'test'
+  ...
+# Subtest: collectOrSchemas reads slugs and properties from lib/Settings
+ok 9 - collectOrSchemas reads slugs and properties from lib/Settings
+  ---
+  duration_ms: 11.626585
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 498.605822

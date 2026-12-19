@@ -1,0 +1,134 @@
+TAP version 13
+# (node:897672) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/rubenlinde/brand-lanes/env/portaliq-specs/src/lib/articleStatus.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/rubenlinde/brand-lanes/env/portaliq-specs/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the statuses are the lifecycle order the schema declares
+ok 1 - the statuses are the lifecycle order the schema declares
+  ---
+  duration_ms: 403.390564
+  type: 'test'
+  ...
+# Subtest: each declared status renders its own chip
+ok 2 - each declared status renders its own chip
+  ---
+  duration_ms: 1.211477
+  type: 'test'
+  ...
+# Subtest: every chip colour is a Nextcloud CSS variable
+ok 3 - every chip colour is a Nextcloud CSS variable
+  ---
+  duration_ms: 126.855977
+  type: 'test'
+  ...
+# Subtest: a status this build has never heard of renders a neutral Unknown chip
+ok 4 - a status this build has never heard of renders a neutral Unknown chip
+  ---
+  duration_ms: 29.365474
+  type: 'test'
+  ...
+# Subtest: a returned chip is a copy, so a caller cannot repaint the next one
+ok 5 - a returned chip is a copy, so a caller cannot repaint the next one
+  ---
+  duration_ms: 0.453668
+  type: 'test'
+  ...
+# Subtest: a draft can go to review or be published at once
+ok 6 - a draft can go to review or be published at once
+  ---
+  duration_ms: 0.548145
+  type: 'test'
+  ...
+# Subtest: an article in review goes back to draft or is published
+ok 7 - an article in review goes back to draft or is published
+  ---
+  duration_ms: 0.583018
+  type: 'test'
+  ...
+# Subtest: a published article can only be archived, through its own route
+ok 8 - a published article can only be archived, through its own route
+  ---
+  duration_ms: 0.27147
+  type: 'test'
+  ...
+# Subtest: an archived article can only be restored as a draft
+ok 9 - an archived article can only be restored as a draft
+  ---
+  duration_ms: 0.647401
+  type: 'test'
+  ...
+# Subtest: an unknown status offers no move at all
+ok 10 - an unknown status offers no move at all
+  ---
+  duration_ms: 0.888819
+  type: 'test'
+  ...
+# Subtest: the moves returned are copies, so a caller cannot rewrite the table
+ok 11 - the moves returned are copies, so a caller cannot rewrite the table
+  ---
+  duration_ms: 19.214829
+  type: 'test'
+  ...
+# Subtest: only publish and archive use their own routes; the rest ride the transition route
+ok 12 - only publish and archive use their own routes; the rest ride the transition route
+  ---
+  duration_ms: 0.6235
+  type: 'test'
+  ...
+# Subtest: every move offered is declared by the article schema, from that status
+ok 13 - every move offered is declared by the article schema, from that status
+  ---
+  duration_ms: 174.541716
+  type: 'test'
+  ...
+# Subtest: every move leads where the schema says it does
+ok 14 - every move leads where the schema says it does
+  ---
+  duration_ms: 1.852264
+  type: 'test'
+  ...
+# Subtest: usage rows are grouped by app, portaliq first, then the other apps by name
+ok 15 - usage rows are grouped by app, portaliq first, then the other apps by name
+  ---
+  duration_ms: 221.506034
+  type: 'test'
+  ...
+# Subtest: rows keep the order they arrived in within their app
+ok 16 - rows keep the order they arrived in within their app
+  ---
+  duration_ms: 0.337237
+  type: 'test'
+  ...
+# Subtest: a row without an id, or that is no object, is left out
+ok 17 - a row without an id, or that is no object, is left out
+  ---
+  duration_ms: 0.27146
+  type: 'test'
+  ...
+# Subtest: a row without an app is grouped under the empty app name, after portaliq
+ok 18 - a row without an app is grouped under the empty app name, after portaliq
+  ---
+  duration_ms: 0.311303
+  type: 'test'
+  ...
+# Subtest: no rows, or something that is no list, gives no groups
+ok 19 - no rows, or something that is no list, gives no groups
+  ---
+  duration_ms: 0.426117
+  type: 'test'
+  ...
+# Subtest: no group is ever empty
+ok 20 - no group is ever empty
+  ---
+  duration_ms: 0.318848
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4020.587938
