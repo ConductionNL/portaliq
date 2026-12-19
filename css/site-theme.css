@@ -5293,6 +5293,18 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--nldesign-color-primary, currentcolor);
 }
 
+/* Where the menu stands in the header row: between the logo and the tools it
+ * centres (the row spreads its parts); a set may hang it after the logo
+ * instead (board conduction/PtHeader: 40px after the lockup) with
+ * --nldesign-website-nav-margin-inline-start and -end (auto). Wide only: a
+ * narrow header places the menu on its own row. */
+@media (min-width: 1024px) {
+	.pq-site .pq-site__header--designed .pq-site__header-nav {
+		margin-inline-start: var(--nldesign-website-nav-margin-inline-start, 0);
+		margin-inline-end: var(--nldesign-website-nav-margin-inline-end, 0);
+	}
+}
+
 /* The menu items' type and room, and the item on screen. */
 .pq-site .pq-site__header--designed .ac-c-navigation__link-container {
 	padding-block: var(--nldesign-website-nav-padding-block, 16px 15px);

@@ -178,3 +178,13 @@ test('signed in with languagesInMenu, the header leaves the switch out and the m
 	assert.match(tools, /v-for="link in languageLinks"[\s\S]*role="menuitem"[\s\S]*:hreflang="link\.locale"[\s\S]*:lang="link\.locale"/)
 	assert.ok(tools.indexOf('v-for="link in languageLinks"') < tools.indexOf('data-testid="site-signout"'))
 })
+
+test('a set may hang the menu after the logo on a wide header (board conduction/PtHeader)', () => {
+	const css = read('css/site-theme.css')
+	assert.match(
+		css,
+		/@media \(min-width: 1024px\) \{\s*\.pq-site \.pq-site__header--designed \.pq-site__header-nav \{\s*margin-inline-start: var\(--nldesign-website-nav-margin-inline-start, 0\);\s*margin-inline-end: var\(--nldesign-website-nav-margin-inline-end, 0\);/,
+	)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
+	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
+})
