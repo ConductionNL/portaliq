@@ -116,6 +116,16 @@
 				:href="action.href"
 				data-testid="mijn-greeting-portal-action"
 				@click="go($event, action.route)">
+				<!-- The button's icon (greetingActions `icon`, board
+				     conduction/PtHome): decorative, the words carry the meaning. -->
+				<svg
+					v-if="iconPathOf(action)"
+					class="pq-greeting__action-icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path :d="iconPathOf(action)" />
+				</svg>
 				{{ action.label }}
 			</a>
 		</div>
@@ -126,6 +136,7 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
+import { headIconPath } from '../../lib/pageHead.js'
 import {
 	dateLineOf,
 	firstNameOf,
@@ -279,6 +290,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The path of a greeting button's icon, or '' for none.
+		 *
+		 * @param {{icon?: string}} action The button.
+		 * @return {string} The path data (24 by 24 viewBox).
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		iconPathOf(action) {
+			return headIconPath(action)
+		},
+
 		/**
 		 * A plain click on the call to action stays in the site.
 		 *
@@ -512,6 +534,19 @@ h1.pq-greeting__title {
 
 /* The pair of greeting buttons wraps inside its own row on a phone instead
    of keeping the desktop width (two buttons, 397) and widening the page. */
+/* A greeting button's icon before its words (board conduction/PtHome: the
+   plus on Nieuw ticket, 18px in the button's own ink). */
+.pq-greeting__actions .utrecht-button {
+	gap: var(--nldesign-website-head-action-icon-gap, 8px);
+}
+
+.pq-greeting__action-icon {
+	flex: none;
+	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
+	block-size: var(--nldesign-website-head-action-icon-size, 18px);
+	fill: currentColor;
+}
+
 .pq-greeting__actions {
 	display: flex;
 	flex: 0 1 auto;
