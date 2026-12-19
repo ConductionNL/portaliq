@@ -687,6 +687,7 @@ A `kind: inbox` collection MAY declare `messageFields`, a map from the inbox's f
 - **AND** a message with `caseReference` LM-2026-00871 and `caseTitle` Verhuizing doorgeven
 - **WHEN** the resident reads their inbox
 - **THEN** the row carries `about` LM-2026-00871 and `aboutTitle` Verhuizing doorgeven, and the open message reads "hoort bij LM-2026-00871, Verhuizing doorgeven"
+- @e2e exclude covered by InboxMessageFieldsTest::testApplyCopiesTheExtraFields (phpunit)
 
 #### Scenario: A malformed declaration is dropped
 - **GIVEN** a collection declaring `messageFields` with a value that is not a plain field name

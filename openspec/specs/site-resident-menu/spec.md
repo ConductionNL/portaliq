@@ -165,6 +165,7 @@ name. Otherwise it MUST show no card.
 - GIVEN a portal with card label "U regelt het voor" and a session for Jansen Installatietechniek BV
 - WHEN the menu renders
 - THEN it opens with "U regelt het voor" and "Jansen Installatietechniek BV"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'the menu renders sublines, the organisation card and the total on the phone button' (node)
 
 ### Requirement: A portal may lay out the resident menu and its cases page
 A portal MAY declare `residentMenu.groups`: an ordered list of groups, each a `title` and its

@@ -17,6 +17,7 @@ The site SHALL offer a `contactForm` block bound to a contribution create action
 #### Scenario: Signed out
 - **WHEN** a visitor without a session opens the form
 - **THEN** the block shows "Log in om een vraag te stellen" and posts nothing
+- @e2e exclude covered by tests/contact-form.spec.mjs 'signed out: no form, the sign-in routes, and nothing is read' (node)
 
 ### Requirement: The resident gets a confirmation mail (REQ-SCN-002)
 

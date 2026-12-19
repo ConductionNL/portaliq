@@ -19,11 +19,13 @@ portal that declares neither MUST keep its header markup unchanged.
 - GIVEN a portal with `headerSearch.enabled` and `accountLabel` "Mijn academie"
 - WHEN a visitor opens any page signed out
 - THEN the header shows a search box named "Zoek een cursus" and one button "Mijn academie"
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'the header search is off until a portal switches it on, and opens an in-site page' (node)
 
 #### Scenario: Signed in
 - GIVEN the same portal and a session for Linda Jansen of Jansen Installatietechniek
 - WHEN the header renders
 - THEN it shows "LJ", "Linda Jansen", "Jansen Installatietechniek" and a sign-out control, and no account button
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'the person chip shows the name, its initials and the organisation, never a reference' (node)
 
 #### Scenario: Nothing declared
 - GIVEN a portal without `headerSearch` and `accountLabel`
@@ -115,6 +117,7 @@ the plain list of buttons.
 - GIVEN a portal with modes `nextcloud` and `digid`, each with a card
 - WHEN a visitor opens `/mijn` signed out
 - THEN two cards show, "Ik ben leerling" first with the primary button
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'a sign-in route carries the card the portal wrote, and its button text' (node)
 
 #### Scenario: Only modes
 - GIVEN a portal with only `modes`
@@ -207,6 +210,7 @@ portal's words for the page language (the full code, else its base language), fi
 - WHEN Wilma signs in without an e-mail address on her account
 - THEN the prompt reads "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
 - AND on Zuiddrecht, which writes no `texts`, it still reads "Dan laten we u weten als er iets verandert." (board MyOverview)
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'a je-portal words the e-mail prompt with je, a u-portal keeps u' (node)
 
 #### Scenario: Only text is served
 - GIVEN `texts` with a key `dutch`, a number as a value and an empty value
@@ -264,6 +268,7 @@ The contribution itself MUST NOT be changed.
 - WHEN Fenna reads her overview in Dutch
 - THEN the headings read "Wat je nog moet doen" and "Lopende zaken van je bedrijf"
 - AND in English, where the portal names no such text, the app's own words stay
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'the own area's strings follow the portal's words too, and a je-portal writes no u' (node)
 
 ### Requirement: a language a site module does not carry reads English (REQ-SFG-001)
 

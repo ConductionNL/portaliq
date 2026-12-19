@@ -70,6 +70,7 @@ a `publicationDetail` or an `nlHeading` at level 1.
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
+- @e2e exclude covered by tests/site-look/page-layout.spec.mjs 'a page that opens with a level 1 heading block gets no second title' (node)
 
 #### Scenario: A section heading
 - GIVEN a page whose first block is an `nlHeading` at level 2
@@ -385,6 +386,7 @@ A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the doc
 - WHEN she opens it
 - THEN the start card shows the filled button "Start de aanvraag" with "U bent ingelogd als Noor Lindqvist. U kunt tussendoor opslaan." beside it
 - AND signed out it shows "Inloggen en de aanvraag starten" with "U logt eerst in. U kunt tussendoor opslaan."
+- @e2e exclude covered by tests/service-page-cards.spec.mjs 'a signed-in visitor gets the note's own buttons when it has them' (node)
 
 #### Scenario: Voordat u begint and Zo werkt het
 - GIVEN the same page

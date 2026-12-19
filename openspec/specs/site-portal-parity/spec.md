@@ -469,6 +469,7 @@ session without an e-mail address SHALL see a dismissible prompt.
 - **WHEN** the resident opens it
 - **THEN** the site says "Your e-mail address is confirmed."
 - test: `tests/account-page.spec.mjs`
+- @e2e exclude covered by tests/account-page.spec.mjs 'site: the confirmation link is read once, posted, and answered with a sentence' (node)
 
 ### Requirement: A resident MUST see their registered details (REQ-SRP-038)
 
@@ -740,6 +741,7 @@ choice}`. The app still checks the answers.
 - THEN each item shows with its own kind of answer and no `responses` text field shows
 - AND sending without answering the required item sends nothing and says "Answer this item." at that item
 - AND after answering, the forward to `dossiq/completeChecklistTask` carries `taskId` and `responses` = `[{itemId, value: ja}, {itemId, numericValue: 18}]`
+- @e2e exclude covered by tests/tasks-page.spec.mjs 'a task that carries a checklist asks each item with its own kind of answer, and sends them as one list' (node)
 
 ### Requirement: An open case page follows the status when the portal asks for it
 

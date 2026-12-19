@@ -85,6 +85,7 @@ offer "Something wrong at this address?". An unbound link SHALL NOT render.
 - **GIVEN** a portal whose `registeredDetails.correctionFormBinding` names a published form binding
 - **WHEN** a resident opens "My details"
 - **THEN** they see "Report an error in these details", and following it opens that form
+- @e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (node)
 
 #### Scenario: No binding, no link
 - **GIVEN** a portal with no correction form bound

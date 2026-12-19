@@ -46,6 +46,7 @@ A field with `widget: count` MUST render as a − button, the number and a + but
 - **GIVEN** the stepper starts at 1 with unit deelnemer/deelnemers and price label [PRIJS], max 3
 - **WHEN** the employer presses + three times and − once
 - **THEN** the line reads "2 deelnemers × [PRIJS]" and the field holds 2
+- @e2e exclude covered by tests/site-count-field.spec.mjs 'through the action form: the stepper starts at min and steps within max' (node)
 
 ### Requirement: A choice card may carry a second line
 
@@ -60,6 +61,7 @@ A `collection` options provider MAY declare `descriptionField`; each option MUST
 - GIVEN a `dateChoices` field with two named days, opened on Monday 5 October 2026
 - WHEN the form renders in Dutch
 - THEN the cards read "Vandaag" over "Maandag 5 oktober" and "Morgen" over "Dinsdag 6 oktober", then "Een andere dag"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'named days: a name over the date, as wilgenboom/MobielDetail draws them' (node)
 
 ### Requirement: Today reads as the whole day
 
@@ -70,6 +72,7 @@ On a `dateChoices` field, today's card MUST read its date followed by ", de hele
 - WHEN his mother opens "Wanneer?"
 - THEN the first card reads "Vandaag" over "Maandag 5 oktober, de hele dag"
 - AND the second reads "Morgen" over "Dinsdag 6 oktober"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'named days: a name over the date, as wilgenboom/MobielDetail draws them' (node)
 
 ### Requirement: A form must send each value in the type its field declares
 
@@ -285,6 +288,7 @@ Every form the site renders (the published intake form, a create or update actio
 - THEN the label reads "Wilt u iets toelichten? (niet verplicht)"
 - AND no label on the form carries an asterisk
 - AND the text above the fields reads: Een veld zonder "niet verplicht" moet u invullen.
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the suffix sits inside the label of an optional field, never on a required one' (node)
 
 #### Scenario: A required field is announced as required
 - GIVEN a required field on a published intake form
@@ -301,6 +305,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - THEN a summary with the heading "Er ontbreekt nog iets" appears above the fields and has focus
 - AND it holds the link "Kies de laatste dag dat Vera afwezig is"
 - AND following the link puts focus in the "Tot en met welke dag?" field
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A step with three errors
 - GIVEN step 2 of the Woo request with a wrong e-mail address, a wrong postcode and the privacy statement not accepted
@@ -351,6 +356,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.requiredMessage`, a 
 - WHEN the guardian sends the form with "Tot en met welke dag?" empty
 - THEN the summary links "Kies de laatste dag dat Vera afwezig is"
 - AND the same text stands under the field
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: Without its own words the field keeps the generic message
 - GIVEN a required field `reasonKind` without `requiredMessage`
@@ -366,6 +372,7 @@ A file field on a create or update action MUST render a real file input behind a
 - WHEN the guardian chooses `afsprakenkaart.jpg`
 - THEN the form lists "afsprakenkaart.jpg" with a remove control
 - AND the button reads "Bestand of foto kiezen"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'a file field: a button-like label, the chosen file by name, a remove control' (node)
 
 ### Requirement: An action field MAY ask for choice cards or named days (REQ-SMF-005)
 
@@ -375,6 +382,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - GIVEN learniq's absence action declares `fieldConfigs.reasonKind.widget: choices`
 - WHEN the guardian opens the form
 - THEN "Waarom is Vera afwezig?" shows three radio cards: "Ziek", "Dokter of tandarts", "Een andere reden"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'through the action form: cards and the other select send the same value a select would' (node)
 
 #### Scenario: Three cards out of six kinds
 - GIVEN `reasonKind` has six options and declares `choiceOptions: [illness, medical-appointment]` and `otherLabel: "Een andere reden"`
@@ -449,6 +457,7 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **GIVEN** the same form
 - **WHEN** his mother picks "Meerdere dagen" and types 5 10 2026 and 7 10 2026
 - **THEN** the form sends `dateTo` `2026-10-07`, and the review reads "5 oktober 2026 tot en met 7 oktober 2026"
+- @e2e exclude covered by tests/date-range-answer.spec.mjs 'the review reads the first and the last day' (node)
 
 #### Scenario: The last day before the first
 - **GIVEN** the same form
