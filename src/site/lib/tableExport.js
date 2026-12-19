@@ -51,3 +51,44 @@ export function csvFileName(label) {
 		.trim()
 	return `${base || 'export'}.csv`
 }
+
+/**
+ * The call to action a page head names to export the page's table (board
+ * conduction/PtTickets: 'Exporteren' beside 'Nieuw ticket' over the title).
+ */
+export const EXPORT_ACTION = 'export'
+
+/**
+ * The table a head's 'export' button downloads: the first table block that
+ * offers an export, or null when the page has none.
+ *
+ * @param {Array<{items: Array<object>}>} parts The page's parts.
+ * @return {object|null} The table item.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+ */
+export function exportableTable(parts) {
+	for (const part of parts || []) {
+		for (const item of part?.items || []) {
+			if (item?.kind === 'table' && item.block?.export) {
+				return item
+			}
+		}
+	}
+	return null
+}
+
+/**
+ * Whether a table draws its own export button: not when the page head
+ * already carries the 'export' button, so the page offers it once.
+ *
+ * @param {object} item The table item.
+ * @param {Array<string>} headActions The actions of the page head's buttons.
+ * @return {boolean} Whether the button stands over the table.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+ */
+export function exportOverTable(item, headActions) {
+	if (!item?.block?.export) {
+		return false
+	}
+	return !(headActions || []).includes(EXPORT_ACTION)
+}

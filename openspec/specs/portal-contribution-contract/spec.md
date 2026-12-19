@@ -4170,7 +4170,15 @@ Pressing it MUST download a CSV file named after the table, holding every row th
 and the filters keep (not only the first rows the table shows), in the table's order, with a header line
 of the table's column labels and each cell in the words the table writes it. The file starts with a byte
 order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
-holds, so it never shows a field the collection does not project.
+holds, so it never shows a field the collection does not project. A page head MAY name the action
+`export` among its `actions` (pageHeads): its button MUST download the page's first exporting table
+the same way, and that table MUST then draw no export button of its own, so the page offers it once.
+
+#### Scenario: board conduction/PtTickets, Exporteren beside the title
+- **GIVEN** Mijn Conduction's pageHeads for `pipelinq:organisationRequests` carry `{action: export, label: Exporteren}` before "Nieuw ticket"
+- **WHEN** Fatima opens Tickets
+- **THEN** "Exporteren" stands beside "Nieuw ticket" over the title and not over the table
+- **AND** pressing it downloads "Je tickets.csv" as the table's own button would
 
 #### Scenario: board conduction/PtTickets, Exporteren
 - **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
@@ -4178,6 +4186,20 @@ holds, so it never shows a field the collection does not project.
 - **WHEN** she presses "Exporteren"
 - **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
 - **AND** a priority reads in the words the table shows, not its stored value
+
+### Requirement: A page head button may carry an icon
+
+A button of `pageHeads` `actions` MAY name an `icon`, a Material Design Icons name (a capital, then
+letters and digits, at most 64). The shell MUST keep only such a name and drop any other value. The
+site MUST draw the icon the portal knows by that name before the button's words, decorative (hidden
+from assistive technology, the words carry the meaning), in the button's own ink, and draw nothing
+for a name it does not know.
+
+#### Scenario: board conduction/PtTickets, the arrow and the plus
+- **GIVEN** Mijn Conduction's Tickets head carries Exporteren with `icon: Upload` and Nieuw ticket with `icon: Plus`
+- **WHEN** Fatima opens Tickets
+- **THEN** Exporteren shows the arrow and Nieuw ticket the plus before their words
+- **AND** a screen reader announces only "Exporteren" and "Nieuw ticket"
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 

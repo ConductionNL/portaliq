@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.221.0"
+        "version": "0.222.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.221.0",
+                "version": "0.222.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.104.0",
+                "version": "0.105.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3877,7 +3877,8 @@
                                             "action": { "type": "string" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
-                                            "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] }
+                                            "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },
+                                            "icon": { "type": "string", "maxLength": 64, "pattern": "^[A-Z][A-Za-z0-9]{0,63}$" }
                                         }
                                     }
                                 }

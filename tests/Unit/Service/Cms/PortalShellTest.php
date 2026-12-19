@@ -395,6 +395,45 @@ class PortalShellTest extends TestCase {
 	}//end testThePageHeadsKeepTheirButtonsBesideTheTitle()
 
 	/**
+	 * A head button keeps an icon that is a Material Design Icons name, and
+	 * drops anything else (board conduction/PtTickets: Exporteren, Nieuw ticket).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+	 *
+	 * @return void
+	 */
+	public function testAPageHeadButtonKeepsAnIconName(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'tickets' => [
+					'actions' => [
+						['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+						['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+						['action' => 'a', 'label' => 'A'],
+						['action' => 'b', 'label' => 'B'],
+					],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'tickets' => [
+							'actions' => [
+								['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+								['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+								['action' => 'a', 'label' => 'A', 'icon' => '<svg onload=x>'],
+								['action' => 'b', 'label' => 'B', 'icon' => ['Plus']],
+							],
+						],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testAPageHeadButtonKeepsAnIconName()
+
+	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
 	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb

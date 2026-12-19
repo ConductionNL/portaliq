@@ -221,6 +221,18 @@
 								},
 							]"
 							@click="openHeadAction(button.action)">
+							<!-- The button's icon (pageHeads `icon`, board
+							     conduction/PtTickets): decorative, the words
+							     carry the meaning. -->
+							<svg
+								v-if="headIconPath(button)"
+								class="pq-account__head-action-icon"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false"
+								data-testid="site-account-head-action-icon">
+								<path :d="headIconPath(button)" />
+							</svg>
 							{{ button.label }}
 						</button>
 					</div>
@@ -267,7 +279,7 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
-import { pageHeadFor } from '../lib/pageHead.js'
+import { headIconPath, pageHeadFor } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
@@ -599,6 +611,9 @@ export default {
 				// The route on screen, for a page with a list one segment
 				// deeper (life-domain-theme-pages T05b).
 				currentRoute: this.currentRoute,
+				// The head's button actions: an 'export' there is the
+				// table's export, drawn once (board conduction/PtTickets).
+				headActions: this.headButtons.map((button) => button.action),
 			}
 			const wanted = declaredProps(this.pageComponent)
 			return Object.fromEntries(
@@ -639,6 +654,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The path of a head button's icon, empty when it names none or one
+		 * the portal does not know.
+		 *
+		 * @param {{icon?: string}} button The head button.
+		 * @return {string} The SVG path data.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+		 */
+		headIconPath(button) {
+			return headIconPath(button)
+		},
+
 		/**
 		 * A button beside the title opens the call to action it names, as the
 		 * page's own buttons for that action do (board commonground/PtTickets
