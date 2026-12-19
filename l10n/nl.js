@@ -4663,7 +4663,9 @@ OC.L10N.register(
         "Account menu entries": "Items in het accountmenu",
         "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).": "Items die het accountmenu toont voor de eigen omgeving en uitloggen, elk een route met het woord per taal ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).",
         "Start in the own area": "Starten in de eigen omgeving",
-        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina."
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina.",
+        "Route the entry opens, such as /mijn/details.": "Route die het item opent, bijvoorbeeld /mijn/details.",
+        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "Het woord van het item per taal, bijvoorbeeld {nl: Je gegevens, en: Your details}."
     },
     "nplurals=2; plural=(n != 1);"
 )
