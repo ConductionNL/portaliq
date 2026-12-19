@@ -20,19 +20,17 @@ function trimmed(value) {
 }
 
 /**
- * Whether the action draws nothing: no label, or a visitor's action (such
- * as requesting an environment) while signed in (board commonground/PtStart
- * draws none).
+ * Whether the action is a visitor's action (such as requesting an
+ * environment) shown while signed in (board commonground/PtStart draws none).
  *
  * @param {object|null} action The declared action.
- * @param {string} label The label in the page's language.
  * @param {unknown} session The signed-in session, if any.
  * @return {boolean} True when the action is hidden.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
  */
-function actionHidden(action, label, session) {
-	return label === '' || (action?.signedOutOnly === true && Boolean(session))
+function actionHidden(action, session) {
+	return action?.signedOutOnly === true && Boolean(session)
 }
 
 /**
@@ -68,7 +66,7 @@ function actionTarget(action, hrefFor) {
  */
 export function brandActionLink(action, ctx) {
 	const label = inLanguage(action?.label, ctx?.locale)
-	if (actionHidden(action, label, ctx?.session)) {
+	if (label === '' || actionHidden(action, ctx?.session)) {
 		return null
 	}
 	const target = actionTarget(action, ctx.hrefFor)

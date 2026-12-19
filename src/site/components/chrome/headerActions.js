@@ -72,52 +72,76 @@ function unreadCount(ctx) {
  * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>, organisation?: {route: string, name: string, label: string}}} The tools.
  */
 export function headerToolsOf(config, ctx) {
-	const tools = { accountMenu: false, actions: [] }
 	if (!isObject(config)) {
-		return tools
+		return { accountMenu: false, actions: [] }
 	}
-	const t = ctx?.t || fillSlots
-	tools.accountMenu = config.accountMenu === true
-	if (isRoute(config.notifications)) {
-		tools.actions.push(notificationsAction(config.notifications, ctx, t))
+	return {
+		accountMenu: config.accountMenu === true,
+		actions: actionsOf(config, ctx),
+		...optionalToolsOf(config, ctx),
 	}
-	if (isRoute(config.help)) {
-		tools.actions.push(helpAction(config.help, t))
-	}
-	const menuItems = menuItemsOf(config.menuItems, ctx?.locale)
-	if (menuItems.length > 0) {
-		tools.menuItems = menuItems
-	}
-	return withOrganisation(
-		withSignIn(tools, config.signIn, ctx?.locale),
-		config.organisation,
-		ctx?.session,
-		t,
-	)
 }
 
 /**
- * The tools with the signed-in organisation as a chip that opens the route
- * the portal names, such as its registered details (board
- * commonground/PtHeader: a building, the client's name and a chevron left of
- * the languages). Only with a route and a session that names an organisation.
+ * The tools that only exist when the portal declares them: the account
+ * menu's extra entries, the signed-out word and the organisation chip.
  *
- * @param {object} tools The tools so far.
- * @param {unknown} route The portal's `organisation` route.
- * @param {object|null} session The portal session.
- * @param {(key: string, vars?: object) => string} t The translator.
- * @return {object} The tools.
+ * @param {object} config The portal's `headerTools`.
+ * @param {object|null} ctx `{t, locale, session}`.
+ * @return {object} The declared tools, none when nothing is declared.
  */
-function withOrganisation(tools, route, session, t) {
-	const name = String(session?.organisationName || '').trim()
-	if (isRoute(route) && name !== '') {
-		tools.organisation = {
-			route,
+function optionalToolsOf(config, ctx) {
+	const menuItems = menuItemsOf(config.menuItems, ctx?.locale)
+	const signIn = inLanguage(config.signIn, ctx?.locale)
+	return {
+		...(menuItems.length > 0 ? { menuItems } : {}),
+		...(signIn !== '' ? { signIn } : {}),
+		...organisationOf(config, ctx),
+	}
+}
+
+/**
+ * The notifications and help tools the portal names a route for.
+ *
+ * @param {object} config The portal's `headerTools`.
+ * @param {object|null} ctx `{t, unread}`.
+ * @return {Array<{kind: string, route: string, label: string, count: string}>} The tools.
+ */
+function actionsOf(config, ctx) {
+	const t = ctx?.t || fillSlots
+	const actions = []
+	if (isRoute(config.notifications)) {
+		actions.push(notificationsAction(config.notifications, ctx, t))
+	}
+	if (isRoute(config.help)) {
+		actions.push(helpAction(config.help, t))
+	}
+	return actions
+}
+
+/**
+ * The signed-in organisation as a chip that opens the route the portal
+ * names, such as its registered details (board commonground/PtHeader: a
+ * building, the client's name and a chevron left of the languages). Only with
+ * a route and a session that names an organisation.
+ *
+ * @param {object} config The portal's `headerTools`, with its `organisation` route.
+ * @param {object|null} ctx `{t, session}`.
+ * @return {{organisation?: {route: string, name: string, label: string}}} The chip, or nothing.
+ */
+function organisationOf(config, ctx) {
+	const name = String(ctx?.session?.organisationName || '').trim()
+	if (!isRoute(config.organisation) || name === '') {
+		return {}
+	}
+	const t = ctx?.t || fillSlots
+	return {
+		organisation: {
+			route: config.organisation,
 			name,
 			label: t('{name}, your organisation', { name }),
-		}
+		},
 	}
-	return tools
 }
 
 /**
@@ -137,23 +161,6 @@ function menuItemsOf(items, locale) {
 			label: inLanguage(item.label, locale),
 		}))
 		.filter((item) => item.label !== '')
-}
-
-/**
- * The tools with the signed-out way in as a plain word, such as "Inloggen"
- * (board commonground/PtHeader); none keeps the account button.
- *
- * @param {object} tools The tools so far.
- * @param {unknown} signIn The portal's `signIn` word, per language.
- * @param {string} [locale] The page's language.
- * @return {object} The tools.
- */
-function withSignIn(tools, signIn, locale) {
-	const word = inLanguage(signIn, locale)
-	if (word !== '') {
-		tools.signIn = word
-	}
-	return tools
 }
 
 /**

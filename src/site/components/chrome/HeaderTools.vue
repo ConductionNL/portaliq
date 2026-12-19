@@ -385,6 +385,8 @@ export default {
 		 *
 		 * @param {string} route The entry's route.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 		 */
 		openMenuItem(route) {
 			this.accountMenuOpen = false
