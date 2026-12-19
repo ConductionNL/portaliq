@@ -170,13 +170,13 @@
 						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
-							:value="row[column.field]"
+							:value="fieldValue(row, column.field)"
 							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
-							:value="String(row[column.field] ?? '')"
+							:value="String(fieldValue(row, column.field) ?? '')"
 							:column="column"
 							compact
 							:open="openQr === qrKey(row, column)"
@@ -263,6 +263,7 @@ import {
 import {
 	badgeModifier,
 	deriveColumns,
+	fieldValue,
 	formatCell,
 	rowColumn,
 	rowIdOf,
@@ -464,21 +465,39 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
+		fieldValue,
+
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
 		},
 
+		/**
+		 * A cell's text, its column's field read from the row (an envelope moment too).
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		cellText(row, column) {
-			return formatCell(row?.[column.field], column.render, {
+			return formatCell(fieldValue(row, column.field), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
 			})
 		},
 
+		/**
+		 * A badge cell's tone, from its column's field.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		badge(row, column) {
-			return badgeModifier(row?.[column.field])
+			return badgeModifier(fieldValue(row, column.field))
 		},
 
 		/**

@@ -1387,12 +1387,18 @@ function withLineShape(out, { display, lines }) {
 }
 
 /**
+ * A row of a `rows` note: the head, the words beside it and, after a second
+ * ` | `, a short line under both (board conduction/PtTickets "Je afspraken":
+ * "Eerste reactie", "< 4 uur", "Gemiddeld 1u 40 deze maand").
+ *
  * @param {string} line A line, possibly with ` | `.
- * @return {{head: string, sub: string}} The words before ` | ` and the words after it.
+ * @return {{head: string, sub: string, note?: string}} The words before the first ` | `, between it and the next, and after that.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
  */
 function splitLine(line) {
-	const [head, ...rest] = line.split(' | ')
-	return { head: head.trim(), sub: rest.join(' | ').trim() }
+	const [head, sub = '', ...rest] = line.split(' | ')
+	const note = rest.join(' | ').trim()
+	return { head: head.trim(), sub: sub.trim(), ...(note ? { note } : {}) }
 }
 
 /**
