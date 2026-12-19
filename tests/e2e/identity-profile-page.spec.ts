@@ -148,7 +148,9 @@ test.describe('identity-profile-page', () => {
 	})
 
 	// @e2e portal-profile::a-resident-corrects-their-name
-	test('a resident corrects their name and is greeted by it', async ({ request }) => {
+	test('a resident corrects their name and is greeted by it', async ({
+		request,
+	}) => {
 		const token = await resident(request, 'old@example.nl')
 		const headers = { Authorization: `Bearer ${token}` }
 		const changed = await request.patch(`${API_BASE}/identity/details`, {
