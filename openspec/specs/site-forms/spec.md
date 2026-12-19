@@ -320,6 +320,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident presses "Volgende stap"
 - THEN the summary heading reads "Er is 1 fout"
 - AND the document title starts with "Fout: "
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a failed step counts its errors; a failed send reads "Er ontbreekt nog iets" (REQ-SMF-002)' (node) and tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A link to a field group focuses its first input
 - GIVEN a failed send whose summary links the start date, asked as day, month and year
