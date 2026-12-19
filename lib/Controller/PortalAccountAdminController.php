@@ -37,7 +37,9 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCA\Portaliq\Kernel\StaffAction;
 
@@ -47,8 +49,6 @@ use OCA\Portaliq\Kernel\StaffAction;
  * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountAdminController extends Controller {
-	use ProvisioningClerkGuard;
-
 	/**
 	 * The ADR-023 action both methods are gated by.
 	 */
@@ -377,4 +377,25 @@ class PortalAccountAdminController extends Controller {
 
 		return new JSONResponse(['signInAddress' => strtolower(trim($address))]);
 	}//end signInAddress()
+
+	/**
+	 * The signed-in user, once the provision action is confirmed for them.
+	 *
+	 * @return IUser|JSONResponse The user, or 401 without a session and 403
+	 *                            without the action.
+	 */
+	private function provisioningClerk(): IUser|JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			$this->actionAuth->requireAction(user: $user, action: self::ACTION_PROVISION);
+		} catch (OCSForbiddenException $exception) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $user;
+	}//end provisioningClerk()
 }//end class

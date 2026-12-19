@@ -19,7 +19,10 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Controller\AccountCloser;
+use OCA\Portaliq\Controller\AccountClosing;
 use OCA\Portaliq\Controller\PortalAccountCloseController;
+use OCA\Portaliq\Controller\ProvisioningClerk;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Service\ActionAuthService;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -129,13 +132,12 @@ class PortalAccountCloseTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new PortalAccountCloseController(
-			$this->createMock(IRequest::class),
-			$accounts,
-			$actionAuth,
-			$session,
-			$sessions
+		$closing = new AccountClosing(
+			new ProvisioningClerk($session, $actionAuth),
+			new AccountCloser($accounts, $sessions)
 		);
+
+		return new PortalAccountCloseController($this->createMock(IRequest::class), $closing);
 	}//end controller()
 
 }//end class

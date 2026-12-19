@@ -4,8 +4,8 @@
  * Portaliq Portal Account Close Controller
  *
  * Staff close an active portal account with a reason and sign it out
- * everywhere (REQ-ISA-012). Behind the same ADR-023 action as withdrawing a
- * pending account, `portal.provision`; never reachable from the portal itself.
+ * everywhere (REQ-ISA-012), behind the ADR-023 action `portal.provision`;
+ * never reachable from the portal itself.
  *
  * @category Controller
  * @package  OCA\Portaliq\Controller
@@ -27,15 +27,10 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Close an active portal account.
@@ -43,30 +38,23 @@ use OCP\IUserSession;
  * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
  */
 class PortalAccountCloseController extends Controller {
-	use ProvisioningClerkGuard;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request.
-	 * @param PortalAccountServiceInterface $accounts Closes the account.
-	 * @param ActionAuthServiceInterface $actionAuth Decides whether this clerk may.
-	 * @param IUserSession $userSession The staff user making the request.
-	 * @param PortalSessionServiceInterface|null $sessions Revokes the live sessions of a closed account.
+	 * @param IRequest      $request The request.
+	 * @param AccountClosing $closing The clerk check and the close.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PortalAccountServiceInterface $accounts,
-		private readonly ActionAuthServiceInterface $actionAuth,
-		private readonly IUserSession $userSession,
-		private readonly ?PortalSessionServiceInterface $sessions = null,
+		private readonly AccountClosing $closing,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * Close an active account, with the reason on the row, and sign it out
-	 * everywhere. Behind the same right as void.
+	 * everywhere. Behind the same right as withdrawing a pending one.
 	 *
 	 * @param string $subjectRef The account to close.
 	 * @param string $reason     Why it is closed.
@@ -77,27 +65,6 @@ class PortalAccountCloseController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function close(string $subjectRef, string $reason = ''): JSONResponse {
-		$user = $this->provisioningClerk();
-		if ($user instanceof JSONResponse) {
-			return $user;
-		}
-
-		if (trim($reason) === '') {
-			return new JSONResponse(['error' => 'reason_required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$closed = $this->accounts->closeActive(subjectRef: $subjectRef, reason: $reason);
-		if ($closed === null) {
-			return new JSONResponse(['error' => 'not_active'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$revoked = 0;
-		$organisation = (string)($closed['organisation'] ?? '');
-		if ($this->sessions !== null && $organisation !== '') {
-			$result  = $this->sessions->revokeAllForOrganisation($organisation, $user->getUID(), $subjectRef);
-			$revoked = (int)($result['revoked'] ?? 0);
-		}
-
-		return new JSONResponse(['status' => PortalAccountServiceInterface::STATUS_VOID, 'sessionsRevoked' => $revoked]);
+		return $this->closing->close(subjectRef: $subjectRef, reason: $reason);
 	}//end close()
 }//end class

@@ -393,7 +393,23 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function voidPending(string $subjectRef, string $reason, string $voidedBy = ''): bool {
-		return $this->statusChange()->voidPending(subjectRef: $subjectRef, reason: $reason, voidedBy: $voidedBy);
+		if ($subjectRef === '' || $reason === '') {
+			return false;
+		}
+
+		$account = $this->findBySubjectRef(subjectRef: $subjectRef);
+		if ($account === null || ($account['status'] ?? '') !== self::STATUS_PENDING) {
+			return false;
+		}
+
+		return $this->update(
+			account: $account,
+			data: [
+				'status' => self::STATUS_VOID,
+				'voidReason' => $reason,
+				'provisionedBy' => (string)($account['provisionedBy'] ?? $voidedBy),
+			]
+		);
 	}//end voidPending()
 
 	/**

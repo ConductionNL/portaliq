@@ -3,8 +3,8 @@
 /**
  * Portaliq Portal Account Status Change
  *
- * The status changes staff make on one account: withdraw a pending one,
- * close an active one, approve a self-registration. Split out of
+ * The status changes staff make on one account: close an active one and
+ * approve a self-registration. Split out of
  * PortalAccountService so that class stays within its complexity bound; the
  * service delegates, so its interface and every caller are unchanged.
  *
@@ -31,7 +31,7 @@ use Closure;
 use OCA\Portaliq\Service\PortalAccountService;
 
 /**
- * Withdraw, close and approve one account.
+ * Close and approve one account.
  *
  * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
  */
@@ -52,40 +52,6 @@ class PortalAccountStatusChange {
 	}//end __construct()
 
 	/**
-	 * Withdraw a pending account, with the reason on the row (D6).
-	 *
-	 * Only a `pending` account can be voided: an active account is somebody's
-	 * live session and is suspended, not erased by another name.
-	 *
-	 * @param string $subjectRef The account to withdraw.
-	 * @param string $reason Why it was withdrawn.
-	 * @param string $voidedBy The staff user id that withdrew it.
-	 *
-	 * @return bool True when the account is now void.
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md
-	 */
-	public function voidPending(string $subjectRef, string $reason, string $voidedBy = ''): bool {
-		if ($subjectRef === '' || $reason === '') {
-			return false;
-		}
-
-		$account = $this->lookup->bySubjectRef(subjectRef: $subjectRef);
-		if ($account === null || ($account['status'] ?? '') !== PortalAccountService::STATUS_PENDING) {
-			return false;
-		}
-
-		return ($this->update)(
-			account: $account,
-			data: [
-				'status' => PortalAccountService::STATUS_VOID,
-				'voidReason' => $reason,
-				'provisionedBy' => (string)($account['provisionedBy'] ?? $voidedBy),
-			]
-		);
-	}//end voidPending()
-
-	/**
 	 * Close an active account, with the reason on the row.
 	 *
 	 * Only an `active` account is closed here: a pending one is withdrawn
@@ -99,22 +65,14 @@ class PortalAccountStatusChange {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function closeActive(string $subjectRef, string $reason): ?array {
-		$reason = trim($reason);
-		if ($subjectRef === '' || $reason === '') {
-			return null;
-		}
-
-		$account = $this->lookup->bySubjectRef(subjectRef: $subjectRef);
-		if ($account === null || ($account['status'] ?? '') !== PortalAccountService::STATUS_ACTIVE) {
+		$reason  = trim($reason);
+		$account = $this->activeAccount(subjectRef: $subjectRef);
+		if ($account === null || $reason === '') {
 			return null;
 		}
 
 		$closed = ($this->update)(account: $account, data: ['status' => PortalAccountService::STATUS_VOID, 'voidReason' => $reason]);
-		if ($closed === false) {
-			return null;
-		}
-
-		return $account;
+		return $closed === true ? $account : null;
 	}//end closeActive()
 
 	/**
@@ -142,4 +100,17 @@ class PortalAccountStatusChange {
 
 		return ($this->update)(account: $account, data: ['status' => PortalAccountService::STATUS_ACTIVE]);
 	}//end approvePending()
+
+	/**
+	 * The account under a subject reference when it is active, else null.
+	 *
+	 * @param string $subjectRef The account.
+	 *
+	 * @return array<string, mixed>|null The active account, or null.
+	 */
+	private function activeAccount(string $subjectRef): ?array {
+		$account = $subjectRef === '' ? null : $this->lookup->bySubjectRef(subjectRef: $subjectRef);
+		$status  = $account['status'] ?? '';
+		return $status === PortalAccountService::STATUS_ACTIVE ? $account : null;
+	}//end activeAccount()
 }//end class
