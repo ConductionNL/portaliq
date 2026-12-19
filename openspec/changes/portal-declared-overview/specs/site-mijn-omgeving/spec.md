@@ -21,6 +21,7 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 - **AND** shillinq does not contribute to the portal
 - **WHEN** the overview renders
 - **THEN** that block does not show and the others do
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a declared overview keeps its order and drops an app that does not contribute' (node)
 
 ### Requirement: A declared overview may place blocks in a side column
 
@@ -47,6 +48,7 @@ the portal's order, as before.
 - **GIVEN** the portal mijn-commonground places no block in `aside`
 - **WHEN** the overview renders
 - **THEN** its blocks stand one under the other in the portal's order
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a declared overview without an aside block stays one flow in its order' (node)
 
 ### Requirement: A figures block shows key figures and a calm empty value
 
@@ -230,3 +232,4 @@ block without a public widget key MUST stay out of the overview, on the server a
 - **GIVEN** the overview declares a `widget` block whose key is missing or names an editor-only `mijn` block
 - **WHEN** the portal's overview is projected
 - **THEN** the block is left out
+- @e2e exclude covered by PortalOverviewTest::testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps (phpunit)
