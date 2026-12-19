@@ -183,6 +183,7 @@ test.describe('withdrawing-your-own-case-from-the-portal', () => {
 	})
 
 	// @e2e withdrawing-your-own-case::the-withdrawn-request-is-still-readable
+	// @e2e withdrawing-your-own-case::a-reason-travels-with-the-withdrawal
 	test('a request whose type allows it can be withdrawn, with a reason, and stays readable', async ({
 		request,
 	}) => {
@@ -230,6 +231,7 @@ test.describe('withdrawing-your-own-case-from-the-portal', () => {
 		)
 	})
 
+	// @e2e withdrawing-your-own-case::a-case-type-that-does-not-allow-it-offers-nothing
 	test('a case type that declares no withdrawal offers none and accepts none', async ({
 		request,
 	}) => {

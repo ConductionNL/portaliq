@@ -324,6 +324,7 @@ test.describe('change proposals reach the case page', () => {
 		expect(handlerContext.available).toBe(true)
 	})
 
+	// @e2e change-proposal-queue::a-colleague-proposes-a-new-phone-number
 	test('a colleague proposes a change and it queues under their own proposals', async () => {
 		const proposed = await colleague.post(`${APP_API_BASE}/proposals`, {
 			data: {
@@ -393,6 +394,7 @@ test.describe('change proposals reach the case page', () => {
 		await page.context().close()
 	})
 
+	// @e2e change-proposal-queue::a-reviewer-sees-the-queue-not-the-form
 	test('the handler sees the queued proposal with accept and reject', async ({
 		browser,
 	}) => {

@@ -100,6 +100,7 @@ async function seedCaseType(request: APIRequestContext): Promise<string> {
 
 test.describe('a report without an account, and a custodian who may reveal it', () => {
 	// @e2e report-without-an-account::the-reporter-reads-the-answer
+	// @e2e report-without-an-account::the-code-is-shown-once
 	test('a stranger files a report, keeps the code, and reads the answer with it', async ({
 		request,
 	}) => {
@@ -201,6 +202,7 @@ test.describe('a report without an account, and a custodian who may reveal it', 
 		).toContain('De keuring ontbreekt sinds mei.')
 	})
 
+	// @e2e report-without-an-account::reading-the-report-does-not-read-the-reporter
 	test("what the reporter gave is not in the handler's read, and a non-custodian reveals nothing", async ({
 		request,
 	}) => {

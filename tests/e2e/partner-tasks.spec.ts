@@ -80,6 +80,7 @@ async function bearerFor(
 }
 
 test.describe('partner-tasks-in-the-portal', () => {
+	// @e2e partner-tasks-in-the-portal::a-partner-sees-its-own-tasks-and-nothing-else
 	test('a handler raises an ask, the partner sees it and nothing else', async ({
 		request,
 	}) => {
