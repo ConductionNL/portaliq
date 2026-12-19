@@ -4135,7 +4135,7 @@
         "Numbered": "Numbered",
         "One or two sentences under the heading.": "One or two sentences under the heading.",
         "One or two sentences under the panel's heading.": "One or two sentences under the panel's heading.",
-        "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).",
+        "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.",
         "Per step id, the step's own words: `next` for its 'Volgende stap' button and `back` ({label, href}) for a link out of the form beside it, such as 'Terug naar het overzicht'.": "Per step id, the step's own words: `next` for its 'Volgende stap' button and `back` ({label, href}) for a link out of the form beside it, such as 'Terug naar het overzicht'.",
         "Powered by": "Powered by",
         "Previous login at": "Previous login at",
@@ -4588,7 +4588,9 @@
         "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.",
         "Placeholders": "Placeholders",
         "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.": "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.",
-        "The placeholder per language, keyed by language code.": "The placeholder per language, keyed by language code."
+        "The placeholder per language, keyed by language code.": "The placeholder per language, keyed by language code.",
+        "Buttons beside the title": "Buttons beside the title",
+        "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

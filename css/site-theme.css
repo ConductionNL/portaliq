@@ -642,6 +642,23 @@
 	text-align: start;
 }
 
+/*
+ * A set may give a table's column heads their own look (board
+ * conduction/PtTickets .cn-th: mono 11px/500 over 13.2px, uppercase, 0.08em,
+ * cobalt). The portal does not load Utrecht's table CSS, so this rule reads
+ * Utrecht's header-cell tokens itself, plus face, tracking and line from the
+ * bridge vocabulary. Unset, a head looks as before (the browser's bold th).
+ */
+.pq-site .utrecht-table__header-cell {
+	color: var(--utrecht-table-header-cell-color, inherit);
+	font-size: var(--utrecht-table-header-cell-font-size, inherit);
+	font-weight: var(--utrecht-table-header-cell-font-weight, bold);
+	text-transform: var(--utrecht-table-header-cell-text-transform, none);
+	font-family: var(--nldesign-website-table-head-font-family, inherit);
+	letter-spacing: var(--nldesign-website-table-head-letter-spacing, normal);
+	line-height: var(--nldesign-website-table-head-line-height, inherit);
+}
+
 .pq-site .utrecht-table__caption {
 	margin-block-end: var(--utrecht-table-caption-margin-block-end, 8px);
 	text-align: var(--utrecht-table-caption-text-align, start);

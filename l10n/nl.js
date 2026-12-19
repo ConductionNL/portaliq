@@ -4220,7 +4220,7 @@ OC.L10N.register(
         "Numbered": "Genummerd",
         "One or two sentences under the heading.": "Een of twee zinnen onder de kop.",
         "One or two sentences under the panel's heading.": "Een of twee zinnen onder de kop van het paneel.",
-        "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).": "Per pagina van het eigen gedeelte, op sectie (inbox, details) of app:pagina-sleutel: een voorkop boven de titel en een inleiding eronder, met vertalingen per taal ({en: {eyebrow, lede}}).",
+        "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.": "Per pagina van het eigen gedeelte, op sectie (inbox, details) of app:pagina-sleutel: een voorkop boven de titel en een inleiding eronder, met vertalingen per taal ({en: {eyebrow, lede}}), en knoppen naast de titel (actions: [{action, label, labels, tone}]) die een oproep tot actie van de pagina openen.",
         "Per step id, the step's own words: `next` for its 'Volgende stap' button and `back` ({label, href}) for a link out of the form beside it, such as 'Terug naar het overzicht'.": "Per stap-id, de eigen woorden van de stap: `next` voor de knop 'Volgende stap' en `back` ({label, href}) voor een link uit het formulier ernaast, zoals 'Terug naar het overzicht'.",
         "Powered by": "Mogelijk gemaakt door",
         "Previous login at": "Vorige login op",
@@ -4669,7 +4669,9 @@ OC.L10N.register(
         "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.": "Een zoekveld boven een verzameltabel (bord conduction/PtTickets 'Zoek in tickets'): `label` geeft het een naam, per taal in `labels`, en is de tekst in het lege veld tenzij `placeholder` (per taal in `placeholders`) die tekst apart formuleert. Het filtert de rijen van de tabel op hun eigen woorden; de tabbladen blijven alle rijen tellen.",
         "Placeholders": "Teksten in het lege veld",
         "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.": "De hint in het zoekveld, als het bord die los van het label formuleert (bord commonground/PtTickets 'Zoek op nummer of onderwerp'); zonder dit is het label de hint.",
-        "The placeholder per language, keyed by language code.": "De tekst in het lege veld per taal, met de taalcode als sleutel."
+        "The placeholder per language, keyed by language code.": "De tekst in het lege veld per taal, met de taalcode als sleutel.",
+        "Buttons beside the title": "Knoppen naast de titel",
+        "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.": "Knoppen naast de paginatitel, die elk de oproep tot actie openen die ze noemen (zoals de knop van een zijnotitie); tone is het uiterlijk: primary, secondary of danger."
     },
     "nplurals=2; plural=(n != 1);"
 )
