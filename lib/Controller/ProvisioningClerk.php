@@ -57,6 +57,8 @@ class ProvisioningClerk {
 	 * session and 403 without the action.
 	 *
 	 * @return IUser|JSONResponse
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function resolve(): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -64,7 +66,11 @@ class ProvisioningClerk {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->mayProvision(user: $user) === true ? $user : new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		if ($this->mayProvision(user: $user) === false) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $user;
 	}//end resolve()
 
 	/**

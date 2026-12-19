@@ -55,6 +55,8 @@ class AccountClosing {
 	 * @param string $reason     Why it is closed.
 	 *
 	 * @return JSONResponse `{status: void, sessionsRevoked}`, or a refusal.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function close(string $subjectRef, string $reason): JSONResponse {
 		$user = $this->clerk->resolve();
@@ -62,10 +64,13 @@ class AccountClosing {
 			return $user;
 		}
 
-		$closed = trim($reason) === '' ? null : $this->closer->close(subjectRef: $subjectRef, reason: $reason);
+		if (trim($reason) === '') {
+			return new JSONResponse(['error' => 'reason_required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$closed = $this->closer->close(subjectRef: $subjectRef, reason: $reason);
 		if ($closed === null) {
-			$error = trim($reason) === '' ? 'reason_required' : 'not_active';
-			return new JSONResponse(['error' => $error], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['error' => 'not_active'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$revoked = $this->closer->signOut(closed: $closed, byUid: $user->getUID());

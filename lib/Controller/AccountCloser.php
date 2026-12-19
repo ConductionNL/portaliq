@@ -54,6 +54,8 @@ class AccountCloser {
 	 * @param string $reason     Why it is closed.
 	 *
 	 * @return array<string, mixed>|null The account as it was, or null when it was not active.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function close(string $subjectRef, string $reason): ?array {
 		return $this->accounts->closeActive(subjectRef: $subjectRef, reason: $reason);
@@ -66,6 +68,8 @@ class AccountCloser {
 	 * @param string               $byUid  The staff user who closed it.
 	 *
 	 * @return int How many sessions were revoked.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function signOut(array $closed, string $byUid): int {
 		$organisation = (string)($closed['organisation'] ?? '');

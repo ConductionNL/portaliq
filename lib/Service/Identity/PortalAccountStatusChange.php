@@ -72,7 +72,11 @@ class PortalAccountStatusChange {
 		}
 
 		$closed = ($this->update)(account: $account, data: ['status' => PortalAccountService::STATUS_VOID, 'voidReason' => $reason]);
-		return $closed === true ? $account : null;
+		if ($closed === false) {
+			return null;
+		}
+
+		return $account;
 	}//end closeActive()
 
 	/**
@@ -109,8 +113,15 @@ class PortalAccountStatusChange {
 	 * @return array<string, mixed>|null The active account, or null.
 	 */
 	private function activeAccount(string $subjectRef): ?array {
-		$account = $subjectRef === '' ? null : $this->lookup->bySubjectRef(subjectRef: $subjectRef);
-		$status  = $account['status'] ?? '';
-		return $status === PortalAccountService::STATUS_ACTIVE ? $account : null;
+		if ($subjectRef === '') {
+			return null;
+		}
+
+		$account = $this->lookup->bySubjectRef(subjectRef: $subjectRef);
+		if (($account['status'] ?? '') !== PortalAccountService::STATUS_ACTIVE) {
+			return null;
+		}
+
+		return $account;
 	}//end activeAccount()
 }//end class
