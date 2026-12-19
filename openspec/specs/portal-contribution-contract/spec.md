@@ -1973,6 +1973,7 @@ either limit the portal MUST answer 429.
 - GIVEN calls without a portal session from one IP address
 - WHEN more than 60 arrive within a minute
 - THEN the portal answers 429
+- @e2e exclude covered by PortalRateLimitTest::testACallWithoutASessionCountsPerIp and PortalAuthMiddlewareTest::testAnUnauthenticatedCollectionReadOverTheLimitAnswers429 (phpunit)
 
 ### Requirement: A collection that could not be read must say so
 
@@ -3055,6 +3056,7 @@ A create or endpoint action MAY declare `summary` (a string of 1 to 200 characte
 - GIVEN an action declares `audiences: ["citizen", "alien"]` and the provider knows `citizen` only
 - WHEN the contribution is normalised
 - THEN the action's `audiences` is `["citizen"]`
+- @e2e exclude covered by ActionConfigNormaliserTest::testUnknownAudiencesAreDropped (phpunit)
 
 ### Requirement: A collection may name who a resident may write to about each row
 
@@ -3080,6 +3082,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN `contacts: {provider: messageContactsFor, recordLink: "https://example.org/{id}"}`
 - WHEN the manifest is normalised
 - THEN the key keeps its provider and has no `recordLink`
+- @e2e exclude covered by MessageContactsKeysTest::testARecordLinkIsKeptOnlyAsAPathOfThisInstanceWithItsId (phpunit)
 
 ### Requirement: A resident may start a conversation only with a contact of their own record
 
@@ -4035,6 +4038,7 @@ where the board draws none.
 #### Scenario: A declaration that is not the boolean false
 - **WHEN** a create action declares `receipt: "false"`
 - **THEN** the receipt and its proof-log record are written as for any create
+- @e2e exclude covered by ContributionControllerTest::testReceiptStaysUnlessTheDeclarationIsFalse (phpunit)
 
 ### Requirement: A create sent under a mandate files for the mandate's party
 
@@ -4592,6 +4596,7 @@ A `tasks` block with `display: rows` MAY declare `undatedWhen` with a projected 
 - GIVEN `undatedWhen` naming a field the collection does not project, or an empty `in`
 - WHEN the block is normalised
 - THEN the key is not kept and every task keeps its date
+- @e2e exclude covered by SchoolBlockKeysDirectTest::testUndatedWhenNeedsAProjectedFieldAndValues (phpunit)
 
 ### Requirement: A set may draw a record page's head and blocks as cards
 A set that defines `--nldesign-website-record-cards: on` SHALL see, on a record page whose record is its heading,
