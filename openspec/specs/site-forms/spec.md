@@ -343,6 +343,7 @@ A field whose input is a date MUST render as a fieldset whose legend is the ques
 - GIVEN the Woo request step "Periode en documenten" of `DossiqWoo.dc.html`
 - WHEN the resident fills Dag 1, Maand 3, Jaar 2026
 - THEN the answer sent is `2026-03-01`
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the date group sends yyyy-mm-dd, keeps a bad date as typed, and shows a cleared value' (node)
 
 #### Scenario: 31 February is refused
 - GIVEN a date group filled with 31, 2, 2026
