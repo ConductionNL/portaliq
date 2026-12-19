@@ -153,12 +153,7 @@ final class PortalBlockLayoutTyped {
 	 */
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
-			return array_merge(
-				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
-				(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
-				(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
-				$this->pickedColumns(columns: ($entry['columns'] ?? null))
-			);
+			return $this->collectionTable(entry: $entry);
 		}
 
 		if ($type !== 'action') {
@@ -261,6 +256,24 @@ final class PortalBlockLayoutTyped {
 
 		return ['link' => $out];
 	}//end headingLink()
+
+	/**
+	 * A collection table's rows, tabs, search field and picked columns.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The rows, tabs, search and columns, each only when kept.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function collectionTable(array $entry): array {
+		return array_merge(
+			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
+			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
+			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
+			$this->pickedColumns(columns: ($entry['columns'] ?? null))
+		);
+	}//end collectionTable()
 
 	/**
 	 * The collection's columns a collection table draws, in this order

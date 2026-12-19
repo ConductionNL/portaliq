@@ -388,17 +388,27 @@ function applyCollection({ changed, entry, locale }) {
 	if (search) {
 		changed.search = search
 	}
-	// The collection's columns the table draws, in this order (board conduction/PtTickets).
+	applyColumns({ changed, entry })
+	// A list reads its rows; a table keeps their sentences for the line under
+	// its first cell (board conduction/PtTickets: "T-2026-0871 · OpenCatalogi").
+	const rows = rowsIn(entry.rows, locale)
+	if (changed.display === 'list' || rows) {
+		changed.rows = rows || {}
+	}
+}
+
+/**
+ * The collection's columns a table draws, in this order (board conduction/PtTickets).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyColumns({ changed, entry }) {
 	const columns = omittedFields(entry.columns)
 	if (columns.length > 0) {
 		changed.columns = columns
-	}
-	if (changed.display === 'list') {
-		changed.rows = rowsIn(entry.rows, locale) || {}
-	} else if (rowsIn(entry.rows, locale)) {
-		// A table keeps its rows' sentences for the line under the first cell
-		// (board conduction/PtTickets: "T-2026-0871 · OpenCatalogi").
-		changed.rows = rowsIn(entry.rows, locale)
 	}
 }
 
@@ -414,19 +424,14 @@ function applyCollection({ changed, entry, locale }) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
  */
 export function cellLineIn(block, locale) {
-	if (['list', 'tiles'].includes(block?.display)) {
-		return null
-	}
-	const rows = rowsIn(block?.rows, locale)
-	if (!rows) {
-		return null
-	}
-	const line = {}
-	for (const key of ['subtitleTemplate', 'subtitleTemplates']) {
-		if (rows[key] !== undefined) {
-			line[key] = rows[key]
-		}
-	}
+	const rows = ['list', 'tiles'].includes(block?.display)
+		? null
+		: rowsIn(block?.rows, locale)
+	const line = Object.fromEntries(
+		['subtitleTemplate', 'subtitleTemplates']
+			.filter((key) => rows?.[key] !== undefined)
+			.map((key) => [key, rows[key]]),
+	)
 	return Object.keys(line).length > 0 ? line : null
 }
 
