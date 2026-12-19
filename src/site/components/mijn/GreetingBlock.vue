@@ -260,14 +260,12 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
-			const previous = this.lastLogin
 			// The previous sign-in is the portal's own line: it shows over an
-			// app's greeting that leaves today's date out (dossiq's overview).
-			if (previous !== '') {
-				return previous
-			}
-			if (this.eyebrow !== '') {
-				return this.eyebrow
+			// app's greeting that leaves today's date out (dossiq's overview);
+			// then the block's own line over the greeting.
+			const lead = this.lastLogin || this.eyebrow
+			if (lead !== '') {
+				return lead
 			}
 			if (this.block.showDate === false) {
 				return ''

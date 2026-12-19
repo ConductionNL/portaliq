@@ -46,11 +46,9 @@ test('the greeting draws the eyebrow before the date and after the previous sign
 		/portalTextIn\(this\.block\.eyebrow, this\.block\.eyebrows, this\.locale\)/,
 	)
 	const today = block.slice(block.indexOf('today() {'))
+	assert.match(today, /const lead = this\.lastLogin \|\| this\.eyebrow/)
 	assert.ok(
-		today.indexOf('return previous') < today.indexOf('return this.eyebrow'),
-	)
-	assert.ok(
-		today.indexOf('return this.eyebrow')
+		today.indexOf('return lead')
 			< today.indexOf('this.block.showDate === false'),
 	)
 	assert.match(
