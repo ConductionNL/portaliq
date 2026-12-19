@@ -3112,6 +3112,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN the school names Juf Esra for Sami's enrolment only
 - WHEN Fatima posts to Juf Esra about Vera's enrolment
 - THEN the answer is 403 and nothing is stored
+- @e2e exclude covered by MessageContactReaderTest::testATeacherOfAnotherChildIsRefused (phpunit)
 
 ### Requirement: The messages page groups conversations per record and lets a resident write and reply
 
