@@ -404,6 +404,36 @@ class PortalAccountProvisionTest extends TestCase {
 	}//end testAnActiveAccountCannotBeVoided()
 
 	/**
+	 * A clerk closes an active account: it becomes void with the reason on
+	 * the row and never matches a login again. A pending, void or unknown
+	 * account, or an empty reason, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveAccountIsClosedWithItsReasonOnTheRow(): void {
+		$service = $this->service();
+
+		$account = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
+
+		$this->assertNull($service->closeActive(subjectRef: $account['subjectRef'], reason: '  '));
+		$closed = $service->closeActive(subjectRef: $account['subjectRef'], reason: 'Test account, cleaned up');
+
+		$this->assertSame($account['subjectRef'], $closed['subjectRef']);
+		$this->assertSame('gemeente-x', $closed['organisation']);
+		$this->assertSame('void', $this->rowBySubjectRef($account['subjectRef'])['status']);
+		$this->assertSame('Test account, cleaned up', $this->rowBySubjectRef($account['subjectRef'])['voidReason']);
+		$this->assertNull($service->closeActive(subjectRef: $account['subjectRef'], reason: 'again'));
+
+		$login = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
+		$this->assertNotSame($account['subjectRef'], $login['subjectRef']);
+
+		$pending = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-pending');
+		$this->assertNull($service->closeActive(subjectRef: $pending['subjectRef'], reason: 'because'));
+		$this->assertNull($service->closeActive(subjectRef: 'no-such-subject', reason: 'because'));
+
+	}//end testAnActiveAccountIsClosedWithItsReasonOnTheRow()
+
+	/**
 	 * identity-staff-account-screens T03 (REQ-ISA-004): a pending
 	 * self-registration is approved into an active account; an account a
 	 * clerk provisioned, or an active one, is not.
