@@ -15,8 +15,8 @@
 	<div class="nl-own-people" data-testid="nl-own-people">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="people.length > 0">
-			<h2 v-if="heading" class="utrecht-heading-2 pq-people__title">
-				{{ heading }}
+			<h2 v-if="label" class="utrecht-heading-2 pq-people__title">
+				{{ label }}
 			</h2>
 			<ul class="pq-people">
 				<li
@@ -46,10 +46,10 @@
 				</li>
 			</ul>
 			<p
-				v-if="noteText"
+				v-if="note"
 				class="utrecht-paragraph pq-people__note"
 				data-testid="nl-own-people-note">
-				{{ noteText }}
+				{{ note.trim() }}
 			</p>
 		</template>
 		<p
@@ -65,7 +65,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
-import { noteIn, peopleOf } from './people.js'
+import { peopleOf } from './people.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -81,14 +81,10 @@ export default {
 	mixins: [ownRows],
 
 	props: {
-		/** The heading per language, `{en: '...'}`; `label` is the default. */
-		labels: { type: Object, default: () => ({}) },
 		/** The record's list field that names the people, `portalTeam` when empty. */
 		field: { type: String, default: '' },
 		/** A line under the list ("Support bereikbaar, werkdagen 8:30 tot 17:30."). */
 		note: { type: String, default: '' },
-		/** The line per language, `{en: '...'}`. */
-		notes: { type: Object, default: () => ({}) },
 	},
 
 	computed: {
@@ -98,22 +94,6 @@ export default {
 		 */
 		people() {
 			return peopleOf(this.rows[0] || null, this.field)
-		},
-
-		/**
-		 * @return {string} The heading in the page language.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
-		 */
-		heading() {
-			return noteIn(this.label, this.labels, this.mijn?.locale || this.locale)
-		},
-
-		/**
-		 * @return {string} The line under the list in the page language.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
-		 */
-		noteText() {
-			return noteIn(this.note, this.notes, this.mijn?.locale || this.locale)
 		},
 
 		/**

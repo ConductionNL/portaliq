@@ -385,7 +385,7 @@ both opt-ins SHALL be unchanged.
 The `nlOwnPeople` widget SHALL draw the people a list field (`field`, `portalTeam` by default) of
 the visitor's own record names, read through the shell's subject-scoped collection read: per
 person the initials, the name, the role and one action, with an optional line under the list
-(`note`, `notes` per language) and the heading per language (`label`, `labels`). An action SHALL
+(`note`) under a heading (`label`); the overview keeps widget props plain, so both are one text each. An action SHALL
 show only with its words and an address that is a portal path, an http(s) address or a mailto:
 or tel: link. Board conduction/PtHome "Je team bij Conduction" places it in the overview aside
 over pipelinq's `clientOrganisation.portalTeam`.

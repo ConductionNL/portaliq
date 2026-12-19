@@ -11,11 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { metaOf } from '../src/site/widgets/nlOwnPeople/meta.js'
-import {
-	actionHref,
-	noteIn,
-	peopleOf,
-} from '../src/site/widgets/nlOwnPeople/people.js'
+import { actionHref, peopleOf } from '../src/site/widgets/nlOwnPeople/people.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -79,18 +75,6 @@ test('another field may name the people; no record names none', () => {
 	)
 	assert.deepEqual(peopleOf(null), [])
 	assert.deepEqual(peopleOf({ portalTeam: 'Noor' }), [])
-})
-
-test('the line under the list is in the page language', () => {
-	assert.equal(
-		noteIn('Support bereikbaar.', { en: 'Support reachable.' }, 'en-GB'),
-		'Support reachable.',
-	)
-	assert.equal(
-		noteIn('Support bereikbaar.', { en: 'Support reachable.' }, 'nl'),
-		'Support bereikbaar.',
-	)
-	assert.equal(noteIn('', null, 'nl'), '')
 })
 
 test('the widget is registered, signed-in only, and reads its own rows', () => {

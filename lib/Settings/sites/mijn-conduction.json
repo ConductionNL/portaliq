@@ -903,16 +903,10 @@
 					"widgetKey": "nlOwnPeople",
 					"props": {
 						"label": "Je team bij Conduction",
-						"labels": {
-							"en": "Your team at Conduction"
-						},
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
-						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
-						"notes": {
-							"en": "Support available on working days 8:30 to 17:30. Outages 24/7."
-						}
+						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7."
 					}
 				}
 			}

@@ -63,17 +63,3 @@ export function peopleOf(record, field = '') {
 			}
 		})
 }
-
-/**
- * The line under the list in the page language: `notes[lang]`, else `note`.
- *
- * @param {string} note The authored line.
- * @param {object} notes The line per language.
- * @param {string} locale The page language.
- * @return {string} The line, or ''.
- * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
- */
-export function noteIn(note, notes, locale) {
-	const lang = String(locale || '').split('-')[0]
-	return textIn(notes?.[lang]) || textIn(note)
-}
