@@ -866,7 +866,7 @@ export function meterPausedNote(value, { locale }) {
 }
 
 const RENDERED = {
-	recent: (value, { locale }) => recentMoment(value, locale),
+	recent: (value, { locale }) => recentMoment(value, { locale }),
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
@@ -911,38 +911,67 @@ export function fieldValue(row, field) {
  * its day and month ("8 december"), with the year when it is not this year.
  *
  * @param {unknown} value The moment.
- * @param {string} locale The page language.
- * @param {Date} [now] The present, for tests.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
  * @return {string} The text, or the value as written when it is no moment.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
  */
-export function recentMoment(value, locale, now = new Date()) {
+export function recentMoment(value, reading = {}) {
 	const date = new Date(value)
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
 	try {
-		const days = Math.round((dayStart(now) - dayStart(date)) / 86400000)
-		if (days === 0 || days === 1) {
-			const word = new Intl.RelativeTimeFormat(locale, {
-				numeric: 'auto',
-			}).format(-days, 'day')
-			const time = date.toLocaleTimeString(locale, {
-				hour: '2-digit',
-				minute: '2-digit',
-			})
-			return `${word.charAt(0).toLocaleUpperCase(locale) + word.slice(1)} ${time}`
-		}
-		const sameYear = date.getFullYear() === now.getFullYear()
-		return date.toLocaleDateString(
-			locale,
-			sameYear
-				? { day: 'numeric', month: 'long' }
-				: { day: 'numeric', month: 'long', year: 'numeric' },
-		)
+		return momentText(date, {
+			locale: reading.locale || '',
+			now: reading.now || new Date(),
+		})
 	} catch {
 		return String(value)
 	}
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} Today or yesterday with the time, else the day and month.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function momentText(date, reading) {
+	const days = Math.round((dayStart(reading.now) - dayStart(date)) / 86400000)
+	return days === 0 || days === 1
+		? dayWordAndTime(date, { locale: reading.locale, days })
+		: dayAndMonth(date, reading)
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, days: number}} reading The page language and how many days ago (0 or 1).
+ * @return {string} "Vandaag 09:40", "Gisteren 16:12".
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayWordAndTime(date, reading) {
+	const word = new Intl.RelativeTimeFormat(reading.locale, {
+		numeric: 'auto',
+	}).format(-reading.days, 'day')
+	const time = date.toLocaleTimeString(reading.locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	return `${word.charAt(0).toLocaleUpperCase(reading.locale) + word.slice(1)} ${time}`
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} "8 december", with the year when it is not this year.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayAndMonth(date, reading) {
+	const options = { day: 'numeric', month: 'long' }
+	if (date.getFullYear() !== reading.now.getFullYear()) {
+		options.year = 'numeric'
+	}
+	return date.toLocaleDateString(reading.locale, options)
 }
 
 /**
@@ -950,6 +979,7 @@ export function recentMoment(value, locale, now = new Date()) {
  *
  * @param {Date} date The moment.
  * @return {number}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
  */
 function dayStart(date) {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()

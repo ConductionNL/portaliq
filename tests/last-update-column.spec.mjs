@@ -34,23 +34,23 @@ test('a column field reads the row, or the named envelope moment', () => {
 
 test('a recent moment reads as today, yesterday or its day and month', () => {
 	assert.equal(
-		recentMoment(new Date(2026, 11, 19, 9, 40), 'nl', now),
+		recentMoment(new Date(2026, 11, 19, 9, 40), { locale: 'nl', now }),
 		'Vandaag 09:40',
 	)
 	assert.equal(
-		recentMoment(new Date(2026, 11, 18, 16, 12), 'nl', now),
+		recentMoment(new Date(2026, 11, 18, 16, 12), { locale: 'nl', now }),
 		'Gisteren 16:12',
 	)
-	assert.equal(recentMoment(new Date(2026, 11, 8, 11, 0), 'nl', now), '8 december')
+	assert.equal(recentMoment(new Date(2026, 11, 8, 11, 0), { locale: 'nl', now }), '8 december')
 	assert.equal(
-		recentMoment(new Date(2025, 10, 26, 11, 0), 'nl', now),
+		recentMoment(new Date(2025, 10, 26, 11, 0), { locale: 'nl', now }),
 		'26 november 2025',
 	)
 	assert.match(
-		recentMoment(new Date(2026, 11, 18, 16, 12), 'en', now),
+		recentMoment(new Date(2026, 11, 18, 16, 12), { locale: 'en', now }),
 		/^Yesterday 0?4:12/,
 	)
-	assert.equal(recentMoment('not a moment', 'nl', now), 'not a moment')
+	assert.equal(recentMoment('not a moment', { locale: 'nl', now }), 'not a moment')
 })
 
 test('a recent column renders through formatCell and reads nothing when empty', () => {

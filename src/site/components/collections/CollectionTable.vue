@@ -472,6 +472,14 @@ export default {
 			this.openQr = this.openQr === key ? '' : key
 		},
 
+		/**
+		 * A cell's text, its column's field read from the row (an envelope moment too).
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		cellText(row, column) {
 			return formatCell(fieldValue(row, column.field), column.render, {
 				locale: this.locale,
@@ -480,6 +488,14 @@ export default {
 			})
 		},
 
+		/**
+		 * A badge cell's tone, from its column's field.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		badge(row, column) {
 			return badgeModifier(fieldValue(row, column.field))
 		},
