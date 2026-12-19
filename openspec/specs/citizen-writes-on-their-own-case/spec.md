@@ -161,6 +161,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final
 - WHEN the resident opens the case or sends a change
 - THEN nothing is writable, the change is refused with the neutral sentence, and no withdrawal is offered
+- @e2e exclude covered by CitizenCaseControllerTest::testACaseItsCollectionMarksClosedHasEnded (phpunit)
 
 #### Scenario: A running case keeps its sentences
 - GIVEN a running case whose amendment window has closed
@@ -184,6 +185,7 @@ The server MUST project the case it returns from the case screen's read, its ame
 - GIVEN the collection declares `fields: "title"`
 - WHEN the resident opens the case
 - THEN the case carries only `id` and `@self`
+- @e2e exclude covered by CitizenCaseControllerTest::testAMalformedDeclarationShowsOnlyTheIdentifiers (phpunit)
 
 ### Requirement: A resident's writes on her own case are limited per case and per identity (REQ-CWL-001)
 
