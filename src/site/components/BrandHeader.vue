@@ -211,7 +211,7 @@
 							>{{ eyebrowText }}</span
 						>
 						<span class="logo-text" data-testid="site-title">
-							{{ title || '…' }}
+							{{ mastheadText }}
 						</span>
 						<span
 							v-if="subtitleText"
@@ -565,7 +565,9 @@ export default {
 		 * from the portal's name, as text or per language ({nl, en}): the
 		 * wordmark "MijnOverheid" over "voorbeeld" for the portal
 		 * "MijnOverheid (voorbeeld)". Empty shows the portal's name. Board
-		 * rijkshuisstijl/PtHeader.
+		 * rijkshuisstijl/PtHeader. The lockup's name over its subtitle uses
+		 * it too: "commonground.nu" over "DAWO, zelf gehost" for the portal
+		 * "Mijn commonground.nu" (board commonground/PtHeader).
 		 */
 		mastheadName: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
@@ -798,7 +800,8 @@ export default {
 		},
 
 		/**
-		 * The emblem masthead's name in the page's language: the authored
+		 * The masthead's name in the page's language (emblem, or a name over
+		 * a subtitle or eyebrow): the authored
 		 * `mastheadName`, else the portal's name.
 		 *
 		 * @return {string}

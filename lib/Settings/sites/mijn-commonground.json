@@ -133,6 +133,7 @@
 					"props": {
 						"lockup": true,
 						"lockupWithoutRule": true,
+						"mastheadName": "commonground.nu",
 						"subtitle": {
 							"nl": "DAWO, zelf gehost",
 							"en": "DAWO, self-hosted"
