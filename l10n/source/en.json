@@ -4559,7 +4559,9 @@
         "The account is closed and signed out everywhere.": "The account is closed and signed out everywhere.",
         "This account is in use. You can close it, for example a test account. Its owner is signed out everywhere and cannot sign in with it again. The cases stay with the organisation.": "This account is in use. You can close it, for example a test account. Its owner is signed out everywhere and cannot sign in with it again. The cases stay with the organisation.",
         "Close this account": "Close this account",
-        "Close account": "Close account"
+        "Close account": "Close account",
+        "Start in the own area": "Start in the own area",
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

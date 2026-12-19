@@ -4643,7 +4643,9 @@ OC.L10N.register(
         "The account is closed and signed out everywhere.": "Het account is gesloten en overal uitgelogd.",
         "This account is in use. You can close it, for example a test account. Its owner is signed out everywhere and cannot sign in with it again. The cases stay with the organisation.": "Dit account is in gebruik. Je kunt het sluiten, bijvoorbeeld een testaccount. De eigenaar wordt overal uitgelogd en kan er niet meer mee inloggen. De zaken blijven bij de organisatie.",
         "Close this account": "Dit account sluiten",
-        "Close account": "Account sluiten"
+        "Close account": "Account sluiten",
+        "Start in the own area": "Starten in de eigen omgeving",
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina."
     },
     "nplurals=2; plural=(n != 1);"
 )
