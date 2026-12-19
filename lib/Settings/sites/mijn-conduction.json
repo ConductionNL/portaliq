@@ -49,6 +49,16 @@
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Support · {organisationName}",
 				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
+				"actions": [
+					{
+						"action": "createRequest",
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Support · {organisationName}",

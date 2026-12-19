@@ -165,28 +165,66 @@
 
 			<template v-else-if="entry">
 				<!-- The portal's eyebrow and lede around the title (pageHeads,
-				     boards conduction/PtDocuments, PtMessages). -->
-				<p
-					v-if="
-						!ownsHeading && !pageTitled && pageHead && pageHead.eyebrow
-					"
-					class="pq-account__eyebrow"
-					data-testid="site-account-eyebrow">
-					{{ pageHead.eyebrow }}
-				</p>
-				<h1
-					v-if="!ownsHeading && !pageTitled"
-					id="site-account-title"
-					class="utrecht-heading-2"
-					data-testid="site-account-title">
-					{{ entry.label }}
-				</h1>
-				<p
-					v-if="!ownsHeading && !pageTitled && pageHead && pageHead.lede"
-					class="utrecht-paragraph pq-account__lede"
-					data-testid="site-account-lede">
-					{{ pageHead.lede }}
-				</p>
+				     boards conduction/PtDocuments, PtMessages), and its buttons
+				     beside them (board commonground/PtTickets). Without buttons
+				     the wrapper draws no box of its own. -->
+				<div
+					class="pq-account__head"
+					:class="{ 'pq-account__head--actions': headButtons.length > 0 }">
+					<div class="pq-account__head-words">
+						<p
+							v-if="
+								!ownsHeading
+								&& !pageTitled
+								&& pageHead
+								&& pageHead.eyebrow
+							"
+							class="pq-account__eyebrow"
+							data-testid="site-account-eyebrow">
+							{{ pageHead.eyebrow }}
+						</p>
+						<h1
+							v-if="!ownsHeading && !pageTitled"
+							id="site-account-title"
+							class="utrecht-heading-2"
+							data-testid="site-account-title">
+							{{ entry.label }}
+						</h1>
+						<p
+							v-if="
+								!ownsHeading
+								&& !pageTitled
+								&& pageHead
+								&& pageHead.lede
+							"
+							class="utrecht-paragraph pq-account__lede"
+							data-testid="site-account-lede">
+							{{ pageHead.lede }}
+						</p>
+					</div>
+					<div
+						v-if="headButtons.length > 0"
+						class="pq-account__head-actions"
+						data-testid="site-account-head-actions">
+						<button
+							v-for="button in headButtons"
+							:key="button.action + button.label"
+							type="button"
+							class="utrecht-button"
+							:class="[
+								button.tone === 'primary'
+									? 'utrecht-button--primary-action'
+									: 'utrecht-button--secondary-action',
+								{
+									'utrecht-button--danger':
+										button.tone === 'danger',
+								},
+							]"
+							@click="openHeadAction(button.action)">
+							{{ button.label }}
+						</button>
+					</div>
+				</div>
 				<PageHelp
 					v-if="sectionHelpText && !pageTitled"
 					:text="sectionHelpText" />
@@ -204,6 +242,7 @@
 					:is="pageComponent"
 					v-else-if="pageComponent"
 					:key="entry.key"
+					ref="page"
 					v-bind="pageProps"
 					@navigate="$emit('navigate', $event)"
 					@unread="$emit('unread', $event)"
@@ -358,6 +397,20 @@ export default {
 				nav: this.nav,
 				contributions: this.contributions,
 			})
+		},
+
+		/**
+		 * The portal's buttons beside the page title (pageHeads `actions`):
+		 * none where the page draws its own heading.
+		 *
+		 * @return {Array<{action: string, label: string, tone: string}>} The buttons.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headButtons() {
+			if (this.ownsHeading || this.pageTitled) {
+				return []
+			}
+			return this.pageHead?.actions || []
 		},
 
 		/**
@@ -586,6 +639,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A button beside the title opens the call to action it names, as the
+		 * page's own buttons for that action do (board commonground/PtTickets
+		 * "Ticket aanmaken" opens the "Nieuw ticket" form).
+		 *
+		 * @param {string} action The call to action.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		openHeadAction(action) {
+			const page = this.$refs.page
+			if (page && typeof page.openFromAction === 'function') {
+				page.openFromAction(action)
+			}
+		},
+
 		/**
 		 * Load the component for the entry on screen: the registered page,
 		 * else the placeholder.
