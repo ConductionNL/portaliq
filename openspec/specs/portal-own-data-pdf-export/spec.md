@@ -33,6 +33,7 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a collection with `minTrust` `substantial`
 - **WHEN** a resident signed in at `low` requests its export
 - **THEN** the portal answers 403 and renders nothing
+- @e2e exclude covered by ContributionExportPdfTest::testTrustBelowMinTrustIs403 (phpunit)
 
 ### Requirement: Only projected fields reach the PDF (REQ-OPX-003)
 
@@ -51,6 +52,7 @@ Portaliq SHALL render the PDF through OpenRegister's renderer and SHALL NOT carr
 - **GIVEN** an instance where OpenRegister's rows renderer is not available
 - **WHEN** the portal SPA loads the contributions
 - **THEN** no collection reports `exportPdf`, and a direct export request answers 503
+- @e2e exclude covered by ContributionExportPdfTest::testExportPdfHiddenWithoutRenderer and ContributionExportPdfTest::testMissingRendererIs503 (phpunit)
 
 ### Requirement: Every export is audited (REQ-OPX-005)
 

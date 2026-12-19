@@ -226,6 +226,7 @@ When the app that owns a record refuses a portal create before it is stored (Ope
 - GIVEN OpenRegister fails on the write for another reason than a refusal
 - WHEN a resident submits a form
 - THEN the portal answers 502 `write_failed`
+- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testARefusalOfAnotherFieldStaysAWriteFailure (phpunit)
 
 ### Requirement: Saving a form first says what saving does (REQ-FSR-001)
 
