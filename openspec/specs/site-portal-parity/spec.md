@@ -609,6 +609,7 @@ boot when registration fails.
 - **WHEN** the site registers the worker with scope `<route root>/`
 - **THEN** the worker's `Service-Worker-Allowed` header SHALL name that same route root, read off the address the worker was requested on, never the app's file path (`/custom_apps/portaliq/`)
 - test: `tests/Unit/Controller/PortalManifestControllerTest.php::testTheAllowedScopeIsTheScopeTheSiteRegisters`, `tests/service-worker.spec.mjs` "the scope the site registers is the scope the server allows"
+- @e2e exclude covered by PortalManifestControllerTest::testTheAllowedScopeIsTheScopeTheSiteRegisters (phpunit)
 
 ### Requirement: The install offer MUST be dismissible (REQ-SRP-046)
 
