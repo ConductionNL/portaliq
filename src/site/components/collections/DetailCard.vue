@@ -545,11 +545,7 @@ export default {
 			const context = { locale: this.locale, t: this.t }
 			const entries = detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
-				.filter((field) => !this.omit.includes(field.field))
-				.filter(
-					(field) =>
-						this.only.length === 0 || this.only.includes(field.field),
-				)
+				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
@@ -651,10 +647,7 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
-				.filter(
-					(field) =>
-						this.only.length === 0 || this.only.includes(field.field),
-				)
+				.filter((field) => this.kept(field.field))
 				.map((field) =>
 					lineTable(this.collection, field.field, row, context),
 				)
@@ -720,6 +713,27 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether the block keeps a field: every field without `only`, else
+		 * the fields it names.
+		 *
+		 * @param {string} name The field.
+		 * @return {boolean}
+		 */
+		kept(name) {
+			return this.only.length === 0 || this.only.includes(name)
+		},
+
+		/**
+		 * Whether a field reads among the facts: kept and not omitted.
+		 *
+		 * @param {string} name The field.
+		 * @return {boolean}
+		 */
+		shown(name) {
+			return !this.omit.includes(name) && this.kept(name)
+		},
+
 		/**
 		 * A `links` field as one entry with its rows, or none without a row.
 		 *
