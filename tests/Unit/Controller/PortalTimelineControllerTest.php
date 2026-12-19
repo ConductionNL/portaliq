@@ -126,7 +126,10 @@ class PortalTimelineControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['timelines']->method('entries')->willReturn(null);
 
-		$this->assertSame(Http::STATUS_BAD_GATEWAY, $controller->show(register: 'dossiq', schema: 'case', id: 'case-1')->getStatus());
+		$response = $controller->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+		$this->assertSame(['error' => 'timeline_unavailable'], $response->getData());
 
 	}//end testATimelineThatCouldNotBeReadIsA502NotAnEmptyHistory()
 
