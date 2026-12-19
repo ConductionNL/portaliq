@@ -381,11 +381,12 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	// The tabs, the search field and the choice filters over the table.
+	// The tabs, the search field, the choice filters and the export button over the table.
 	const over = {
 		tabs: tabsIn(entry.tabs, locale),
 		search: searchIn(entry.search, locale),
 		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
 	}
 	for (const [key, value] of Object.entries(over)) {
 		if (value) {
@@ -1097,11 +1098,11 @@ export function activeTab(tabs, chosen) {
 }
 
 /**
- * A collection table's search field from a layout entry's `search`
- * (`{label, labels}`): `{label}` in the page language, or null when the
- * entry asks for none or names no words.
+ * A collection table's search field or export button from a layout entry's
+ * `search` or `export` (`{label, labels}`): `{label}` in the page language,
+ * or null when the entry asks for none or names no words.
  *
- * @param {object|undefined} raw The entry's `search`.
+ * @param {object|undefined} raw The entry's `search` or `export`.
  * @param {string} locale The page language.
  * @return {{label: string}|null} The search field.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes

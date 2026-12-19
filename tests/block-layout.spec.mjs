@@ -766,3 +766,40 @@ test('a table block picks the collection columns it names, in its order', () => 
 	assert.equal(columnsPicked(collection, ['nope']), collection)
 	assert.equal(columnsPicked(null, ['title']), null)
 })
+
+// An export button over a collection table (board conduction/PtTickets 'Exporteren').
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+
+const { tableCsv, csvFileName } = await import('../src/site/lib/tableExport.js')
+
+test('an export button takes its words in the page language, on a collection table only', () => {
+	const page = withBlockLayout(
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
+		[
+			{ type: 'collection', collection: 'clientRequests', export: { label: 'Exporteren', labels: { en: 'Export' } } },
+			{ type: 'action', export: { label: 'Exporteren' } },
+		],
+		'pipelinq',
+		'en',
+	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').export, { label: 'Export' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').export, undefined)
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	const tickets = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+	assert.deepEqual(tickets.blocks[0].export, { label: 'Exporteren' })
+})
+
+test('a table exports as CSV with its labels, its words and quoted fields', () => {
+	const columns = [{ field: 'title', label: 'Onderwerp' }, { field: 'priority', label: 'Prioriteit' }, { field: 'note' }]
+	const words = { high: 'Hoog' }
+	const csv = tableCsv(
+		[{ title: 'Koppeling, 502', priority: 'high', note: 'zegt "nee"' }, { title: 'Opslag\nextra', priority: 'low' }],
+		columns,
+		(row, column) => (column.field === 'priority' ? words[row.priority] ?? row.priority : row[column.field] ?? ''),
+	)
+	assert.equal(csv, '\uFEFFOnderwerp,Prioriteit,note\r\n"Koppeling, 502",Hoog,"zegt ""nee"""\r\n"Opslag\nextra",low,\r\n')
+	assert.equal(tableCsv([], [{ field: 'a', label: 'A' }], () => ''), '\uFEFFA\r\n')
+	assert.equal(csvFileName('Je tickets'), 'Je tickets.csv')
+	assert.equal(csvFileName('a/b: c?'), 'a b c.csv')
+	assert.equal(csvFileName(''), 'export.csv')
+})
