@@ -132,42 +132,69 @@ class PortalPageHeads {
 
 		$out = [];
 		foreach ($actions as $one) {
-			if (is_array($one) === false) {
-				continue;
+			$button = $this->headAction(one: $one);
+			if ($button !== null) {
+				$out[] = $button;
 			}
-
-			$action = $this->trimmed(value: ($one['action'] ?? null));
-			$label  = $this->trimmed(value: ($one['label'] ?? null));
-			if ($action === '' || $label === '') {
-				continue;
-			}
-
-			$button = ['action' => $action, 'label' => $label];
-			$labels = [];
-			$given  = ($one['labels'] ?? null);
-			if (is_array($given) === false) {
-				$given = [];
-			}
-
-			foreach ($given as $lang => $words) {
-				if (is_string($lang) === true && $this->trimmed(value: $words) !== '') {
-					$labels[$lang] = $this->trimmed(value: $words);
-				}
-			}
-
-			if ($labels !== []) {
-				$button['labels'] = $labels;
-			}
-
-			if (in_array(($one['tone'] ?? null), ['primary', 'secondary', 'danger'], true) === true) {
-				$button['tone'] = $one['tone'];
-			}
-
-			$out[] = $button;
-		}//end foreach
+		}
 
 		return $out;
 	}//end headActions()
+
+	/**
+	 * One head button, or null when it has no action or no words.
+	 *
+	 * @param mixed $one The button as stored.
+	 *
+	 * @return array<string, mixed>|null The button.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+	 */
+	private function headAction(mixed $one): ?array {
+		if (is_array($one) === false) {
+			return null;
+		}
+
+		$action = $this->trimmed(value: ($one['action'] ?? null));
+		$label  = $this->trimmed(value: ($one['label'] ?? null));
+		if ($action === '' || $label === '') {
+			return null;
+		}
+
+		$button = ['action' => $action, 'label' => $label];
+		$labels = $this->headLabels(given: ($one['labels'] ?? null));
+		if ($labels !== []) {
+			$button['labels'] = $labels;
+		}
+
+		if (in_array(($one['tone'] ?? null), ['primary', 'secondary', 'danger'], true) === true) {
+			$button['tone'] = $one['tone'];
+		}
+
+		return $button;
+	}//end headAction()
+
+	/**
+	 * A head button's words per language: keys are language tags.
+	 *
+	 * @param mixed $given The button's `labels`.
+	 *
+	 * @return array<string, string> The words that are set.
+	 */
+	private function headLabels(mixed $given): array {
+		if (is_array($given) === false) {
+			return [];
+		}
+
+		$labels = [];
+		foreach ($given as $lang => $words) {
+			if (is_string($lang) === true && $this->trimmed(value: $words) !== '') {
+				$labels[$lang] = $this->trimmed(value: $words);
+			}
+		}
+
+		return $labels;
+	}//end headLabels()
 
 	/**
 	 * A value as trimmed text, or '' when it is no text.
