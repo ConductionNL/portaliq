@@ -14,6 +14,7 @@ The worded part at the top of the site's publication page MUST show the title, t
 - WHEN a visitor opens its page on the site
 - THEN the page shows the summary, "Publicatiedatum", "Informatiecategorie: Woo-verzoeken en -besluiten" and the theme's name
 - AND no Plooi or retention label, no `infocat014` and no theme or organisation id appears
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the page shows date, category and named themes only, never internal fields' (node) and tests/publication-documents.spec.mjs 'the publication page renders the summary and the visitor rows, no internal field' (node)
 
 #### Scenario: The category filter names its categories
 - GIVEN the search answers with category buckets `infocat014` and `infocat016`
@@ -64,6 +65,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - WHEN a visitor reads its page in Dutch
 - THEN the "Alle gegevens" table labels the rows "Titel", "Samenvatting" and "Publicatiedatum" instead of "Title", "Summary" and "Publication date"
 - AND the organisation row reads "Gemeente Zuiddrecht" and the themes row the themes' names instead of their ids
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the All details labels are the schema titles in the reader\'s language and related objects show their names' (node)
 
 #### Scenario: The table spans the full grid below the article and the aside
 - GIVEN the Zuiddrecht publication page, whose article has an aside beside it
