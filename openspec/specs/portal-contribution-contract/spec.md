@@ -1073,6 +1073,7 @@ When a collection cell's value is a list of plain values (strings or numbers), t
 - GIVEN a report card row whose `gradeLines` is `["Rekenen: 7,9", "Taal: 8,3"]`
 - WHEN a guardian opens "My child's report cards"
 - THEN "Rekenen: 7,9" and "Taal: 8,3" appear on separate lines
+- @e2e exclude covered by tests/array-cells.spec.mjs 'the site table renders one line per value of a list cell' (node)
 
 ### Requirement: An attached action MUST be able to name one collection and its own app (REQ-ATO-001)
 
