@@ -1,0 +1,5 @@
+OCA\Portaliq\Tests\Unit\Controller\PortalIntakeDraftControllerTest
+OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest
+OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest
+OCA\Portaliq\Tests\Unit\Service\Intake\PortalJourneyRunsTest
+OCA\Portaliq\Tests\Unit\Settings\PortaliqRegisterConfigTest

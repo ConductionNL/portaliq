@@ -1,0 +1,159 @@
+[31mE[0m[31mE[0m[33mW[0m[31mE[0m[31mE[0m..[31mE[0m[31mE[0m..[31mE[0m[33mW[0m[31mE[0m[33mW[0m...[31mE[0m[31mE[0m 20 / 20 (100%)
+
+
+
+[1mFILE: ...brand-lanes/env/portaliq-verify/lib/Contribution/CollectionAppStoreKey.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 1 ERROR AND 1 WARNING AFFECTING 2 LINES[0m
+--------------------------------------------------------------------------------
+ 56 | [33mWARNING[0m | Public method CollectionAppStoreKey::normalise() is missing
+    |         | @spec PHPDoc tag — link back to
+    |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 89 | [31mERROR[0m   | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...nd-lanes/env/portaliq-verify/lib/Contribution/EndpointCollectionSource.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 1 ERROR AND 1 WARNING AFFECTING 2 LINES[0m
+--------------------------------------------------------------------------------
+ 60 | [33mWARNING[0m | Public method EndpointCollectionSource::resolve() is missing
+    |         | @spec PHPDoc tag — link back to
+    |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 68 | [31mERROR[0m   | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...e/brand-lanes/env/portaliq-verify/lib/Contribution/SensitiveActionKeys.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 0 ERRORS AND 2 WARNINGS AFFECTING 2 LINES[0m
+--------------------------------------------------------------------------------
+ 64 | [33mWARNING[0m | Public method SensitiveActionKeys::apply() is missing @spec
+    |         | PHPDoc tag — link back to
+    |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 90 | [33mWARNING[0m | Public method SensitiveActionKeys::isSensitive() is missing
+    |         | @spec PHPDoc tag — link back to
+    |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...de/brand-lanes/env/portaliq-verify/lib/Contribution/PortalHiddenFields.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 2 ERRORS AND 4 WARNINGS AFFECTING 6 LINES[0m
+--------------------------------------------------------------------------------
+  74 | [33mWARNING[0m | Public method PortalHiddenFields::fromPortal() is missing
+     |         | @spec PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 106 | [33mWARNING[0m | Public method PortalHiddenFields::of() is missing @spec PHPDoc
+     |         | tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 117 | [33mWARNING[0m | Public method PortalHiddenFields::aggregate() is missing @spec
+     |         | PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 144 | [33mWARNING[0m | Public method PortalHiddenFields::rows() is missing @spec
+     |         | PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 150 | [31mERROR[0m   | Inline IF statements are not allowed
+ 188 | [31mERROR[0m   | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...de/brand-lanes/env/portaliq-verify/lib/Listener/ClientContactsListener.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 2 ERRORS AND 2 WARNINGS AFFECTING 4 LINES[0m
+--------------------------------------------------------------------------------
+ 117 | [33mWARNING[0m | Public method ClientContactsListener::contacts() is missing
+     |         | @spec PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 131 | [31mERROR[0m   | Inline IF statements are not allowed
+ 145 | [33mWARNING[0m | Public method ClientContactsListener::roleOf() is missing
+     |         | @spec PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 146 | [31mERROR[0m   | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...benlinde/brand-lanes/env/portaliq-verify/lib/Contribution/PageMenuKeys.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 2 ERRORS AFFECTING 2 LINES[0m
+--------------------------------------------------------------------------------
+ 144 | [31mERROR[0m | Line exceeds maximum limit of 150 characters; contains 164
+     |       | characters
+ 190 | [31mERROR[0m | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...ubenlinde/brand-lanes/env/portaliq-verify/lib/Service/AppStoreVersions.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 3 ERRORS AND 2 WARNINGS AFFECTING 5 LINES[0m
+--------------------------------------------------------------------------------
+ 101 | [31mERROR[0m   | Inline IF statements are not allowed
+ 144 | [33mWARNING[0m | Public method AppStoreVersions::newestOf() is missing @spec
+     |         | PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 147 | [31mERROR[0m   | Inline IF statements are not allowed
+ 153 | [31mERROR[0m   | Inline IF statements are not allowed
+ 175 | [33mWARNING[0m | Public method AppStoreVersions::platform() is missing @spec
+     |         | PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...e/rubenlinde/brand-lanes/env/portaliq-verify/lib/Service/AppStoreLines.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 2 ERRORS AND 1 WARNING AFFECTING 3 LINES[0m
+--------------------------------------------------------------------------------
+  74 | [31mERROR[0m   | Inline IF statements are not allowed
+  91 | [33mWARNING[0m | Public method AppStoreLines::marked() is missing @spec PHPDoc
+     |         | tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+ 102 | [31mERROR[0m   | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: .../brand-lanes/env/portaliq-verify/lib/Service/Identity/ClientLinkConfig.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 0 ERRORS AND 1 WARNING AFFECTING 1 LINE[0m
+--------------------------------------------------------------------------------
+ 71 | [33mWARNING[0m | Public method ClientLinkConfig::fromPortal() is missing @spec
+    |         | PHPDoc tag — link back to
+    |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...enlinde/brand-lanes/env/portaliq-verify/lib/Listener/ListenerRegistrar.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 1 ERROR AFFECTING 1 LINE[0m
+--------------------------------------------------------------------------------
+ 89 | [31mERROR[0m | Inline comments must start with a capital letter
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...brand-lanes/env/portaliq-verify/lib/Service/Identity/ClientContactLink.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 0 ERRORS AND 1 WARNING AFFECTING 1 LINE[0m
+--------------------------------------------------------------------------------
+ 116 | [33mWARNING[0m | Public method ClientContactLink::claimsFor() is missing @spec
+     |         | PHPDoc tag — link back to
+     |         | openspec/specs/{capability}/spec.md#requirement-{slug}
+--------------------------------------------------------------------------------
+
+
+[1mFILE: ...linde/brand-lanes/env/portaliq-verify/lib/Controller/SessionController.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 1 ERROR AFFECTING 1 LINE[0m
+--------------------------------------------------------------------------------
+ 438 | [31mERROR[0m | Inline IF statements are not allowed
+--------------------------------------------------------------------------------
+
+
+[1mFILE: .../brand-lanes/env/portaliq-verify/lib/Controller/ContributionController.php[0m
+--------------------------------------------------------------------------------
+[1mFOUND 1 ERROR AFFECTING 1 LINE[0m
+--------------------------------------------------------------------------------
+ 2029 | [31mERROR[0m | Line exceeds maximum limit of 150 characters; contains 220
+      |       | characters
+--------------------------------------------------------------------------------
+
+Time: 1.07 secs; Memory: 10MB
+phpcs=123

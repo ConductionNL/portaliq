@@ -1,0 +1,5 @@
+tests/Unit/Controller/PortalIntakeDraftControllerTest.php
+tests/Unit/Controller/PortalJourneyRunControllerTest.php
+tests/Unit/Service/Intake/FormRunDraftsTest.php
+tests/Unit/Service/Intake/PortalJourneyRunsTest.php
+tests/Unit/Settings/PortaliqRegisterConfigTest.php

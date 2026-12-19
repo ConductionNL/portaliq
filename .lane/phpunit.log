@@ -1,0 +1,277 @@
+PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /home/rubenlinde/brand-lanes/env/portaliq-verify/phpunit.xml
+
+......S.................S....................................   61 / 8356 (  0%)
+.............................................................  122 / 8356 (  1%)
+.....SSSSSS.S................................................  183 / 8356 (  2%)
+.............................................................  244 / 8356 (  2%)
+.............................................................  305 / 8356 (  3%)
+.............................................................  366 / 8356 (  4%)
+.............................................................  427 / 8356 (  5%)
+.............................................................  488 / 8356 (  5%)
+.............................................................  549 / 8356 (  6%)
+.............................................................  610 / 8356 (  7%)
+.............................................................  671 / 8356 (  8%)
+.............................................................  732 / 8356 (  8%)
+.............................................................  793 / 8356 (  9%)
+.............................................................  854 / 8356 ( 10%)
+.............................................................  915 / 8356 ( 10%)
+.............................................................  976 / 8356 ( 11%)
+............................................................. 1037 / 8356 ( 12%)
+............................................................. 1098 / 8356 ( 13%)
+............................................................. 1159 / 8356 ( 13%)
+............................................................. 1220 / 8356 ( 14%)
+............................................................. 1281 / 8356 ( 15%)
+............................................................. 1342 / 8356 ( 16%)
+.S........................................................... 1403 / 8356 ( 16%)
+............................................................. 1464 / 8356 ( 17%)
+............................................................. 1525 / 8356 ( 18%)
+............................................................. 1586 / 8356 ( 18%)
+............................................................. 1647 / 8356 ( 19%)
+............................................................. 1708 / 8356 ( 20%)
+............................................................. 1769 / 8356 ( 21%)
+............................................................. 1830 / 8356 ( 21%)
+............................................................. 1891 / 8356 ( 22%)
+............................................................. 1952 / 8356 ( 23%)
+............................................................. 2013 / 8356 ( 24%)
+............................................................. 2074 / 8356 ( 24%)
+.........FEF.......FFFF..F.FW................................ 2135 / 8356 ( 25%)
+............................................................. 2196 / 8356 ( 26%)
+............................................................. 2257 / 8356 ( 27%)
+............................................................. 2318 / 8356 ( 27%)
+............................................................. 2379 / 8356 ( 28%)
+............................................................. 2440 / 8356 ( 29%)
+............................................................. 2501 / 8356 ( 29%)
+............................................................. 2562 / 8356 ( 30%)
+............................................................. 2623 / 8356 ( 31%)
+............................................................. 2684 / 8356 ( 32%)
+............................................................. 2745 / 8356 ( 32%)
+................................SS..SS.....SSSSSSSSSSSS.S.SSS 2806 / 8356 ( 33%)
+SSSSS...SSSSSSSS.SSS..........SSSSSSSSS.......SSSSSS.S.SSSS.. 2867 / 8356 ( 34%)
+....................SSSSSSSSS...........SSSSSSSSSSSSSSSSSSSSS 2928 / 8356 ( 35%)
+SSS.SS......................S....SSS......................... 2989 / 8356 ( 35%)
+............................................................. 3050 / 8356 ( 36%)
+............................................................. 3111 / 8356 ( 37%)
+............................................................. 3172 / 8356 ( 37%)
+....................................................SSS...... 3233 / 8356 ( 38%)
+............................................................. 3294 / 8356 ( 39%)
+............................................................. 3355 / 8356 ( 40%)
+............................................................. 3416 / 8356 ( 40%)
+....................S....SSSSSSS.........................SSSS 3477 / 8356 ( 41%)
+............................................................. 3538 / 8356 ( 42%)
+............................................................. 3599 / 8356 ( 43%)
+............................................................. 3660 / 8356 ( 43%)
+............................................................. 3721 / 8356 ( 44%)
+.........SSSS.S.............................................. 3782 / 8356 ( 45%)
+............................................................. 3843 / 8356 ( 45%)
+............................................................. 3904 / 8356 ( 46%)
+............................................................. 3965 / 8356 ( 47%)
+............................................................. 4026 / 8356 ( 48%)
+............................................................. 4087 / 8356 ( 48%)
+............................................................. 4148 / 8356 ( 49%)
+............................................................. 4209 / 8356 ( 50%)
+............................................................. 4270 / 8356 ( 51%)
+............................................................. 4331 / 8356 ( 51%)
+............................................................. 4392 / 8356 ( 52%)
+............................................................. 4453 / 8356 ( 53%)
+............................................................. 4514 / 8356 ( 54%)
+............................................................. 4575 / 8356 ( 54%)
+............................................................. 4636 / 8356 ( 55%)
+............................................................. 4697 / 8356 ( 56%)
+............................................................. 4758 / 8356 ( 56%)
+............................................................. 4819 / 8356 ( 57%)
+......................SS.....SSSS.SSSSS...................... 4880 / 8356 ( 58%)
+............................................................. 4941 / 8356 ( 59%)
+............................................................. 5002 / 8356 ( 59%)
+............................................................. 5063 / 8356 ( 60%)
+..................................SS......................... 5124 / 8356 ( 61%)
+............................................................. 5185 / 8356 ( 62%)
+............................................................. 5246 / 8356 ( 62%)
+.........................FFEFEF.............................. 5307 / 8356 ( 63%)
+............................................................. 5368 / 8356 ( 64%)
+............................................................. 5429 / 8356 ( 64%)
+............................................................. 5490 / 8356 ( 65%)
+............................................................. 5551 / 8356 ( 66%)
+............................................................. 5612 / 8356 ( 67%)
+...................................FF........................ 5673 / 8356 ( 67%)
+............................................................. 5734 / 8356 ( 68%)
+............................................................. 5795 / 8356 ( 69%)
+............................................................. 5856 / 8356 ( 70%)
+............................................................. 5917 / 8356 ( 70%)
+............................................................. 5978 / 8356 ( 71%)
+............................................................. 6039 / 8356 ( 72%)
+............................................................. 6100 / 8356 ( 73%)
+............................................................. 6161 / 8356 ( 73%)
+............................................................. 6222 / 8356 ( 74%)
+............................................................. 6283 / 8356 ( 75%)
+............................................................. 6344 / 8356 ( 75%)
+............................................................. 6405 / 8356 ( 76%)
+............................................................. 6466 / 8356 ( 77%)
+............................................................. 6527 / 8356 ( 78%)
+............................................................. 6588 / 8356 ( 78%)
+............................................................. 6649 / 8356 ( 79%)
+............................................................. 6710 / 8356 ( 80%)
+............................................................. 6771 / 8356 ( 81%)
+............................................................. 6832 / 8356 ( 81%)
+............................................................. 6893 / 8356 ( 82%)
+............................................................. 6954 / 8356 ( 83%)
+............................................................. 7015 / 8356 ( 83%)
+............................................................. 7076 / 8356 ( 84%)
+............................................................. 7137 / 8356 ( 85%)
+............................................................. 7198 / 8356 ( 86%)
+............................................................. 7259 / 8356 ( 86%)
+............................................................. 7320 / 8356 ( 87%)
+............................................................. 7381 / 8356 ( 88%)
+............................................................. 7442 / 8356 ( 89%)
+............................................................. 7503 / 8356 ( 89%)
+............................................................. 7564 / 8356 ( 90%)
+............................................................. 7625 / 8356 ( 91%)
+............................................................. 7686 / 8356 ( 91%)
+............................................................. 7747 / 8356 ( 92%)
+............................................................. 7808 / 8356 ( 93%)
+............................................................. 7869 / 8356 ( 94%)
+............................................................. 7930 / 8356 ( 94%)
+............................................................. 7991 / 8356 ( 95%)
+............................................................. 8052 / 8356 ( 96%)
+............................................................. 8113 / 8356 ( 97%)
+..........................................F.........F........ 8174 / 8356 ( 97%)
+............................................................. 8235 / 8356 ( 98%)
+............................................................. 8296 / 8356 ( 99%)
+............................................................  8356 / 8356 (100%)
+
+Time: 00:36.051, Memory: 212.51 MB
+
+There were 3 errors:
+
+1) OCA\Portaliq\Tests\Unit\Controller\PortalIntakeDraftControllerTest::testWrongCodeAndForeignCodeLookIdentical
+TypeError: OCA\Portaliq\Controller\PortalIntakeDraftController::resume(): Argument #2 ($code) must be of type string, null given, called in /home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalIntakeDraftControllerTest.php on line 152
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/lib/Controller/PortalIntakeDraftController.php:154
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalIntakeDraftControllerTest.php:152
+
+2) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testAnAnonymousSaveGetsItsCodeOnce
+TypeError: OCA\Portaliq\Service\Intake\FormRunDrafts::save(): Argument #5 ($code) must be of type string, null given, called in /home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php on line 155
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/lib/Service/Intake/FormRunDrafts.php:106
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:155
+
+3) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testEveryMissOnResumeIsNull
+TypeError: OCA\Portaliq\Service\Intake\FormRunDrafts::resume(): Argument #3 ($code) must be of type string, null given, called in /home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php on line 191
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/lib/Service/Intake/FormRunDrafts.php:187
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:191
+
+--
+
+There were 16 failures:
+
+1) OCA\Portaliq\Tests\Unit\Controller\PortalIntakeDraftControllerTest::testSaveCreatesNoCase
+Failed asserting that 503 is identical to 200.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalIntakeDraftControllerTest.php:135
+
+2) OCA\Portaliq\Tests\Unit\Controller\PortalIntakeDraftControllerTest::testOnlyOwnDraftIsReturned
+Failed asserting that null is identical to Array &0 [
+    'title' => 'Mine',
+].
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalIntakeDraftControllerTest.php:177
+
+3) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testAnAnswerRunsAsTheBearersSubject
+Failed asserting that 503 is identical to 200.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:194
+
+4) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testMalformedStepAndAnswersAreSentAsEmpty
+Failed asserting that null is identical to ''.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:211
+
+5) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testASaveIsTheSubjectsDraftWithoutAToken
+Failed asserting that 503 is identical to 200.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:223
+
+6) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testOnlyTheSavingSubjectResumesTheRun
+Failed asserting that 503 is identical to 200.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:240
+
+7) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testACommittedWriteIsStampedWithTheSessionsSubject
+Failed asserting that actual size 0 matches expected size 1.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:287
+
+8) OCA\Portaliq\Tests\Unit\Controller\PortalJourneyRunControllerTest::testAFirstWritingAnswerLeavesADraftOfTheSubjects
+Failed asserting that actual size 0 matches expected size 1.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Controller/PortalJourneyRunControllerTest.php:315
+
+9) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testOnlyVisibleAnswersAreSaved
+Failed asserting that null is identical to Array &0 [
+    'kind' => 'cat',
+].
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:112
+
+10) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testASignedInSaveIsTheSubjectsRunWithoutACode
+Failed asserting that false is true.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:134
+
+11) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testAnUnknownCodeIsNotTakenAsANewRunsCode
+Failed asserting that null is identical to 'code-1'.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:173
+
+12) OCA\Portaliq\Tests\Unit\Service\Intake\FormRunDraftsTest::testTheKeptUntilDateFollowsTheDestinationsDraftLifetime
+Failed asserting that null is identical to '2026-12-29'.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/FormRunDraftsTest.php:216
+
+13) OCA\Portaliq\Tests\Unit\Service\Intake\PortalJourneyRunsTest::testASubjectThatCannotOwnARunOrNoServiceIsUnavailable
+Failed asserting that 503 is identical to 200.
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/PortalJourneyRunsTest.php:123
+
+14) OCA\Portaliq\Tests\Unit\Service\Intake\PortalJourneyRunsTest::testADraftSaveWithoutAnIdLeavesTheAnswerDraftless
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'status' => 200,
++    'status' => 503,
+     'body' => Array &1 [
+-        'answered' => true,
++        'error' => 'journeys_unavailable',
+     ],
+ ]
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Service/Intake/PortalJourneyRunsTest.php:138
+
+15) OCA\Portaliq\Tests\Unit\Settings\PortaliqRegisterConfigTest::testRegisterJsonParsesAndVersionsAreBumped
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'0.100.0'
++'0.101.0'
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Settings/PortaliqRegisterConfigTest.php:610
+
+16) OCA\Portaliq\Tests\Unit\Settings\PortaliqRegisterConfigTest::testTheMessageBoxRowsFitThePortalNotificationSchema
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'0.20.0'
++'0.21.0'
+
+/home/rubenlinde/brand-lanes/env/portaliq-verify/tests/Unit/Settings/PortaliqRegisterConfigTest.php:1118
+
+ERRORS!
+Tests: 8356, Assertions: 38715, Errors: 3, Failures: 16, Warnings: 12, Skipped: 138.
+phpunit=2
