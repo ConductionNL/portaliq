@@ -1997,6 +1997,7 @@ For each of the 101 components listed on nldesignsystem.nl on 2026-10-02, the si
 - GIVEN the widget registry and its record of reasons
 - WHEN the coverage test runs
 - THEN each of the 101 components has exactly one placement
+- @e2e exclude covered by tests/widget-registry.spec.mjs 'each of the 101 components has exactly one placement' (node)
 
 #### Scenario: A component without upstream CSS uses tokens only
 - GIVEN the Progress Bar widget, for which NL Design System publishes no CSS

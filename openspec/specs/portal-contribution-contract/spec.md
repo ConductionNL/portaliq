@@ -1599,12 +1599,14 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - WHEN the guardian opens `/mijn/learniq/parentGrades` from a bookmark
 - THEN the page renders
 - AND the menu does not list it
+- @e2e exclude covered by tests/mijn-home.spec.mjs 'a menu: false page leaves the menu and keeps its route' (node)
 
 #### Scenario: A page per child
 - GIVEN a page "Afwezigheid" with `record: { collection: parentChildren }` and `perRecord: parentChildren`
 - AND the guardian may read Vera and Sami
 - WHEN the menu renders
 - THEN "Afwezigheid" appears under "Vera" and under "Sami", each linking to that child's record
+- @e2e exclude covered by tests/mijn-home.spec.mjs 'a perRecord page is listed under each record, linking to that record' (node)
 
 #### Scenario: A perRecord on another collection is dropped
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
@@ -1729,6 +1731,7 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - GIVEN `records: { collection: parentChildren, subtitleLookup: { collection: parentGroupMemberships, matchField: learnerRef, valueField: cohortName } }`
 - WHEN the switcher renders
 - THEN Vera's option reads "Vera" with "Groep 6" under it
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'Vera, Groep 6: the switcher subtitle from a related record' (node)
 
 ### Requirement: A text block on a record page MAY be filled from the record (REQ-SMO-027)
 
@@ -1739,11 +1742,13 @@ A `richText` block on a record page MAY declare `template` instead of `markdown`
 - AND the share has no `expiresAt`
 - WHEN the block renders
 - THEN it reads "U heeft toegang zonder einddatum."
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a text filled from the record: plain text, words for an empty value, no sentence for an unprojected field' (node)
 
 #### Scenario: A value is not markup
 - GIVEN a record whose title is `**Jan**`
 - WHEN a template places `{title}`
 - THEN the page shows the asterisks as text
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a text filled from the record: plain text, words for an empty value, no sentence for an unprojected field' (node)
 
 ### Requirement: A text block may write a field as a mark
 

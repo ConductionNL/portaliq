@@ -28,11 +28,13 @@ A case card MUST be one link whose name is the case title. It MUST show the case
 - GIVEN a case "Woo-verzoek bomenkap Lindelaan", status "In behandeling", reference "2026-0003", step 2 of 4, answer by 30 October, the resident's turn
 - WHEN the card renders, as in `DossiqOverview.dc.html`
 - THEN it reads "In behandeling", "Zaak 2026-0003", "Stap 2 van 4", "Antwoord uiterlijk 30 oktober" and "Wacht op u"
+- @e2e exclude covered by tests/mijn-cases.spec.mjs 'a running Woo request reads its status, reference, step, answer date and whose turn' (node)
 
 #### Scenario: A case without progress data
 - GIVEN a `cases` collection without `steps`, `dueField` or `turnField`
 - WHEN its cards render
 - THEN each shows title, status and reference, and no empty progress bar
+- @e2e exclude covered by tests/mijn-cases.spec.mjs 'a case without progress data shows title, status and reference, and no empty bar' (node)
 
 ### Requirement: Process steps MUST say where a case stands, in order (REQ-SMO-003)
 
@@ -65,6 +67,7 @@ The documents block MUST list each document as a link that downloads it, with it
 - GIVEN the documents provider returns "Ontvangstbevestiging", from the municipality, 2 October 2026, PDF, 84 kB
 - WHEN the documents block renders
 - THEN the row reads "Ontvangstbevestiging" and "Van de gemeente, 2 oktober 2026. PDF, 84 kB"
+- @e2e exclude covered by tests/mijn-documents.spec.mjs 'the receipt reads who sent it, when, its type and its size' (node)
 
 ### Requirement: The resident menu MUST show icons and counts in groups (REQ-SMO-006)
 
@@ -90,6 +93,7 @@ The resident menu MUST render each page's declared `icon` before its label, deco
 - GIVEN a resident with no tasks, cases or messages
 - WHEN they open `/mijn`
 - THEN the page shows the greeting and an empty state that says there is nothing to do
+- @e2e exclude covered by tests/mijn-home.spec.mjs 'a portal with nothing to do shows the greeting and says so' (node)
 
 ### Requirement: The resident MUST see and switch for whom they act (REQ-SMO-008)
 
@@ -116,6 +120,7 @@ While a block loads, it MUST show a skeleton of its own shape, hidden from assis
 - GIVEN an inbox block with no messages
 - WHEN it renders
 - THEN it reads "U heeft nog geen berichten." and shows no empty list
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'no messages yet reads as a sentence; a failed read says so and is not empty' (node)
 
 ### Requirement: Opening a record MUST land on its record page with that record chosen (REQ-SMO-010)
 
@@ -126,6 +131,7 @@ When a link opens a record of a collection (a notice, a message, a task, a case 
 - AND a message links to case 2026-0003
 - WHEN the resident follows the link
 - THEN the case page opens with case 2026-0003 chosen
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a message about a case opens the case page with that case chosen' (node)
 
 ### Requirement: This month keeps this week's past days
 

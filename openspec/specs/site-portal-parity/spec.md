@@ -560,6 +560,7 @@ boot when registration fails.
 - **WHEN** the site boots
 - **THEN** the site renders normally
 - test: new `tests/service-worker.spec.mjs`
+- @e2e exclude covered by tests/service-worker.spec.mjs 'a browser that refuses service workers does not stop the site' (node)
 
 #### Scenario: The allowed scope covers the registered scope
 - **GIVEN** portaliq installed in `apps/` or in `custom_apps/`, reached with or without `index.php`, under any web root
@@ -577,6 +578,7 @@ install or dismiss it, and show nothing on a browser that makes no offer.
 - **WHEN** the resident presses "Not now"
 - **THEN** the control disappears for this page view
 - test: new `tests/install-banner.spec.mjs`
+- @e2e exclude covered by tests/install-banner.spec.mjs '"Not now" hides the banner for this page view' (node)
 
 ### Requirement: The embed frame MUST render its form from a small entry (REQ-SRP-047)
 
