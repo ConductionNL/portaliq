@@ -718,6 +718,7 @@ export default {
 		 * the fields it names.
 		 *
 		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
 		 * @return {boolean}
 		 */
 		kept(name) {
@@ -728,6 +729,7 @@ export default {
 		 * Whether a field reads among the facts: kept and not omitted.
 		 *
 		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
 		 * @return {boolean}
 		 */
 		shown(name) {

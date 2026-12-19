@@ -1,5 +1,7 @@
 {
     "translations": {
+        "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).",
+        "The plain props the widget gets, such as app, collection and extendHref.": "The plain props the widget gets, such as app, collection and extendHref.",
         "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.": "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.",
         "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.",
         "Only fields": "Only fields",

@@ -103,12 +103,10 @@ class PortalOverview {
 	 *
 	 * @param PortalOverviewFigures $figures The figures of a figures block, and the shared text rules.
 	 * @param PortalBlockLayoutRows $rows    How a list or tiles block reads its rows.
-	 * @param PortalNoteWidget      $widget  The live widget a widget block mounts.
 	 */
 	public function __construct(
 		private readonly PortalOverviewFigures $figures=new PortalOverviewFigures(),
 		private readonly PortalBlockLayoutRows $rows=new PortalBlockLayoutRows(),
-		private readonly PortalNoteWidget $widget=new PortalNoteWidget(),
 	) {
 	}//end __construct()
 
@@ -156,20 +154,11 @@ class PortalOverview {
 		}
 
 		$one = [...$one, ...$this->keysOf(block: $block, type: $one['type'])];
-		if ($one['type'] === 'widget') {
-			return $this->widget->onBlock(one: $one, block: $block);
-		}
-
-		if ($one['type'] !== 'figures') {
-			return $one;
-		}
-
-		$one['figures'] = $this->figures->project(figures: ($block['figures'] ?? null));
-		if ($one['figures'] === []) {
-			return null;
-		}
-
-		return $one;
+		return match ($one['type']) {
+			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
+			'figures' => $this->figures->onBlock(one: $one, block: $block),
+			default   => $one,
+		};
 	}//end block()
 
 	/**

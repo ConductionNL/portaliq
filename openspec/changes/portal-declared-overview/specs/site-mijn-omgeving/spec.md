@@ -102,6 +102,18 @@ the rest. Without a matching row it MUST show nothing rather than an empty table
 - **AND** it shows no table and no column headers
 
 
+### Requirement: A detail block on the overview may keep only the fields it names
+
+A `detail` block on the declared overview MAY carry `only`, a list of field names. The card MUST
+then show only those fields, both among its facts and as tables of lines, and still leave out any
+field named in `omit`. An empty or absent `only` MUST show every field, as before.
+
+#### Scenario: Apps on the commonground overview
+
+- **GIVEN** the overview declares a `detail` block over `clientEnvironments` with `only: [apps]`
+- **WHEN** the overview renders
+- **THEN** the card shows the environment's apps as a table of lines and none of its other 32 fields
+
 ### Requirement: A collection block on the overview may draw its rows as tiles
 
 A `collection` block of the declared overview MAY take `display: tiles` with the same `rows` keys a
