@@ -977,6 +977,7 @@ The session endpoint MUST answer the portal account's display name as `displayNa
 - GIVEN a portal account without a display name
 - WHEN its holder signs in
 - THEN the account pill reads "Ingelogd" and shows no reference
+- @e2e exclude covered by tests/site-signed-in-shell.spec.mjs 'the account pill reads "Ingelogd als {name}, naar {own area}", and without a name "Ingelogd, naar {own area}"' (node)
 
 ### Requirement: A menu block must show the portal's navigation in groups
 
@@ -1218,6 +1219,7 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - WHEN a page that places the language switch is shown
 - THEN the switch renders a link for "Nederlands" and one for "English"
 - AND the link for the language in effect is marked current
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed header lists two or more portal languages before the search; one or none shows no switch' (node)
 
 #### Scenario: a placement cannot add a language
 - GIVEN a placement whose authored props name a locale the portal does not have
@@ -1229,6 +1231,7 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - WHEN the site loads the portal, its menus, its glossary and the page
 - THEN each request carries `locale=en`
 - AND a link inside the site keeps `lang=en`
+- @e2e exclude covered by tests/language-nav.spec.mjs 'the chosen language reaches every content request' (node)
 
 ### Requirement: The publication blocks MUST serve a real publication register
 
@@ -1284,6 +1287,7 @@ action or recorded as out of scope with a stated reason.
 - **WHEN** they sign in
 - **THEN** they enter the configured OIDC provider, and no bundled login,
   registration or password-reminder screen exists anywhere in the surface
+- @e2e exclude covered by tests/woo-bundle-routes.spec.mjs 'sign-in enters the portal auth edge, and no bundled auth screen is a page' (node)
 
 #### Scenario: No form route is dropped in silence
 
@@ -1684,6 +1688,7 @@ route instead; every portal without one SHALL keep the generated statement.
 - **WHEN** a visitor opens `/toegankelijkheid`
 - **THEN** the site SHALL show that page with its own title and breadcrumb
 - **AND** on a portal without such a page the generated statement SHALL show
+- @e2e exclude covered by tests/site-accessibility-statement.spec.mjs 'an authored page at /toegankelijkheid takes the route; without one the statement shows' (node)
 
 ### Requirement: The status never goes beyond the evidence (REQ-SAS-003)
 
@@ -1737,6 +1742,7 @@ background image is empty.
 - **GIVEN** a home page hero block with no background image, and a portal hero image
 - **WHEN** the page renders
 - **THEN** the hero SHALL show the portal's hero image
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a hero without its own image uses the portal's' (node)
 
 ### Requirement: The portal names its organisation type from TOOI (REQ-PIA-003)
 
@@ -2029,6 +2035,7 @@ A widget in the Mijn omgeving group MUST read only the signed-in visitor's data,
 - GIVEN a CMS page with an `nlCases` widget
 - WHEN a signed-out visitor opens it
 - THEN the widget shows a sign-in prompt and sends no case request
+- @e2e exclude covered by tests/mijn-widgets.spec.mjs 'signed out, a case list on a CMS page shows a sign-in prompt and sends no case request' (node)
 
 ### Requirement: The language switch renders and the chosen language reaches the content (REQ-SNW-013)
 
@@ -2565,6 +2572,7 @@ The `nlEventList` widget MUST render its items sorted by date, each with a date 
 - GIVEN an item from 17 to 25 October without a `dateLabel`
 - WHEN the list renders with labels
 - THEN its label reads "17 - 25 okt"
+- @e2e exclude covered by tests/site-school-blocks.spec.mjs 'a run of days reads as one label' (node)
 
 ### Requirement: The sign-in card offers the portal's own ways in
 
@@ -2703,6 +2711,7 @@ instead of the page's title or the humanised path segment.
 - GIVEN the header menu names `/afval` "Afval" and the page there is titled "Afval scheiden en ophalen"
 - WHEN the breadcrumb is computed
 - THEN it reads "Home › Afval"
+- @e2e exclude covered by tests/site-pixel-match.spec.mjs 'a breadcrumb reads like the menu' (node)
 
 ### Requirement: The document language follows the portal
 
@@ -2788,6 +2797,7 @@ page, not as a main column and the aside.
 - GIVEN the Home declaration with "Online melden" (`kind: info`, gridX 0, width 6) and "Liever bellen?" (`kind: notice`, gridX 6, width 6, action `look: link`) in one row, and the page's 340px aside
 - WHEN the page renders
 - THEN the two stand as equal halves across the page, "Liever bellen?" is an amber card with an amber line and no mark, and "Alle manieren om contact op te nemen" is a text link
+- @e2e exclude covered by tests/site-look/notice-and-halves.spec.mjs 'the Zuiddrecht Home draws "Online melden" and "Liever bellen?" as the board does' (node)
 
 ### Requirement: The live counts may draw as one card with an intro, a note and a link
 
@@ -2802,6 +2812,7 @@ it, and a long word in a count label MUST break at a syllable, not at any letter
 - GIVEN the Home declaration's counts with heading "Openbare informatie", the intro, `display: card`, `limit: 4`, the note and "Zoeken in Woo-publicaties"
 - WHEN the page renders with OpenCatalogi answering the counts
 - THEN one card in the aside holds the heading, the intro, four count tiles two to a row, the note and the link
+- @e2e exclude covered by tests/portal-counts.spec.mjs 'the Zuiddrecht Home holds the counts inside "Openbare informatie"' (node)
 
 ### Requirement: An example site may ship a shared block and place it by its title
 
@@ -3186,6 +3197,7 @@ On a site with a designed header, the button of an outline sign-in card SHALL be
 - GIVEN a set that does not set `--nldesign-website-signin-button-font-weight`
 - WHEN a visitor opens a page with an outline sign-in card
 - THEN its button is set in 600, as before
+- @e2e exclude covered by tests/site-look/signin-button-font-weight.spec.mjs 'the outline sign-in button takes the set weight, 600 by default' (node)
 
 ### Requirement: The outlined button of a toned note may have a height of its own
 A note on the subtle ground SHALL draw its outlined buttons at

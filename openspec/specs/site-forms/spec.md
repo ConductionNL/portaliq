@@ -186,6 +186,7 @@ leaves the page, MUST no longer count.
 #### Scenario: No card offers a change
 - GIVEN My details whose cards offer no update action, or a record read under a mandate
 - THEN no "Gegevens wijzigen" button shows
+- @e2e exclude covered by tests/details-change-button.spec.mjs 'My details shows the button only while a card offers its change, and it opens that card' (node)
 
 ### Requirement: A refused answer must say in plain words which field to change
 
@@ -325,6 +326,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident submits
 - THEN the summary lists the server's message for `email` as a link
 - AND the message also shows under the `email` field
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'the server refusal of an empty required field lands in the summary of an action form' (node)
 
 ### Requirement: A date field MUST be asked as day, month and year (REQ-SMF-003)
 
@@ -452,6 +454,7 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **GIVEN** the same form
 - **WHEN** the last day typed is 5 10 2026 and the first 7 10 2026
 - **THEN** the question "Wanneer?" shows that the last day cannot be before the first day, and nothing is sent
+- @e2e exclude covered by tests/date-range-answer.spec.mjs 'a last day before the first day is refused on the question' (node)
 
 #### Scenario: A range end that does not fit
 - **GIVEN** an app declares `rangeEnd` naming the field itself, a field outside its `fields`, or a field that is no date

@@ -228,6 +228,7 @@ The site SHALL mark with `translate="no"` the resident's name, the represented p
 #### Scenario: A personal field of a contribution
 - **WHEN** a contribution marks the field `kenteken` as `personal: true`
 - **THEN** the case page shows its value marked `translate="no"`
+- @e2e exclude covered by tests/no-translate.spec.mjs 'the case page marks a field the contribution marked personal, and not the others' (node)
 
 ### Requirement: The not-found page offers a way on (REQ-SCN-004)
 
@@ -358,6 +359,7 @@ the same in every language. Any other value, or none, MUST keep the column foote
 - GIVEN the portal mijn-conduction with `footer.layout` `bar` and a footer menu Support, Documentatie, Privacy, Voorwaarden
 - WHEN a visitor opens any page in Dutch or English
 - THEN the footer is one row with the logo, those four links in a line and the colophon "Conduction B.V. · KVK 76741850 · Amsterdam"
+- @e2e exclude covered by tests/footer-look.spec.mjs 'the client portal of Conduction draws board conduction/PtFooter as one row' (node)
 
 #### Scenario: An unknown layout keeps the columns
 

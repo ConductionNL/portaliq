@@ -71,6 +71,7 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN `po-leerkracht-09`, a member of `instructors` and of no editor group or action grant
 - WHEN the teacher opens portaliq
 - THEN the menu shows Dashboard, News, Conversations and Documentation, and no Portals, Accounts, Invitations or Themes
+- @e2e exclude covered by tests/admin-menu-access.spec.mjs 'a teacher sees the dashboard, News, Conversations and the documentation, and no administration' (node)
 
 #### Scenario: A typed address of a hidden page
 - GIVEN the same teacher

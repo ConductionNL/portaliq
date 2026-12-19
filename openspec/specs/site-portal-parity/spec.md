@@ -99,6 +99,7 @@ when the answer carries one.
 - **WHEN** the resident signs out
 - **THEN** the browser goes to that address
 - test: `tests/idle-session.spec.mjs`
+- @e2e exclude covered by tests/idle-session.spec.mjs 'only an http(s) broker sign-out address is followed' (node)
 
 ### Requirement: Navigation MUST be built from the pages contributions declare (REQ-SRP-007)
 

@@ -56,6 +56,7 @@ portaliq's Zuiddrecht fragment MUST declare the group `inwoners` with the reside
 - GIVEN the shipped `zuiddrecht.json`
 - WHEN its groups and changes are read
 - THEN `ondernemers` MUST hold exactly `janwillem`, `mark` and `karin`, none of them MUST be in `inwoners`, and the change `ondernemers-op-het-portaal` MUST name `ondernemers` as the business group
+- @e2e exclude covered by tests/example-resident.spec.mjs 'zuiddrecht.json puts the business contacts in the business group the portal names, never in inwoners' (node)
 
 ### Requirement: The example resident comes from the example set
 portaliq MUST ship its part of an example set in `lib/Settings/example-sets/<set>.json`, and

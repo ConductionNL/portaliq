@@ -20,6 +20,7 @@ The site's resident menu MUST put every contributed page that declares a `group`
 - AND the portal has its own "Mijn afspraken" under "Uw gegevens"
 - WHEN the menu renders
 - THEN dossiq's item reads "Mijn afspraken (Dossiq)" and the portal's keeps its name
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'two items of one name in a shared group are told apart by their app' (node)
 
 ### Requirement: The blue bar must carry the website's pages only (REQ-SRM-001)
 
@@ -268,6 +269,7 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN `{name: "Wijziging doorgeven", names: {en: "Report a change"}, link: "/verhuizing-doorgeven"}`
 - WHEN the page language is `en-GB`
 - THEN the item is named "Report a change"
+- @e2e exclude covered by tests/resident-menu-link-items.spec.mjs 'a link item reads its name in the page language' (node)
 
 ### Requirement: The resident menu in the header marks the list a record was opened from
 When a portal draws the resident menu in the header bar, the bar SHALL mark the same item the side menu would: on a
@@ -277,3 +279,4 @@ case opened from "Mijn zaken" that is the "Mijn zaken" item. A portal without `i
 - GIVEN mijn-kvk with `residentMenu.inHeader: true` and a "Mijn zaken" group holding `cases`
 - WHEN Fenna opens a case from Mijn zaken (route `/mijn/dossiq/mijnZaken/<id>`)
 - THEN the "Mijn zaken" tab carries `aria-current="page"`
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of its own item stays its own' (node)

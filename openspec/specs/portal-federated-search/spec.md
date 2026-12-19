@@ -35,6 +35,7 @@ back; a table view SHALL be a table from the start, without the toggle.
 - **WHEN** the reader presses the bar view's toggle
 - **THEN** it shows the same data as a table, one row per group with its value,
   and the toggle reads pressed; pressing it again shows the chart
+- @e2e exclude covered by tests/dataset-views.spec.mjs 'a reader switches a bar chart to a table: one row per group with its value' (node)
 
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 

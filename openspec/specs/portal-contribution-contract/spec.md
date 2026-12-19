@@ -1499,6 +1499,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN dossiq's permit collection declares `fieldConfigs.kenteken: {format: "nl-licence-plate"}` and stores `GZ482K`
 - WHEN the resident opens the Parkeren theme page, or the permit's own page
 - THEN both read "GZ-482-K"
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'a plate reads with its dashes and a template writes the value in its own words' (node)
 
 ### Requirement: A collection may close its table with sums
 
@@ -3064,6 +3065,7 @@ The site's messages page MUST show a tab "Alle berichten" and one tab "Over {nam
 - GIVEN Fatima opened the conversation with Juf Esra
 - WHEN she writes "Dank u wel!" and sends it
 - THEN the reply is posted to that conversation and the form is empty again
+- @e2e exclude covered by tests/site-messages-per-record.spec.mjs 'a reply goes to the open conversation' (node)
 
 ### Requirement: An app may declare a public detail page for an item of its public index
 
@@ -3488,6 +3490,7 @@ page stays generic.
 - **GIVEN** portal `mijn-zuidwaard` with a note for planninq's `clientInstallations`: "Onderhoudscontract", "Na de oplevering kun je kiezen voor Basis (jaarlijkse beurt, € 165) of Zeker (...)" and "Vergelijk Basis en Zeker" → `/onderhoudscontract`
 - **WHEN** Wilma Brands opens /mijn
 - **THEN** under "Je installaties" stand "Onderhoudscontract", that text and the link "Vergelijk Basis en Zeker", which opens /onderhoudscontract in the site
+- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard places the maintenance contract under the installations, nl and en' (node)
 
 #### Scenario: In English the block note reads its English text
 - **GIVEN** the note carries `translations.en`
@@ -3507,16 +3510,19 @@ page stays generic.
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myBilling`, `type: detail`, without a title: "Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar."
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Betalen en facturen", as board zuidwaard/PtAccount
+- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard notes the direct debit under the payment card' (node)
 
 #### Scenario: How to change the e-mail address, under the Contact card
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myContact`, `type: detail`, without a title: "Ander e-mailadres? Bel of mail ons, dan passen wij het aan."
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Contact", as board zuidwaard/PtAccount, and reads "Different e-mail address? Call or e-mail us and we change it for you." in English
+- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard says how to change the e-mail address under the Contact card' (node)
 
 #### Scenario: What withdrawing does, under the consents
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myConsents` (its rows block), without a title: "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door."
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
+- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard notes what withdrawing does under the consents' (node)
 
 #### Scenario: A line links inside its sentence
 - **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`

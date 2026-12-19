@@ -212,6 +212,7 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
 - **WHEN** an editor selects the `markdown` card and chooses "Widget toevoegen"
 - **THEN** it is placed at the first free spot, row 4, column 0, with the registry's default size, and selected
+- @e2e exclude covered by tests/page-editor.spec.mjs 'an added widget lands below everything and is selected' (node)
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
@@ -489,6 +490,7 @@ Configuring a widget SHALL hand the kit's settings window `CnWidgetSettingsModal
 - **GIVEN** a placed `nlHeading` with id `nlHeading-1`, `gridX` 0, `gridWidth` 12 and props `{text: 'Afval', level: 2}`
 - **WHEN** the editor configures it, changes the text to "Afval scheiden" and saves the dialog
 - **THEN** the draft holds `nlHeading-1` at `gridX` 0, width 12, with props `{text: 'Afval scheiden', level: 2}`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a heading configured through the dialog changes its props and nothing else (REQ-PGW-002)' (node)
 
 #### Scenario: An older page opens unchanged
 - **GIVEN** a page whose body was saved before this change

@@ -78,6 +78,7 @@ indicate that a value was available.
 - **WHEN** the same form is opened
 - **THEN** every applicant field is empty
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'an anonymous visitor sends no bearer and gets an empty applicant block' (node)
 
 #### Scenario: Prefill never reads another identity
 - **GIVEN** a signed-in citizen and a second portal identity in the same portal
@@ -342,6 +343,7 @@ When drafts are available (`intake-conditional-questions-and-drafts`, REQ-ICQ-00
 - GIVEN a saved Woo request draft with steps 1 and 2 complete
 - WHEN the resident opens the form again
 - THEN step 3 opens
+- @e2e exclude covered by tests/site-form-drafts.spec.mjs 'a resumed draft opens on the step with the gap' (node)
 
 ### Requirement: A field's condition decides whether the resident sees it (REQ-ICQ-001)
 

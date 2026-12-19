@@ -45,6 +45,7 @@ the same language picker as the messages page.
 - GIVEN a feed item with a labelled Arabic translation of a Dutch body
 - WHEN the news item renders
 - THEN the Arabic text shows, the notice names Dutch, and a button controls the hidden original
+- @e2e exclude covered by tests/news-item-translation.spec.mjs 'a translated news item shows the translation, the AI notice naming Dutch, and the original one button away' (node)
 
 ### Requirement: A news title is translated with its body
 
@@ -103,6 +104,7 @@ item component, with the same translation and notice.
 - GIVEN an archive with one newsletter holding a translated item and one with none for the reader
 - WHEN the News page renders
 - THEN a newsletters section shows the item with the AI notice and says the other has no items for the reader
+- @e2e exclude covered by tests/news-title-and-newsletter-translation.spec.mjs 'the newsletter archive renders its items as the News page does, with its own ids' (node)
 
 ### Requirement: A newsletter keeps its title translations next to the original
 
@@ -251,6 +253,7 @@ Wherever the portal shows a message carrying a `translation`, it SHALL show the 
 - WHEN the reader presses "Show the original text"
 - THEN the Dutch original MUST be shown with `lang="nl"`
 - AND the button MUST read "Hide the original text" with `aria-expanded="true"`
+- @e2e exclude covered by tests/newsletter-title-translation.spec.mjs 'a translated newsletter title shows in the reader's language with the notice and the original one click away' (node)
 
 #### Scenario: A message without a translation shows no notice
 

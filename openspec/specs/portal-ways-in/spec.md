@@ -200,6 +200,7 @@ The mode `email-link` MUST NOT count as the e-mail based sign-in that REQ-IWI-00
 - **GIVEN** a portal declaring `email-link`, registration policy activation and no other e-mail based sign-in
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by tests/email-link-signin.spec.mjs 'the e-mail link card is offered only when the auth edge says so, and opens no registration' (node)
 
 ### Requirement: A resident sees where they are signed in and signs a device out (REQ-IWI-015)
 

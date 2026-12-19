@@ -1067,6 +1067,7 @@ While Talk (`spreed`) is installed, every row of the Submissions list SHALL offe
 - **GIVEN** the submission already has a linked room
 - **WHEN** Pieter chooses "Gesprek in Talk" again
 - **THEN** that room opens and no second room is made
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'the second time opens the linked room and makes no second one' (node)
 
 ### Requirement: An employee can link a submission to the request form it came through
 

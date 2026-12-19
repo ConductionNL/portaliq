@@ -58,6 +58,7 @@ A task or message row MUST be a list item with one link that names the row. A de
 - GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
 - WHEN she opens her overview in French (or German)
 - THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'the mijn words read French and German with the same keys' (node)
 
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
@@ -222,6 +223,7 @@ steps MUST stay the process-steps list.
 - GIVEN the current step "Tussenbeoordeling" on 1 December with the visit's narrative as its description
 - WHEN the steps block with `display: "bars"` renders
 - THEN "1 december" stands under its bar and the narrative does not
+- @e2e exclude covered by tests/site-look/steps-as-bars.spec.mjs 'as bars: the current step with a day shows the day, its story is the next-step card' (node)
 
 ### Requirement: The documents block groups rows and adds the school's own papers
 

@@ -50,3 +50,4 @@ hover rule SHALL carry the same weight.
 - **WHEN** a visitor points at a secondary button such as "Aanvraag intrekken"
 - **THEN** its text and border take the secondary hover colour
 - **AND** when the pointer leaves, they return to the rest colour
+- @e2e exclude covered by tests/site-secondary-button-hover.spec.mjs 'on hover a secondary button reads the hover colours, with the same weight' (node)

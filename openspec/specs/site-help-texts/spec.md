@@ -20,6 +20,7 @@ A form SHALL show "Hulp nodig?" when the portal or the form has help details. It
 #### Scenario: A form with its own phone line
 - **WHEN** the form sets `help.phone` and the portal sets another
 - **THEN** the dialog shows the form's number and the portal's other details
+- @e2e exclude covered by tests/form-help.spec.mjs 'a form with its own phone line shows it and the portal's other details' (node)
 
 #### Scenario: No help details
 - **WHEN** neither portal nor form has help details

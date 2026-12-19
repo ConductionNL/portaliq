@@ -59,6 +59,7 @@ a line of at most 40rem unless the set names another size.
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
+- @e2e exclude covered by tests/site-look/hero-heading.spec.mjs 'an author who hides the heading gets the old band: the heading names the box' (node)
 
 ### Requirement: A page must have one title heading
 
@@ -161,6 +162,7 @@ crumb MUST read the page's own title when it has one; the crumbs above it keep t
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
+- @e2e exclude covered by tests/site-look/breadcrumb-words.spec.mjs 'every other portal keeps the menu words (Zuiddrecht, "Home › Afval")' (node)
 
 ### Requirement: The sign-in page is named sign-in in the breadcrumb
 

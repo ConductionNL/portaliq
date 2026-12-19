@@ -17,6 +17,7 @@ The portal SHALL offer "Samenwerken" to a signed-in resident: the plans they own
 #### Scenario: Two running plans
 - **WHEN** Sanne owns "Schuldhulp op orde" and Linda Smit shared "Terug naar werk" with her
 - **THEN** Samenwerken shows both, "Door u gemaakt" on the first and "Door Linda Smit met u gedeeld" on the second
+- @e2e exclude covered by tests/example-resident.spec.mjs 'Plannen: the portal switches on plans, contacts and actions, and Sanne has two running plans and one done' (node)
 
 #### Scenario: Someone else's plan
 - **WHEN** a resident who is not a participant requests the plan by its id

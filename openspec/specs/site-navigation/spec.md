@@ -63,6 +63,7 @@ A link a page block draws to a page of the site (a path starting with one `/`) M
 - GIVEN a portal count links to `/zoeken?f.wooCategory=c1`
 - WHEN the site is served under the app path
 - THEN the link carries `route=/zoeken` and `f.wooCategory=c1`
+- @e2e exclude covered by tests/portal-counts.spec.mjs 'each count links to a filtered search' (node)
 
 ### Requirement: A record page's back link keeps the portal and the route (REQ-RR3-003)
 

@@ -56,6 +56,7 @@ The reply form SHALL offer the reply action's declared file fields, honouring th
 - **GIVEN** a reply with two files, the second of which the server refuses
 - **WHEN** the resident sends it
 - **THEN** the reply and the first file exist, and the form names the second file as not added
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'a file that fails after the text arrived is named, and the reply stays' (node)
 
 ### Requirement: Files that came with a message open (REQ-IRA-004)
 

@@ -24,6 +24,7 @@ refused.
 - **GIVEN** a request the organisation refused with the reason "Geen machtiging van het bedrijf."
 - **WHEN** the asker opens their request list
 - **THEN** they see the badge "Afgewezen" and "Reden: Geen machtiging van het bedrijf."
+- @e2e exclude covered by tests/access-request-asker.spec.mjs 'site: the list shows a pending request and a refusal with its reason, with a label for each field' (node)
 
 ### Requirement: Staff answer the requests of their organisation (REQ-IAR-002)
 

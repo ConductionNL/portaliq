@@ -185,6 +185,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 - **WHEN** a resident opens case 2026-0082, which has one open task "Stuur een kopie van uw ID-bewijs" due 18 October and a legal decision date of 1 November
 - **THEN** the banner reads "Wij hebben nog stukken van u nodig. Stuur ze voor 18 oktober, dan nemen wij uiterlijk 1 november een besluit."
 - **AND** the task links to its task page
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: one open task shows the banner with a link to the task; another case's task shows none' (node)
 
 #### Scenario: A task of another case stays away
 - **WHEN** the resident opens case 2026-0082 while her only open task belongs to case 2026-0061
@@ -201,6 +202,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: Both dates are set
 - **WHEN** a case has `plannedDecisionDate` 20 October and `legalDecisionDate` 1 November
 - **THEN** Gegevens shows "Verwacht besluit: 20 oktober 2026" and "Uiterlijk klaar op: 1 november 2026"
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: Gegevens shows both dates, or only the one that is set' (node)
 
 #### Scenario: Only the legal date is set
 - **WHEN** a case has only `legalDecisionDate`
