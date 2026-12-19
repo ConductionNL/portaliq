@@ -12,7 +12,10 @@
 	the page.
 -->
 <template>
-	<div class="pq-greeting" data-testid="mijn-greeting">
+	<div
+		class="pq-greeting"
+		:class="{ 'pq-greeting--band': block.display === 'band' }"
+		data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
 			<p
 				v-if="today"
@@ -437,6 +440,74 @@ h1.pq-greeting__title {
 
 .pq-greeting__action {
 	flex: none;
+}
+
+/* `display: band` (board conduction/PtHome): the greeting on a full-width
+   band in the set's primary colour, from under the header down behind the
+   top of the figures row (the band's overlap). The band is the box's own
+   shadow, clipped at the sides of the viewport and at the own area's top
+   padding, so it bleeds without widening the page. Its ground, ink, quiet
+   ink, padding, overlap and the title size are tokens
+   (account-greeting-band-*); unset, the primary colour and its text colour.
+   The buttons on it follow: the secondary outlined in the band's ink, the
+   primary filled in the accent. */
+.pq-greeting--band {
+	--pq-greeting-band-ground: var(
+		--nldesign-website-account-greeting-band-background,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	--pq-greeting-band-ink: var(
+		--nldesign-website-account-greeting-band-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	--utrecht-button-secondary-action-color: var(--pq-greeting-band-ink);
+	--utrecht-button-secondary-action-border-color: var(--pq-greeting-band-ink);
+	--utrecht-button-secondary-action-background-color: transparent;
+	--utrecht-button-primary-action-background-color: var(
+		--nldesign-website-account-greeting-band-action-background,
+		var(--nldesign-color-accent, CanvasText)
+	);
+	--utrecht-button-primary-action-border-color: var(
+		--nldesign-website-account-greeting-band-action-background,
+		var(--nldesign-color-accent, CanvasText)
+	);
+	--utrecht-button-primary-action-color: var(
+		--nldesign-website-account-greeting-band-action-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	position: relative;
+	margin-block-end: 0;
+	padding-block: var(
+			--nldesign-website-account-greeting-band-padding-block-start,
+			1.5rem
+		)
+		var(--nldesign-website-account-greeting-band-padding-block-end, 2.5rem);
+	background: var(--pq-greeting-band-ground);
+	box-shadow: 0 0 0 100vmax var(--pq-greeting-band-ground);
+	clip-path: inset(
+		calc(-1 * var(--nldesign-website-account-padding-block-start, 0px)) -100vmax
+			calc(
+				-1 * var(--nldesign-website-account-greeting-band-overlap, 0px)
+			) -100vmax
+	);
+	color: var(--pq-greeting-band-ink);
+}
+
+.pq-greeting--band .pq-greeting__title {
+	color: inherit;
+}
+
+.pq-greeting--band h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
+	letter-spacing: var(--nldesign-website-account-greeting-letter-spacing, normal);
+}
+
+.pq-greeting--band .pq-greeting__date,
+.pq-greeting--band .pq-greeting__line {
+	color: var(--nldesign-website-account-greeting-band-muted-color, inherit);
 }
 
 /* The pair of greeting buttons wraps inside its own row on a phone instead

@@ -115,6 +115,14 @@
 		},
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
+			"--nldesign-website-account-greeting-band-background": "#21468b",
+			"--nldesign-website-account-greeting-band-color": "#ffffff",
+			"--nldesign-website-account-greeting-band-muted-color": "#dce3f0",
+			"--nldesign-website-account-greeting-band-padding-block-start": "6px",
+			"--nldesign-website-account-greeting-band-padding-block-end": "35px",
+			"--nldesign-website-account-greeting-band-overlap": "65px",
+			"--nldesign-website-account-greeting-font-size": "36px",
+			"--nldesign-website-account-greeting-letter-spacing": "-0.02em",
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
@@ -719,7 +727,8 @@
 		],
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"display": "band"
 			},
 			{
 				"type": "figures",
