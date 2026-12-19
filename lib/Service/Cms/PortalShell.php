@@ -158,8 +158,8 @@ class PortalShell {
 			// The portal's own head over an open record: status badge, meta line, intro.
 			'recordHeads' => $overview['recordHeads'],
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
-			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
-			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// The own area without a trail, and a portal whose `/` opens the own area.
+			...self::ownAreaFlags(portal: $portal),
 			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
 			'pageHeads' => $overview['pageHeads'],
 			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
@@ -616,4 +616,24 @@ class PortalShell {
 
 		return $out;
 	}//end headerTools()
+
+	/**
+	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
+	 * Mijn KVK pages), and a portal without a public start whose `/` opens it (boards
+	 * conduction/PtSignIn, PtHome).
+	 *
+	 * @param array<string, mixed> $portal The portal object.
+	 *
+	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool}
+	 *
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+	 */
+	private static function ownAreaFlags(array $portal): array {
+		return [
+			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true),
+		];
+	}//end ownAreaFlags()
+
 }//end class

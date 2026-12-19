@@ -14,6 +14,7 @@
 		"headerVariant": "single",
 		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
+		"startsInOwnArea": true,
 		"pageHeads": {
 			"inbox": {
 				"eyebrow": "Berichten · {organisationName}",
@@ -895,6 +896,20 @@
 					"en": "Messages"
 				},
 				"place": "aside"
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Je team bij Conduction",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7."
+					}
+				}
 			}
 		],
 		"blockLayout": [

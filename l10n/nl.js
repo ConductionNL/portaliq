@@ -4653,7 +4653,9 @@ OC.L10N.register(
         "OpenRegister is not available. Try again later.": "OpenRegister is niet bereikbaar. Probeer het later opnieuw.",
         "The design could not be loaded again. Try again.": "Het ontwerp kon niet opnieuw worden geladen. Probeer het opnieuw.",
         "Load the shipped design again": "Ontwerp opnieuw laden",
-        "_%n object was installed before changes were recorded. Replacing it also overwrites any change made to it._::_%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them._": ["%n onderdeel is geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast.","%n onderdelen zijn geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast."]
+        "_%n object was installed before changes were recorded. Replacing it also overwrites any change made to it._::_%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them._": ["%n onderdeel is geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast.","%n onderdelen zijn geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast."],
+        "Start in the own area": "Starten in de eigen omgeving",
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina."
     },
     "nplurals=2; plural=(n != 1);"
 )
