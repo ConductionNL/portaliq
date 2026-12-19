@@ -515,6 +515,7 @@ A form binding's destination MAY declare `partyField`, a property of the destina
 - **GIVEN** a binding into dossiq's case with `partyField: portalParty`
 - **WHEN** an employee of KVK 12345678 signed in with eHerkenning submits the form
 - **THEN** the case's `portalParty` is "kvk:12345678"
+- @e2e exclude covered by DestinationMappingTest::testABindingMayNameTheFieldThatHoldsTheSessionsParty (phpunit)
 
 #### Scenario: The desk employee is not the party
 - **GIVEN** the same binding, allowing staff
