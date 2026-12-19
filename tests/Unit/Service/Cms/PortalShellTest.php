@@ -349,6 +349,52 @@ class PortalShellTest extends TestCase {
 	}//end testThePageHeadsKeepOnlyTrimmedWordsPerPage()
 
 	/**
+	 * A page head keeps its buttons beside the title: action and words
+	 * trimmed, a known tone only, and no button without an action or words
+	 * (board commonground/PtTickets "Storing melden", "Ticket aanmaken").
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepTheirButtonsBesideTheTitle(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'eyebrow' => 'Tickets',
+					'actions' => [
+						['action' => 'createRequest', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage'], 'tone' => 'danger'],
+						['action' => 'createRequest', 'label' => 'Ticket aanmaken'],
+					],
+				],
+				'only-buttons'                  => [
+					'actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'pipelinq:organisationRequests' => [
+							'eyebrow' => 'Tickets',
+							'actions' => [
+								['action' => ' createRequest ', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage', 'de' => ' '], 'tone' => 'danger'],
+								['action' => 'createRequest', 'label' => 'Ticket aanmaken', 'tone' => 'loud', 'extra' => 'x'],
+								['action' => '', 'label' => 'No action'],
+								['action' => 'createRequest'],
+								'not a button',
+							],
+						],
+						'only-buttons'                  => ['actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']]],
+						'no-buttons'                    => ['actions' => 'not a list'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepTheirButtonsBesideTheTitle()
+
+	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
 	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb

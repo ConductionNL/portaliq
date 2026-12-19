@@ -3463,8 +3463,14 @@ body:has(.pq-site) {
    overview's greeting; a record's name keeps the 40px of its heading. A set
    may give these titles their own size (--nldesign-website-account-title-
    size, else the heading's) and line (--nldesign-website-account-title-
-   line-height), falling back to the page title's. */
+   line-height), falling back to the page title's. The title sits in the
+   page head's words box (pageHeads); :where keeps the weight as before. */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > h1,
+.pq-site:has(.pq-site__header--designed)
+	.pq-account__content
+	> :where(.pq-account__head)
+	> :where(.pq-account__head-words)
+	> h1,
 .pq-site:has(.pq-site__header--designed) .pq-cases > h1,
 .pq-site:has(.pq-site__header--designed)
 	:is(#pq-account-title, #pq-details-title, #pq-access-title) {
@@ -7622,6 +7628,40 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin-block: 4px 24px;
 	color: var(--nldesign-color-text-muted, CanvasText);
 	font-size: 1.0625rem;
+}
+
+/* The portal's buttons beside an own-area page's words (pageHeads `actions`,
+   board commonground/PtTickets: words left, "Storing melden" and "Ticket
+   aanmaken" right, on the lede's baseline). Without buttons the two boxes
+   draw nothing of their own, so a page without them is laid out as before. */
+.pq-account__head,
+.pq-account__head-words {
+	display: contents;
+}
+
+.pq-account__head--actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-block-end: 24px;
+}
+
+.pq-account__head--actions .pq-account__head-words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.pq-account__head--actions .pq-account__lede {
+	margin-block-end: 0;
+}
+
+.pq-account__head-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
 }
 
 /*

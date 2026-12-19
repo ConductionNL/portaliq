@@ -24,7 +24,9 @@ namespace OCA\Portaliq\Service\Cms;
 
 /**
  * Per page key an eyebrow and a lede, with their translations, as trimmed
- * text; anything else the portal record holds under `pageHeads` is left out.
+ * text, and the buttons beside the title (`actions`: the call to action each
+ * opens, its words and look); anything else the portal record holds under
+ * `pageHeads` is left out.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-content-api-must-be-sufficient-without-the-built-in-renderer
  */
@@ -55,6 +57,11 @@ class PortalPageHeads {
 			$translations = $this->headTranslations(translations: ($head['translations'] ?? []));
 			if ($translations !== []) {
 				$entry['translations'] = $translations;
+			}
+
+			$actions = $this->headActions(actions: ($head['actions'] ?? []));
+			if ($actions !== []) {
+				$entry['actions'] = $actions;
 			}
 
 			if ($entry !== []) {
@@ -105,4 +112,75 @@ class PortalPageHeads {
 
 		return $out;
 	}//end headTranslations()
+
+	/**
+	 * A page head's buttons beside the title: each with the call to action it
+	 * opens (`action`) and its words (`label`, `labels` per language), and a
+	 * look (`tone`: primary, secondary or danger; anything else is left out).
+	 * A button without an action or words is left out.
+	 *
+	 * @param mixed $actions The head's `actions`.
+	 *
+	 * @return array<int, array<string, mixed>> The buttons.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+	 */
+	private function headActions(mixed $actions): array {
+		if (is_array($actions) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($actions as $one) {
+			if (is_array($one) === false) {
+				continue;
+			}
+
+			$action = $this->trimmed(value: ($one['action'] ?? null));
+			$label  = $this->trimmed(value: ($one['label'] ?? null));
+			if ($action === '' || $label === '') {
+				continue;
+			}
+
+			$button = ['action' => $action, 'label' => $label];
+			$labels = [];
+			$given  = ($one['labels'] ?? null);
+			if (is_array($given) === false) {
+				$given = [];
+			}
+
+			foreach ($given as $lang => $words) {
+				if (is_string($lang) === true && $this->trimmed(value: $words) !== '') {
+					$labels[$lang] = $this->trimmed(value: $words);
+				}
+			}
+
+			if ($labels !== []) {
+				$button['labels'] = $labels;
+			}
+
+			if (in_array(($one['tone'] ?? null), ['primary', 'secondary', 'danger'], true) === true) {
+				$button['tone'] = $one['tone'];
+			}
+
+			$out[] = $button;
+		}//end foreach
+
+		return $out;
+	}//end headActions()
+
+	/**
+	 * A value as trimmed text, or '' when it is no text.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function trimmed(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end trimmed()
 }//end class

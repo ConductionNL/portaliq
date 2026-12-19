@@ -3860,13 +3860,27 @@
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
                                 "eyebrow": { "type": "string" },
                                 "lede": { "type": "string" },
-                                "translations": { "type": "object" }
+                                "translations": { "type": "object" },
+                                "actions": {
+                                    "title": "Buttons beside the title",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "action": { "type": "string" },
+                                            "label": { "type": "string" },
+                                            "labels": { "type": "object" },
+                                            "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] }
+                                        }
+                                    }
+                                }
                             }
                         }
                     },

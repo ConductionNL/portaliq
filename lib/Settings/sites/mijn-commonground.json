@@ -27,6 +27,24 @@
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Tickets",
 				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"actions": [
+					{
+						"action": "createRequest",
+						"label": "Storing melden",
+						"labels": {
+							"en": "Report an outage"
+						},
+						"tone": "danger"
+					},
+					{
+						"action": "createRequest",
+						"label": "Ticket aanmaken",
+						"labels": {
+							"en": "Create a ticket"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Tickets",
@@ -1239,25 +1257,6 @@
 					"en": {
 						"title": "Response times",
 						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
-					}
-				}
-			},
-			{
-				"app": "pipelinq",
-				"collection": "clientRequests",
-				"type": "collection",
-				"place": "aside",
-				"title": "Storing?",
-				"text": "Een storing meld je dag en nacht met een ticket. Die krijgt meteen iemand.",
-				"link": {
-					"label": "Storing melden"
-				},
-				"action": "createRequest",
-				"translations": {
-					"en": {
-						"title": "Outage?",
-						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
-						"label": "Report an outage"
 					}
 				}
 			},
