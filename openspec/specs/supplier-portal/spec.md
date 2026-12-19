@@ -1050,11 +1050,13 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **GIVEN** a failed submission whose receipt write throws again
 - **WHEN** Pieter chooses "Opnieuw registreren"
 - **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
+- @e2e exclude covered by SubmissionAdminControllerTest::testAFailingRetryAnswersBadGateway (phpunit)
 
 #### Scenario: Someone outside the staff group is refused first
 - **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
 - **WHEN** they call the register-again endpoint for any id
 - **THEN** the answer is 403 and no record is read or written
+- @e2e exclude covered by SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead (phpunit)
 
 ### Requirement: An employee can start a Talk conversation about a submission
 

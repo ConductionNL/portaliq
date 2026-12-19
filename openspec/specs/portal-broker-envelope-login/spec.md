@@ -90,6 +90,7 @@ Portaliq SHALL find or create the `portalAccount` with `identityType` set to the
 - **GIVEN** an envelope whose `trust` is not `low`, `substantial` or `high`
 - **WHEN** the login completes
 - **THEN** the session's trust is `low`
+- @e2e exclude covered by BrokerLoginTest::testUnknownTrustBecomesLow (phpunit)
 
 ### Requirement: A failed login returns to the login screen without a reason (REQ-BEL-006)
 
