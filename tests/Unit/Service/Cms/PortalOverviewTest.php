@@ -226,6 +226,33 @@ class PortalOverviewTest extends TestCase {
 	}//end testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits()
 
 	/**
+	 * A detail block keeps the fields it names as its only ones; a collection block does not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 *
+	 * @return void
+	 */
+	public function testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes(): void {
+		$environments = ['app' => 'stackiq', 'collection' => 'clientEnvironments'];
+		$blocks       = (new PortalOverview())->project(
+			overview: [
+				['type' => 'detail', ...$environments, 'only' => ['apps', 'not valid!', 'apps']],
+				['type' => 'collection', ...$environments, 'only' => ['apps']],
+				['type' => 'detail', ...$environments, 'only' => ['', 'no good']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', ...$environments, 'only' => ['apps']],
+				['type' => 'collection', ...$environments],
+				['type' => 'detail', ...$environments],
+			],
+			actual: $blocks
+		);
+	}//end testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes()
+
+	/**
 	 * A list or tiles block keeps how its rows read; a table or any other block does not.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
@@ -350,7 +377,7 @@ class PortalOverviewTest extends TestCase {
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection', 'collection'],
+				['greeting', 'figures', 'collection', 'collection', 'collection', 'detail'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];

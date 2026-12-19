@@ -582,6 +582,7 @@
 							:display="item.block.display || ''"
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
+							:only="item.block.only || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"

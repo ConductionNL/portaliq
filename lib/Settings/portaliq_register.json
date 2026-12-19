@@ -4742,6 +4742,7 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
+                                "only": {"type": "array", "maxItems": 20, "description": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.", "items": {"type": "string", "maxLength": 64}, "title": "Only fields"},
                                 "columns": {"type": "array", "maxItems": 20, "description": "A collection block: the collection's columns it draws, in this order (Open tickets on the overview shows four).", "items": {"type": "string", "maxLength": 64}, "title": "Columns"},
                                 "where": {
                                     "title": "Keeps rows",

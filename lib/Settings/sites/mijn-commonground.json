@@ -658,6 +658,28 @@
 					]
 				}
 			}
+,
+			{
+				"type": "detail",
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"label": "Apps",
+				"labels": {
+					"en": "Apps"
+				},
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"suspended"
+					]
+				},
+				"only": [
+					"apps"
+				]
+			}
 		],
 		"blockLayout": [
 			{
