@@ -73,6 +73,7 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 - **GIVEN** a resident on case 2026-0082 who presses "Bezwaar maken"
 - **WHEN** they write their grounds and submit
 - **THEN** the stored bezwaar's `againstCaseId` is the id of case 2026-0082
+- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: A forged body is overwritten
 - **GIVEN** a create request with `onCase` naming the resident's own case and a body whose `againstCaseId` names another person's case

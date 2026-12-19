@@ -1655,6 +1655,7 @@ entry.
 - **GIVEN** an administrator on a portal using theme "vng"
 - **WHEN** they run "Measure accessibility"
 - **THEN** one measurement SHALL be stored with the axe version, the five tags, theme "vng" and a row per page
+- @e2e exclude covered by AccessibilityControllerTest::testARunIsStoredWithItsEvidence (phpunit)
 
 #### Scenario: A page that cannot be framed is not a pass
 - **GIVEN** a page that refuses to be framed
@@ -1707,6 +1708,7 @@ SHALL say so.
 - **GIVEN** an audit recorded on 2026-06-01 by an independent party with result B and a report link
 - **WHEN** the statement is generated
 - **THEN** the status SHALL be B and the evidence SHALL name the party, the date and the report
+- @e2e exclude covered by AccessibilityStatementTest::testAnAuditSupportsB (phpunit)
 
 ### Requirement: The portal's favicon, logo and hero image come from the media library (REQ-PIA-001)
 
@@ -2271,6 +2273,7 @@ existing `body.widgets`, and SHALL list a slot that names no region in
 - **GIVEN** a widget with `slot: "heder"`
 - **WHEN** the content API serves the page
 - **THEN** `body.unknownRegions` contains `heder`
+- @e2e exclude covered by PortalRegionResolverTest::testAMisspeltRegionIsReported (phpunit)
 
 ### Requirement: Regions MUST resolve page first, then portal, then default (REQ-PTB-009)
 
@@ -2907,6 +2910,7 @@ portal SHALL NOT be changed, and the choice SHALL be read per request.
 #### Scenario: No house style
 - **GIVEN** `thematiq token_set` `nextcloud`
 - **THEN** every portal renders as it did
+- @e2e exclude covered by PortalHouseStyleTest::testNoHouseStyleLeavesThePortalAsItIs (phpunit)
 
 ### Requirement: A portal shows its set's logo or none, never another organisation's (REQ-NFL-001)
 

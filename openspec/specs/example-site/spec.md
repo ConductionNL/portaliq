@@ -85,6 +85,7 @@ that exist.
 - GIVEN the site was installed and an editor changed the home page
 - WHEN the command runs again
 - THEN nothing is written and the changed home page is as the editor left it
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: An unknown site
 - GIVEN no declaration named `nergens`

@@ -216,6 +216,7 @@ A translated `guardianMessage` SHALL keep `body` as written and SHALL hold one `
 - GIVEN a message already holds a `tr` entry
 - WHEN a guardian with `messageLanguage: "tr"` reads the thread again
 - THEN hermiq MUST NOT be called for that message
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAStoredTranslationIsReusedWithoutAskingAgain (phpunit)
 
 ### Requirement: Translation work per request is bounded and skips what needs none
 

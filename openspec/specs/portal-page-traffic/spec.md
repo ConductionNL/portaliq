@@ -22,6 +22,7 @@ The daily page rows SHALL count a page view under its in-site route: the `route`
 - GIVEN page views on `/contact/` and on `/contact`
 - WHEN the day is aggregated
 - THEN one row `/contact` counts both
+- @e2e exclude covered by TrafficPageRowsTest::testATrailingSlashIsOnePage (phpunit)
 
 ### Requirement: Each daily page row MUST carry its sessions, visitors, sources and outbound links
 

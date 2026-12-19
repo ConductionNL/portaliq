@@ -36,6 +36,7 @@ body untouched.
 - **WHEN** the editor publishes it
 - **THEN** the public content API returns the draft's widgets as the page body,
   and the page no longer carries a draft
+- @e2e exclude covered by PortaliqToolProviderTest::testPublishingPromotesTheDraft (phpunit)
 
 #### Scenario: Discarding leaves the published page intact
 

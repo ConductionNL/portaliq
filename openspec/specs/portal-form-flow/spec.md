@@ -38,6 +38,7 @@ A field with `calculate` SHALL show the value the portal works out from earlier 
 #### Scenario: A tampered value
 - **WHEN** a submission sends `einddatum` as 1 January 2030
 - **THEN** the stored submission holds 1 November 2027
+- @e2e exclude covered by PortalFormCalculatorTest::testATamperedValueIsReplacedByTheServersOwnResult (phpunit)
 
 #### Scenario: An unknown operation
 - **WHEN** a published form declares `calculate.op: "power"`

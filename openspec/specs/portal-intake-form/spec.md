@@ -34,6 +34,7 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** a citizen submits the form
 - **THEN** that text is shown on the confirmation
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormBindingResolverTest::testTheConfirmationTextIsTheFormsOwn (phpunit)
 
 #### Scenario: A binding that resolves to no form says so in the admin
 - **GIVEN** a binding naming an audience for which no form is published
@@ -95,6 +96,7 @@ The portal SHALL send a submission to its destination through OpenRegister's sub
 - **WHEN** a citizen submits without one
 - **THEN** the postcode field carries the error and no object exists
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormValidatorTest::testAMissingRequiredAnswerIsAFieldError (phpunit)
 
 #### Scenario: Refusal happens before the case app is called
 - **GIVEN** a submission that fails the portal's own checks (honeypot, challenge, statements, rate limit)
@@ -559,6 +561,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a binding in status `draft` whose form misses a required property of its destination
 - **WHEN** an administrator saves it
 - **THEN** it is saved, and the preview names the finding
+- @e2e exclude covered by BindingDestinationGuardListenerTest::testADraftBindingSavesWithItsFindings (phpunit)
 
 #### Scenario: A binding to a case type missing a required field is refused
 - **GIVEN** a form that does not ask for `communicationChannel`, bound to a case type requiring it before creation

@@ -2633,6 +2633,7 @@ when `schoolDaysOnly` is set, and nothing while the rows load or after their rea
 - GIVEN a `status` whose `fromField` the collection does not project
 - WHEN the manifest is normalised
 - THEN the block has no `status`
+- @e2e exclude covered by CardStatusKeysTest::testAHalfDeclarationIsDropped (phpunit)
 
 ### Requirement: A repeated submission carries the same key (REQ-AFS-001)
 
@@ -2865,6 +2866,7 @@ When the portal saves an update, every top-level property that the target schema
 - GIVEN a text-only property the write sets to a list
 - WHEN the update is saved
 - THEN the list is sent as written, so the store refuses it as before
+- @e2e exclude covered by TextPropertiesAsTextTest::testAFieldTheWriteSetsIsSentAsWritten (phpunit)
 
 ### Requirement: A contribution MAY declare public records read through provider methods (REQ-SCR-001)
 
@@ -4795,6 +4797,7 @@ the key.
 
 - WHEN a collection declares `appointments: {label: "Afspraak", provider: "caseAppointments"}`
 - THEN the normalised collection carries exactly that label and provider
+- @e2e exclude covered by CrossRefConfigNormaliserTest::testASoundDeclarationIsKept (phpunit)
 
 #### Scenario: a declaration without a sound provider
 

@@ -97,11 +97,13 @@ A request on a host that matches no verified domain of a published portal MUST g
 - GIVEN a portal lists `claimed.example` unverified, with `landingRoute: /mijn`
 - WHEN a visitor opens `https://claimed.example/`
 - THEN the app sends no redirect
+- @e2e exclude covered by PortalResolverTest::testAnUnverifiedDomainDoesNotResolve (phpunit)
 
 #### Scenario: A forged host header
 - GIVEN Nextcloud resolves the request host as the workplace host
 - WHEN the request carries `Host: www.gemeente.example` from an untrusted client
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testAForgedHostHeaderGetsNoRedirect (phpunit)
 
 #### Scenario: The portals cannot be read
 - GIVEN reading the published portals fails
@@ -171,6 +173,7 @@ A request on a host that matches no verified domain, and that names no published
 - GIVEN no portal lists `nobody.example`
 - WHEN a request for `/index.php/apps/portaliq/site/afval` arrives on that host
 - THEN the answer is 404 with no portal's title or theme
+- @e2e exclude covered by PortalResolverTest::testAnUnknownHostDoesNotFallBackToAnySite (phpunit)
 
 #### Scenario: An unverified domain that declares root serving
 @e2e exclude PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php and tests/Unit/Service/PortalResolverTest.php

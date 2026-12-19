@@ -70,6 +70,7 @@ case.
 - **WHEN** the citizen adds a file from the portal
 - **THEN** the file is on the case, recorded as the citizen's
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenCaseControllerTest::testAnAanvullingReachesTheCaseAsTheirs (phpunit)
 
 #### Scenario: Nothing already on the case is replaced
 - **GIVEN** a case with a document the municipality added

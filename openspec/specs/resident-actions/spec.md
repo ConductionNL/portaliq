@@ -14,6 +14,7 @@ The portal SHALL offer "Mijn acties" to a signed-in resident: their `portalActio
 #### Scenario: Adding an action
 - **WHEN** Sanne adds "Bankafschriften van drie maanden uploaden", due 14 October, status Te doen
 - **THEN** it is listed with "Te doen" and "14 oktober"
+- @e2e exclude covered by PortalActionServiceTest::testAddingAnAction (phpunit)
 
 #### Scenario: A file too large
 - **WHEN** she attaches a 12 MB PDF

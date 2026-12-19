@@ -57,6 +57,7 @@ A contribution page without a published `portalPageGrid` SHALL render through `p
 - **GIVEN** a page whose grid has a draft that moves the inbox to the top
 - **WHEN** a resident opens the page
 - **THEN** the inbox stands where the published grid puts it, and the answer of the portal API holds no draft
+- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 ### Requirement: A grid MUST arrange only the blocks the contribution offers (REQ-MPG-004)
 

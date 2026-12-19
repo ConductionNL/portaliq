@@ -178,6 +178,7 @@ NOT stop the membership change.
 - **GIVEN** `sanne` starts on `portaliq` and `linda` chose `files`
 - **WHEN** both leave `inwoners`
 - **THEN** `sanne`'s preference is gone and `linda`'s is still `files`
+- @e2e exclude covered by ResidentLandingListenerTest::testLeavingTheResidentGroupTakesOnlyOurStartPageBack (phpunit)
 
 ### Requirement: A portal may name a business group with its own audience (REQ-NCL-008)
 
@@ -205,6 +206,7 @@ name the group: it is configuration.
 - **GIVEN** `karin` is in `ondernemers`, which a published portal names as its business group
 - **WHEN** `karin` opens portaliq's app page
 - **THEN** she is sent to that portal's account route
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testABusinessContactOnTheWorkplaceIsSentBackToTheirPortal (phpunit)
 
 #### Scenario: Joining and leaving the business group
 - **GIVEN** portal `zuiddrecht` offers `nextcloud` and names `ondernemers` as its business group

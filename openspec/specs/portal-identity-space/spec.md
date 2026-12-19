@@ -256,6 +256,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** an invitation that was redeemed
 - **WHEN** anyone offers the same secret again
 - **THEN** the answer is the refusal every dead secret gets, and no account changes
+- @e2e exclude covered by PortalAccountActivationServiceTest::testTheLinkWorksOnce (phpunit)
 
 #### Scenario: Wrong, expired and used cannot be told apart
 - **GIVEN** a signed-in session at trust level substantial
@@ -463,6 +464,7 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - GIVEN an account with subjectRef `training-deelnemer-151` in organisation `gemeente-x`, or a waiting account in `academie` for the same address under a minted subjectRef
 - WHEN the event is dispatched
 - THEN it is refused as `conflict` and no account changes
+- @e2e exclude covered by PortalContactAddressServiceTest::testSomebodyElsesAccountIsNeverTouched (phpunit)
 
 #### Scenario: A portal without the mode
 - GIVEN a portal that offers only `digid`
@@ -513,6 +515,7 @@ after, or limited to, any one register.
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
 - **THEN** the answer is 403 `forbidden` and nothing is read or written
+- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
 

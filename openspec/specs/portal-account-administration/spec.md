@@ -98,6 +98,7 @@ A clerk holding `portal.provision` SHALL be able to send an invitation that is s
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts to the resend route
 - **THEN** the request is refused before the invitation is read
+- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: Staff withdraw an account issued by mistake (REQ-RSP-001)
 
