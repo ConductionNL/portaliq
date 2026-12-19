@@ -793,70 +793,66 @@
 				}
 			},
 			{
-				"type": "collection",
-				"app": "stackiq",
-				"collection": "clientMaintenance",
-				"label": "Volgende update",
-				"labels": {
-					"en": "Next update"
-				},
-				"display": "list",
+				"type": "widget",
 				"place": "main",
-				"limit": 1,
-				"rows": {
-					"titleTemplate": "{title}, {startsAt}",
-					"subtitleTemplate": "{changes}"
-				},
-				"where": {
-					"field": "status",
-					"in": [
-						"planned"
-					]
+				"widget": {
+					"widgetKey": "nlOwnMaintenance",
+					"props": {
+						"label": "Volgende update",
+						"app": "stackiq",
+						"collection": "clientMaintenance"
+					}
 				}
 			},
 			{
-				"type": "detail",
-				"app": "stackiq",
-				"collection": "clientEnvironments",
-				"label": "Apps",
-				"labels": {
-					"en": "Apps"
-				},
-				"display": "pairs",
+				"type": "widget",
 				"place": "main",
-				"opensRow": {
-					"field": "status",
-					"in": [
-						"active",
-						"suspended"
-					]
-				},
-				"only": [
-					"apps"
-				]
+				"widget": {
+					"widgetKey": "nlOwnApps",
+					"props": {
+						"label": "Apps",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"appsField": "apps"
+					}
+				}
 			},
 			{
-				"type": "detail",
-				"app": "pipelinq",
-				"collection": "clientContracts",
-				"label": "Contract en facturen",
-				"labels": {
-					"en": "Contract and invoices"
-				},
-				"display": "pairs",
+				"type": "widget",
 				"place": "main",
-				"opensRow": {
-					"field": "status",
-					"in": [
-						"active",
-						"expiring"
-					]
-				},
-				"only": [
-					"title",
-					"valuePerInterval",
-					"startDate"
-				]
+				"widget": {
+					"widgetKey": "nlOwnFacts",
+					"props": {
+						"label": "Contract en facturen",
+						"app": "pipelinq",
+						"collection": "clientContracts",
+						"fields": [
+							{
+								"field": "title",
+								"label": "Pakket",
+								"labels": {
+									"en": "Package"
+								}
+							},
+							{
+								"field": "valuePerInterval",
+								"label": "Per maand",
+								"labels": {
+									"en": "Per month"
+								},
+								"render": "currency"
+							},
+							{
+								"field": "startDate",
+								"label": "Sinds",
+								"labels": {
+									"en": "Since"
+								},
+								"render": "date"
+							}
+						]
+					}
+				}
 			}
 		],
 		"blockLayout": [
