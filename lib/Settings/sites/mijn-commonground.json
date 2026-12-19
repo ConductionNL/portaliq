@@ -616,6 +616,19 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "main",
+				"widget": {
+					"widgetKey": "nlOwnUsage",
+					"props": {
+						"label": "Opslag en gebruikers",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"extendHref": "/bestellen"
+					}
+				}
+			},
+			{
 				"type": "collection",
 				"app": "pipelinq",
 				"collection": "clientRequests",

@@ -7,6 +7,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
 
+import { noteWidgetOf } from './blockNotes.js'
+
 /**
  * The pages a contribution marks `home: true`, in contribution order.
  *
@@ -147,7 +149,13 @@ export function detailsLeadsAndRest(sections) {
 }
 
 /** The blocks a portal-declared overview draws itself, without an app. */
-export const OVERVIEW_OWN_BLOCKS = ['greeting', 'figures', 'tasks', 'inbox']
+export const OVERVIEW_OWN_BLOCKS = [
+	'greeting',
+	'figures',
+	'tasks',
+	'inbox',
+	'widget',
+]
 
 /**
  * The portal's own overview (`portal.overview`), resolved against the apps
@@ -179,8 +187,30 @@ export function declaredOverviewOf(overview, contributions) {
  * @return {{key: string, block: object, contribution: null}|null} The item, null unless it is a block the portal draws itself.
  */
 function ownOverviewItem(block, i) {
-	return OVERVIEW_OWN_BLOCKS.includes(block.type)
-		? { key: `__overview__:${i}`, block, contribution: null }
+	if (!OVERVIEW_OWN_BLOCKS.includes(block.type)) {
+		return null
+	}
+	if (block.type === 'widget' && overviewWidgetOf(block, i) === null) {
+		return null
+	}
+	return { key: `__overview__:${i}`, block, contribution: null }
+}
+
+/**
+ * The live widget a `widget` block of the declared overview mounts (board
+ * commonground/PtStart "Opslag en gebruikers": nlOwnUsage), as a free
+ * placement `{id, widgetKey, props}`, or null. Only a public site widget
+ * (`nl` and a capital); the props are the widget's own fields.
+ *
+ * @param {object} block The block.
+ * @param {number} i Its place in the overview.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+ */
+export function overviewWidgetOf(block, i = 0) {
+	const placement = noteWidgetOf(block)
+	return placement
+		? { ...placement, id: `overview-${i}-${placement.widgetKey}` }
 		: null
 }
 

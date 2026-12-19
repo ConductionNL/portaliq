@@ -377,7 +377,7 @@ class PortalOverviewTest extends TestCase {
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection', 'collection', 'detail', 'detail'],
+				['greeting', 'figures', 'collection', 'widget', 'collection', 'collection', 'detail', 'detail'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];
@@ -396,4 +396,40 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+	/**
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+	 *
+	 * @return void
+	 */
+	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq', 'bad key' => 'x', 'nested' => ['a' => 'b']],
+					],
+				],
+				['type' => 'widget'],
+				['type' => 'widget', 'widget' => ['widgetKey' => 'mijnCases']],
+				['type' => 'widget', 'app' => 'stackiq', 'collection' => 'x', 'widget' => ['widgetKey' => 'nlOwnUsage']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq'],
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
 }//end class

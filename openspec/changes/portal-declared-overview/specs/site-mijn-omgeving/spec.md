@@ -147,3 +147,25 @@ name is left, or `columns` is malformed, the table draws the collection's own co
 - **WHEN** the client opens `/mijn`
 - **THEN** the block's table draws Onderwerp, Status and Afspraak, in that order
 - **AND** the tickets page still draws all six columns
+
+### Requirement: A widget block on the overview mounts a live widget
+
+A `widget` block on the declared overview MUST mount the public live site widget its `widget`
+names (`widgetKey`, `nl` and a capital, with its plain `props`), the way a side-column note mounts
+one, so a card the board draws with its own layout (board commonground/PtStart "Opslag en
+gebruikers": storage and licences as meters) is a placement of a generic widget, not page code. The
+widget MUST read through its own subject-scoped read with the signed-in visitor's data. A `widget`
+block without a public widget key MUST stay out of the overview, on the server and in the site.
+
+#### Scenario: Storage and users on the client's overview
+
+- **GIVEN** the overview declares a `widget` block with `widgetKey` nlOwnUsage over stackiq `clientEnvironments`
+- **AND** the organisation's environment has storage and users in use
+- **WHEN** the client opens `/mijn`
+- **THEN** "Opslag en gebruikers" shows a line for storage and a line for users with what is in use
+
+#### Scenario: A widget block that names no public widget
+
+- **GIVEN** the overview declares a `widget` block whose key is missing or names an editor-only `mijn` block
+- **WHEN** the portal's overview is projected
+- **THEN** the block is left out

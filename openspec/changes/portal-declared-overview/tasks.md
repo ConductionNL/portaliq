@@ -37,4 +37,6 @@
       18 Dec showed "Nog niet bekend").
 - [x] 5.7 mijn-commonground's Opslag figure reads `storageUsedBytes`; a field figure with
       `format: bytes` writes its number as kB, MB, GB or TB ("1,84 TB").
+- [x] 5.8 A `widget` block mounts a public live site widget on the overview; mijn-commonground
+      places nlOwnUsage as "Opslag en gebruikers" (board commonground/PtStart).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.
