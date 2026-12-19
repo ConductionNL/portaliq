@@ -93,6 +93,7 @@ on that portal, `invited` while its user never signed in, `active` after. `POST
 - **GIVEN** a contact who signed in once
 - **WHEN** the clerk asks to send the link again
 - **THEN** the answer is 400 `already_active` and nothing is mailed
+- @e2e exclude covered by ObjectAccountControllerTest::testResendAnswersSentOrItsRefusal and ObjectAccountServiceTest::testResendMailsOnlyAnInvitedAccount (phpunit)
 
 ### Requirement: A Nextcloud user without portal access gets a page, not JSON (REQ-PIS-OBJ-007)
 
@@ -122,3 +123,4 @@ out of band. An address only typed into the ask SHALL leave the account unverifi
 #### Scenario: A typed address
 - **WHEN** the clerk creates an account with an address the object does not hold
 - **THEN** the account's `verifiedEmail` is false
+- @e2e exclude covered by ObjectAccountServiceTest::testATypedAddressStaysUnverified (phpunit)
