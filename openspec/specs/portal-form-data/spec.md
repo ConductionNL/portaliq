@@ -75,6 +75,7 @@ The field names its product with `product` (the catalogue entry's uuid, id or ro
 #### Scenario: A parking permit for the first car
 - **WHEN** the resident picks "Eerste auto, € 62,40 per jaar"
 - **THEN** the pay step asks for € 62,40
+- @e2e exclude covered by ProductVariantsTest::testTheFeeOfTheChosenVariant (phpunit)
 
 ### Requirement: A choice field may offer the account's own records (REQ-DIF-007)
 
