@@ -1,0 +1,61 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Board conduction/PtHome: the greeting stands on a full-width band in the
+ * set's primary colour that runs on behind the top of the figures row.
+ * `display: band` asks for it; every colour and measure is a token, so a
+ * portal without the display keeps its plain greeting.
+ */
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const block = read('src/site/components/mijn/GreetingBlock.vue')
+const style = block.slice(block.indexOf('<style'))
+
+test('a greeting with display band takes the band class, any other none', () => {
+	assert.match(block, /'pq-greeting--band': block\.display === 'band'/)
+	assert.match(
+		read('lib/Service/Cms/PortalOverview.php'),
+		/'greeting'\s+=> \['plain', 'band'\]/,
+	)
+})
+
+test('the band reads its ground, ink and measures from tokens', () => {
+	const band = style.slice(style.indexOf('.pq-greeting--band {'))
+	for (const token of [
+		'--nldesign-website-account-greeting-band-background',
+		'--nldesign-website-account-greeting-band-color',
+		'--nldesign-website-account-greeting-band-padding-block-start',
+		'--nldesign-website-account-greeting-band-padding-block-end',
+		'--nldesign-website-account-greeting-band-overlap',
+		'--nldesign-website-account-greeting-band-action-background',
+		'--nldesign-website-account-greeting-band-muted-color',
+		'--nldesign-website-account-greeting-font-size',
+	]) {
+		assert.ok(band.includes(token), token)
+	}
+	// It bleeds by its own shadow, clipped at the viewport's sides: no
+	// 100vw width that would widen the page by the scrollbar.
+	assert.match(band, /box-shadow: 0 0 0 100vmax var\(--pq-greeting-band-ground\)/)
+	assert.match(band, /clip-path: inset\(/)
+	assert.doesNotMatch(band, /100vw/)
+	// No colour literal behind a token (REQ-PTB-001).
+	assert.doesNotMatch(band, /#[0-9a-f]{3,8}\b|rgb\(/i)
+})
+
+test("mijn-conduction opens on the band, at the board's measures", () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.deepEqual(portal.overview[0], { type: 'greeting', display: 'band' })
+	assert.equal(
+		portal.tokens['--nldesign-website-account-greeting-band-background'],
+		'#21468b',
+	)
+	assert.equal(
+		portal.tokens['--nldesign-website-account-greeting-font-size'],
+		'36px',
+	)
+	assert.equal(portal.overview[1].display, 'overEdge')
+})

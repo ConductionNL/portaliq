@@ -65,6 +65,7 @@ class PortalOverview {
 	 * The displays a block may take, per block type.
 	 */
 	public const DISPLAYS = [
+		'greeting'   => ['plain', 'band'],
 		'figures'    => ['row', 'overEdge'],
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
