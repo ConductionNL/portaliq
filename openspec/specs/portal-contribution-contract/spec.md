@@ -1142,6 +1142,7 @@ When a `create` action declares `scopeClaim`, the writer MUST stamp the action's
 - GIVEN a subject whose portal account lacks the declared claim
 - WHEN they submit the create action
 - THEN the answer is 403 and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testAClaimScopedCreateWithoutTheClaimIsRefused (phpunit)
 
 ### Requirement: A collection MAY group its rows by a declared field
 
@@ -1320,6 +1321,7 @@ A create MUST be matched to the subject's `create` action by the id the client s
 - GIVEN exactly one create action on a schema
 - WHEN a create arrives without an action id
 - THEN it is written through that action
+- @e2e exclude covered by ContributionControllerTest::testCreateWithoutAnIdAndOneActionStillWorks (phpunit)
 
 ### Requirement: An anonymous create writes through the form it names
 
