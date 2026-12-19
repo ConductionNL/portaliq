@@ -223,6 +223,7 @@ The `portalAccount` fields `claimTokenHash`, `claimCodeHash`, `claimExpiresAt`, 
 - **GIVEN** a `portalAccount` with an invitation code and attempt count
 - **WHEN** a signed-in Nextcloud user outside the `admin` group reads it through the OpenRegister API
 - **THEN** the answer has none of the five `claim*` fields
+- @e2e exclude covered by PortaliqRegisterConfigTest::testTheInvitationClaimFieldsAreAdministratorsOnly (phpunit)
 
 ### Requirement: An app has Portaliq mail the invitation of a waiting account (REQ-PIS-007)
 
