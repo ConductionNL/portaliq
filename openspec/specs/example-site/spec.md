@@ -123,11 +123,13 @@ starts clean.
 - GIVEN the site was installed on a fresh instance
 - WHEN the administrator runs the remove command
 - THEN the portal, its menus, pages and news items are gone
+- @e2e exclude covered by ExampleSiteInstallerTest::testRemoveDeletesWhatTheInstallCreated (phpunit)
 
 #### Scenario: Content of the organisation's own
 - GIVEN an editor added a page to the installed portal
 - WHEN the administrator runs the remove command
 - THEN that page and the portal stay, and the output says why the portal was kept
+- @e2e exclude covered by ExampleSiteInstallerTest::testRemoveKeepsContentThatIsNotFromTheSite (phpunit)
 
 ### Requirement: A shipped declaration must fit the schemas and the blocks it names
 
