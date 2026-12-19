@@ -5011,10 +5011,21 @@
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
-                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` is its placeholder, per language in `labels`. It filters the table's rows on their own words; the tabs keep counting every row.",
+                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.",
                                     "properties": {
                                         "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the search of the portal."},
-                                        "labels": {"type": "object", "title": "Labels", "description": "Labels for the search of the portal."}
+                                        "labels": {"type": "object", "title": "Labels", "description": "Labels for the search of the portal."},
+                                        "placeholder": {
+                                         "type": "string",
+                                         "maxLength": 80,
+                                         "title": "Placeholder",
+                                         "description": "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint."
+                                        },
+                                        "placeholders": {
+                                         "type": "object",
+                                         "title": "Placeholders",
+                                         "description": "The placeholder per language, keyed by language code."
+                                        }
                                     }
                                 },
                                 "tabs": {

@@ -63,6 +63,16 @@ class PortalBlockLayoutSearch {
 			$out['labels'] = $labels;
 		}
 
+		// The hint inside the field, which a board may word apart from the label.
+		$placeholder = $words->text(value: ($search['placeholder'] ?? ''));
+		if ($placeholder !== '') {
+			$out['placeholder'] = $placeholder;
+			$placeholders       = $words->labels(labels: ($search['placeholders'] ?? null));
+			if ($placeholders !== []) {
+				$out['placeholders'] = $placeholders;
+			}
+		}
+
 		return [$key => $out];
 	}//end forEntry()
 }//end class
