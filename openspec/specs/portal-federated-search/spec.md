@@ -287,10 +287,12 @@ After at least three typed characters and 250 ms without typing, the search bloc
 #### Scenario: Two characters
 - **WHEN** a visitor types "fi"
 - **THEN** no suggestion list opens
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'two characters ask nothing and show no list' (node)
 
 #### Scenario: The search source is down
 - **WHEN** the suggestion request fails
 - **THEN** no list and no error show, and pressing Zoeken still runs the search
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'a failing or refused request shows no list and no error' and the keyboard test's 'nothing picked: Enter runs the search' (node)
 
 ### Requirement: The suggestion list works by keyboard and screen reader (REQ-SST-002)
 
@@ -299,10 +301,12 @@ The search input SHALL be a combobox controlling a listbox. Arrow keys SHALL mov
 #### Scenario: Keyboard only
 - **WHEN** a keyboard user types "fietspad", presses arrow down twice and Enter
 - **THEN** the second suggestion's publication opens
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the list: keyboard only opens the second suggestion, Escape keeps the text' (node, mounts SearchSuggestions.vue)
 
 #### Scenario: Screen reader
 - **WHEN** the list opens with three suggestions
 - **THEN** the live region announces "3 suggesties"
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the words: bold typed part, kind route, announcement, url' (node; announcement(3) is '3 suggesties')
 
 ### Requirement: Every result from another catalogue MUST name that catalogue (REQ-SNF-001)
 
@@ -582,6 +586,7 @@ melden" and the report route SHALL answer 404.
 - **GIVEN** an administrator with no owner set
 - **WHEN** they switch error reports on
 - **THEN** the save SHALL be refused, naming the missing owner
+- @e2e exclude covered by PortalReportOwnerCheckTest::testErrorReportsNeedAnOwner (phpunit)
 
 ### Requirement: A report reaches the named owner (REQ-PER-002)
 
@@ -599,16 +604,19 @@ only and SHALL be erased 30 days after the report is closed.
 - **GIVEN** error reports on with owner group "woo-redactie"
 - **WHEN** an anonymous visitor reports "Bijlage 2 is de conceptversie" on a public publication
 - **THEN** a `publicationErrorReport` SHALL exist with status `new`, and each member of "woo-redactie" SHALL have a notification linking to it
+- @e2e exclude covered by PublicationReportControllerTest::testAReportReachesTheOwnerGroup (phpunit)
 
 #### Scenario: A flood is throttled
 - **GIVEN** error reports on
 - **WHEN** one address posts 20 reports in a minute
 - **THEN** the route SHALL refuse beyond its rate limit and SHALL store none of the refused ones
+- @e2e exclude covered by PublicationReportControllerTest::testTheRouteIsRateLimited (phpunit; AnonRateLimit 5 per 60 s refuses before the controller stores)
 
 #### Scenario: A report on a draft is refused
 - **GIVEN** a draft publication
 - **WHEN** a report names it
 - **THEN** the route SHALL answer 404 and store nothing
+- @e2e exclude covered by PublicationReportControllerTest::testADraftIsRefusedAndNothingStored (phpunit)
 
 ### Requirement: Withheld notices are opt-in (REQ-PER-003)
 
@@ -719,6 +727,7 @@ rate limited.
 - **GIVEN** a term whose closest correction also returns 0 results
 - **WHEN** the suggest route is asked
 - **THEN** it SHALL answer `suggestion` null and the block SHALL offer nothing
+- @e2e exclude covered by SpellingSuggesterTest::testNoSuggestionThatFindsNothing (phpunit; the block shows nothing for a null suggestion)
 
 #### Scenario: Nothing non-public reaches the word list
 - **GIVEN** a draft publication titled "Reorganisatie geheim"
@@ -793,11 +802,13 @@ Portaliq SHALL NOT create a portal when it is installed. Its demo portal step SH
 - **GIVEN** nobody set `demo_portal`
 - **WHEN** Portaliq is installed or repaired
 - **THEN** no portal, page or menu is written
+- @e2e exclude covered by InitializeDemoPortalTest::testAFreshInstallCreatesNoPortal (phpunit)
 
 #### Scenario: The evaluation stack asks for it
 - **GIVEN** `demo_portal=yes` and no portals
 - **WHEN** Portaliq is enabled
 - **THEN** the 'Open Catalogi' portal with slug `demo` is provisioned once
+- @e2e exclude covered by InitializeDemoPortalTest::testSeedsThePortalAndItsPagesOnAFreshInstance and ::testPagesReferenceThePortalBySlug (phpunit; slug demo)
 
 ### Requirement: A signed-in reader opens a publication for signed-in readers (REQ-PSR-003)
 
