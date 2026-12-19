@@ -62,3 +62,42 @@ test('mijn-commonground draws the same surfaces white on its own ground', () => 
 	assert.equal(tokens['--nldesign-website-collection-table-background'], '#ffffff')
 	assert.equal(tokens['--nldesign-website-note-aside-background'], '#ffffff')
 })
+
+test('overview blocks in the two columns may be cards, by tokens only', () => {
+	const home = read('src/site/components/mijn/MijnHome.vue')
+	const at = home.indexOf(
+		'.pq-mijn-home__overview-columns .pq-mijn-home__declared {',
+	)
+	assert.ok(at > 0)
+	const rule = home.slice(at, home.indexOf('}', at))
+	for (const token of [
+		'--nldesign-website-overview-card-background',
+		'--nldesign-website-overview-card-border-width',
+		'--nldesign-website-overview-card-border-color',
+		'--nldesign-website-overview-card-border-radius',
+		'--nldesign-website-overview-card-padding-block',
+		'--nldesign-website-overview-card-padding-inline',
+	]) {
+		assert.ok(rule.includes(token), token)
+	}
+	// The block is the surface: a table inside draws no card of its own.
+	assert.match(rule, /--nldesign-website-collection-table-border-width: 0px;/)
+	assert.doesNotMatch(rule, /#[0-9a-f]{3,8}\b|rgb\(/i)
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.tokens
+		assert.equal(
+			tokens['--nldesign-website-overview-card-background'],
+			'#ffffff',
+			site,
+		)
+	}
+})
+
+test('a page that holds only its aside is one column', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	const at = page.indexOf('hasAside() {')
+	const body = page.slice(at, page.indexOf('},', at))
+	assert.match(body, /part\.place === 'aside'/)
+	assert.match(body, /part\.place === 'main'/)
+})

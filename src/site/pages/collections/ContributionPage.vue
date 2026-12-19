@@ -1626,9 +1626,18 @@ export default {
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
-		/** Whether the page draws a side column. */
+		/**
+		 * Whether the page draws a side column: only beside a main part. A page
+		 * that holds nothing but its aside (an overview block placed in the
+		 * overview's own side column, board conduction/PtHome) is one column,
+		 * else its content sat in a third of the block beside an empty two
+		 * thirds.
+		 */
 		hasAside() {
-			return this.parts.some((part) => part.place === 'aside')
+			return (
+				this.parts.some((part) => part.place === 'aside')
+				&& this.parts.some((part) => part.place === 'main')
+			)
 		},
 
 		/**
