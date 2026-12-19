@@ -179,6 +179,27 @@ class ActionDraftTest extends TestCase {
 		);
 	}//end testAnEndpointActionHoldsItsDraftOnItsDraftSchema()
 
+	/**
+	 * A create action that declares `draftSchema` loses it on normalisation,
+	 * and its draft stays on the action's own register and schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-draft-schema-on-a-create-action-is-dropped
+	 */
+	public function testACreateActionKeepsItsDraftOnItsOwnSchemaWhateverItDeclares(): void {
+		$declared   = array_merge(self::ACTION, ['endpoint' => '/apps/dossiq/api/cases', 'draftSchema' => ['register' => 'dossiq', 'schema' => 'case-draft']]);
+		$normalised = (new \OCA\Portaliq\Contribution\FormStepsNormaliser())->applyToAction(action: $declared, whitelist: $declared['fields']);
+
+		$this->assertArrayNotHasKey(key: 'draftSchema', array: $normalised);
+		$this->assertSame(expected: ['retentionDays' => 10], actual: $normalised['draft'], message: 'the draft itself stays');
+		$this->assertSame(
+			expected: ['register' => 'dossiq', 'schema' => 'case'],
+			actual: $this->drafts()->destinationOf(action: $declared),
+			message: 'even a create that still carries the key drafts on its own schema'
+		);
+	}//end testACreateActionKeepsItsDraftOnItsOwnSchemaWhateverItDeclares()
+
 	public function testALiveDraftIsFoundByItsScalarDefaultsWithItsExpiry(): void {
 		$drafts            = $this->drafts();
 		$this->fake->found = ['id' => 'd-1', 'status' => 'draft', 'data' => ['title' => 'Half', 'subjectRef' => 'sub-1'], 'updatedAt' => '2026-10-01T10:00:00+00:00'];

@@ -1162,6 +1162,7 @@ A contribution collection MAY declare `groupByField`, the row field whose value 
 - GIVEN a collection projecting `fields: ['value']` that declares `groupByField: 'learnerRef'`
 - WHEN the manifest is normalised
 - THEN `groupByField` is dropped
+- @e2e exclude covered by PortalManifestNormaliserTest::testAGroupByFieldIsKeptOnlyWhenItNamesAProjectedField (phpunit)
 
 ### Requirement: A page MAY be the record page of a collection
 
@@ -1657,6 +1658,7 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - GIVEN a page declares a block of type `caseCards`
 - WHEN the contribution is normalised
 - THEN the block is dropped
+- @e2e exclude covered by PortalBlockResolverTest::testAPlaceholderNameIsDropped (phpunit)
 
 ### Requirement: A cases collection MAY supply steps, an answer date and whose turn it is (REQ-SMO-022)
 
@@ -2380,6 +2382,7 @@ The site MUST then draw one day: each item with its start and end time, its numb
 - GIVEN a calendar block with `display: agenda`, a `firstLabel` and a source whose `cancelledWhen` lists no value
 - WHEN the manifest is normalised
 - THEN the block keeps its sources and has no `display`, no `firstLabel` and no `cancelledWhen`
+- @e2e exclude covered by TimetableKeysTest::testWhatDoesNotFitIsDropped (phpunit)
 
 ### Requirement: A create or endpoint action MAY run in steps with a review, a draft and a confirmation (REQ-SMF-020)
 
@@ -2859,6 +2862,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - GIVEN a create action that declares `draftSchema`
 - WHEN the manifest is normalised
 - THEN `draftSchema` is dropped and the draft stays on the action's own schema
+- @e2e exclude covered by ActionDraftTest::testACreateActionKeepsItsDraftOnItsOwnSchemaWhateverItDeclares and EndpointDraftSchemaTest::testTheDraftSchemaIsDroppedWhereItCannotHold (phpunit)
 
 ### Requirement: A tasks block without a label continues the block above it
 
