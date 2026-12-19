@@ -157,7 +157,7 @@ class PortalOverview {
 
 		$one = [...$one, ...$this->keysOf(block: $block, type: $one['type'])];
 		if ($one['type'] === 'widget') {
-			return $this->widgetBlock(one: $one, block: $block);
+			return $this->widget->onBlock(one: $one, block: $block);
 		}
 
 		if ($one['type'] !== 'figures') {
@@ -171,27 +171,6 @@ class PortalOverview {
 
 		return $one;
 	}//end block()
-
-	/**
-	 * A widget block with the live widget it mounts (board commonground/PtStart
-	 * "Opslag en gebruikers": nlOwnUsage), or null without a public widget.
-	 *
-	 * @param array<string, mixed> $one   The block so far.
-	 * @param array<mixed>         $block The declared block.
-	 *
-	 * @return array<string, mixed>|null The block.
-	 *
-	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
-	 */
-	private function widgetBlock(array $one, array $block): ?array {
-		$widget = $this->widget->project(widget: ($block['widget'] ?? null));
-		if ($widget === null) {
-			return null;
-		}
-
-		$one['widget'] = $widget;
-		return $one;
-	}//end widgetBlock()
 
 	/**
 	 * A block's type and, for an app block, its app and collection; null for
