@@ -530,6 +530,7 @@ A binding's destination MAY name `summaryAt`, a property of the destination. On 
 - **WHEN** Wilma reports "De omvormer geeft een foutmelding" with code "Grid fault 32" and a photo
 - **THEN** the task's installation is the one she chose, its photo is stored as a file of the task
 - **AND** its description reads "Wat is er mis?: De omvormer geeft een foutmelding" and "Foutcode op het display: Grid fault 32" on lines of their own
+- @e2e exclude covered by DestinationAnswerFitTest::testAnswersTheDestinationHasNoPlaceForBecomeOneSummary and DestinationAnswerFitTest::testAFileForAListOfFilesTravelsAsItsDataAddresses (phpunit)
 
 ### Requirement: A form in parts may show its parts as a task list beside the form (REQ-FTL-001)
 

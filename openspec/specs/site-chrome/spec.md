@@ -86,6 +86,7 @@ A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.bran
 #### Scenario: Any other footer
 - GIVEN a portal that sets neither key
 - THEN its footer keeps the brand ground and the brand column, and the content API serves the footer without `ground` and `brandColumn`
+- @e2e exclude covered by PortalShellTest::testAFooterServesItsLightGroundAndAHiddenBrandColumn (phpunit)
 
 ### Requirement: A portal may hang its logo on a band in the primary colour
 
@@ -195,6 +196,7 @@ language (or its base language) MUST show that footer; any other language keeps 
 - GIVEN a footer button `Contact` to `/contact` and an `en` button label only
 - WHEN `/api/content/site` is read
 - THEN the English footer's button reads "Contact us" and leads to `/contact`
+- @e2e exclude covered by PortalShellTest::testATranslatedFooterButtonKeepsTheSitesAddress (phpunit)
 
 ### Requirement: A portal may word the site's own strings
 

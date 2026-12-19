@@ -2745,6 +2745,7 @@ A create action MAY declare `createdAtField`, a plain property name. When it doe
 - **GIVEN** pipelinq's `askQuestion` declares `createdAtField: occurredAt`
 - **WHEN** a resident sends a question at 07:41 UTC on 16 October 2026
 - **THEN** the ticket's `occurredAt` is "2026-10-16T07:41:00+00:00"
+- @e2e exclude covered by CreateBodyTest::testTheNamedFieldIsStampedWithTheMoment (phpunit)
 
 #### Scenario: The client cannot choose the moment
 - **GIVEN** the same action
