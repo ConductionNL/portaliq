@@ -599,6 +599,9 @@ export default {
 				// The route on screen, for a page with a list one segment
 				// deeper (life-domain-theme-pages T05b).
 				currentRoute: this.currentRoute,
+				// The head's button actions: an 'export' there is the
+				// table's export, drawn once (board conduction/PtTickets).
+				headActions: this.headButtons.map((button) => button.action),
 			}
 			const wanted = declaredProps(this.pageComponent)
 			return Object.fromEntries(

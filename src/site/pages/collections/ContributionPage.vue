@@ -473,7 +473,10 @@
 				     conduction/PtTickets 'Exporteren'): what the tab, the search
 				     and the filters keep, every row of it. -->
 						<button
-							v-if="item.block.export && groupsOf(item).length === 0"
+							v-if="
+								exportOverTable(item, headActions)
+								&& groupsOf(item).length === 0
+							"
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
 							data-testid="contribution-page-export"
@@ -1128,7 +1131,13 @@ import {
 	recordHeadFor,
 	trailCurrentOf,
 } from '../../lib/recordHead.js'
-import { csvFileName, tableCsv } from '../../lib/tableExport.js'
+import {
+	csvFileName,
+	EXPORT_ACTION,
+	exportableTable,
+	exportOverTable,
+	tableCsv,
+} from '../../lib/tableExport.js'
 import { filterChoices, rowsChosen } from '../../lib/tableFilters.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
@@ -1247,6 +1256,11 @@ export default {
 	inheritAttrs: false,
 
 	props: {
+		/**
+		 * The actions of the page head's buttons (pageHeads `actions`): an
+		 * 'export' there takes the table's export button over the title.
+		 */
+		headActions: { type: Array, default: () => [] },
 		/** The session, for a greeting's first name (site-school-blocks). */
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
@@ -2587,6 +2601,15 @@ export default {
 				this.openFromHead(button)
 				return
 			}
+			// The page head's 'Exporteren' downloads the page's table (board
+			// conduction/PtTickets).
+			if (action === EXPORT_ACTION) {
+				const table = exportableTable(this.parts)
+				if (table) {
+					this.exportTable(table)
+				}
+				return
+			}
 			// An action block that keeps this form behind its button opens it
 			// (board conduction/PtTickets "Meld een storing" opens "Nieuw ticket").
 			if (noteActionOpens(action, this.noteActionTargets) === 'form') {
@@ -2808,6 +2831,19 @@ export default {
 				filters: item.block.filters,
 				chosen: this.chosenFilters[item.index],
 			})
+		},
+
+		/**
+		 * Whether a table draws its own export button: not when the page
+		 * head carries 'Exporteren' already.
+		 *
+		 * @param {object} item The table block.
+		 * @param {Array<string>} actions The head's button actions.
+		 * @return {boolean} Whether the button stands over the table.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+		 */
+		exportOverTable(item, actions) {
+			return exportOverTable(item, actions)
 		},
 
 		/**
