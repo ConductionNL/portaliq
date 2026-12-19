@@ -14,6 +14,7 @@
 		"headerVariant": "single",
 		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
+		"startsInOwnArea": true,
 		"pageHeads": {
 			"inbox": {
 				"eyebrow": "Berichten · {organisationName}",
