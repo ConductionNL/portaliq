@@ -190,7 +190,10 @@ export default {
 			--nldesign-website-account-figure-border-color,
 			var(--utrecht-color-grey-90, #e5e7eb)
 		);
-	border-radius: var(--utrecht-border-radius-md, 0.5rem);
+	border-radius: var(
+		--nldesign-website-account-figure-border-radius,
+		var(--utrecht-border-radius-md, 0.5rem)
+	);
 	box-shadow: var(
 		--nldesign-website-account-figure-box-shadow,
 		var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%))
