@@ -56,7 +56,7 @@
 			v-else-if="failed"
 			class="utrecht-paragraph"
 			data-testid="nl-own-people-failed">
-			{{ tr('Not available right now.') }}
+			{{ failedText }}
 		</p>
 	</div>
 </template>
@@ -97,14 +97,15 @@ export default {
 		},
 
 		/**
-		 * @return {(key: string) => string} The translator.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @return {string} What the widget says when the read failed, in the page language.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
 		 */
-		tr() {
+		failedText() {
+			const language = this.mijn?.locale || this.locale
 			return mijnTranslator(
 				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
+				language,
+			)('Not available right now.')
 		},
 	},
 }
