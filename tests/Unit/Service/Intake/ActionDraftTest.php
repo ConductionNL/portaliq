@@ -218,4 +218,32 @@ class ActionDraftTest extends TestCase {
 		$this->assertSame(90, $this->drafts()->retentionDays(action: ['draft' => ['retentionDays' => 400]]));
 		$this->assertSame('2026-10-31T00:00:00+00:00', $this->drafts()->expiresAt(action: [], updatedAt: '2026-10-01T00:00:00+00:00')?->format(DATE_ATOM));
 	}//end testRetentionIsTheActionsWithinOneToNinetyElseThirty()
+
+	/**
+	 * A draft last changed 31 days ago is gone, whether the action names a
+	 * retention of 30 days or none at all (the default is 30); one changed 29
+	 * days ago is still offered.
+	 *
+	 * @return void
+	 */
+	public function testADraftThirtyOneDaysOldIsGoneWithOrWithoutItsOwnRetention(): void {
+		$now      = new DateTimeImmutable('2026-10-31T10:00:00+00:00');
+		$old      = '2026-09-30T10:00:00+00:00';
+		$recent   = '2026-10-02T10:00:00+00:00';
+		$own      = ['draft' => ['retentionDays' => 30]] + self::ACTION;
+		$default  = array_diff_key(self::ACTION, ['draft' => true]);
+		$default += ['draft' => []];
+
+		foreach ([$own, $default] as $action) {
+			$drafts            = $this->drafts();
+			$this->fake->found = ['id' => 'd-old', 'data' => [], 'updatedAt' => $old];
+			$this->assertNull($drafts->existing(action: $action, subjectRef: 'sub-1', now: $now));
+			$this->assertSame(['d-old'], $this->discard->asked, 'the expired draft is discarded');
+
+			$drafts            = $this->drafts();
+			$this->fake->found = ['id' => 'd-new', 'data' => [], 'updatedAt' => $recent];
+			$this->assertSame('d-new', $drafts->existing(action: $action, subjectRef: 'sub-1', now: $now)['id']);
+			$this->assertSame([], $this->discard->asked, 'a live draft is kept');
+		}
+	}//end testADraftThirtyOneDaysOldIsGoneWithOrWithoutItsOwnRetention()
 }//end class

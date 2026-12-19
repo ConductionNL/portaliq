@@ -1072,6 +1072,48 @@ class PortalObjectReaderTest extends TestCase {
 	}//end testReverseViaMalformedMatchFailsClosed()
 
 	/**
+	 * A `via` whose `when` names a field but no `in` is malformed: the
+	 * collection reads zero rows, logs a warning and asks OpenRegister for
+	 * nothing (portal-contribution-contract, malformed filter fails closed).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-via-join-may-grant-only-through-live-join-rows-req-smo-023
+	 */
+	public function testAViaWhenWithoutInFailsClosed(): void {
+		$objectService = $this->objectService(
+			[
+				'learnerProfile' => [['guardianRefs' => ['guardian-1'], 'learnerRef' => 'learner-a', 'status' => 'active']],
+				'gradeEntry' => [['id' => 'g-1', 'learnerRef' => 'learner-a', 'title' => 'Never']],
+			]
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		$reader = new PortalObjectReader($this->container($objectService), $logger, $this->projector());
+		$rows = $reader->readCollection(
+			register: 'scholiq',
+			schema: 'gradeEntry',
+			scopeField: 'learnerRef',
+			subjectRef: 'guardian-1',
+			organisation: '',
+			limit: 200,
+			scopeClaim: '',
+			contributingApp: 'scholiq',
+			via: [
+				'register' => 'scholiq',
+				'schema' => 'learnerProfile',
+				'scopeField' => 'guardianRefs',
+				'targetField' => 'learnerRef',
+				'when' => ['field' => 'status'],
+			],
+			audience: 'parent'
+		);
+
+		$this->assertSame([], $rows, 'a when without in must fail closed');
+		$this->assertCount(0, $objectService->calls);
+
+	}//end testAViaWhenWithoutInFailsClosed()
+
+	/**
 	 * Security invariant: the per-row tenant check on the OUTER rows is
 	 * preserved in reverse mode. A grade for a verified learner but belonging
 	 * to a different tenant is still dropped.

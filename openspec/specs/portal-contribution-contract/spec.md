@@ -1264,6 +1264,7 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
+- @e2e exclude covered by PortalUserDisplayNamesTest::testValuesBecomeNamesAndNothingElseLeaks (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1693,6 +1694,7 @@ A `via` declaration MAY carry `when: { field, in: [scalars] }` and `validUntilFi
 - GIVEN a `via` with `when: { field: status }` and no `in`
 - WHEN the collection is read
 - THEN it returns zero rows
+- @e2e exclude covered by PortalObjectReaderTest::testAViaWhenWithoutInFailsClosed (phpunit)
 
 ### Requirement: A cta block MAY open a page or a site route, for the open record, with the record in its label (REQ-SMO-024)
 
@@ -1715,6 +1717,7 @@ A `cta` block MUST name exactly one of: an `action` of the contribution (as toda
 - GIVEN a cta with `route: "//example.org/x"`
 - WHEN the contribution is normalised
 - THEN the block is dropped
+- @e2e exclude covered by CtaBlockNormaliserTest::testAMalformedBlockIsDropped, data set 'protocol-relative' (phpunit)
 
 ### Requirement: Tasks and inbox blocks MAY narrow to the open record and leave rows out by a lookup (REQ-SMO-025)
 
@@ -1999,6 +2002,7 @@ An action field config MAY declare `prefill` with the value `name` or `email`. P
 - GIVEN a field declares `prefill: bsn`
 - WHEN portaliq normalises the action
 - THEN the field config carries no `prefill`
+- @e2e exclude covered by ActionConfigNormaliserTest::testAPrefillSourceIsKeptOnlyWhenKnown (phpunit)
 
 ### Requirement: A collection MAY carry an intro shown above its list
 
@@ -2538,11 +2542,13 @@ For a create action with `draft`, the site MUST offer "Opslaan en later verderga
 - GIVEN a draft last changed 31 days ago on an action with `retentionDays: 30`
 - WHEN Sanne opens the action
 - THEN no draft is offered and the draft is discarded
+- @e2e exclude covered by ActionDraftTest::testADraftThirtyOneDaysOldIsGoneWithOrWithoutItsOwnRetention (phpunit)
 
 #### Scenario: Without its own retention a draft keeps 30 days
 - GIVEN an action with `draft` that names no `retentionDays`, and a draft last changed 31 days ago
 - WHEN Sanne opens the action
 - THEN the draft reads as gone (decision 201)
+- @e2e exclude covered by ActionDraftTest::testADraftThirtyOneDaysOldIsGoneWithOrWithoutItsOwnRetention (phpunit)
 
 #### Scenario: Sending makes it definitive
 - GIVEN Sanne's draft now holds every required answer

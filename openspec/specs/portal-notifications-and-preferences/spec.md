@@ -120,6 +120,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
+- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -471,6 +472,7 @@ There SHALL be no SMS choice while no SMS transport exists.
 - **GIVEN** no contribution on the portal declares a news rule
 - **WHEN** a resident opens the notification settings
 - **THEN** the settings show "Wijzigingen in uw zaken" and "Nieuwe berichten" only
+- @e2e exclude covered by tests/notification-settings-rows.spec.mjs 'a portal where no app sends news shows the two default rows only' (node)
 
 ### Requirement: A portal may show its messages as a list beside the open message
 
