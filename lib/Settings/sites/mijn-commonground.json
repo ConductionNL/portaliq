@@ -544,6 +544,8 @@
 				}
 			},
 			"leaveOut": [
+				"inbox",
+				"messages",
 				"cases",
 				"tasks",
 				"access",
