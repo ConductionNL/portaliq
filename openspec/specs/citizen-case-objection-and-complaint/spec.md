@@ -49,6 +49,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a resident who opened the case page on the last day of the window and submits after midnight
 - **WHEN** the create request arrives
 - **THEN** the server answers 409 `case_action_closed` and no bezwaar is stored
+- @e2e exclude covered by ContributionControllerOnCaseTest::testAClosedWindowAnswers409 (phpunit)
 
 #### Scenario: No decision date yet
 - **GIVEN** a running case with no `decisionSentAt`
@@ -80,6 +81,7 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 - **GIVEN** a create request with `onCase` naming the resident's own case and a body whose `againstCaseId` names another person's case
 - **WHEN** the request arrives
 - **THEN** the stored bezwaar names the resident's own case
+- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: Someone else's case is refused
 - **GIVEN** a create request with `onCase` naming a case the resident cannot read
