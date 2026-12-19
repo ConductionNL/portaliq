@@ -77,6 +77,8 @@ class PortalBlockLayoutFilters {
 	 * @param mixed $filter The filter as stored.
 	 *
 	 * @return array<string, mixed> The filter, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 	 */
 	private function filter(mixed $filter): array {
 		if (is_array($filter) === false) {
@@ -100,6 +102,8 @@ class PortalBlockLayoutFilters {
 	 * @param mixed                 $labels The labels as stored.
 	 *
 	 * @return array<string, array<string, string>> The labels part, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 	 */
 	private function labels(PortalBlockLayoutTabs $words, mixed $labels): array {
 		$kept = $words->labels(labels: $labels);

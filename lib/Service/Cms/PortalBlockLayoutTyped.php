@@ -150,6 +150,8 @@ final class PortalBlockLayoutTyped {
 	 * @param string               $type  The block type.
 	 *
 	 * @return array<string, mixed> The rows, tabs, search, columns, behindButton or form, each only when kept.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
