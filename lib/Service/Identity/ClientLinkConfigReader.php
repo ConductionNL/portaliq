@@ -62,6 +62,18 @@ class ClientLinkConfigReader {
 			$required[$key] = $value;
 		}
 
+		return $this->config(required: $required, link: $link);
+	}//end read()
+
+	/**
+	 * The config from the required names and the link's optional ones.
+	 *
+	 * @param array<string, string> $required The required names, validated.
+	 * @param array<mixed>          $link     The declared client link.
+	 *
+	 * @return ClientLinkConfig
+	 */
+	private function config(array $required, array $link): ClientLinkConfig {
 		return new ClientLinkConfig(
 			app: $required['app'],
 			register: $required['register'],
@@ -72,7 +84,7 @@ class ClientLinkConfigReader {
 			nameField: ($this->name(value: ($link['nameField'] ?? null)) ?? 'name'),
 			sinceField: ($this->name(value: ($link['sinceField'] ?? null)) ?? '')
 		);
-	}//end read()
+	}//end config()
 
 	/**
 	 * A well-formed name, or null.

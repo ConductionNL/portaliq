@@ -137,14 +137,11 @@ class ClientContactLink {
 			return $none;
 		}
 
-		$row = $this->clientRow(config: $config, client: $client);
-
 		return [
 			'contactId'          => $id,
 			'clientId'           => $client,
 			'clientOrganisation' => $client,
-			'organisationName'   => self::clientName(config: $config, row: $row),
-			'clientSince'        => self::clientSince(config: $config, row: $row),
+			...$this->clientClaims(config: $config, client: $client),
 		];
 	}//end claimsFor()
 
@@ -219,6 +216,23 @@ class ClientContactLink {
 	}//end noLink()
 
 	/**
+	 * The claims read from the client record: its name and since when it is a client.
+	 *
+	 * @param ClientLinkConfig $config Where the clients live.
+	 * @param string           $client The client's id.
+	 *
+	 * @return array{organisationName: string|null, clientSince: string|null}
+	 */
+	private function clientClaims(ClientLinkConfig $config, string $client): array {
+		$row = $this->clientRow(config: $config, client: $client);
+
+		return [
+			'organisationName' => self::clientName(config: $config, row: $row),
+			'clientSince'      => self::clientSince(config: $config, row: $row),
+		];
+	}//end clientClaims()
+
+	/**
 	 * The client record, or [] when no client schema is named or it cannot be read.
 	 *
 	 * @param ClientLinkConfig $config Where the clients live.
@@ -264,16 +278,10 @@ class ClientContactLink {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	private static function clientSince(ClientLinkConfig $config, array $row): ?string {
-		if ($config->sinceField === '') {
-			return null;
-		}
-
+		// No sinceField reads $row[''], which a record never holds: no claim.
 		$value = ($row[$config->sinceField] ?? null);
-		if (is_int($value) === true) {
-			$value = (string)$value;
-		}
-
-		if (is_string($value) === false || preg_match('/^\s*((?:19|2\d)\d{2})(?:$|[-\/T ])/', $value, $match) !== 1) {
+		$text  = is_string($value) === true || is_int($value) === true ? (string)$value : '';
+		if (preg_match('/^\s*((?:19|2\d)\d{2})(?:$|[-\/T ])/', $text, $match) !== 1) {
 			return null;
 		}
 
