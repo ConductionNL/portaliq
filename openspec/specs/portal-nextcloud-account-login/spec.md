@@ -81,6 +81,7 @@ password. When no session can be issued it SHALL answer 503 `not_configured`.
 - **GIVEN** a resident whose e-mail address a waiting account in the portal's organisation already holds under another subjectRef
 - **WHEN** they sign in through the Nextcloud way in
 - **THEN** the answer is 403 `no_portal_account` and nothing is written
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testAnAddressAnotherAccountHoldsIsNotTakenOver (phpunit)
 
 #### Scenario: The session's trust stays low
 - **GIVEN** an active portal account for the Nextcloud user
