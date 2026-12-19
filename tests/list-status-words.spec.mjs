@@ -49,3 +49,15 @@ test("the block's own status words still win", () => {
 	const block = { statusField: 'status', statusLabels: { new: 'Nieuw binnen' } }
 	assert.equal(statusText({ status: 'new' }, block, collection), 'Nieuw binnen')
 })
+
+test('the health summary badge wraps inside its note', async () => {
+	const { readFileSync } = await import('node:fs')
+	const rows = readFileSync(
+		new URL('../src/site/components/mijn/HealthRows.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(
+		rows,
+		/\.pq-health__summary :deep\(\.pq-data-badge\) \{\s+max-inline-size: 100%;\s+white-space: normal;/,
+	)
+})
