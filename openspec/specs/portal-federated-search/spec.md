@@ -600,6 +600,7 @@ melden" and the report route SHALL answer 404.
 - **GIVEN** a new portal
 - **WHEN** a visitor opens a publication
 - **THEN** no "Fout melden" SHALL be offered, and a POST to the report route SHALL answer 404
+- @e2e exclude covered by ContentControllerTest::testTheSiteRecordSaysWhichPublicationFeaturesAreOn and PublicationReportControllerTest::testOffAnswers404 (phpunit)
 
 #### Scenario: No owner, no switch
 - **GIVEN** an administrator with no owner set
