@@ -19,6 +19,7 @@ address and SHALL NOT show the secret to the staff member.
 - **GIVEN** a clerk holding `portal.provision`
 - **WHEN** they invite piet@leverancier.nl from "Invite someone"
 - **THEN** a mail with the invitation link goes to piet@leverancier.nl, and the clerk sees the invitation as sent with its expiry date, not the link
+- @e2e exclude covered by PortalAccountAdminControllerTest::testTheInvitationIsMailedAndTheClerkNeverSeesItsSecret (phpunit)
 
 ### Requirement: Staff see and withdraw invitations (REQ-ISA-002)
 
