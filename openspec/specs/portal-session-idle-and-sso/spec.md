@@ -93,11 +93,13 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident signed in with DigiD through the organisation's broker
 - **WHEN** they press "Sign out" in the portal
 - **THEN** the portal session is revoked and the browser visits the broker's logout endpoint, then returns to the portal
+- @e2e exclude covered by SessionControllerTest::testLogoutReturnsTheBrokerLogoutUrl (phpunit)
 
 #### Scenario: A broker without logout
 - **GIVEN** a broker whose discovery document has no `end_session_endpoint`
 - **WHEN** the resident signs out
 - **THEN** the portal session is revoked and the resident stays on the portal login screen
+- @e2e exclude covered by SessionControllerTest::testLogoutWithoutEndSessionReturnsNone (phpunit)
 
 ### Requirement: A test instance may open the idle warning on request (REQ-SIS-007)
 
@@ -112,3 +114,4 @@ The app flag `session_idle_preview_enabled` MUST default to `no`. Only when it i
 - GIVEN the flag is unset
 - WHEN a resident opens a page with `idleWarning=now`
 - THEN no warning opens before the idle window has passed
+- @e2e exclude covered by tests/idle-warning-preview.spec.mjs 'the warning opens at once only when the session allows it and the address asks' (node)

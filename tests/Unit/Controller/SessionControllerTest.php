@@ -1533,6 +1533,7 @@ class SessionControllerTest extends TestCase {
 	public function testLogoutWithoutEndSessionReturnsNone(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(['organisation' => 'gemeente-x', 'provider' => 'digid'] + self::SUBJECT);
+		$session->expects($this->once())->method('revoke')->with('jti-1');
 
 		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
 		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
