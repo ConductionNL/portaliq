@@ -56,6 +56,7 @@ so a client without a portal shows nothing new.
 - **GIVEN** a client whose portal is `mijn-commonground`, a published portal offering `nextcloud`
 - **WHEN** the clerk's app asks availability with `portal=mijn-commonground`
 - **THEN** `available` is true and `portal` is `mijn-commonground`, whatever `object_account_portal` says
+- @e2e exclude covered by ObjectAccountControllerTest::testAvailabilityAsksForTheClientsPortal (phpunit)
 
 ## ADDED Requirements
 
