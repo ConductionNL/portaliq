@@ -26,11 +26,13 @@ A link in the header menu, the menu block or the footer that names a page of the
 - GIVEN the site is served at `/index.php/apps/portaliq/site?portal=zuiddrecht`
 - WHEN the header menu shows "Woo-publicaties" for `/zoeken`
 - THEN its link is `/index.php/apps/portaliq/site?portal=zuiddrecht&route=%2Fzoeken`
+- @e2e exclude covered by tests/site-address.spec.mjs 'links are long addresses anywhere else, exactly as before' (node)
 
 #### Scenario: The site on its own domain
 - GIVEN the host serves the site at its root
 - WHEN the header menu shows `/zoeken`
 - THEN its link is `/zoeken` on that host
+- @e2e exclude covered by tests/site-address.spec.mjs 'links are short addresses on a host that serves the site at its root' (node)
 
 #### Scenario: The footer
 - GIVEN the site is served under the app path
@@ -45,6 +47,7 @@ A menu or footer link authored as only `?lang=<tag>` (for example the footer's "
 - GIVEN the ministry portal is served at `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld&route=%2Fcontact`
 - WHEN the footer shows "English" authored as `?lang=en`
 - THEN its link is the same address with `lang=en`, so the contact page opens in English on the same portal
+- @e2e exclude covered by tests/menu-language-link.spec.mjs 'a language link keeps the portal and the page on the address' (node)
 
 #### Scenario: Not a language link
 - GIVEN a link `/contact`, `https://example.com/?lang=en` or `?lang=en&x=1`
