@@ -148,6 +148,29 @@ test('the overview\'s own tasks block is drawn by the overview, an app\'s by the
 	assert.match(source, /v-else-if="ownsTasks\(item\)"/)
 })
 
+test('a widget block of the overview mounts a public live widget, else it stays out', async () => {
+	const { declaredOverviewOf, overviewWidgetOf } = await import('../src/site/components/mijn/home.js')
+	const items = declaredOverviewOf(
+		[
+			{ type: 'greeting' },
+			{ type: 'widget', place: 'main', widget: { widgetKey: 'nlOwnUsage', props: { label: 'Opslag en gebruikers', app: 'stackiq' } } },
+			{ type: 'widget' },
+			{ type: 'widget', widget: { widgetKey: 'mijnCases' } },
+		],
+		[],
+	)
+	assert.deepEqual(items.map((item) => item.block.type), ['greeting', 'widget'])
+	assert.deepEqual(overviewWidgetOf(items[1].block, 1), {
+		id: 'overview-1-nlOwnUsage',
+		widgetKey: 'nlOwnUsage',
+		props: { label: 'Opslag en gebruikers', app: 'stackiq' },
+	})
+	assert.equal(overviewWidgetOf({ type: 'widget' }), null)
+	const { readFile: read } = await import('node:fs/promises')
+	const source = await read(new URL('../src/site/components/mijn/MijnHome.vue', import.meta.url), 'utf8')
+	assert.match(source, /v-else-if="item\.block\.type === 'widget'"/)
+})
+
 test('an empty figure shows its own note or none, never the note of a value', () => {
 	const [invoices, uptime] = figuresIn(
 		[

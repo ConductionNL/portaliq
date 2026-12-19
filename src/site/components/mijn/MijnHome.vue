@@ -82,6 +82,18 @@
 									@open="openTask(task)" />
 							</ul>
 						</section>
+						<!-- A live widget the portal places itself (board
+						     commonground/PtStart "Opslag en gebruikers"). -->
+						<section
+							v-else-if="item.block.type === 'widget'"
+							class="pq-mijn-home__page pq-mijn-home__declared pq-mijn-home__declared--widget"
+							data-testid="mijn-home-declared-widget">
+							<GridFreeWidget
+								:widget="widgetOf(item, item.index)"
+								:portal="String((portal && portal.slug) || '')"
+								:mijn="mijnContext"
+								:locale="locale" />
+						</section>
 						<section
 							v-else
 							class="pq-mijn-home__page pq-mijn-home__declared"
@@ -370,6 +382,7 @@ import {
 	homeSectionsOf,
 	overviewLayoutOf,
 	overviewRegionsOf,
+	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
 import { deadlineBadge } from './rows.js'
@@ -392,6 +405,10 @@ export default {
 
 		EmptyState,
 		FiguresBlock,
+		GridFreeWidget: defineAsyncComponent(
+			() => import('../../pages/collections/GridFreeWidget.vue'),
+		),
+
 		InboxBlock,
 		LoadError,
 		Skeleton,
@@ -522,6 +539,28 @@ export default {
 		 * @return {Array<object>|null}
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
+		/**
+		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
+		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
+		 * a widget block of the overview reads its own rows from it.
+		 *
+		 * @return {object|null} The context.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+		 */
+		mijnContext() {
+			if (!this.session || !this.api) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		declaredOverview() {
 			return declaredOverviewOf(
 				this.portal?.overview,
@@ -644,6 +683,18 @@ export default {
 		 * @return {object} The entry.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
+		/**
+		 * The live widget a widget block of the declared overview mounts.
+		 *
+		 * @param {{block: object}} item The resolved block.
+		 * @param {number} i Its place.
+		 * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+		 */
+		widgetOf(item, i) {
+			return overviewWidgetOf(item.block, i)
+		},
+
 		overviewEntryOf(item) {
 			return {
 				key: item.key,

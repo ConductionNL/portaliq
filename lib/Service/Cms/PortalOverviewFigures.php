@@ -351,4 +351,23 @@ class PortalOverviewFigures {
 
 		return mb_substr(trim((string)$value), 0, self::TEXT_LENGTH);
 	}//end text()
+
+	/**
+	 * A figures block with its projected figures, or null when none is left.
+	 *
+	 * @param array<string, mixed> $one   The block so far.
+	 * @param array<mixed>         $block The declared block.
+	 *
+	 * @return array<string, mixed>|null The block.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	public function onBlock(array $one, array $block): ?array {
+		$one['figures'] = $this->project(figures: ($block['figures'] ?? null));
+		if ($one['figures'] === []) {
+			return null;
+		}
+
+		return $one;
+	}//end onBlock()
 }//end class

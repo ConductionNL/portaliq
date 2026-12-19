@@ -128,6 +128,18 @@ the rest. Without a matching row it MUST show nothing rather than an empty table
 - **AND** it shows no table and no column headers
 
 
+### Requirement: A detail block on the overview may keep only the fields it names
+
+A `detail` block on the declared overview MAY carry `only`, a list of field names. The card MUST
+then show only those fields, both among its facts and as tables of lines, and still leave out any
+field named in `omit`. An empty or absent `only` MUST show every field, as before.
+
+#### Scenario: Apps on the commonground overview
+
+- **GIVEN** the overview declares a `detail` block over `clientEnvironments` with `only: [apps]`
+- **WHEN** the overview renders
+- **THEN** the card shows the environment's apps as a table of lines and none of its other 32 fields
+
 ### Requirement: A collection block on the overview may draw its rows as tiles
 
 A `collection` block of the declared overview MAY take `display: tiles` with the same `rows` keys a
@@ -190,3 +202,25 @@ name is left, or `columns` is malformed, the table draws the collection's own co
 - **WHEN** the client opens `/mijn`
 - **THEN** the block's table draws Onderwerp, Status and Afspraak, in that order
 - **AND** a tickets page whose layout picks no columns still draws all six
+
+### Requirement: A widget block on the overview mounts a live widget
+
+A `widget` block on the declared overview MUST mount the public live site widget its `widget`
+names (`widgetKey`, `nl` and a capital, with its plain `props`), the way a side-column note mounts
+one, so a card the board draws with its own layout (board commonground/PtStart "Opslag en
+gebruikers": storage and licences as meters) is a placement of a generic widget, not page code. The
+widget MUST read through its own subject-scoped read with the signed-in visitor's data. A `widget`
+block without a public widget key MUST stay out of the overview, on the server and in the site.
+
+#### Scenario: Storage and users on the client's overview
+
+- **GIVEN** the overview declares a `widget` block with `widgetKey` nlOwnUsage over stackiq `clientEnvironments`
+- **AND** the organisation's environment has storage and users in use
+- **WHEN** the client opens `/mijn`
+- **THEN** "Opslag en gebruikers" shows a line for storage and a line for users with what is in use
+
+#### Scenario: A widget block that names no public widget
+
+- **GIVEN** the overview declares a `widget` block whose key is missing or names an editor-only `mijn` block
+- **WHEN** the portal's overview is projected
+- **THEN** the block is left out
