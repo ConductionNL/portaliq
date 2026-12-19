@@ -4100,13 +4100,29 @@ other block type is left out. The site MUST then draw the block's rows as a list
 (else the first column's text), the line under it, and on the right the amount as currency over a
 pill with the status in the collection's words and its tone. A row MUST open its record as the
 table's does and the open row MUST be marked; the collection's lead and sums stay; row actions stay on
-the record's card. Without `display: list` the block stays a table.
+the record's card. Without `display: list` the block stays a table, which MAY still draw a line under
+its first cell from the same `rows` (next requirement).
 
 #### Scenario: board zuidwaard/PtInvoices, Al je facturen
 - **GIVEN** Mijn Zuidwaard lays out shillinq's `salesInvoices` collection block as `display: list`, `place: aside`, labelled "Al je facturen", with `titleTemplate` `{invoiceLines.0.itemName}`, `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for a paid invoice "factuur {invoiceNumber} · {invoiceDate}", `amountField` `grossAmount` and `statusField` `lifecycleState`
 - **WHEN** Wilma opens Facturen
 - **THEN** the side column lists each invoice by what it is for with its number and dates under it, and its amount over its status pill ("Open", "Betaald")
 - **AND** "Betaald tot nu toe" still closes the list, and picking an invoice opens it in the main column
+
+### Requirement: A collection table may draw a line under its first cell
+
+A `blockLayout` entry for a `collection` block drawn as a table (no `display: list` or `tiles`) MAY
+give `rows` with a `subtitleTemplate`, `subtitleTemplates` per stored status and their
+`translations`, kept by the shell as for a list. The site MUST then draw, under the text of each row's
+first cell, that row's line in the page language, filled as a list's line is: a `{field}` reads in the
+collection's words or as a date, and a ` · ` part whose field has no value is left out. The other
+cells, the columns and the row's button MUST stay as they are; without a sentence no line is drawn.
+
+#### Scenario: board conduction/PtTickets, reference and app under the title
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table on the tickets page with `rows.subtitleTemplate` "{reference} · {category}"
+- **WHEN** Fatima opens Tickets
+- **THEN** under "Woo-publicatie blijft hangen op indexeren" stands "T-2026-0871 · OpenCatalogi", in the first cell only
+- **AND** a ticket without a reference shows only its app there
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 

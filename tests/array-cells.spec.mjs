@@ -50,7 +50,8 @@ test('the site table renders one line per value of a list cell', async () => {
 	assert.match(html, /Rekenen: 7,9\nTaal: 8,3/)
 	assert.match(
 		html,
-		/<td[^>]*class="utrecht-table__cell">(<!--\[-->)?Rapport 1(<!--\]-->)?<\/td>/,
+		// The empty comment is the first cell's line, absent here.
+		/<td[^>]*class="utrecht-table__cell">(<!--\[-->)?Rapport 1(<!--\]-->)?(<!---->)?<\/td>/,
 		'a plain value is unchanged',
 	)
 })

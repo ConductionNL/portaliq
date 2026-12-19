@@ -395,7 +395,39 @@ function applyCollection({ changed, entry, locale }) {
 	}
 	if (changed.display === 'list') {
 		changed.rows = rowsIn(entry.rows, locale) || {}
+	} else if (rowsIn(entry.rows, locale)) {
+		// A table keeps its rows' sentences for the line under the first cell
+		// (board conduction/PtTickets: "T-2026-0871 · OpenCatalogi").
+		changed.rows = rowsIn(entry.rows, locale)
 	}
+}
+
+/**
+ * The line a collection table draws under each row's first cell: the block's
+ * `subtitleTemplate` and `subtitleTemplates`, in the page language, when the
+ * block is drawn as a table. Null for a list or tiles (they draw their own
+ * line) and for a block without a line.
+ *
+ * @param {object} block The laid-out block.
+ * @param {string} locale The page language.
+ * @return {object|null} `{subtitleTemplate?, subtitleTemplates?}`, or null.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+ */
+export function cellLineIn(block, locale) {
+	if (['list', 'tiles'].includes(block?.display)) {
+		return null
+	}
+	const rows = rowsIn(block?.rows, locale)
+	if (!rows) {
+		return null
+	}
+	const line = {}
+	for (const key of ['subtitleTemplate', 'subtitleTemplates']) {
+		if (rows[key] !== undefined) {
+			line[key] = rows[key]
+		}
+	}
+	return Object.keys(line).length > 0 ? line : null
 }
 
 /**

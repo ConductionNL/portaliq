@@ -822,7 +822,10 @@
 					"status",
 					"agreement",
 					"handlerName"
-				]
+				],
+				"rows": {
+					"subtitleTemplate": "{reference} · {category}"
+				}
 			},
 			{
 				"type": "action",

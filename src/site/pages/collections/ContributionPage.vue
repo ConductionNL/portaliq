@@ -497,6 +497,7 @@
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
+								:cellLine="cellLineOf(item)"
 								:tiles="item.block.display === 'tiles'"
 								@select="select(item.collection, $event)"
 								@rowAction="
@@ -517,6 +518,7 @@
 							:t="tr"
 							:locale="lang"
 							:rowsLayout="listLayoutOf(item)"
+							:cellLine="cellLineOf(item)"
 							:tiles="item.block.display === 'tiles'"
 							@select="select(item.collection, $event)"
 							@rowAction="
@@ -1048,6 +1050,7 @@ import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	cellLineIn,
 	columnsPicked,
 	openingRow,
 	pageParts,
@@ -3114,6 +3117,17 @@ export default {
 				return null
 			}
 			return rowsIn(rows, this.lang)
+		},
+
+		/**
+		 * The line a table draws under each row's first cell, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(item) {
+			return cellLineIn(item.block, this.lang)
 		},
 
 		rowsProps(item) {

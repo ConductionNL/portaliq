@@ -193,6 +193,15 @@
 						<template v-else>
 							{{ cellText(row, column) }}
 						</template>
+						<!-- The line under a row's first cell, from the table's
+						     `rows.subtitleTemplate` (board conduction/PtTickets:
+						     "T-2026-0871 · OpenCatalogi" under the ticket's title). -->
+						<span
+							v-if="columnIndex === 0 && cellLineOf(row) !== ''"
+							class="pq-collection-table__cell-line"
+							data-testid="collection-table-cell-line"
+							>{{ cellLineOf(row) }}</span
+						>
 					</td>
 					<td
 						v-if="actions.length > 0"
@@ -313,6 +322,11 @@ export default {
 		rowsLayout: { type: Object, default: null },
 		/** Draw the list as tiles, three to a row (a portal's `display: tiles`). */
 		tiles: { type: Boolean, default: false },
+		/**
+		 * How the table's rows read under their first cell, when drawn as a
+		 * table: `{subtitleTemplate, subtitleTemplates}`. Null draws no line.
+		 */
+		cellLine: { type: Object, default: null },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -399,6 +413,21 @@ export default {
 		 */
 		rowColumns(row) {
 			return this.columns.map((column) => rowColumn(column, row))
+		},
+
+		/**
+		 * The line under a row's first cell, or '' without a template or when
+		 * a field it names has no value.
+		 *
+		 * @param {object} row The row.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(row) {
+			if (!this.cellLine) {
+				return ''
+			}
+			return subtitleOf(row, this.cellLine, this.collection, this.locale)
 		},
 
 		keyOf(row, index) {
@@ -688,6 +717,16 @@ export default {
 
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* The line under a row's first cell reads as the list's meta line. */
+.pq-collection-table__cell-line {
+	display: block;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
 }
 
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")
