@@ -23,6 +23,7 @@ const FIELD = /^[A-Za-z][A-Za-z0-9_]*$/
  * @param {unknown} raw The entry's `filters`.
  * @param {string} locale The page language.
  * @return {Array<{field: string, label: string}>|null} The filters, or null.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
  */
 export function filtersIn(raw, locale) {
 	const lang = String(locale || '')
@@ -69,6 +70,7 @@ function labelOf(filter, lang) {
  * @param {{field: string}} filter The filter.
  * @param {{rows?: Array<object>, collection?: object|null, locale?: string}} reading The table's rows, the collection and the page language.
  * @return {Array<{value: string, text: string}>} The choices.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
  */
 export function filterChoices(filter, reading = {}) {
 	const { locale = '' } = reading
@@ -123,6 +125,7 @@ function textOf(row, reading) {
  * @param {Array<object>} rows The rows.
  * @param {{filters?: Array<{field: string}>|null, chosen?: object}} choice The table's filters and the chosen value per field.
  * @return {Array<object>} The rows that match.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
  */
 export function rowsChosen(rows, choice = {}) {
 	const { filters, chosen = {} } = choice

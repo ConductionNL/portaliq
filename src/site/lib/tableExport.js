@@ -42,6 +42,7 @@ export function tableCsv(rows, { columns, cellText }) {
  *
  * @param {string} label The table's label.
  * @return {string} The file name.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
  */
 export function csvFileName(label) {
 	const base = String(label || '')

@@ -3239,18 +3239,12 @@ export default {
 		},
 
 		/**
-		 * The line a table draws under each row's first cell, or null.
-		 *
-		 * @param {object} item The resolved block.
-		 * @return {object|null}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
-		 */
-		/**
 		 * The value a table's choice filter keeps, '' for every row.
 		 *
 		 * @param {object} item The table block.
 		 * @param {string} field The filter's field.
 		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		chosenOf(item, field) {
 			return this.chosenFilters[item.index]?.[field] || ''
@@ -3278,6 +3272,7 @@ export default {
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
@@ -3287,6 +3282,13 @@ export default {
 			})
 		},
 
+		/**
+		 * The line a table draws under each row's first cell, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
 		cellLineOf(item) {
 			return cellLineIn(item.block, this.lang)
 		},
