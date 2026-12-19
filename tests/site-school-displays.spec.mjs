@@ -520,9 +520,9 @@ test('a portal places at most two buttons beside the greeting, in the page langu
 	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
 	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
 	// Board conduction/PtHome: the main action is the second button.
-	assert.deepEqual(greetingActionsFor([{ label: 'Vraag een app aan', route: '/aanvragen' }, { label: 'Nieuw ticket', route: '/tickets', primary: true }], 'nl'), [
+	assert.deepEqual(greetingActionsFor([{ label: 'Vraag een app aan', route: '/aanvragen' }, { label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' }], 'nl'), [
 		{ label: 'Vraag een app aan', route: '/aanvragen', primary: false },
-		{ label: 'Nieuw ticket', route: '/tickets', primary: true },
+		{ label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' },
 	])
 })
 
