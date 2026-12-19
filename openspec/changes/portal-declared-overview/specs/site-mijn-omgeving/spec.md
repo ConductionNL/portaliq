@@ -22,6 +22,32 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 - **WHEN** the overview renders
 - **THEN** that block does not show and the others do
 
+### Requirement: A declared overview may place blocks in a side column
+
+A block of the declared overview MAY name its `place`: `top`, `main` or `aside`. A block without a
+place MUST stand in `top` when it is the greeting or the figures, and in `main` otherwise. When at
+least one block stands in `aside`, the overview MUST draw the `top` blocks across the page, then the
+`main` blocks in a main column of two thirds beside the `aside` blocks in a side column of one third,
+each in the portal's order; below 48em the side column MUST stand under the main column. Such an
+overview draws its own side column, so its blocks MUST NOT also draw the portal's `blockNotes` meant
+for the app pages' side columns. When no block stands in `aside`, the overview MUST stay one flow in
+the portal's order, as before.
+
+#### Scenario: The client overview draws the board's side column
+
+- **GIVEN** the portal mijn-conduction places "Je omgeving" and "Open tickets" in `main` and
+  "Volgende stap" and "Berichten" in `aside` (board conduction/PtHome)
+- **WHEN** Fatima opens `/mijn` at 1440 px
+- **THEN** the greeting band and the figures stand across the page
+- **AND** "Je omgeving" and "Open tickets" stand in the main column beside "Volgende stap" and "Berichten"
+- **AND** the notes "Toegangsgegevens" and "Back-ups" of the environment page do not show on the overview
+
+#### Scenario: An overview without a side block stays one flow
+
+- **GIVEN** the portal mijn-commonground places no block in `aside`
+- **WHEN** the overview renders
+- **THEN** its blocks stand one under the other in the portal's order
+
 ### Requirement: A figures block shows key figures and a calm empty value
 
 The `figures` block MUST show each figure with its label and value. A figure's value MUST come from
