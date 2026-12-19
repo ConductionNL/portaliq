@@ -3873,6 +3873,12 @@
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
                         "default": true
                     },
+                    "startsInOwnArea": {
+                        "title": "Start in the own area",
+                        "type": "boolean",
+                        "description": "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.",
+                        "default": false
+                    },
                     "greetingComma": {
                         "title": "Comma in the greeting",
                         "type": "boolean",
@@ -4726,14 +4732,14 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
                                 "type"
                             ],
                             "properties": {
-                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"], "title": "Type", "description": "Type for the overview of the portal."},
+                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "widget", "collection", "detail"], "title": "Type", "description": "Type for the overview of the portal."},
                                 "app": {"type": "string", "maxLength": 80, "title": "App", "description": "App for the overview of the portal."},
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
@@ -4742,6 +4748,32 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
+                                "only": {"type": "array", "maxItems": 20, "description": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.", "items": {"type": "string", "maxLength": 64}, "title": "Only fields"},
+                                "widget": {"type": "object", "title": "Widget", "description": "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "maxLength": 80, "title": "Widget key", "description": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage)."}, "props": {"type": "object", "title": "Props", "description": "The plain props the widget gets, such as app, collection and extendHref."}}},
+                                "columns": {"type": "array", "maxItems": 20, "description": "A collection block: the collection's columns it draws, in this order (Open tickets on the overview shows four).", "items": {"type": "string", "maxLength": 64}, "title": "Columns"},
+                                "where": {
+                                    "title": "Keeps rows",
+                                    "type": "object",
+                                    "description": "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).",
+                                    "properties": {
+                                        "field": {
+                                            "type": "string",
+                                            "maxLength": 64,
+                                            "title": "Field",
+                                            "description": "Field the condition reads."
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "maxItems": 20,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "title": "Values",
+                                            "description": "Values a kept row holds."
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",
@@ -4749,6 +4781,97 @@
                                     "properties": {
                                         "field": {"type": "string", "maxLength": 64, "title": "Field", "description": "Field for the opens row of the portal."},
                                         "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}, "title": "Context", "description": "Context for the portal."}
+                                    }
+                                },
+                                "rows": {
+                                    "title": "How the rows of a list or tiles block read",
+                                    "type": "object",
+                                    "description": "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.",
+                                    "properties": {
+                                        "titleTemplate": {
+                                            "title": "Title template",
+                                            "description": "Title template for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplate": {
+                                            "title": "Subtitle template",
+                                            "description": "Subtitle template for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplates": {
+                                            "title": "Subtitle templates",
+                                            "description": "Subtitle templates for the rows of the portal.",
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                            }
+                                        },
+                                        "amountField": {
+                                            "title": "Amount field",
+                                            "description": "Amount field for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusField": {
+                                            "title": "Status field",
+                                            "description": "Status field for the rows of the portal.",
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusTones": {
+                                            "title": "Status tones",
+                                            "description": "Status tones for the rows of the portal.",
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "neutral",
+                                                    "success",
+                                                    "warning",
+                                                    "error"
+                                                ]
+                                            }
+                                        },
+                                        "translations": {
+                                            "title": "Translations",
+                                            "description": "Translations for the rows of the portal.",
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "titleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplates": {
+                                                        "type": "object",
+                                                        "maxProperties": 20,
+                                                        "additionalProperties": {
+                                                            "type": "string",
+                                                            "maxLength": 200
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "titleTemplate": "{invoiceLines.0.itemName}",
+                                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                                        "amountField": "grossAmount",
+                                        "statusField": "lifecycleState",
+                                        "statusTones": {
+                                            "paid": "success"
+                                        }
                                     }
                                 },
                                 "figures": {
@@ -4768,6 +4891,8 @@
                                             "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
                                             "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
+                                            "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
                                             "state": {"type": "string", "maxLength": 80, "title": "State", "description": "State for the figures of the portal."},
                                             "states": {"type": "object", "title": "States", "description": "States for the figures of the portal."},
                                             "source": {
@@ -4781,6 +4906,7 @@
                                                     "aggregate": {"type": "string", "enum": ["mean", "soonest"], "title": "Aggregate", "description": "Aggregate for the source of the portal."},
                                                     "decimals": {"type": "integer", "minimum": 0, "maximum": 3, "title": "Decimals", "description": "Decimals for the source of the portal."},
                                                     "suffix": {"type": "string", "maxLength": 8, "title": "Suffix", "description": "Suffix for the source of the portal."},
+                                                    "format": {"type": "string", "enum": ["bytes"], "title": "Format", "description": "How a field figure writes its value: bytes as kB, MB, GB or TB."},
                                                     "where": {
                                                         "title": "Condition",
                                                         "description": "Condition for the source of the portal.",
@@ -4876,6 +5002,9 @@
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
+                                "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
+                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}}},
+                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.", "items": {"type": "string", "maxLength": 80}},
                                 "search": {
                                     "title": "Search",
                                     "type": "object",

@@ -15,8 +15,11 @@ import { test } from 'node:test'
 import {
 	DEFAULT_EMPTY,
 	figureNoteOf,
+	figureRowNoteOf,
+	figureShownOf,
 	figuresIn,
 	figureSources,
+	figureStateOf,
 	figureValueOf,
 	sourceOf,
 } from '../src/site/components/mijn/figures.js'
@@ -145,6 +148,29 @@ test('the overview\'s own tasks block is drawn by the overview, an app\'s by the
 	assert.match(source, /v-else-if="ownsTasks\(item\)"/)
 })
 
+test('a widget block of the overview mounts a public live widget, else it stays out', async () => {
+	const { declaredOverviewOf, overviewWidgetOf } = await import('../src/site/components/mijn/home.js')
+	const items = declaredOverviewOf(
+		[
+			{ type: 'greeting' },
+			{ type: 'widget', place: 'main', widget: { widgetKey: 'nlOwnUsage', props: { label: 'Opslag en gebruikers', app: 'stackiq' } } },
+			{ type: 'widget' },
+			{ type: 'widget', widget: { widgetKey: 'mijnCases' } },
+		],
+		[],
+	)
+	assert.deepEqual(items.map((item) => item.block.type), ['greeting', 'widget'])
+	assert.deepEqual(overviewWidgetOf(items[1].block, 1), {
+		id: 'overview-1-nlOwnUsage',
+		widgetKey: 'nlOwnUsage',
+		props: { label: 'Opslag en gebruikers', app: 'stackiq' },
+	})
+	assert.equal(overviewWidgetOf({ type: 'widget' }), null)
+	const { readFile: read } = await import('node:fs/promises')
+	const source = await read(new URL('../src/site/components/mijn/MijnHome.vue', import.meta.url), 'utf8')
+	assert.match(source, /v-else-if="item\.block\.type === 'widget'"/)
+})
+
 test('an empty figure shows its own note or none, never the note of a value', () => {
 	const [invoices, uptime] = figuresIn(
 		[
@@ -195,4 +221,149 @@ test('an aggregate only stands beside a field, and an unknown one is dropped', (
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, '')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
+})
+
+test('a list field of the first row reads as how many entries it holds', () => {
+	const [figure] = figuresIn([{ label: 'Apps', empty: 'Nog niet bekend', source: { app: 'stackiq', collection: 'clientEnvironments', field: 'apps' } }], 'nl')
+	assert.deepEqual(figureValueOf(figure, [{ apps: [{ appId: 'files' }, { appId: 'mail' }, { appId: 'calendar' }] }]), { value: '3', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ apps: [] }]), { value: '0', known: true })
+	assert.deepEqual(figureValueOf(figure, [{}]), { value: 'Nog niet bekend', known: false })
+})
+
+test('a field with format bytes reads as kB, MB, GB or TB in the page language', () => {
+	const [figure] = figuresIn([{ label: 'Opslag', empty: 'Nog niet bekend', source: { app: 'stackiq', collection: 'clientEnvironments', field: 'storageUsedBytes', format: 'bytes' } }], 'nl')
+	assert.equal(figure.source.format, 'bytes')
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 1840000000000 }], false, 'nl'), { value: '1,84 TB', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 612000000000 }], false, 'en'), { value: '612 GB', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 512 }], false, 'nl'), { value: '512 B', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 0 }], false, 'nl'), { value: '0 B', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: null }], false, 'nl'), { value: 'Nog niet bekend', known: false })
+	assert.deepEqual(figureValueOf(figure, [{}], false, 'nl'), { value: 'Nog niet bekend', known: false })
+})
+
+test('a format only stands beside a field, and an unknown one is dropped', () => {
+	assert.equal(sourceOf({ collection: 'c', format: 'bytes' }).format, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', format: 'euro' }).format, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', format: 'bytes' }).format, 'bytes')
+})
+
+test('a state chip stands only beside a real value, in the page language', () => {
+	const declared = [{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		state: 'Gepland',
+		states: { en: 'Planned' },
+		source: { collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest' },
+	}]
+	const [nl] = figuresIn(declared, 'nl')
+	const [en] = figuresIn(declared, 'en')
+	assert.equal(figureStateOf(nl, true), 'Gepland')
+	assert.equal(figureStateOf(en, true), 'Planned')
+	assert.equal(figureStateOf(nl, false), '')
+	assert.equal(figureStateOf(figuresIn([{ label: 'Tickets' }], 'nl')[0], true), '')
+})
+
+test('a shown figure carries its value, note and state from its source rows', () => {
+	const [figure] = figuresIn([{
+		label: 'Facturen',
+		empty: 'Geen open facturen',
+		note: 'open facturen',
+		state: 'Open',
+		source: { app: 'shillinq', collection: 'salesInvoices' },
+	}], 'nl')
+	const shown = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': [{}, {}] }, locale: 'nl' })
+	assert.equal(shown.value, '2')
+	assert.equal(shown.note, 'open facturen')
+	assert.equal(shown.state, 'Open')
+	const failed = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': 'failed' }, locale: 'nl' })
+	assert.deepEqual([failed.value, failed.note, failed.state], ['Geen open facturen', '', ''])
+})
+
+test('a figure note may be filled from the row its value comes from, never half', () => {
+	const declared = [{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		note: 'van je omgeving',
+		noteFrom: '{title}, {startsAt:time} tot {endsAt:time}',
+		noteFroms: { en: '{title}, {startsAt:time} to {endsAt:time}' },
+		source: { app: 'stackiq', collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest', where: { field: 'status', in: ['planned'] } },
+	}]
+	const now = new Date('2026-12-15T12:00:00')
+	const windows = [
+		{ status: 'planned', title: 'Later', startsAt: '2027-01-05T02:00:00', endsAt: '2027-01-05T04:00:00' },
+		{ status: 'completed', title: 'Done', startsAt: '2026-12-16T20:00:00', endsAt: '2026-12-16T22:00:00' },
+		{ status: 'planned', title: 'Release 2026.12', startsAt: '2026-12-18T20:00:00', endsAt: '2026-12-18T22:00:00' },
+	]
+	const [nl] = figuresIn(declared, 'nl')
+	const shown = figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': windows }, locale: 'nl', now })
+	assert.equal(shown.value, '18 dec')
+	assert.equal(shown.note, 'Release 2026.12, 20:00 tot 22:00')
+	const [en] = figuresIn(declared, 'en')
+	assert.equal(
+		figureShownOf(en, { rowsBySource: { 'stackiq:clientMaintenance': windows }, locale: 'en', now }).note,
+		'Release 2026.12, 20:00 to 22:00',
+	)
+	// A window without an end leaves the plain note.
+	const open = [{ status: 'planned', title: 'Release', startsAt: '2026-12-18T20:00:00' }]
+	assert.equal(figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': open }, locale: 'nl', now }).note, 'van je omgeving')
+	// No value, no row note.
+	assert.equal(figureShownOf(nl, { rowsBySource: { 'stackiq:clientMaintenance': [] }, locale: 'nl', now }).note, '')
+	assert.equal(figureRowNoteOf(nl, { row: null, locale: 'nl' }), '')
+	assert.equal(figureRowNoteOf({ noteFrom: '{title}' }, { row: { title: 'Plan' }, locale: 'nl' }), 'Plan')
+	assert.equal(figureRowNoteOf({ noteFrom: '{startsAt:day}' }, { row: { startsAt: 'no date' }, locale: 'nl' }), '')
+})
+
+test('a count figure has no row behind it, so its note stays plain', () => {
+	const [figure] = figuresIn([{ label: 'Tickets', note: 'open tickets', noteFrom: '{title}', source: { app: 'pipelinq', collection: 'clientRequests' } }], 'nl')
+	assert.equal(figureShownOf(figure, { rowsBySource: { 'pipelinq:clientRequests': [{ title: 'A' }] }, locale: 'nl' }).note, 'open tickets')
+})
+
+// A declared overview with a block in the aside splits into a top row and
+// two columns (board conduction/PtHome); without one it stays one flow.
+test('a declared overview with an aside block lays out its regions', async () => {
+	const { overviewLayoutOf, overviewRegionsOf } = await import(
+		'../src/site/components/mijn/home.js'
+	)
+	const item = (key, block) => ({ key, block, contribution: null })
+	const regions = overviewRegionsOf([
+		item('g', { type: 'greeting' }),
+		item('f', { type: 'figures', place: 'top' }),
+		item('e', { type: 'detail', app: 'stackiq', place: 'main' }),
+		item('n', { type: 'collection', app: 'stackiq', place: 'aside' }),
+		item('t', { type: 'collection', app: 'pipelinq' }),
+		item('i', { type: 'inbox', place: 'aside' }),
+	])
+	assert.equal(regions.columns, true)
+	assert.deepEqual(regions.top.map((one) => one.key), ['g', 'f'])
+	assert.deepEqual(regions.main.map((one) => one.key), ['e', 't'])
+	assert.deepEqual(regions.aside.map((one) => one.key), ['n', 'i'])
+	assert.deepEqual(regions.aside.map((one) => one.index), [3, 5])
+	assert.deepEqual(regions.flow, [])
+
+	const layout = overviewLayoutOf(regions)
+	assert.deepEqual(layout.map((row) => row.key), ['top', 'columns'])
+	assert.deepEqual(
+		layout[1].columns.map((column) => [column.key, column.tag, column.class]),
+		[
+			['main', 'div', 'pq-mijn-home__overview-main'],
+			['aside', 'aside', 'pq-mijn-home__overview-aside'],
+		],
+	)
+})
+
+test('a declared overview without an aside block stays one flow in its order', async () => {
+	const { overviewLayoutOf, overviewRegionsOf } = await import(
+		'../src/site/components/mijn/home.js'
+	)
+	const regions = overviewRegionsOf([
+		{ key: 'g', block: { type: 'greeting' } },
+		{ key: 'c', block: { type: 'collection', place: 'main' } },
+		{ key: 'f', block: { type: 'figures', place: 'top' } },
+	])
+	assert.equal(regions.columns, false)
+	assert.deepEqual(regions.flow.map((one) => one.key), ['g', 'c', 'f'])
+	const layout = overviewLayoutOf(regions)
+	assert.equal(layout.length, 1)
+	assert.deepEqual(layout[0].columns[0].items.map((one) => one.key), ['g', 'c', 'f'])
+	assert.deepEqual(overviewLayoutOf(overviewRegionsOf(null))[0].columns[0].items, [])
 })

@@ -60,7 +60,7 @@
 
 <script>
 import DataBadge from './DataBadge.vue'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004

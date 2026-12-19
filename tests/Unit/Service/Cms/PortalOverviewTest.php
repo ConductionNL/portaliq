@@ -75,7 +75,7 @@ class PortalOverviewTest extends TestCase {
 					'figures' => [
 						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open', '', ['x']]]]],
-						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
+						['label' => 'Volgende update', 'noteFrom' => '{title}, {startsAt:time} tot {endsAt:time}', 'noteFroms' => ['en' => '{title}, {startsAt:time} to {endsAt:time}', 'xx-bad-1' => 'dropped'], 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app', 'source' => ['collection' => 'x']],
 						['empty' => 'no label'],
 					],
@@ -92,7 +92,7 @@ class PortalOverviewTest extends TestCase {
 					'figures' => [
 						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open']]]],
-						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
+						['label' => 'Volgende update', 'noteFrom' => '{title}, {startsAt:time} tot {endsAt:time}', 'noteFroms' => ['en' => '{title}, {startsAt:time} to {endsAt:time}'], 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app'],
 					],
 				],
@@ -135,6 +135,68 @@ class PortalOverviewTest extends TestCase {
 	}//end testAFieldFigureKeepsAKnownAggregate()
 
 	/**
+	 * A field figure keeps a known format; a format without a field or an unknown one is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 *
+	 * @return void
+	 */
+	public function testAFieldFigureKeepsAKnownFormat(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'Opslag', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'storageUsedBytes', 'format' => 'bytes']],
+						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'format' => 'euro']],
+						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'format' => 'bytes']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['label' => 'Opslag', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'storageUsedBytes', 'format' => 'bytes']],
+				['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f']],
+				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
+			],
+			$blocks[0]['figures']
+		);
+	}//end testAFieldFigureKeepsAKnownFormat()
+
+	/**
+	 * A figure's `where` keeps its non-empty values; one without a field or without values is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 *
+	 * @return void
+	 */
+	public function testAFigureWhereKeepsOnlyAFieldWithValues(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'Open', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'where' => ['field' => 'status', 'in' => ['open', '', 'new']]]],
+						['label' => 'No values', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'where' => ['field' => 'status', 'in' => ['']]]],
+						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'where' => ['in' => ['open']]]],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['label' => 'Open', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'where' => ['field' => 'status', 'in' => ['open', 'new']]]],
+				['label' => 'No values', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
+				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
+			],
+			$blocks[0]['figures']
+		);
+	}//end testAFigureWhereKeepsOnlyAFieldWithValues()
+
+	/**
 	 * A detail block keeps the row it opens on and the fields it omits; other blocks do not.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
@@ -163,6 +225,130 @@ class PortalOverviewTest extends TestCase {
 		);
 	}//end testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits()
 
+	/**
+	 * A detail block keeps the fields it names as its only ones; a collection block does not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 *
+	 * @return void
+	 */
+	public function testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes(): void {
+		$environments = ['app' => 'stackiq', 'collection' => 'clientEnvironments'];
+		$blocks       = (new PortalOverview())->project(
+			overview: [
+				['type' => 'detail', ...$environments, 'only' => ['apps', 'not valid!', 'apps']],
+				['type' => 'collection', ...$environments, 'only' => ['apps']],
+				['type' => 'detail', ...$environments, 'only' => ['', 'no good']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', ...$environments, 'only' => ['apps']],
+				['type' => 'collection', ...$environments],
+				['type' => 'detail', ...$environments],
+			],
+			actual: $blocks
+		);
+	}//end testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes()
+
+	/**
+	 * A list or tiles block keeps how its rows read; a table or any other block does not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 *
+	 * @return void
+	 */
+	public function testATilesBlockKeepsHowItsRowsRead(): void {
+		$checks = ['app' => 'stackiq', 'collection' => 'clientEnvironmentChecks'];
+		$rows   = [
+			'titleTemplate'    => '{service}',
+			'subtitleTemplate' => '{text}',
+			'statusField'      => 'state',
+			'statusTones'      => ['ok' => 'success', 'failed' => 'error', 'odd' => 'purple'],
+			'unknownKey'       => 'dropped',
+		];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => $rows],
+				['type' => 'collection', ...$checks, 'display' => 'table', 'rows' => $rows],
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => 'not a map'],
+			]
+		);
+
+		$kept = [
+			'titleTemplate'    => '{service}',
+			'subtitleTemplate' => '{text}',
+			'statusField'      => 'state',
+			'statusTones'      => ['ok' => 'success', 'failed' => 'error'],
+		];
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => $kept],
+				['type' => 'collection', ...$checks, 'display' => 'table'],
+				['type' => 'collection', ...$checks, 'display' => 'tiles'],
+			],
+			actual: $blocks
+		);
+	}//end testATilesBlockKeepsHowItsRowsRead()
+
+	/**
+	 * A collection block keeps the rows it names; a malformed condition, or one on another block type, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockKeepsTheRowsItNames(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$where   = ['field' => 'status', 'in' => ['open', '', 7, 'awaiting_customer']];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$tickets, 'where' => $where],
+				['type' => 'collection', ...$tickets, 'where' => ['field' => 'status']],
+				['type' => 'detail', ...$tickets, 'where' => $where],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$tickets, 'where' => ['field' => 'status', 'in' => ['open', 'awaiting_customer']]],
+				['type' => 'collection', ...$tickets],
+				['type' => 'detail', ...$tickets],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockKeepsTheRowsItNames()
+
+	/**
+	 * A collection block picks its columns in its order; names that are no identifier, repeats, and columns on another block type are dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+	 *
+	 * @return void
+	 */
+	public function testACollectionBlockPicksItsColumns(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', '', 7, 'title', 'agreement']],
+				['type' => 'collection', ...$tickets, 'columns' => 'title'],
+				['type' => 'collection', ...$tickets, 'columns' => ['', 7]],
+				['type' => 'detail', ...$tickets, 'columns' => ['title']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$tickets, 'columns' => ['title', 'status', 'agreement']],
+				['type' => 'collection', ...$tickets],
+				['type' => 'collection', ...$tickets],
+				['type' => 'detail', ...$tickets],
+			],
+			actual: $blocks
+		);
+	}//end testACollectionBlockPicksItsColumns()
+
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));
@@ -187,11 +373,11 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'detail', 'collection', 'tasks', 'inbox'],
+				['greeting', 'figures', 'detail', 'collection', 'collection', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection'],
+				['greeting', 'figures', 'collection', 'widget', 'collection', 'widget', 'widget', 'widget'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];
@@ -210,4 +396,40 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+	/**
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+	 *
+	 * @return void
+	 */
+	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq', 'bad key' => 'x', 'nested' => ['a' => 'b']],
+					],
+				],
+				['type' => 'widget'],
+				['type' => 'widget', 'widget' => ['widgetKey' => 'mijnCases']],
+				['type' => 'widget', 'app' => 'stackiq', 'collection' => 'x', 'widget' => ['widgetKey' => 'nlOwnUsage']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq'],
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
 }//end class

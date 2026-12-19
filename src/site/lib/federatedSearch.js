@@ -76,7 +76,7 @@ export function buildRequestUrl(state, ranking = RANKING) {
 	url.searchParams.set('_limit', String(state.pageSize))
 	url.searchParams.set('_page', String(state.page))
 
-	setSearchTerm(url.searchParams, state, ranking)
+	setSearchTerm(url.searchParams, { state, ranking })
 	setFacetsAndFilters(url.searchParams, state)
 	setPeriod(url.searchParams, state)
 	setOrder(url.searchParams, state)
@@ -88,11 +88,11 @@ export function buildRequestUrl(state, ranking = RANKING) {
  * The free-text term and the options that travel with it.
  *
  * @param {URLSearchParams} params The request's parameters.
- * @param {object} state The search state.
- * @param {object} ranking The ranking declaration.
+ * @param {{state: object, ranking: object}} search The search state and the ranking declaration.
  * @return {void}
  */
-function setSearchTerm(params, state, ranking) {
+function setSearchTerm(params, search) {
+	const { state, ranking } = search
 	// An empty term is OMITTED rather than sent as `_search=`. The two are not
 	// the same request: one asks for everything, the other asks the backend to
 	// match the empty string, and which of those a given backend does is not
@@ -141,12 +141,23 @@ function setFacetsAndFilters(params, state) {
 	}
 
 	const selected = state.facets || { [fields[0]]: state.selectedFacets || [] }
-	for (const field of fields) {
-		appendAll(params, field, selected[field] || [])
-	}
+	appendSelected(params, { fields, selected })
 
 	for (const [field, values] of Object.entries(locked)) {
-		appendAll(params, field, values)
+		appendAll(params, { field, values })
+	}
+}
+
+/**
+ * Append the ticked values of each facet field.
+ *
+ * @param {URLSearchParams} params The request's parameters.
+ * @param {{fields: Array<string>, selected: object}} facets The facet fields and the ticked values per field.
+ * @return {void}
+ */
+function appendSelected(params, facets) {
+	for (const field of facets.fields) {
+		appendAll(params, { field, values: facets.selected[field] || [] })
 	}
 }
 
@@ -154,13 +165,12 @@ function setFacetsAndFilters(params, state) {
  * Append every value under one field.
  *
  * @param {URLSearchParams} params The request's parameters.
- * @param {string} field The field.
- * @param {Array<string>} values The values.
+ * @param {{field: string, values: Array<string>}} entry The field and its values.
  * @return {void}
  */
-function appendAll(params, field, values) {
-	for (const value of values) {
-		params.append(field, value)
+function appendAll(params, entry) {
+	for (const value of entry.values) {
+		params.append(entry.field, value)
 	}
 }
 
@@ -340,18 +350,40 @@ function contentFields(source) {
 	const route = contentRoute(source.route)
 	if (route !== '') {
 		fields.route = route
-		if (typeof source.date === 'string' && source.date !== '') {
-			fields.date = formatDutchDate(source.date)
-		}
-		if (typeof source.audience === 'string' && source.audience.trim() !== '') {
-			fields.type = source.audience.trim()
-		}
+		Object.assign(fields, dateAndType(source))
 	}
-	if (typeof source.matchedFile === 'string' && source.matchedFile.trim() !== '') {
+	if (hasText(source.matchedFile)) {
 		fields.matchedFile = source.matchedFile.trim()
 	}
 
 	return fields
+}
+
+/**
+ * The date and the type a content row adds to its result.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @return {{date?: string, type?: string}} The fields it has.
+ */
+function dateAndType(source) {
+	const fields = {}
+	if (typeof source.date === 'string' && source.date !== '') {
+		fields.date = formatDutchDate(source.date)
+	}
+	if (hasText(source.audience)) {
+		fields.type = source.audience.trim()
+	}
+	return fields
+}
+
+/**
+ * Whether a value is a string with text besides whitespace.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function hasText(value) {
+	return typeof value === 'string' && value.trim() !== ''
 }
 
 /**
@@ -452,17 +484,28 @@ export function withKindField(fields, hideKind = false) {
  */
 export function withAddressFields(fields, search) {
 	const own = Array.isArray(fields) ? [...fields] : []
-	for (const key of new URLSearchParams(search || '').keys()) {
+	for (const key of new URLSearchParams(search).keys()) {
 		const field = key.startsWith('f.') ? key.slice(2) : ''
-		if (
-			/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field)
-			&& field !== KIND_FIELD
-			&& !own.includes(field)
-		) {
+		if (isAddressField(field, own)) {
 			own.push(field)
 		}
 	}
 	return own
+}
+
+/**
+ * Whether an address key names a facet field not yet listed, other than the kind field.
+ *
+ * @param {string} field The field name.
+ * @param {Array<string>} listed The fields so far.
+ * @return {boolean}
+ */
+function isAddressField(field, listed) {
+	return (
+		/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field)
+		&& field !== KIND_FIELD
+		&& !listed.includes(field)
+	)
 }
 
 /**
@@ -586,14 +629,8 @@ export function toBuckets(facets, facetField) {
  * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/tasks.md#3.1
  */
 function countMapBuckets(facet) {
-	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
-		return []
-	}
-	const entries = Object.entries(facet)
-	if (
-		entries.length === 0
-		|| !entries.every(([, count]) => Number.isFinite(count))
-	) {
+	const entries = countEntries(facet)
+	if (entries.length === 0) {
 		return []
 	}
 
@@ -604,6 +641,20 @@ function countMapBuckets(facet) {
 	return entries
 		.filter(([, count]) => count > 0)
 		.map(([value, count]) => ({ value, count }))
+}
+
+/**
+ * The entries of a facet's count map, or none when it is not a map of finite counts.
+ *
+ * @param {unknown} facet The facet.
+ * @return {Array<[string, number]>} The entries.
+ */
+function countEntries(facet) {
+	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
+		return []
+	}
+	const entries = Object.entries(facet)
+	return entries.every(([, count]) => Number.isFinite(count)) ? entries : []
 }
 
 /**
@@ -1086,37 +1137,43 @@ const FIELD_SENTENCES = {
  * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export function rankingExplanation(ranking = RANKING, translate = (text) => text) {
-	const sentences = []
-	if (ranking.termOrder === RELEVANCE_SORT) {
-		sentences.push(
-			'A search with a search term shows the best matches first. The best match is the result whose title is most like the search term.',
-		)
-	} else {
-		sentences.push(
-			'A search with a search term keeps the order the visitor chose.',
-		)
-	}
-	const fuzzy = ranking.fuzzy === true ? ranking.fuzzyFields || [] : []
-	for (const field of fuzzy) {
-		if (FIELD_SENTENCES[field]) {
-			sentences.push(FIELD_SENTENCES[field].fuzzy)
-		}
-	}
-	const exact = [
-		...(ranking.exactFields || []),
-		...(ranking.fuzzy === true ? [] : ranking.fuzzyFields || []),
-	]
-	for (const field of exact) {
-		if (FIELD_SENTENCES[field]) {
-			sentences.push(FIELD_SENTENCES[field].exact)
-		}
-	}
+	const sentences = [termSentence(ranking), ...fieldSentences(ranking)]
 	if (ranking.federatedWithoutScore === 'after') {
 		sentences.push(
 			'Results from other catalogues that carry no score come after the scored results, in the order their catalogue gave them.',
 		)
 	}
 	return sentences.map((sentence) => translate(sentence))
+}
+
+/**
+ * The sentence on how a search with a term is ordered.
+ *
+ * @param {object} ranking The ranking.
+ * @return {string} The sentence.
+ */
+function termSentence(ranking) {
+	if (ranking.termOrder === RELEVANCE_SORT) {
+		return 'A search with a search term shows the best matches first. The best match is the result whose title is most like the search term.'
+	}
+	return 'A search with a search term keeps the order the visitor chose.'
+}
+
+/**
+ * The sentences on the fields matched fuzzily, then those matched exactly.
+ *
+ * @param {object} ranking The ranking.
+ * @return {Array<string>} The sentences.
+ */
+function fieldSentences(ranking) {
+	const isFuzzy = ranking.fuzzy === true
+	const fuzzyFields = ranking.fuzzyFields || []
+	const fuzzy = isFuzzy ? fuzzyFields : []
+	const exact = [...(ranking.exactFields || []), ...(isFuzzy ? [] : fuzzyFields)]
+	return [
+		...fuzzy.map((field) => FIELD_SENTENCES[field]?.fuzzy),
+		...exact.map((field) => FIELD_SENTENCES[field]?.exact),
+	].filter((sentence) => sentence !== undefined)
 }
 
 /**
@@ -1155,6 +1212,19 @@ export function suggestUrl(apiBase, portal, term) {
 }
 
 /**
+ * The suggestion an answer holds, when it has one with results.
+ *
+ * @param {object|null} body The answer's body.
+ * @return {{suggestion: string, results: number}|null} The suggestion, or null.
+ */
+function suggestionOf(body) {
+	const suggestion =
+		typeof body?.suggestion === 'string' ? body.suggestion.trim() : ''
+	const results = Number(body?.results) || 0
+	return suggestion !== '' && results > 0 ? { suggestion, results } : null
+}
+
+/**
  * Ask the suggest route. Anonymous: no cookies, no bearer. Any failure, and
  * any answer that is not a suggestion with results, is no suggestion.
  *
@@ -1173,11 +1243,7 @@ export async function fetchSuggestion(url, fetcher) {
 		if (!response.ok) {
 			return null
 		}
-		const body = await response.json()
-		const suggestion =
-			typeof body?.suggestion === 'string' ? body.suggestion.trim() : ''
-		const results = Number(body?.results) || 0
-		return suggestion !== '' && results > 0 ? { suggestion, results } : null
+		return suggestionOf(await response.json())
 	} catch {
 		return null
 	}
@@ -1221,6 +1287,18 @@ export function sortOptionsFor(query, relevanceUnavailable) {
 }
 
 /**
+ * Whether a search can be ordered by relevance: it has a term and the
+ * backend has not answered unranked.
+ *
+ * @param {string} query The term.
+ * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
+ * @return {boolean}
+ */
+function canRank(query, relevanceUnavailable) {
+	return String(query || '').trim() !== '' && relevanceUnavailable !== true
+}
+
+/**
  * The order a new search starts on: relevance with a term, unless the
  * backend does not rank; the default order without one. A chosen
  * non-relevance order is kept.
@@ -1233,14 +1311,23 @@ export function sortOptionsFor(query, relevanceUnavailable) {
  * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortForNewSearch(query, current, relevanceUnavailable) {
-	const hasTerm = String(query || '').trim() !== ''
-	if (hasTerm && relevanceUnavailable !== true && (current || '') === '') {
+	const usable = canRank(query, relevanceUnavailable)
+	const own = current || ''
+	if (usable && own === '') {
 		return RANKING.termOrder
 	}
-	if ((!hasTerm || relevanceUnavailable === true) && current === RELEVANCE_SORT) {
-		return ''
-	}
-	return current || ''
+	return isStaleRelevance(usable, own) ? '' : own
+}
+
+/**
+ * Whether the order chosen is relevance although the search cannot rank.
+ *
+ * @param {boolean} usable Whether the search can be ranked.
+ * @param {string} order The order chosen.
+ * @return {boolean}
+ */
+function isStaleRelevance(usable, order) {
+	return !usable && order === RELEVANCE_SORT
 }
 
 /**

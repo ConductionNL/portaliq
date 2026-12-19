@@ -151,22 +151,62 @@ function maintenanceLine(unavailable, { words, locale }) {
 		return ''
 	}
 	const form = formNameOf(unavailable)
-	if (from.day === until.day) {
-		const window = fill(words.window, {
-			day: longDay(from.day, locale),
-			from: from.time,
-			until: until.time,
-		})
-		return fill(form ? words.workingOnNamed : words.workingOn, { form, window })
-	}
-	const window = fill(words.windowSpan, {
-		from: `${longDay(from.day, locale)} ${from.time}`,
-		until: `${longDay(until.day, locale)} ${until.time}`,
-	})
-	return fill(form ? words.workingOnSpanNamed : words.workingOnSpan, {
+	const sameDay = from.day === until.day
+	const window = windowText({ from, until }, { words, locale })
+	return fill(sentenceOf(words, { sameDay, named: Boolean(form) }), {
 		form,
 		window,
 	})
+}
+
+/**
+ * The window the form is out of reach, on one day or across days.
+ *
+ * @param {{from: object, until: object}} span The two moments.
+ * @param {{words: object, locale: string}} page The words and the page language.
+ * @return {string} The window in words.
+ */
+function windowText(span, page) {
+	const { words, locale } = page
+	const sameDay = span.from.day === span.until.day
+	return fill(
+		sameDay ? words.window : words.windowSpan,
+		windowParts(span, { sameDay, locale }),
+	)
+}
+
+/**
+ * The words of the working-on sentence that fit the window.
+ *
+ * @param {object} words The words.
+ * @param {{sameDay: boolean, named: boolean}} shape Whether the window sits on one day and whether the form has a name.
+ * @return {string} The sentence template.
+ */
+function sentenceOf(words, shape) {
+	const { sameDay, named } = shape
+	if (sameDay) {
+		return named ? words.workingOnNamed : words.workingOn
+	}
+	return named ? words.workingOnSpanNamed : words.workingOnSpan
+}
+
+/**
+ * The values of the window text: one day with two times, or two days.
+ *
+ * @param {{from: {day: string, time: string}, until: {day: string, time: string}}} span The start and the end.
+ * @param {{sameDay: boolean, locale: string}} shape Whether both sit on one day, and the page language.
+ * @return {object} The values to fill in.
+ */
+function windowParts(span, shape) {
+	const { from, until } = span
+	const { sameDay, locale } = shape
+	if (sameDay) {
+		return { day: longDay(from.day, locale), from: from.time, until: until.time }
+	}
+	return {
+		from: `${longDay(from.day, locale)} ${from.time}`,
+		until: `${longDay(until.day, locale)} ${until.time}`,
+	}
 }
 
 /**
@@ -284,7 +324,6 @@ ICONS.closed = ICONS.replaced
  */
 function viewOf(situation, parts) {
 	const actions = parts.actions || []
-	const link = actions.find((action) => action.kind === 'primary') || null
 	return {
 		situation,
 		icon: ICONS[situation] || ICONS.closed,
@@ -293,19 +332,28 @@ function viewOf(situation, parts) {
 		note: parts.note || '',
 		actions,
 		// The successor, kept for callers that read only the one link.
-		link: link ? { href: link.href, label: link.label } : null,
+		link: primaryLink(actions),
 	}
+}
+
+/**
+ * @param {Array<{kind: string, href: string, label: string}>} actions The actions.
+ * @return {{href: string, label: string}|null} The primary action as a link, or null.
+ */
+function primaryLink(actions) {
+	const link = actions.find((action) => action.kind === 'primary')
+	return link ? { href: link.href, label: link.label } : null
 }
 
 /**
  * Situation 1: maintenance, with its window, the admin's own text and the note.
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} lang The language.
+ * @param {{words: object, lang: string, site: object}} page The words, the language and the site.
  * @return {object}
  */
-function maintenanceView(unavailable, words, lang) {
+function maintenanceView(unavailable, page) {
+	const { words, lang } = page
 	return viewOf('maintenance', {
 		title: words.maintenanceTitle,
 		lines: [
@@ -321,28 +369,18 @@ function maintenanceView(unavailable, words, lang) {
  * button; without one, the contact line.
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} lang The language.
- * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @param {{words: object, lang: string, site: object}} page The words, the language and the site's `accountLabel` and `contactRoute`.
  * @return {object}
  */
-function replacedView(unavailable, words, lang, site) {
+function replacedView(unavailable, page) {
+	const { words, site } = page
 	const href = inSiteRoute(unavailable.replacedBy)
-	if (!href) {
-		return viewOf('replaced', {
-			title: words.replacedTitle,
-			lines: [words.contact],
-			actions: contactAction(site, words),
-		})
-	}
-	return viewOf('replaced', {
-		title: words.replacedTitle,
-		lines: [words.replacedLine],
-		actions: [
-			{ href, label: words.replacedLink, kind: 'primary' },
-			...contactAction(site, words),
-		],
-	})
+	const contact = contactAction(site, words)
+	const lines = [href ? words.replacedLine : words.contact]
+	const actions = href
+		? [{ href, label: words.replacedLink, kind: 'primary' }, ...contact]
+		: contact
+	return viewOf('replaced', { title: words.replacedTitle, lines, actions })
 }
 
 /**
@@ -350,12 +388,11 @@ function replacedView(unavailable, words, lang, site) {
  * way to the own area.
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} lang The language.
- * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @param {{words: object, lang: string, site: object}} page The words, the language and the site's `accountLabel` and `contactRoute`.
  * @return {object}
  */
-function fullView(unavailable, words, lang, site) {
+function fullView(unavailable, page) {
+	const { words, lang, site } = page
 	const reopens = longDay(unavailable.reopensOn, lang)
 	return viewOf('full', {
 		title: words.fullTitle,
@@ -372,11 +409,11 @@ function fullView(unavailable, words, lang, site) {
  * Not open yet: the opening day.
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} lang The language.
+ * @param {{words: object, lang: string, site: object}} page The words, the language and the site.
  * @return {object}
  */
-function notYetOpenView(unavailable, words, lang) {
+function notYetOpenView(unavailable, page) {
+	const { words, lang } = page
 	const opens = longDay(unavailable.opensOn, lang)
 	return viewOf('notYetOpen', {
 		title: words.notYetOpenTitle,
@@ -388,12 +425,11 @@ function notYetOpenView(unavailable, words, lang) {
  * Closed, and anything the page does not know: the contact line.
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} lang The language.
- * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @param {{words: object, lang: string, site: object}} page The words, the language and the site's `accountLabel` and `contactRoute`.
  * @return {object}
  */
-function closedView(unavailable, words, lang, site) {
+function closedView(unavailable, page) {
+	const { words, site } = page
 	return viewOf('closed', {
 		title: words.closedTitle,
 		lines: [words.contact],
@@ -424,6 +460,13 @@ export function unavailableView(unavailable, locale = 'nl', site = {}) {
 		return null
 	}
 	const lang = textLanguage(locale)
-	const build = VIEWS[String(unavailable.situation || '')] || closedView
-	return build(unavailable, WORDS[lang], lang, site)
+	return viewBuilder(unavailable)(unavailable, { words: WORDS[lang], lang, site })
+}
+
+/**
+ * @param {object} unavailable The server's `unavailable`.
+ * @return {Function} The builder for its situation, the closed view for an unknown one.
+ */
+function viewBuilder(unavailable) {
+	return VIEWS[String(unavailable.situation || '')] || closedView
 }

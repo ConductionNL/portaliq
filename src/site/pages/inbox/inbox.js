@@ -87,6 +87,19 @@ export function formatMessageMoment(value, locale) {
 }
 
 /**
+ * The time of day of a moment: 14.05 in Dutch, 14:05 elsewhere.
+ *
+ * @param {Date} date The moment.
+ * @param {string} tag The language tag.
+ * @return {string} The time.
+ */
+function clockTime(date, tag) {
+	const hours = String(date.getHours()).padStart(2, '0')
+	const minutes = String(date.getMinutes()).padStart(2, '0')
+	return tag.startsWith('nl') ? `${hours}.${minutes}` : `${hours}:${minutes}`
+}
+
+/**
  * A message's moment as a short list of messages writes it (board
  * kvk/PtMessages): the time for today and yesterday ("vandaag 09.40 uur"),
  * the day and month for earlier this year ("26 november"), with the year
@@ -108,22 +121,51 @@ export function formatListMoment(value, locale, words, now = new Date()) {
 		return String(value)
 	}
 	const tag = formatTag(locale)
-	const dayOf = (d) =>
-		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-	const days = Math.round((dayOf(now) - dayOf(date)) / 86400000)
-	if (days === 0 || days === 1) {
-		const hours = String(date.getHours()).padStart(2, '0')
-		const minutes = String(date.getMinutes()).padStart(2, '0')
-		const time = tag.startsWith('nl')
-			? `${hours}.${minutes}`
-			: `${hours}:${minutes}`
-		return (days === 0 ? words.today : words.yesterday).replace('{time}', time)
+	const days = Math.round((dayStart(now) - dayStart(date)) / 86400000)
+	const recent = recentWords(days, words)
+	if (recent) {
+		return recent.replace('{time}', clockTime(date, tag))
 	}
 	return date.toLocaleDateString(tag, {
 		day: 'numeric',
 		month: 'long',
-		...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+		...yearOption(date, now),
 	})
+}
+
+/**
+ * The words for today or yesterday, null for any other day.
+ *
+ * @param {number} days How many days ago.
+ * @param {{today: string, yesterday: string}} words The portal's words.
+ * @return {string|null} The words, with their `{time}` slot.
+ */
+function recentWords(days, words) {
+	if (days === 0) {
+		return words.today
+	}
+	return days === 1 ? words.yesterday : null
+}
+
+/**
+ * The year option of a date: only for a date outside this year.
+ *
+ * @param {Date} date The date.
+ * @param {Date} now Now.
+ * @return {{year?: string}} The option.
+ */
+function yearOption(date, now) {
+	return date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }
+}
+
+/**
+ * The start of a date's day.
+ *
+ * @param {Date} date The date.
+ * @return {number} Milliseconds since the epoch.
+ */
+function dayStart(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 }
 
 /**
@@ -231,6 +273,18 @@ export function recordRoute(nav, link) {
 }
 
 /**
+ * The navigation section a record's list sits under, `cases` by default.
+ *
+ * @param {object} record The record page's record.
+ * @return {string} The section.
+ */
+function sectionOf(record) {
+	return typeof record.under === 'string' && record.under !== ''
+		? record.under
+		: 'cases'
+}
+
+/**
  * The site route of the page that lists a collection's records, or null.
  * When the collection's page is its record page with no list block on it,
  * that page needs a record and opens empty without one, so the list is the section the record
@@ -248,19 +302,38 @@ export function listRoute(nav, link) {
 		return null
 	}
 	const record = entry.page?.record
-	const lists = (entry.page?.blocks || []).some(
+	if (listsCollection(entry.page, link) || !isRecordOf(record, link)) {
+		return routeForNav(entry)
+	}
+	const listed = (nav || []).find(
+		(candidate) => candidate.special === sectionOf(record),
+	)
+	return listed ? routeForNav(listed) : null
+}
+
+/**
+ * Whether a page has a block listing the link's collection.
+ *
+ * @param {object|undefined} page The page.
+ * @param {object} link The record link.
+ * @return {boolean} True when it lists it.
+ */
+function listsCollection(page, link) {
+	return (page?.blocks || []).some(
 		(block) =>
 			block?.type === 'collection' && block.collection === link?.collection,
 	)
-	if (lists || !record || record.collection !== link?.collection) {
-		return routeForNav(entry)
-	}
-	const section =
-		typeof record.under === 'string' && record.under !== ''
-			? record.under
-			: 'cases'
-	const listed = (nav || []).find((candidate) => candidate.special === section)
-	return listed ? routeForNav(listed) : null
+}
+
+/**
+ * Whether a page's record is one of the link's collection.
+ *
+ * @param {object|undefined} record The page's record.
+ * @param {object} link The record link.
+ * @return {boolean} True when it is.
+ */
+function isRecordOf(record, link) {
+	return Boolean(record) && record.collection === link?.collection
 }
 
 /**
@@ -377,19 +450,33 @@ export function receiptPdfOf(message) {
 	const source = message?._source || {}
 	const reference = message?.referenceId
 	const id = rowId(message)
-	if (
-		source.register !== 'portaliq'
-		|| source.schema !== 'portalMessage'
-		|| typeof reference !== 'string'
-		|| reference === ''
-		|| !id
-	) {
+	if (!isPortalMessage(source) || !isFilledText(reference) || !id) {
 		return null
 	}
 	return {
 		id: String(id),
 		name: `${reference.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`,
 	}
+}
+
+/**
+ * Whether a message source is a portal message.
+ *
+ * @param {object} source The message's `_source`.
+ * @return {boolean} True for a `portaliq` `portalMessage`.
+ */
+function isPortalMessage(source) {
+	return source.register === 'portaliq' && source.schema === 'portalMessage'
+}
+
+/**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isFilledText(value) {
+	return typeof value === 'string' && value !== ''
 }
 
 /**
@@ -447,25 +534,31 @@ function comparableRoute(route) {
  * @return {boolean}
  */
 function leadsWhereOpenLeads(url, { link, openRoute }) {
-	let parsed
-	try {
-		parsed = new URL(url)
-	} catch {
-		return false
-	}
-	if (!SITE_PATH.test(parsed.pathname)) {
+	const parsed = parsedUrl(url)
+	if (!parsed || !SITE_PATH.test(parsed.pathname)) {
 		return false
 	}
 	const record = parseOpenFragment(parsed.hash)
 	if (record) {
-		return (
-			record.app === link.app
-			&& record.collection === link.collection
-			&& record.id === String(link.id)
-		)
+		return isLinkRecord(record, link)
 	}
 	const route = parsed.searchParams.get('route')
 	return Boolean(route) && comparableRoute(route) === comparableRoute(openRoute)
+}
+
+/**
+ * Whether a parsed open fragment names the link's record.
+ *
+ * @param {{app: string, collection: string, id: string}} record The fragment's record.
+ * @param {{app: string, collection: string, id: string|number}} link The record link.
+ * @return {boolean} True when they match.
+ */
+function isLinkRecord(record, link) {
+	return (
+		record.app === link.app
+		&& record.collection === link.collection
+		&& record.id === String(link.id)
+	)
 }
 
 /**
@@ -551,6 +644,21 @@ function textBeforeAddress(cut, index) {
 }
 
 /**
+ * Whether a body has anything to strip: text, a record id and an open route.
+ *
+ * @param {unknown} body The message body.
+ * @param {{link: object|null, openRoute: string|null}} open The record link and the route it opens.
+ * @return {boolean} True when open links can be stripped.
+ */
+function canStripOpenLinks(body, open) {
+	return (
+		typeof body === 'string'
+		&& body !== ''
+		&& Boolean(open.link?.id && open.openRoute)
+	)
+}
+
+/**
  * A message body without the web addresses that lead where the row's
  * "Open" button leads.
  *
@@ -567,23 +675,54 @@ function textBeforeAddress(cut, index) {
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
  */
 export function bodyWithoutOpenLink(body, link, openRoute) {
-	if (typeof body !== 'string' || body === '' || !link?.id || !openRoute) {
+	const open = { link, openRoute }
+	if (!canStripOpenLinks(body, open)) {
 		return typeof body === 'string' ? body : ''
 	}
-	const isOpenTarget = (url) => leadsWhereOpenLeads(url, { link, openRoute })
+	const isOpenTarget = (url) => leadsWhereOpenLeads(url, open)
+	return keptBodyLines(body, isOpenTarget)
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim()
+}
+
+/**
+ * The lines of a body that stay once the open link is taken out.
+ *
+ * @param {string} body The body.
+ * @param {(url: string) => boolean} isOpenTarget Whether an address is the open link's.
+ * @return {string[]} The kept lines.
+ */
+function keptBodyLines(body, isOpenTarget) {
 	const lines = []
 	for (const line of body.split('\n')) {
 		const shown = lineWithoutOpenLinks(line, isOpenTarget)
 		// A line that held only the address and its lead-in goes as a whole.
-		if (shown.changed && shown.line.trim() === '') {
-			continue
+		if (!isEmptiedLine(shown)) {
+			lines.push(shown.line)
 		}
-		lines.push(shown.line)
 	}
 	return lines
-		.join('\n')
-		.replace(/\n{3,}/g, '\n\n')
-		.trim()
+}
+
+/**
+ * A string trimmed, '' when the value is none.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The trimmed text.
+ */
+function trimmedText(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * Whether stripping the open link left nothing of a line.
+ *
+ * @param {{changed: boolean, line: string}} shown The line after stripping.
+ * @return {boolean} True when the line held only the address and its lead-in.
+ */
+function isEmptiedLine(shown) {
+	return shown.changed && shown.line.trim() === ''
 }
 
 /**
@@ -862,9 +1001,8 @@ function isOnOrigin(href, origin) {
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
  */
 export function senderRecordLine(message, tr) {
-	const sender =
-		typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
-	const record = typeof message?.about === 'string' ? message.about.trim() : ''
+	const sender = trimmedText(message?.senderRole)
+	const record = trimmedText(message?.about)
 	if (record === '') {
 		return sender === '' ? null : { before: sender, record: '', after: '' }
 	}
@@ -928,15 +1066,24 @@ export function messagesOnTab(messages, key) {
 	if (key === 'files') {
 		return list.filter((m) => attachmentsOf(m).length > 0)
 	}
-	if (typeof key === 'string' && key.startsWith('about:')) {
-		const value = key.slice(6)
-		return list.filter((m) => aboutOf(m) === value)
+	const keyed = keyedTab(key)
+	return keyed ? list.filter((m) => keyed.keeps(m)) : list
+}
+
+/**
+ * The filter a `about:` or `tab:` tab key stands for, or null.
+ *
+ * @param {unknown} key The tab key.
+ * @return {{keeps: function(object): boolean}|null} The filter.
+ */
+function keyedTab(key) {
+	if (typeof key !== 'string') {
+		return null
 	}
-	if (typeof key === 'string' && key.startsWith('tab:')) {
-		const value = key.slice(4)
-		return list.filter((m) => m?.tab === value)
+	if (key.startsWith('about:')) {
+		return { keeps: (m) => aboutOf(m) === key.slice(6) }
 	}
-	return list
+	return key.startsWith('tab:') ? { keeps: (m) => m?.tab === key.slice(4) } : null
 }
 
 /**
@@ -952,12 +1099,7 @@ export function messagesOnTab(messages, key) {
 export function formActionOf(message, aggregate) {
 	const id = message?._source?.formAction
 	const app = message?._source?.appId
-	if (
-		typeof id !== 'string'
-		|| id === ''
-		|| typeof app !== 'string'
-		|| app === ''
-	) {
+	if (!isFilledText(id) || !isFilledText(app)) {
 		return null
 	}
 	const list = Array.isArray(aggregate?.contributions)
@@ -973,6 +1115,17 @@ export function formActionOf(message, aggregate) {
 }
 
 /**
+ * Whether a field stays visible: asked for, required by the action or its config.
+ *
+ * @param {object} config The field's config.
+ * @param {boolean} listed Whether the field is asked for or required by the action.
+ * @return {boolean} True when the field stays.
+ */
+function staysVisible(config, listed) {
+	return listed || config.required === true
+}
+
+/**
  * The action with every field outside `formFields` hidden, unless it is
  * required: the message asks only what it needs (board vaartveld/Berichten
  * draws the times and the button, not the optional note).
@@ -983,7 +1136,7 @@ export function formActionOf(message, aggregate) {
  * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t2
  */
 function withOnlyFields(action, only) {
-	if (!Array.isArray(only) || only.length === 0) {
+	if (!hasItems(only)) {
 		return action
 	}
 	const required = new Set(
@@ -991,16 +1144,43 @@ function withOnlyFields(action, only) {
 	)
 	const configs = { ...(action.fieldConfigs || {}) }
 	for (const field of action.fields || []) {
-		const config = configs[field] || {}
-		if (
-			!only.includes(field)
-			&& !required.has(field)
-			&& config.required !== true
-		) {
-			configs[field] = { ...config, visible: false }
-		}
+		const listed = isListed(field, { only, required })
+		configs[field] = configWithVisibility(configs[field], listed)
 	}
 	return { ...action, fieldConfigs: configs }
+}
+
+/**
+ * Whether a field is asked for or required by the action.
+ *
+ * @param {string} field The field.
+ * @param {{only: Array<string>, required: Set<string>}} wanted The fields asked for and the required ones.
+ * @return {boolean} True when the field is listed.
+ */
+function isListed(field, wanted) {
+	return wanted.only.includes(field) || wanted.required.has(field)
+}
+
+/**
+ * Whether a value is a list with something in it.
+ *
+ * @param {unknown} list The value.
+ * @return {boolean} True for a non-empty array.
+ */
+function hasItems(list) {
+	return Array.isArray(list) && list.length > 0
+}
+
+/**
+ * A field's config, hidden when it does not stay visible.
+ *
+ * @param {object|undefined} given The field's config, if any.
+ * @param {boolean} listed Whether the field is asked for or required by the action.
+ * @return {object} The config.
+ */
+function configWithVisibility(given, listed) {
+	const config = given || {}
+	return staysVisible(config, listed) ? config : { ...config, visible: false }
 }
 
 /**
@@ -1014,7 +1194,7 @@ function withOnlyFields(action, only) {
  */
 export function conversationKeyOf(message) {
 	const source = message?._source || {}
-	const thread = typeof message?.thread === 'string' ? message.thread.trim() : ''
+	const thread = trimmedText(message?.thread)
 	const id = thread !== '' ? thread : String(rowId(message) || '')
 	if (id === '') {
 		return ''
@@ -1034,6 +1214,28 @@ function receivedMs(message) {
 }
 
 /**
+ * Whether a message becomes its conversation's newest one.
+ *
+ * @param {object} message The message.
+ * @param {{key: string, held: object|undefined}} slot Its conversation key and the message held for the key so far.
+ * @return {boolean} True when it stands for its conversation.
+ */
+function replacesHeld(message, slot) {
+	const { key, held } = slot
+	return key === '' || held === undefined || receivedMs(message) > receivedMs(held)
+}
+
+/**
+ * The slot a conversation key takes: messages without a key stand alone.
+ *
+ * @param {string} key The conversation key.
+ * @return {string|symbol} The slot.
+ */
+function slotFor(key) {
+	return key === '' ? Symbol('alone') : key
+}
+
+/**
  * Each conversation once, by its newest message, in the order of the list.
  * A list in which no message names a thread comes back as it is.
  *
@@ -1043,19 +1245,14 @@ function receivedMs(message) {
  */
 export function conversationsOf(messages) {
 	const list = Array.isArray(messages) ? messages : []
-	if (!list.some((m) => typeof m?.thread === 'string' && m.thread.trim() !== '')) {
+	if (!list.some((m) => trimmedText(m?.thread) !== '')) {
 		return list
 	}
 	const newest = new Map()
 	for (const message of list) {
 		const key = conversationKeyOf(message)
-		const held = newest.get(key)
-		if (
-			key === ''
-			|| held === undefined
-			|| receivedMs(message) > receivedMs(held)
-		) {
-			newest.set(key === '' ? Symbol('alone') : key, message)
+		if (replacesHeld(message, { key, held: newest.get(key) })) {
+			newest.set(slotFor(key), message)
 		}
 	}
 	const kept = new Set(newest.values())
@@ -1082,6 +1279,19 @@ export function earlierInConversation(messages, message) {
 }
 
 /**
+ * The configured tab keys that exist, the defaults when none do.
+ *
+ * @param {object|null} config The portal's `inboxSplit`, or null.
+ * @param {object} counts The count of each known tab.
+ * @return {Array<string>} The tab keys.
+ */
+function wantedTabKeys(config, counts) {
+	const tabs = Array.isArray(config?.tabs) ? config.tabs : []
+	const wanted = tabs.filter((key) => Object.hasOwn(counts, key))
+	return wanted.length > 0 ? wanted : ['all', 'unread', 'files']
+}
+
+/**
  * The tabs of the inbox drawn as a list beside the open message (board
  * kvk/PtMessages): all, new and with an attachment, each with its count. A
  * portal may name which of those it shows (`tabs`) and add one per record
@@ -1100,12 +1310,11 @@ export function splitTabs(messages, config = null) {
 		unread: list.filter((m) => m?.read !== true).length,
 		files: messagesOnTab(list, 'files').length,
 	}
-	const wanted = Array.isArray(config?.tabs)
-		? config.tabs.filter((key) => Object.hasOwn(counts, key))
-		: []
-	const tabs = (wanted.length > 0 ? wanted : ['all', 'unread', 'files']).map(
-		(key) => ({ key, kind: key, count: counts[key] }),
-	)
+	const tabs = wantedTabKeys(config, counts).map((key) => ({
+		key,
+		kind: key,
+		count: counts[key],
+	}))
 	if (config?.recordTabs === true) {
 		for (const value of unreadRecords(list)) {
 			const key = `about:${value}`
@@ -1143,11 +1352,33 @@ export function unreadRecords(messages) {
 	const seen = []
 	for (const message of messages || []) {
 		const about = aboutOf(message)
-		if (message?.read !== true && about !== '' && !seen.includes(about)) {
+		if (isUnreadAbout(message, about) && !seen.includes(about)) {
 			seen.push(about)
 		}
 	}
 	return seen
+}
+
+/**
+ * Whether a message is unread and names a record.
+ *
+ * @param {object|null} message The message.
+ * @param {string} about The record it names.
+ * @return {boolean} True when it is.
+ */
+function isUnreadAbout(message, about) {
+	return message?.read !== true && about !== ''
+}
+
+/**
+ * Whether a message is the one the resident chose.
+ *
+ * @param {object} message The message.
+ * @param {string|number|null} chosenId The id the resident chose, or null.
+ * @return {boolean} True when it is.
+ */
+function isChosen(message, chosenId) {
+	return chosenId !== null && chosenId !== undefined && rowId(message) === chosenId
 }
 
 /**
@@ -1161,13 +1392,8 @@ export function unreadRecords(messages) {
  */
 export function openBeside(shown, chosenId) {
 	const list = shown || []
-	if (chosenId !== null && chosenId !== undefined) {
-		const chosen = list.find((m) => rowId(m) === chosenId)
-		if (chosen) {
-			return chosen
-		}
-	}
-	return list.find((m) => m?.read !== true) || list[0] || null
+	const chosen = list.find((m) => isChosen(m, chosenId))
+	return chosen || list.find((m) => m?.read !== true) || list[0] || null
 }
 
 /**
@@ -1210,14 +1436,7 @@ export function paragraphsOf(text) {
 export function detailRowsOf(message) {
 	const details = Array.isArray(message?.details) ? message.details : []
 	return details
-		.filter(
-			(row) =>
-				row
-				&& typeof row.label === 'string'
-				&& row.label !== ''
-				&& typeof row.value === 'string'
-				&& row.value !== '',
-		)
+		.filter((row) => row && isFilledText(row.label) && isFilledText(row.value))
 		.map((row, i) => ({
 			key: `detail-${i}`,
 			label: row.label,

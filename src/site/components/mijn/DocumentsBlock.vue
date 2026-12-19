@@ -176,7 +176,7 @@ import {
 	paperLine,
 	statusState,
 } from './documents.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005

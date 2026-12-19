@@ -35,11 +35,6 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\IAppConfig;
 use OCP\IUser;
-use OCP\IUserManager;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Security\Events\GenerateSecurePasswordEvent;
-use OCP\Security\ISecureRandom;
-use Throwable;
 
 /**
  * Creates, or finds, the account a register object's person signs in with.
@@ -64,33 +59,26 @@ class ObjectAccountService {
 	public const PORTAL_SETTING = 'object_account_portal';
 
 	/**
-	 * The length of an initial password.
-	 */
-	private const PASSWORD_LENGTH = 16;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param PortalObjectReader                   $reader      Reads the object as the clerk.
-	 * @param IUserManager                         $users       Finds or creates the Nextcloud user.
-	 * @param ISecureRandom                        $random      Makes the initial password.
+	 * @param ObjectAccountUser                    $users       Finds or creates the Nextcloud user.
 	 * @param NextcloudAccountProvisionerInterface $provisioner Writes the active portal account.
 	 * @param PortalAccountServiceInterface        $accounts    Writes the account's claims.
 	 * @param PublishedPortals                     $portals     The published portals.
 	 * @param IAppConfig                           $appConfig   The portal the deployment names.
+	 * @param ObjectAccountInvitations             $invitations Mails the set-password link and reads the account's state.
 	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
-	 * @param IEventDispatcher|null                $events      Asks the password policy for an initial password.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
-		private readonly IUserManager $users,
-		private readonly ISecureRandom $random,
+		private readonly ObjectAccountUser $users,
 		private readonly NextcloudAccountProvisionerInterface $provisioner,
 		private readonly PortalAccountServiceInterface $accounts,
 		private readonly PublishedPortals $portals,
 		private readonly IAppConfig $appConfig,
+		private readonly ObjectAccountInvitations $invitations,
 		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
-		private readonly ?IEventDispatcher $events = null,
 	) {
 	}//end __construct()
 
@@ -101,9 +89,10 @@ class ObjectAccountService {
 	 *                                  `portal` (default: the configured portal); `displayName`, `audience`, `nameField`,
 	 *                                  `claimFields` (claim name to object field path).
 	 *
-	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
-	 *         The account, or a refusal word: `refused`, `invalid_email`, `unknown_object`,
-	 *         `unknown_portal`, `unavailable`, or one of the provisioner's.
+	 * @return array{subjectRef: string, loginName: string, organisationName: string, isNew: bool, status: string, state: string}|string
+	 *         The account (`state` is `invited` when the set-password mail left, `active` for a
+	 *         user who already signed in), or a refusal word: `refused`, `invalid_email`,
+	 *         `unknown_object`, `unknown_portal`, `unavailable`, `mail_not_sent`, or one of the provisioner's.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
@@ -135,7 +124,7 @@ class ObjectAccountService {
 			$ask['audience'] = $this->portalBusinessAudience(portal: $portal);
 		}
 
-		return $this->provisionFor(ask: $ask, object: $object, organisation: (string)($portal['organisation'] ?? ''));
+		return $this->provisionFor(ask: $ask, object: $object, portal: $portal);
 	}//end provision()
 
 	/**
@@ -143,18 +132,18 @@ class ObjectAccountService {
 	 *
 	 * @param array<string, mixed> $ask          The checked ask.
 	 * @param array<string, mixed> $object       The object, read as the clerk.
-	 * @param string               $organisation The portal's organisation.
+	 * @param array<string, mixed> $portal       The published portal.
 	 *
-	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
+	 * @return array{subjectRef: string, loginName: string, organisationName: string, isNew: bool, status: string, state: string}|string
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
-	private function provisionFor(array $ask, array $object, string $organisation): array|string {
+	private function provisionFor(array $ask, array $object, array $portal): array|string {
 		$name = $this->fields->objectName(object: $object, nameField: $this->text(ask: $ask, key: 'nameField'));
 		$email = strtolower($this->text(ask: $ask, key: 'email'));
 		$displayName = $this->orDefault(value: $this->text(ask: $ask, key: 'displayName'), default: $name);
 
-		$user = $this->nextcloudUser(uid: $email, displayName: $displayName);
+		$user = $this->users->findOrCreate(uid: $email, displayName: $displayName);
 		if ($user === null) {
 			return 'unavailable';
 		}
@@ -164,30 +153,98 @@ class ObjectAccountService {
 			uid: $email,
 			portal: $this->text(ask: $ask, key: 'portal'),
 			audience: $this->orDefault(value: $this->text(ask: $ask, key: 'audience'), default: self::DEFAULT_AUDIENCE),
-			organisation: $organisation,
+			organisation: (string)($portal['organisation'] ?? ''),
 			email: $email,
-			displayName: $displayName
+			displayName: $displayName,
+			verifiedEmail: $this->fields->holdsAddress(object: $object, email: $email)
 		);
 		if (is_string($answer) === true) {
-			// A refusal leaves nothing behind: not a user nobody can use.
-			if ($user['password'] !== '') {
-				$user['user']->delete();
-			}
-
-			return $answer;
+			return $this->undo(refusal: $answer, user: $user);
 		}
 
 		$this->writeClaims(subjectRef: $answer['subjectRef'], claims: $this->fields->claims(ask: $ask, object: $object, name: $name));
+		$state = $this->invitations->invite(user: $user['user'], portal: $portal);
+		if ($state === 'mail_not_sent') {
+			return $state;
+		}
 
-		return [
-			'subjectRef'       => $answer['subjectRef'],
-			'loginName'        => $email,
-			'initialPassword'  => $user['password'],
-			'organisationName' => $name,
-			'isNew'            => $answer['isNew'],
-			'status'           => $answer['status'],
-		];
+		return ['loginName' => $email, 'organisationName' => $name, 'state' => $state] + $answer;
 	}//end provisionFor()
+
+	/**
+	 * A refusal leaves nothing behind: not a user nobody can use.
+	 *
+	 * @param string                           $refusal The provisioner's refusal.
+	 * @param array{user: IUser, isNew: bool} $user    The user, and whether this call created it.
+	 *
+	 * @return string The refusal.
+	 */
+	private function undo(string $refusal, array $user): string {
+		if ($user['isNew'] === true) {
+			$user['user']->delete();
+		}
+
+		return $refusal;
+	}//end undo()
+
+	/**
+	 * The state of the account for an address on a portal: `none` without an
+	 * active account there, `invited` while its user never signed in,
+	 * `active` after.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The address (the user id).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	public function state(string $portal, string $email): string {
+		$holder = $this->holderOn(portal: $portal, email: $email);
+		if ($holder === null) {
+			return 'none';
+		}
+
+		return $this->invitations->stateOf(portal: $holder['portal'], user: $holder['user']);
+	}//end state()
+
+	/**
+	 * Mail a fresh set-password link to an invited account.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The account's address.
+	 *
+	 * @return string `sent`, or `unknown_account`, `already_active`, `mail_not_sent`.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	public function resend(string $portal, string $email): string {
+		$holder = $this->holderOn(portal: $portal, email: $email);
+		if ($holder === null) {
+			return 'unknown_account';
+		}
+
+		return $this->invitations->resendTo(portal: $holder['portal'], user: $holder['user']);
+	}//end resend()
+
+	/**
+	 * The published portal and the Nextcloud user of an address, or null when
+	 * either is missing.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The address (the user id).
+	 *
+	 * @return array{portal: array<string, mixed>, user: IUser}|null
+	 */
+	private function holderOn(string $portal, string $email): ?array {
+		$published = $this->publishedPortal(slug: $portal);
+		$user = $this->users->find(uid: strtolower(trim($email)));
+		if ($published === null || $user === null) {
+			return null;
+		}
+
+		return ['portal' => $published, 'user' => $user];
+	}//end holderOn()
 
 	/**
 	 * A value, or the default when it is empty.
@@ -222,6 +279,30 @@ class ObjectAccountService {
 	}//end configuredPortal()
 
 	/**
+	 * The portal an ask names when it is published, else the one the
+	 * deployment named (client-account-invitation REQ-PIS-OBJ-002): a client
+	 * names its own portal, and an ask without one keeps the old default.
+	 *
+	 * @param string $slug The portal the ask names, or ''.
+	 *
+	 * @return string The slug, or '' when it is not published.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 */
+	public function availablePortal(string $slug=''): string {
+		$slug = trim($slug);
+		if ($slug === '') {
+			return $this->configuredPortal();
+		}
+
+		if ($this->publishedPortal(slug: $slug) === null) {
+			return '';
+		}
+
+		return $slug;
+	}//end availablePortal()
+
+	/**
 	 * Why the ask is refused before anything is read, or null when it holds.
 	 *
 	 * @param array<string, mixed> $ask The ask.
@@ -248,8 +329,10 @@ class ObjectAccountService {
 	 * @param string $slug The portal's slug.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
-	private function publishedPortal(string $slug): ?array {
+	public function publishedPortal(string $slug): ?array {
 		foreach ($this->portals->allPublishedPortals() as $portal) {
 			if (is_array($portal) === true && ($portal['slug'] ?? null) === $slug) {
 				return $portal;
@@ -290,75 +373,6 @@ class ObjectAccountService {
 
 		return $this->orDefault(value: $audience, default: self::DEFAULT_AUDIENCE);
 	}//end portalBusinessAudience()
-
-	/**
-	 * Find the Nextcloud user, or create it with a random initial password.
-	 *
-	 * An existing user keeps its password, name and address.
-	 *
-	 * @param string $uid         The user id (the lower-cased address).
-	 * @param string $displayName The name for a new user.
-	 *
-	 * @return array{user: IUser, password: string}|null The user and the password set now ('' for an
-	 *                                                   existing user), or null when it could not be created.
-	 */
-	private function nextcloudUser(string $uid, string $displayName): ?array {
-		$existing = $this->users->get($uid);
-		if ($existing !== null) {
-			return ['user' => $existing, 'password' => ''];
-		}
-
-		$password = $this->random->generate(self::PASSWORD_LENGTH, ISecureRandom::CHAR_HUMAN_READABLE);
-		try {
-			$user = $this->users->createUser($uid, $password);
-		} catch (Throwable $exception) {
-			// The password_policy app refuses it (for example: no special character); use its own.
-			$password = $this->policyPassword();
-			if ($password === null) {
-				return null;
-			}
-
-			try {
-				$user = $this->users->createUser($uid, $password);
-			} catch (Throwable $again) {
-				return null;
-			}
-		}
-
-		if (($user instanceof IUser) === false) {
-			return null;
-		}
-
-		if ($displayName !== '') {
-			$user->setDisplayName($displayName);
-		}
-
-		$user->setSystemEMailAddress($uid);
-
-		return ['user' => $user, 'password' => $password];
-	}//end nextcloudUser()
-
-	/**
-	 * A password the instance's password policy accepts, or null when no policy answers.
-	 *
-	 * The password_policy app answers GenerateSecurePasswordEvent with a password that meets its rules.
-	 *
-	 * @return string|null
-	 */
-	private function policyPassword(): ?string {
-		if ($this->events === null) {
-			return null;
-		}
-
-		$event = new GenerateSecurePasswordEvent();
-		$this->events->dispatchTyped($event);
-		$password = $event->getPassword();
-		if (is_string($password) === false || $password === '') {
-			return null;
-		}
-
-		return $password;
-	}//end policyPassword()
 
 	/**
 	 * Write the claims, skipping an empty value.

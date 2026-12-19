@@ -43,14 +43,127 @@ function valueAtPath(row, path) {
 	if (typeof path !== 'string' || path === '') {
 		return undefined
 	}
-	return path.split('.').reduce((value, key) => {
-		if (Array.isArray(value)) {
-			return value.map((item) =>
-				item && typeof item === 'object' ? item[key] : undefined,
-			)
-		}
-		return value && typeof value === 'object' ? value[key] : undefined
-	}, row)
+	return path.split('.').reduce(stepInto, row)
+}
+
+/**
+ * @param {unknown} value The value so far.
+ * @param {string} key The next key of the path.
+ * @return {unknown} The key's value, for each item of a list.
+ */
+function stepInto(value, key) {
+	if (Array.isArray(value)) {
+		return value.map((item) => memberOf(item, key))
+	}
+	return memberOf(value, key)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @param {string} key A key.
+ * @return {unknown} The key's value when the value is an object.
+ */
+function memberOf(value, key) {
+	return value && typeof value === 'object' ? value[key] : undefined
+}
+
+/**
+ * The text of a task row: its text fields, joined.
+ *
+ * @param {object} block The block (`textFields?`).
+ * @param {object} row The task's row.
+ * @return {string} The text.
+ */
+function taskText(block, row) {
+	return (Array.isArray(block?.textFields) ? block.textFields : [])
+		.map((field) => textOfValue(valueAtPath(row, field)))
+		.filter(Boolean)
+		.join(' ')
+}
+
+/**
+ * The subtitle parts of a task row, each in its own format.
+ *
+ * @param {object} block The block (`subtitleFields?`, `subtitleFormats?`).
+ * @param {object} row The task's row.
+ * @return {Array<string>} The parts that have a value.
+ */
+function subtitleParts(block, row) {
+	const formats = block?.subtitleFormats || {}
+	return (Array.isArray(block?.subtitleFields) ? block.subtitleFields : [])
+		.map((field) => {
+			const value = textOfValue(row[field])
+			if (!value) {
+				return ''
+			}
+			return typeof formats[field] === 'string'
+				? formats[field].replace('{value}', value)
+				: value
+		})
+		.filter(Boolean)
+}
+
+/**
+ * @param {object} block The block.
+ * @return {number} How many days count as soon.
+ */
+function soonDaysOf(block) {
+	return Number.isInteger(block?.soonDays) ? block.soonDays : SOON_DAYS
+}
+
+/**
+ * @param {Date|null} date The task's due date, or null.
+ * @param {Date} today Today.
+ * @return {number} The days left, infinite without a date.
+ */
+function daysUntil(date, today) {
+	return date
+		? Math.ceil((date.getTime() - today.getTime()) / 86400000)
+		: Number.POSITIVE_INFINITY
+}
+
+/**
+ * The badge a task row carries when its date is soon or later.
+ *
+ * @param {object} block The block (`soonDays?`, `badgeSoon?`, `badgeLater?`).
+ * @param {Date|null} date The task's due date, or null when it has none.
+ * @param {Date} today Today.
+ * @return {{label: string, tone: string}|null} The badge, or null.
+ */
+function taskBadge(block, date, today) {
+	const soonDays = soonDaysOf(block)
+	const daysLeft = daysUntil(date, today)
+	if (block?.badgeSoon && daysLeft <= soonDays) {
+		return { label: block.badgeSoon, tone: 'warning' }
+	}
+	if (block?.badgeLater && daysLeft > soonDays) {
+		return { label: block.badgeLater, tone: 'info' }
+	}
+	return null
+}
+
+/**
+ * @param {Date} date The due date.
+ * @param {string} locale The page language.
+ * @return {string} The month in short, without a trailing dot.
+ */
+function monthText(date, locale) {
+	return date
+		.toLocaleDateString(formatTag(locale), { month: 'short' })
+		.replace(/\.$/, '')
+}
+
+/**
+ * @param {Array<string>} parts The subtitle parts, added to.
+ * @param {string} due The due date.
+ * @param {{today: Date, tr: (key: string, vars?: object) => string, locale: string}} context Today, the translator and the page language.
+ * @return {void}
+ */
+function pushDueLine(parts, due, { today, tr, locale }) {
+	const day = dayInWords(due, today, locale)
+	if (day) {
+		parts.push(tr('no later than {date}', { date: day }))
+	}
 }
 
 /**
@@ -66,55 +179,38 @@ function valueAtPath(row, path) {
  */
 export function datedTaskParts(entry, block, today, tr, locale) {
 	const row = entry?.row || {}
-	const date = entry?.due ? new Date(entry.due) : null
-	const dated = Boolean(date) && !Number.isNaN(date.getTime())
-	const month = dated
-		? date
-				.toLocaleDateString(formatTag(locale), { month: 'short' })
-				.replace(/\.$/, '')
-		: tr('No date')
-
-	const text = (Array.isArray(block?.textFields) ? block.textFields : [])
-		.map((field) => textOfValue(valueAtPath(row, field)))
-		.filter(Boolean)
-		.join(' ')
-
-	const formats = block?.subtitleFormats || {}
-	const parts = (Array.isArray(block?.subtitleFields) ? block.subtitleFields : [])
-		.map((field) => {
-			const value = textOfValue(row[field])
-			if (!value) {
-				return ''
-			}
-			return typeof formats[field] === 'string'
-				? formats[field].replace('{value}', value)
-				: value
-		})
-		.filter(Boolean)
-	if (block?.dueInLine === true && dated) {
-		const day = dayInWords(entry.due, today, locale)
-		if (day) {
-			parts.push(tr('no later than {date}', { date: day }))
-		}
-	}
-
-	let badge = null
-	const soonDays = Number.isInteger(block?.soonDays) ? block.soonDays : SOON_DAYS
-	const daysLeft = dated
-		? Math.ceil((date.getTime() - today.getTime()) / 86400000)
-		: Number.POSITIVE_INFINITY
-	if (block?.badgeSoon && daysLeft <= soonDays) {
-		badge = { label: block.badgeSoon, tone: 'warning' }
-	} else if (block?.badgeLater && daysLeft > soonDays) {
-		badge = { label: block.badgeLater, tone: 'info' }
-	}
-
+	const date = dueDate(entry)
+	const dated = date !== null
 	return {
 		day: dated ? String(date.getDate()) : '–',
-		month,
+		month: dated ? monthText(date, locale) : tr('No date'),
 		dated,
-		text,
-		meta: parts.join(' · '),
-		badge,
+		text: taskText(block, row),
+		meta: taskMeta(entry, block, date, { today, tr, locale }),
+		badge: taskBadge(block, date, today),
 	}
+}
+
+/**
+ * @param {object} entry The task row.
+ * @return {Date|null} Its due date, null when it has none or it is not a date.
+ */
+function dueDate(entry) {
+	const date = entry?.due ? new Date(entry.due) : null
+	return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+/**
+ * @param {object} entry The task row.
+ * @param {object} block The block.
+ * @param {Date|null} date The task's due date.
+ * @param {{today: Date, tr: (key: string, vars?: object) => string, locale: string}} context Today, the translator and the page language.
+ * @return {string} The subtitle parts joined.
+ */
+function taskMeta(entry, block, date, context) {
+	const parts = subtitleParts(block, entry?.row || {})
+	if (block?.dueInLine === true && date) {
+		pushDueLine(parts, entry.due, context)
+	}
+	return parts.join(' · ')
 }

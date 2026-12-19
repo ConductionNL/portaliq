@@ -50,7 +50,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalNoticeLanguageInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalOrganisationConfigServiceInterface;
-use OCA\Portaliq\Service\Notifications\NotificationChannels;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -157,7 +156,7 @@ class NotificationDispatchJob extends QueuedJob {
 	 * @var array<string, array{subject: string, body: string}>
 	 */
 	private const KIND_KEYS = [
-		NotificationChannels::KIND_NEWS => ['subject' => self::NEWS_SUBJECT_KEY, 'body' => self::NEWS_BODY_KEY],
+		NotificationChannelsInterface::KIND_NEWS => ['subject' => self::NEWS_SUBJECT_KEY, 'body' => self::NEWS_BODY_KEY],
 	];
 
 	/**
@@ -257,9 +256,9 @@ class NotificationDispatchJob extends QueuedJob {
 			organisation: (string)($argument['organisation'] ?? ''),
 			ruleKey: (string)($argument['ruleKey'] ?? ''),
 			appId: (string)($argument['appId'] ?? ''),
-			channels: ($this->channels ?? new NotificationChannels())
+			channels: $this->channels
 		);
-		if ($run->subjectRef === '' || $run->ruleKey === '') {
+		if ($run->isComplete() === false) {
 			$this->logger->warning('Portaliq: NotificationDispatchJob missing required argument keys');
 			return null;
 		}
@@ -331,24 +330,30 @@ class NotificationDispatchJob extends QueuedJob {
 		}
 
 		$outcome = $run->emailOutcome(sent: $sent, previousStreak: $previousStreak);
-		$this->recordAttempt(run: $run, outcome: $outcome);
-		$this->keepFallbackFlag(run: $run, outcome: $outcome);
+		$this->recordAttempt(run: $run, row: $run->attemptRow(outcome: $outcome));
+		$failureStreak = null;
+		if ($outcome->isSent() === false) {
+			$failureStreak = $outcome->attempts;
+		}
+
+		$this->keepFallbackFlag(run: $run, failureStreak: $failureStreak);
 	}//end emailAndRecord()
 
 	/**
 	 * Flag the account after the threshold of consecutive failures, and
 	 * clear the flag after a send that went through.
 	 *
-	 * @param NotificationDispatchRun $run     The dispatch.
-	 * @param NotificationOutcome     $outcome How the e-mail attempt ended.
+	 * @param NotificationDispatchRun $run           The dispatch.
+	 * @param int|null                $failureStreak The failure streak after the attempt, null when the e-mail went through.
 	 *
 	 * @return void
 	 */
-	private function keepFallbackFlag(NotificationDispatchRun $run, NotificationOutcome $outcome): void {
+	private function keepFallbackFlag(NotificationDispatchRun $run, int|null $failureStreak): void {
 		$threshold = $this->failureThreshold();
-		if ($outcome->isSent() === false && $outcome->attempts >= $threshold) {
+		$sent      = $failureStreak === null;
+		if ($sent === false && $failureStreak >= $threshold) {
 			$this->flagNeedsAlternativeContact(run: $run, flag: true);
-		} elseif ($outcome->isSent() === true && ($run->account['needsAlternativeContact'] ?? false) === true) {
+		} elseif ($sent === true && ($run->account['needsAlternativeContact'] ?? false) === true) {
 			// A working notification just went through — the fallback signal
 			// is no longer current; clear it so an operator's backlog reflects
 			// reality.
@@ -376,8 +381,7 @@ class NotificationDispatchJob extends QueuedJob {
 			return;
 		}
 
-		$outcome = new NotificationOutcome(status: $status, attempts: 0, channel: NotificationChannelsInterface::CHANNEL_PUSH);
-		$this->recordAttempt(run: $run, outcome: $outcome);
+		$this->recordAttempt(run: $run, row: $run->attemptRow(outcome: $run->pushOutcome(status: $status)));
 	}//end sendPush()
 
 	/**
@@ -538,47 +542,28 @@ class NotificationDispatchJob extends QueuedJob {
 	 * stamped with the account as `accountRef`; the subject is named in the
 	 * warning only (audit trail, not the scope field).
 	 *
-	 * @param NotificationDispatchRun $run     The dispatch, its account id read.
-	 * @param NotificationOutcome     $outcome How the attempt ended.
+	 * @param NotificationDispatchRun $run The dispatch, its account id read.
+	 * @param array<string, mixed>    $row The attempt's `portalNotification` row.
 	 *
 	 * @return void
 	 */
-	private function recordAttempt(NotificationDispatchRun $run, NotificationOutcome $outcome): void {
+	private function recordAttempt(NotificationDispatchRun $run, array $row): void {
 		$created = $this->writer->createObject(
 			register: self::REGISTER,
 			schema: self::NOTIFICATION_SCHEMA,
 			scopeField: 'accountRef',
 			subjectRef: $run->accountId,
 			organisation: $run->organisation,
-			data: $this->attemptRow(run: $run, outcome: $outcome)
+			data: $row
 		);
 
 		if ($created === null) {
 			$this->logger->warning(
 				'Portaliq: portalNotification log write failed — the dispatch attempt itself already ran',
-				['subjectRef' => $run->subjectRef, 'ruleKey' => $run->ruleKey, 'status' => $outcome->status]
+				['subjectRef' => $run->subjectRef, 'ruleKey' => $run->ruleKey, 'status' => ($row['status'] ?? '')]
 			);
 		}
 	}//end recordAttempt()
-
-	/**
-	 * The `portalNotification` row of one attempt.
-	 *
-	 * @param NotificationDispatchRun $run     The dispatch.
-	 * @param NotificationOutcome     $outcome How the attempt ended.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function attemptRow(NotificationDispatchRun $run, NotificationOutcome $outcome): array {
-		return [
-			'ruleKey' => $run->ruleKey,
-			'appId' => $run->appId,
-			'channel' => $outcome->channel,
-			'status' => $outcome->status,
-			'attempts' => $outcome->attempts,
-			'lastAttemptAt' => gmdate('c'),
-		];
-	}//end attemptRow()
 
 	/**
 	 * Read the configurable consecutive-failure threshold, or the small

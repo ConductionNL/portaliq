@@ -29,13 +29,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Event\LandingPageRequestedEvent;
-use OCA\Portaliq\Event\PortalAccountClaimRequestedEvent;
-use OCA\Portaliq\Event\PortalAccountInvitationRequestedEvent;
-use OCA\Portaliq\Event\PortalAccountProvisionRequestedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\Group\Events\UserAddedEvent;
-use OCP\Group\Events\UserRemovedEvent;
 
 /**
  * Event listener registrations of the Listener component.
@@ -69,43 +63,9 @@ final class ListenerRegistrar {
 		$this->registerRecordChangeListener(context: $context);
 		$this->registerBindingJourney(context: $context);
 
-		// Landing-page-provisioning (ADR-041, contribution-landing-page-action):
-		// a same-instance cross-app command letting a contributing app ask
-		// Portaliq to provision a draft landing page + form. A visitor's answer
-		// goes straight into the app's own destination (submit-creates-the-case-directly).
-		$context->registerEventListener(LandingPageRequestedEvent::class, LandingPageRequestedEventListener::class);
-
-		// The identity space (portal-identity-space, ADR-041): an app asks for
-		// a portal account before its owner has ever logged in, and links its
-		// own record to that account. Both answer in the event's result slot,
-		// because another app never calls into portaliq's controllers.
-		$context->registerEventListener(PortalAccountProvisionRequestedEvent::class, PortalAccountProvisionListener::class);
-		$context->registerEventListener(PortalAccountClaimRequestedEvent::class, PortalAccountClaimListener::class);
-		$context->registerEventListener(PortalAccountInvitationRequestedEvent::class, PortalAccountInvitationListener::class);
-
-		// Keepiq's client handover (client-organisation-users): who acts for a
-		// client and in which role, and the content-free notice that something
-		// waits. Registered by class name, so keepiq is no dependency.
-		$context->registerEventListener(ClientContactsListener::EVENT, ClientContactsListener::class);
-		$context->registerEventListener(HandoverNoticeListener::EVENT, HandoverNoticeListener::class);
-		$this->registerResidentLanding(context: $context);
+		(new AccountListenerRegistrar())->register(context: $context);
+		(new ExternalEventListenerRegistrar())->register(context: $context);
 	}//end register()
-
-	/**
-	 * A member of a portal's resident group starts on portaliq, so the
-	 * registration app's last step lands on the portal, not on the workplace
-	 * (resident-lands-on-the-portal, REQ-NCL-007).
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
-	 */
-	private function registerResidentLanding(IRegistrationContext $context): void {
-		$context->registerEventListener(UserAddedEvent::class, ResidentLandingListener::class);
-		$context->registerEventListener(UserRemovedEvent::class, ResidentLandingListener::class);
-	}//end registerResidentLanding()
 
 	/**
 	 * A saved form binding names the journey buildiq authored for its form
@@ -140,14 +100,5 @@ final class ListenerRegistrar {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			$context->registerEventListener($event, PortalRecordChangeListener::class);
 		}
-
-		// Integriq's report on a message box letter (inbox-berichtenbox-channel).
-		// Named by string: without integriq nothing dispatches it.
-		$context->registerEventListener(PortalDigitalPostDeliveredListener::EVENT, PortalDigitalPostDeliveredListener::class);
-
-		// The change-proposal queue as two OpenRegister leaves
-		// (change-proposal-queue). Named by string: without OpenRegister
-		// nothing collects leaves.
-		$context->registerEventListener(RegisterProposalLeavesListener::EVENT, RegisterProposalLeavesListener::class);
 	}//end registerRecordChangeListener()
 }//end class

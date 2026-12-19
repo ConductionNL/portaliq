@@ -1626,12 +1626,13 @@ class SessionControllerTest extends TestCase {
 		?PortalResolver $portals = null,
 		?OrganisationLoginConfig $loginConfig = null,
 		string $portalHeader = '',
+		string $accept = '',
 	): SessionController {
 		$request = $this->createMock(IRequest::class);
 		// Defaults to a bearer being PRESENT, which is what every pre-existing
 		// assertion here assumes. `''` models the anonymous visitor who offers
 		// no credential at all — a different case, and now a different answer.
-		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader]]);
+		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader], ['Accept', $accept]]);
 
 		return new SessionController(
 			$request,
@@ -1721,12 +1722,44 @@ class SessionControllerTest extends TestCase {
 			session: $session,
 			accounts: $accounts,
 			userSession: $this->signedIn(uid: 'alice'),
-			portals: $this->portalOffering(mode: 'nextcloud')
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'application/json'
 		)->nextcloud(portal: 'demo');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 
 	}//end testNextcloudSignInRefusesAUserWithoutAPortalAccount()
+
+	/**
+	 * A browser whose user has no account on the portal lands on the portal's
+	 * page with the no-access fragment, not on raw JSON.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 */
+	public function testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage(): void {
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->never())->method('issueSession');
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(null);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example'.$path);
+
+		$response = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			urlGenerator: $urls,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'text/html,application/xhtml+xml'
+		)->nextcloud(portal: 'demo');
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
+		$this->assertStringEndsWith('#signin=no-access', $response->getRedirectURL());
+		$this->assertStringStartsWith('https://nc.example/apps/portaliq/site?portal=', $response->getRedirectURL());
+	}//end testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage()
 
 	/**
 	 * A signed-in user with an active account gets a low-trust portal session,
@@ -1801,7 +1834,8 @@ class SessionControllerTest extends TestCase {
 			session: $session,
 			accounts: $accounts,
 			userSession: $this->signedIn(uid: 'alice'),
-			portals: $this->portalOffering(mode: 'nextcloud')
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'application/json'
 		)->nextcloud(portal: 'demo');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $inactive->getStatus());

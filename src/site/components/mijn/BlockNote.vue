@@ -103,6 +103,12 @@
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
+				<small
+					v-if="row.note"
+					class="pq-block-note__row-note"
+					data-testid="mijn-block-note-row-note"
+					>{{ row.note }}</small
+				>
 			</li>
 		</ul>
 		<!-- A line may hold links of its own ("op elk moment [intrekken]
@@ -203,7 +209,7 @@
 <script>
 import icons from '../../lib/menuIcons.js'
 import { lineParts } from './blockNotes.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
@@ -455,6 +461,16 @@ export default {
 .pq-block-note__rows li {
 	display: grid;
 	gap: 0.125rem;
+}
+
+/* A row's line under its head ("Gemiddeld 1u 40 deze maand"), small and
+   muted (board conduction/PtTickets "Je afspraken"). */
+.pq-block-note__row-note {
+	font-size: var(--nldesign-website-note-row-note-font-size, 0.8125rem);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
 }
 
 /* The figure as a line (`figureDisplay: bar`): its words at the start, its

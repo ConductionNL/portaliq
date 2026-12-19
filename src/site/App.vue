@@ -74,7 +74,7 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
+				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -674,6 +674,7 @@ import {
 	accountRedirect,
 	loggedInAs,
 	pillLabel,
+	startRedirect,
 } from './lib/accountArea.js'
 import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
@@ -685,7 +686,7 @@ import {
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
-	takeSigninFailed,
+	takeSigninNotices,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -952,13 +953,7 @@ export default {
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
-			siteFormSignInWay: () =>
-				this.sessionKnown && !this.session
-					? formSignInWay(this.site, {
-							authBase: authBaseFrom(resolveApiBase()),
-							t: this.t,
-						})
-					: null,
+			siteFormSignInWay: () => this.formSignInWayNow(),
 		}
 	},
 
@@ -975,8 +970,9 @@ export default {
 			// Bumped when a French or German bundle arrives, so `t` reads it
 			// (site-french-and-german REQ-SFG-002).
 			bundleLoads: 0,
-			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
-			signinFailed: takeSigninFailed(),
+			// A failed sign-in (REQ-BEL-006), or no account on this portal
+			// (REQ-PIS-OBJ-007), that the edge sent back; each read once.
+			...takeSigninNotices(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
@@ -2070,6 +2066,32 @@ export default {
 		},
 
 		/**
+		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinMessage() {
+			return this.signinFailed
+				? this.signinFailedMessage
+				: this.signinNoAccessMessage
+		},
+
+		/**
+		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinNoAccessMessage() {
+			if (!this.signinNoAccess) {
+				return ''
+			}
+			return this.t(
+				'Your account has no access to this portal yet. Ask your contact at {organisation} for access.',
+				{ organisation: String(this.site?.title || '') },
+			)
+		},
+
+		/**
 		 * The portal's header shape, `double` unless it chose `single`.
 		 *
 		 * @return {string} The variant.
@@ -2338,6 +2360,24 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The DigiD way in a form's introduction offers to a visitor who is not
+		 * signed in (board FormStart), or null once the visitor is signed in or
+		 * the session is not known yet.
+		 *
+		 * @return {object|null} The sign-in way, or null.
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-a-form-can-open-with-an-introduction-page-req-fci-001
+		 */
+		formSignInWayNow() {
+			if (!this.sessionKnown || this.session) {
+				return null
+			}
+			return formSignInWay(this.site, {
+				authBase: authBaseFrom(resolveApiBase()),
+				t: this.t,
+			})
+		},
+
 		/**
 		 * Keep the first install offer instead of letting the browser show its
 		 * own bar, and so mount the banner; the banner keeps any later one.
@@ -3354,6 +3394,12 @@ export default {
 		async loadRoute(route, { fresh = false } = {}) {
 			this.signInNeeded = false
 			this.subject = null
+			// A portal without a public start opens its own area at `/`.
+			const start = startRedirect(this.site, route)
+			if (start) {
+				this.replaceRoute(start)
+				route = start
+			}
 			if (this.openPagelessRoute(route)) {
 				return
 			}

@@ -66,24 +66,18 @@ class PortalShell {
 	 * @param PortalSignInText      $signInText      The sign-in page's text.
 	 * @param PortalResidentMenu    $residentMenu    The resident menu's card label, groups and left-out items.
 	 * @param PortalHelp            $help            The help details and section help texts.
-	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
 	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
-	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
-	 * @param PortalBlockNotes      $blockNotes      The portal's notes under contributed blocks.
-	 * @param PortalBlockLayout     $blockLayout     The portal's layout of contributed blocks.
+	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
 		private readonly PortalSignInText $signInText=new PortalSignInText(),
 		private readonly PortalResidentMenu $residentMenu=new PortalResidentMenu(),
 		private readonly PortalHelp $help=new PortalHelp(),
-		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
 		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
-		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
-		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
-		private readonly PortalBlockLayout $blockLayout=new PortalBlockLayout(),
+		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
 	) {
 	}//end __construct()
 
@@ -104,6 +98,8 @@ class PortalShell {
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function project(array $portal): array {
+		$overview = $this->overviewShell->project(portal: $portal);
+
 		return [
 			'authentication' => $this->authentication(portal: $portal),
 			'headerVariant'  => $this->headerVariant(portal: $portal),
@@ -128,47 +124,44 @@ class PortalShell {
 			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
-			'detailsCards'   => (new PortalDetailsCards())->project(cards: ($portal['detailsCards'] ?? null)),
+			'detailsCards' => $overview['detailsCards'],
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
 			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
 			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
 			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
-			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			'greetingActions' => $overview['greetingActions'],
 			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
 			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
 			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
 			// Greet by the session's salutation and name the previous sign-in over it
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => match ($portal['greetingDateLine'] ?? '') {
-				'lastLogin' => 'lastLogin',
-				default     => 'today',
-			},
+			'greetingDateLine' => self::greetingDateLine(portal: $portal),
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
-			'greetingOrganisation' => ($this->greetingActions->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
+			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
-			'greetingCounts' => (new PortalGreetingCounts())->project(counts: ($portal['greetingCounts'] ?? null)),
+			'greetingCounts' => $overview['greetingCounts'],
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
-			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
+			'organisationCard' => $overview['organisationCard'],
 			// The facts the company checks, each with its change link, and the side column's own blocks
 			// (overview-facts-check-and-aside, board kvk/PtHome).
-			'factsCheck'     => $this->organisationCard->project(card: ($portal['factsCheck'] ?? null)),
-			'overviewAside'  => (new PortalOverviewAside())->project(blocks: ($portal['overviewAside'] ?? null)),
+			'factsCheck' => $overview['factsCheck'],
+			'overviewAside' => $overview['overviewAside'],
 			// The portal's own notes under a block an app contributes (an offer, a contract).
-			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
-			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),
+			'blockNotes' => $overview['blockNotes'],
+			'blockLayout' => $overview['blockLayout'],
 			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
-			'overview'       => (new PortalOverview())->project(overview: ($portal['overview'] ?? null)),
+			'overview' => $overview['overview'],
 			// The portal's own head over an open record: status badge, meta line, intro.
-			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
+			'recordHeads' => $overview['recordHeads'],
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
-			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
-			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// The own area without a trail, and a portal whose `/` opens the own area.
+			...self::ownAreaFlags(portal: $portal),
 			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
-			'pageHeads'      => (new PortalPageHeads())->project(heads: ($portal['pageHeads'] ?? null)),
+			'pageHeads' => $overview['pageHeads'],
 			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
 			'headerTools'    => $this->headerTools(tools: ($portal['headerTools'] ?? null)),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
@@ -184,6 +177,22 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * Which line the greeting's date shows: the previous sign-in, or today.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `lastLogin` or `today`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 */
+	private static function greetingDateLine(array $portal): string {
+		return match ($portal['greetingDateLine'] ?? '') {
+			'lastLogin' => 'lastLogin',
+			default     => 'today',
+		};
+	}//end greetingDateLine()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
@@ -607,4 +616,24 @@ class PortalShell {
 
 		return $out;
 	}//end headerTools()
+
+	/**
+	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
+	 * Mijn KVK pages), and a portal without a public start whose `/` opens it (boards
+	 * conduction/PtSignIn, PtHome).
+	 *
+	 * @param array<string, mixed> $portal The portal object.
+	 *
+	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool}
+	 *
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+	 */
+	private static function ownAreaFlags(array $portal): array {
+		return [
+			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true),
+		];
+	}//end ownAreaFlags()
+
 }//end class

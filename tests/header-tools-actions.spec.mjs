@@ -56,3 +56,20 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		assert.deepEqual(tools.actions.map((a) => [a.kind, a.route]), [['notifications', '/mijn/inbox']])
 	})
 }
+
+// At 390 px the person's hexagon dropped under the logo: the tools box is
+// display: contents on a phone, so the bell and the account menu were grid
+// items without an area. They now share one box in the logo row's end cell.
+test('on a phone the bell and the account menu share the logo row', () => {
+	const vue = read('src/site/components/chrome/HeaderTools.vue')
+	const box = vue.match(/<div v-if="session" class="pq-header-tools__session">([\s\S]*?)\n\t\t<\/div>\n\t\t<a\n\t\t\tv-else-if="accountLabel"/)
+	assert.ok(box, 'the signed-in controls sit in one pq-header-tools__session box')
+	assert.match(box[1], /data-testid="site-header-action"/)
+	assert.match(box[1], /data-testid="site-account-menu"/)
+	assert.match(box[1], /data-testid="site-signout"/)
+
+	const css = read('css/site-theme.css')
+	assert.match(css, /\.pq-header-tools__session \{\s*display: contents;/)
+	const phone = css.slice(css.indexOf("THE PHONE HEADER'S SIGNED-IN ROW"))
+	assert.match(phone, /\.pq-header-tools__session \{[^}]*grid-area: account;/)
+})

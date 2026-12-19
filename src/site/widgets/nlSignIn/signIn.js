@@ -175,22 +175,47 @@ export function listedWays(ways, kinds) {
  */
 function listedWay(way) {
 	const listed = {
-		id: String(way?.id ?? '').trim(),
-		mode: String(way?.mode ?? way?.id ?? '').trim(),
-		label: String(way?.label ?? '').trim(),
-		href: String(way?.href ?? '').trim(),
-		form: way?.form === 'email-link' ? 'email-link' : '',
-		authBase: String(way?.authBase ?? '').trim(),
-		portal: String(way?.portal ?? '').trim(),
+		id: wayText(way, 'id'),
+		mode: wayMode(way),
+		label: wayText(way, 'label'),
+		href: wayText(way, 'href'),
+		form: wayForm(way),
+		authBase: wayText(way, 'authBase'),
+		portal: wayText(way, 'portal'),
 		demo: way?.demo === true,
-		title: String(way?.title ?? '').trim(),
-		text: String(way?.text ?? '').trim(),
+		title: wayText(way, 'title'),
+		text: wayText(way, 'text'),
 	}
 	if (listed.id === '' || listed.label === '') {
 		return null
 	}
 	const target = listed.form ? listed.authBase : listed.href
 	return isSitePath(target) ? listed : null
+}
+
+/**
+ * @param {object} way The host's way.
+ * @return {string} The way's mode, falling back to its id when absent.
+ */
+function wayMode(way) {
+	return String(way?.mode ?? way?.id ?? '').trim()
+}
+
+/**
+ * @param {object} way The host's way.
+ * @return {string} `email-link` for an email-link way, else ''.
+ */
+function wayForm(way) {
+	return way?.form === 'email-link' ? 'email-link' : ''
+}
+
+/**
+ * @param {object} way The host's way.
+ * @param {string} key The field.
+ * @return {string} The field as trimmed text, '' when absent.
+ */
+function wayText(way, key) {
+	return String(way?.[key] ?? '').trim()
 }
 
 /**

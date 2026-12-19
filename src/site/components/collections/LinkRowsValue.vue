@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 
 /**
  * The mark per kind, as board conduction/PtTicket draws it: an environment

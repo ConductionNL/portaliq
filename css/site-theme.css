@@ -878,6 +878,12 @@ body:has(.pq-site) {
 	gap: 12px;
 }
 
+/* The signed-in controls' box adds nothing on a wide screen; on a phone it
+   holds them on the logo row (see THE PHONE HEADER'S SIGNED-IN ROW). */
+.pq-header-tools__session {
+	display: contents;
+}
+
 .pq-header-tools__search {
 	position: relative;
 	display: flex;
@@ -3389,14 +3395,18 @@ body:has(.pq-site) {
 /* A resident page's own title (boards MyCases, Berichten, MyAccount,
    MyDetails, Machtigingen): 44px on the page title's line, as the
    overview's greeting; a record's name keeps the 40px of its heading. A set
-   may give these titles their own line (--nldesign-website-account-title-
+   may give these titles their own size (--nldesign-website-account-title-
+   size, else the heading's) and line (--nldesign-website-account-title-
    line-height), falling back to the page title's. */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > h1,
 .pq-site:has(.pq-site__header--designed) .pq-cases > h1,
 .pq-site:has(.pq-site__header--designed)
 	:is(#pq-account-title, #pq-details-title, #pq-access-title) {
 	margin-block-start: 0;
-	font-size: var(--utrecht-heading-1-font-size, 2.75rem);
+	font-size: var(
+		--nldesign-website-account-title-size,
+		var(--utrecht-heading-1-font-size, 2.75rem)
+	);
 	line-height: var(
 		--nldesign-website-account-title-line-height,
 		var(
@@ -3404,6 +3414,9 @@ body:has(.pq-site) {
 			var(--utrecht-heading-1-line-height, revert)
 		)
 	);
+	/* A set whose boards track the title tighter names it (conduction-new:
+	   -0.02em); without the token the title inherits, as before. */
+	letter-spacing: var(--nldesign-website-account-title-letter-spacing, inherit);
 }
 
 /*
@@ -5665,6 +5678,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	h3.ac-footer__menu-title {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+	/* A set may draw the column titles as a small eyebrow (board
+	   commonground/PtFooter: 14px, 800, uppercase, 0.08em, yellow); unset
+	   they keep the heading's weight, colour and case. */
+	font-weight: var(--nldesign-website-footer-heading-font-weight, 700);
+	color: var(--nldesign-website-footer-heading-color, inherit);
+	letter-spacing: var(--nldesign-website-footer-heading-letter-spacing, normal);
+	text-transform: var(--nldesign-website-footer-heading-text-transform, none);
 }
 
 /*
@@ -7536,4 +7556,64 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin-block: 4px 24px;
 	color: var(--nldesign-color-text-muted, CanvasText);
 	font-size: 1.0625rem;
+}
+
+/*
+ * THE PHONE HEADER'S SIGNED-IN ROW (board conduction/PtHeader at 390 px).
+ * The bell and the account menu were grid items without an area, because the
+ * tools box is display: contents. Auto-placement put the bell in the logo
+ * row's end cell and the person's hexagon under the logo, on a row of its
+ * own beside the Menu button's border. The signed-in controls now share one
+ * box in that end cell. The person's name and organisation stay for a
+ * screen reader; the phone shows the initials, as the square did.
+ */
+@media (max-width: 767px) {
+	.pq-site .pq-site__header--designed .pq-header-tools__session {
+		display: flex;
+		grid-area: account;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+		min-inline-size: 0;
+		margin-inline-end: 16px;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__session
+		.pq-header-tools__chip,
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__session
+		.pq-header-tools__signout {
+		margin-inline-end: 0;
+	}
+
+	/* Without a search button the Menu bar and its top border run across
+	   the width, instead of stopping where the empty search cell starts. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools:not(:has(.pq-header-tools__search))
+		.pq-header-tools__menu {
+		grid-column: 1 / -1;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__account-menu
+		:is(.pq-header-tools__who, .pq-header-tools__hint) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__account-menu
+		.pq-header-tools__chevron {
+		display: none;
+	}
 }

@@ -67,7 +67,7 @@ import NoTranslate from '../NoTranslate.vue'
 import { markAround } from '../../lib/markAround.js'
 import { actingFor } from '../e/actingFor.js'
 import { barOptions, barSentence, choiceOf, keepChoice } from './actingForChoice.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008

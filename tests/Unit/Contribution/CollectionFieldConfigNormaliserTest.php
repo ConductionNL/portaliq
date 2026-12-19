@@ -206,4 +206,45 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			actual: $normalised['fieldConfigs']
 		);
 	}//end testALineFieldKeepsItsColumnsAndTotals()
+
+	/**
+	 * A chip column keeps its words and its known tones per value; an unknown
+	 * tone goes, and a column of another render keeps neither.
+	 *
+	 * @return void
+	 */
+	public function testAChipColumnKeepsItsWordsAndKnownTones(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'apps' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'name', 'label' => 'App', 'tones' => ['x' => 'success']],
+							[
+								'field'       => 'enabled',
+								'label'       => 'Status',
+								'render'      => 'chip',
+								'valueLabels' => ['true' => 'Actief', 'false' => 'Uit'],
+								'tones'       => ['true' => 'success', 'false' => 'neutral', 'other' => 'purple'],
+							],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				['field' => 'name', 'label' => 'App'],
+				[
+					'field'       => 'enabled',
+					'label'       => 'Status',
+					'render'      => 'chip',
+					'valueLabels' => ['true' => 'Actief', 'false' => 'Uit'],
+					'tones'       => ['true' => 'success', 'false' => 'neutral'],
+				],
+			],
+			actual: $normalised['fieldConfigs']['apps']['columns']
+		);
+	}//end testAChipColumnKeepsItsWordsAndKnownTones()
 }//end class

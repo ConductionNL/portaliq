@@ -77,7 +77,7 @@ import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { appointmentRows } from './appointmentRows.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge

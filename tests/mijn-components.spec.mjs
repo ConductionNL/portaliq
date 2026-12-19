@@ -19,15 +19,10 @@ import { OPEN_STORAGE_KEY } from '../src/shared/openRecord.js'
 import { fileLine } from '../src/site/components/mijn/documents.js'
 import { blocks } from '../src/site/components/mijn/index.js'
 import { organisationKind } from '../src/site/components/mijn/organisationKind.js'
-import {
-	deadlineBadge,
-	inboxRows,
-	mijnTranslator,
-	receivedInWords,
-	siteHref,
-	taskRows,
-} from '../src/site/components/mijn/rows.js'
+import { deadlineBadge, inboxRows, receivedInWords, taskRows } from '../src/site/components/mijn/rows.js'
+import { siteHref } from '../src/site/components/mijn/siteHref.js'
 import strings from '../src/site/components/mijn/strings.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { collectionIdsFor } from '../src/site/pages/collections/collectionLoader.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance, inState } from './support/page-instance.mjs'

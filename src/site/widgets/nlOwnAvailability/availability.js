@@ -51,20 +51,37 @@ export function rowsByDay(rows, routeParam) {
 	if (!Array.isArray(rows)) {
 		return byDay
 	}
-	const wanted =
-		String(routeParam || '') !== ''
-			? String(routeParam)
-			: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted = wantedEnvironment(rows, routeParam)
 	for (const row of rows) {
-		if (!row || typeof row.date !== 'string') {
-			continue
+		if (isDayRowOf(row, wanted)) {
+			byDay.set(row.date.slice(0, 10), row)
 		}
-		if (wanted !== '' && String(row.environment ?? '') !== wanted) {
-			continue
-		}
-		byDay.set(row.date.slice(0, 10), row)
 	}
 	return byDay
+}
+
+/**
+ * @param {Array<object>} rows The visitor's rows.
+ * @param {string} routeParam The environment id the route carries, or ''.
+ * @return {string} The environment id wanted, '' for any.
+ */
+function wantedEnvironment(rows, routeParam) {
+	if (String(routeParam || '') !== '') {
+		return String(routeParam)
+	}
+	return String(rows.find((row) => row && row.environment)?.environment ?? '')
+}
+
+/**
+ * @param {object} row A row.
+ * @param {string} wanted The environment id wanted, '' for any.
+ * @return {boolean} Whether it is a dated row of that environment.
+ */
+function isDayRowOf(row, wanted) {
+	if (!row || typeof row.date !== 'string') {
+		return false
+	}
+	return wanted === '' || String(row.environment ?? '') === wanted
 }
 
 /**
@@ -75,12 +92,10 @@ export function rowsByDay(rows, routeParam) {
  */
 function uptime(row) {
 	const value = Number(row?.uptimePercent)
-	return row
-		&& row.uptimePercent !== null
-		&& row.uptimePercent !== ''
-		&& Number.isFinite(value)
-		? Math.min(100, Math.max(0, value))
-		: null
+	if (!row || row.uptimePercent === null || row.uptimePercent === '') {
+		return null
+	}
+	return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : null
 }
 
 /**
@@ -163,20 +178,29 @@ export function periodIncidents(days, byDay) {
 	const out = []
 	for (const day of days) {
 		for (const incident of incidentsOf(byDay.get(day))) {
-			const minutes = Number(incident.minutes)
-			out.push({
-				key: `${day}-${incident.startedAt}`,
-				day,
-				startedAt: incident.startedAt,
-				minutes:
-					Number.isFinite(minutes) && incident.minutes !== null
-						? Math.max(0, Math.trunc(minutes))
-						: null,
-				text: typeof incident.text === 'string' ? incident.text.trim() : '',
-			})
+			out.push(incidentEntry(day, incident))
 		}
 	}
 	return out.sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+}
+
+/**
+ * @param {string} day The day.
+ * @param {object} incident One incident of that day.
+ * @return {{key: string, day: string, startedAt: string, minutes: number|null, text: string}} The entry.
+ */
+function incidentEntry(day, incident) {
+	const minutes = Number(incident.minutes)
+	return {
+		key: `${day}-${incident.startedAt}`,
+		day,
+		startedAt: incident.startedAt,
+		minutes:
+			Number.isFinite(minutes) && incident.minutes !== null
+				? Math.max(0, Math.trunc(minutes))
+				: null,
+		text: typeof incident.text === 'string' ? incident.text.trim() : '',
+	}
 }
 
 /**

@@ -108,7 +108,9 @@
 							scope="col"
 							class="utrecht-table__header-cell"
 							:class="{
-								'pq-detail__num': c > 0 && column.render !== 'text',
+								'pq-detail__num':
+									c > 0
+									&& !['text', 'chip'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -126,9 +128,20 @@
 							class="utrecht-table__cell"
 							:class="{
 								'pq-detail__num':
-									c > 0 && table.columns[c].render !== 'text',
+									c > 0
+									&& !['text', 'chip'].includes(
+										table.columns[c].render,
+									),
 							}">
-							{{ cell }}
+							<DataBadge
+								v-if="
+									table.columns[c].render === 'chip' && cell !== ''
+								"
+								:text="cell"
+								:state="table.tones[r][c]" />
+							<template v-else>
+								{{ cell }}
+							</template>
 						</td>
 					</tr>
 				</tbody>
@@ -307,6 +320,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import DataBadge from '../mijn/DataBadge.vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
 import LinkRowsValue from './LinkRowsValue.vue'
@@ -316,7 +330,7 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import {
@@ -374,6 +388,7 @@ export default {
 	name: 'DetailCard',
 
 	components: {
+		DataBadge,
 		DescriptionList,
 		ItemList,
 		LinkRowsValue,
@@ -425,6 +440,9 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		// The fields the card keeps alone; every field when empty (board
+		// commonground/PtStart 'Apps' draws one field of a record with many).
+		only: { type: Array, default: () => [] },
 		/** The fields (and facts, `<field>:<label>`) drawn first, in this order (blockLayout `fieldOrder`). */
 		fieldOrder: { type: Array, default: () => [] },
 		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
@@ -542,7 +560,7 @@ export default {
 			const context = { locale: this.locale, t: this.t }
 			const entries = detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
-				.filter((field) => !this.omit.includes(field.field))
+				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
@@ -644,6 +662,7 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
+				.filter((field) => this.kept(field.field))
 				.map((field) =>
 					lineTable(this.collection, field.field, row, context),
 				)
@@ -709,6 +728,29 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether the block keeps a field: every field without `only`, else
+		 * the fields it names.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		kept(name) {
+			return this.only.length === 0 || this.only.includes(name)
+		},
+
+		/**
+		 * Whether a field reads among the facts: kept and not omitted.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		shown(name) {
+			return !this.omit.includes(name) && this.kept(name)
+		},
+
 		/**
 		 * A `links` field as one entry with its rows, or none without a row.
 		 *

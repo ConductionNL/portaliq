@@ -32,13 +32,53 @@ export function textOf(row, field, collection) {
 	}
 	const value = row?.[field]
 	const word = valueLabel(value, fieldConfigOf(collection, field).valueLabels)
-	if (word !== undefined) {
-		return word
-	}
+	return word !== undefined ? word : plainText(value)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} A finite number or a string as text, '' for anything else.
+ */
+function plainText(value) {
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return String(value)
 	}
 	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * Whether a value is a number the page language should write: finite, with
+ * no value label of its own.
+ *
+ * @param {unknown} value The value.
+ * @param {{locale: string, field: string, collection: object|null}} where The language, field and collection.
+ * @return {boolean} True for a number to format.
+ */
+function isPlainNumber(value, { locale, field, collection }) {
+	return (
+		Boolean(locale)
+		&& typeof value === 'number'
+		&& Number.isFinite(value)
+		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
+			=== undefined
+	)
+}
+
+/**
+ * A number in the page language, plain when Intl refuses the locale.
+ *
+ * @param {number} value The number.
+ * @param {string} locale The page language.
+ * @return {string} The text.
+ */
+function numberInLanguage(value, locale) {
+	try {
+		return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(
+			value,
+		)
+	} catch {
+		return String(value)
+	}
 }
 
 /**
@@ -55,20 +95,8 @@ export function textOf(row, field, collection) {
  */
 export function localText(row, field, collection = null, locale = '') {
 	const value = field ? row?.[field] : undefined
-	if (
-		locale
-		&& typeof value === 'number'
-		&& Number.isFinite(value)
-		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
-			=== undefined
-	) {
-		try {
-			return new Intl.NumberFormat(locale, {
-				maximumFractionDigits: 2,
-			}).format(value)
-		} catch {
-			return String(value)
-		}
+	if (isPlainNumber(value, { locale, field, collection })) {
+		return numberInLanguage(value, locale)
 	}
 	return textOf(row, field, collection)
 }
@@ -110,32 +138,95 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
  */
 export function placeText(row, place, collection = null, locale = '', now = null) {
 	const [field, ...steps] = String(place).split('.')
-	if (steps.length === 0 && Array.isArray(row?.[field])) {
+	if (steps.length === 0) {
+		return fieldText(row, { field, collection, locale, now })
+	}
+	return endText(pathEnd(row?.[field], steps), { locale, now })
+}
+
+/**
+ * @param {object} row The row.
+ * @param {{field: string, collection: object|null, locale: string, now: Date|null}} place The plain field, the collection (for its value labels), the page language and today.
+ * @return {string} A list in words, a day in words with `now`, else the field's text.
+ */
+function fieldText(row, place) {
+	const { field, collection, locale, now } = place
+	if (Array.isArray(row?.[field])) {
 		return listInWords(row[field], locale)
 	}
-	if (steps.length === 0) {
-		return now
-			? sentenceValue(row, field, collection, locale, now)
-			: textOf(row, field, collection)
-	}
-	let value = row?.[field]
+	return now
+		? sentenceValue(row, { field, collection, locale, now })
+		: textOf(row, field, collection)
+}
+
+/**
+ * @param {unknown} start The value the path starts at.
+ * @param {Array<string>} steps The keys to walk.
+ * @return {unknown} The value the path ends on, undefined when it leaves the data.
+ */
+function pathEnd(start, steps) {
+	let value = start
 	for (const step of steps) {
 		if (
 			value === null
 			|| typeof value !== 'object'
 			|| !Object.hasOwn(value, step)
 		) {
-			return ''
+			return undefined
 		}
 		value = value[step]
 	}
+	return value
+}
+
+/**
+ * @param {unknown} value The value a path ends on.
+ * @param {{locale: string, now: Date|null}} reading The page language and today.
+ * @return {string} The number or string as text, '' for anything else.
+ */
+function endText(value, reading) {
 	if (typeof value === 'number' && Number.isFinite(value)) {
-		return locale ? localText({ value }, 'value', null, locale) : String(value)
+		return numberText(value, reading.locale)
 	}
-	if (typeof value !== 'string') {
-		return ''
+	return typeof value === 'string' ? stringEnd(value, reading) : ''
+}
+
+/**
+ * A text end value: trimmed, or read as a sentence value once `now` is known.
+ *
+ * @param {string} value The text.
+ * @param {{locale: string, now: Date|null}} reading The page language and the moment.
+ * @return {string} The text.
+ */
+function stringEnd(value, reading) {
+	const { locale, now } = reading
+	if (!now) {
+		return value.trim()
 	}
-	return now ? sentenceValue({ value }, 'value', null, locale, now) : value.trim()
+	return sentenceValue(
+		{ value },
+		{ field: 'value', collection: null, locale, now },
+	)
+}
+
+/**
+ * @param {number} value A finite number.
+ * @param {string} locale The page language.
+ * @return {string} The number in the page language, plain without one.
+ */
+function numberText(value, locale) {
+	return locale ? localText({ value }, 'value', null, locale) : String(value)
+}
+
+/**
+ * @param {unknown} value A list entry.
+ * @return {boolean} Whether it is a string or a finite number.
+ */
+function isListText(value) {
+	return (
+		typeof value === 'string'
+		|| (typeof value === 'number' && Number.isFinite(value))
+	)
 }
 
 /**
@@ -150,11 +241,7 @@ export function placeText(row, place, collection = null, locale = '', now = null
  */
 export function listInWords(values, locale = '') {
 	const texts = (Array.isArray(values) ? values : [])
-		.filter(
-			(value) =>
-				typeof value === 'string'
-				|| (typeof value === 'number' && Number.isFinite(value)),
-		)
+		.filter(isListText)
 		.map((value) => String(value).trim())
 		.filter(Boolean)
 	if (texts.length < 2) {
@@ -164,6 +251,17 @@ export function listInWords(values, locale = '') {
 		textLanguage(locale, MIJN_LANGUAGES)
 	]
 	return `${texts.slice(0, -1).join(', ')} ${and} ${texts[texts.length - 1]}`
+}
+
+/**
+ * @param {object} row The row.
+ * @param {string} [field] The field that holds the name.
+ * @return {Array<string>} The words of the name, none without one.
+ */
+function nameWords(row, field) {
+	const value = field ? row?.[field] : undefined
+	const name = Array.isArray(value) ? value[0] : value
+	return typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
 }
 
 /**
@@ -177,10 +275,7 @@ export function listInWords(values, locale = '') {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-a-persons-initials-instead-of-a-date
  */
 export function initialsOf(row, field) {
-	const value = field ? row?.[field] : undefined
-	const name = Array.isArray(value) ? value[0] : value
-	const words =
-		typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
+	const words = nameWords(row, field)
 	if (words.length === 0) {
 		return ''
 	}
@@ -229,22 +324,39 @@ export function listItemsOf(row, field) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
  */
 export function titled(row, block, collection = null, locale = '') {
-	const template =
-		typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
-	if (template !== '') {
-		let complete = true
-		const text = template.replace(PLACE, (match, name) => {
-			const value = placeText(row, name, collection, locale)
-			if (value === '') {
-				complete = false
-			}
-			return value
-		})
-		if (complete) {
-			return text.trim()
-		}
+	const template = titleTemplateOf(block)
+	const filled =
+		template === '' ? null : fillTitle(template, { row, collection, locale })
+	if (filled !== null) {
+		return filled
 	}
 	return joined(row, block?.titleFields, ' · ', collection)
+}
+
+/**
+ * @param {object} block The block.
+ * @return {string} Its title template, '' without one.
+ */
+function titleTemplateOf(block) {
+	return typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
+}
+
+/**
+ * @param {string} template The title template.
+ * @param {{row: object, collection: object|null, locale: string}} reading The row, the collection and the page language.
+ * @return {string|null} The title, null when a name in the template has no value.
+ */
+function fillTitle(template, reading) {
+	const { row, collection, locale } = reading
+	let complete = true
+	const text = template.replace(PLACE, (match, name) => {
+		const value = placeText(row, name, collection, locale)
+		if (value === '') {
+			complete = false
+		}
+		return value
+	})
+	return complete ? text.trim() : null
 }
 
 /**
@@ -272,6 +384,20 @@ export function toneOf(row, block) {
 }
 
 /**
+ * The block's own words for a status value, or undefined.
+ *
+ * @param {unknown} value The status value.
+ * @param {object|undefined} labels The block's `statusLabels`.
+ * @return {string|undefined} The label.
+ */
+function ownStatusLabel(value, labels) {
+	if (!labels || typeof labels !== 'object') {
+		return undefined
+	}
+	return value === undefined || value === null ? undefined : labels[String(value)]
+}
+
+/**
  * A row's status in words: the block's own word for the stored value
  * (`statusLabels`, for a status the collection has no words for, such as a
  * looked-up one: "Ingeleverd" for `submitted`), else the field's text.
@@ -284,12 +410,7 @@ export function toneOf(row, block) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
  */
 export function statusText(row, block, collection = null, locale = '') {
-	const value = row?.[block?.statusField]
-	const labels = block?.statusLabels
-	const own =
-		labels && typeof labels === 'object' && value !== undefined && value !== null
-			? labels[String(value)]
-			: undefined
+	const own = ownStatusLabel(row?.[block?.statusField], block?.statusLabels)
 	if (typeof own === 'string' && own.trim() !== '') {
 		return own.trim()
 	}
@@ -372,6 +493,21 @@ export function dayTitleOf(row, block, locale = '', now = new Date()) {
 }
 
 /**
+ * @param {unknown} raw The row's value.
+ * @param {{asDay: string|undefined, locale: string, now: Date}} reading The `:day` marker (when the value reads as a day), the page language and today.
+ * @return {string} The value in words, '' when it has none.
+ */
+function rowLabelValue(raw, reading) {
+	const { asDay, locale, now } = reading
+	if (asDay) {
+		return fullDay(raw, locale, { now, lower: true })
+	}
+	return raw === null || raw === undefined || typeof raw === 'object'
+		? ''
+		: String(raw).trim()
+}
+
+/**
  * The words on a row action's button in a dated row: its `rowLabel` with
  * each `{field}` filled from the row, `{field:day}` as the day in words in
  * the middle of a sentence ("Inschrijven voor dinsdag 6 oktober"); its
@@ -385,29 +521,76 @@ export function dayTitleOf(row, block, locale = '', now = new Date()) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
  */
 export function rowActionLabel(action, row, locale = '', now = new Date()) {
-	const fallback = String(action?.label || action?.id || '')
-	const template =
-		typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
+	const fallback = actionWords(action)
+	const template = rowLabelTemplate(action)
 	if (template === '') {
 		return fallback
 	}
+	return fillRowLabel(template, { row, locale, now }) ?? fallback
+}
+
+/**
+ * @param {object} action The resolved row action.
+ * @return {string} Its `label`, else its id, '' without either.
+ */
+function actionWords(action) {
+	return String(action?.label || action?.id || '')
+}
+
+/**
+ * @param {object} action The resolved row action.
+ * @return {string} Its `rowLabel`, '' without one.
+ */
+function rowLabelTemplate(action) {
+	return typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
+}
+
+/**
+ * @param {string} template The row label.
+ * @param {{row: object, locale: string, now: Date}} reading The row, the page language and today.
+ * @return {string|null} The label filled from the row, null when a place is empty.
+ */
+function fillRowLabel(template, reading) {
+	const { row, locale, now } = reading
 	let complete = true
 	const text = template.replace(
 		/\{([A-Za-z_][A-Za-z0-9_]*)(:day)?\}/g,
 		(match, name, asDay) => {
-			const raw = row?.[name]
-			const value = asDay
-				? fullDay(raw, locale, { now, lower: true })
-				: raw === null || raw === undefined || typeof raw === 'object'
-					? ''
-					: String(raw).trim()
+			const value = rowLabelValue(row?.[name], { asDay, locale, now })
 			if (value === '') {
 				complete = false
 			}
 			return value
 		},
 	)
-	return complete ? text : fallback
+	return complete ? text : null
+}
+
+/**
+ * The sub line template for a row: the one for its status, else the block's.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {string|undefined} The template.
+ */
+function subtitleTemplateOf(row, block) {
+	const own = block?.subtitleTemplates
+	const status = String(row?.[block?.statusField] ?? '')
+	return hasStatusTemplate(own, status) ? own[status] : block?.subtitleTemplate
+}
+
+/**
+ * @param {unknown} own The block's `subtitleTemplates`.
+ * @param {string} status The row's stored status.
+ * @return {boolean} Whether the block has a template for that status.
+ */
+function hasStatusTemplate(own, status) {
+	return (
+		Boolean(own)
+		&& typeof own === 'object'
+		&& status !== ''
+		&& Object.hasOwn(own, status)
+	)
 }
 
 /**
@@ -433,35 +616,41 @@ export function subtitleOf(
 	locale = '',
 	now = new Date(),
 ) {
-	const own = block?.subtitleTemplates
-	const status = String(row?.[block?.statusField] ?? '')
-	let template = block?.subtitleTemplate
-	if (
-		own
-		&& typeof own === 'object'
-		&& status !== ''
-		&& Object.hasOwn(own, status)
-	) {
-		template = own[status]
-	}
-	if (typeof template !== 'string' || template.trim() === '') {
+	const template = subtitleTemplateOf(row, block)
+	if (!hasSentence(template)) {
 		return ''
 	}
 	return template
 		.split(' · ')
-		.map((part) => {
-			let complete = true
-			const text = part.replace(PLACE, (match, name) => {
-				const value = sentenceValue(row, name, collection, locale, now)
-				if (value === '') {
-					complete = false
-				}
-				return value
-			})
-			return complete ? text.trim() : ''
-		})
+		.map((part) => filledPart(part, { row, collection, locale, now }))
 		.filter(Boolean)
 		.join(' · ')
+}
+
+/**
+ * @param {unknown} template A sub line template.
+ * @return {boolean} Whether it is a template with words.
+ */
+function hasSentence(template) {
+	return typeof template === 'string' && template.trim() !== ''
+}
+
+/**
+ * @param {string} part One part of the sentence.
+ * @param {{row: object, collection: object|null, locale: string, now: Date}} reading The row, the collection, the page language and today.
+ * @return {string} The part filled from the row, '' when a name in it has no value.
+ */
+function filledPart(part, reading) {
+	const { row, collection, locale, now } = reading
+	let complete = true
+	const text = part.replace(PLACE, (match, name) => {
+		const value = sentenceValue(row, { field: name, collection, locale, now })
+		if (value === '') {
+			complete = false
+		}
+		return value
+	})
+	return complete ? text.trim() : ''
 }
 
 /**
@@ -469,30 +658,38 @@ export function subtitleOf(
  * day in words, anything else as `localText`.
  *
  * @param {object} row The row.
- * @param {string} field The field.
- * @param {object} [collection] The collection, for its value labels.
- * @param {string} [locale] The page language.
- * @param {Date} now Today.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field, the collection (for its value labels), the page language and today.
  * @return {string} The text.
  */
-function sentenceValue(row, field, collection, locale, now) {
+function sentenceValue(row, place) {
+	const { field, collection, locale, now } = place
 	if (field.includes('.')) {
 		return placeText(row, field, collection, locale, now)
 	}
-	const value = row?.[field]
-	if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value.trim())) {
-		const day = /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
-			? new Date(`${value.trim()}T00:00:00`)
-			: new Date(value.trim())
-		if (!Number.isNaN(day.getTime())) {
-			const options = { day: 'numeric', month: 'long' }
-			if (day.getFullYear() !== now.getFullYear()) {
-				options.year = 'numeric'
-			}
-			return day.toLocaleDateString(formatTag(locale, MIJN_LANGUAGES), options)
+	const day = isoDay(row?.[field])
+	if (day !== null) {
+		const options = { day: 'numeric', month: 'long' }
+		if (day.getFullYear() !== now.getFullYear()) {
+			options.year = 'numeric'
 		}
+		return day.toLocaleDateString(formatTag(locale, MIJN_LANGUAGES), options)
 	}
 	return localText(row, field, collection, locale)
+}
+
+/**
+ * @param {unknown} value A row's value.
+ * @return {Date|null} The day when it is an ISO date or date-time, else null.
+ */
+function isoDay(value) {
+	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(T|$)/.test(value.trim())) {
+		return null
+	}
+	const text = value.trim()
+	const day = /^\d{4}-\d{2}-\d{2}$/.test(text)
+		? new Date(`${text}T00:00:00`)
+		: new Date(text)
+	return Number.isNaN(day.getTime()) ? null : day
 }
 
 /**
@@ -520,6 +717,32 @@ export function amountOf(row, block, locale = '') {
 }
 
 /**
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {unknown} The row's date for the line, '' without a field.
+ */
+function overlineValue(row, block) {
+	const field = block?.overlineDateField
+	return field ? row?.[field] : ''
+}
+
+/**
+ * @param {string} value The row's date.
+ * @param {{tr?: (key: string) => string, locale?: string, now: Date}} context The translator, the page language and today.
+ * @return {string} "Today" on today, else the day in words.
+ */
+function overlineDay(value, context) {
+	const { now } = context
+	if (!value) {
+		return ''
+	}
+	if (!isToday(value, now)) {
+		return weekdayDay(value, context.locale, now)
+	}
+	return typeof context.tr === 'function' ? context.tr('Today') : 'Today'
+}
+
+/**
  * The line above a dated row's title (`overlineDateField`,
  * `overlineFields`): the day in words, "Vandaag" on today, then the fields
  * joined by a dot: "Vandaag · Nederlands", "Vrijdag 2 okt · Economie"
@@ -535,16 +758,7 @@ export function amountOf(row, block, locale = '') {
  */
 export function overlineOf(row, block, collection = null, context = {}) {
 	const now = context.now || new Date()
-	const field = block?.overlineDateField
-	const value = field ? row?.[field] : ''
-	let day = ''
-	if (value) {
-		day = isToday(value, now)
-			? typeof context.tr === 'function'
-				? context.tr('Today')
-				: 'Today'
-			: weekdayDay(value, context.locale, now)
-	}
+	const day = overlineDay(overlineValue(row, block), { ...context, now })
 	return [day, joined(row, block?.overlineFields, ' · ', collection)]
 		.filter(Boolean)
 		.join(' · ')
@@ -563,13 +777,31 @@ export function overlineOf(row, block, collection = null, context = {}) {
  */
 export function statusNoteOf(row, block, collection = null) {
 	const own = ownStatusNote(row, block)
-	const field = own ? own.field : block?.statusNoteField
-	const atField = own ? own.atField : block?.statusNoteAtField
+	const { field, atField } = noteFields(own, block)
 	return {
 		statusNote: textOf(row, field, collection),
 		statusNoteAt: atField ? String(row?.[atField] ?? '').trim() : '',
-		statusNoteTemplate: typeof own?.template === 'string' ? own.template : '',
+		statusNoteTemplate: templateOf(own),
 	}
+}
+
+/**
+ * @param {object|null} own The block's own status note.
+ * @param {object} block The block.
+ * @return {{field: string, atField: string}} The fields of the note and of its time.
+ */
+function noteFields(own, block) {
+	return own
+		? { field: own.field, atField: own.atField }
+		: { field: block?.statusNoteField, atField: block?.statusNoteAtField }
+}
+
+/**
+ * @param {object|null} own The block's own status note.
+ * @return {string} Its template, '' without one.
+ */
+function templateOf(own) {
+	return typeof own?.template === 'string' ? own.template : ''
 }
 
 /**
@@ -617,7 +849,15 @@ export function numberOf(value) {
 	if (typeof value === 'number') {
 		return Number.isFinite(value) ? value : null
 	}
-	if (typeof value !== 'string' || value.trim() === '') {
+	return typeof value === 'string' ? numberOfText(value) : null
+}
+
+/**
+ * @param {string} value A text.
+ * @return {number|null} The number it holds, a decimal comma allowed.
+ */
+function numberOfText(value) {
+	if (value.trim() === '') {
 		return null
 	}
 	const number = Number(value.trim().replace(',', '.'))
@@ -743,6 +983,20 @@ export function segmentsOf(row, block) {
 }
 
 /**
+ * @param {object|undefined} values The block's `switchValues`.
+ * @param {unknown} field The block's status field.
+ * @return {boolean} Whether the block names a status field and an `on` and an `off` value.
+ */
+function isSwitch(values, field) {
+	return (
+		Boolean(values)
+		&& typeof field === 'string'
+		&& typeof values.on === 'string'
+		&& typeof values.off === 'string'
+	)
+}
+
+/**
  * Whether a dated row draws its status as a switch (`switchValues`), and
  * which way it stands: 'on' or 'off' when the row's status field holds one
  * of the block's two values, '' otherwise (the row keeps its pill and its
@@ -756,12 +1010,7 @@ export function segmentsOf(row, block) {
 export function switchOf(row, block) {
 	const values = block?.switchValues
 	const field = block?.statusField
-	if (
-		!values
-		|| typeof field !== 'string'
-		|| typeof values.on !== 'string'
-		|| typeof values.off !== 'string'
-	) {
+	if (!isSwitch(values, field)) {
 		return ''
 	}
 	const value = row?.[field]

@@ -69,6 +69,14 @@ export function toSuggestions(body) {
 }
 
 /**
+ * @param {...unknown} values Candidates, in order of preference.
+ * @return {string} The first truthy one as text, else ''.
+ */
+function firstText(...values) {
+	return String(values.find(Boolean) || '')
+}
+
+/**
  * One row as a suggestion, or null for a row with no title or no id.
  *
  * @param {object|null} row One row of the answer.
@@ -76,8 +84,8 @@ export function toSuggestions(body) {
  */
 function suggestionOf(row) {
 	const self = row?.['@self'] || {}
-	const id = String(self.id || row?.id || '')
-	const title = String(row?.name || row?.title || self.name || '').trim()
+	const id = firstText(self.id, row?.id)
+	const title = firstText(row?.name, row?.title, self.name).trim()
 	return id !== '' && title !== '' ? { id, title, kind: resultKind(row) } : null
 }
 

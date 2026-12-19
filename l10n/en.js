@@ -35,7 +35,8 @@ OC.L10N.register(
         "_kept for %n day_::_kept for %n days_": ["kept for %n day","kept for %n days"],
         "_%n recording exists_::_%n recordings exist_": ["%n recording exists","%n recordings exist"],
         "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": ["Recordings are kept for %n day, then deleted with the raw events.","Recordings are kept for %n days, then deleted with the raw events."],
-        "_in %n day_::_in %n days_": ["in %n day","in %n days"]
+        "_in %n day_::_in %n days_": ["in %n day","in %n days"],
+        "_%n object was installed before changes were recorded. Replacing it also overwrites any change made to it._::_%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them._": ["%n object was installed before changes were recorded. Replacing it also overwrites any change made to it.","%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them."]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -32,6 +32,16 @@ export function isFactListFieldOf(collection, field) {
 }
 
 /**
+ * Whether a value is a string with more than whitespace in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a filled string.
+ */
+function isFilledText(value) {
+	return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
  * The fact's label in the page language: `labels[<language>]`, else `label`.
  *
  * @param {object} fact The fact.
@@ -42,11 +52,8 @@ function labelOf(fact, locale) {
 	const language = String(locale || '')
 		.toLowerCase()
 		.split(/[-_]/)[0]
-	const own =
-		fact.labels && typeof fact.labels === 'object'
-			? fact.labels[language]
-			: undefined
-	const label = typeof own === 'string' && own.trim() !== '' ? own : fact.label
+	const own = fact.labels?.[language]
+	const label = isFilledText(own) ? own : fact.label
 	return typeof label === 'string' ? label.trim() : ''
 }
 
@@ -95,32 +102,82 @@ export function factEntries(field, value, { locale, t }) {
 	}
 	const entries = []
 	for (const fact of value.slice(0, MAX_FACTS)) {
-		if (!fact || typeof fact !== 'object' || Array.isArray(fact)) {
-			continue
+		const shown = factShown(fact, { locale, t })
+		if (shown) {
+			entries.push({
+				field: `${field}.${entries.length}`,
+				of: field,
+				name: String(fact.label || '').trim(),
+				...shown,
+			})
 		}
-		const label = labelOf(fact, locale)
-		const raw = fact.value
-		if (label === '' || !['string', 'number', 'boolean'].includes(typeof raw)) {
-			continue
-		}
-		const render = RENDERS.has(fact.render) ? fact.render : 'text'
-		const text =
-			render === 'date'
-				? longDate(raw, locale)
-				: formatCell(raw, render, { locale, t })
-		if (text === '') {
-			continue
-		}
-		entries.push({
-			field: `${field}.${entries.length}`,
-			of: field,
-			name: String(fact.label || '').trim(),
-			label,
-			text,
-			render,
-		})
 	}
 	return entries
+}
+
+/**
+ * What a fact shows: its label, text and render; null when it shows nothing.
+ *
+ * @param {unknown} fact The fact.
+ * @param {{locale: string, t: Function}} context The page language and translator.
+ * @return {{label: string, text: string, render: string}|null} What it shows.
+ */
+function factShown(fact, { locale, t }) {
+	if (!isPlainObject(fact)) {
+		return null
+	}
+	const label = labelOf(fact, locale)
+	const raw = fact.value
+	if (!isPlainValue(raw) || label === '') {
+		return null
+	}
+	const render = renderOf(fact)
+	const text = factText(raw, render, { locale, t })
+	return text === '' ? null : { label, text, render }
+}
+
+/**
+ * How a fact is rendered.
+ *
+ * @param {{render?: string}} fact The fact.
+ * @return {string} A known render, else 'text'.
+ */
+function renderOf(fact) {
+	return RENDERS.has(fact.render) ? fact.render : 'text'
+}
+
+/**
+ * Whether a value is a plain (non-array) object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Whether a value is a string, number or boolean.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain value.
+ */
+function isPlainValue(value) {
+	return ['string', 'number', 'boolean'].includes(typeof value)
+}
+
+/**
+ * A fact's value as text in its render.
+ *
+ * @param {string|number|boolean} raw The value.
+ * @param {string} render How to write it.
+ * @param {{locale: string, t: Function}} context The page language and translator.
+ * @return {string} The text.
+ */
+function factText(raw, render, { locale, t }) {
+	return render === 'date'
+		? longDate(raw, locale)
+		: formatCell(raw, render, { locale, t })
 }
 
 /**

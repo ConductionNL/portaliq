@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\Identity\WaitingAccountJoin
  * @uses   \OCA\Portaliq\Service\AccountLoginRun
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Identity\PortalAccountProvisioner::class)]
 class PortalAccountUpdateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/../../Fixtures/Golden/portal-account-updates.json';

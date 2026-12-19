@@ -766,7 +766,7 @@ import NotificationSettings from '../../components/inbox/NotificationSettings.vu
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
-import { siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import {
 	aboutOf,
 	actionOf,

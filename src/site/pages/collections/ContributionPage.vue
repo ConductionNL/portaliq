@@ -220,7 +220,9 @@
 				<GridFreeWidget
 					v-if="part.widget"
 					:widget="part.widget"
-					:portal="String((portal && portal.slug) || '')" />
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
 				<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -238,7 +240,9 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
@@ -462,6 +466,49 @@
 								data-testid="contribution-page-search"
 								@input="searchTable(item, $event.target.value)" />
 						</div>
+						<!-- The rows as a file (blockLayout `export`, board
+				     conduction/PtTickets 'Exporteren'): what the tab, the search
+				     and the filters keep, every row of it. -->
+						<button
+							v-if="item.block.export && groupsOf(item).length === 0"
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
+							data-testid="contribution-page-export"
+							@click="exportTable(item)">
+							{{ item.block.export.label }}
+						</button>
+						<!-- Choice filters over the rows (blockLayout `filters`, board
+				     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
+				     choice keeps every row, the others are the rows' own values. -->
+						<div
+							v-if="item.block.filters && groupsOf(item).length === 0"
+							class="pq-contribution-page__filters"
+							data-testid="contribution-page-filters">
+							<select
+								v-for="filter in item.block.filters"
+								:key="filter.field"
+								class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+								:aria-label="filter.label"
+								:value="chosenOf(item, filter.field)"
+								:data-testid="`contribution-page-filter-${filter.field}`"
+								@change="
+									chooseFilter(
+										item,
+										filter.field,
+										$event.target.value,
+									)
+								">
+								<option value="">
+									{{ filter.label }}
+								</option>
+								<option
+									v-for="choice in filterChoicesOf(item, filter)"
+									:key="choice.value"
+									:value="choice.value">
+									{{ choice.text }}
+								</option>
+							</select>
+						</div>
 						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 						<PdfDownloadButton
 							v-if="item.collection.exportPdf === true"
@@ -481,7 +528,7 @@
 								{{ group.label || tr('Other') }}
 							</h3>
 							<CollectionTable
-								:collection="item.collection"
+								:collection="tableCollectionOf(item)"
 								:objects="group.rows"
 								:loading="loadedOf(item.collection).loading"
 								:selectable="true"
@@ -493,6 +540,8 @@
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
+								:cellLine="cellLineOf(item)"
+								:tiles="item.block.display === 'tiles'"
 								@select="select(item.collection, $event)"
 								@rowAction="
 									(action, row) => onRowAction(item, action, row)
@@ -500,7 +549,7 @@
 						</template>
 						<CollectionTable
 							v-if="groupsOf(item).length === 0"
-							:collection="item.collection"
+							:collection="tableCollectionOf(item)"
 							:objects="tableWindow(item).rows"
 							:loading="loadedOf(item.collection).loading"
 							:selectable="true"
@@ -512,6 +561,8 @@
 							:t="tr"
 							:locale="lang"
 							:rowsLayout="listLayoutOf(item)"
+							:cellLine="cellLineOf(item)"
+							:tiles="item.block.display === 'tiles'"
 							@select="select(item.collection, $event)"
 							@rowAction="
 								(action, row) => onRowAction(item, action, row)
@@ -576,6 +627,7 @@
 							:display="item.block.display || ''"
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
+							:only="item.block.only || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
@@ -946,7 +998,9 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 			</div>
@@ -1014,7 +1068,11 @@ import {
 } from '../../../shared/recordPage.js'
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
-import { rowIdOf } from '../../components/collections/cells.js'
+import {
+	deriveColumns,
+	formatCell,
+	rowIdOf,
+} from '../../components/collections/cells.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1034,15 +1092,20 @@ import {
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
-import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	cellLineIn,
+	columnsPicked,
 	openingRow,
 	pageParts,
+	rowsIn,
 	rowsInTab,
 	rowsMatching,
+	rowsWhere,
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
@@ -1061,6 +1124,8 @@ import {
 	recordHeadFor,
 	trailCurrentOf,
 } from '../../lib/recordHead.js'
+import { csvFileName, tableCsv } from '../../lib/tableExport.js'
+import { filterChoices, rowsChosen } from '../../lib/tableFilters.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1113,6 +1178,17 @@ function sessionStore() {
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
  */
+/**
+ * What a resident chose over the page's tables, each by block index: the
+ * limited tables to see whole, the tab shown, the words typed in the search
+ * field and the value each choice filter keeps, per field.
+ *
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object}}
+ */
+function tableChoices() {
+	return { expanded: {}, chosenTabs: {}, searchQueries: {}, chosenFilters: {} }
+}
+
 export default {
 	name: 'ContributionPage',
 
@@ -1171,6 +1247,8 @@ export default {
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
 		homeHeading: { type: Boolean, default: false },
+		/** Whether the portal's side-column notes stay off (the declared overview that has its own side column). */
+		withoutAsideNotes: { type: Boolean, default: false },
 		/** The navigation entry: `key`, `label`, `page`, `contribution`. */
 		entry: { type: Object, default: null },
 		/** The page, when no entry carries it. */
@@ -1213,12 +1291,8 @@ export default {
 			busyRow: null,
 			recordNotFound: false,
 			target: this.openRecord,
-			// The limited tables a resident asked to see whole, by block index.
-			expanded: {},
-			// The tab each table with tabs shows, by block index.
-			chosenTabs: {},
-			// What the resident typed in a table's search field, per block.
-			searchQueries: {},
+			// What the resident chose over each table, by block index.
+			...tableChoices(),
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -1240,6 +1314,28 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
+		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
+		 * the live widgets of a grid cell or a side note read their rows from it.
+		 *
+		 * @return {object|null} The context.
+		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 */
+		mijnContext() {
+			if (!this.session || !this.api) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * Whether the page draws a steps block, which then holds the case's
 		 * button at the current step instead of the case block.
@@ -1412,6 +1508,17 @@ export default {
 		},
 
 		/**
+		 * The portal's notes this page may draw in its side column: none on a
+		 * block of the declared overview that lays out its own side column.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+		 */
+		asideNoteSource() {
+			return this.withoutAsideNotes ? [] : this.portal?.blockNotes
+		},
+
+		/**
 		 * The portal's notes for the side column, for the blocks on screen.
 		 *
 		 * @return {Array<object>}
@@ -1428,7 +1535,7 @@ export default {
 			)
 			return (
 				asideNotesFor(
-					this.portal?.blockNotes,
+					this.asideNoteSource,
 					{
 						app: this.currentContribution?.app || '',
 						blocks: this.visibleBlocks.map((item) => ({
@@ -2666,6 +2773,74 @@ export default {
 		},
 
 		/**
+		 * The collection a table block draws, with the columns the block picks.
+		 *
+		 * @param {object} item The table block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 */
+		tableCollectionOf(item) {
+			return columnsPicked(item.collection, item.block.columns)
+		},
+
+		/**
+		 * The rows of a table in its chosen tab that hold the search and the
+		 * chosen filters, before its order and its limit.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		tableRowsChosen(item) {
+			const matched = rowsMatching(
+				rowsInTab(
+					item.block.tabs,
+					rowsWhere(item.block.where, this.rowsOf(item)),
+					this.chosenTabs[item.index],
+				),
+				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
+			return rowsChosen(matched, {
+				filters: item.block.filters,
+				chosen: this.chosenFilters[item.index],
+			})
+		},
+
+		/**
+		 * Downloads the rows a table holds for the chosen tab, search and
+		 * filters, all of them and in its order, as CSV with the table's
+		 * columns and its words for each cell.
+		 *
+		 * @param {object} item The table block.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+		 */
+		exportTable(item) {
+			const rows = sortRows(
+				this.tableRowsChosen(item),
+				listOrder(item.block, item.collection),
+			)
+			const collection = this.tableCollectionOf(item)
+			const options = { locale: this.lang, t: this.tr }
+			const csv = tableCsv(rows, {
+				columns: deriveColumns(collection, rows),
+				cellText: (row, column) =>
+					formatCell(row?.[column.field], column.render, {
+						...options,
+						valueLabels: column.valueLabels,
+					}),
+			})
+			const url = URL.createObjectURL(
+				new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+			)
+			const link = document.createElement('a')
+			link.href = url
+			link.download = csvFileName(item.block.label || collection?.label || '')
+			link.click()
+			URL.revokeObjectURL(url)
+		},
+
+		/**
 		 * The rows a table shows: in its declared order, at most its limit
 		 * until the resident asks for the rest.
 		 *
@@ -2675,14 +2850,7 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const rows = rowsMatching(
-				rowsInTab(
-					item.block.tabs,
-					this.rowsOf(item),
-					this.chosenTabs[item.index],
-				),
-				item.block.search ? this.searchQueries[item.index] || '' : '',
-			)
+			const rows = this.tableRowsChosen(item)
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
@@ -3053,8 +3221,9 @@ export default {
 		},
 
 		/**
-		 * How a table's rows read when the portal draws it as a list, or null
-		 * for the table (zuidwaard/PtInvoices: Al je facturen aside).
+		 * How a table's rows read when the portal draws it as a list or as
+		 * tiles, or null for the table (zuidwaard/PtInvoices: Al je facturen
+		 * aside; commonground/PtStart: Gezondheid van je omgeving).
 		 *
 		 * @param {object} item The resolved block.
 		 * @return {object|null}
@@ -3062,9 +3231,67 @@ export default {
 		 */
 		listLayoutOf(item) {
 			const rows = item.block?.rows
-			return item.block?.display === 'list' && rows && typeof rows === 'object'
-				? rows
-				: null
+			// A declared overview block keeps its translations; a blockLayout
+			// entry arrives with them merged, so reading them again is a no-op.
+			if (!['list', 'tiles'].includes(item.block?.display)) {
+				return null
+			}
+			return rowsIn(rows, this.lang)
+		},
+
+		/**
+		 * The value a table's choice filter keeps, '' for every row.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		chosenOf(item, field) {
+			return this.chosenFilters[item.index]?.[field] || ''
+		},
+
+		/**
+		 * Keep the rows with this value in a filter's field ('' keeps every row).
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @param {string} value The chosen value.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		chooseFilter(item, field, value) {
+			this.chosenFilters = {
+				...this.chosenFilters,
+				[item.index]: { ...this.chosenFilters[item.index], [field]: value },
+			}
+		},
+
+		/**
+		 * The values a choice filter offers: those the table's rows hold.
+		 *
+		 * @param {object} item The table block.
+		 * @param {{field: string}} filter The filter.
+		 * @return {Array<{value: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		filterChoicesOf(item, filter) {
+			return filterChoices(filter, {
+				rows: this.rowsOf(item),
+				collection: item.collection,
+				locale: this.lang,
+			})
+		},
+
+		/**
+		 * The line a table draws under each row's first cell, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(item) {
+			return cellLineIn(item.block, this.lang)
 		},
 
 		rowsProps(item) {
@@ -3339,6 +3566,18 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--pq-space-sm, 0.5rem);
+}
+
+.pq-contribution-page__filter {
+	inline-size: auto;
+	max-inline-size: 100%;
+}
+
 .pq-contribution-page__search {
 	margin-block: 0 var(--nldesign-spacing-md, 12px);
 }

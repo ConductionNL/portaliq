@@ -29,7 +29,14 @@ test('an outlined button reads its own ink over the vendored !important', () => 
 test('a resident list page opens with a 44px title on the page title line', () => {
 	assert.match(
 		css,
-		/:is\(#pq-account-title, #pq-details-title, #pq-access-title\) \{ margin-block-start: 0; font-size: var\(--utrecht-heading-1-font-size, 2\.75rem\); line-height: var\( --nldesign-website-account-title-line-height, var\( --nldesign-website-page-title-line-height,/,
+		/:is\(#pq-account-title, #pq-details-title, #pq-access-title\) \{ margin-block-start: 0; font-size: var\( --nldesign-website-account-title-size, var\(--utrecht-heading-1-font-size, 2\.75rem\) \); line-height: var\( --nldesign-website-account-title-line-height, var\( --nldesign-website-page-title-line-height,/,
+	)
+})
+
+test('a resident page title takes the set tracking, else inherits (boards conduction/PtTickets, PtEnvironment)', () => {
+	assert.match(
+		css,
+		/:is\(#pq-account-title, #pq-details-title, #pq-access-title\) \{[^}]*letter-spacing: var\(--nldesign-website-account-title-letter-spacing, inherit\); \}/,
 	)
 })
 

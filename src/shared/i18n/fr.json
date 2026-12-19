@@ -4,6 +4,7 @@
 	"Log in to view your information.": "Connectez-vous pour voir vos informations.",
 	"Log in with {provider}": "Se connecter avec {provider}",
 	"Signing in did not work. Try again or choose another way in.": "La connexion n'a pas abouti. Réessayez ou choisissez un autre moyen de connexion.",
+	"Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Votre compte n'a pas encore accès à ce portail. Demandez l'accès à votre contact chez {organisation}.",
 	"No login method is configured for this organisation yet.": "Aucun moyen de connexion n'est encore configuré pour cette organisation.",
 	"Dev-login (test)": "Connexion de développement (test)",
 	"Dev-login is disabled on this environment.": "La connexion de développement est désactivée dans cet environnement.",

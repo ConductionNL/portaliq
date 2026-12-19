@@ -31,9 +31,14 @@
 		     zuidwaard/PtInvoices "Al je facturen"): a title and a line, on
 		     the right an amount over a status pill. A row opens its record;
 		     its actions stay on the record's card. -->
+		<!-- With `tiles` the same entries stand as tiles, three to a row
+		     (board commonground/PtStart "Gezondheid van je omgeving"): a
+		     status mark in the row's tone, the title and its line; the
+		     status reads in words for a screen reader. -->
 		<ul
 			v-if="rowsLayout"
 			class="pq-collection-table__list"
+			:class="{ 'pq-collection-table__list--tiles': tiles }"
 			:aria-labelledby="labelledby || undefined"
 			data-testid="collection-list">
 			<li
@@ -45,6 +50,12 @@
 				}"
 				:aria-current="isCurrent(entry.row) ? 'true' : undefined"
 				data-testid="collection-list-row">
+				<span
+					v-if="tiles"
+					class="pq-collection-table__item-mark"
+					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-tile-mark" />
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -62,9 +73,15 @@
 						class="pq-collection-table__item-meta"
 						>{{ entry.subtitle }}</span
 					>
+					<span
+						v-if="tiles && entry.status"
+						class="sr-only"
+						data-testid="collection-tile-status"
+						>{{ entry.status }}</span
+					>
 				</span>
 				<span
-					v-if="entry.amount || entry.status"
+					v-if="!tiles && (entry.amount || entry.status)"
 					class="pq-collection-table__item-end">
 					<strong
 						v-if="entry.amount"
@@ -153,13 +170,13 @@
 						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
-							:value="row[column.field]"
+							:value="fieldValue(row, column.field)"
 							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
-							:value="String(row[column.field] ?? '')"
+							:value="String(fieldValue(row, column.field) ?? '')"
 							:column="column"
 							compact
 							:open="openQr === qrKey(row, column)"
@@ -176,6 +193,15 @@
 						<template v-else>
 							{{ cellText(row, column) }}
 						</template>
+						<!-- The line under a row's first cell, from the table's
+						     `rows.subtitleTemplate` (board conduction/PtTickets:
+						     "T-2026-0871 · OpenCatalogi" under the ticket's title). -->
+						<span
+							v-if="columnIndex === 0 && cellLineOf(row) !== ''"
+							class="pq-collection-table__cell-line"
+							data-testid="collection-table-cell-line"
+							>{{ cellLineOf(row) }}</span
+						>
 					</td>
 					<td
 						v-if="actions.length > 0"
@@ -237,6 +263,7 @@ import {
 import {
 	badgeModifier,
 	deriveColumns,
+	fieldValue,
 	formatCell,
 	rowColumn,
 	rowIdOf,
@@ -294,6 +321,13 @@ export default {
 		 * statusField, statusTones}`. Null draws the table.
 		 */
 		rowsLayout: { type: Object, default: null },
+		/** Draw the list as tiles, three to a row (a portal's `display: tiles`). */
+		tiles: { type: Boolean, default: false },
+		/**
+		 * How the table's rows read under their first cell, when drawn as a
+		 * table: `{subtitleTemplate, subtitleTemplates}`. Null draws no line.
+		 */
+		cellLine: { type: Object, default: null },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -382,6 +416,21 @@ export default {
 			return this.columns.map((column) => rowColumn(column, row))
 		},
 
+		/**
+		 * The line under a row's first cell, or '' without a template or when
+		 * a field it names has no value.
+		 *
+		 * @param {object} row The row.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(row) {
+			if (!this.cellLine) {
+				return ''
+			}
+			return subtitleOf(row, this.cellLine, this.collection, this.locale)
+		},
+
 		keyOf(row, index) {
 			return rowIdOf(row) || `row-${index}`
 		},
@@ -416,21 +465,39 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
+		fieldValue,
+
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
 		},
 
+		/**
+		 * A cell's text, its column's field read from the row (an envelope moment too).
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		cellText(row, column) {
-			return formatCell(row?.[column.field], column.render, {
+			return formatCell(fieldValue(row, column.field), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
 			})
 		},
 
+		/**
+		 * A badge cell's tone, from its column's field.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		badge(row, column) {
-			return badgeModifier(row?.[column.field])
+			return badgeModifier(fieldValue(row, column.field))
 		},
 
 		/**
@@ -498,6 +565,61 @@ export default {
 
 .pq-collection-table__item + .pq-collection-table__item {
 	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-collection-table__list--tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.pq-collection-table__list--tiles .pq-collection-table__item {
+	padding: 0.75rem;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: var(--utrecht-border-radius-md, 6px);
+	font-size: 0.875rem;
+}
+
+.pq-collection-table__list--tiles
+	.pq-collection-table__item
+	+ .pq-collection-table__item {
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+@media (max-width: 767px) {
+	.pq-collection-table__list--tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-collection-table__item-mark {
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: 0.375rem;
+	border-radius: 50%;
+	background-color: var(--nldesign-color-text-muted, #6b6b6b);
+}
+
+.pq-collection-table__item-mark--success {
+	background-color: var(
+		--utrecht-data-badge-success-background-color,
+		var(--color-success, #1a7f37)
+	);
+}
+
+.pq-collection-table__item-mark--warning {
+	background-color: var(
+		--utrecht-data-badge-warning-background-color,
+		var(--color-warning, #9a3412)
+	);
+}
+
+.pq-collection-table__item-mark--error {
+	background-color: var(
+		--utrecht-data-badge-error-background-color,
+		var(--color-error, #c00)
+	);
 }
 
 .pq-collection-table__item--current {
@@ -614,6 +736,16 @@ export default {
 
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* The line under a row's first cell reads as the list's meta line. */
+.pq-collection-table__cell-line {
+	display: block;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
 }
 
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")

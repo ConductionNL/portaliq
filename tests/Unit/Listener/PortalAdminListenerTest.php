@@ -39,6 +39,7 @@ use RuntimeException;
 #[CoversClass(PortalAdminListener::class)]
 #[UsesClass(PortalAdminGroups::class)]
 #[UsesClass(SchemaIdMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Listener\GatedSchemaSlugs::class)]
 class PortalAdminListenerTest extends TestCase {
 
 	/**

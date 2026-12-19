@@ -112,13 +112,72 @@ function keepTabToken(token) {
 }
 
 /**
- * The bearer this tab keeps, or ''.
+ * The bearer this tab keeps, or ''. A bearer minted for another portal is not
+ * adopted: two portals served from one host (`?portal=<slug>`) share this tab's
+ * store, and the data calls name no portal, so the server cannot tell the page's
+ * portal from the bearer's. The bearer stays stored for its own portal.
  *
  * @return {string} The bearer.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  */
 function tabToken() {
+	let token
 	try {
-		return window.sessionStorage.getItem(TOKEN_KEY) || ''
+		token = window.sessionStorage.getItem(TOKEN_KEY) || ''
+	} catch {
+		return ''
+	}
+	return belongsHere(token) ? token : ''
+}
+
+/**
+ * Whether a bearer may be used on this page: always, unless both the page and
+ * the bearer name a portal and they differ.
+ *
+ * @param {string} token The bearer.
+ * @return {boolean} True when the bearer is not another portal's.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function belongsHere(token) {
+	const page = pagePortal()
+	const bound = tokenPortal(token)
+	return page === '' || bound === '' || bound === page
+}
+
+/**
+ * The portal the page names in its query (`?portal=<slug>`), or ''.
+ *
+ * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function pagePortal() {
+	try {
+		const value = new URLSearchParams(String(window.location?.search || '')).get(
+			'portal',
+		)
+		return typeof value === 'string' ? value.trim() : ''
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * The portal a bearer is bound to (its `portal` claim), or '' when it names none
+ * or cannot be read. Only read to choose a bearer; the server checks it.
+ *
+ * @param {string} token The bearer.
+ * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function tokenPortal(token) {
+	const part = String(token).split('.')[1]
+	if (!part) {
+		return ''
+	}
+	try {
+		const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+		const claims = JSON.parse(json)
+		return typeof claims?.portal === 'string' ? claims.portal : ''
 	} catch {
 		return ''
 	}
@@ -140,11 +199,49 @@ export const SIGNIN_FAILED_MESSAGE =
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-a-failed-login-returns-to-the-login-screen-without-a-reason-req-bel-006
  */
 export function takeSigninFailed() {
+	return takeFragment('#signin=failed')
+}
+
+/**
+ * Whether the Nextcloud way in sent the browser back because the user has no
+ * account on this portal yet, read from the `#signin=no-access` fragment and
+ * removed from the URL, like `#signin=failed`.
+ *
+ * @return {boolean}
+ * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ */
+export function takeSigninNoAccess() {
+	return takeFragment('#signin=no-access')
+}
+
+/**
+ * Both sign-in notices the edge can send back, each read once (REQ-BEL-006,
+ * REQ-PIS-OBJ-007), as the site's data keys.
+ *
+ * @return {{signinFailed: boolean, signinNoAccess: boolean}}
+ * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ */
+export function takeSigninNotices() {
+	return {
+		signinFailed: takeSigninFailed(),
+		signinNoAccess: takeSigninNoAccess(),
+	}
+}
+
+/**
+ * Whether the URL's fragment is exactly this one; it is then removed from
+ * the address bar, like `#token=`, so a reload does not show it again.
+ *
+ * @param {string} fragment The fragment, with its `#`.
+ * @return {boolean}
+ * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-a-failed-login-returns-to-the-login-screen-without-a-reason-req-bel-006
+ */
+function takeFragment(fragment) {
 	if (typeof window === 'undefined') {
 		return false
 	}
 
-	if (String(window.location.hash || '') !== '#signin=failed') {
+	if (String(window.location.hash || '') !== fragment) {
 		return false
 	}
 
@@ -348,16 +445,9 @@ function dutchLabel(key, vars = {}) {
  * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 export function signInRoutes(site, ways) {
-	const {
-		authBase,
-		t = dutchLabel,
-		exampleResident = '',
-		demoResidents = [],
-		emailLink = false,
-	} = ways
-	const modes = Array.isArray(site?.authentication?.modes)
-		? site.authentication.modes
-		: []
+	const { authBase, t, exampleResident, demoResidents, emailLink } =
+		withWayDefaults(ways)
+	const modes = modesOf(site)
 	const labels = modeLabels(t, emailLink)
 	const ctx = { site, authBase, t, exampleResident, ...returnQuery(site) }
 	const routes = modes
@@ -367,11 +457,54 @@ export function signInRoutes(site, ways) {
 	// The one-click demo cards (demo-sign-in-beside-the-account): one per
 	// example resident, only where the shell offers them and the portal
 	// signs residents in with their account, as the route requires.
-	const demo = typeof exampleResident === 'string' && exampleResident !== ''
-	if (!demo || !modes.includes('nextcloud')) {
+	if (!offersDemo(exampleResident, modes)) {
 		return routes
 	}
 	return routes.concat(demoRoutes(demoResidents, ctx))
+}
+
+/**
+ * The ways with their defaults.
+ *
+ * @param {object} ways The ways `signInRoutes` takes.
+ * @return {object} The auth base, translator, example set, residents and e-mail link flag.
+ */
+function withWayDefaults(ways) {
+	const {
+		authBase,
+		t = dutchLabel,
+		exampleResident = '',
+		demoResidents = [],
+		emailLink = false,
+	} = ways
+	return { authBase, t, exampleResident, demoResidents, emailLink }
+}
+
+/**
+ * The modes a portal signs in with.
+ *
+ * @param {object|null} site The portal record.
+ * @return {Array<string>} The modes.
+ */
+function modesOf(site) {
+	const modes = site?.authentication?.modes
+	return Array.isArray(modes) ? modes : []
+}
+
+/**
+ * Whether the one-click demo cards show: an example set, and a portal that
+ * signs residents in with their account.
+ *
+ * @param {unknown} exampleResident The example set.
+ * @param {Array<string>} modes The portal's modes.
+ * @return {boolean}
+ */
+function offersDemo(exampleResident, modes) {
+	return (
+		typeof exampleResident === 'string'
+		&& exampleResident !== ''
+		&& modes.includes('nextcloud')
+	)
 }
 
 /**
@@ -433,19 +566,26 @@ function modeLabels(t, emailLink) {
  * @return {{slug: string, scope: string, returnTo: string, query: string}} The parts, and both joined.
  */
 function returnQuery(site) {
-	const slug = site && site.slug ? String(site.slug) : ''
+	const slug = String(site?.slug || '')
 	const scope = slug ? `portal=${encodeURIComponent(slug)}` : ''
-	// Come back to the page the visitor was actually on, not the portal root.
-	const returnTo =
-		typeof window !== 'undefined' && window.location
-			? `returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`
-			: ''
+	const returnTo = currentPageReturn()
 	return {
 		slug,
 		scope,
 		returnTo,
 		query: [scope, returnTo].filter(Boolean).join('&'),
 	}
+}
+
+/**
+ * Come back to the page the visitor was actually on, not the portal root.
+ *
+ * @return {string} The `returnTo` query part, or ''.
+ */
+function currentPageReturn() {
+	return typeof window !== 'undefined' && window.location
+		? `returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`
+		: ''
 }
 
 /**
@@ -555,7 +695,26 @@ function demoRoutes(demoResidents, ctx) {
 function demoRoute(resident, { authBase, t, exampleResident, scope, returnTo }) {
 	const name = String(resident.name || '')
 	const card = resident.card || {}
-	const demoQuery = [
+	const demoQuery = demoQueryOf(resident, { exampleResident, scope, returnTo })
+	return {
+		key: `example-resident:${resident.key}`,
+		mode: 'example-resident',
+		label: demoLabel({ card, name }, t),
+		card: demoCard({ card, name }, t),
+		demo: true,
+		href: `${authBase}/session/example-resident?${demoQuery}`,
+	}
+}
+
+/**
+ * The query of one example resident's session link.
+ *
+ * @param {{key: string}} resident The resident.
+ * @param {{exampleResident: string, scope: string, returnTo: string}} parts The set and the query parts.
+ * @return {string} The query.
+ */
+function demoQueryOf(resident, { exampleResident, scope, returnTo }) {
+	return [
 		`id=${encodeURIComponent(exampleResident)}`,
 		resident.key ? `resident=${encodeURIComponent(resident.key)}` : '',
 		scope,
@@ -563,19 +722,36 @@ function demoRoute(resident, { authBase, t, exampleResident, scope, returnTo }) 
 	]
 		.filter(Boolean)
 		.join('&')
+}
+
+/**
+ * The button label of an example resident's card.
+ *
+ * @param {{card: {button?: string}, name: string}} resident The resident's card and name.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {string} The label.
+ */
+function demoLabel(resident, t) {
+	const name = resident.name
+	return (
+		resident.card.button
+		|| (name
+			? t('Log in as {name}', { name })
+			: t('Log in as the example resident'))
+	)
+}
+
+/**
+ * The title and text of an example resident's card.
+ *
+ * @param {{card: {title?: string, text?: string}, name: string}} resident The resident's card and name.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {object} The card.
+ */
+function demoCard(resident, t) {
+	const card = resident.card
 	return {
-		key: `example-resident:${resident.key}`,
-		mode: 'example-resident',
-		label:
-			card.button
-			|| (name
-				? t('Log in as {name}', { name })
-				: t('Log in as the example resident')),
-		card: {
-			title: card.title || name || t('Example resident'),
-			...(card.text ? { text: card.text } : {}),
-		},
-		demo: true,
-		href: `${authBase}/session/example-resident?${demoQuery}`,
+		title: card.title || resident.name || t('Example resident'),
+		...(card.text ? { text: card.text } : {}),
 	}
 }

@@ -112,7 +112,7 @@
 
 <script>
 import { iconPathOf } from '../../widgets/nlQuickTasks/iconPath.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /** A number per mounted list, so every heading id on the page is unique. */
 let instances = 0

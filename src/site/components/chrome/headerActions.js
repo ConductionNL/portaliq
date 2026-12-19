@@ -19,6 +19,50 @@ function isRoute(value) {
 }
 
 /**
+ * The plain translator: a text with its `{name}` slots filled.
+ *
+ * @param {string} text The text.
+ * @param {object} [vars] The values by slot name.
+ * @return {string} The text.
+ */
+function fillSlots(text, vars) {
+	return String(text).replace(/\{(\w+)\}/g, (m, k) =>
+		vars && k in vars ? vars[k] : m,
+	)
+}
+
+/**
+ * The notifications tool, with the unread count in its label.
+ *
+ * @param {string} route The route the tool opens.
+ * @param {object|null} ctx `{t, unread}`.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {{kind: string, route: string, label: string, count: string}} The tool.
+ */
+function notificationsAction(route, ctx, t) {
+	const unread = unreadCount(ctx)
+	return {
+		kind: 'notifications',
+		route,
+		label:
+			unread > 0
+				? t('Notifications, {count} new', { count: unread })
+				: t('Notifications'),
+		count: unread > 0 ? String(unread) : '',
+	}
+}
+
+/**
+ * The unread count, 0 when it is none or not positive.
+ *
+ * @param {object|null} ctx `{unread}`.
+ * @return {number} The count.
+ */
+function unreadCount(ctx) {
+	return Number(ctx?.unread) > 0 ? Number(ctx.unread) : 0
+}
+
+/**
  * The header's signed-in tools for a portal.
  *
  * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help}`.
@@ -26,36 +70,38 @@ function isRoute(value) {
  * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>}} The tools.
  */
 export function headerToolsOf(config, ctx) {
-	const t =
-		ctx?.t
-		|| ((text, vars) =>
-			String(text).replace(/\{(\w+)\}/g, (m, k) =>
-				vars && k in vars ? vars[k] : m,
-			))
 	const tools = { accountMenu: false, actions: [] }
-	if (!config || typeof config !== 'object') {
+	if (!isObject(config)) {
 		return tools
 	}
+	const t = ctx?.t || fillSlots
 	tools.accountMenu = config.accountMenu === true
 	if (isRoute(config.notifications)) {
-		const unread = Number(ctx?.unread) > 0 ? Number(ctx.unread) : 0
-		tools.actions.push({
-			kind: 'notifications',
-			route: config.notifications,
-			label:
-				unread > 0
-					? t('Notifications, {count} new', { count: unread })
-					: t('Notifications'),
-			count: unread > 0 ? String(unread) : '',
-		})
+		tools.actions.push(notificationsAction(config.notifications, ctx, t))
 	}
 	if (isRoute(config.help)) {
-		tools.actions.push({
-			kind: 'help',
-			route: config.help,
-			label: t('Help'),
-			count: '',
-		})
+		tools.actions.push(helpAction(config.help, t))
 	}
 	return tools
+}
+
+/**
+ * Whether a value is an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The help tool.
+ *
+ * @param {string} route The route the tool opens.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {{kind: string, route: string, label: string, count: string}} The tool.
+ */
+function helpAction(route, t) {
+	return { kind: 'help', route, label: t('Help'), count: '' }
 }

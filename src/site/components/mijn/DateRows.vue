@@ -201,7 +201,8 @@ import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
 import { dateRows, overlineOf, rowActionLabel, switchOf } from './displays.js'
-import { mijnTranslator, statusNoteInWords } from './rows.js'
+import { statusNoteInWords } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 let counter = 0
 

@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalTimelineController;
+use OCA\Portaliq\Controller\ProvenTimelineObject;
 use OCA\Portaliq\Service\MandatedCaseReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalSessionService;
@@ -363,7 +364,7 @@ class PortalTimelineControllerTest extends TestCase {
 
 		$this->doubles = ['reader' => $reader, 'timelines' => $timelines];
 
-		return new PortalTimelineController($request, $registry, $session, $reader, $timelines, new StepsProviderMethod(), null, $mandatedCases);
+		return new PortalTimelineController($request, new ProvenTimelineObject(new \OCA\Portaliq\Controller\TimelineProofCollections($registry, $session), new \OCA\Portaliq\Controller\TimelineProofReads($reader, $mandatedCases)), $timelines, new StepsProviderMethod());
 
 	}//end controller()
 

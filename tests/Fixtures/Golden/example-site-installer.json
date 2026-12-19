@@ -270,7 +270,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -926,7 +1006,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -1576,7 +1736,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -2185,7 +2425,57 @@
                     ],
                     "form": [
                         "f-0"
-                    ]
+                    ],
+                    "installed": {
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "76e0f89ca337bcd8b9e488517b2e6a3ebb95fdac"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -2750,7 +3040,87 @@
                     "form": [
                         "form-1"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "155dc941417322d7f2ac4ef4b985fdff9f12ce12"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -3391,7 +3761,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -4036,7 +4486,69 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -4662,7 +5174,78 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -5286,7 +5869,76 @@
                         "glossaryTerm-8"
                     ],
                     "form": [],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "bac5f5660b3f04e63ded0f563e25e71bb87e1f5f"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -5913,7 +6565,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -6443,7 +7175,56 @@
                     "newsItem": [],
                     "glossaryTerm": [],
                     "form": [],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "bac5f5660b3f04e63ded0f563e25e71bb87e1f5f"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -6972,7 +7753,77 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/x": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route"
+                                ],
+                                "hash": "d0a24b014c591bcdd068682c3ec92d029bdd3900"
+                            },
+                            "/y": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route"
+                                ],
+                                "hash": "0b63cd5d038afc9667867620e361d5fce52f4ad6"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -7497,7 +8348,87 @@
                     "form": [
                         "form-2"
                     ],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "form": {
+                            "aanmelden": {
+                                "fields": [
+                                    "externalReference",
+                                    "fields",
+                                    "portal",
+                                    "status"
+                                ],
+                                "hash": "80857791500e185183a39616bd35cc942df7af61"
+                            }
+                        },
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "be1eea6ea1d7582ff99c47c5cfab4facddf450ed"
+                            },
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "48f5fbe9e3d436972d9f8109497e0b15a039d1e3"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        },
+                        "glossaryTerm": {
+                            "Zaak": {
+                                "fields": [
+                                    "definition",
+                                    "portal",
+                                    "term"
+                                ],
+                                "hash": "a8f1af6286f658cab418eb95b99b004892a7d3cc"
+                            }
+                        }
+                    }
                 }
             ],
             [
@@ -8113,7 +9044,57 @@
                     ],
                     "glossaryTerm": [],
                     "form": [],
-                    "sharedBlock": []
+                    "sharedBlock": [],
+                    "installed": {
+                        "menu": {
+                            "1 Hoofd": {
+                                "fields": [
+                                    "items",
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "fecdab2ceedff4c972a0220d5cacc6b42ef41602"
+                            },
+                            "2 Voet": {
+                                "fields": [
+                                    "portal",
+                                    "position",
+                                    "title"
+                                ],
+                                "hash": "c62850b89f82f097d57a878fe190f3e86796711e"
+                            }
+                        },
+                        "page": {
+                            "/aanmelden": {
+                                "fields": [
+                                    "body",
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "76e0f89ca337bcd8b9e488517b2e6a3ebb95fdac"
+                            },
+                            "/leeg": {
+                                "fields": [
+                                    "portal",
+                                    "route",
+                                    "title"
+                                ],
+                                "hash": "f62ae3ff8018e694240c7828a0d641be777a6e98"
+                            }
+                        },
+                        "newsItem": {
+                            "Nieuws 1": {
+                                "fields": [
+                                    "portal",
+                                    "status",
+                                    "title"
+                                ],
+                                "hash": "0e1482565ad3d227bcfbbb7f0524c195e439f95b"
+                            }
+                        }
+                    }
                 }
             ],
             [

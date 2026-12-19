@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalTimelineController;
+use OCA\Portaliq\Controller\ProvenTimelineObject;
 use OCA\Portaliq\Service\PortalItemReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalSessionService;
@@ -117,6 +118,6 @@ class PortalItemListControllerTest extends TestCase {
 		$timelines = $this->getMockBuilder(PortalTimelineReader::class)->disableOriginalConstructor()->onlyMethods(['entries'])->getMock();
 		$this->items = $this->getMockBuilder(PortalItemReader::class)->disableOriginalConstructor()->onlyMethods(['items'])->getMock();
 
-		return new PortalTimelineController($request, $registry, $session, $reader, $timelines, new StepsProviderMethod(), $this->items);
+		return new PortalTimelineController($request, new ProvenTimelineObject(new \OCA\Portaliq\Controller\TimelineProofCollections($registry, $session), new \OCA\Portaliq\Controller\TimelineProofReads($reader)), $timelines, new StepsProviderMethod(), $this->items);
 	}//end controller()
 }//end class
