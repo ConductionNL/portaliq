@@ -4654,8 +4654,18 @@ OC.L10N.register(
         "The design could not be loaded again. Try again.": "Het ontwerp kon niet opnieuw worden geladen. Probeer het opnieuw.",
         "Load the shipped design again": "Ontwerp opnieuw laden",
         "_%n object was installed before changes were recorded. Replacing it also overwrites any change made to it._::_%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them._": ["%n onderdeel is geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast.","%n onderdelen zijn geplaatst voordat wijzigingen werden vastgelegd. Vervangen overschrijft ook wat je daaraan hebt aangepast."],
+        "Sign-in word": "Inlogwoord",
+        "The signed-out way in as a plain link with this word, per language ({nl: Inloggen, en: Log in}); without it a visitor sees the filled account button.": "De ingang voor bezoekers als gewone link met dit woord, per taal ({nl: Inloggen, en: Log in}); zonder dit ziet een bezoeker de gevulde accountknop.",
+        "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).": "Toon voor de banden van de pagina: primary-light (de lichte tint van de set) of split (de linkerhelft van het venster op --nldesign-website-band-split-start, de rechterhelft op --nldesign-website-band-split-end).",
+        "{name}, your organisation": "{name}, je organisatie",
+        "Organisation chip": "Organisatiechip",
+        "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip.": "Route die de chip met de ingelogde organisatie opent: een gebouw, de naam van de organisatie en een pijltje links van de talen (board commonground/PtHeader). Zonder route, of zonder organisatie in de sessie, is er geen chip.",
+        "Account menu entries": "Items in het accountmenu",
+        "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).": "Items die het accountmenu toont voor de eigen omgeving en uitloggen, elk een route met het woord per taal ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).",
         "Start in the own area": "Starten in de eigen omgeving",
-        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina."
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina.",
+        "Route the entry opens, such as /mijn/details.": "Route die het item opent, bijvoorbeeld /mijn/details.",
+        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "Het woord van het item per taal, bijvoorbeeld {nl: Je gegevens, en: Your details}."
     },
     "nplurals=2; plural=(n != 1);"
 )

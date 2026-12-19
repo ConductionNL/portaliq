@@ -21,6 +21,13 @@ export const NOTE_TONES = ['subtle', 'inverse', 'card', 'tint']
 /** The ways a toned note may draw: `''` (heading, text, list, buttons) or `action` (buttons, the text beside them). */
 export const NOTE_DISPLAYS = ['', 'action']
 
+/**
+ * The marks a toned note's list may carry before each line in place of a
+ * bullet: `emblem` is the set's emblem (board commonground/PtSignIn: the
+ * CG mark before each of the three lines).
+ */
+export const NOTE_ITEM_MARKS = ['emblem']
+
 /** The most buttons one note carries. */
 export const MAX_NOTE_BUTTONS = 3
 
@@ -34,6 +41,15 @@ export const MAX_NOTE_ITEMS = 12
  */
 export function noteTone(tone) {
 	return NOTE_TONES.includes(tone) ? tone : ''
+}
+
+/**
+ * @param {number|string} level The authored heading level.
+ * @return {string} `h1` when the note carries the page heading, `h2` otherwise.
+ * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-page-heading-and-a-badge
+ */
+export function noteHeadingTag(level) {
+	return Number(level) === 1 ? 'h1' : 'h2'
 }
 
 /**
@@ -155,4 +171,13 @@ function usableOwn(own, who) {
 export function noteButtonsFor({ buttons, buttonsSignedIn, signedIn }) {
 	const own = noteButtons(buttonsSignedIn)
 	return signedIn === true && own.length > 0 ? own : noteButtons(buttons)
+}
+
+/**
+ * @param {string} mark The authored list mark.
+ * @return {string} `emblem`, or '' for the plain bullet.
+ * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-sets-logo-and-mark-its-lines-with-the-emblem
+ */
+export function noteItemMark(mark) {
+	return NOTE_ITEM_MARKS.includes(mark) ? mark : ''
 }

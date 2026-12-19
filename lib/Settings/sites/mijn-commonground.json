@@ -11,6 +11,7 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"headerVariant": "single",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
 			"shillinq:salesInvoices": {
@@ -46,7 +47,28 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"notifications": "/mijn/inbox"
+			"notifications": "/mijn/inbox",
+			"organisation": "/mijn/details",
+			"menuItems": [
+				{
+					"route": "/mijn/details",
+					"label": {
+						"nl": "Je gegevens",
+						"en": "Your details"
+					}
+				},
+				{
+					"route": "/mijn/account",
+					"label": {
+						"nl": "Je account",
+						"en": "Your account"
+					}
+				}
+			],
+			"signIn": {
+				"nl": "Inloggen",
+				"en": "Log in"
+			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
@@ -54,7 +76,9 @@
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
 			"--nldesign-website-header-band": "light",
-			"--nldesign-website-header-link-color": "#006b99"
+			"--nldesign-website-header-link-color": "#006b99",
+			"--nldesign-website-band-split-start": "#f6ad00",
+			"--nldesign-website-band-split-end": "#00a1e5"
 		},
 		"texts": {
 			"en": {
@@ -267,7 +291,23 @@
 					"id": "brand-header",
 					"widgetKey": "brandHeader",
 					"props": {
-						"lockup": true
+						"lockup": true,
+						"lockupWithoutRule": true,
+						"stripePlacement": "top",
+						"mastheadName": "commonground.nu",
+						"subtitle": {
+							"nl": "DAWO, zelf gehost",
+							"en": "DAWO, self-hosted"
+						},
+						"action": {
+							"label": {
+								"nl": "Omgeving aanvragen",
+								"en": "Request an environment"
+							},
+							"href": "https://commonground.nu/aanvragen",
+							"appearance": "primary",
+							"signedOutOnly": true
+						}
 					}
 				}
 			]
@@ -470,16 +510,6 @@
 							"link": "/bestellen"
 						}
 					]
-				},
-				{
-					"title": "Je gegevens",
-					"titles": {
-						"en": "Your details"
-					},
-					"items": [
-						"details",
-						"account"
-					]
 				}
 			],
 			"labels": {
@@ -522,6 +552,10 @@
 				}
 			},
 			"leaveOut": [
+				"inbox",
+				"messages",
+				"details",
+				"account",
 				"cases",
 				"tasks",
 				"access",
@@ -1510,59 +1544,30 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"Zie in één oogopslag of alles werkt.",
 								"Nodig collega's uit en beheer groepen.",
 								"Zet apps aan, volg updates, open een ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{
@@ -1573,14 +1578,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Inloggen",
 							"display": "card",
 							"tone": "outline",
-							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres. Je account is beveiligd met een tweede stap.",
-							"buttonLabel": "Inloggen",
-							"note": "Nog geen omgeving? Vraag er een aan.",
+							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+							"buttonLabel": "Inloggen met je organisatie",
+							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
 							"noteLink": {
-								"label": "Omgeving aanvragen",
+								"label": "Vraag er een aan",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}
@@ -1600,59 +1606,30 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"See at a glance whether everything works.",
 								"Invite colleagues and manage groups.",
 								"Turn apps on, follow updates, open a ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{
@@ -1663,14 +1640,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Log in",
 							"display": "card",
 							"tone": "outline",
-							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address. Your account is protected by a second step.",
-							"buttonLabel": "Log in",
-							"note": "No environment yet? Ask for one.",
+							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+							"buttonLabel": "Log in with your organisation",
+							"note": "Your account is protected by a second step. No environment yet?",
 							"noteLink": {
-								"label": "Ask for an environment",
+								"label": "Ask for one",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}
