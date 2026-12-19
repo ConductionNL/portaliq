@@ -779,9 +779,20 @@
 				"labels": {
 					"en": "Open tickets"
 				},
-				"display": "table",
+				"display": "list",
 				"place": "main",
 				"limit": 5,
+				"rows": {
+					"titleTemplate": "{title}",
+					"subtitleTemplate": "{reference} · {handlerName}",
+					"statusField": "status",
+					"statusTones": {
+						"new": "neutral",
+						"open": "neutral",
+						"in_progress": "neutral",
+						"awaiting_customer": "warning"
+					}
+				},
 				"where": {
 					"field": "status",
 					"in": [
