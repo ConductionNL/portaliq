@@ -41,6 +41,7 @@ segment's records.
 
 - **WHEN** a segment carries a condition on a dimension this app does not know
 - **THEN** the segment is left out of the resolved configuration and no record is written for it
+- @e2e exclude covered by TrafficSegmentsTest::testAnUnusableSegmentIsRefusedAtConfigurationTime (phpunit)
 
 ### Requirement: A roll-up portal MUST sum its members and never count its own
 
