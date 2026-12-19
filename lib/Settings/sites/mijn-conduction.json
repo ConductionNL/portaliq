@@ -110,6 +110,7 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"languagesInMenu": true,
 			"notifications": "/mijn/inbox"
 		},
 		"tokens": {
@@ -117,7 +118,14 @@
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
-			"--pq-heading-eyebrow-mark-color": "#f36c21"
+			"--pq-heading-eyebrow-mark-color": "#f36c21",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "15px",
+			"--nldesign-website-nav-padding-inline": "13px",
+			"--nldesign-website-nav-padding-block": "27px",
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-nav-margin-inline-start": "29px",
+			"--nldesign-website-nav-margin-inline-end": "auto"
 		},
 		"texts": {
 			"en": {

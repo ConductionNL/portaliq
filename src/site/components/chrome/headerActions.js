@@ -84,7 +84,8 @@ export function headerToolsOf(config, ctx) {
 
 /**
  * The tools that only exist when the portal declares them: the account
- * menu's extra entries, the signed-out word and the organisation chip.
+ * menu's extra entries, the signed-out word, the organisation chip and the
+ * languages listed in the account menu (only with the menu itself).
  *
  * @param {object} config The portal's `headerTools`.
  * @param {object|null} ctx `{t, locale, session}`.
@@ -97,6 +98,9 @@ function optionalToolsOf(config, ctx) {
 		...(menuItems.length > 0 ? { menuItems } : {}),
 		...(signIn !== '' ? { signIn } : {}),
 		...organisationOf(config, ctx),
+		...(config.accountMenu === true && config.languagesInMenu === true
+			? { languagesInMenu: true }
+			: {}),
 	}
 }
 

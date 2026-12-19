@@ -96,7 +96,11 @@
 			"--nldesign-website-header-band": "light",
 			"--nldesign-website-header-link-color": "#006b99",
 			"--nldesign-website-band-split-start": "#f6ad00",
-			"--nldesign-website-band-split-end": "#00a1e5"
+			"--nldesign-website-band-split-end": "#00a1e5",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "14px",
+			"--nldesign-website-nav-padding-block": "18px 17px",
+			"--nldesign-website-account-padding-block-start": "32px"
 		},
 		"texts": {
 			"en": {

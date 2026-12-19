@@ -383,6 +383,23 @@ name, the header MUST draw no chip.
 - WHEN a visitor opens the sign-in page
 - THEN the header shows no organisation chip
 
+### Requirement: A portal may list its languages in the account menu
+
+A portal whose `headerTools.languagesInMenu` is true and whose `headerTools.accountMenu` is on MUST,
+for a signed-in person, leave the language switch out of the header and list each language the
+page is not in as a link in the account menu, named in its own language and marked with its
+`lang`. A signed-out visitor MUST keep the switch in the header. Board conduction/PtHeader draws
+no language switch beside the bell and the person.
+
+#### Scenario: Mijn Conduction keeps English in the person's menu
+
+- GIVEN the portal mijn-conduction in Dutch and English with languagesInMenu and the account menu
+- WHEN Fatima, signed in, opens a page in Dutch
+- THEN the header draws no language switch
+- AND the account menu lists "English" before signing out
+- AND the sign-in page still draws the switch in the header
+- @e2e exclude needs a signed-in portal session; measured by compdiff (workspace-demo conduction-PtTickets), pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
 ### Requirement: A portal may add its own entries to the account menu
 
 A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per

@@ -320,6 +320,35 @@ class PortalShellTest extends TestCase {
 	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
 
 	/**
+	 * The account menu's entries, the organisation chip, the signed-out word and the languages in
+	 * the menu reach the site; languagesInMenu only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(
+			portal: [
+				'headerTools' => [
+					'accountMenu'     => true,
+					'languagesInMenu' => true,
+					'organisation'    => '/mijn/details',
+					'signIn'          => ['nl' => 'Inloggen', 'en' => 'Log in'],
+					'menuItems'       => [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']], 'kapot'],
+				],
+			]
+		)['headerTools'];
+		$this->assertTrue(condition: $tools['languagesInMenu']);
+		$this->assertSame(expected: '/mijn/details', actual: $tools['organisation']);
+		$this->assertSame(expected: ['nl' => 'Inloggen', 'en' => 'Log in'], actual: $tools['signIn']);
+		$this->assertSame(expected: [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']]], actual: $tools['menuItems']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['languagesInMenu' => true, 'organisation' => 'https://example.org']])['headerTools'];
+		$this->assertSame(expected: ['accountMenu' => false], actual: $noMenu);
+	}//end testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

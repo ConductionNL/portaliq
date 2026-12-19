@@ -151,3 +151,40 @@ test('mijn-commonground moves its details from the tabs into the account menu', 
 	const vue = read('src/site/components/chrome/HeaderTools.vue')
 	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
 })
+
+// Board conduction/PtHeader: no language switch beside the bell; signed in,
+// the account menu lists the other language instead.
+test('languagesInMenu only holds with the account menu', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, languagesInMenu: true }, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf({ languagesInMenu: true }, {}).languagesInMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, languagesInMenu: 'yes' }, {}).languagesInMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
+})
+
+test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
+})
+
+test('signed in with languagesInMenu, the header leaves the switch out and the menu lists the links', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal((header.match(/v-if="headerShowsLanguages"/g) || []).length, 2)
+	assert.doesNotMatch(header, /v-if="languageEntries\.length > 1"\s*class="pq-site__header-languages"/)
+	assert.match(header, /languagesInMenu\(\) \{[\s\S]*?this\.session\s*&&\s*this\.headerTools\.accountMenu\s*&&\s*this\.headerTools\.languagesInMenu === true/)
+	assert.equal((header.match(/:languageLinks="menuLanguageLinks"/g) || []).length, 2)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /v-for="link in languageLinks"[\s\S]*role="menuitem"[\s\S]*:hreflang="link\.locale"[\s\S]*:lang="link\.locale"/)
+	assert.ok(tools.indexOf('v-for="link in languageLinks"') < tools.indexOf('data-testid="site-signout"'))
+})
+
+test('a set may hang the menu after the logo on a wide header (board conduction/PtHeader)', () => {
+	const css = read('css/site-theme.css')
+	assert.match(
+		css,
+		/@media \(min-width: 1024px\) \{\s*\.pq-site \.pq-site__header--designed \.pq-site__header-nav \{\s*margin-inline-start: var\(--nldesign-website-nav-margin-inline-start, 0\);\s*margin-inline-end: var\(--nldesign-website-nav-margin-inline-end, 0\);/,
+	)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
+	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
+})

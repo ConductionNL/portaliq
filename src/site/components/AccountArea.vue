@@ -803,6 +803,9 @@ export default {
    carries this component's scope too, and would be inset twice. */
 .container.pq-account {
 	padding-block: 24px;
+	/* A set may name the room above the page title (board conduction/PtTickets:
+	   32px under the header); unset it stays 24px. */
+	padding-block-start: var(--nldesign-website-account-padding-block-start, 24px);
 }
 
 /* The menu beside the content from tablet width up; on a phone the menu
