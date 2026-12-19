@@ -5005,6 +5005,7 @@ language.
 - **GIVEN** a collection whose fields name `@self.owner`
 - **WHEN** a row is projected
 - **THEN** its `@self` carries only `id` and `uuid`
+
 ### Requirement: A rows note may carry a line under each row
 
 In a side-column note with `display: rows`, a line MAY hold a second ` | `.
