@@ -732,6 +732,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   invalid
 - **WHEN** the middleware evaluates it
 - **THEN** the request is rejected with 401 and no data is returned
+- @e2e exclude covered by PortalAuthMiddlewareTest::testProtectedControllerWithoutSessionFailsClosed and PortalSessionServiceTest::testAMalformedOrForgedBearerResolvesToNoSubject (phpunit)
 
 #### Scenario: The portal never mints or validates sessions without its own secret
 
@@ -741,6 +742,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** the operation fails closed — no session is minted, no bearer is
   accepted — rather than silently signing with Nextcloud's shared instance
   secret
+- @e2e exclude covered by PortalSessionServiceTest::testNoDedicatedSecretRefusesIssuanceAndResolution (phpunit)
 
 #### Scenario: Logout revokes the session server-side
 
@@ -759,6 +761,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   revoked and subsequently rejected by `resolveFromBearer()`, however many
   session rows the Organisation holds
 - **AND** each revocation is audited as `admin-revoke` naming the admin
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllForOrganisationRevokesEveryActiveSession and ::testRevokeAllIsAuditedAsAnAdminRevocationNamingTheAdmin (phpunit)
 
 #### Scenario: A revoke-all that cannot finish says so
 
@@ -766,6 +769,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **WHEN** the admin triggers "revoke all sessions"
 - **THEN** the answer is an error (503) with the number revoked so far, and
   the admin screen shows that not every session was revoked
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllReportsAnUnreachableStoreAsIncomplete (phpunit)
 
 ### Requirement: The public site MUST render its own words through a locale-aware translation layer
 
@@ -809,6 +813,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **WHEN** Portaliq forwards the invocation
 - **THEN** the caller receives a `502` with `{error: "forward_failed"}` and no transport detail
 - **AND** a non-2xx answer of a reachable app is relayed with its own status, so the site can show it
+- @e2e exclude covered by ContributionControllerTest::testActionTransportFailureIs502ForwardFailed (phpunit)
 
 ### Requirement: The test sign-in opens only on its own switch
 
