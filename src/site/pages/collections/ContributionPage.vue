@@ -1161,6 +1161,17 @@ function sessionStore() {
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
  */
+/**
+ * What a resident chose over the page's tables, each by block index: the
+ * limited tables to see whole, the tab shown, the words typed in the search
+ * field and the value each choice filter keeps, per field.
+ *
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object}}
+ */
+function tableChoices() {
+	return { expanded: {}, chosenTabs: {}, searchQueries: {}, chosenFilters: {} }
+}
+
 export default {
 	name: 'ContributionPage',
 
@@ -1263,14 +1274,8 @@ export default {
 			busyRow: null,
 			recordNotFound: false,
 			target: this.openRecord,
-			// The limited tables a resident asked to see whole, by block index.
-			expanded: {},
-			// The tab each table with tabs shows, by block index.
-			chosenTabs: {},
-			// What the resident typed in a table's search field, per block.
-			searchQueries: {},
-			// The value each table's choice filters keep, per block and field.
-			chosenFilters: {},
+			// What the resident chose over each table, by block index.
+			...tableChoices(),
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -2779,11 +2784,10 @@ export default {
 				),
 				item.block.search ? this.searchQueries[item.index] || '' : '',
 			)
-			const rows = rowsChosen(
-				matched,
-				item.block.filters,
-				this.chosenFilters[item.index],
-			)
+			const rows = rowsChosen(matched, {
+				filters: item.block.filters,
+				chosen: this.chosenFilters[item.index],
+			})
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
@@ -3214,7 +3218,8 @@ export default {
 		 * @return {Array<{value: string, text: string}>}
 		 */
 		filterChoicesOf(item, filter) {
-			return filterChoices(filter, this.rowsOf(item), {
+			return filterChoices(filter, {
+				rows: this.rowsOf(item),
 				collection: item.collection,
 				locale: this.lang,
 			})

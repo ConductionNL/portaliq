@@ -58,37 +58,40 @@ test('the filters read in the page language, each field once, five at most', () 
 
 test('the choices are the rows own values, once each, in the collection words and text order', () => {
 	assert.deepEqual(
-		filterChoices({ field: 'category' }, rows, { collection, locale: 'nl' }),
+		filterChoices({ field: 'category' }, { rows, collection, locale: 'nl' }),
 		[
 			{ value: 'integriq', text: 'Integriq' },
 			{ value: 'opencatalogi', text: 'OpenCatalogi' },
 		],
 	)
 	assert.deepEqual(
-		filterChoices({ field: 'priority' }, rows, { locale: 'nl' }).map(
+		filterChoices({ field: 'priority' }, { rows, locale: 'nl' }).map(
 			(c) => c.value,
 		),
 		['P2', 'P3', 'P4'],
 	)
-	assert.deepEqual(filterChoices({ field: 'priority' }, null), [])
+	assert.deepEqual(filterChoices({ field: 'priority' }, { rows: null }), [])
 })
 
 test('a chosen value narrows the rows; every filter counts, an empty choice keeps all', () => {
 	const filters = [{ field: 'category' }, { field: 'priority' }]
 	assert.deepEqual(
-		rowsChosen(rows, filters, { category: 'opencatalogi' }).map((r) => r.id),
+		rowsChosen(rows, { filters, chosen: { category: 'opencatalogi' } }).map(
+			(r) => r.id,
+		),
 		[1, 3],
 	)
 	assert.deepEqual(
-		rowsChosen(rows, filters, { category: 'opencatalogi', priority: 'P4' }).map(
-			(r) => r.id,
-		),
+		rowsChosen(rows, {
+			filters,
+			chosen: { category: 'opencatalogi', priority: 'P4' },
+		}).map((r) => r.id),
 		[3],
 	)
-	assert.equal(rowsChosen(rows, filters, { category: '' }).length, 4)
-	assert.equal(rowsChosen(rows, filters, undefined).length, 4)
+	assert.equal(rowsChosen(rows, { filters, chosen: { category: '' } }).length, 4)
+	assert.equal(rowsChosen(rows, { filters, chosen: undefined }).length, 4)
 	assert.equal(
-		rowsChosen(rows, null, { category: 'integriq' }).length,
+		rowsChosen(rows, { filters: null, chosen: { category: 'integriq' } }).length,
 		4,
 		'no filters, no narrowing',
 	)
