@@ -49,6 +49,7 @@ A menu or footer link authored as only `?lang=<tag>` (for example the footer's "
 #### Scenario: Not a language link
 - GIVEN a link `/contact`, `https://example.com/?lang=en` or `?lang=en&x=1`
 - THEN it is not a language link and keeps its own addressing
+- @e2e exclude covered by tests/menu-language-link.spec.mjs 'any other link is not a language link' (node)
 
 ### Requirement: A block link to a site page carries the site's own address
 

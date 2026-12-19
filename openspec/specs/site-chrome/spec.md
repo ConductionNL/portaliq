@@ -105,6 +105,7 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
 - WHEN the example resident opens an English page signed in
 - THEN the masthead reads "MijnOverheid" in bold over "example", and a portal without a subtitle keeps its name on one line
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a subtitle sets the masthead name over it on two lines' (node)
 
 ### Requirement: The sign-in page must offer each way in as a card for its role
 
