@@ -1148,10 +1148,17 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"page": "organisationRequests",
+				"place": "aside",
+				"display": "pairs",
 				"label": "Details",
 				"labels": {
 					"en": "Details"
 				},
+				"omit": [
+					"title",
+					"description",
+					"customerMessage"
+				],
 				"fieldOrder": [
 					"reference",
 					"status",
