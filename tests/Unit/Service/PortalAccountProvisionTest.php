@@ -412,24 +412,25 @@ class PortalAccountProvisionTest extends TestCase {
 	 */
 	public function testAnActiveAccountIsClosedWithItsReasonOnTheRow(): void {
 		$service = $this->service();
+		$closer  = new \OCA\Portaliq\Service\Identity\PortalAccountCloser(accounts: $service);
 
 		$account = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
 
-		$this->assertNull($service->closeActive(subjectRef: $account['subjectRef'], reason: '  '));
-		$closed = $service->closeActive(subjectRef: $account['subjectRef'], reason: 'Test account, cleaned up');
+		$this->assertNull($closer->closeActive(subjectRef: $account['subjectRef'], reason: '  '));
+		$closed = $closer->closeActive(subjectRef: $account['subjectRef'], reason: 'Test account, cleaned up');
 
 		$this->assertSame($account['subjectRef'], $closed['subjectRef']);
 		$this->assertSame('gemeente-x', $closed['organisation']);
 		$this->assertSame('void', $this->rowBySubjectRef($account['subjectRef'])['status']);
 		$this->assertSame('Test account, cleaned up', $this->rowBySubjectRef($account['subjectRef'])['voidReason']);
-		$this->assertNull($service->closeActive(subjectRef: $account['subjectRef'], reason: 'again'));
+		$this->assertNull($closer->closeActive(subjectRef: $account['subjectRef'], reason: 'again'));
 
 		$login = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
 		$this->assertNotSame($account['subjectRef'], $login['subjectRef']);
 
 		$pending = $service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-pending');
-		$this->assertNull($service->closeActive(subjectRef: $pending['subjectRef'], reason: 'because'));
-		$this->assertNull($service->closeActive(subjectRef: 'no-such-subject', reason: 'because'));
+		$this->assertNull($closer->closeActive(subjectRef: $pending['subjectRef'], reason: 'because'));
+		$this->assertNull($closer->closeActive(subjectRef: 'no-such-subject', reason: 'because'));
 
 	}//end testAnActiveAccountIsClosedWithItsReasonOnTheRow()
 

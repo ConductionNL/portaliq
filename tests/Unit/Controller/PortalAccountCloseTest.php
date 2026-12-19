@@ -19,12 +19,10 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
-use OCA\Portaliq\Controller\PortalAccountAdminController;
+use OCA\Portaliq\Controller\PortalAccountCloseController;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Service\ActionAuthService;
-use OCA\Portaliq\Service\Identity\PortalIdentityMailer;
-use OCA\Portaliq\Service\Identity\PortalInvitationService;
-use OCA\Portaliq\Service\PortalAccountService;
+use OCA\Portaliq\Service\Identity\PortalAccountCloser;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
@@ -97,12 +95,12 @@ class PortalAccountCloseTest extends TestCase {
 	}//end testAnActiveAccountIsClosedAndSignedOutEverywhere()
 
 	/**
-	 * The account service with closeActive mocked.
+	 * The closer with closeActive mocked.
 	 *
-	 * @return PortalAccountService&MockObject
+	 * @return PortalAccountCloser&MockObject
 	 */
-	private function accounts(): PortalAccountService {
-		return $this->getMockBuilder(PortalAccountService::class)
+	private function accounts(): PortalAccountCloser {
+		return $this->getMockBuilder(PortalAccountCloser::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['closeActive'])
 			->getMock();
@@ -111,13 +109,13 @@ class PortalAccountCloseTest extends TestCase {
 	/**
 	 * The controller for a clerk, with or without the provision action.
 	 *
-	 * @param PortalAccountService          $accounts The account service.
+	 * @param PortalAccountCloser           $accounts The account closer.
 	 * @param PortalSessionServiceInterface $sessions The session service.
 	 * @param bool                          $allowed  Whether the clerk holds the action.
 	 *
-	 * @return PortalAccountAdminController
+	 * @return PortalAccountCloseController
 	 */
-	private function controller(PortalAccountService $accounts, PortalSessionServiceInterface $sessions, bool $allowed = true): PortalAccountAdminController {
+	private function controller(PortalAccountCloser $accounts, PortalSessionServiceInterface $sessions, bool $allowed = true): PortalAccountCloseController {
 		$actionAuth = $this->getMockBuilder(ActionAuthService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['requireAction'])
@@ -131,14 +129,11 @@ class PortalAccountCloseTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new PortalAccountAdminController(
+		return new PortalAccountCloseController(
 			$this->createMock(IRequest::class),
 			$accounts,
 			$actionAuth,
 			$session,
-			$this->createMock(PortalInvitationService::class),
-			$this->createMock(PortalIdentityMailer::class),
-			null,
 			$sessions
 		);
 	}//end controller()
