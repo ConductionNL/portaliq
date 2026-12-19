@@ -174,6 +174,7 @@ NOT stop the membership change.
 - **GIVEN** a user added to a group no portal names, an administrator added to `inwoners`, and a resident who chose `files` as start page
 - **WHEN** the memberships are added
 - **THEN** no preference is written or changed
+- @e2e exclude covered by ResidentLandingListenerTest::testAnotherGroupAnAdministratorOrAnOwnChoiceIsLeftAlone (phpunit)
 
 #### Scenario: Leaving the resident group
 - **GIVEN** `sanne` starts on `portaliq` and `linda` chose `files`

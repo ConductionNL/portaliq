@@ -125,6 +125,7 @@ The app MUST NOT redirect any request but the bare address as a page. `/login`, 
 - GIVEN a portal with the verified domain `www.gemeente.example`
 - WHEN a request on that host asks for `/apps/files`, posts to `/`, runs `cron.php` or asks for `/` as JSON
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testOnlyTheBareAddressIsRedirected (phpunit)
 
 ### Requirement: A verified domain may serve the site at its root (REQ-SRH-001)
 

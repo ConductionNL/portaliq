@@ -211,3 +211,4 @@ report is still checked against the case type's own declaration.
 - **GIVEN** a contribution whose `reportCaseTypes` holds an entry without an id
 - **WHEN** the anonymous contributions answer is built
 - **THEN** that entry is left out, and a list with nothing well-formed leaves out the key
+- @e2e exclude covered by ReportCaseTypesNormaliserTest::testAttachDropsTheKeyWhenNothingIsKept (phpunit)

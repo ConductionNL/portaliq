@@ -97,6 +97,7 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`
 - WHEN the manifest is normalised
 - THEN the collection has no `statusLabelField`
+- @e2e exclude covered by PortalManifestNormaliserTest::testAStatusLabelFieldIsKeptOnlyWhenItNamesAProjectedField (phpunit)
 
 ### Requirement: A case on "My cases" shows its status in words, never a code
 
