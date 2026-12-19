@@ -72,10 +72,12 @@ An instance administrator SHALL be able to revoke one portal session by its toke
 - **THEN** that bearer is refused from then on
 - **AND** Sanne's laptop session still works
 - **AND** the history shows `admin-revoke` with the administrator's name
+- @e2e exclude covered by PortalSessionServiceTest::testAnAdminRevokesOneSessionAndIsNamed (phpunit)
 
 #### Scenario: Not an administrator
 - **WHEN** a user who is not an instance administrator posts to the revoke route
 - **THEN** Nextcloud refuses the request before the session is read
+- @e2e exclude covered by AdminOnlyPostureTest::testMethodDeclaresNoAccessWideningAttribute (phpunit)
 
 #### Scenario: From the session to its account
 - **WHEN** a clerk chooses "Naar het account" on a session row
@@ -94,6 +96,7 @@ A clerk holding `portal.provision` SHALL be able to send an invitation that is s
 #### Scenario: Already accepted
 - **WHEN** a clerk sends an accepted invitation again
 - **THEN** nothing is mailed and the clerk reads that it was already accepted
+- @e2e exclude covered by PortalAccountAdminControllerTest::testAResendThatCannotBeDoneSaysWhy (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts to the resend route
