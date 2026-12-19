@@ -3567,6 +3567,7 @@ page stays generic.
 - **GIVEN** the note carries `translations.en`
 - **WHEN** the page is in English
 - **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
+- @e2e exclude covered by tests/block-notes.spec.mjs 'Mijn Zuidwaard places the maintenance contract under the installations, nl and en' (node)
 
 #### Scenario: Another app's block of the same name
 - **GIVEN** the note names `app` planninq
@@ -5121,6 +5122,7 @@ count out.
 - **AND** two tickets reported this month, answered after 60 and 140 minutes, and one not answered yet
 - **WHEN** a contact opens the ticket list in Dutch
 - **THEN** the note reads "Reactietijd" over "1u 40"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'a note fills an average count as a duration' (node)
 
 #### Scenario: Nothing answered yet
 
@@ -5173,6 +5175,7 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **AND** two tickets this month answered after 60 and 140 minutes
 - **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
 - **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
+- @e2e exclude covered by tests/rows-note-line.spec.mjs 'mijn-conduction fills the first response line from this month\'s tickets' (node)
 
 ## Non-Functional Requirements
 
