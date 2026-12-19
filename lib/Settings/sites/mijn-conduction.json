@@ -723,7 +723,8 @@
 				"labels": {
 					"en": "New ticket"
 				},
-				"primary": true
+				"primary": true,
+				"icon": "Plus"
 			}
 		],
 		"overview": [
