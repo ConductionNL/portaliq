@@ -8,5 +8,5 @@
 - [ ] 5. Agreeing in a ticket places the waiting order (REQ-CPO-005).
 - [ ] 6. Quote request from the three places (REQ-CPO-006).
 - [ ] 7. App request form with installed apps disabled (REQ-CPO-007).
-- [ ] 8. "Pakket wijzigen" link to the order page (REQ-CPO-008).
+- [x] 8. "Pakket wijzigen" link to the order page (REQ-CPO-008). Done as configuration: the "Je contract" note beside the invoices on mijn-commonground carries an inline link `[Pakket wijzigen](/bestellen)` (en `[Change package](/bestellen)`), asserted in tests/contract-card.spec.mjs. The order page opening on the current subscription is task 3 (it needs shillinq to publish the subscription).
 - [ ] 9. Tests: PHPUnit for the sum, the proration and the approval rule, Playwright per scenario; drop each `@e2e exclude` line as its test lands.
