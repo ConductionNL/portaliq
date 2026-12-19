@@ -46,7 +46,7 @@ class PortalGreetingActions {
 	private const LABEL_LENGTH = 80;
 
 	/**
-	 * The actions, well formed: `[{label, route, labels?}]`.
+	 * The actions, well formed: `[{label, route, labels?, primary?}]`.
 	 *
 	 * @param mixed $actions The portal's `greetingActions`.
 	 *
@@ -92,14 +92,30 @@ class PortalGreetingActions {
 			return null;
 		}
 
-		$one    = ['label' => $label, 'route' => $route];
+		return ['label' => $label, 'route' => $route, ...$this->extras(action: $action)];
+	}//end action()
+
+	/**
+	 * An action's labels per language and its primary mark, each only when set.
+	 *
+	 * @param array<mixed> $action One entry.
+	 *
+	 * @return array<string, mixed> `labels` and `primary`, when given.
+	 */
+	private function extras(array $action): array {
+		$out    = [];
 		$labels = $this->labels(labels: ($action['labels'] ?? null));
 		if ($labels !== []) {
-			$one['labels'] = $labels;
+			$out['labels'] = $labels;
 		}
 
-		return $one;
-	}//end action()
+		// The main action when it is not the first button (board conduction/PtHome).
+		if (($action['primary'] ?? false) === true) {
+			$out['primary'] = true;
+		}
+
+		return $out;
+	}//end extras()
 
 	/**
 	 * The label per language: keys are language tags, values plain text.

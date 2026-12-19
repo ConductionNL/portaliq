@@ -722,7 +722,8 @@
 				"route": "/mijn/pipelinq/organisationRequests",
 				"labels": {
 					"en": "New ticket"
-				}
+				},
+				"primary": true
 			}
 		],
 		"overview": [

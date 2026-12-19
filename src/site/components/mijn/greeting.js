@@ -238,7 +238,8 @@ function actionIn(action, lang) {
 
 /**
  * The buttons a portal places beside the greeting, in the page language:
- * `[{label, route, primary}]`, at most two, the first the primary one. A
+ * `[{label, route, primary}]`, at most two; the one marked `primary` is the main
+ * one, else the first. A
  * label in `labels[locale]` (or its language, `en` for `en-GB`) wins over
  * `label`; an entry without a label or an in-site route is left out.
  *
@@ -252,11 +253,24 @@ export function greetingActionsFor(actions, locale) {
 		return []
 	}
 	const lang = String(locale || '')
-	return actions
-		.map((action) => actionIn(action, lang))
+	const shown = actions
+		.filter((action) => action && typeof action === 'object')
+		.map((action) => ({
+			...actionIn(action, lang),
+			marked: action.primary === true,
+		}))
 		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
 		.slice(0, 2)
-		.map((action, index) => ({ ...action, primary: index === 0 }))
+	// The button the portal marks primary is the main one; unmarked, the first.
+	const main = Math.max(
+		0,
+		shown.findIndex((action) => action.marked),
+	)
+	return shown.map((action, index) => ({
+		label: action.label,
+		route: action.route,
+		primary: index === main,
+	}))
 }
 
 /**
