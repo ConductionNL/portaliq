@@ -62,15 +62,16 @@ class ProvisioningClerk {
 	 */
 	public function resolve(): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
+		if ($user instanceof IUser && $this->mayProvision(user: $user) === true) {
+			return $user;
+		}
+
+		$refusal = ['error' => 'forbidden', 'status' => Http::STATUS_FORBIDDEN];
 		if ($user === null) {
-			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
+			$refusal = ['error' => 'not_authenticated', 'status' => Http::STATUS_UNAUTHORIZED];
 		}
 
-		if ($this->mayProvision(user: $user) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $user;
+		return new JSONResponse(['error' => $refusal['error']], $refusal['status']);
 	}//end resolve()
 
 	/**
