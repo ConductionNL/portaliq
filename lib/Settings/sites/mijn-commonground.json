@@ -635,6 +635,28 @@
 						"awaiting_customer"
 					]
 				}
+			},
+			{
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientMaintenance",
+				"label": "Volgende update",
+				"labels": {
+					"en": "Next update"
+				},
+				"display": "list",
+				"place": "main",
+				"limit": 1,
+				"rows": {
+					"titleTemplate": "{title}, {startsAt}",
+					"subtitleTemplate": "{changes}"
+				},
+				"where": {
+					"field": "status",
+					"in": [
+						"planned"
+					]
+				}
 			}
 		],
 		"blockLayout": [
