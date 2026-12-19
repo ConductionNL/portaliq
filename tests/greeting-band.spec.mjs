@@ -48,7 +48,8 @@ test('the band reads its ground, ink and measures from tokens', () => {
 
 test("mijn-conduction opens on the band, at the board's measures", () => {
 	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-	assert.deepEqual(portal.overview[0], { type: 'greeting', display: 'band' })
+	assert.equal(portal.overview[0].type, 'greeting')
+	assert.equal(portal.overview[0].display, 'band')
 	assert.equal(
 		portal.tokens['--nldesign-website-account-greeting-band-background'],
 		'#21468b',

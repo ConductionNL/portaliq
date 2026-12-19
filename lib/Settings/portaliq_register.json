@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.224.0"
+        "version": "0.225.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.224.0",
+                "version": "0.225.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.107.0",
+                "version": "0.108.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4784,6 +4784,8 @@
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
+                                "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
+                                "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},

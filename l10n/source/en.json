@@ -4597,7 +4597,10 @@
         "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header.": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header.",
         "Primary": "Primary",
         "Whether this button is the main action, drawn filled. Without it on any button the first one is the main action.": "Whether this button is the main action, drawn filled. Without it on any button the first one is the main action.",
-        "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.": "A Material Design Icons name drawn before the label, such as Plus. Empty draws none."
+        "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.": "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.",
+        "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.",
+        "Line over the greeting per language": "Line over the greeting per language",
+        "A greeting block: that line in another language of the site, by language code, with the same braces.": "A greeting block: that line in another language of the site, by language code, with the same braces."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -20,7 +20,10 @@
 			<p
 				v-if="today"
 				class="pq-greeting__date"
-				:class="{ 'pq-greeting__date--last-login': lastLogin !== '' }"
+				:class="{
+					'pq-greeting__date--last-login': lastLogin !== '',
+					'pq-greeting__date--eyebrow': lastLogin === '' && eyebrow !== '',
+				}"
 				data-testid="mijn-greeting-date">
 				{{ today }}
 			</p>
@@ -142,8 +145,10 @@ import {
 	firstNameOf,
 	greetingActionsFor,
 	greetingFor,
+	greetingLineFor,
 	greetingLinePartsFor,
 	lastLoginLineOf,
+	portalTextIn,
 	salutationOf,
 } from './greeting.js'
 import { siteHref } from './siteHref.js'
@@ -235,7 +240,23 @@ export default {
 		},
 
 		/**
-		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or '' for a block without its date.
+		 * The block's line over the greeting (`eyebrow`, per language in
+		 * `eyebrows`), filled from the session: "Gemeente Zuiddrecht · klant
+		 * sinds 2024" on board conduction/PtHome. '' without one or with a
+		 * value missing, and the date stands.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		eyebrow() {
+			return greetingLineFor(
+				portalTextIn(this.block.eyebrow, this.block.eyebrows, this.locale),
+				this.session,
+			)
+		},
+
+		/**
+		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, the block's own line over the greeting, or '' for a block without its date.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
@@ -244,6 +265,9 @@ export default {
 			// app's greeting that leaves today's date out (dossiq's overview).
 			if (previous !== '') {
 				return previous
+			}
+			if (this.eyebrow !== '') {
+				return this.eyebrow
 			}
 			if (this.block.showDate === false) {
 				return ''
@@ -362,6 +386,48 @@ export default {
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+/* The block's own line over the greeting (board conduction/PtHome: mono
+   11px capitals behind an orange hexagon). Every look is a set token;
+   unset, it keeps the date's style and draws no mark. */
+.pq-greeting__date--eyebrow {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-greeting-eyebrow-gap, 0);
+	font-family: var(
+		--nldesign-website-account-greeting-eyebrow-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-greeting-eyebrow-font-size, inherit);
+	font-weight: var(
+		--nldesign-website-account-greeting-eyebrow-font-weight,
+		inherit
+	);
+	letter-spacing: var(
+		--nldesign-website-account-greeting-eyebrow-letter-spacing,
+		normal
+	);
+	line-height: var(
+		--nldesign-website-account-greeting-eyebrow-line-height,
+		inherit
+	);
+	text-transform: var(
+		--nldesign-website-account-greeting-eyebrow-text-transform,
+		none
+	);
+}
+
+.pq-greeting__date--eyebrow::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
+	block-size: var(--nldesign-website-account-greeting-eyebrow-mark-height, 0);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(
+		--nldesign-website-account-greeting-eyebrow-mark-color,
+		currentColor
 	);
 }
 
