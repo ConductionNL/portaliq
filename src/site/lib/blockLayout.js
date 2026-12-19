@@ -17,6 +17,7 @@
 
 import { kindRoutesIn } from '../components/collections/linkRows.js'
 import { actionFormIn } from './actionForm.js'
+import { filtersIn } from './tableFilters.js'
 
 /** Where a block may stand. `main` is where every block stands by default. */
 export const PLACES = ['top', 'main', 'aside']
@@ -370,8 +371,8 @@ function applyCitizenCase({ changed, entry }) {
 }
 
 /**
- * A collection table: tabs over one field, a search field, and, drawn as a
- * list, how its rows read.
+ * A collection table: tabs over one field, a search field, the columns it
+ * draws, and, drawn as a list, how its rows read.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -380,17 +381,76 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	const tabs = tabsIn(entry.tabs, locale)
-	if (tabs) {
-		changed.tabs = tabs
+	// The tabs, the search field, the choice filters and the export button over the table.
+	const over = {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
 	}
-	const search = searchIn(entry.search, locale)
-	if (search) {
-		changed.search = search
+	for (const [key, value] of Object.entries(over)) {
+		if (value) {
+			changed[key] = value
+		}
 	}
-	if (changed.display === 'list') {
-		changed.rows = rowsIn(entry.rows, locale) || {}
+	applyColumns({ changed, entry })
+	applyRows({ changed, entry, locale })
+}
+
+/**
+ * How a collection's rows read: a list reads its rows; a table keeps their
+ * sentences for the line under its first cell (board conduction/PtTickets:
+ * "T-2026-0871 · OpenCatalogi").
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
+ * @return {void}
+ */
+function applyRows({ changed, entry, locale }) {
+	const rows = rowsIn(entry.rows, locale)
+	if (changed.display === 'list' || rows) {
+		changed.rows = rows || {}
 	}
+}
+
+/**
+ * The collection's columns a table draws, in this order (board conduction/PtTickets).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyColumns({ changed, entry }) {
+	const columns = omittedFields(entry.columns)
+	if (columns.length > 0) {
+		changed.columns = columns
+	}
+}
+
+/**
+ * The line a collection table draws under each row's first cell: the block's
+ * `subtitleTemplate` and `subtitleTemplates`, in the page language, when the
+ * block is drawn as a table. Null for a list or tiles (they draw their own
+ * line) and for a block without a line.
+ *
+ * @param {object} block The laid-out block.
+ * @param {string} locale The page language.
+ * @return {object|null} `{subtitleTemplate?, subtitleTemplates?}`, or null.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+ */
+export function cellLineIn(block, locale) {
+	const rows = ['list', 'tiles'].includes(block?.display)
+		? null
+		: rowsIn(block?.rows, locale)
+	const line = Object.fromEntries(
+		['subtitleTemplate', 'subtitleTemplates']
+			.filter((key) => rows?.[key] !== undefined)
+			.map((key) => [key, rows[key]]),
+	)
+	return Object.keys(line).length > 0 ? line : null
 }
 
 /**
@@ -1038,11 +1098,11 @@ export function activeTab(tabs, chosen) {
 }
 
 /**
- * A collection table's search field from a layout entry's `search`
- * (`{label, labels}`): `{label}` in the page language, or null when the
- * entry asks for none or names no words.
+ * A collection table's search field or export button from a layout entry's
+ * `search` or `export` (`{label, labels}`): `{label}` in the page language,
+ * or null when the entry asks for none or names no words.
  *
- * @param {object|undefined} raw The entry's `search`.
+ * @param {object|undefined} raw The entry's `search` or `export`.
  * @param {string} locale The page language.
  * @return {{label: string}|null} The search field.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes

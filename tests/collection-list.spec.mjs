@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { rowsIn, withBlockLayout } from '../src/site/lib/blockLayout.js'
+import { cellLineIn, rowsIn, withBlockLayout } from '../src/site/lib/blockLayout.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
 const ROWS = {
@@ -58,8 +58,13 @@ test('a collection block the layout draws as a list carries its rows; other bloc
 	assert.equal(laid.blocks[0].rows.subtitleTemplate, 'invoice {invoiceNumber} · pay before {dueDate}')
 	assert.equal(laid.blocks[1].rows, undefined)
 	assert.equal(laid.blocks[1].display, undefined)
+	// A table keeps its rows' sentences, for the line under its first cell
+	// (board conduction/PtTickets); an unknown display is no list.
 	const plain = withBlockLayout(page, [{ type: 'collection', collection: 'salesInvoices', display: 'cards', rows: ROWS }], 'shillinq', 'nl')
-	assert.equal(plain.blocks[0].rows, undefined, 'no list, no rows')
+	assert.equal(plain.blocks[0].display, undefined, 'no list')
+	assert.equal(plain.blocks[0].rows.subtitleTemplate, ROWS.subtitleTemplate)
+	const bare = withBlockLayout(page, [{ type: 'collection', collection: 'salesInvoices' }], 'shillinq', 'nl')
+	assert.equal(bare.blocks[0].rows, undefined, 'no rows declared, none kept')
 })
 
 test('the table drawn as a list: title, line, amount over the pill, the open row marked, sums kept', async () => {
@@ -171,4 +176,69 @@ test('a block keeps the rows its where names; without a usable condition, all ro
 	assert.deepEqual(rowsWhere(open, null), [])
 	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
 	assert.match(page, /rowsWhere\(item\.block\.where, this\.rowsOf\(item\)\)/, 'the table reads the kept rows')
+})
+
+// Board conduction/PtTickets: under each ticket's title in the table the
+// line "T-2026-0871 · OpenCatalogi", from the table's `rows.subtitleTemplate`.
+test('a table takes only its line from the rows; a list or tiles draw their own', () => {
+	assert.deepEqual(cellLineIn({ rows: ROWS }, 'en'), {
+		subtitleTemplate: 'invoice {invoiceNumber} · pay before {dueDate}',
+		subtitleTemplates: { paid: 'factuur {invoiceNumber}' },
+	})
+	assert.equal(cellLineIn({ display: 'list', rows: ROWS }, 'nl'), null)
+	assert.equal(cellLineIn({ display: 'tiles', rows: ROWS }, 'nl'), null)
+	assert.equal(cellLineIn({ rows: { amountField: 'grossAmount' } }, 'nl'), null, 'no sentence, no line')
+	assert.equal(cellLineIn({}, 'nl'), null)
+	assert.equal(cellLineIn(null, 'nl'), null)
+})
+
+const tickets = {
+	id: 'clientRequests',
+	columns: [
+		{ field: 'title', label: 'Ticket', render: 'text' },
+		{ field: 'priority', label: 'Prioriteit', render: 'text' },
+	],
+	fieldConfigs: { category: { valueLabels: { opencatalogi: 'OpenCatalogi' } } },
+}
+const ticketRows = [
+	{ id: 't1', title: 'Woo-publicatie blijft hangen op indexeren', reference: 'T-2026-0871', category: 'opencatalogi', priority: 'P2' },
+	{ id: 't2', title: 'Zonder nummer', category: 'opencatalogi', priority: 'P3' },
+]
+
+test('the table draws the line under the first cell only, and none where a field is empty', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection: tickets,
+		objects: ticketRows,
+		loading: false,
+		selectable: true,
+		cellLine: { subtitleTemplate: '{reference} · {category}' },
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.match(html, /data-testid="collection-table"/, 'still a table')
+	assert.equal((html.match(/data-testid="collection-table-cell-line"/g) || []).length, 2)
+	assert.match(html, /collection-table-cell-line"[^>]*>T-2026-0871 · OpenCatalogi</)
+	assert.match(html, /collection-table-cell-line"[^>]*>OpenCatalogi</, 'the part without a value drops')
+	const firstRow = html.split('data-testid="collection-table-row"')[1]
+	const cells = firstRow.split('role="cell"')
+	assert.match(cells[1], /T-2026-0871/, 'in the first cell')
+	assert.doesNotMatch(cells[2], /collection-table-cell-line/, 'not in the next cell')
+})
+
+test('without a line the table draws none', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection: tickets,
+		objects: ticketRows,
+		loading: false,
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.doesNotMatch(html, /collection-table-cell-line/)
+})
+
+test('Mijn Conduction draws reference and app under each ticket title', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'))
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const laid = withBlockLayout(page, site.portal.blockLayout, 'pipelinq', 'nl')
+	assert.deepEqual(cellLineIn(laid.blocks[0], 'nl'), { subtitleTemplate: '{reference} · {category}' })
 })
