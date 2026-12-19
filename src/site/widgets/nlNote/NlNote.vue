@@ -28,6 +28,11 @@
 		class="nl-note-block"
 		:class="[`nl-note-block--${blockTone}`, { 'nl-note-block--action': action }]"
 		data-testid="nl-note">
+		<span
+			v-if="logo"
+			class="nl-note-block__logo"
+			aria-hidden="true"
+			data-testid="nl-note-logo" />
 		<component
 			:is="headingTag"
 			v-if="heading"
@@ -41,7 +46,10 @@
 			:is="ordered ? 'ol' : 'ul'"
 			v-if="lines.length > 0"
 			class="nl-note-block__list"
-			:class="{ 'nl-note-block__list--links': linksOnly }"
+			:class="{
+				'nl-note-block__list--links': linksOnly,
+				'nl-note-block__list--emblem': listMark === 'emblem',
+			}"
 			data-testid="nl-note-list">
 			<li v-for="(line, index) in lines" :key="index">
 				<a
@@ -91,6 +99,7 @@ import {
 	noteButtonsFor,
 	noteDisplay,
 	noteHeadingTag,
+	noteItemMark,
 	noteItems,
 	noteText,
 	noteTone,
@@ -125,6 +134,10 @@ export default {
 		ordered: { type: Boolean, default: false },
 		/** 1 when a toned note carries the page heading (an h1); anything else keeps an h2. */
 		headingLevel: { type: [Number, String], default: 2 },
+		/** Whether a toned note shows the set's logo above its heading (the light logo on the inverse ground). */
+		logo: { type: Boolean, default: false },
+		/** `emblem` to mark each list line with the set's emblem in place of a bullet; empty for the bullet. */
+		itemMark: { type: String, default: '' },
 		/** A short mark under a toned note, such as "powered by Conduction". */
 		badge: { type: String, default: '' },
 		/** Whether a portal session is there; handed by the host after the authored props. */
@@ -195,6 +208,14 @@ export default {
 		},
 
 		/**
+		 * @return {string} `emblem`, or '' for the plain bullet.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-sets-logo-and-mark-its-lines-with-the-emblem
+		 */
+		listMark() {
+			return noteItemMark(this.itemMark)
+		},
+
+		/**
 		 * @return {boolean} Whether every line is a link (drawn without bullets).
 		 */
 		linksOnly() {
@@ -252,6 +273,51 @@ export default {
 
 .nl-note-block--inverse .nl-note-block__heading {
 	color: inherit;
+}
+
+/* The set's logo above the heading (board commonground/PtSignIn): the light
+   logo on the inverse ground, the logo on any other. Drawn from the address
+   site.php names, so a set without one draws an empty line of no height. */
+.nl-note-block__logo {
+	display: block;
+	inline-size: 120px;
+	block-size: 48px;
+	margin-block-end: 20px;
+	background-image: var(--nldesign-logo-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
+.nl-note-block--inverse .nl-note-block__logo {
+	background-image: var(
+		--nldesign-logo-inverse-url,
+		var(--nldesign-logo-url, none)
+	);
+}
+
+/* Each line marked with the set's emblem in place of a bullet. */
+ul.nl-note-block__list--emblem {
+	gap: 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-note-block__list--emblem > li {
+	position: relative;
+	padding-inline-start: 32px;
+}
+
+.nl-note-block__list--emblem > li::before {
+	position: absolute;
+	inset-block-start: 2px;
+	inset-inline-start: 0;
+	inline-size: 22px;
+	block-size: 20px;
+	background-image: var(--nldesign-emblem-url, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	content: '';
 }
 
 /* A badge under the note (board commonground/PtSignIn: "powered by Conduction"). */

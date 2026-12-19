@@ -1540,6 +1540,8 @@
 							"tone": "inverse",
 							"heading": "Mijn commonground.nu",
 							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
 							"items": [
 								"Zie in één oogopslag of alles werkt.",
@@ -1600,6 +1602,8 @@
 							"tone": "inverse",
 							"heading": "Mijn commonground.nu",
 							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
 							"items": [
 								"See at a glance whether everything works.",

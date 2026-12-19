@@ -399,6 +399,16 @@ A toned note (`nlNote` with a `tone`) MAY set `headingLevel: 1`: its heading MUS
 - THEN the left of the band is a dark card whose h1 is "Mijn commonground.nu", with the intro, three lines and the badge "powered by Conduction"
 - AND the sign-in card stands to its right
 
+### Requirement: A toned note may carry the set's logo and mark its lines with the emblem
+
+A toned note MAY set `logo: true`: it MUST then draw the set's logo above its heading, the light logo on the `inverse` ground and the logo on any other, as decoration hidden from assistive technology (the heading names the page). A toned note MAY set `itemMark: emblem`: each line of its unnumbered list MUST then carry the set's emblem in place of a bullet. Any other `itemMark` MUST keep the bullet. A plain note (no tone) MUST ignore both.
+
+#### Scenario: Mijn commonground.nu signed out
+- GIVEN mijn.commonground.nu's start page, the commonground set and no portal session
+- WHEN a visitor opens it
+- THEN the dark card shows the light commonground logo above "Mijn commonground.nu"
+- AND each of its three lines starts with the CG mark
+
 ### Requirement: A page may name its own trail
 
 A grid page MAY name the crumbs above itself in `body.trail`, each `{label, route}` with an in-site route ('/...'), at most five. The page's trail MUST then read those crumbs followed by the page's own title, in place of the trail derived from its route. A crumb without words or with an address outside the site MUST be left out; a page whose trail keeps no crumb, and a page with a subject on screen, MUST keep the trail derived from its route.
