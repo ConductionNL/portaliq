@@ -170,6 +170,7 @@ be withdrawable from the same surface via
 - **WHEN** the case page asks `GET /apps/portaliq/api/proposals/context` for the case
 - **THEN** the answer carries `available: true`, so the Proposals tab is listed for them although the reviewer queue answers them 403
 - **AND** a reader who may neither review nor propose there gets `available: false`, and the tab is absent
+- @e2e exclude covered by ProposalControllerTest::testTheContextNamesTheReviewRightAndTheProposableValues and ProposalControllerTest::testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose (phpunit)
 
 ### Requirement: A colleague lists their own proposals on a record (REQ-CPC-002)
 
