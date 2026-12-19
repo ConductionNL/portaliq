@@ -1285,6 +1285,7 @@
 				},
 				"action": "createRequest",
 				"tone": "inverse",
+				"icon": "Alert",
 				"translations": {
 					"en": {
 						"title": "Outage? Call right away.",

@@ -4591,7 +4591,8 @@
         "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.": "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.",
         "The placeholder per language, keyed by language code.": "The placeholder per language, keyed by language code.",
         "Buttons beside the title": "Buttons beside the title",
-        "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger."
+        "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.",
+        "A Material Design Icons name drawn before a side-column note's title; on an `inverse` note it stands as a tile above the title (board conduction/PtTickets: the alert sign over \"Storing? Bel direct.\"). A name the portal does not know draws nothing.": "A Material Design Icons name drawn before a side-column note's title; on an `inverse` note it stands as a tile above the title (board conduction/PtTickets: the alert sign over \"Storing? Bel direct.\"). A name the portal does not know draws nothing."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

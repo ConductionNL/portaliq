@@ -329,6 +329,25 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAnInverseToneIsKept()
 
 	/**
+	 * A note's `icon` is kept when it is a Material Design Icons name, and
+	 * dropped otherwise (board conduction/PtTickets: the alert tile).
+	 *
+	 * @return void
+	 */
+	public function testAnIconNameIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'icon' => 'Alert'],
+				['collection' => 'x', 'text' => 'y', 'icon' => '<svg onload=x>'],
+				['collection' => 'x', 'text' => 'y', 'icon' => ['Alert']],
+			]
+		);
+		$this->assertSame(expected: 'Alert', actual: $notes[0]['icon']);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[2]);
+	}//end testAnIconNameIsKept()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
@@ -414,6 +433,7 @@ class PortalBlockNotesTest extends TestCase {
 				$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
 				$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 				$this->assertSame(expected: 'inverse', actual: $outages[0]['tone'], message: $site);
+				$this->assertSame(expected: 'Alert', actual: $outages[0]['icon'], message: $site);
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
 				// Board conduction/PtTickets: 'Lees de volledige SLA' under the agreements.
 				$sla = [$notes[0]['label'], $notes[0]['route']];
