@@ -408,6 +408,23 @@ export function formatRender(config) {
 }
 
 /**
+ * The words a collection gives a field's stored values: its field config's
+ * `valueLabels`, else those of a column that shows the field (the table
+ * reads the column's, so a list or a status of the same field reads the
+ * same words: "Ontvangen", not `new`).
+ *
+ * @param {object} collection The collection.
+ * @param {string} field The field.
+ * @return {object|undefined} The value labels.
+ */
+export function fieldValueLabels(collection, field) {
+	return (
+		fieldConfigOf(collection, field).valueLabels
+		|| columnsByField(collection).get(field)?.valueLabels
+	)
+}
+
+/**
  * The collection's columns by the field they show.
  *
  * @param {object} collection The collection.
