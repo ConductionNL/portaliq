@@ -2815,7 +2815,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
 		 */
 		exportTable(item) {
-			const rows = sortRows(this.tableRowsChosen(item), listOrder(item.block, item.collection))
+			const rows = sortRows(
+				this.tableRowsChosen(item),
+				listOrder(item.block, item.collection),
+			)
 			const collection = this.tableCollectionOf(item)
 			const options = { locale: this.lang, t: this.tr }
 			const csv = tableCsv(rows, {
@@ -2826,7 +2829,9 @@ export default {
 						valueLabels: column.valueLabels,
 					}),
 			})
-			const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+			const url = URL.createObjectURL(
+				new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+			)
 			const link = document.createElement('a')
 			link.href = url
 			link.download = csvFileName(item.block.label || collection?.label || '')
