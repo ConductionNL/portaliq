@@ -4847,6 +4847,27 @@ render SHALL apply on the detail card of a row.
 - **WHEN** a row's agreement is `{}`
 - **THEN** the cell is empty and the detail card leaves the field out
 
+### Requirement: A user column may show the person's initials beside the name
+
+A collection column MAY declare `render: user`, a field that holds a person's
+name. The table SHALL draw the initials of that name in a round mark before the
+name: the first letter of its first and of its last word ("JB" for Jules
+Bakker), of the first name when the field holds a list. The mark is decorative
+and hidden from assistive technology; the name stays as the cell's text. A cell
+without a name SHALL draw nothing.
+
+#### Scenario: Who handles a ticket
+
+- **GIVEN** a `clientRequests` column `handlerName` with render `user` (board conduction/PtTickets 'Behandelaar')
+- **WHEN** a row's handler is "Jules Bakker"
+- **THEN** the cell shows "JB" in a round mark beside "Jules Bakker"
+
+#### Scenario: Nobody handles it yet
+
+- **GIVEN** the same column
+- **WHEN** a row has no handler
+- **THEN** the cell is empty
+
 ### Requirement: A field config may read a moment as a date
 
 A collection's `fieldConfigs.<field>.format` MAY be `date`. A field with that

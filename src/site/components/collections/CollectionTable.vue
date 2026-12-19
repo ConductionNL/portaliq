@@ -168,6 +168,23 @@
 							:class="`pq-collection-table__badge--${badge(row, column)}`">
 							{{ cellText(row, column) }}
 						</span>
+						<!-- A person's name with its initials (render `user`, board
+						     conduction/PtTickets 'Behandelaar'). The mark is decorative. -->
+						<span
+							v-else-if="
+								column.render === 'user'
+								&& cellText(row, column) !== ''
+							"
+							class="pq-collection-table__person"
+							data-testid="collection-table-person">
+							<span
+								v-if="initialsOf(row, column.field) !== ''"
+								class="pq-collection-table__initials"
+								aria-hidden="true"
+								>{{ initialsOf(row, column.field) }}</span
+							>
+							{{ cellText(row, column) }}
+						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
 							:value="row[column.field]"
@@ -255,6 +272,7 @@ import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import {
 	amountOf,
+	initialsOf as nameInitials,
 	statusText,
 	subtitleOf,
 	titled,
@@ -467,6 +485,18 @@ export default {
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
+		},
+
+		/**
+		 * The initials of the name in a `user` cell: "JB" for Jules Bakker.
+		 *
+		 * @param {object} row The row.
+		 * @param {string} field The field that holds the name.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-user-column-may-show-the-persons-initials-beside-the-name
+		 */
+		initialsOf(row, field) {
+			return nameInitials(row, field)
 		},
 
 		cellText(row, column) {
@@ -713,6 +743,32 @@ export default {
 		var(--nldesign-color-primary-light, Highlight)
 	);
 	color: var(--utrecht-table-row-selected-color, inherit);
+}
+
+.pq-collection-table__person {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.pq-collection-table__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, transparent)
+	);
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--utrecht-document-color, CanvasText)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
 }
 
 .pq-collection-table__select {
