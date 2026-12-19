@@ -412,7 +412,7 @@ class PortalAccountProvisionTest extends TestCase {
 	 */
 	public function testAnActiveAccountIsClosedWithItsReasonOnTheRow(): void {
 		$service = $this->service();
-		$closer  = new \OCA\Portaliq\Service\Identity\PortalAccountCloser(accounts: $service);
+		$closer  = new \OCA\Portaliq\Service\Identity\PortalAccountCloser(accounts: $service, sessions: $this->createMock(\OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface::class));
 
 		$account = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-close', organisation: 'gemeente-x', audience: 'client');
 
