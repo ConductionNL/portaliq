@@ -5016,6 +5016,45 @@ count out.
 - **WHEN** the ticket list opens in Dutch
 - **THEN** the note reads "2d 2u"
 
+### Requirement: A collection may show when a record last changed
+
+A collection's `fields` MAY name `@self.updated` or `@self.created`. The
+projection SHALL then keep that one member of the record's envelope beside its
+`id`/`uuid`, and nothing else of the envelope; any other `@self.<member>` SHALL
+stay out. A column MAY name the same path as its `field`, and its cell SHALL
+read that member. A column with `render: recent` SHALL read a moment of today
+or yesterday as that day's word with the time ("Vandaag 09:40", "Gisteren
+16:12") and an older moment as its day and month ("8 december"), in the page
+language.
+
+#### Scenario: The ticket list shows the last update
+
+- **GIVEN** pipelinq's `clientRequests` collection declaring `@self.updated` in its fields and a column `{field: "@self.updated", label: "Laatste update", render: "recent"}`
+- **AND** a ticket last saved today at 09:40
+- **WHEN** a contact opens the ticket list on mijn-conduction in Dutch (board conduction/PtTickets)
+- **THEN** the "Laatste update" cell reads "Vandaag 09:40"
+- **AND** the row the page receives carries `@self` with `id`, `uuid` and `updated` only
+
+#### Scenario: Another envelope member is not kept
+
+- **GIVEN** a collection whose fields name `@self.owner`
+- **WHEN** a row is projected
+- **THEN** its `@self` carries only `id` and `uuid`
+
+### Requirement: A rows note may carry a line under each row
+
+In a side-column note with `display: rows`, a line MAY hold a second ` | `.
+The words after it SHALL read as a short line under the row's head and the
+words beside it; a line with one ` | ` reads as before. The note's `counts`
+SHALL fill placeholders in that line as in the rest of the note.
+
+#### Scenario: The first response line in Je afspraken
+
+- **GIVEN** mijn-conduction's "Je afspraken" note with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand` and `replyTime` averaging occurredAt to firstResponseAt this month
+- **AND** two tickets this month answered after 60 and 140 minutes
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`

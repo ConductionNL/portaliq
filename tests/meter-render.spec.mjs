@@ -79,7 +79,7 @@ test('the table, the card and the PHP normaliser know the meter', () => {
 	assert.match(read('../src/site/components/collections/CollectionTable.vue'), /column\.render === 'meter'/)
 	assert.match(read('../src/site/components/collections/DetailCard.vue'), /meterFields/)
 	assert.match(read('../src/site/components/collections/MeterValue.vue'), /role="meter"/)
-	assert.match(read('../lib/Contribution/CollectionColumnsNormaliser.php'), /'meter'\]/)
+	assert.match(read('../lib/Contribution/CollectionColumnsNormaliser.php'), /'meter'[,\]]/)
 })
 
 // axe aria-meter-name (env sweep 16 Dec 2026): the bar is named after its

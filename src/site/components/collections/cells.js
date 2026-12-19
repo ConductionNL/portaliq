@@ -866,6 +866,7 @@ export function meterPausedNote(value, { locale }) {
 }
 
 const RENDERED = {
+	recent: (value, { locale }) => recentMoment(value, { locale }),
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
@@ -883,6 +884,112 @@ const RENDERED = {
 			return String(value)
 		}
 	},
+}
+
+/**
+ * A row's value for a column's `field`: its own property, or for
+ * `@self.updated` and `@self.created` that member of the record's envelope
+ * (a collection that names it in its `fields` keeps it).
+ *
+ * @param {object|null} row The row.
+ * @param {string} field The column's field.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function fieldValue(row, field) {
+	const name = String(field ?? '')
+	if (name.startsWith('@self.')) {
+		return row?.['@self']?.[name.slice('@self.'.length)]
+	}
+	return row?.[name]
+}
+
+/**
+ * A moment as a list reads when it was last touched (board
+ * conduction/PtTickets "Laatste update"): today or yesterday as that day's
+ * word with the time ("Vandaag 09:40", "Gisteren 16:12"), an older moment as
+ * its day and month ("8 december"), with the year when it is not this year.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function recentMoment(value, reading) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return momentText(date, readingOf(reading))
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * @param {{locale?: string, now?: Date}|undefined} reading The reading as given.
+ * @return {{locale: string, now: Date}} The page language ('' without one) and the present (now without one).
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function readingOf(reading) {
+	const given = reading || {}
+	return { locale: given.locale || '', now: given.now || new Date() }
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} Today or yesterday with the time, else the day and month.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function momentText(date, reading) {
+	const days = Math.round((dayStart(reading.now) - dayStart(date)) / 86400000)
+	return days === 0 || days === 1
+		? dayWordAndTime(date, { locale: reading.locale, days })
+		: dayAndMonth(date, reading)
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, days: number}} reading The page language and how many days ago (0 or 1).
+ * @return {string} "Vandaag 09:40", "Gisteren 16:12".
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayWordAndTime(date, reading) {
+	const word = new Intl.RelativeTimeFormat(reading.locale, {
+		numeric: 'auto',
+	}).format(-reading.days, 'day')
+	const time = date.toLocaleTimeString(reading.locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	return `${word.charAt(0).toLocaleUpperCase(reading.locale) + word.slice(1)} ${time}`
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} "8 december", with the year when it is not this year.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayAndMonth(date, reading) {
+	const options = { day: 'numeric', month: 'long' }
+	if (date.getFullYear() !== reading.now.getFullYear()) {
+		options.year = 'numeric'
+	}
+	return date.toLocaleDateString(reading.locale, options)
+}
+
+/**
+ * The start of a moment's local day, in milliseconds.
+ *
+ * @param {Date} date The moment.
+ * @return {number}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayStart(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 }
 
 /**

@@ -37,6 +37,14 @@ use Closure;
  */
 final class PortalBlockLayoutTyped {
 	/**
+	 * A field name a block may pick or leave out: a property name, or one of the
+	 * envelope moments a collection may project (`@self.updated`, `@self.created`).
+	 *
+	 * @var string
+	 */
+	private const FIELD_NAME = '/^(?:[A-Za-z_][A-Za-z0-9_]{0,79}|@self\.(?:updated|created))$/';
+
+	/**
 	 * At most this many values in a detail block's `opensRow`.
 	 */
 	private const MAX_OPENS_ROW_VALUES = 20;
@@ -316,7 +324,7 @@ final class PortalBlockLayoutTyped {
 
 		$names = [];
 		foreach ($omit as $name) {
-			if (is_string($name) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1 && in_array($name, $names, true) === false) {
+			if (is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false) {
 				$names[] = $name;
 			}
 		}
