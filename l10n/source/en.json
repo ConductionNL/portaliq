@@ -4580,7 +4580,9 @@
         "Organisation chip": "Organisation chip",
         "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip.": "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip.",
         "Account menu entries": "Account menu entries",
-        "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).": "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader)."
+        "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).": "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).",
+        "Start in the own area": "Start in the own area",
+        "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -98,3 +98,24 @@ SHALL draw the trail as before.
 - **GIVEN** a portal record without `ownAreaBreadcrumb`
 - **WHEN** a resident opens `/mijn` signed in
 - **THEN** the breadcrumb reads "Home > Mijn omgeving > Overzicht" as before
+
+### Requirement: A portal may start in its own area
+A portal record MAY set `startsInOwnArea: true`. The site SHALL then open the own area (`/mijn`) when a
+visitor opens the portal's start (`/`), and put `/mijn` in the address: a visitor who is signed out
+sees the portal's sign-in page, a signed-in client sees the overview. Without the key, or with any
+other value, `/` SHALL open the portal's start page as before.
+
+#### Scenario: Mijn Conduction opens on its sign-in page
+- **GIVEN** the portal `mijn-conduction` with `startsInOwnArea: true` and a split `signInPage`
+- **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
+- **THEN** the address reads `/mijn` and the page is the split sign-in page: the cobalt panel at the left, the "Inloggen" card at the right (board conduction/PtSignIn)
+
+#### Scenario: a signed-in client lands on the overview
+- **GIVEN** the same portal and a signed-in client
+- **WHEN** they open `/` or follow the logo
+- **THEN** the overview at `/mijn` opens (board conduction/PtHome)
+
+#### Scenario: other portals keep their start page
+- **GIVEN** a portal record without `startsInOwnArea`
+- **WHEN** a visitor opens `/`
+- **THEN** the portal's start page opens as before
