@@ -405,38 +405,6 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end voidPending()
 
 	/**
-	 * Close an active account, with the reason on the row.
-	 *
-	 * Only an `active` account is closed here: a pending one is withdrawn
-	 * with voidPending(), and a void or removed one is already gone.
-	 *
-	 * @param string $subjectRef The account to close.
-	 * @param string $reason     Why it is closed, kept on the row.
-	 *
-	 * @return array<string, mixed>|null The account as it was, or null.
-	 *
-	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
-	 */
-	public function closeActive(string $subjectRef, string $reason): ?array {
-		$reason = trim($reason);
-		if ($subjectRef === '' || $reason === '') {
-			return null;
-		}
-
-		$account = $this->findBySubjectRef(subjectRef: $subjectRef);
-		if ($account === null || ($account['status'] ?? '') !== self::STATUS_ACTIVE) {
-			return null;
-		}
-
-		$closed = $this->update(account: $account, data: ['status' => self::STATUS_VOID, 'voidReason' => $reason]);
-		if ($closed === false) {
-			return null;
-		}
-
-		return $account;
-	}//end closeActive()
-
-	/**
 	 * Approve a self-registration that waits for a decision (REQ-ISA-004).
 	 *
 	 * Only a pending account the registrant created is approved here: a
