@@ -33,7 +33,11 @@ export const metaOf = {
 		{ name: 'buttons', kind: 'json', label: 'Knoppen (label, href)' },
 		{ name: 'items', kind: 'json', label: 'Regels (tekst, of label en href)' },
 		{ name: 'ordered', kind: 'boolean', label: 'Genummerd' },
-		{ name: 'headingLevel', kind: 'number', label: 'Kopniveau: 1 als de notitie de paginakop draagt, anders 2' },
+		{
+			name: 'headingLevel',
+			kind: 'number',
+			label: 'Kopniveau: 1 als de notitie de paginakop draagt, anders 2',
+		},
 		{ name: 'badge', kind: 'string', label: 'Badge onder de notitie' },
 		{
 			name: 'display',
