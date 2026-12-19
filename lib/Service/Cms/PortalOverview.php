@@ -49,7 +49,7 @@ class PortalOverview {
 	/**
 	 * The blocks the portal draws itself, without an app.
 	 */
-	public const OWN_BLOCKS = ['greeting', 'figures', 'tasks', 'inbox'];
+	public const OWN_BLOCKS = ['greeting', 'figures', 'tasks', 'inbox', 'widget'];
 
 	/**
 	 * The blocks that read an app's collection.
@@ -84,12 +84,12 @@ class PortalOverview {
 	private const OPENS_ROW_VALUES = 20;
 
 	/**
-	 * The key under which a block type lists field names: what a detail card
-	 * leaves out, and the columns a collection table draws.
+	 * The keys under which a block type lists field names: what a detail card
+	 * leaves out or keeps alone, and the columns a collection table draws.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, list<string>>
 	 */
-	private const FIELD_LISTS = ['detail' => 'omit', 'collection' => 'columns'];
+	private const FIELD_LISTS = ['detail' => ['omit', 'only'], 'collection' => ['columns']];
 
 	/**
 	 * At most this long, each `opensRow.in` value.
@@ -154,16 +154,11 @@ class PortalOverview {
 		}
 
 		$one = [...$one, ...$this->keysOf(block: $block, type: $one['type'])];
-		if ($one['type'] !== 'figures') {
-			return $one;
-		}
-
-		$one['figures'] = $this->figures->project(figures: ($block['figures'] ?? null));
-		if ($one['figures'] === []) {
-			return null;
-		}
-
-		return $one;
+		return match ($one['type']) {
+			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
+			'figures' => $this->figures->onBlock(one: $one, block: $block),
+			default   => $one,
+		};
 	}//end block()
 
 	/**
@@ -372,7 +367,9 @@ class PortalOverview {
 	/**
 	 * The field names a block lists under its type's key
 	 * ({@see self::FIELD_LISTS}): a `detail` block's `omit` (the fields its card
-	 * leaves off, so the overview shows the few facts its board draws) and a
+	 * leaves off, so the overview shows the few facts its board draws) and its
+	 * `only` (the fields it keeps alone, when the board draws one or two facts of
+	 * a record with many, board commonground/PtStart 'Apps'), and a
 	 * `collection` block's `columns` (the collection's columns it draws, in
 	 * that order, so "Open tickets" shows the board's four while the tickets
 	 * page keeps them all, board conduction/PtHome).
@@ -386,18 +383,20 @@ class PortalOverview {
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 	 */
 	private function fieldList(array $block, string $type): array {
-		$key   = (self::FIELD_LISTS[$type] ?? '');
-		$names = ($block[$key] ?? null);
-		if ($key === '' || is_array($names) === false) {
-			return [];
+		$out = [];
+		foreach ((self::FIELD_LISTS[$type] ?? []) as $key) {
+			$names = ($block[$key] ?? null);
+			if (is_array($names) === false) {
+				continue;
+			}
+
+			$fields = $this->identifiers(values: $names);
+			if ($fields !== []) {
+				$out[$key] = $fields;
+			}
 		}
 
-		$fields = $this->identifiers(values: $names);
-		if ($fields === []) {
-			return [];
-		}
-
-		return [$key => $fields];
+		return $out;
 	}//end fieldList()
 
 	/**

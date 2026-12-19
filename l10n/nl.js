@@ -1,6 +1,11 @@
 OC.L10N.register(
     "portaliq",
     {
+        "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).": "De sleutel van de openbare live sitewidget die het blok toont, `nl` en een hoofdletter (nlOwnUsage).",
+        "The plain props the widget gets, such as app, collection and extendHref.": "De eenvoudige props die de widget krijgt, zoals app, collection en extendHref.",
+        "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.": "Een widgetblok: de openbare live sitewidget die het toont (`widgetKey`, `nl` en een hoofdletter) met zijn eenvoudige `props` (Opslag en gebruikers op het overzicht toont nlOwnUsage). De widget leest via zijn eigen leesactie, beperkt tot de ingelogde persoon.",
+        "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.": "Een detailblok: de enige velden die de kaart toont, als het bord één of twee gegevens van een record met veel velden tekent (Apps op het overzicht). Leeg: alle velden.",
+        "Only fields": "Alleen velden",
         "Format": "Opmaak",
         "How a field figure writes its value: bytes as kB, MB, GB or TB.": "Hoe een veldcijfer zijn waarde schrijft: bytes als kB, MB, GB of TB.",
         "Add page": "Pagina toevoegen",
