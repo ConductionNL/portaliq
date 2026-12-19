@@ -89,6 +89,7 @@ items of the portal's menu, and save them to the portal's `menu` object.
 - **GIVEN** the portal's menu with "Home" and "Over ons"
 - **WHEN** the editor adds "Contact" linking to `/over-ons/contact` and saves
 - **THEN** the menu object holds three items in that order
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'an editor adds, renames, reorders and removes menu items, and the menu saves as the schema wants' (node)
 
 ### Requirement: Writes to the menu MUST be governed by the editor groups (REQ-PIE-012)
 
