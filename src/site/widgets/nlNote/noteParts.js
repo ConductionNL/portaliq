@@ -37,6 +37,15 @@ export function noteTone(tone) {
 }
 
 /**
+ * @param {number|string} level The authored heading level.
+ * @return {string} `h1` when the note carries the page heading, `h2` otherwise.
+ * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-page-heading-and-a-badge
+ */
+export function noteHeadingTag(level) {
+	return Number(level) === 1 ? 'h1' : 'h2'
+}
+
+/**
  * @param {string} display The authored display.
  * @return {string} `''` or `action`.
  * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor

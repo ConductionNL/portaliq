@@ -28,9 +28,12 @@
 		class="nl-note-block"
 		:class="[`nl-note-block--${blockTone}`, { 'nl-note-block--action': action }]"
 		data-testid="nl-note">
-		<h2 v-if="heading" class="utrecht-heading-3 nl-note-block__heading">
+		<component
+			:is="headingTag"
+			v-if="heading"
+			class="utrecht-heading-3 nl-note-block__heading">
 			{{ heading }}
-		</h2>
+		</component>
 		<p v-if="shownText && !action" class="utrecht-paragraph nl-note-block__text">
 			{{ shownText }}
 		</p>
@@ -72,6 +75,9 @@
 				{{ shownText }}
 			</p>
 		</div>
+		<p v-if="badge" class="nl-note-block__badge" data-testid="nl-note-badge">
+			{{ badge }}
+		</p>
 	</aside>
 	<aside v-else class="utrecht-note" data-testid="nl-note">
 		<p v-if="heading" class="utrecht-heading-3">{{ heading }}</p>
@@ -84,6 +90,7 @@ import { staysInSite } from '../../components/mijn/links.js'
 import {
 	noteButtonsFor,
 	noteDisplay,
+	noteHeadingTag,
 	noteItems,
 	noteText,
 	noteTone,
@@ -116,6 +123,10 @@ export default {
 		items: { type: Array, default: () => [] },
 		/** Whether the lines are numbered. */
 		ordered: { type: Boolean, default: false },
+		/** 1 when a toned note carries the page heading (an h1); anything else keeps an h2. */
+		headingLevel: { type: [Number, String], default: 2 },
+		/** A short mark under a toned note, such as "powered by Conduction". */
+		badge: { type: String, default: '' },
 		/** Whether a portal session is there; handed by the host after the authored props. */
 		signedIn: { type: Boolean, default: false },
 		/** The signed-in visitor's name; handed by the host after the authored props. */
@@ -125,6 +136,14 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * @return {string} The heading element of a toned note.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-page-heading-and-a-badge
+		 */
+		headingTag() {
+			return noteHeadingTag(this.headingLevel)
+		},
+
 		/**
 		 * @return {string} The ground, or '' for the plain note.
 		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
@@ -233,6 +252,18 @@ export default {
 
 .nl-note-block--inverse .nl-note-block__heading {
 	color: inherit;
+}
+
+/* A badge under the note (board commonground/PtSignIn: "powered by Conduction"). */
+.nl-note-block__badge {
+	display: inline-block;
+	margin: 20px 0 0;
+	padding: 4px 10px;
+	border: 1px solid currentcolor;
+	border-radius: 999px;
+	color: inherit;
+	font-size: 13px;
+	line-height: 18px;
 }
 
 .nl-note-block__text {

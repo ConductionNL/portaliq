@@ -1365,54 +1365,23 @@
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
 							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"Zie in één oogopslag of alles werkt.",
 								"Nodig collega's uit en beheer groepen.",
 								"Zet apps aan, volg updates, open een ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{
@@ -1455,54 +1424,23 @@
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"See at a glance whether everything works.",
 								"Invite colleagues and manage groups.",
 								"Turn apps on, follow updates, open a ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{

@@ -389,6 +389,16 @@ A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the doc
 - WHEN a visitor opens it
 - THEN "Voordat u begint" is a card with three bulleted lines, "Zo werkt het" a card with four numbered steps, and the aside's "Veelgestelde vragen" a card of three links
 
+### Requirement: A toned note may carry the page heading and a badge
+
+A toned note (`nlNote` with a `tone`) MAY set `headingLevel: 1`: its heading MUST then be the page's h1; any other value MUST keep an h2. A toned note MAY carry a `badge`, a short mark drawn as a pill under the note. A plain note (no tone) MUST ignore both.
+
+#### Scenario: Mijn commonground.nu signed out
+- GIVEN mijn.commonground.nu's start page and no portal session
+- WHEN a visitor opens it
+- THEN the left of the band is a dark card whose h1 is "Mijn commonground.nu", with the intro, three lines and the badge "powered by Conduction"
+- AND the sign-in card stands to its right
+
 ### Requirement: A page may name its own trail
 
 A grid page MAY name the crumbs above itself in `body.trail`, each `{label, route}` with an in-site route ('/...'), at most five. The page's trail MUST then read those crumbs followed by the page's own title, in place of the trail derived from its route. A crumb without words or with an address outside the site MUST be left out; a page whose trail keeps no crumb, and a page with a subject on screen, MUST keep the trail derived from its route.
