@@ -2858,6 +2858,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - GIVEN the trainer resumed her draft and sends the assessment
 - WHEN learniq's endpoint answers 201
 - THEN her draft on `werkproces-assessment-draft` is discarded
+- @e2e exclude covered by ContributionControllerForwardDraftTest::testAnAcceptedBodyDiscardsTheDraft (phpunit)
 
 #### Scenario: A refused assessment keeps the draft
 - GIVEN the trainer sends the assessment

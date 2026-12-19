@@ -51,6 +51,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** a valid state row
 - **WHEN** integriq's exchange answers 401
 - **THEN** no account is created, no session is minted, and the failure message is shown
+- @e2e exclude covered by BrokerLoginTest::testCallbackRefusesANon200Exchange (phpunit)
 
 ### Requirement: Every claim portaliq acts on is checked (REQ-BEL-004)
 

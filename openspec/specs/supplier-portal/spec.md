@@ -839,6 +839,7 @@ throttler. The site MUST offer the test sign-in button only while the switch is
 - **GIVEN** `dev_login_enabled` is `yes`
 - **WHEN** `POST /portal/api/session/dev-login` is called
 - **THEN** a session at trust `low` is issued
+- @e2e exclude covered by SessionControllerTest::testDevLoginMintsATokenWhenTheAppFlagIsExplicitlyEnabled (phpunit)
 
 ### Requirement: Staff can browse the portal sessions that were issued (REQ-CRG-001)
 

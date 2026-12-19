@@ -551,6 +551,7 @@ class BrokerLoginTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->sessionCalls);
+		$this->assertSame([], $this->accountCalls, 'no account is created for a refused exchange');
 
 		$this->rows = [];
 		$this->exchanged = [];

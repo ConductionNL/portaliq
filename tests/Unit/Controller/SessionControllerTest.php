@@ -158,11 +158,18 @@ class SessionControllerTest extends TestCase {
 		$config->method('getAppValue')->willReturn('yes');
 
 		$session = $this->createMock(PortalSessionService::class);
-		$session->method('issueSession')->willReturn(['token' => 't', 'jti' => 'j']);
+		$issued  = [];
+		$session->method('issueSession')->willReturnCallback(
+			static function (mixed ...$args) use (&$issued): array {
+				$issued = $args;
+				return ['token' => 't', 'jti' => 'j'];
+			}
+		);
 
 		$response = $this->controller(session: $session, config: $config)->devLogin();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('low', $issued[3] ?? null, 'the dev session is issued at trust low');
 
 	}//end testDevLoginMintsATokenWhenTheAppFlagIsExplicitlyEnabled()
 
