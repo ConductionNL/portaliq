@@ -4324,6 +4324,7 @@ OC.L10N.register(
         "Badge field": "Badgeveld",
         "Badge field for the record heads of the portal.": "Badgeveld voor de objectkoppen van het portaal.",
         "Behind button": "Achter knop",
+        "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.": "Een collectietabel: de kolommen van de collectie die hij toont, in deze volgorde (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). Een naam waarvoor de collectie geen kolom heeft, valt weg; blijft er geen naam over, dan toont de tabel elke kolom.",
         "Block display": "Blokweergave",
         "Block together": "Blok samen",
         "Body bubble": "Berichtballon",

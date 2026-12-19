@@ -4239,6 +4239,7 @@
         "Badge field": "Badge field",
         "Badge field for the record heads of the portal.": "Badge field for the record heads of the portal.",
         "Behind button": "Behind button",
+        "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.",
         "Block display": "Block display",
         "Block together": "Block together",
         "Body bubble": "Body bubble",
