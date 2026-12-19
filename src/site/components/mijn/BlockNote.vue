@@ -17,6 +17,7 @@
 			'pq-block-note--person': Boolean(note.person),
 			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
 			'pq-block-note--tint': note.tone === 'tint',
+			'pq-block-note--inverse': note.tone === 'inverse',
 		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
@@ -182,13 +183,19 @@
 			<template v-else>{{ note.text }}</template>
 		</p>
 		<!-- A button that opens a call to action of the page ("Vraag
-		     stellen"), outlined, when the note names one instead of a route. -->
+		     stellen"), outlined, when the note names one instead of a route;
+		     filled in the accent on an inverse note ("Meld een storing"). -->
 		<p
 			v-if="!note.route && note.action && note.label"
 			class="pq-block-note__action">
 			<button
 				type="button"
-				class="utrecht-button utrecht-button--secondary-action"
+				class="utrecht-button"
+				:class="
+					note.tone === 'inverse'
+						? 'utrecht-button--primary-action'
+						: 'utrecht-button--secondary-action'
+				"
 				data-testid="mijn-block-note-action"
 				@click="$emit('action', note.action)">
 				{{ note.label }}
@@ -604,6 +611,62 @@ export default {
 .pq-block-note--aside .pq-block-note__text {
 	font-size: inherit;
 	color: inherit;
+}
+
+/* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card
+   on the set's primary colour, radius 10, the title 18px in the primary text colour,
+   the sentence a 14px line in the light primary, and the button filled in the
+   set's accent at 44px / 15px / 600. Each is a token (note-inverse-*). */
+.pq-block-note--aside.pq-block-note--inverse {
+	border-width: 0;
+	border-radius: var(--nldesign-website-note-inverse-border-radius, 10px);
+	background: var(
+		--nldesign-website-note-inverse-background,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-note-inverse-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__title {
+	color: inherit;
+	font-size: var(--nldesign-website-note-inverse-title-font-size, 1.125rem);
+	line-height: var(--nldesign-website-note-inverse-title-line-height, 1.15);
+	letter-spacing: var(
+		--nldesign-website-note-inverse-title-letter-spacing,
+		-0.02em
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__text {
+	font-size: var(--nldesign-website-note-inverse-text-font-size, 0.875rem);
+	line-height: 1.5;
+	color: var(
+		--nldesign-website-note-inverse-text-color,
+		var(--nldesign-color-primary-light-hover, inherit)
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__action .utrecht-button {
+	min-block-size: var(--nldesign-website-note-inverse-action-min-height, 44px);
+	padding-block: 0;
+	padding-inline: var(--nldesign-website-note-inverse-action-padding-inline, 18px);
+	border-color: var(
+		--nldesign-website-note-inverse-action-background,
+		var(--nldesign-color-accent, currentColor)
+	);
+	background-color: var(
+		--nldesign-website-note-inverse-action-background,
+		var(--nldesign-color-accent, transparent)
+	);
+	color: var(
+		--nldesign-website-note-inverse-action-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	font-size: var(--nldesign-website-note-inverse-action-font-size, 15px);
+	font-weight: var(--nldesign-website-note-inverse-action-font-weight, 600);
 }
 
 /* Beside a person or a term bar the sentence is a muted note under it, as
