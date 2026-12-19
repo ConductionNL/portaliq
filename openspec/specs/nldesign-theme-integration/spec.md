@@ -171,6 +171,7 @@ is made, edited, shared and checked in one place.
 - **GIVEN** a custom set and no reachable `CustomTokenSetValidator`
 - **WHEN** a portal would link the set
 - **THEN** nothing is linked and the House style widget lists the set with the reason
+- @e2e exclude covered by PortalCustomThemeSetsTest::testWithoutTheValidatorNothingIsLinked (phpunit)
 
 ### Requirement: A contrast verdict MUST say when nothing was measured
 
