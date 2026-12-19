@@ -2937,6 +2937,7 @@ A contribution MAY declare `publicRecords`, each entry with an `id`, a `label`, 
 - GIVEN the list answer does not hold person id X
 - WHEN a visitor requests the record for X
 - THEN the answer is 404 and the record provider is not called
+- @e2e exclude covered by PublicRecordReaderTest::testARecordIsFetchedOnlyForAListedId and PublicRecordControllerTest::testAnUnlistedRecordIsNotFound (phpunit)
 
 ### Requirement: A documents provider MUST work on any listable collection, scoped and at the collection's trust (REQ-SCR-002)
 
