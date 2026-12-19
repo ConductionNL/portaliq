@@ -634,7 +634,7 @@ test('a collection table takes tabs over one field, each with its count', async 
 })
 
 // Board conduction/PtTickets: the ticket table draws Ticket, Prioriteit, Status,
-// Afspraak and Behandelaar, without Categorie or Ingediend.
+// Afspraak, Laatste update and Behandelaar, without Categorie or Ingediend.
 test('a laid-out collection table picks its columns, in order', async () => {
 	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
 	const entry = { type: 'collection', collection: 'clientRequests', columns: ['status', 'title', 'status', 'bad name', 7] }
@@ -643,7 +643,7 @@ test('a laid-out collection table picks its columns, in order', async () => {
 	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', columns: ['title'] }], 'pipelinq', 'nl')
 	assert.equal(action.blocks[0].columns, undefined, 'only a collection table picks columns')
 	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
-	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', 'handlerName'])
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', '@self.updated', 'handlerName'])
 })
 
 // Board conduction/PtTickets draws four tabs, commonground/PtTickets three.

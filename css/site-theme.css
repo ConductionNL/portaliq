@@ -5736,6 +5736,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	h3.ac-footer__menu-title {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+	/* A set may draw the column titles as a small eyebrow (board
+	   commonground/PtFooter: 14px, 800, uppercase, 0.08em, yellow); unset
+	   they keep the heading's weight, colour and case. */
+	font-weight: var(--nldesign-website-footer-heading-font-weight, 700);
+	color: var(--nldesign-website-footer-heading-color, inherit);
+	letter-spacing: var(--nldesign-website-footer-heading-letter-spacing, normal);
+	text-transform: var(--nldesign-website-footer-heading-text-transform, none);
 }
 
 /*
