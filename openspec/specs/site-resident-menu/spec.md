@@ -137,6 +137,7 @@ that row chosen, with the row's `records.subtitleFields` joined by " · " as a s
 - GIVEN a page "Mijn kind" in group "Mijn kinderen", per record of the children, subtitle fields cohort and teacher
 - WHEN the menu renders for Vera (Groep 7, Meester Daan) and Sami (Groep 4)
 - THEN "Mijn kinderen" holds "Vera" with "Groep 7 · Meester Daan" and "Sami" with "Groep 4"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a per-record page in a group lists each row as an item with its subtitle' (node)
 
 ### Requirement: A menu entry may show the count of a collection
 
@@ -149,11 +150,13 @@ button MUST show the total of all counts.
 - GIVEN a page "Oudergesprekken" with a badge on a collection holding one row
 - WHEN the menu renders
 - THEN the entry shows "1" and reads "1 te plannen"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a page counts the rows of the collection its badge names, once they are known' (node)
 
 #### Scenario: Rows not known yet
 - GIVEN the badge collection has not loaded
 - WHEN the menu renders
 - THEN the entry shows no count
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a page counts the rows of the collection its badge names, once they are known' (node)
 
 ### Requirement: The menu may open with whom the resident acts for
 
