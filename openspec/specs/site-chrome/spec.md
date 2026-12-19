@@ -189,6 +189,7 @@ language (or its base language) MUST show that footer; any other language keeps 
 - GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
 - WHEN a visitor opens the site with the page in English
 - THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."
+- @e2e exclude covered by tests/footer-languages.spec.mjs 'an English page reads the English footer' (node)
 
 #### Scenario: A button label translated
 - GIVEN a footer button `Contact` to `/contact` and an `en` button label only

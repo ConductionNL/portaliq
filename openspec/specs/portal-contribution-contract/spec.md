@@ -4012,6 +4012,7 @@ A create action MAY declare `partyField`, a plain property name. When it does, t
 - **GIVEN** the same action
 - **WHEN** a resident signed in with DigiD files a case
 - **THEN** the case's `portalParty` is "subject:" followed by their subject reference
+- @e2e exclude covered by SessionPartyFieldTest::testAPersonFilesAsThemselves (phpunit)
 
 #### Scenario: The client cannot choose the party
 - **GIVEN** the same action

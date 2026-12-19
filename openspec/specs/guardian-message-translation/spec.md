@@ -262,3 +262,4 @@ Wherever the portal shows a message carrying a `translation`, it SHALL show the 
 - GIVEN a message without `translation`
 - WHEN it renders
 - THEN no notice MUST be shown
+- @e2e exclude covered by tests/translated-message-notice.spec.mjs 'a message without a labelled translation renders as written with no notice' (node)
