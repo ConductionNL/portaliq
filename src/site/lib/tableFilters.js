@@ -47,11 +47,19 @@ export function filtersIn(raw, locale) {
  */
 function filterIn(filter, lang) {
 	const field = String(filter?.field ?? '').trim()
-	const labels = filter?.labels || {}
-	const label = String(
-		labels[lang] || labels[lang.split('-')[0]] || filter?.label || '',
-	).trim()
+	const label = labelOf(filter, lang)
 	return FIELD.test(field) && label !== '' ? { field, label } : null
+}
+
+/**
+ * @param {unknown} filter One filter as declared.
+ * @param {string} lang The page language.
+ * @return {string} Its label in the page language (or its base language), else its `label`, trimmed.
+ */
+function labelOf(filter, lang) {
+	const labels = filter?.labels || {}
+	const own = labels[lang] || labels[lang.split('-')[0]]
+	return String(own || filter?.label || '').trim()
 }
 
 /**
@@ -59,25 +67,53 @@ function filterIn(filter, lang) {
  * with its text in the collection's words, in text order.
  *
  * @param {{field: string}} filter The filter.
- * @param {Array<object>} rows The table's rows.
- * @param {{collection?: object|null, locale?: string}} reading The collection and the page language.
+ * @param {{rows?: Array<object>, collection?: object|null, locale?: string}} reading The table's rows, the collection and the page language.
  * @return {Array<{value: string, text: string}>} The choices.
  */
-export function filterChoices(filter, rows, reading = {}) {
-	const { collection = null, locale = '' } = reading
-	const byValue = new Map()
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const value = valueOf(row, filter.field)
-		if (value !== '' && !byValue.has(value)) {
-			byValue.set(
-				value,
-				localText(row, filter.field, collection, locale) || value,
-			)
-		}
-	}
-	return [...byValue]
+export function filterChoices(filter, reading = {}) {
+	const { locale = '' } = reading
+	return [...textsByValue(filter.field, reading)]
 		.map(([value, text]) => ({ value, text }))
 		.sort((a, b) => a.text.localeCompare(b.text, locale || undefined))
+}
+
+/**
+ * @param {string} field The filter's field.
+ * @param {{rows?: Array<object>, collection?: object|null, locale?: string}} reading The rows, the collection and the page language.
+ * @return {Map<string, string>} Each value the rows hold once, with its text.
+ */
+function textsByValue(field, reading) {
+	const byValue = new Map()
+	for (const row of rowsOf(reading)) {
+		const value = valueOf(row, field)
+		if (!byValue.has(value)) {
+			byValue.set(value, textOf(row, { ...reading, field }) || value)
+		}
+	}
+	byValue.delete('')
+	return byValue
+}
+
+/**
+ * @param {{rows?: Array<object>}} reading The reading.
+ * @return {Array<object>} Its rows, or none.
+ */
+function rowsOf(reading) {
+	return Array.isArray(reading.rows) ? reading.rows : []
+}
+
+/**
+ * @param {object} row The row.
+ * @param {{field: string, collection?: object|null, locale?: string}} reading The field, the collection and the page language.
+ * @return {string} The row's value in the collection's words.
+ */
+function textOf(row, reading) {
+	return localText(
+		row,
+		reading.field,
+		reading.collection || null,
+		reading.locale || '',
+	)
 }
 
 /**
@@ -85,18 +121,15 @@ export function filterChoices(filter, rows, reading = {}) {
  * empty choice keeps every row.
  *
  * @param {Array<object>} rows The rows.
- * @param {Array<{field: string}>|null} filters The table's filters.
- * @param {object} chosen The chosen value per field.
+ * @param {{filters?: Array<{field: string}>|null, chosen?: object}} choice The table's filters and the chosen value per field.
  * @return {Array<object>} The rows that match.
  */
-export function rowsChosen(rows, filters, chosen) {
+export function rowsChosen(rows, choice = {}) {
+	const { filters, chosen = {} } = choice
 	const all = Array.isArray(rows) ? rows : []
 	const picks = (Array.isArray(filters) ? filters : []).filter(
 		(filter) => (chosen?.[filter.field] ?? '') !== '',
 	)
-	if (picks.length === 0) {
-		return all
-	}
 	return all.filter((row) =>
 		picks.every((filter) => valueOf(row, filter.field) === chosen[filter.field]),
 	)
@@ -109,9 +142,7 @@ export function rowsChosen(rows, filters, chosen) {
  */
 function valueOf(row, field) {
 	const value = row?.[field]
-	return typeof value === 'string'
-		|| typeof value === 'number'
-		|| typeof value === 'boolean'
+	return ['string', 'number', 'boolean'].includes(typeof value)
 		? String(value)
 		: ''
 }

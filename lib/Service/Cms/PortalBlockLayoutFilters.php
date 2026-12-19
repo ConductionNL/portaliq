@@ -61,19 +61,14 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		$out = [];
-		foreach ($filters as $filter) {
-			$kept = $this->filter(filter: $filter);
-			if ($kept !== [] && isset($out[$kept['field']]) === false) {
-				$out[$kept['field']] = $kept;
-			}
-		}
-
-		if ($out === []) {
+		$kept = array_values(array_filter(array_map(fn (mixed $filter): array => $this->filter(filter: $filter), $filters)));
+		// Each field once: the first filter on it stands.
+		$kept = array_values(array_intersect_key($kept, array_unique(array_column($kept, 'field'))));
+		if ($kept === []) {
 			return [];
 		}
 
-		return ['filters' => array_slice(array: array_values(array: $out), offset: 0, length: self::MAX)];
+		return ['filters' => array_slice(array: $kept, offset: 0, length: self::MAX)];
 	}//end forEntry()
 
 	/**
@@ -95,12 +90,23 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		$out    = ['field' => $field, 'label' => $label];
-		$labels = $words->labels(labels: ($filter['labels'] ?? null));
-		if ($labels !== []) {
-			$out['labels'] = $labels;
+		return array_merge(['field' => $field, 'label' => $label], $this->labels(words: $words, labels: ($filter['labels'] ?? null)));
+	}//end filter()
+
+	/**
+	 * A filter's label per language, as `['labels' => ...]`, or empty.
+	 *
+	 * @param PortalBlockLayoutTabs $words  The word rules.
+	 * @param mixed                 $labels The labels as stored.
+	 *
+	 * @return array<string, array<string, string>> The labels part, or empty.
+	 */
+	private function labels(PortalBlockLayoutTabs $words, mixed $labels): array {
+		$kept = $words->labels(labels: $labels);
+		if ($kept === []) {
+			return [];
 		}
 
-		return $out;
-	}//end filter()
+		return ['labels' => $kept];
+	}//end labels()
 }//end class
