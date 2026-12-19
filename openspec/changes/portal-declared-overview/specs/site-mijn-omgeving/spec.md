@@ -132,6 +132,23 @@ condition MUST be dropped, and the block then shows every row as before.
 - **WHEN** the client opens `/mijn`
 - **THEN** the resolved ticket is not in the block and the open ones are
 
+### Requirement: A collection block on a contributed page may pick its columns
+
+A portal's `blockLayout` entry for a `collection` block MAY carry `columns`, the same list of field
+names as an overview block. The page's table MUST then draw only the collection's columns for those
+fields, in that order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak and
+Behandelaar, no Categorie or Ingediend). The projector MUST keep field names only, each once, at
+most twenty; a name the collection has no column for MUST be skipped, and without a name left the
+table draws the collection's own columns.
+
+#### Scenario: The tickets page shows the board's columns
+
+- **GIVEN** mijn-conduction lays out pipelinq's `clientRequests` table with `columns` title, priority, status, agreement and handlerName
+- **AND** the collection declares Onderwerp, Categorie, Prioriteit, Status, Ingediend and Afspraak
+- **WHEN** the client opens the tickets page
+- **THEN** the table draws Onderwerp, Prioriteit, Status and Afspraak, in that order
+- **AND** Behandelaar joins them once the collection declares a `handlerName` column
+
 ### Requirement: A collection block on the overview may pick its columns
 
 A `collection` block of the declared overview MAY carry `columns`, a list of field names. Its table
@@ -146,4 +163,4 @@ name is left, or `columns` is malformed, the table draws the collection's own co
 - **AND** the tickets collection declares Onderwerp, Categorie, Prioriteit, Status, Ingediend and Afspraak
 - **WHEN** the client opens `/mijn`
 - **THEN** the block's table draws Onderwerp, Status and Afspraak, in that order
-- **AND** the tickets page still draws all six columns
+- **AND** a tickets page whose layout picks no columns still draws all six

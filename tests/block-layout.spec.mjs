@@ -633,6 +633,19 @@ test('a collection table takes tabs over one field, each with its count', async 
 	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
 })
 
+// Board conduction/PtTickets: the ticket table draws Ticket, Prioriteit, Status,
+// Afspraak and Behandelaar, without Categorie or Ingediend.
+test('a laid-out collection table picks its columns, in order', async () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const entry = { type: 'collection', collection: 'clientRequests', columns: ['status', 'title', 'status', 'bad name', 7] }
+	assert.deepEqual(withBlockLayout(page, [entry], 'pipelinq', 'nl').blocks[0].columns, ['status', 'title'])
+	assert.equal(withBlockLayout(page, [{ ...entry, columns: 'title' }], 'pipelinq', 'nl').blocks[0].columns, undefined, 'a list only')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', columns: ['title'] }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].columns, undefined, 'only a collection table picks columns')
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', 'handlerName'])
+})
+
 // Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
 const boardTabs = {
 	'mijn-conduction': ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],

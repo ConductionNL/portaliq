@@ -370,8 +370,8 @@ function applyCitizenCase({ changed, entry }) {
 }
 
 /**
- * A collection table: tabs over one field, a search field, and, drawn as a
- * list, how its rows read.
+ * A collection table: tabs over one field, a search field, the columns it
+ * draws, and, drawn as a list, how its rows read.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -387,6 +387,11 @@ function applyCollection({ changed, entry, locale }) {
 	const search = searchIn(entry.search, locale)
 	if (search) {
 		changed.search = search
+	}
+	// The collection's columns the table draws, in this order (board conduction/PtTickets).
+	const columns = omittedFields(entry.columns)
+	if (columns.length > 0) {
+		changed.columns = columns
 	}
 	if (changed.display === 'list') {
 		changed.rows = rowsIn(entry.rows, locale) || {}

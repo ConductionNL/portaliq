@@ -815,7 +815,14 @@
 					"labels": {
 						"en": "Search tickets"
 					}
-				}
+				},
+				"columns": [
+					"title",
+					"priority",
+					"status",
+					"agreement",
+					"handlerName"
+				]
 			},
 			{
 				"type": "action",

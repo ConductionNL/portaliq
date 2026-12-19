@@ -149,14 +149,15 @@ final class PortalBlockLayoutTyped {
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, mixed> The rows, tabs, behindButton or form, each only when kept.
+	 * @return array<string, mixed> The rows, tabs, search, columns, behindButton or form, each only when kept.
 	 */
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
 			return array_merge(
 				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 				(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
-				(new PortalBlockLayoutSearch())->forEntry(entry: $entry)
+				(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
+				$this->pickedColumns(columns: ($entry['columns'] ?? null))
 			);
 		}
 
@@ -260,6 +261,26 @@ final class PortalBlockLayoutTyped {
 
 		return ['link' => $out];
 	}//end headingLink()
+
+	/**
+	 * The collection's columns a collection table draws, in this order
+	 * (`columns`, board conduction/PtTickets): field names only, each once,
+	 * at most twenty.
+	 *
+	 * @param mixed $columns The list as stored.
+	 *
+	 * @return array<string, array<int, string>> The columns, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function pickedColumns(mixed $columns): array {
+		$names = $this->omitted(omit: $columns);
+		if ($names === []) {
+			return [];
+		}
+
+		return ['columns' => $names['omit']];
+	}//end pickedColumns()
 
 	/**
 	 * The fields a detail block leaves out (`omit`): field names only, each
