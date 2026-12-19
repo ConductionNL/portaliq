@@ -156,3 +156,4 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - GIVEN appinfo/info.xml
 - WHEN Nextcloud registers the admin page
 - THEN the registered class MUST be `PortaliqAdmin`, an `IDelegatedSettings` that grants no app config key
+- @e2e exclude covered by PortaliqAdminTest::testInfoXmlRegistersTheDelegatedAdminPage, PortaliqAdminTest::testMarkerImplementsDelegatedSettings and PortaliqAdminTest::testMarkerGrantsNothingToDelegatedAdmins (phpunit)
