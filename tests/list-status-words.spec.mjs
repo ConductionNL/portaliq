@@ -11,7 +11,6 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-
 import { fieldValueLabels } from '../src/site/components/collections/cells.js'
 import { statusText, textOf } from '../src/site/components/mijn/displays.js'
 
