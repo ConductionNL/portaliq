@@ -7,6 +7,10 @@
 // Subtotaal, Btw, Totaal). The app asks for it in the field's config:
 // `fieldConfigs.<field> = {format: 'lines', columns: [...], totals: [...]}`.
 //
+// A column may read as a status chip (`render: 'chip'`): its value in the
+// column's words (`valueLabels`) with a tone (`tones`), board conduction/PtHome
+// 'Je omgeving' (an app's version, then 'Aan' in green).
+//
 // Imports plain modules only, so tests/site-line-table.spec.mjs runs it as node.
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
@@ -14,7 +18,10 @@
 import { fieldConfigOf, formatCell } from './cells.js'
 
 /** The render kinds a line cell or a total may ask for. */
-const RENDERS = new Set(['text', 'number', 'currency', 'date'])
+const RENDERS = new Set(['text', 'number', 'currency', 'date', 'chip'])
+
+/** The tones a chip may take; anything else is neutral. */
+const TONES = new Set(['neutral', 'success', 'warning', 'error', 'info'])
 
 /**
  * Whether a field's config asks for a table of lines.
@@ -45,10 +52,67 @@ function renderOf(render) {
  * @return {string}
  */
 function cellText(value, render, context) {
+	if (render === 'chip') {
+		return chipText(value, context.column)
+	}
 	if (render === 'number' && typeof value === 'number') {
 		return Number.isFinite(value) ? value.toLocaleString(context.locale) : ''
 	}
 	return formatCell(value, render === 'number' ? 'text' : render, context)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} Its key in a column's maps: a string, number or boolean as text, else ''.
+ */
+function keyOf(value) {
+	return ['string', 'number', 'boolean'].includes(typeof value)
+		? String(value)
+		: ''
+}
+
+/**
+ * A chip cell's text: the column's word for the value, else the value itself.
+ *
+ * @param {unknown} value The value.
+ * @param {object} [column] The column, for its value labels.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-line-column-may-read-as-a-status-chip
+ */
+function chipText(value, column) {
+	const key = keyOf(value)
+	const word = column?.valueLabels?.[key]
+	return typeof word === 'string' && word !== '' ? word : key
+}
+
+/**
+ * A chip cell's tone from the column's `tones`, or '' when the cell is no
+ * chip or has no text.
+ *
+ * @param {unknown} value The value.
+ * @param {object} column The column.
+ * @return {string} The tone, neutral for one the column does not name.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-line-column-may-read-as-a-status-chip
+ */
+function chipTone(value, column) {
+	if (column.render !== 'chip' || chipText(value, column) === '') {
+		return ''
+	}
+	const tone = column.tones?.[keyOf(value)]
+	return TONES.has(tone) ? tone : 'neutral'
+}
+
+/**
+ * @param {unknown} map A declared map.
+ * @return {object} The map's string values by key, {} for anything else.
+ */
+function wordsMap(map) {
+	if (!map || typeof map !== 'object' || Array.isArray(map)) {
+		return {}
+	}
+	return Object.fromEntries(
+		Object.entries(map).filter(([, word]) => typeof word === 'string'),
+	)
 }
 
 /**
@@ -64,6 +128,9 @@ function columnsOf(config) {
 			field: c.field,
 			label: typeof c.label === 'string' ? c.label : '',
 			render: renderOf(c.render),
+			...(renderOf(c.render) === 'chip'
+				? { valueLabels: wordsMap(c.valueLabels), tones: wordsMap(c.tones) }
+				: {}),
 		}))
 }
 
@@ -76,7 +143,7 @@ function columnsOf(config) {
  * @param {string} field The line field.
  * @param {object} row The record.
  * @param {{locale: string, t: (key: string) => string}} context How to write it.
- * @return {{field: string, label: string, columns: Array<object>, rows: Array<Array<string>>, totals: Array<{label: string, text: string, emphasis: boolean}>}|null}
+ * @return {{field: string, label: string, columns: Array<object>, rows: Array<Array<string>>, tones: Array<Array<string>>, totals: Array<{label: string, text: string, emphasis: boolean}>}|null}
  */
 export function lineTable(collection, field, row, context) {
 	const config = fieldConfigOf(collection, field)
@@ -92,8 +159,12 @@ export function lineTable(collection, field, row, context) {
 	const columns = columnsOf(config)
 	const rows = lines.map((line) =>
 		columns.map((column) =>
-			cellText(line[column.field], column.render, context),
+			cellText(line[column.field], column.render, { ...context, column }),
 		),
+	)
+	// One tone per cell, '' where the cell is no chip, so `rows` stays text.
+	const tones = lines.map((line) =>
+		columns.map((column) => chipTone(line[column.field], column)),
 	)
 	const totals = (Array.isArray(config.totals) ? config.totals : [])
 		.filter((total) => total && typeof total.field === 'string')
@@ -112,6 +183,7 @@ export function lineTable(collection, field, row, context) {
 		label: typeof config.label === 'string' ? config.label : '',
 		columns,
 		rows,
+		tones,
 		totals,
 	}
 }

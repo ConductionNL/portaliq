@@ -206,4 +206,58 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			actual: $normalised['fieldConfigs']
 		);
 	}//end testALineFieldKeepsItsColumnsAndTotals()
+
+	/**
+	 * A chip column keeps its words and its known tones; a total cannot be a
+	 * chip, and an unknown tone goes.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-line-column-may-read-as-a-status-chip
+	 *
+	 * @return void
+	 */
+	public function testAChipColumnKeepsItsWordsAndKnownTones(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'apps' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'name', 'label' => 'App'],
+							[
+								'field'       => 'enabled',
+								'label'       => 'Status',
+								'render'      => 'chip',
+								'valueLabels' => ['true' => 'Aan', 'false' => 'Uit'],
+								'tones'       => ['true' => 'success', 'false' => 'purple'],
+							],
+						],
+						'totals'  => [
+							['field' => 'count', 'render' => 'chip', 'tones' => ['1' => 'success']],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'apps' => [
+					'format'  => 'lines',
+					'columns' => [
+						['field' => 'name', 'label' => 'App'],
+						[
+							'field'       => 'enabled',
+							'label'       => 'Status',
+							'render'      => 'chip',
+							'valueLabels' => ['true' => 'Aan', 'false' => 'Uit'],
+							'tones'       => ['true' => 'success'],
+						],
+					],
+					'totals'  => [
+						['field' => 'count'],
+					],
+				],
+			],
+			actual: $normalised['fieldConfigs']
+		);
+	}//end testAChipColumnKeepsItsWordsAndKnownTones()
 }//end class

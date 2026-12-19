@@ -1556,6 +1556,16 @@ A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`
 - THEN the card shows Omschrijving, Aantal, Prijs and Bedrag over the thermostat line, then Subtotaal € 152,89, BTW € 32,11 and Totaal € 185,00, as on board zuidwaard/PtInvoices
 - AND the lines no longer read as one run of their raw parts among the facts
 
+### Requirement: A line column may read as a status chip
+
+A column of a line field (`format: lines`) MAY declare `render: chip` with `valueLabels`, a map from a stored value to the words it reads as, and `tones`, a map from a stored value to one of `neutral`, `success`, `warning`, `error` or `info`. A boolean value is looked up by `true` or `false`. The normaliser MUST keep `chip` only on a column, never on a total, keep `valueLabels` as for any field, and keep at most twenty `tones` entries with a known tone, dropping the rest. On the detail card the site MUST draw such a cell as a data badge: the value's words, else the value itself, in the value's tone, else neutral. A cell without a value MUST stay empty, and a chip column MUST NOT align as a number.
+
+#### Scenario: An environment's apps read with their state as a chip
+- GIVEN stackiq's clientEnvironments declares `fieldConfigs.apps: {format: lines, columns: [name, version, enabled (render chip, valueLabels {true: Aan, false: Uit}, tones {true: success})]}`
+- WHEN Fatima opens her environment card in Mijn Conduction
+- THEN each app reads with its version and then a green 'Aan', or a neutral 'Uit', as on board conduction/PtHome 'Je omgeving'
+- AND an app without a state shows no chip
+
 ### Requirement: A detail field may hold a list of facts, each read as a fact of its own
 
 A collection's `fieldConfigs.<field>` MAY declare `format: facts`. The field then holds a list of `{label, labels?, value, render?}`: `label` the fact's label, `labels` the label per language code, `value` a plain value (text, number or yes/no) and `render` one of `text`, `number`, `currency` or `date`. On the detail card the site MUST draw each fact as a fact of its own, in the field's place among the other facts, under `labels[<page language>]` or else `label`, its value formatted by its render in the page language. It MUST leave out a fact without a label, without a value or whose value is no plain value, and MUST draw at most twenty facts of one field. The normaliser MUST keep `facts` as a known format.

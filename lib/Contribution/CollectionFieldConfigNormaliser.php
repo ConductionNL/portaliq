@@ -64,6 +64,16 @@ class CollectionFieldConfigNormaliser {
 	private const LINE_RENDERS = ['text', 'number', 'currency', 'date'];
 
 	/**
+	 * The render a line column (not a total) may also ask for: a status chip.
+	 */
+	private const CHIP_RENDER = 'chip';
+
+	/**
+	 * The tones a chip column's `tones` may name.
+	 */
+	private const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info'];
+
+	/**
 	 * The most columns, and the most totals, a line field keeps.
 	 */
 	private const MAX_LINE_ENTRIES = 8;
@@ -268,10 +278,47 @@ class CollectionFieldConfigNormaliser {
 			$line['render'] = $item['render'];
 		}
 
+		if ($withEmphasis === false && ($item['render'] ?? null) === self::CHIP_RENDER) {
+			$line = $this->chipColumn(line: $line, item: $item);
+		}
+
 		if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
 			$line['emphasis'] = true;
 		}
 
 		return $line;
 	}//end lineEntry()
+
+	/**
+	 * A chip column: its render, its words per value (`valueLabels`) and its
+	 * tone per value (`tones`, known tones only).
+	 *
+	 * @param array<string, mixed> $line The column so far.
+	 * @param array<mixed>         $item The declared column.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-line-column-may-read-as-a-status-chip
+	 */
+	private function chipColumn(array $line, array $item): array {
+		$line['render'] = self::CHIP_RENDER;
+		$line           = (new ValueLabelsNormaliser())->apply(entry: $line, source: $item);
+		$tones          = [];
+		$declared       = ($item['tones'] ?? []);
+		if (is_array($declared) === false) {
+			$declared = [];
+		}
+
+		foreach ($declared as $value => $tone) {
+			if (in_array($tone, self::CHIP_TONES, true) === true && mb_strlen((string) $value) <= 100) {
+				$tones[(string) $value] = $tone;
+			}
+		}
+
+		if ($tones !== []) {
+			$line['tones'] = array_slice($tones, 0, 20, true);
+		}
+
+		return $line;
+	}//end chipColumn()
 }//end class

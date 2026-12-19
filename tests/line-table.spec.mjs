@@ -89,3 +89,69 @@ test('the detail card draws the lines as a table, not as a comma run among the f
 	assert.doesNotMatch(html, /C62/, 'the line no longer reads as its raw parts')
 	assert.match(html, /VF-2026-0318/, 'the other facts stay')
 })
+
+// Board conduction/PtHome 'Je omgeving': each app with its version, then its
+// state as a chip in the column's words and tone.
+const apps = {
+	id: 'clientEnvironments',
+	detail: { layout: 'card', fields: ['name', 'apps'] },
+	columns: [{ field: 'name', label: 'Omgeving', render: 'text' }],
+	fieldConfigs: {
+		apps: {
+			format: 'lines',
+			columns: [
+				{ field: 'name', label: 'App' },
+				{ field: 'version', label: 'Versie' },
+				{
+					field: 'enabled',
+					label: 'Status',
+					render: 'chip',
+					valueLabels: { true: 'Aan', false: 'Uit' },
+					tones: { true: 'success', false: 'party' },
+				},
+			],
+		},
+	},
+}
+const env = {
+	id: 'e1',
+	name: 'Productie',
+	apps: [
+		{ name: 'Pipelinq', version: '1.4.0', enabled: true },
+		{ name: 'Filinq', version: '0.9.2', enabled: false },
+		{ name: 'Larpinq', version: '0.1.0' },
+	],
+}
+
+test('a chip column reads in its words, with a tone per cell and neutral for an unknown one', () => {
+	const table = lineTable(apps, 'apps', env, nl)
+	assert.deepEqual(table.rows, [
+		['Pipelinq', '1.4.0', 'Aan'],
+		['Filinq', '0.9.2', 'Uit'],
+		['Larpinq', '0.1.0', ''],
+	])
+	assert.deepEqual(table.tones, [
+		['', '', 'success'],
+		['', '', 'neutral'],
+		['', '', ''],
+	])
+})
+
+test('a chip value without a word reads as itself; the tables without chips carry empty tones', () => {
+	const bare = structuredClone(apps)
+	bare.fieldConfigs.apps.columns[2].valueLabels = {}
+	assert.deepEqual(lineTable(bare, 'apps', env, nl).rows[0], ['Pipelinq', '1.4.0', 'true'])
+	assert.deepEqual(lineTable(collection, 'invoiceLines', row, nl).tones, [['', '', '', '']])
+})
+
+test('the detail card draws a chip cell as a data badge in its tone', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: apps,
+		row: env,
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.equal((html.match(/data-testid="mijn-data-badge"/g) || []).length, 2)
+	assert.match(html, /nl-data-badge--success[^>]*>(<!--\[-->)?Aan/)
+	assert.match(html, /nl-data-badge--neutral[^>]*>(<!--\[-->)?Uit/)
+})

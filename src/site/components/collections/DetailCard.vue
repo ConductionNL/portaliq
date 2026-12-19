@@ -108,7 +108,8 @@
 							scope="col"
 							class="utrecht-table__header-cell"
 							:class="{
-								'pq-detail__num': c > 0 && column.render !== 'text',
+								'pq-detail__num':
+									c > 0 && !['text', 'chip'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -126,9 +127,17 @@
 							class="utrecht-table__cell"
 							:class="{
 								'pq-detail__num':
-									c > 0 && table.columns[c].render !== 'text',
+									c > 0
+									&& !['text', 'chip'].includes(table.columns[c].render),
 							}">
-							{{ cell }}
+							<!-- A chip column reads as a status pill (board conduction/PtHome). -->
+							<DataBadge
+								v-if="cell && (table.tones?.[r]?.[c] || '')"
+								:text="cell"
+								:state="table.tones[r][c]" />
+							<template v-else>
+								{{ cell }}
+							</template>
 						</td>
 					</tr>
 				</tbody>
@@ -307,6 +316,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import DataBadge from '../mijn/DataBadge.vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
 import LinkRowsValue from './LinkRowsValue.vue'
@@ -374,6 +384,7 @@ export default {
 	name: 'DetailCard',
 
 	components: {
+		DataBadge,
 		DescriptionList,
 		ItemList,
 		LinkRowsValue,
