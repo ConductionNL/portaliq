@@ -248,6 +248,7 @@ another's cache slot.
   without a `locale` parameter
 - **THEN** the English content is served
 - **AND** a browser asking for `fr-FR` is served the Dutch default
+- @e2e exclude covered by ContentControllerTest::testWithoutALocaleTheBrowsersLanguageIsServed and ::testAnUndeclaredBrowserLanguageGetsTheDefault (phpunit)
 
 #### Scenario: Two pages at one route each serve their own language
 
@@ -263,6 +264,7 @@ another's cache slot.
 - **GIVEN** a route with a Dutch and an English page, the English one stored first
 - **WHEN** the page is requested in a locale that has no page there
 - **THEN** the Dutch page, in the portal's default locale, is served
+- @e2e exclude covered by CmsReaderTest::testAnUntranslatedLocaleIsServedThePortalsDefault (phpunit)
 
 #### Scenario: Content from before a second language keeps being served
 
@@ -623,6 +625,7 @@ so it SHALL NOT be reachable without an administrator's session.
 - **WHEN** the administrator opens that portal's page
 - **THEN** the report says the home page is still a draft
 - **AND** it names the draft page, so the administrator can open and publish it
+- @e2e exclude covered by PortalHomePageTest::testADraftAtTheRootIsADraftNotAnAbsence (phpunit)
 
 #### Scenario: A published page at the root clears the error
 
@@ -1730,6 +1733,7 @@ media reference that belongs to another portal SHALL be refused.
 - **GIVEN** the favicon picker
 - **WHEN** the administrator uploads a JPEG
 - **THEN** it SHALL be refused, naming PNG, SVG and ICO
+- @e2e exclude covered by PortalImageChoiceTest::testAJpegFaviconIsRefused (phpunit)
 
 ### Requirement: The site head and the hero use the portal's images (REQ-PIA-002)
 
@@ -1814,6 +1818,7 @@ page on the same website, and that a published website has a page at `/`.
 - **THEN** the editor is warned rather than blocked — an editorial workflow
   routinely links to something not yet released, and refusing it would make
   the validation the obstacle instead of the guard
+- @e2e exclude covered by CmsPublishValidatorTest::testAMenuItemPointingAtADraftPageOnlyWarns and ::testAMenuItemPointingAtNoPageIsRefusedNamingTheRoute (phpunit)
 
 #### Scenario: A site with no root page is refused
 
