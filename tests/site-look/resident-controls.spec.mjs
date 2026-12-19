@@ -33,6 +33,13 @@ test('a resident list page opens with a 44px title on the page title line', () =
 	)
 })
 
+test('a resident page title takes the set tracking, else inherits (boards conduction/PtTickets, PtEnvironment)', () => {
+	assert.match(
+		css,
+		/:is\(#pq-account-title, #pq-details-title, #pq-access-title\) \{[^}]*letter-spacing: var\(--nldesign-website-account-title-letter-spacing, inherit\); \}/,
+	)
+})
+
 test('a select reads the theme select tokens instead of the browser default', () => {
 	assert.match(
 		css,
