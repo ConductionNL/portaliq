@@ -175,7 +175,11 @@ export default {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-content: start;
-	gap: var(--utrecht-space-row-2xs, 0.25rem) var(--utrecht-space-column-sm, 0.5rem);
+	gap: var(
+			--nldesign-website-account-figure-row-gap,
+			var(--utrecht-space-row-2xs, 0.25rem)
+		)
+		var(--utrecht-space-column-sm, 0.5rem);
 	padding: var(
 			--nldesign-website-account-figure-padding-block,
 			var(--utrecht-space-block-md, 1rem)
@@ -205,15 +209,38 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
-	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+	font-family: var(--nldesign-website-account-figure-label-font-family, inherit);
+	font-size: var(
+		--nldesign-website-account-figure-label-font-size,
+		var(--utrecht-typography-scale-sm, 0.875rem)
+	);
+	font-weight: var(--nldesign-website-account-figure-label-font-weight, inherit);
+	letter-spacing: var(
+		--nldesign-website-account-figure-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-figure-label-text-transform,
+		none
+	);
 }
 
 .pq-figures__value {
 	margin: 0;
-	color: var(--utrecht-document-color, #111827);
-	font-size: var(--utrecht-typography-scale-2xl, 1.75rem);
+	color: var(
+		--nldesign-website-account-figure-value-color,
+		var(--utrecht-document-color, #111827)
+	);
+	font-size: var(
+		--nldesign-website-account-figure-value-font-size,
+		var(--utrecht-typography-scale-2xl, 1.75rem)
+	);
 	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
-	line-height: 1.15;
+	letter-spacing: var(
+		--nldesign-website-account-figure-value-letter-spacing,
+		normal
+	);
+	line-height: var(--nldesign-website-account-figure-value-line-height, 1.15);
 }
 
 .pq-figures__figure--empty .pq-figures__value {
@@ -244,11 +271,17 @@ export default {
 	align-self: start;
 	gap: 6px;
 	margin: 0;
-	padding: 2px 10px 2px 8px;
+	padding: var(--nldesign-website-account-figure-state-padding, 2px 10px 2px 8px);
 	border-radius: 999px;
-	background: var(--nldesign-color-background-subtle, #eef2f8);
+	background: var(
+		--nldesign-website-account-figure-state-background,
+		var(--nldesign-color-background-subtle, #eef2f8)
+	);
 	color: var(--nldesign-color-text, var(--utrecht-document-color, #152d5c));
-	font-size: var(--utrecht-typography-scale-xs, 0.75rem);
+	font-size: var(
+		--nldesign-website-account-figure-state-font-size,
+		var(--utrecht-typography-scale-xs, 0.75rem)
+	);
 	font-weight: 600;
 	white-space: nowrap;
 }

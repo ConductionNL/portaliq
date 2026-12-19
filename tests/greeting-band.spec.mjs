@@ -70,6 +70,11 @@ test('the figures over the band read their card look from tokens', () => {
 		'--nldesign-website-account-figure-border-color',
 		'--nldesign-website-account-figure-box-shadow',
 		'--nldesign-website-account-figure-border-radius',
+		'--nldesign-website-account-figure-row-gap',
+		'--nldesign-website-account-figure-label-font-family',
+		'--nldesign-website-account-figure-label-text-transform',
+		'--nldesign-website-account-figure-value-font-size',
+		'--nldesign-website-account-figure-state-background',
 		'--nldesign-website-account-figure-padding-block',
 		'--nldesign-website-account-figure-padding-inline',
 	]) {
