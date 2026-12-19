@@ -88,7 +88,7 @@
 			<h1
 				v-if="!homeGreets"
 				id="site-account-title"
-				class="utrecht-heading-2"
+				class="utrecht-heading-1"
 				data-testid="site-account-title">
 				{{ greeting }}
 			</h1>

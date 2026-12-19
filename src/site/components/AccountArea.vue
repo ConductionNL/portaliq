@@ -177,7 +177,7 @@
 				<h1
 					v-if="!ownsHeading && !pageTitled"
 					id="site-account-title"
-					class="utrecht-heading-2"
+					class="utrecht-heading-1"
 					data-testid="site-account-title">
 					{{ entry.label }}
 				</h1>
