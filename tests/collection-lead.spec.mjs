@@ -39,6 +39,20 @@ test('more matching rows read their count', () => {
 	assert.equal(collectionLead(collection, [open, paid, late], nl), '2 facturen staan open.')
 })
 
+test('a list of leads says each sentence with something to say, in order (board conduction/PtTickets)', () => {
+	const tickets = {
+		id: 'clientRequests',
+		lead: [
+			{ where: { field: 'status', values: ['new', 'in_progress', 'waiting_customer'] }, one: '1 open.', many: '{count} open.' },
+			{ where: { field: 'status', values: ['waiting_customer'] }, one: '1 wacht op je antwoord.', many: '{count} wachten op je antwoord.' },
+		],
+	}
+	const rows = [{ status: 'new' }, { status: 'in_progress' }, { status: 'waiting_customer' }, { status: 'resolved' }]
+	assert.equal(collectionLead(tickets, rows, nl), '3 open. 1 wacht op je antwoord.')
+	assert.equal(collectionLead(tickets, rows.slice(0, 2), nl), '2 open.')
+	assert.equal(collectionLead(tickets, [{ status: 'resolved' }], nl), '')
+})
+
 test('no matching row, no lead, a missing text or an empty place say nothing', () => {
 	assert.equal(collectionLead(collection, [paid], nl), '')
 	assert.equal(collectionLead({ ...collection, lead: undefined }, [open], nl), '')

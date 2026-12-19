@@ -85,4 +85,39 @@ class CollectionLeadKeyTest extends TestCase {
 		$this->assertSame(expected: ['fields' => ['a']], actual: $badWhere);
 		$this->assertSame(expected: ['id' => 'c'], actual: $key->normalise(collection: ['id' => 'c']));
 	}//end testNothingUsableLeavesNoKey()
+	/**
+	 * A list of leads keeps its well-formed sentences in order, at most four
+	 * (board conduction/PtTickets "3 open. 1 wacht op je antwoord.").
+	 *
+	 * @return void
+	 */
+	public function testAListKeepsItsWellFormedSentences(): void {
+		$key   = new CollectionLeadKey();
+		$where = ['field' => 'status', 'values' => ['open']];
+		$leads = $key->normalise(
+			collection: [
+				'fields' => ['status'],
+				'lead'   => [
+					['many' => ' {count} open. ', 'where' => $where],
+					['one' => 'Secret {bsn}'],
+					'not a lead',
+					['one' => '1 wacht op je antwoord.', 'many' => '{count} wachten op je antwoord.', 'where' => ['field' => 'status', 'values' => ['waiting']]],
+					['many' => '{count} a.'],
+					['many' => '{count} b.'],
+					['many' => '{count} c.'],
+				],
+			]
+		)['lead'];
+		$this->assertSame(
+			expected: [
+				['many' => '{count} open.', 'where' => $where],
+				['one' => '1 wacht op je antwoord.', 'many' => '{count} wachten op je antwoord.', 'where' => ['field' => 'status', 'values' => ['waiting']]],
+				['many' => '{count} a.'],
+				['many' => '{count} b.'],
+			],
+			actual: $leads
+		);
+		$this->assertSame(expected: ['fields' => ['a']], actual: $key->normalise(collection: ['fields' => ['a'], 'lead' => [['one' => ' ']]]));
+		$this->assertSame(expected: ['fields' => ['a']], actual: $key->normalise(collection: ['fields' => ['a'], 'lead' => []]));
+	}//end testAListKeepsItsWellFormedSentences()
 }//end class

@@ -39,7 +39,31 @@ function isObject(value) {
 }
 
 /**
- * The sentence above a collection's table, or ''.
+ * The sentence one lead says about the rows, or ''.
+ *
+ * @param {object} lead The lead (`one`, `many`, `where`).
+ * @param {Array<object>} rows The rows the table shows.
+ * @param {{locale: string, t: (key: string) => string}} context How to write it.
+ * @return {string}
+ */
+function sentenceOf(lead, rows, context) {
+	if (!isObject(lead)) {
+		return ''
+	}
+	const matching = rows.filter((row) => counts(row, lead.where))
+	if (matching.length === 1 && typeof lead.one === 'string') {
+		return filled(lead.one, matching[0], context)
+	}
+	if (matching.length > 1 && typeof lead.many === 'string') {
+		return lead.many.replace(/\{count\}/g, String(matching.length))
+	}
+	return ''
+}
+
+/**
+ * The sentence above a collection's table, or ''. A list of leads says each
+ * of its sentences in order, skipping those with nothing to say (board
+ * conduction/PtTickets: "3 open. 1 wacht op je antwoord.").
  *
  * @param {object} collection The collection.
  * @param {Array<object>} rows The rows the table shows.
@@ -51,12 +75,9 @@ export function collectionLead(collection, rows, context) {
 	if (!isObject(lead) || !Array.isArray(rows)) {
 		return ''
 	}
-	const matching = rows.filter((row) => counts(row, lead.where))
-	if (matching.length === 1 && typeof lead.one === 'string') {
-		return filled(lead.one, matching[0], context)
-	}
-	if (matching.length > 1 && typeof lead.many === 'string') {
-		return lead.many.replace(/\{count\}/g, String(matching.length))
-	}
-	return ''
+	const leads = Array.isArray(lead) ? lead : [lead]
+	return leads
+		.map((one) => sentenceOf(one, rows, context))
+		.filter((sentence) => sentence !== '')
+		.join(' ')
 }

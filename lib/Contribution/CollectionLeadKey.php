@@ -44,9 +44,16 @@ class CollectionLeadKey {
 	private const MAX_TEXT_LENGTH = 1000;
 
 	/**
+	 * The most sentences a list of leads keeps.
+	 */
+	private const MAX_SENTENCES = 4;
+
+	/**
 	 * Keep a well-formed lead: a `one` text whose places hold as a note's do,
 	 * a `many` text whose only place is `{count}`, at least one of the two,
-	 * and an optional `where` as a note's. The key goes otherwise.
+	 * and an optional `where` as a note's. A list of such leads (at most
+	 * four, board conduction/PtTickets "3 open. 1 wacht op je antwoord.")
+	 * keeps its well-formed entries in order. The key goes otherwise.
 	 *
 	 * @param array<string, mixed> $collection The collection.
 	 *
@@ -61,14 +68,51 @@ class CollectionLeadKey {
 
 		$declared = $collection[self::KEY];
 		unset($collection[self::KEY]);
-		if (is_array($declared) === false) {
+		if (is_array($declared) === false || $declared === []) {
 			return $collection;
 		}
 
 		$projected = ($collection['fields'] ?? null);
-		$notes     = new CollectionDetailNotesKey();
-		$lead      = [];
-		$one       = ($declared['one'] ?? null);
+		if (array_is_list($declared) === false) {
+			$lead = $this->sentence(declared: $declared, projected: $projected);
+			if ($lead !== []) {
+				$collection[self::KEY] = $lead;
+			}
+
+			return $collection;
+		}
+
+		$leads = [];
+		foreach ($declared as $entry) {
+			$lead = [];
+			if (is_array($entry) === true) {
+				$lead = $this->sentence(declared: $entry, projected: $projected);
+			}
+
+			if ($lead !== [] && count($leads) < self::MAX_SENTENCES) {
+				$leads[] = $lead;
+			}
+		}
+
+		if ($leads !== []) {
+			$collection[self::KEY] = $leads;
+		}
+
+		return $collection;
+	}//end normalise()
+
+	/**
+	 * One well-formed lead sentence, or [] when it does not hold.
+	 *
+	 * @param array<mixed>      $declared  The declared lead.
+	 * @param array<mixed>|null $projected The fields the collection projects.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sentence(array $declared, mixed $projected): array {
+		$notes = new CollectionDetailNotesKey();
+		$lead  = [];
+		$one   = ($declared['one'] ?? null);
 		if ($notes->isText(text: $one, projected: $projected) === true) {
 			$lead['one'] = trim($one);
 		}
@@ -79,22 +123,21 @@ class CollectionLeadKey {
 		}
 
 		if ($lead === []) {
-			return $collection;
+			return [];
 		}
 
 		if (array_key_exists('where', $declared) === true) {
 			$where = $notes->where(where: $declared['where'], projected: $projected);
 			if ($where === []) {
 				// A condition that does not hold would speak of every row.
-				return $collection;
+				return [];
 			}
 
 			$lead['where'] = $where;
 		}
 
-		$collection[self::KEY] = $lead;
-		return $collection;
-	}//end normalise()
+		return $lead;
+	}//end sentence()
 
 	/**
 	 * Whether a value is a `many` text: not blank, at most 1000 characters,

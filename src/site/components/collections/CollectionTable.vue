@@ -314,6 +314,8 @@ export default {
 		collection: { type: Object, required: true },
 		/** Its rows. */
 		objects: { type: Array, default: () => [] },
+		/** The rows the lead counts, before tabs, search and paging; the rows on screen without it. */
+		leadRows: { type: Array, default: null },
 		/** Whether the rows are still loading. */
 		loading: { type: Boolean, default: false },
 		/** Whether a row can be opened; the table emits `select` then. */
@@ -392,13 +394,14 @@ export default {
 		},
 
 		/**
-		 * The collection's sentence above the rows on screen, or ''.
+		 * The collection's sentence about its rows (`leadRows`, else the rows
+		 * on screen), or ''.
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 		 */
 		lead() {
-			return collectionLead(this.collection, this.objects, {
+			return collectionLead(this.collection, this.leadRows ?? this.objects, {
 				locale: this.locale,
 				t: this.t,
 			})
