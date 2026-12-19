@@ -182,6 +182,7 @@ The portal account SHALL carry `messageLanguage`, a BCP-47 tag, empty by default
 - WHEN the holder sends `messageLanguage: "Arabic please"`
 - THEN the response MUST be 400
 - AND the account MUST NOT change
+- @e2e exclude covered by PortalSelfServiceUpdateDetailsTest::testAMessageLanguageThatIsNotALanguageIsRefused (phpunit); the 400 for a refused change: PortalAccountSelfControllerTest (phpunit)
 
 ### Requirement: Messages are translated through hermiq only when hermiq is there and labels its answer
 
