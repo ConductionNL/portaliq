@@ -83,6 +83,8 @@ import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
 import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
 import { metaOf as paragraphMeta } from './nlParagraph/meta.js'
+import { metaOf as planCalculatorMeta } from './nlPlanCalculator/meta.js'
+import { metaOf as planOrderMeta } from './nlPlanOrder/meta.js'
 import { metaOf as portalCountsMeta } from './nlPortalCounts/meta.js'
 import { metaOf as productFinderMeta } from './nlProductFinder/meta.js'
 import { metaOf as progressBarMeta } from './nlProgressBar/meta.js'
@@ -168,6 +170,7 @@ export const metas = {
 	nlEventList: eventListMeta,
 	nlCatalogue: catalogueMeta,
 	nlPublicTable: publicTableMeta,
+	nlPlanCalculator: planCalculatorMeta,
 	nlPublicDetail: publicDetailMeta,
 	nlFaqList: faqListMeta,
 	nlProductFinder: productFinderMeta,
@@ -191,6 +194,7 @@ export const metas = {
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnUsage: ownUsageMeta,
 	nlOwnTiles: ownTilesMeta,
+	nlPlanOrder: planOrderMeta,
 	nlOwnTeam: ownTeamMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,
