@@ -133,7 +133,16 @@
 			"--nldesign-website-nav-padding-block": "27px",
 			"--nldesign-website-account-padding-block-start": "32px",
 			"--nldesign-website-nav-margin-inline-start": "29px",
-			"--nldesign-website-nav-margin-inline-end": "auto"
+			"--nldesign-website-nav-margin-inline-end": "auto",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#b6c2dd",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#b6c2dd"
 		},
 		"texts": {
 			"en": {
