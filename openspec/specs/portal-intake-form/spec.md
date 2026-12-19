@@ -573,6 +573,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a form that does not ask for `communicationChannel`, bound to a case type requiring it before creation
 - **WHEN** an administrator publishes the binding
 - **THEN** the publish is refused and the preview names `communicationChannel` as `required-unmapped`
+- @e2e exclude covered by BindingDestinationGuardListenerTest::testPublishingABindingWithFindingsIsRefusedAndNamesThem and PortalBindingPreviewTest::testAResolvedBindingShowsWhatStopsItBeingPublished (phpunit)
 
 #### Scenario: The destination schema changes under a published binding
 - **GIVEN** a published binding whose form writes `toelichting` into its destination schema
