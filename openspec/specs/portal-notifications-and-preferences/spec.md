@@ -147,6 +147,7 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **GIVEN** a booking without a `guardianRef`
 - **WHEN** it changes
 - **THEN** no account is looked for, no message is written and nothing is dispatched
+- @e2e exclude covered by ChangeRuleNoticesTest::testNoValueOrNoRecordIdMeansNoRecipients (phpunit)
 
 ### Requirement: A change rule may say in its own words what happened (REQ-NAP-013)
 
@@ -166,6 +167,7 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the same rule, with no message for `cancelled`
 - **WHEN** the booking moves to `cancelled`
 - **THEN** no message is written and nothing is dispatched
+- @e2e exclude covered by ChangeNoticeTextTest::testAValueWithoutAMessageRendersNothing (phpunit)
 
 #### Scenario: A placeholder on an unprojected field drops the rule
 - **GIVEN** a message whose body names a field the collection does not project
