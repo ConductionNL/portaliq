@@ -43,6 +43,41 @@ final class ExampleSiteInstallRun {
 	public array $created = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
 
 	/**
+	 * Whether the run reloads the declaration over objects it installed earlier.
+	 *
+	 * @var boolean
+	 */
+	public bool $reload = false;
+
+	/**
+	 * Whether a reload also replaces objects with no record of what was installed.
+	 *
+	 * @var boolean
+	 */
+	public bool $replaceUnrecorded = false;
+
+	/**
+	 * The keys a reload replaced, per schema.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public array $replaced = [];
+
+	/**
+	 * The keys a reload kept because they differ from what was installed, per schema.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public array $edited = [];
+
+	/**
+	 * The keys a reload kept because no fingerprint of their install was recorded, per schema.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public array $unrecorded = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $site   The declaration; its pages change once the forms are installed.

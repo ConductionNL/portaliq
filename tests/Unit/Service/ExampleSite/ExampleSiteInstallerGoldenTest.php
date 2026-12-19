@@ -18,9 +18,11 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteProof;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRecord;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloader;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRows;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
 use OCA\Portaliq\Service\PortalNameSetting;
@@ -199,7 +201,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 			}
 		);
 
-		$installer = new ExampleSiteInstaller(store: $store, rows: $rows, record: $record, proof: $proof, themes: $themes, name: $name);
+		$installer = new ExampleSiteInstaller(store: $store, rows: $rows, record: $record, proof: $proof, themes: $themes, name: $name, reloader: new ExampleSiteReloader(store: $store, fingerprint: new ExampleSiteFingerprint()));
 		try {
 			$report = $installer->install(site: $world['site']);
 		} catch (\Throwable $error) {

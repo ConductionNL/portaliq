@@ -19,10 +19,13 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteCatalogue;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller;
 use OCA\Portaliq\Service\ExampleSite\ExampleSitePortalBinding;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteProof;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRecord;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloader;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRemover;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRows;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
@@ -661,6 +664,81 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testTheCatalogue()
 
 	/**
+	 * A reload replaces a page nobody changed and keeps a page staff edited, naming it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	public function testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$untouched = $site['pages'][0]['route'];
+		$edited    = $site['pages'][1]['route'];
+		$this->rows['page'][$this->idOfPage(route: $edited)]['title'] = 'Door de redactie';
+
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$site['pages'][1]['title'] = 'Andere nieuwe titel';
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $untouched)]['title']);
+		$this->assertSame('Door de redactie', $this->rows['page'][$this->idOfPage(route: $edited)]['title']);
+		$this->assertCount(1, $report['edited']['page']);
+		$this->assertNotEmpty($report['replaced']['page']);
+		$this->assertNotContains($report['edited']['page'][0], $report['replaced']['page']);
+		$this->assertSame([], $report['unrecorded']);
+
+		// The replaced page carries the new fingerprint: a second reload of the same declaration replaces it again.
+		$again = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertSame($report['edited'], $again['edited']);
+	}//end testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes()
+
+	/**
+	 * A site installed before fingerprints were kept is not overwritten unless the reload says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	public function testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		foreach ($this->config as $key => $value) {
+			$record = json_decode($value, true);
+			unset($record['installed']);
+			$this->config[$key] = (string) json_encode($record);
+		}
+
+		$route = $site['pages'][0]['route'];
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$kept = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertNotSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertNotEmpty($kept['unrecorded']['page']);
+		$this->assertSame([], $kept['replaced']);
+
+		$replaced = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::replacingUnrecorded());
+		$this->assertSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertSame([], $replaced['unrecorded']);
+		$this->assertCount(count($site['pages']), $replaced['replaced']['page']);
+	}//end testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed()
+
+	/**
+	 * A plain install never overwrites an object that is already there.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallStillKeepsWhatIsThere(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$route = $site['pages'][0]['route'];
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$report = $this->installer()->install(site: $site);
+
+		$this->assertNotSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertArrayNotHasKey('replaced', $report);
+	}//end testAnInstallStillKeepsWhatIsThere()
+
+	/**
 	 * The shipped declaration.
 	 *
 	 * @return array<string, mixed>
@@ -790,6 +868,6 @@ class ExampleSiteInstallerTest extends TestCase {
 		$record = new ExampleSiteRecord($appConfig);
 		$this->remover = new ExampleSiteRemover($store, $rows, $record);
 
-		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig), $binding);
+		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig), new ExampleSiteReloader($store, new ExampleSiteFingerprint()), $binding);
 	}//end installer()
 }//end class

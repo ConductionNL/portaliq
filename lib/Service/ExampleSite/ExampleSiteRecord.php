@@ -61,12 +61,14 @@ class ExampleSiteRecord {
 	 *
 	 * @param string $site The site's id.
 	 *
-	 * @return array{portal: string, menu: array<int, string>, page: array<int, string>, newsItem: array<int, string>, glossaryTerm: array<int, string>}
+	 * @return array<string, mixed> `portal`, the created ids per schema, and `installed`:
+	 *                              per schema, key to the fingerprint of what was last written.
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-site
 	 */
 	public function read(string $site): array {
 		$record  = ['portal' => '', 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []];
+		$record['installed'] = [];
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::PREFIX . $site, ''), true);
 		if (is_array($decoded) === false) {
 			return $record;
@@ -80,6 +82,10 @@ class ExampleSiteRecord {
 			$record[$schema] = array_values(
 				array_filter((array)($decoded[$schema] ?? []), static fn ($id): bool => is_string($id) === true && $id !== '')
 			);
+			$installed = ($decoded['installed'][$schema] ?? []);
+			if (is_array($installed) === true && $installed !== []) {
+				$record['installed'][$schema] = array_filter($installed, 'is_array');
+			}
 		}
 
 		return $record;

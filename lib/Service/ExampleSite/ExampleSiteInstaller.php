@@ -64,6 +64,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSiteProof    $proof  Compares declared with stored.
 	 * @param PortalThemeResolver $themes Says whether the theme app offers the site's set.
 	 * @param PortalNameSetting   $name   Names the portal for other apps.
+	 * @param ExampleSiteReloader $reloader Writes a reloaded declaration over unchanged objects.
 	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
 	 *
 	 * @return void
@@ -75,6 +76,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly ExampleSiteProof $proof,
 		private readonly PortalThemeResolver $themes,
 		private readonly PortalNameSetting $name,
+		private readonly ExampleSiteReloader $reloader,
 		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
 	}//end __construct()
@@ -82,7 +84,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
 	 * Write what the declaration holds and the instance lacks, then prove it.
 	 *
-	 * @param array<string, mixed> $site A declaration from ExampleSiteCatalogue.
+	 * With a reload mode, objects that still hold what the install last wrote
+	 * take their new declaration and the report names what was `replaced`,
+	 * kept as `edited` by staff and kept as `unrecorded` (see ExampleSiteReloader).
+	 *
+	 * @param array<string, mixed>       $site A declaration from ExampleSiteCatalogue.
+	 * @param ExampleSiteReloadMode|null $mode Reload over the installed site; null only adds what is missing.
 	 *
 	 * @return array<string, mixed> `site`, `portal`, `available`, `themeOffered`,
 	 *                              `types` (per schema: declared, created, kept,
@@ -90,7 +97,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function install(array $site): array {
+	public function install(array $site, ?ExampleSiteReloadMode $mode=null): array {
 		$report = $this->opening(site: $site);
 		if ($report['available'] === false) {
 			return $report;
@@ -104,6 +111,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		}
 
 		$run = new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site']));
+		$this->reloader->begin(run: $run, mode: $mode);
 
 		$report['types']['portal'] = $this->installPortal(run: $run);
 		$this->name->fillFrom(portal: $run->site['portal']);
@@ -116,7 +124,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		$this->record->write(site: $report['site'], record: $run->record);
 
-		return $this->proven(report: $report, run: $run);
+		return $this->proven(report: $this->reloader->reported(report: $report, run: $run), run: $run);
 	}//end install()
 
 	/**
@@ -223,16 +231,18 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug, defaultLocale: $locale);
 		foreach ($objects as $object) {
 			$key = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
+			$data = $this->owned(schema: $schema, object: $object, run: $run);
 			if (isset($existing[$key]) === true) {
-				$counts['kept']++;
+				$counts['kept'] += (int) ($this->reloader->replaced(schema: $schema, key: $key, stored: $existing[$key], data: $data, run: $run) === false);
 				continue;
 			}
 
-			$id = $this->store->create(schema: $schema, data: $this->owned(schema: $schema, object: $object, run: $run));
+			$id = $this->store->create(schema: $schema, data: $data);
 			if ($id !== null) {
 				$counts['created']++;
 				$run->record[$schema][]  = $id;
 				$run->created[$schema][] = $key;
+				$this->reloader->written(schema: $schema, key: $key, data: $data, run: $run);
 			}
 		}
 
