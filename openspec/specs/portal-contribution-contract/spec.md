@@ -2759,6 +2759,7 @@ A create action MAY declare `createdAtField`, a plain property name. When it doe
 - **GIVEN** the same action
 - **WHEN** the client sends its own `occurredAt`
 - **THEN** the stored value is the moment of the create
+- @e2e exclude covered by CreateBodyTest::testTheNamedFieldIsStampedWithTheMoment (phpunit)
 
 ### Requirement: A dated row may say a different note per status
 
