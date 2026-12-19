@@ -659,6 +659,7 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
+- @e2e exclude covered by PortalCrossRefGuardTest::testAReferenceOutsideTheSubjectsScopeRefuses (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -778,6 +779,7 @@ record and SHALL name the files that did not attach.
 - **GIVEN** an action whose `attachmentRefs` is a file field with `multiple: true` and `accept: [".pdf"]`
 - **WHEN** the form renders
 - **THEN** `attachmentRefs` SHALL be an `<input type="file" multiple accept=".pdf">` with its label
+- @e2e exclude covered by tests/tasks-page.spec.mjs 'the completion form labels every control and ties the rules to the file field' (node)
 
 #### Scenario: Create first, then upload each file
 
@@ -1220,6 +1222,7 @@ A `collection` block MAY declare `lookups`, each with `as`, a `collection` of th
 - GIVEN three assignments of Vera's group and her submissions for two of them
 - WHEN her homework table renders with a lookup `as: 'status'` over her submissions
 - THEN the rows read "Ingeleverd", "Open" and "Te laat ingeleverd"
+- @e2e exclude covered by tests/record-page.spec.mjs 'a lookup labels each homework row with the child's own submission' (node)
 
 ### Requirement: The site MUST ask the portal API in the site's language
 
@@ -1481,6 +1484,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN shillinq's `myBilling` declares `fieldConfigs.paymentTermDays: {label: "Betaaltermijn", template: "{value} dagen · iDEAL of overmaken"}`
 - WHEN Wilma reads her details with `paymentTermDays: 14`
 - THEN the detail card reads "Betaaltermijn" and "14 dagen · iDEAL of overmaken"
+- @e2e exclude covered by tests/value-labels.spec.mjs 'a detail field reads inside its fieldConfigs template' (node)
 
 #### Scenario: Malformed field configs are dropped
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
@@ -1821,11 +1825,13 @@ A `detail` block that shares its collection with a `collection` block rendered a
 - WHEN the guardian opens the page without choosing a row
 - THEN the page does not show "Kies een item."
 - AND choosing a row shows its detail card
+- @e2e exclude covered by tests/site-collections.spec.mjs 'a detail card under the table of its own collection waits quietly for a row' (node)
 
 #### Scenario: Mijn zaken still asks once
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." once
+- @e2e exclude covered by tests/site-collections.spec.mjs 'a detail card under the table of its own collection waits quietly for a row' (node)
 
 ### Requirement: A via read MUST query the subject's own rows and honour the declared filter
 
@@ -2098,6 +2104,7 @@ A `documents` block with `eachRecord: true` MAY declare `together: true`; any ot
 - WHEN she opens Facturen
 - THEN one card "Betaalbewijzen" lists "Betaalbewijs aanbetaling" and the invoice pdf of 2026-0917, and nothing of 2026-0944
 - AND opening the proof streams it through 2026-0917's own documents route
+- @e2e exclude covered by tests/site-documents-together.spec.mjs 'the card renders its heading and the papers of every record' (node)
 
 #### Scenario: A malformed condition
 - GIVEN the same block with `rowWhen: {field: secret, in: [paid]}` where the collection does not project `secret`
@@ -2137,6 +2144,7 @@ joined title fields when a place stays empty. A sentence without places MUST be 
 - GIVEN a conference task for Sami and the template "Kies een tijd voor het oudergesprek van {childName}"
 - WHEN the overview renders the task
 - THEN the card reads "Kies een tijd voor het oudergesprek van Sami"
+- @e2e exclude covered by tests/site-look/lookup-by-row-field.spec.mjs 'a task reads its sentence, and falls back when a place stays empty' (node)
 
 #### Scenario: A sentence without fields
 - GIVEN the template "Je uren van vandaag zijn nog niet geschreven"
@@ -2152,6 +2160,7 @@ A collection block with `display: rows` MAY declare `statusNoteAtField`, a date-
 - AND the rows block declares `statusNoteField: decidedBy` and `statusNoteAtField: decidedAt`
 - WHEN the guardian opens Afwezigheid on 5 October
 - THEN the row reads "Goedgekeurd" with "Meester Daan, 1 oktober 8:20 uur" under it, and a report decided that morning reads "Juf Esra, vandaag 8:12 uur"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the line under a status says who set it and when, as wilgenboom/MijnLijst reads it' (node)
 
 ### Requirement: A dated row may show an amount
 
@@ -2184,6 +2193,7 @@ A collection block with `display: rows` MAY declare `subtitleTemplate`, a senten
 - GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
 - WHEN Wilma Brands opens her overview on 3 December 2026
 - THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status' (node)
 
 ### Requirement: A dated row's sentence may name a path into a field
 
@@ -2213,6 +2223,7 @@ On a record page a cta label MAY hold `{field}` for any field of the open record
 - WHEN the guardian opens Vera, whose `teacherName` is "Meester Daan"
 - THEN the button reads "Bericht aan Meester Daan"
 - AND on the page of a child without a teacher it reads "Bericht sturen"
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a cta label names any field of the open record, or falls back when it is empty (wilgenboom/Detail)' (node)
 
 ### Requirement: A message button opens the form with its teacher chosen
 
@@ -2301,6 +2312,7 @@ The code MUST be drawn in the browser as an inline SVG, without sending the valu
 - GIVEN the wallet column with `linkLabel: "Add to wallet"`
 - WHEN a screen reader reaches the code
 - THEN it announces an image named "QR code for: Add to wallet"
+- @e2e exclude covered by tests/site-qr-field.spec.mjs 'the code ignores the theme, has an accessible name and is drawn without a request' (node)
 
 #### Scenario: Nothing leaves the page
 - GIVEN a detail card with a `qr` field
@@ -2315,6 +2327,7 @@ A collection's `documents` declaration MAY name a `terms` hook and an `accept` h
 - **GIVEN** filinq lists a released decision whose download agreement version v2 the resident has not accepted
 - **WHEN** the resident presses Downloaden
 - **THEN** the conditions of version v2 are shown with "Akkoord en downloaden", and the file downloads only after the acceptance is recorded
+- @e2e exclude covered by tests/mijn-documents.spec.mjs 'a document with download conditions shows them first and downloads after Accept (document-download-terms)' (node)
 
 #### Scenario: The conditions changed meanwhile
 - **GIVEN** the resident was shown version v1 and filinq's agreement moved on to v2
@@ -2531,6 +2544,7 @@ A create or endpoint action MAY declare `confirmation` with `title`, `body` and 
 - AND the answer carries `identifier: 2026-0003` and no `deadline`
 - WHEN the confirmation renders
 - THEN it reads "Uw zaaknummer is 2026-0003." and nothing about a deadline
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'the step helpers: a review last, skipping hidden steps, the heading, a confirmation without a missing value' (node)
 
 ### Requirement: A collection field must read under its schema title when the app gave no label
 
@@ -2576,6 +2590,7 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - WHEN a parent picks Sami, today and sick
 - THEN the form shows "U MELDT" and "Sami is vandaag de hele dag ziek." above the send button
 - AND the confirmation shows the same sentence
+- @e2e exclude covered by tests/action-summary-sentence.spec.mjs 'the answers read as one sentence, by phrase, then option label' (node)
 
 #### Scenario: An answer is still missing
 - GIVEN the same action and only Sami and today picked
@@ -2721,6 +2736,7 @@ A collection block with `display: rows` MAY declare `statusNotes`, a map from a 
 - WHEN the guardian opens Afwezigheid
 - THEN the row reads "Ingediend" with "Gezien door Juf Esra om 8.12 uur" under it
 - AND an approved report still reads "Meester Daan, 1 oktober 8:20 uur"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a status with its own note reads its own field, moment and template; other statuses keep statusNoteField' (node)
 
 #### Scenario: Nobody has seen the report yet
 - GIVEN a submitted report with an empty `seenBy`
@@ -2853,6 +2869,7 @@ A collection block with `display: rows` MAY declare `titleTemplate`, a sentence 
 - GIVEN a `rows` block with `titleFields` givenName and familyName and `titleTemplate` "{givenName} {familyName}"
 - WHEN a row holds Petra and Bakker
 - THEN the row is titled "Petra Bakker", not "Petra · Bakker"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row with a titleTemplate reads as one sentence, else its title fields joined' (node)
 
 ### Requirement: An update must send a stored text property back as text
 
@@ -2923,6 +2940,7 @@ The `documents` key MAY name an `opened` provider method, normalised like `provi
 - GIVEN the hook returns false
 - WHEN Pieter Bos opens a paper
 - THEN he gets 503 with "The paper cannot be opened right now" and no file
+- @e2e exclude covered by PortalCollectionDocumentsControllerTest::testAFailedHookIs503WithTheSentenceAndAnUnlistedPaperIs404 (phpunit)
 
 ### Requirement: A page whose collection needs a higher login MUST say so and offer it (REQ-SCR-004)
 
@@ -3193,11 +3211,13 @@ A collection block with `display: rows` MAY declare `overlineDateField` and `ove
 - **AND** a row due today for Nederlands
 - **WHEN** the page renders in Dutch
 - **THEN** the line above its title reads "Vandaag · Nederlands", the day reading "Vandaag" because it is today
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a row carries a line above its title: its day, "Vandaag" today, then its fields (vaartveld/MyOverview)' (node)
 
 #### Scenario: Homework due on another day
 - **GIVEN** the same block and a row due on Friday 2 October of this year for Economie
 - **WHEN** the page renders in Dutch, then in English
 - **THEN** the line reads "Vrijdag 2 okt · Economie", then "Friday 2 Oct · Economie", with the year added only when it is not this year's
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a row carries a line above its title: its day, "Vandaag" today, then its fields (vaartveld/MyOverview)' (node)
 
 ### Requirement: A rows block may name the words of its status
 

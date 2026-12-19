@@ -130,6 +130,7 @@ be withdrawable from the same surface via
 - **GIVEN** a `propose-change` action whose `proposable` list includes `phone`, on a detail row currently showing `phone: 0600000000`
 - **WHEN** the guardian changes `phone` to `0611111111` and submits with a note
 - **THEN** the request body carries exactly `changes: [{property: "phone", proposedValue: "0611111111"}]` and the note, and no other field
+- @e2e exclude covered by tests/propose-change.spec.mjs 'only the changed field is proposed' (node)
 
 #### Scenario: A guardian withdraws a queued proposal
 - **GIVEN** a queued proposal the guardian made, shown in their own proposals list

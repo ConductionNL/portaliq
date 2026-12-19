@@ -257,6 +257,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **WHEN** the resident opens the case
 - **THEN** the Gegevens show that sentence where the decision date would be
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "a paused term shows the sentence"
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'decisionDateRows puts the sentence after the decision dates' (node)
 
 #### Scenario: Markup in the sentence stays text
 - **GIVEN** a `termNote` that contains `<b>`
@@ -273,6 +274,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **WHEN** the resident opens the case
 - **THEN** the page shows the link "Bekijk wat openbaar is gemaakt"
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "the case links to the publication"
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'resultLinkOf: an https link with its label, the default words without one, nothing else' (node)
 
 #### Scenario: A link to a foreign host is not shown
 <!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAForeignHostIsDropped. -->
@@ -323,6 +325,7 @@ A `citizenCase` block that declares `display: outcome` SHALL render only the out
 - **WHEN** she opens the case
 - **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"
 - **AND** the block shows no status, documents or withdraw button
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'the case screen with display outcome: only the ended case outcome, nothing for a running case' (node)
 
 #### Scenario: A running case
 - **GIVEN** a running case

@@ -29,6 +29,7 @@ The citizen case response SHALL carry `caseActions`: every create action of the 
 - **GIVEN** a case of the resident whose `decisionSentAt` is 2 October 2026 and today is 20 October 2026
 - **WHEN** the resident opens the case page
 - **THEN** the group "Meer acties voor deze zaak" shows "Bezwaar maken" and "Klacht indienen"
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'with onCase declared, Bezwaar maken and Klacht indienen are in the case screen group, not on the overview' (node)
 
 #### Scenario: A case app that declares nothing shows nothing
 - **GIVEN** a contribution with no `onCase` on any action
