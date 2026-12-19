@@ -32,15 +32,12 @@ use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalInvitationServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\SignInAddressChangeInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use OCA\Portaliq\Kernel\StaffAction;
 
@@ -50,6 +47,8 @@ use OCA\Portaliq\Kernel\StaffAction;
  * @spec openspec/specs/portal-identity-space/spec.md
  */
 class PortalAccountAdminController extends Controller {
+	use ProvisioningClerkGuard;
+
 	/**
 	 * The ADR-023 action both methods are gated by.
 	 */
@@ -65,7 +64,6 @@ class PortalAccountAdminController extends Controller {
 	 * @param PortalInvitationServiceInterface $invitations Invitations into the portal.
 	 * @param PortalIdentityMailerInterface $mailer Mails the invitation to its address.
 	 * @param SignInAddressChangeInterface|null $signInAddresses Changes an e-mail account's sign-in address (sign-in-with-an-email-link H2).
-	 * @param PortalSessionServiceInterface|null $sessions Revokes the live sessions of a closed account.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,7 +73,6 @@ class PortalAccountAdminController extends Controller {
 		private readonly PortalInvitationServiceInterface $invitations,
 		private readonly PortalIdentityMailerInterface $mailer,
 		private readonly ?SignInAddressChangeInterface $signInAddresses = null,
-		private readonly ?PortalSessionServiceInterface $sessions = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -162,43 +159,6 @@ class PortalAccountAdminController extends Controller {
 
 		return new JSONResponse(['status' => PortalAccountServiceInterface::STATUS_VOID]);
 	}//end void()
-
-	/**
-	 * Close an active account, with the reason on the row, and sign it out
-	 * everywhere. Behind the same right as void.
-	 *
-	 * @param string $subjectRef The account to close.
-	 * @param string $reason     Why it is closed.
-	 *
-	 * @return JSONResponse The new status and the sessions revoked, or a refusal.
-	 *
-	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
-	 */
-	#[NoAdminRequired]
-	public function close(string $subjectRef, string $reason = ''): JSONResponse {
-		$user = $this->provisioningClerk();
-		if ($user instanceof JSONResponse) {
-			return $user;
-		}
-
-		if (trim($reason) === '') {
-			return new JSONResponse(['error' => 'reason_required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$closed = $this->accounts->closeActive(subjectRef: $subjectRef, reason: $reason);
-		if ($closed === null) {
-			return new JSONResponse(['error' => 'not_active'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$revoked = 0;
-		$organisation = (string)($closed['organisation'] ?? '');
-		if ($this->sessions !== null && $organisation !== '') {
-			$result  = $this->sessions->revokeAllForOrganisation($organisation, $user->getUID(), $subjectRef);
-			$revoked = (int)($result['revoked'] ?? 0);
-		}
-
-		return new JSONResponse(['status' => PortalAccountServiceInterface::STATUS_VOID, 'sessionsRevoked' => $revoked]);
-	}//end close()
 
 	/**
 	 * Invite an address into the portal.
@@ -417,25 +377,4 @@ class PortalAccountAdminController extends Controller {
 
 		return new JSONResponse(['signInAddress' => strtolower(trim($address))]);
 	}//end signInAddress()
-
-	/**
-	 * The signed-in user, once the provision action is confirmed for them.
-	 *
-	 * @return IUser|JSONResponse The user, or 401 without a session and 403
-	 *                            without the action.
-	 */
-	private function provisioningClerk(): IUser|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$this->actionAuth->requireAction(user: $user, action: self::ACTION_PROVISION);
-		} catch (OCSForbiddenException $exception) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $user;
-	}//end provisioningClerk()
 }//end class

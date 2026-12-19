@@ -19,11 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
-use OCA\Portaliq\Controller\PortalAccountAdminController;
+use OCA\Portaliq\Controller\PortalAccountCloseController;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Service\ActionAuthService;
-use OCA\Portaliq\Service\Identity\PortalIdentityMailer;
-use OCA\Portaliq\Service\Identity\PortalInvitationService;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -115,9 +113,9 @@ class PortalAccountCloseTest extends TestCase {
 	 * @param PortalSessionServiceInterface $sessions The session service.
 	 * @param bool                          $allowed  Whether the clerk holds the action.
 	 *
-	 * @return PortalAccountAdminController
+	 * @return PortalAccountCloseController
 	 */
-	private function controller(PortalAccountService $accounts, PortalSessionServiceInterface $sessions, bool $allowed = true): PortalAccountAdminController {
+	private function controller(PortalAccountService $accounts, PortalSessionServiceInterface $sessions, bool $allowed = true): PortalAccountCloseController {
 		$actionAuth = $this->getMockBuilder(ActionAuthService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['requireAction'])
@@ -131,14 +129,11 @@ class PortalAccountCloseTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new PortalAccountAdminController(
+		return new PortalAccountCloseController(
 			$this->createMock(IRequest::class),
 			$accounts,
 			$actionAuth,
 			$session,
-			$this->createMock(PortalInvitationService::class),
-			$this->createMock(PortalIdentityMailer::class),
-			null,
 			$sessions
 		);
 	}//end controller()

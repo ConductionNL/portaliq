@@ -34,6 +34,7 @@ use DateTimeImmutable;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Identity\PortalAccountProvisioner;
+use OCA\Portaliq\Service\Identity\PortalAccountStatusChange;
 use OCA\Portaliq\Service\Identity\WaitingAccountJoin;
 use OCP\Security\ISecureRandom;
 
@@ -73,6 +74,13 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @var PortalAccountProvisioner|null
 	 */
 	private ?PortalAccountProvisioner $provisioner = null;
+
+	/**
+	 * The status changes, built on first use.
+	 *
+	 * @var PortalAccountStatusChange|null
+	 */
+	private ?PortalAccountStatusChange $statusChange = null;
 
 	/**
 	 * Constructor.
@@ -385,23 +393,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function voidPending(string $subjectRef, string $reason, string $voidedBy = ''): bool {
-		if ($subjectRef === '' || $reason === '') {
-			return false;
-		}
-
-		$account = $this->findBySubjectRef(subjectRef: $subjectRef);
-		if ($account === null || ($account['status'] ?? '') !== self::STATUS_PENDING) {
-			return false;
-		}
-
-		return $this->update(
-			account: $account,
-			data: [
-				'status' => self::STATUS_VOID,
-				'voidReason' => $reason,
-				'provisionedBy' => (string)($account['provisionedBy'] ?? $voidedBy),
-			]
-		);
+		return $this->statusChange()->voidPending(subjectRef: $subjectRef, reason: $reason, voidedBy: $voidedBy);
 	}//end voidPending()
 
 	/**
@@ -418,22 +410,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function closeActive(string $subjectRef, string $reason): ?array {
-		$reason = trim($reason);
-		if ($subjectRef === '' || $reason === '') {
-			return null;
-		}
-
-		$account = $this->findBySubjectRef(subjectRef: $subjectRef);
-		if ($account === null || ($account['status'] ?? '') !== self::STATUS_ACTIVE) {
-			return null;
-		}
-
-		$closed = $this->update(account: $account, data: ['status' => self::STATUS_VOID, 'voidReason' => $reason]);
-		if ($closed === false) {
-			return null;
-		}
-
-		return $account;
+		return $this->statusChange()->closeActive(subjectRef: $subjectRef, reason: $reason);
 	}//end closeActive()
 
 	/**
@@ -451,15 +428,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-set-the-registration-policy-and-approve-registrations-req-isa-004
 	 */
 	public function approvePending(string $subjectRef): bool {
-		$account = $this->findBySubjectRef(subjectRef: $subjectRef);
-		if ($account === null
-			|| ($account['status'] ?? '') !== self::STATUS_PENDING
-			|| ($account['provisionedBy'] ?? '') !== self::SELF_REGISTRATION
-		) {
-			return false;
-		}
-
-		return $this->update(account: $account, data: ['status' => self::STATUS_ACTIVE]);
+		return $this->statusChange()->approvePending(subjectRef: $subjectRef);
 	}//end approvePending()
 
 	/**
@@ -637,4 +606,20 @@ class PortalAccountService implements PortalAccountServiceInterface {
 
 		return $this->provisioner;
 	}//end provisioner()
+
+	/**
+	 * The status changes staff make on an account, over this service's lookup and write.
+	 *
+	 * @return PortalAccountStatusChange
+	 */
+	private function statusChange(): PortalAccountStatusChange {
+		if ($this->statusChange === null) {
+			$this->statusChange = new PortalAccountStatusChange(
+				lookup: $this->lookup(),
+				update: fn (array $account, array $data): bool => $this->update(account: $account, data: $data)
+			);
+		}
+
+		return $this->statusChange;
+	}//end statusChange()
 }//end class
