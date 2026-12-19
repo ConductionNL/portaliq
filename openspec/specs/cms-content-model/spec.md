@@ -112,15 +112,18 @@ number of objects it changed, and SHALL NOT run as part of app installation.
 - **THEN** it reports the count of objects assigned a website
 - **AND** a run that assigns none is distinguishable from a run that did not
   execute
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testContentWithoutAPortalTakesTheOnlyPortalAndTheCountIsReported and BackfillCmsPortalReferenceTest::testASecondRunWritesNothingAndSaysSo (phpunit)
 
 #### Scenario: Re-running the repair changes nothing
 
 - **GIVEN** the repair step has completed
 - **WHEN** it runs again
 - **THEN** it reports zero objects changed and modifies nothing
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testASecondRunWritesNothingAndSaysSo (phpunit)
 
 #### Scenario: No content object is left unscoped
 
 - **GIVEN** the repair step has completed
 - **WHEN** the `cms` register is queried for objects with no website
 - **THEN** the result is empty
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testAfterTheRunNoContentObjectIsLeftWithoutAPortal (phpunit)
