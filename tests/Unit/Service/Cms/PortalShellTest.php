@@ -66,6 +66,11 @@ class PortalShellTest extends TestCase {
 			]])['greetingLines']
 		);
 		$this->assertSame([], (new PortalShell())->project(portal: ['greetingLines' => 'x'])['greetingLines']);
+		// The eyebrow over the greeting (board conduction/PtHome): trimmed text, per language.
+		$this->assertSame('{organisationName} · klant sinds {clientSince}', (new PortalShell())->project(portal: ['greetingEyebrow' => ' {organisationName} · klant sinds {clientSince} '])['greetingEyebrow']);
+		$this->assertSame('', (new PortalShell())->project(portal: [])['greetingEyebrow']);
+		$this->assertSame('', (new PortalShell())->project(portal: ['greetingEyebrow' => ['x']])['greetingEyebrow']);
+		$this->assertSame(['en' => '{organisationName} · client since {clientSince}'], (new PortalShell())->project(portal: ['greetingEyebrows' => ['en' => '{organisationName} · client since {clientSince}']])['greetingEyebrows']);
 		// The buttons beside the greeting (greeting-actions-from-the-portal): well formed, at most two.
 		$this->assertSame([], (new PortalShell())->project(portal: [])['greetingActions']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['greetingActions' => 'x'])['greetingActions']);

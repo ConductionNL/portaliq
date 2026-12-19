@@ -17,8 +17,16 @@
 		:class="{ 'pq-greeting--band': block.display === 'band' }"
 		data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
+			<!-- The portal's own line in place of the date (greetingEyebrow,
+			     board conduction/PtHome): short text after a hexagon. -->
 			<p
-				v-if="today"
+				v-if="eyebrow"
+				class="pq-greeting__eyebrow"
+				data-testid="mijn-greeting-eyebrow">
+				{{ eyebrow }}
+			</p>
+			<p
+				v-else-if="today"
 				class="pq-greeting__date"
 				:class="{ 'pq-greeting__date--last-login': lastLogin !== '' }"
 				data-testid="mijn-greeting-date">
@@ -188,6 +196,8 @@ export default {
 		salutation: { type: Boolean, default: false },
 		/** The portal's `greetingDateLine`: `lastLogin` names the previous sign-in over the greeting instead of today's date. */
 		dateLine: { type: String, default: 'today' },
+		/** The portal's line over the greeting (`greetingEyebrow`), already filled; '' shows the date. */
+		eyebrow: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -365,6 +375,46 @@ export default {
 	);
 }
 
+/* The portal's line over the greeting (greetingEyebrow): short text after a
+   hexagon in the portal's mark colour, as a heading's eyebrow draws it. Board
+   conduction/PtHome sets it in mono capitals; its set says so by tokens. */
+.pq-greeting__eyebrow {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0 0 var(--nldesign-website-account-greeting-gap, 0.25rem);
+	font-family: var(
+		--nldesign-website-account-greeting-eyebrow-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-greeting-eyebrow-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-account-greeting-eyebrow-font-weight, 600);
+	letter-spacing: var(
+		--nldesign-website-account-greeting-eyebrow-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-greeting-eyebrow-text-transform,
+		none
+	);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-greeting__eyebrow::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: 0.625rem;
+	block-size: 0.75rem;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(
+		--pq-heading-eyebrow-mark-color,
+		var(--utrecht-link-color, LinkText)
+	);
+}
+
 /* The previous sign-in is a meta line on board rijkshuisstijl/PtOverview
    (13px, #334155). Without the tokens it keeps the date's own style. */
 .pq-greeting__date--last-login {
@@ -528,6 +578,7 @@ h1.pq-greeting__title {
 }
 
 .pq-greeting--band .pq-greeting__date,
+.pq-greeting--band .pq-greeting__eyebrow,
 .pq-greeting--band .pq-greeting__line {
 	color: var(--nldesign-website-account-greeting-band-muted-color, inherit);
 }

@@ -227,6 +227,31 @@ export function greetingLineFor(template, session) {
 }
 
 /**
+ * The portal's short line over the greeting (`greetingEyebrow`, board
+ * conduction/PtHome: "Gemeente Zuiddrecht · klant sinds 2024"), filled from
+ * the session as the line under it is. Its parts are separated by a middle
+ * dot; a part with a placeholder that has no value is left out, so the line
+ * keeps what it can say. '' without a line or with every part left out: the
+ * greeting then shows its date.
+ *
+ * @param {string} template The portal's `greetingEyebrow`, in the page language.
+ * @param {object|null} session The session.
+ * @return {string} The line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+ */
+export function greetingEyebrowFor(template, session) {
+	const text = typeof template === 'string' ? template.trim() : ''
+	if (text === '') {
+		return ''
+	}
+	return text
+		.split('·')
+		.map((part) => greetingLineFor(part, session))
+		.filter((part) => part !== '')
+		.join(' · ')
+}
+
+/**
  * @param {object} action One of the portal's `greetingActions`.
  * @param {string} lang The page language.
  * @return {{label: string, route: string, icon?: string}} The action's label in the language, its route and its icon.
