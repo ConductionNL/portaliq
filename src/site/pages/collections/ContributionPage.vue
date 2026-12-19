@@ -551,6 +551,7 @@
 							v-if="groupsOf(item).length === 0"
 							:collection="tableCollectionOf(item)"
 							:objects="tableWindow(item).rows"
+							:leadRows="rowsOf(item)"
 							:loading="loadedOf(item.collection).loading"
 							:selectable="true"
 							:selectedRow="selectedOf(item.collection)"
