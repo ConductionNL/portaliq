@@ -545,6 +545,7 @@ export default {
 		 * of the main and side columns.
 		 *
 		 * @return {Array<{key: string, class: string, columns: Array<{key: string, tag: string, class: string, items: Array<object>}>}>}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
 		 */
 		overviewLayout() {
 			return overviewLayoutOf(this.overviewRegions)
