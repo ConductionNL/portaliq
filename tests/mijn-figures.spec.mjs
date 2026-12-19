@@ -294,3 +294,53 @@ test('a count figure has no row behind it, so its note stays plain', () => {
 	const [figure] = figuresIn([{ label: 'Tickets', note: 'open tickets', noteFrom: '{title}', source: { app: 'pipelinq', collection: 'clientRequests' } }], 'nl')
 	assert.equal(figureShownOf(figure, { rowsBySource: { 'pipelinq:clientRequests': [{ title: 'A' }] }, locale: 'nl' }).note, 'open tickets')
 })
+
+// A declared overview with a block in the aside splits into a top row and
+// two columns (board conduction/PtHome); without one it stays one flow.
+test('a declared overview with an aside block lays out its regions', async () => {
+	const { overviewLayoutOf, overviewRegionsOf } = await import(
+		'../src/site/components/mijn/home.js'
+	)
+	const item = (key, block) => ({ key, block, contribution: null })
+	const regions = overviewRegionsOf([
+		item('g', { type: 'greeting' }),
+		item('f', { type: 'figures', place: 'top' }),
+		item('e', { type: 'detail', app: 'stackiq', place: 'main' }),
+		item('n', { type: 'collection', app: 'stackiq', place: 'aside' }),
+		item('t', { type: 'collection', app: 'pipelinq' }),
+		item('i', { type: 'inbox', place: 'aside' }),
+	])
+	assert.equal(regions.columns, true)
+	assert.deepEqual(regions.top.map((one) => one.key), ['g', 'f'])
+	assert.deepEqual(regions.main.map((one) => one.key), ['e', 't'])
+	assert.deepEqual(regions.aside.map((one) => one.key), ['n', 'i'])
+	assert.deepEqual(regions.aside.map((one) => one.index), [3, 5])
+	assert.deepEqual(regions.flow, [])
+
+	const layout = overviewLayoutOf(regions)
+	assert.deepEqual(layout.map((row) => row.key), ['top', 'columns'])
+	assert.deepEqual(
+		layout[1].columns.map((column) => [column.key, column.tag, column.class]),
+		[
+			['main', 'div', 'pq-mijn-home__overview-main'],
+			['aside', 'aside', 'pq-mijn-home__overview-aside'],
+		],
+	)
+})
+
+test('a declared overview without an aside block stays one flow in its order', async () => {
+	const { overviewLayoutOf, overviewRegionsOf } = await import(
+		'../src/site/components/mijn/home.js'
+	)
+	const regions = overviewRegionsOf([
+		{ key: 'g', block: { type: 'greeting' } },
+		{ key: 'c', block: { type: 'collection', place: 'main' } },
+		{ key: 'f', block: { type: 'figures', place: 'top' } },
+	])
+	assert.equal(regions.columns, false)
+	assert.deepEqual(regions.flow.map((one) => one.key), ['g', 'c', 'f'])
+	const layout = overviewLayoutOf(regions)
+	assert.equal(layout.length, 1)
+	assert.deepEqual(layout[0].columns[0].items.map((one) => one.key), ['g', 'c', 'f'])
+	assert.deepEqual(overviewLayoutOf(overviewRegionsOf(null))[0].columns[0].items, [])
+})
