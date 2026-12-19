@@ -24,6 +24,7 @@ Portaliq SHALL register every block type a contribution page may hold in the sha
 - **GIVEN** the block type list of the `portalPage` schema
 - **WHEN** the unit suite runs
 - **THEN** each type has a registered `mijn` widget with a form, and a missing one fails the test naming it
+- @e2e exclude covered by tests/mijn-block-widgets.spec.mjs 'every block type of the portalPage schema has a mijn widget with a form' (node) and tests/mijn-block-widgets.spec.mjs 'a type nobody described is reported by name' (node)
 
 ### Requirement: A Mijn page's grid MUST be stored in its own object (REQ-MPG-002)
 
@@ -193,6 +194,7 @@ The edit mode SHALL offer as preview accounts only the portal accounts the porta
 - **GIVEN** a resident account not offered for preview
 - **WHEN** an editor's edit mode asks to preview as that account
 - **THEN** the server refuses with the answer it gives for an unknown account, and reads nothing
+- @e2e exclude covered by CmsPreviewControllerTest::testAnAccountNotOfferedIsRefusedLikeAnUnknownOne (phpunit)
 
 #### Scenario: A preview changes nothing
 - **GIVEN** an editor previewing as Fenna Roelofs, whose inbox holds an unread message
