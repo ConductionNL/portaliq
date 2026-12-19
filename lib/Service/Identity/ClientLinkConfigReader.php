@@ -69,7 +69,8 @@ class ClientLinkConfigReader {
 			emailField: $required['emailField'],
 			clientField: $required['clientField'],
 			clientSchema: ($this->name(value: ($link['clientSchema'] ?? null)) ?? ''),
-			nameField: ($this->name(value: ($link['nameField'] ?? null)) ?? 'name')
+			nameField: ($this->name(value: ($link['nameField'] ?? null)) ?? 'name'),
+			sinceField: ($this->name(value: ($link['sinceField'] ?? null)) ?? '')
 		);
 	}//end read()
 

@@ -146,3 +146,16 @@ an older list as current or accept a change it cannot carry out.
 - GIVEN Noorderwaard's environment does not answer
 - WHEN Sanne opens the users page
 - THEN it says the users cannot be read right now, and the invite and licence actions are not offered
+
+### Requirement: The client link names the year the client became a client (REQ-COU-011)
+
+When the portal's `clientLink` names a `sinceField`, the link MUST write the year that client field
+holds (a year, or a date starting with one) as the `clientSince` claim next to `organisationName`,
+so a portal can word "{organisationName} · klant sinds {clientSince}". A field without a year, or
+no `sinceField`, MUST leave the claim out.
+
+#### Scenario: The overview names the client and since when
+@e2e exclude claim only: covered by tests/Unit/Service/Identity/ClientContactLinkTest.php; the overview wording is portal configuration
+- GIVEN mijn-conduction's client link names `sinceField` customerSince and Gemeente Zuiddrecht's record holds 2024-03-01
+- WHEN Fatima signs in
+- THEN her account carries `clientSince` 2024 in the pipelinq claims

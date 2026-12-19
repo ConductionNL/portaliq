@@ -48,7 +48,7 @@ class ClientContactLink {
 	/**
 	 * The claims this link writes, all in the configured app's namespace.
 	 */
-	public const CLAIMS = ['contactId', 'clientId', 'clientOrganisation', 'organisationName'];
+	public const CLAIMS = ['contactId', 'clientId', 'clientOrganisation', 'organisationName', 'clientSince'];
 
 	/**
 	 * Constructor.
@@ -115,6 +115,8 @@ class ClientContactLink {
 	 * @param array<string, mixed> $account The account.
 	 *
 	 * @return array<string, string|null>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function claimsFor(ClientLinkConfig $config, array $account): array {
 		$none    = array_fill_keys(self::CLAIMS, null);
@@ -135,11 +137,14 @@ class ClientContactLink {
 			return $none;
 		}
 
+		$row = $this->clientRow(config: $config, client: $client);
+
 		return [
 			'contactId'          => $id,
 			'clientId'           => $client,
 			'clientOrganisation' => $client,
-			'organisationName'   => $this->clientName(config: $config, client: $client),
+			'organisationName'   => self::clientName(config: $config, row: $row),
+			'clientSince'        => self::clientSince(config: $config, row: $row),
 		];
 	}//end claimsFor()
 
@@ -214,19 +219,30 @@ class ClientContactLink {
 	}//end noLink()
 
 	/**
-	 * The client's display name, or null when it cannot be read.
+	 * The client record, or [] when no client schema is named or it cannot be read.
 	 *
 	 * @param ClientLinkConfig $config Where the clients live.
 	 * @param string           $client The client's id.
 	 *
-	 * @return string|null
+	 * @return array<string, mixed>
 	 */
-	private function clientName(ClientLinkConfig $config, string $client): ?string {
+	private function clientRow(ClientLinkConfig $config, string $client): array {
 		if ($config->clientSchema === '') {
-			return null;
+			return [];
 		}
 
-		$row  = $this->records->read(link: ['register' => $config->register, 'schema' => $config->clientSchema, 'id' => $client]);
+		return ($this->records->read(link: ['register' => $config->register, 'schema' => $config->clientSchema, 'id' => $client]) ?? []);
+	}//end clientRow()
+
+	/**
+	 * The client's display name, or null when it cannot be read.
+	 *
+	 * @param ClientLinkConfig     $config Where the clients live.
+	 * @param array<string, mixed> $row    The client record.
+	 *
+	 * @return string|null
+	 */
+	private static function clientName(ClientLinkConfig $config, array $row): ?string {
 		$name = trim((string)($row[$config->nameField] ?? ''));
 		if ($name === '') {
 			return null;
@@ -234,6 +250,35 @@ class ClientContactLink {
 
 		return mb_substr($name, 0, 200);
 	}//end clientName()
+
+	/**
+	 * The year the client became a client ("klant sinds 2024"), read from the
+	 * portal's `sinceField` on the client record: a year, or a date starting
+	 * with one. Null when no field is named or it holds no year.
+	 *
+	 * @param ClientLinkConfig     $config Where the clients live.
+	 * @param array<string, mixed> $row    The client record.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	private static function clientSince(ClientLinkConfig $config, array $row): ?string {
+		if ($config->sinceField === '') {
+			return null;
+		}
+
+		$value = ($row[$config->sinceField] ?? null);
+		if (is_int($value) === true) {
+			$value = (string)$value;
+		}
+
+		if (is_string($value) === false || preg_match('/^\s*((?:19|2\d)\d{2})(?:$|[-\/T ])/', $value, $match) !== 1) {
+			return null;
+		}
+
+		return $match[1];
+	}//end clientSince()
 
 	/**
 	 * A row's own id.

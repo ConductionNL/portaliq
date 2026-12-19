@@ -465,7 +465,8 @@
 			"contactSchema": "contact",
 			"emailField": "email",
 			"clientField": "client",
-			"clientSchema": "client"
+			"clientSchema": "client",
+			"sinceField": "customerSince"
 		},
 		"help": {
 			"intro": "Hulp nodig?",
