@@ -1103,6 +1103,7 @@ The row menu of the Submissions list SHALL list, in this order: Edit, Link a for
 - **GIVEN** Talk is installed and a failed submission
 - **WHEN** Pieter opens its row menu
 - **THEN** it reads Bewerken, Formulier koppelen, Gesprek in Talk, Opnieuw registreren
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'the row menu reads Edit, Link a form, Conversation in Talk, Register again' (node), tests/submission-row-actions.spec.mjs 'Conversation in Talk shows only while Talk is installed' (node), tests/submission-row-actions.spec.mjs 'Register again shows on a failed or pending row, never on a delivered one' (node) and tests/submission-row-actions.spec.mjs 'every new string is in English and Dutch' (node)
 
 #### Scenario: A submission cannot be copied or deleted from the list
 - **GIVEN** any submission on the Submissions list
