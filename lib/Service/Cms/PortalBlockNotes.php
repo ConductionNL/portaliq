@@ -190,52 +190,109 @@ class PortalBlockNotes {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function placing(array $note): array {
+		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note);
+	}//end placing()
+
+	/**
+	 * The note's `type` (a plain identifier) and `place`.
+	 *
+	 * `place: aside` stands the note in the side column; `place: action` is a
+	 * line in the card the collection's `detailAction` draws under a record
+	 * (board zuidwaard/PtInvoices: "Zuidwaard rekent geen kosten voor iDEAL.").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, string> The type and place, each only when set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function kind(array $note): array {
 		$out  = [];
 		$type = $this->text(value: ($note['type'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $type) === 1) {
 			$out['type'] = $type;
 		}
 
-		if (($note['place'] ?? null) === 'aside') {
-			$out['place'] = 'aside';
+		$place = ($note['place'] ?? null);
+		if (in_array($place, ['aside', 'action'], true) === true) {
+			$out['place'] = $place;
 		}
 
-		// `place: action`: a line in the card the collection's `detailAction`
-		// draws under a record (board zuidwaard/PtInvoices: "Zuidwaard rekent
-		// geen kosten voor iDEAL.").
-		if (($note['place'] ?? null) === 'action') {
-			$out['place'] = 'action';
-		}
+		return $out;
+	}//end kind()
 
-		// How the lines draw, with or without a record: `rows` (a head and a
-		// line under it), `terms` (a small term over its value) or `person`
-		// (a tile with initials beside a name and its line).
+	/**
+	 * How the note draws: its `display` and its `tone`.
+	 *
+	 * `display`: `rows` (a head and a line under it), `terms` (a small term
+	 * over its value) or `person` (a tile with initials beside a name and its
+	 * line). `tone: tint`: in the side column among record cards, a card on
+	 * the set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
+	 * `tone: inverse`: a card on the set's primary colour, its words light and
+	 * its button in the accent (board conduction/PtTickets "Storing? Bel
+	 * direct.").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> The display and tone, each only when known.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function look(array $note): array {
+		$out     = [];
 		$display = ($note['display'] ?? null);
 		if (in_array($display, self::DISPLAYS, true) === true) {
 			$out['display'] = $display;
 		}
 
-		// `tone: tint`: in the side column among record cards, a card on the
-		// set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
-		// `tone: inverse`: a card on the set's primary colour, its words light
-		// and its button in the accent (board conduction/PtTickets "Storing?
-		// Bel direct.").
 		if (in_array(($note['tone'] ?? null), self::TONES, true) === true) {
 			$out['tone'] = $note['tone'];
 		}
 
-		$out += $this->icon(note: $note);
+		return $out;
+	}//end look()
 
-		// `at: top`: in the side column, above the blocks placed there (board
-		// kvk/PtStatus "Termijn" over "Afspraak"). Without it a note stands
-		// under them, where every note stood before.
+	/**
+	 * Where the note stands in the side column (`at`) and which placeholders
+	 * read in bold (`emphasis`).
+	 *
+	 * `at: top`: above the blocks placed there (board kvk/PtStatus "Termijn"
+	 * over "Afspraak"); without it a note stands under them, where every note
+	 * stood before. `emphasis`: the viewer placeholders whose values read in
+	 * bold ("U handelt ook namens **J. van Dam**").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> The position and emphasis, each only when set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function position(array $note): array {
+		$out = [];
 		if (($note['at'] ?? null) === 'top') {
 			$out['at'] = 'top';
 		}
 
-		// The placeholders whose values read in bold ("U handelt ook namens
-		// **J. van Dam**").
-		$emphasis = array_values(
+		$emphasis = $this->emphasis(note: $note);
+		if ($emphasis !== []) {
+			$out['emphasis'] = $emphasis;
+		}
+
+		return $out;
+	}//end position()
+
+	/**
+	 * The note's `emphasis`: the viewer placeholders it names, each once.
+	 * Anything else than a viewer placeholder is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return list<mixed> The placeholders whose values read in bold.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function emphasis(array $note): array {
+		return array_values(
 			array_unique(
 				array_filter(
 					(array) ($note['emphasis'] ?? []),
@@ -243,12 +300,7 @@ class PortalBlockNotes {
 				)
 			)
 		);
-		if ($emphasis !== []) {
-			$out['emphasis'] = $emphasis;
-		}
-
-		return $out;
-	}//end placing()
+	}//end emphasis()
 
 	/**
 	 * The note's `icon`: a Material Design Icons name drawn before the
