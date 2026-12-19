@@ -52,27 +52,41 @@ class PortalBlockLayoutSearch {
 		}
 
 		$words = new PortalBlockLayoutTabs();
-		$label = $words->text(value: ($search['label'] ?? ''));
-		if ($label === '') {
+		$label = $this->part(words: $words, search: $search, text: 'label', plural: 'labels');
+		if ($label === []) {
 			return [];
 		}
 
-		$out    = ['label' => $label];
-		$labels = $words->labels(labels: ($search['labels'] ?? null));
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
 		// The hint inside the field, which a board may word apart from the label.
-		$placeholder = $words->text(value: ($search['placeholder'] ?? ''));
-		if ($placeholder !== '') {
-			$out['placeholder'] = $placeholder;
-			$placeholders       = $words->labels(labels: ($search['placeholders'] ?? null));
-			if ($placeholders !== []) {
-				$out['placeholders'] = $placeholders;
-			}
+		$hint = $this->part(words: $words, search: $search, text: 'placeholder', plural: 'placeholders');
+
+		return [$key => array_merge($label, $hint)];
+	}//end forEntry()
+
+	/**
+	 * One wording of the field: its text and the per-language texts, or nothing without text.
+	 *
+	 * @param PortalBlockLayoutTabs $words  The wording reader.
+	 * @param array<string, mixed>  $search The stored search (or export) part.
+	 * @param string                $text   The key of the text, such as `label`.
+	 * @param string                $plural The key of its per-language texts, such as `labels`.
+	 *
+	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function part(PortalBlockLayoutTabs $words, array $search, string $text, string $plural): array {
+		$value = $words->text(value: ($search[$text] ?? ''));
+		if ($value === '') {
+			return [];
 		}
 
-		return [$key => $out];
-	}//end forEntry()
+		$out    = [$text => $value];
+		$labels = $words->labels(labels: ($search[$plural] ?? null));
+		if ($labels !== []) {
+			$out[$plural] = $labels;
+		}
+
+		return $out;
+	}//end part()
 }//end class
