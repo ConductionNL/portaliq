@@ -669,6 +669,37 @@ export default {
 	font-weight: var(--nldesign-website-note-inverse-action-font-weight, 600);
 }
 
+/* An inverse note's icon is a tile above its title (board conduction/PtTickets:
+   a 40 by 46 hexagon in the accent, the alert sign 20px in white over
+   "Storing? Bel direct."). Size, ground, ink and shape are tokens
+   (note-inverse-icon-*); unset, a 40px square in the accent. */
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__title--icon {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--nldesign-website-note-inverse-icon-gap, 12px);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__icon {
+	box-sizing: border-box;
+	inline-size: var(--nldesign-website-note-inverse-icon-width, 40px);
+	block-size: var(--nldesign-website-note-inverse-icon-height, 40px);
+	padding-block: calc(
+		(var(--nldesign-website-note-inverse-icon-height, 40px) - 20px) / 2
+	);
+	padding-inline: calc(
+		(var(--nldesign-website-note-inverse-icon-width, 40px) - 20px) / 2
+	);
+	background: var(
+		--nldesign-website-note-inverse-icon-background,
+		var(--nldesign-color-accent, currentColor)
+	);
+	fill: var(
+		--nldesign-website-note-inverse-icon-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	clip-path: var(--nldesign-website-note-inverse-icon-shape, none);
+}
+
 /* Beside a person or a term bar the sentence is a muted note under it, as
    board kvk/PtStatus draws "Behandeld door" and "Termijn" (note-sentence-*). */
 .pq-block-note--aside:is(.pq-block-note--person, .pq-block-note--bar)

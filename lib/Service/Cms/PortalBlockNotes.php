@@ -224,6 +224,14 @@ class PortalBlockNotes {
 			$out['tone'] = $note['tone'];
 		}
 
+		// `icon`: a Material Design Icons name drawn before the title; on an
+		// inverse note a tile above it (board conduction/PtTickets: the
+		// orange hexagon with the alert sign over "Storing? Bel direct.").
+		$icon = ($note['icon'] ?? null);
+		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
+			$out['icon'] = $icon;
+		}
+
 		// `at: top`: in the side column, above the blocks placed there (board
 		// kvk/PtStatus "Termijn" over "Afspraak"). Without it a note stands
 		// under them, where every note stood before.
