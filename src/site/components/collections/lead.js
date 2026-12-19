@@ -15,15 +15,18 @@
 import { filled } from './detailNotes.js'
 
 /**
- * A row's value at a field or a `field.key` path, as a string.
+ * A row's value at a field, or at `field.key` of an object field, as a string.
  *
  * @param {object} row The row.
  * @param {string} path The field, or the key of an object field.
  * @return {string}
  */
 function valueAt(row, path) {
-	const [field, key] = path.split('.')
-	const value = key === undefined ? row?.[field] : row?.[field]?.[key]
+	const at = path.lastIndexOf('.')
+	const whole = at < 1 || Object.hasOwn(row || {}, path)
+	const value = whole
+		? row?.[path]
+		: row?.[path.slice(0, at)]?.[path.slice(at + 1)]
 	return String(value ?? '')
 }
 
@@ -56,29 +59,43 @@ function isObject(value) {
 }
 
 /**
- * The sentence one lead says about the rows, or ''.
+ * Which of a lead's texts speaks for this count: `one`, `many`, `none` (rows
+ * but no match), or '' when that text is not declared.
  *
- * @param {object} lead The lead (`one`, `many`, `where`).
- * @param {Array<object>} rows The rows the table shows.
- * @param {{locale: string, t: (key: string) => string}} context How to write it.
+ * @param {object} lead The lead.
+ * @param {{matched: number, total: number}} count The matching and all rows.
  * @return {string}
  */
-function sentenceOf(lead, rows, context) {
+function wordingOf(lead, { matched, total }) {
+	let wanted = 'none'
+	if (matched > 0) {
+		wanted = matched === 1 ? 'one' : 'many'
+	} else if (total === 0) {
+		wanted = ''
+	}
+	return typeof lead[wanted] === 'string' ? wanted : ''
+}
+
+/**
+ * The sentence one lead says about the rows, or ''.
+ *
+ * @param {object} lead The lead (`one`, `many`, `none`, `where`).
+ * @param {{rows: Array<object>, context: {locale: string, t: (key: string) => string}}} table The rows and how to write it.
+ * @return {string}
+ */
+function sentenceOf(lead, { rows, context }) {
 	if (!isObject(lead)) {
 		return ''
 	}
 	const matching = rows.filter((row) => counts(row, lead.where))
-	if (matching.length === 1 && typeof lead.one === 'string') {
+	const wording = wordingOf(lead, { matched: matching.length, total: rows.length })
+	if (wording === 'one') {
 		return filled(lead.one, matching[0], context)
 	}
-	if (matching.length > 1 && typeof lead.many === 'string') {
+	if (wording === 'many') {
 		return lead.many.replace(/\{count\}/g, String(matching.length))
 	}
-	// Said only about rows: an empty or loading table claims nothing.
-	if (matching.length === 0 && rows.length > 0 && typeof lead.none === 'string') {
-		return lead.none
-	}
-	return ''
+	return wording === 'none' ? lead.none : ''
 }
 
 /**
@@ -98,7 +115,7 @@ export function collectionLead(collection, rows, context) {
 	}
 	const leads = Array.isArray(lead) ? lead : [lead]
 	return leads
-		.map((one) => sentenceOf(one, rows, context))
+		.map((one) => sentenceOf(one, { rows, context }))
 		.filter((sentence) => sentence !== '')
 		.join(' ')
 }

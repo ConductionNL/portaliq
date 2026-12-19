@@ -128,45 +128,49 @@ class CollectionLeadKey {
 	 * @return array<string, mixed>
 	 */
 	private function sentence(array $declared, mixed $projected): array {
-		$notes = new CollectionDetailNotesKey();
-		$lead  = [];
-		$one   = ($declared['one'] ?? null);
-		if ($notes->isText(text: $one, projected: $projected) === true) {
-			$lead['one'] = trim($one);
+		$lead = $this->texts(declared: $declared, projected: $projected);
+		if ($lead === [] || array_key_exists('where', $declared) === false) {
+			return $lead;
 		}
 
-		$many = ($declared['many'] ?? null);
-		if ($this->isCountText(text: $many) === true) {
-			$lead['many'] = trim($many);
-		}
-
-		$none = ($declared['none'] ?? null);
-		if ($this->isPlainText(text: $none) === true) {
-			$lead['none'] = trim($none);
-		}
-
-		if ($lead === []) {
+		// A condition that does not hold would speak of every row.
+		$where = $this->conditions(where: $declared['where'], projected: $projected);
+		if ($where === []) {
 			return [];
 		}
 
-		if (array_key_exists('where', $declared) === true) {
-			$where = $this->conditions(where: $declared['where'], projected: $projected);
-			if ($where === []) {
-				// A condition that does not hold would speak of every row.
-				return [];
-			}
-
-			$lead['where'] = $where;
-		}
-
+		$lead['where'] = $where;
 		return $lead;
 	}//end sentence()
 
 	/**
+	 * The lead's well-formed texts, trimmed: `one`, `many` and `none`.
+	 *
+	 * @param array<mixed>      $declared  The declared lead.
+	 * @param array<mixed>|null $projected The fields the collection projects.
+	 *
+	 * @return array<string, string>
+	 */
+	private function texts(array $declared, mixed $projected): array {
+		$texts = array_merge(['one' => null, 'many' => null, 'none' => null], $declared);
+		$holds = [
+			'one'  => (new CollectionDetailNotesKey())->isText(text: $texts['one'], projected: $projected),
+			'many' => $this->isCountText(text: $texts['many']),
+			'none' => $this->isPlainText(text: $texts['none']),
+		];
+
+		$lead = [];
+		foreach (array_keys(array_filter($holds)) as $name) {
+			$lead[$name] = trim($texts[$name]);
+		}
+
+		return $lead;
+	}//end texts()
+
+	/**
 	 * A lead's `where`: one condition as a note's, or a list of at most three
-	 * that must all hold (board conduction/PtTickets: open AND breached). A
-	 * condition may name `field.key` of a projected object field. [] when any
-	 * condition does not hold.
+	 * that must all hold (board conduction/PtTickets: open AND breached). []
+	 * when any condition does not hold.
 	 *
 	 * @param mixed $where     The declared condition(s).
 	 * @param mixed $projected The fields the collection projects.
@@ -182,26 +186,34 @@ class CollectionLeadKey {
 			return $this->condition(where: $where, projected: $projected);
 		}
 
+		return $this->allConditions(where: $where, projected: $projected);
+	}//end conditions()
+
+	/**
+	 * Every condition of a list, or [] when the list is too long or one of
+	 * them does not hold.
+	 *
+	 * @param list<mixed> $where     The declared conditions.
+	 * @param mixed       $projected The fields the collection projects.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function allConditions(array $where, mixed $projected): array {
 		if (count($where) > self::MAX_CONDITIONS) {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($where as $one) {
-			$condition = $this->condition(where: $one, projected: $projected);
-			if ($condition === []) {
-				return [];
-			}
-
-			$kept[] = $condition;
+		$kept = array_map(fn (mixed $one): array => $this->condition(where: $one, projected: $projected), $where);
+		if (in_array([], $kept, true) === true) {
+			return [];
 		}
 
 		return $kept;
-	}//end conditions()
+	}//end allConditions()
 
 	/**
-	 * One condition: a note's `where`, whose field may also be `field.key`
-	 * when `field` is projected. [] when it does not hold.
+	 * One condition: a note's `where`, or one on `field.key`, a key of a
+	 * projected object field. [] when it does not hold.
 	 *
 	 * @param mixed $where     The declared condition.
 	 * @param mixed $projected The fields the collection projects.
@@ -209,27 +221,41 @@ class CollectionLeadKey {
 	 * @return array<string, mixed>
 	 */
 	private function condition(mixed $where, mixed $projected): array {
-		if (is_array($where) === false || is_string($where['field'] ?? null) === false) {
+		if (is_array($where) === false) {
 			return [];
 		}
 
-		$path  = $where['field'];
-		$parts = explode('.', $path);
-		if (count($parts) > 2) {
-			return [];
+		$whole = (new CollectionDetailNotesKey())->where(where: $where, projected: $projected);
+		if ($whole !== []) {
+			return $whole;
 		}
 
-		$kept = (new CollectionDetailNotesKey())->where(
-			where: ['field' => $parts[0], 'values' => ($where['values'] ?? [])],
-			projected: $projected
-		);
-		if ($kept === [] || (count($parts) === 2 && preg_match('/^[A-Za-z0-9_]{1,100}$/', $parts[1]) !== 1)) {
-			return [];
-		}
-
-		$kept['field'] = $path;
-		return $kept;
+		return $this->keyCondition(where: $where, projected: $projected);
 	}//end condition()
+
+	/**
+	 * A condition on `field.key`: kept when `field` is projected and `key` is
+	 * a plain name; [] otherwise.
+	 *
+	 * @param array<mixed> $where     The declared condition.
+	 * @param mixed        $projected The fields the collection projects.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function keyCondition(array $where, mixed $projected): array {
+		$where = array_merge(['field' => '', 'values' => []], $where);
+		if (is_string($where['field']) === false || preg_match('/^(.+)\.[A-Za-z0-9_]{1,100}$/', $where['field'], $parts) !== 1) {
+			return [];
+		}
+
+		$kept = (new CollectionDetailNotesKey())->where(where: ['field' => $parts[1], 'values' => $where['values']], projected: $projected);
+		if ($kept === []) {
+			return [];
+		}
+
+		$kept['field'] = $where['field'];
+		return $kept;
+	}//end keyCondition()
 
 	/**
 	 * Whether a value is a `none` text: not blank, at most 1000 characters,
