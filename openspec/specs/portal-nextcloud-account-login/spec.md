@@ -96,6 +96,7 @@ URL fragment (`#token=`), so it is never sent to a server or written to a log.
 - **GIVEN** an active portal account and a portal declaring `nextcloud`
 - **WHEN** the user completes the Nextcloud way in without `returnTo`
 - **THEN** the browser lands on `/apps/portaliq/site?portal=<slug>#token=<bearer>`
+- @e2e exclude covered by SessionControllerTest::testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite (phpunit)
 
 ### Requirement: The sign-in page leads to Nextcloud's own registration (REQ-NCL-005)
 
@@ -125,6 +126,7 @@ Portaliq SHALL NOT receive, store or check a password.
 - **GIVEN** the registration app is disabled, or puts new users in `none` or another group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and no link is drawn
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testTheDoorStaysShutWhenItWouldLeadNowhere (phpunit)
 
 #### Scenario: An e-mail link portal
 - **GIVEN** a portal whose modes are `["email-link"]` and that names a resident group

@@ -1803,6 +1803,38 @@ class SessionControllerTest extends TestCase {
 	}//end testNextcloudSignInHandsTheTokenBackInTheFragment()
 
 	/**
+	 * Without a `returnTo`, the Nextcloud way in lands on the portal's own
+	 * site with the bearer in the fragment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#scenario-back-on-the-portal-signed-in
+	 */
+	public function testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite(): void {
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')->willReturn(['token' => 'bearer-1']);
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(
+			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'active']
+		);
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
+
+		$response = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud')
+		)->nextcloud(portal: 'demo');
+
+		$this->assertSame(
+			expected: 'https://nc.example/apps/portaliq/site?portal=demo#token=bearer-1',
+			actual: $response->getRedirectURL()
+		);
+	}//end testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite()
+
+	/**
 	 * An unknown portal is a 404 and an inactive account a 403; neither mints
 	 * a session.
 	 *
