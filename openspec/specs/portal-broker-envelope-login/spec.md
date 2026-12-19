@@ -103,6 +103,7 @@ Every failure of the broker start or callback SHALL redirect the browser to the 
 - **GIVEN** one login refused for an expired state and another refused for a wrong organisation claim
 - **WHEN** the resident lands back on the portal after each
 - **THEN** both show the same message and the same address
+- @e2e exclude covered by BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 ### Requirement: A broker login returns to the portal it started from (REQ-BEL-007)
 
@@ -118,6 +119,7 @@ The broker start SHALL resolve the `portal` it is given once. When `org` is empt
 - **GIVEN** no portal with slug `no-such-portal`
 - **WHEN** a broker login starts with `portal=no-such-portal`
 - **THEN** the stored return address is the plain portal address
+- @e2e exclude covered by BrokerSessionControllerTest::testALoginStartedFromAPortalReturnsToIt (phpunit)
 
 ### Requirement: A failed broker login shows its message on the portal it started from (REQ-BEL-008)
 
