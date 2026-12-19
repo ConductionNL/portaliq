@@ -1880,6 +1880,7 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - GIVEN the same collection and a `draft` report card of the guardian's own child
 - WHEN the guardian reads that report card by id
 - THEN the answer is 404
+- @e2e exclude covered by PortalObjectReaderViaQueryTest::testTheDeclaredFilterAlsoHoldsForAReadById (phpunit)
 
 ### Requirement: A declared filter value may be a list of the values a row may hold
 
