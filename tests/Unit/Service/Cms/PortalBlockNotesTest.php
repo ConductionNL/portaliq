@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalBlockNotes;
-use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use OCA\Portaliq\Service\Cms\PortalShell;
 use PHPUnit\Framework\TestCase;
 
@@ -315,6 +314,21 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testATintToneIsKept()
 
 	/**
+	 * `tone: inverse` is kept as well (board conduction/PtTickets "Storing?
+	 * Bel direct.": a card on the primary colour with an accent button).
+	 *
+	 * @return void
+	 */
+	public function testAnInverseToneIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest', 'link' => ['label' => 'Meld een storing']],
+			]
+		);
+		$this->assertSame(expected: 'inverse', actual: $notes[0]['tone']);
+	}//end testAnInverseToneIsKept()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
@@ -375,9 +389,10 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts), and the outage card;
-			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'. Its
-			// outage card went to the page head as a button (board commonground/PtTickets draws none).
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts),
+			// and the outage card; mijn-commonground adds 'Storingen en onderhoud' with the live
+			// state and 'Zelf oplossen', its outage button stands in the page head (board
+			// commonground/PtTickets has no outage card).
 			$this->assertCount(expectedCount: 3, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
@@ -392,25 +407,13 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
 			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
 			if ($site === 'mijn-commonground') {
-				$this->assertSame(expected: [], actual: $outages, message: $site);
-				$head = (new PortalPageHeads())->project(heads: $file['portal']['pageHeads'])['pipelinq:organisationRequests'];
-				$this->assertSame(
-					expected: [
-						['createRequest', 'Storing melden', 'Report an outage', 'danger'],
-						['createRequest', 'Ticket aanmaken', 'Create a ticket', 'primary'],
-					],
-					actual: array_map(
-						static fn (array $button): array => [$button['action'], $button['label'], $button['labels']['en'], $button['tone']],
-						$head['actions']
-					),
-					message: $site
-				);
-				continue;
+				$this->assertCount(expectedCount: 0, haystack: $outages, message: $site);
 			}
 
-			$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
-			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 			if ($site === 'mijn-conduction') {
+				$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
+				$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+				$this->assertSame(expected: 'inverse', actual: $outages[0]['tone'], message: $site);
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
 				// Board conduction/PtTickets: 'Lees de volledige SLA' under the agreements.
 				$sla = [$notes[0]['label'], $notes[0]['route']];

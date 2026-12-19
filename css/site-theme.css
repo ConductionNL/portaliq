@@ -631,6 +631,9 @@
 .pq-site .utrecht-table__header-cell {
 	padding-block: var(--utrecht-table-cell-padding-block-start, 12px)
 		var(--utrecht-table-cell-padding-block-end, 12px);
+	/* A set may give a cell room at its sides (board conduction/PtTickets
+	   .cn-th and its cells: 16px); unset, a cell keeps none. */
+	padding-inline: var(--nldesign-website-table-cell-padding-inline, 0);
 	border-block-end: var(--utrecht-table-row-border-block-end-width, 1px) solid
 		var(
 			--utrecht-table-row-border-block-end-color,
@@ -640,6 +643,43 @@
 			)
 		);
 	text-align: start;
+}
+
+/*
+ * A selectable table opens a row from its first cell, a subtle button
+ * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
+ * subtle button's own size, weight, ink, height and side padding. A set may
+ * make it read as the row's title instead (board conduction/PtTickets: the
+ * ticket title 15px/600 in the text's ink, flush with the cell's own 16px
+ * inset): it names the role with --nldesign-website-table-title-*.
+ * Utrecht's appearance properties carry size, weight and ink, so hover and
+ * focus keep working; the focus ring is untouched.
+ */
+.pq-site .pq-collection-table__select {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-title-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	--_utrecht-button-appearance-font-weight: var(
+		--nldesign-website-table-title-font-weight,
+		var(--utrecht-button-subtle-font-weight)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-table-title-color,
+		var(--utrecht-button-subtle-color)
+	);
+	min-block-size: var(
+		--nldesign-website-table-title-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
 }
 
 /*
