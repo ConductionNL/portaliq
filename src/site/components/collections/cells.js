@@ -915,19 +915,26 @@ export function fieldValue(row, field) {
  * @return {string} The text, or the value as written when it is no moment.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
  */
-export function recentMoment(value, reading = {}) {
+export function recentMoment(value, reading) {
 	const date = new Date(value)
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
 	try {
-		return momentText(date, {
-			locale: reading.locale || '',
-			now: reading.now || new Date(),
-		})
+		return momentText(date, readingOf(reading))
 	} catch {
 		return String(value)
 	}
+}
+
+/**
+ * @param {{locale?: string, now?: Date}|undefined} reading The reading as given.
+ * @return {{locale: string, now: Date}} The page language ('' without one) and the present (now without one).
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function readingOf(reading) {
+	const given = reading || {}
+	return { locale: given.locale || '', now: given.now || new Date() }
 }
 
 /**

@@ -136,15 +136,8 @@ class PortalFieldProjector {
 			return $this->inReaderLanguage(row: $row);
 		}
 
-		$projected = [];
 		$whitelist = $this->fieldWhitelist(fields: $fields);
-		foreach ($whitelist as $field) {
-			if (array_key_exists($field, $row) === true) {
-				$projected[$field] = $row[$field];
-			}
-		}
-
-		$projected = $this->preserveIdentifiers(row: $row, projected: $projected);
+		$projected = $this->preserveIdentifiers(row: $row, projected: $this->picked(row: $row, whitelist: $whitelist));
 		$moments   = $this->envelopeMoments(row: $row, whitelist: $whitelist);
 		if ($moments !== []) {
 			$projected['@self'] = array_merge(($projected['@self'] ?? []), $moments);
@@ -152,6 +145,27 @@ class PortalFieldProjector {
 
 		return $this->inReaderLanguage(row: $projected);
 	}//end projectRow()
+
+	/**
+	 * The declared fields the row holds as top-level keys, in declared order.
+	 *
+	 * @param array<string, mixed> $row       The verified row.
+	 * @param array<int, string>   $whitelist The declared field names.
+	 *
+	 * @return array<string, mixed> The picked fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T1
+	 */
+	private function picked(array $row, array $whitelist): array {
+		$picked = [];
+		foreach ($whitelist as $field) {
+			if (array_key_exists($field, $row) === true) {
+				$picked[$field] = $row[$field];
+			}
+		}
+
+		return $picked;
+	}//end picked()
 
 	/**
 	 * The envelope moments a declaration names one by one (`@self.updated`,
