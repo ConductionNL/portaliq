@@ -122,6 +122,8 @@ class GuardianMessageTranslatorTest extends TestCase {
 		$this->assertSame('Bericht m1', $save['object']['body'], 'Both texts are stored.');
 		$this->assertSame(['teacher-1'], $save['object']['readBy']);
 		$this->assertSame('tr', $save['object']['translations'][0]['targetLanguage']);
+		$this->assertSame('[tr] Bericht m1', $save['object']['translations'][0]['text']);
+		$this->assertSame('nl', $save['object']['translations'][0]['sourceLanguage']);
 		$this->assertArrayNotHasKey('@self', $save['object']);
 		$this->assertArrayNotHasKey('translation', $save['object'], 'The per-reader view is never stored.');
 	}

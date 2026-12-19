@@ -193,6 +193,7 @@ portaliq SHALL call `OCA\Hermiq\Service\MessageTranslationEngine::translate()` o
 - GIVEN hermiq is not installed
 - WHEN a guardian with `messageLanguage: "ar"` reads a thread
 - THEN every message MUST be returned as written, without `translation`
+- @e2e exclude covered by MessageTranslationClientTest::testNoHermiqMeansNoTranslationAndNoCall and GuardianMessageTranslatorTest::testNoTranslationFromTheClientLeavesTheMessageAsWritten (phpunit)
 
 #### Scenario: An unlabelled answer is dropped
 
@@ -211,6 +212,7 @@ A translated `guardianMessage` SHALL keep `body` as written and SHALL hold one `
 - WHEN a guardian with `messageLanguage: "tr"` reads a thread holding an untranslated Dutch message
 - THEN the stored message MUST keep its Dutch `body`
 - AND MUST gain a `translations` entry with `targetLanguage: "tr"`, the Turkish `text` and `sourceLanguage: "nl"`
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAnUntranslatedMessageIsTranslatedStoredAndAttached (phpunit)
 
 #### Scenario: A stored translation is reused
 
@@ -229,6 +231,7 @@ The translator SHALL ask hermiq for at most three new translations per request, 
 - WHEN a guardian with `messageLanguage: "ar"` reads it
 - THEN hermiq MUST be called three times
 - AND two messages MUST be returned without `translation`
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAtMostThreeNewTranslationsPerRequest (phpunit)
 
 #### Scenario: The reader's own message is not translated
 
