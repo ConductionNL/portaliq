@@ -5399,7 +5399,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	inline-size: 100%;
 	block-size: var(--nldesign-website-control-min-block-size, 48px);
 	padding: 0 12px;
-	border: 1px solid var(--nldesign-color-text-muted, currentcolor);
+	/* A set names its text boxes' edge in the bridge vocabulary (thematiq
+	 * commonground: the board's field grey); unset = the muted text. */
+	border: 1px solid
+		var(
+			--nldesign-website-control-border-color,
+			var(--nldesign-color-text-muted, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background-color: var(--utrecht-document-background-color, Canvas);
 	color: var(--utrecht-document-color, CanvasText);
