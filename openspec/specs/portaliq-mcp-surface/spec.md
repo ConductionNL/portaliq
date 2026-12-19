@@ -139,6 +139,7 @@ tool invocation MUST NOT bypass any server-side authorization the equivalent UI 
 - WHEN the underlying service path re-checks authority server-side
 - THEN the action fails closed exactly as the admin UI would
 - AND no session object, `jti` or claims blob appears in the tool result either way
+- @e2e exclude covered by PortaliqToolProviderTest::testRevokingSessionsFailsClosedForANonAdmin (phpunit); the granted path: PortaliqToolProviderTest::testRevokingSessionsAnswersCountsAndAuditsTheFact (phpunit)
 
 ### Requirement: High-impact writes require a human approval gate
 
