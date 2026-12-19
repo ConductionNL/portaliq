@@ -2956,11 +2956,13 @@ The `documents` key MUST be honoured on every listable collection, not only on c
 - GIVEN Pieter Bos signed in with a password at trust low
 - WHEN he requests the paper's download address directly
 - THEN the answer is 404 and nothing is streamed
+- @e2e exclude covered by PortalCollectionDocumentsControllerTest::testACollectionBelowTheSessionTrustIsNotFound (phpunit)
 
 #### Scenario: Another resident with DigiD
 - GIVEN a resident signed in with DigiD who is not named on the item
 - WHEN she requests the paper's download address
 - THEN the answer is 404
+- @e2e exclude covered by PortalCollectionDocumentsControllerTest::testAnObjectOutsideTheScopeIsNotFound (phpunit)
 
 ### Requirement: A documents provider MAY require a successful opened hook before streaming (REQ-SCR-003)
 

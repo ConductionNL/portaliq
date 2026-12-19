@@ -27,6 +27,7 @@ cannot enter through it and cannot tell the two refusals apart by status.
 - **GIVEN** a portal whose `authentication.modes` is `["oidc"]`
 - **WHEN** a signed-in Nextcloud user opens `/portal/api/session/nextcloud?portal=<slug>`
 - **THEN** the answer is 404 `mode_not_offered` and no portal session is issued
+- @e2e exclude covered by SessionControllerTest::testNextcloudSignInRefusesAPortalThatDoesNotOfferTheMode (phpunit)
 
 #### Scenario: The button follows the declaration
 - **GIVEN** a portal whose `authentication.modes` includes `nextcloud`
