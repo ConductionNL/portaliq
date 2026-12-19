@@ -116,6 +116,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** an attacker who added the victim's address to the attacker's own account, and a `pending` account for that address carrying the victim's claims
 - **WHEN** the victim opens the confirmation link without a session, or in the victim's own session
 - **THEN** the address is confirmed on the attacker's account, the pending account stays `pending`, the attacker's account gains no claim and no join is recorded
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAVictimOpeningAnAttackersConfirmationJoinsNothing (phpunit)
 
 #### Scenario: A low-trust or foreign session joins nothing
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
@@ -131,6 +132,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a `pending` account for `ouder@example.org`
 - **WHEN** the person adds and confirms `Ouder@Example.ORG` in her own session
 - **THEN** the pending account is joined
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAddressIsMatchedWhateverItsCase (phpunit)
 
 #### Scenario: A waiting account nobody may claim by address is left alone
 - **GIVEN** a `pending` account on the confirmed address that is unverified, sits on an identity reference, belongs to another organisation or is for another audience
@@ -142,6 +144,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a `pending` account for an address, and a confirmation link for that address that is expired, unknown or already used
 - **WHEN** the link is followed
 - **THEN** the answer is the one refusal every dead link gets and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testALinkThatAdmitsNobodyJoinsNothing (phpunit)
 
 #### Scenario: A conflicting claim leaves the waiting account alone
 - **GIVEN** an account with `claims.learniq.guardianRef = guardian-1`
@@ -149,6 +152,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **WHEN** the person confirms that address in her own session
 - **THEN** her account still reads `guardian-1` only, the pending account stays `pending` for its real holder, and the address is confirmed
 - **AND** a pending account whose `guardianRef` equals the one she holds is joined, and its other claims arrive
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAConflictingClaimLeavesTheWaitingAccountAlone (phpunit)
 
 ### Requirement: The join at sign-in respects audience and held claims (REQ-PIS-010)
 
@@ -158,6 +162,7 @@ The join a sign-in with a verified address runs (REQ-PIS-005, portal-invitation-
 - **GIVEN** a supplier account in the organisation and a `pending` parent account with the supplier's verified address
 - **WHEN** the supplier signs in with that address
 - **THEN** the parent account stays `pending` and the supplier gains no claim
+- @e2e exclude covered by PortalAccountProvisionTest::testASignInOfAnotherAudienceJoinsNothing (phpunit)
 
 #### Scenario: A sign-in with a conflicting claim joins nothing
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1` and a `pending` account with `guardian-2` on her verified address
@@ -178,6 +183,7 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a guardian with no address of her own, and a waiting account with the address the school entered
 - **WHEN** she types the code from the letter
 - **THEN** her account carries that address with `verifiedEmail = false`; after a mailed link it would be `true`
+- @e2e exclude covered by WaitingAccountInvitationTest::testACodeBringsTheAddressUnverifiedAndALinkVerified (phpunit)
 
 #### Scenario: A guardian types the code from the school's letter
 - **GIVEN** a `pending` account carrying `claims.learniq.guardianRef` and the hash of a code
