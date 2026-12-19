@@ -3290,6 +3290,7 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - GIVEN a `rows` block whose `subtitleField` the collection does not project
 - WHEN the manifest is normalised
 - THEN `subtitleField` is dropped and the rows draw without a sub line
+- @e2e exclude covered by CardStatusKeysEdgesTest::testAFieldTheCollectionDoesNotProjectDropsTheStatus (phpunit)
 
 #### Scenario: A mark below the pass mark
 - GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7
@@ -3928,6 +3929,7 @@ A create action MAY declare `partyField`, a plain property name. When it does, t
 - **GIVEN** the same action
 - **WHEN** the client sends its own `portalParty` "kvk:99999999"
 - **THEN** the stored value is the session's party
+- @e2e exclude covered by SessionPartyFieldTest::testTheClientCannotChooseTheParty (phpunit)
 
 ### Requirement: A create action may write no receipt
 
@@ -3962,6 +3964,7 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** a create action that declares no `partyField`
 - **WHEN** a resident files under a mandate
 - **THEN** the create is written as the resident's own
+- @e2e exclude covered by MandatedFilingTest::testAnActionWithoutAPartyFieldIgnoresTheMandate (phpunit)
 
 #### Scenario: An intermediary files a case for the company it represents
 - **GIVEN** a resident holds an active mandate on behalf of KVK 12345678 without case-type limits
@@ -3972,11 +3975,13 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** the mandate covers case type "bezwaar" only
 - **WHEN** they file a case whose action's case type is "klacht" under it
 - **THEN** the create is refused with 403 and nothing is written
+- @e2e exclude covered by MandatedFilingTest::testAMandateForObjectionsDoesNotFileAComplaint (phpunit)
 
 #### Scenario: A mandate the session does not hold is refused
 - **GIVEN** a mandate id the session does not hold
 - **WHEN** a create names it
 - **THEN** the create is refused with 403
+- @e2e exclude covered by MandatedFilingTest::testAMandateTheSessionDoesNotHoldIsRefused (phpunit)
 
 ### Requirement: A record reads in the reader's language
 

@@ -119,6 +119,7 @@ app's Notifier.
 
 - **WHEN** a `below` or `changeAbove` alert is evaluated
 - **THEN** it reads the last complete day or week, and `changeAbove` stays quiet when the period before had nothing to compare with
+- @e2e exclude covered by TrafficReportServiceTest::testBelowAndChangeAboveJudgeTheLastCompletePeriod (phpunit)
 
 ### Requirement: The daily records MUST be exportable
 
@@ -159,6 +160,7 @@ the request context, read and dropped the same way.
 - **WHEN** a batch is posted with the portal's token
 - **THEN** it is stored under the reported visitor
 - **AND** the same batch with a wrong token answers 401 and stores nothing
+- @e2e exclude covered by TrafficControllerTest::testTheServerApiAcceptsAValidTokenAndRefusesAWrongOne (phpunit)
 
 ### Requirement: An access log MUST import as page views without assets or bots
 
@@ -421,6 +423,7 @@ A roll-up portal SHALL sum its members' `zeroResultSearches` per term and their
 - **GIVEN** two member portals that each recorded "afvalkalender" with 0 results once
 - **WHEN** the roll-up portal's day is computed
 - **THEN** its `zeroResultSearches` SHALL hold "afvalkalender" with 2
+- @e2e exclude covered by TrafficAggregationServiceTest::testARollUpPortalSumsItsMembersAndNeverCountsItself (phpunit)
 
 ### Requirement: The Traffic page shows what the public did not find (REQ-PZR-002)
 

@@ -214,3 +214,4 @@ name the group: it is configuration.
 - **GIVEN** the registration app puts new users in `ondernemers`, the portal's business group
 - **WHEN** the sign-in page is built
 - **THEN** there is no "Create an account" link
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testTheBusinessGroupOpensNoRegistrationLink (phpunit)

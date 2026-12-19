@@ -26,6 +26,7 @@ that met any goal.
 - **WHEN** a portal has a `page_reached` goal on `/contact` and one session views it twice while another never does
 - **THEN** the day's rollup carries one conversion and two completions for that goal
 - **AND** the Traffic page's Goals widget shows the goal with its conversions
+- @e2e exclude covered by TrafficGoalsTest::testAPageReachedGoalConvertsOncePerSession (phpunit)
 
 #### Scenario: Each goal type matches its own field
 

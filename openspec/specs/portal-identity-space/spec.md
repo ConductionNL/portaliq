@@ -267,22 +267,26 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a portal session at trust level low
 - **WHEN** it offers a valid secret
 - **THEN** the answer is `403` with `trust_too_low` and the invitation is untouched
+- @e2e exclude covered by PortalAccountClaimControllerTest::testASessionBelowSubstantialIsRefusedBeforeTheSecretIsLookedAt (phpunit)
 
 #### Scenario: Two redeems of one secret join once
 - **GIVEN** an invitation forwarded to two people who are both signed in
 - **WHEN** both hand in the secret at the same moment, the second request running between the first one's read and its write
 - **THEN** exactly one account receives the claims, the waiting account is withdrawn once, one join is recorded, and the other request gets the dead-secret refusal
+- @e2e exclude covered by WaitingAccountInvitationTest::testTwoRedeemsOfOneSecretJoinExactlyOnce (phpunit)
 
 #### Scenario: A conflicting claim is refused before the secret is spent
 - **GIVEN** a signed-in account holding `claims.learniq.guardianRef = guardian-1`
 - **AND** an invitation whose waiting account carries `guardianRef = guardian-2`
 - **WHEN** she hands in that invitation's secret
 - **THEN** the answer is `409 invitation_conflict`, her claims are unchanged, the waiting account stays `pending` with its hash, and nothing is counted or recorded
+- @e2e exclude covered by WaitingAccountInvitationTest::testAConflictingClaimIsRefusedBeforeTheSecretIsSpent (phpunit)
 
 #### Scenario: Another audience cannot take over the invitation
 - **GIVEN** a supplier account in the same organisation and a parent's invitation
 - **WHEN** the supplier hands in the parent's secret
 - **THEN** the answer is the dead-secret refusal and the invitation is not spent
+- @e2e exclude covered by WaitingAccountInvitationTest::testAnAccountOfAnotherAudienceCannotTakeOverTheInvitation (phpunit)
 
 #### Scenario: An account that cannot receive is told so
 - **GIVEN** a session whose own account is not active, has no identity reference, or sits in another organisation
@@ -363,6 +367,7 @@ When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an
 - **GIVEN** an unbound `client` account and a `pending` `parent` account with a code for a letter
 - **WHEN** the code is typed on "My account"
 - **THEN** the answer is the refusal every dead secret gets, the code is not spent, and no notice is mailed
+- @e2e exclude covered by WaitingAccountInvitationTest::testACodeFromALetterNeverMovesAnAudience (phpunit)
 
 #### Scenario: The organisation decides which audiences an unbound account may take on
 - **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`

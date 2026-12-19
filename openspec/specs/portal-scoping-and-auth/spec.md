@@ -111,6 +111,7 @@ configuration SHALL fail closed to `public` read-only.
 - **GIVEN** a portal configured with one OIDC provider
 - **WHEN** an assertion from a different provider is presented
 - **THEN** it is refused
+- @e2e exclude covered by SessionControllerTest::testOidcCallbackAcceptsOnlyTheProviderTheStartPortalNames (phpunit)
 
 #### Scenario: A government mode enforces its trust level
 

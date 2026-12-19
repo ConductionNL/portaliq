@@ -18,6 +18,7 @@ A case list read under a mandate MUST read each collection by the represented pa
 - GIVEN a case written before the typed form, with the party `henk`
 - WHEN Linda opens "Mijn zaken" acting for Henk
 - THEN that case is listed too, and a case found both ways is listed once
+- @e2e exclude covered by PortalCaseListReaderTest::testAPartyStoredBareStillOpensTheCasesOfItsMandate (phpunit)
 
 ### Requirement: A mandate MUST name its party in a typed form (REQ-SMR-001)
 
@@ -64,6 +65,7 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN an invitation Jan sent from his own session
 - WHEN Jan himself opens the link and accepts
 - THEN no mandate is written and the answer is that he cannot accept his own invitation
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheInviterCannotAcceptAndAnInvitationIsSpentOnce (phpunit)
 
 #### Scenario: Tom accepts
 - GIVEN an invitation from KVK 12345678 to tom@example.nl for "Mag alleen bezwaren indienen en volgen", valid until 30 June 2027

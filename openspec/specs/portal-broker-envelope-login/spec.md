@@ -60,6 +60,7 @@ Before acting on an envelope, portaliq SHALL check that `use` is `idp-envelope`,
 - **GIVEN** a login started for organisation `gemeente-x`
 - **WHEN** the exchange returns an envelope whose `organisation` is `gemeente-y`
 - **THEN** no session is minted and the failure message is shown
+- @e2e exclude covered by BrokerLoginTest::testAnEnvelopeForAnotherOrganisationIsRefused (phpunit)
 
 #### Scenario: An envelope for another provider is refused
 - **GIVEN** a login started for DigiD

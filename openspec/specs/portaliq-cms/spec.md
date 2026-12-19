@@ -739,6 +739,7 @@ limits").
 - WHEN a guardian signs up
 - THEN the sign-up is recorded and the role shows 1 of 2 taken
   UI ships a live capacity counter in this change
+- @e2e exclude covered by EventSignupServiceTest::testASignupIsAcceptedWhileCapacityRemains (phpunit)
 
 #### Scenario: A sign-up is refused once the role is full
 

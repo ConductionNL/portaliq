@@ -15,6 +15,7 @@ The daily page rows SHALL count a page view under its in-site route: the `route`
 - GIVEN page views on `/index.php/apps/portaliq/site?portal=open-tilburg&route=/contact` and on the same path without a `route`
 - WHEN the day is aggregated
 - THEN the page rows hold `/contact` and `/`, not the renderer's path
+- @e2e exclude covered by TrafficPageRowsTest::testTheBuiltInSiteCountsEachPageByItsRoute (phpunit)
 
 #### Scenario: A trailing slash is one page
 
@@ -33,12 +34,14 @@ Each row of `portalTrafficDaily.pages` SHALL carry `sessions` (sessions that vie
 - THEN the `/contact` row has 3 views, 2 sessions, 2 visitors and 1 engaged session
 - AND its referrers list `www.google.com` with a count of 1
 - AND its outbound links list `https://www.tilburg.nl/` with a count of 1
+- @e2e exclude covered by TrafficPageRowsTest::testAPageRowCountsItsOwnSessionsAndSources (phpunit)
 
 #### Scenario: A roll-up leaves out a figure a member lacks
 
 - GIVEN two member records for one day, one with per-page sessions and one written before them
 - WHEN the roll-up portal's day is summed
 - THEN the page row they share has views but no `sessions`
+- @e2e exclude covered by TrafficPageRowsTest::testARollupLeavesOutAFigureAMemberLacks (phpunit)
 
 ### Requirement: Retained raw events MUST be re-aggregated into the new page fields
 
@@ -73,12 +76,14 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 - WHEN the page endpoint is asked for it
 - THEN `detailDays` is the number of days that did and `recordedDays` the number with a row
 - AND a period with no such day returns `sessions: null`
+- @e2e exclude covered by TrafficPageControllerTest::testDaysWithoutPerPageFiguresAreCountedNotZeroed (phpunit)
 
 #### Scenario: An unmeasured portal answers null
 
 - GIVEN a portal with measurement off
 - WHEN the page endpoint is asked for one of its pages
 - THEN `measured` is false and every figure is null
+- @e2e exclude covered by TrafficPageControllerTest::testAnUnmeasuredPortalAnswersNull (phpunit)
 
 #### Scenario: A bad route is refused
 

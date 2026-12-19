@@ -83,6 +83,7 @@ indicate that a value was available.
 - **GIVEN** a signed-in citizen and a second portal identity in the same portal
 - **WHEN** the form is rendered
 - **THEN** no claim of the second identity appears in the response
+- @e2e exclude covered by PortalApplicantPrefillTest::testPrefillNeverReadsAnotherIdentity (phpunit)
 
 ### Requirement: A submission is validated against its destination's schema before anything is stored (REQ-PIFO-004)
 
@@ -221,6 +222,7 @@ The intake catalogue (`GET /portal/api/intake/catalogue`) and the address lookup
 - **WHEN** they call an intake route that reads or writes their own data, such as the family list or their saved drafts
 - **THEN** the answer is a 401
 - The form route itself answers per its binding: an anonymous form renders, and a form that asks a sign-in answers 401 (REQ-IPS-002).
+- @e2e exclude covered by PortalAuthMiddlewareTest::testTheOtherIntakeMethodsStillNeedASession (phpunit)
 
 ### Requirement: A closed destination is written as portaliq for the portal's organisation (REQ-PCD-001)
 
