@@ -49,6 +49,22 @@
 			"accountMenu": true,
 			"notifications": "/mijn/inbox",
 			"organisation": "/mijn/details",
+			"menuItems": [
+				{
+					"route": "/mijn/details",
+					"label": {
+						"nl": "Je gegevens",
+						"en": "Your details"
+					}
+				},
+				{
+					"route": "/mijn/account",
+					"label": {
+						"nl": "Je account",
+						"en": "Your account"
+					}
+				}
+			],
 			"signIn": {
 				"nl": "Inloggen",
 				"en": "Log in"
@@ -494,16 +510,6 @@
 							"link": "/bestellen"
 						}
 					]
-				},
-				{
-					"title": "Je gegevens",
-					"titles": {
-						"en": "Your details"
-					},
-					"items": [
-						"details",
-						"account"
-					]
 				}
 			],
 			"labels": {
@@ -548,6 +554,8 @@
 			"leaveOut": [
 				"inbox",
 				"messages",
+				"details",
+				"account",
 				"cases",
 				"tasks",
 				"access",

@@ -138,6 +138,20 @@
 					id="pq-account-menu"
 					class="pq-header-tools__menu-list"
 					role="menu">
+					<!-- The portal's own entries (headerTools.menuItems), such
+					     as "Je gegevens" (board commonground/PtHeader). -->
+					<li
+						v-for="item in menuItems"
+						:key="item.route"
+						role="none"
+						data-testid="site-account-menu-item">
+						<a
+							role="menuitem"
+							:href="hrefFor(item.route)"
+							@click.prevent="openMenuItem(item.route)"
+							>{{ item.label }}</a
+						>
+					</li>
 					<li v-if="accountLink" role="none">
 						<a
 							role="menuitem"
@@ -311,6 +325,8 @@ export default {
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */
 		accountMenu: { type: Boolean, default: false },
+		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
+		menuItems: { type: Array, default: () => [] },
 		/** The chip's accessible name when it opens the menu; {name} is the person. */
 		accountMenuLabel: { type: String, default: 'Menu of {name}' },
 		/** A route's address, for the action links. */
@@ -362,6 +378,17 @@ export default {
 		openAccountLink() {
 			this.accountMenuOpen = false
 			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/**
+		 * Close the account menu and open one of its entries.
+		 *
+		 * @param {string} route The entry's route.
+		 * @return {void}
+		 */
+		openMenuItem(route) {
+			this.accountMenuOpen = false
+			this.$emit('navigate', route)
 		},
 
 		/**

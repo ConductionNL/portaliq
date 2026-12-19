@@ -4659,7 +4659,9 @@ OC.L10N.register(
         "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).": "Toon voor de banden van de pagina: primary-light (de lichte tint van de set) of split (de linkerhelft van het venster op --nldesign-website-band-split-start, de rechterhelft op --nldesign-website-band-split-end).",
         "{name}, your organisation": "{name}, je organisatie",
         "Organisation chip": "Organisatiechip",
-        "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip.": "Route die de chip met de ingelogde organisatie opent: een gebouw, de naam van de organisatie en een pijltje links van de talen (board commonground/PtHeader). Zonder route, of zonder organisatie in de sessie, is er geen chip."
+        "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip.": "Route die de chip met de ingelogde organisatie opent: een gebouw, de naam van de organisatie en een pijltje links van de talen (board commonground/PtHeader). Zonder route, of zonder organisatie in de sessie, is er geen chip.",
+        "Account menu entries": "Items in het accountmenu",
+        "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).": "Items die het accountmenu toont voor de eigen omgeving en uitloggen, elk een route met het woord per taal ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader)."
     },
     "nplurals=2; plural=(n != 1);"
 )

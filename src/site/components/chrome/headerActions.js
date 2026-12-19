@@ -67,7 +67,7 @@ function unreadCount(ctx) {
 /**
  * The header's signed-in tools for a portal.
  *
- * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help, signIn, organisation}`.
+ * @param {object|null} config The portal's `headerTools`: `{accountMenu, menuItems, notifications, help, signIn, organisation}`.
  * @param {object} ctx `{t, unread, locale, session}`: the translator, the inbox's unread count, the page's language and the portal session.
  * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>, organisation?: {route: string, name: string, label: string}}} The tools.
  */
@@ -83,6 +83,10 @@ export function headerToolsOf(config, ctx) {
 	}
 	if (isRoute(config.help)) {
 		tools.actions.push(helpAction(config.help, t))
+	}
+	const menuItems = menuItemsOf(config.menuItems, ctx?.locale)
+	if (menuItems.length > 0) {
+		tools.menuItems = menuItems
 	}
 	return withOrganisation(
 		withSignIn(tools, config.signIn, ctx?.locale),
@@ -114,6 +118,25 @@ function withOrganisation(tools, route, session, t) {
 		}
 	}
 	return tools
+}
+
+/**
+ * The extra entries of the account menu, each a route with its word per
+ * language (board commonground/PtHeader: "Je gegevens" sits in the person's
+ * menu, not as a tab). An entry without a route or a word is left out.
+ *
+ * @param {unknown} items The portal's `menuItems`: `[{route, label}]`, label as text or `{nl, en}`.
+ * @param {string} [locale] The page's language.
+ * @return {Array<{route: string, label: string}>} The entries.
+ */
+function menuItemsOf(items, locale) {
+	return (Array.isArray(items) ? items : [])
+		.filter((item) => isObject(item) && isRoute(item.route))
+		.map((item) => ({
+			route: item.route,
+			label: inLanguage(item.label, locale),
+		}))
+		.filter((item) => item.label !== '')
 }
 
 /**

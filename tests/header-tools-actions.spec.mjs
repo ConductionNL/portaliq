@@ -130,3 +130,24 @@ test('mijn-commonground signs in with the word Inloggen', () => {
 	assert.equal(headerToolsOf(portal.headerTools, { locale: 'nl' }).signIn, 'Inloggen')
 	assert.equal(headerToolsOf(portal.headerTools, { locale: 'en' }).signIn, 'Log in')
 })
+
+// Board commonground/PtHeader: "Je gegevens" sits in the person's menu, not as a tab.
+test('the account menu lists the portal entries in the page language', () => {
+	const tools = headerToolsOf(
+		{ accountMenu: true, menuItems: [{ route: '/mijn/details', label: { nl: 'Je gegevens', en: 'Your details' } }, { route: 'x', label: 'Kapot' }, { route: '/mijn/account' }] },
+		{ locale: 'en' },
+	)
+	assert.deepEqual(tools.menuItems, [{ route: '/mijn/details', label: 'Your details' }])
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).menuItems, undefined)
+})
+
+test('mijn-commonground moves its details from the tabs into the account menu', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	const tools = headerToolsOf(portal.headerTools, { locale: 'nl' })
+	assert.deepEqual(tools.menuItems.map((i) => [i.route, i.label]), [['/mijn/details', 'Je gegevens'], ['/mijn/account', 'Je account']])
+	assert.ok(portal.residentMenu.leaveOut.includes('details'))
+	assert.ok(portal.residentMenu.leaveOut.includes('account'))
+	assert.ok(!portal.residentMenu.groups.some((g) => g.title === 'Je gegevens'))
+	const vue = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
+})

@@ -382,3 +382,18 @@ name, the header MUST draw no chip.
 - GIVEN the same portal
 - WHEN a visitor opens the sign-in page
 - THEN the header shows no organisation chip
+
+### Requirement: A portal may add its own entries to the account menu
+
+A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per
+language) MUST show each entry with a route and a word in the account menu, before the own area and
+signing out, in the page's language. An entry without a route or a word MUST be left out. A section
+the menu carries this way MAY be left out of the resident menu with `residentMenu.leaveOut`; its
+route stays.
+
+#### Scenario: Mijn commonground.nu keeps "Je gegevens" in the person's menu
+
+- GIVEN the portal mijn-commonground with menu entries Je gegevens (/mijn/details) and Je account (/mijn/account), and details and account left out of the resident menu
+- WHEN a client opens the account menu
+- THEN it lists "Je gegevens" and "Je account" before signing out
+- AND the tab row carries no "Je gegevens" tab
