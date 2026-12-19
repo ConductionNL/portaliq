@@ -1238,7 +1238,7 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"meta": "{reference}",
-				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -1253,7 +1253,7 @@
 				],
 				"translations": {
 					"en": {
-						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+						"intro": "Reported by {reporterName} on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
