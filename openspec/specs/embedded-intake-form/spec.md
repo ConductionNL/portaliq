@@ -41,6 +41,7 @@ schema is read, and SHALL render a plain message rather than a form.
 - **GIVEN** a form allowing `https://www.gemeente.nl` only
 - **WHEN** a page on another origin frames it
 - **THEN** the frame renders a message and no form field is present
+- @e2e exclude covered by PortalEmbedControllerTest::testADisallowedOriginIsRefusedBeforeTheFormIsRead (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: The refusal reads no schema
