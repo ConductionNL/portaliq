@@ -1342,6 +1342,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN the same card and a figure of 0, 5 or none
 - WHEN the card renders
 - THEN it says "dagen"
+- @e2e exclude covered by tests/record-page.spec.mjs 'a unit reads singular for one and plural for every other figure' (node)
 
 #### Scenario: Half a pair is dropped
 - GIVEN a card with `unit: {one: "dag"}`
@@ -1474,6 +1475,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN shillinq's `myContact` declares `fieldConfigs.address: {label: "Adres", format: "address"}`
 - WHEN Wilma reads her details with `address: {street: "Dijkweg", houseNumber: "14", postcode: "2999DA", city: "Zuiddrecht", country: "NL"}`
 - THEN the detail card reads "Adres" and "Dijkweg 14, 2999 DA Zuiddrecht"
+- @e2e exclude covered by tests/value-labels.spec.mjs 'a field with format address reads as one postal line' (node)
 
 #### Scenario: A payment term reads in its own words on the detail card
 - GIVEN shillinq's `myBilling` declares `fieldConfigs.paymentTermDays: {label: "Betaaltermijn", template: "{value} dagen · iDEAL of overmaken"}`
@@ -1618,16 +1620,19 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - AND the guardian's child has eight grades
 - WHEN the block renders
 - THEN it shows the three newest and a link to all grades
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'the three newest grades, and a link to all of them' (node)
 
 #### Scenario: This week only
 - GIVEN a `calendar` block with `range: week`
 - WHEN the guardian opens the overview on Friday 2 October 2026
 - THEN the block lists only items from Monday 28 September to Sunday 4 October
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'this week only: Monday 28 September to Sunday 4 October' (node)
 
 #### Scenario: Today only
 - GIVEN a pupil's `calendar` block with `range: day`
 - WHEN the pupil opens the overview on Friday 2 October 2026
 - THEN the block lists only that day's lessons
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'today only, this month, and no range' (node)
 
 #### Scenario: A placeholder name is not a block
 - GIVEN a page declares a block of type `caseCards`
@@ -1680,11 +1685,13 @@ A `cta` block MUST name exactly one of: an `action` of the contribution (as toda
 - AND a cta with `action: createExcuseRequest`, `withRecord: true` and label "{title} ziek of afwezig melden"
 - WHEN the guardian presses "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera chosen
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'report Vera sick, and a tile to a page with Sami chosen' (node)
 
 #### Scenario: A tile to a page
 - GIVEN a cta with `page: parentGrades` and `withRecord: true` on Sami's overview
 - WHEN the guardian presses it
 - THEN the grades page opens with Sami chosen
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'report Vera sick, and a tile to a page with Sami chosen' (node)
 
 #### Scenario: An outside address is refused
 - GIVEN a cta with `route: "//example.org/x"`
@@ -1700,6 +1707,7 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - AND one of two assignments has a submission in state `submitted`
 - WHEN the block renders
 - THEN it lists only the other assignment
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'handed-in work is not a task' (node)
 
 #### Scenario: The open question of this case only
 - GIVEN dossiq's case page with a `tasks` block on `vragenAanU` and `recordField: case`
@@ -1711,6 +1719,7 @@ A `tasks` block MUST accept the record scope (`recordField`, `recordKey`) and `l
 - GIVEN the guardian overview with Vera chosen and an `inbox` block with `recordField: learnerRef`
 - WHEN the block renders
 - THEN it lists no message about Sami
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'messages about the chosen child only' (node, mounts InboxBlock)
 
 ### Requirement: The record switcher MAY take its subtitle from a related record (REQ-SMO-026)
 
@@ -1764,6 +1773,7 @@ The block MAY declare `titleFields`, the projected fields that name each card, r
 - AND a student with 120 of 400 hours
 - WHEN the block renders
 - THEN the student's card reads "120 van 400 uur"
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'the trainer's students: 120 van 400 uur' (node, renders ProgressCards)
 
 #### Scenario: A card over a schema with no name, title or givenName
 - GIVEN a cards block over `bpv-placement`, which carries none of `name`, `title` or `givenName`
@@ -1788,6 +1798,7 @@ A `collection` block that renders as a table or as cards MUST show its rows in t
 - AND a `collection` block on it with `sort: { field: dateFrom, direction: asc }`
 - WHEN the page renders
 - THEN the rows read oldest first
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'a table reads in its collection's default order, and a block's own sort wins' (node)
 
 #### Scenario: A table per child
 - GIVEN the same collection with `groupByField: learnerRef`
@@ -2206,6 +2217,7 @@ A cta block MAY declare `messageTo`, the name of a field of the open record that
 - WHEN her father presses "Bericht aan Meester Daan"
 - THEN the messages page opens with "Meester Daan, over Vera" chosen in "Aan"
 - AND opening the messages page again later chooses no one
+- @e2e exclude covered by tests/site-messages-per-record.spec.mjs '"Bericht aan meester Daan" opens the form with meester Daan chosen' (node)
 
 #### Scenario: Stuur meneer Bos een bericht on a subject page
 - GIVEN Fenna's subject page Wiskunde A, a final grade with `teacherRef` Sander Bos, and Fenna's contacts naming Sander Bos on her class 3HV-B
@@ -2266,6 +2278,7 @@ On the detail card a `qr` field MUST show the code, the link and, under them, th
 - GIVEN "My certificates" as a table with two certificates that have an open offer
 - WHEN the participant presses "Show QR code" on the first row
 - THEN that row shows its code, its address and the caption, the button reads "Hide QR code" with `aria-expanded="true"`, and the second row shows no code
+- @e2e exclude covered by tests/site-qr-field.spec.mjs 'the table shows the link and a toggle, and opens one code at a time' (node)
 
 ### Requirement: The code is readable by a camera and by a screen reader
 
@@ -2335,6 +2348,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN dossiq's `startWooVerzoekAlgemeen` declares steps "Uw vraag", "Periode en documenten", "Uw gegevens" and a review step "Controleren en versturen"
 - WHEN the resident opens the action on a site page
 - THEN the form shows "Stap 1 van 4: uw vraag" and a progress list of four steps
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a Woo request in steps: progress, per-step checks, the review round trip and the confirmation' (node, mounts the schema form)
 
 #### Scenario: A step naming a field the action lacks is dropped
 - GIVEN a step whose `fields` include `iban` and the action has no field `iban`
