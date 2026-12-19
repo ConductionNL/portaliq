@@ -389,8 +389,21 @@ function applyCollection({ changed, entry, locale }) {
 		changed.search = search
 	}
 	applyColumns({ changed, entry })
-	// A list reads its rows; a table keeps their sentences for the line under
-	// its first cell (board conduction/PtTickets: "T-2026-0871 · OpenCatalogi").
+	applyRows({ changed, entry, locale })
+}
+
+/**
+ * How a collection's rows read: a list reads its rows; a table keeps their
+ * sentences for the line under its first cell (board conduction/PtTickets:
+ * "T-2026-0871 · OpenCatalogi").
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
+ * @return {void}
+ */
+function applyRows({ changed, entry, locale }) {
 	const rows = rowsIn(entry.rows, locale)
 	if (changed.display === 'list' || rows) {
 		changed.rows = rows || {}
