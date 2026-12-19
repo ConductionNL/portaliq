@@ -226,6 +226,33 @@ class PortalOverviewTest extends TestCase {
 	}//end testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits()
 
 	/**
+	 * A detail block keeps the fields it names as its only ones; a collection block does not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 *
+	 * @return void
+	 */
+	public function testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes(): void {
+		$environments = ['app' => 'stackiq', 'collection' => 'clientEnvironments'];
+		$blocks       = (new PortalOverview())->project(
+			overview: [
+				['type' => 'detail', ...$environments, 'only' => ['apps', 'not valid!', 'apps']],
+				['type' => 'collection', ...$environments, 'only' => ['apps']],
+				['type' => 'detail', ...$environments, 'only' => ['', 'no good']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', ...$environments, 'only' => ['apps']],
+				['type' => 'collection', ...$environments],
+				['type' => 'detail', ...$environments],
+			],
+			actual: $blocks
+		);
+	}//end testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes()
+
+	/**
 	 * A list or tiles block keeps how its rows read; a table or any other block does not.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
@@ -346,11 +373,11 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'detail', 'collection', 'tasks', 'inbox'],
+				['greeting', 'figures', 'detail', 'collection', 'collection', 'inbox'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection'],
+				['greeting', 'figures', 'collection', 'widget', 'collection', 'collection', 'detail', 'detail'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];
@@ -369,4 +396,40 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+	/**
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+	 *
+	 * @return void
+	 */
+	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq', 'bad key' => 'x', 'nested' => ['a' => 'b']],
+					],
+				],
+				['type' => 'widget'],
+				['type' => 'widget', 'widget' => ['widgetKey' => 'mijnCases']],
+				['type' => 'widget', 'app' => 'stackiq', 'collection' => 'x', 'widget' => ['widgetKey' => 'nlOwnUsage']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'   => 'widget',
+					'place'  => 'main',
+					'widget' => [
+						'widgetKey' => 'nlOwnUsage',
+						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq'],
+					],
+				],
+			],
+			actual: $blocks
+		);
+	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
 }//end class

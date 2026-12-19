@@ -248,4 +248,25 @@ class PortalNoteWidget {
 
 		return null;
 	}//end plain()
+
+	/**
+	 * A widget block with the live widget it mounts (board commonground/PtStart
+	 * "Opslag en gebruikers": nlOwnUsage), or null without a public widget.
+	 *
+	 * @param array<string, mixed> $one   The block so far.
+	 * @param array<mixed>         $block The declared block.
+	 *
+	 * @return array<string, mixed>|null The block.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+	 */
+	public function onBlock(array $one, array $block): ?array {
+		$widget = $this->project(widget: ($block['widget'] ?? null));
+		if ($widget === null) {
+			return null;
+		}
+
+		$one['widget'] = $widget;
+		return $one;
+	}//end onBlock()
 }//end class

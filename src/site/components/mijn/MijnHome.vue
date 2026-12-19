@@ -23,65 +23,102 @@
 		<!-- The portal's own overview (portal-declared-overview): its blocks in
 		     its order, instead of the overview composed from home pages. -->
 		<template v-if="declaredOverview">
-			<template v-for="(item, i) in declaredOverview" :key="item.key">
-				<FiguresBlock
-					v-if="item.block.type === 'figures'"
-					:block="item.block"
-					:contributions="contributions?.contributions || []"
-					:api="api"
-					:locale="locale" />
-				<!-- The portal's own task list (no app): the open tasks this
+			<!-- The regions of the declared overview (board conduction/PtHome):
+			     a top row and two columns once a block stands in the aside,
+			     else one flow drawn exactly as before. -->
+			<div
+				v-for="region in overviewLayout"
+				:key="region.key"
+				:class="region.class"
+				:data-testid="`mijn-home-overview-${region.key}`">
+				<component
+					:is="column.tag"
+					v-for="column in region.columns"
+					:key="column.key"
+					:class="column.class"
+					:data-testid="`mijn-home-overview-${column.key}`">
+					<template v-for="item in column.items" :key="item.key">
+						<FiguresBlock
+							v-if="item.block.type === 'figures'"
+							:block="item.block"
+							:contributions="contributions?.contributions || []"
+							:api="api"
+							:locale="locale" />
+						<!-- The portal's own task list (no app): the open tasks this
 				     overview reads itself. As an app block it resolved to
 				     nothing, so the aside stayed empty (env-portal-data-r5). -->
-				<section
-					v-else-if="ownsTasks(item)"
-					class="pq-mijn-home__tasks pq-mijn-home__declared pq-mijn-home__declared--tasks"
-					:aria-labelledby="`pq-mijn-home-tasks-${i}`"
-					data-testid="mijn-home-declared-tasks">
-					<h2 :id="`pq-mijn-home-tasks-${i}`" class="utrecht-heading-3">
-						{{ item.block.label || tr('What you still have to do') }}
-					</h2>
-					<Skeleton
-						v-if="tasks === null && !tasksFailed"
-						:label="tr('Loading')"
-						:rows="2" />
-					<LoadError
-						v-else-if="tasksFailed"
-						:text="tr('Your tasks could not be loaded.')"
-						:retryLabel="tr('Try again')"
-						@retry="loadTasks" />
-					<EmptyState
-						v-else-if="tasks.length === 0"
-						:text="tr('You have nothing to do right now.')" />
-					<ul v-else class="pq-mijn-home__list">
-						<ActionRow
-							v-for="task in tasks"
-							:key="task.uuid"
-							:title="task.displayTitle || task.title || ''"
-							:route="tasksRoute"
-							:badges="badgesOf(task)"
-							@open="openTask(task)" />
-					</ul>
-				</section>
-				<section
-					v-else
-					class="pq-mijn-home__page pq-mijn-home__declared"
-					:class="`pq-mijn-home__declared--${item.block.type}`"
-					data-page="__overview__"
-					data-testid="mijn-home-declared">
-					<ContributionPage
-						:entry="overviewEntryOf(item)"
-						:session="session"
-						:portal="portal"
-						:homeHeading="item.block.type === 'greeting' && i === 0"
-						:api="api"
-						:contributions="contributions"
-						:nav="nav"
-						:t="t"
-						:locale="locale"
-						@navigate="$emit('navigate', $event)" />
-				</section>
-			</template>
+						<section
+							v-else-if="ownsTasks(item)"
+							class="pq-mijn-home__tasks pq-mijn-home__declared pq-mijn-home__declared--tasks"
+							:aria-labelledby="`pq-mijn-home-tasks-${item.index}`"
+							data-testid="mijn-home-declared-tasks">
+							<h2
+								:id="`pq-mijn-home-tasks-${item.index}`"
+								class="utrecht-heading-3">
+								{{
+									item.block.label
+									|| tr('What you still have to do')
+								}}
+							</h2>
+							<Skeleton
+								v-if="tasks === null && !tasksFailed"
+								:label="tr('Loading')"
+								:rows="2" />
+							<LoadError
+								v-else-if="tasksFailed"
+								:text="tr('Your tasks could not be loaded.')"
+								:retryLabel="tr('Try again')"
+								@retry="loadTasks" />
+							<EmptyState
+								v-else-if="tasks.length === 0"
+								:text="tr('You have nothing to do right now.')" />
+							<ul v-else class="pq-mijn-home__list">
+								<ActionRow
+									v-for="task in tasks"
+									:key="task.uuid"
+									:title="task.displayTitle || task.title || ''"
+									:route="tasksRoute"
+									:badges="badgesOf(task)"
+									@open="openTask(task)" />
+							</ul>
+						</section>
+						<!-- A live widget the portal places itself (board
+						     commonground/PtStart "Opslag en gebruikers"). -->
+						<section
+							v-else-if="item.block.type === 'widget'"
+							class="pq-mijn-home__page pq-mijn-home__declared pq-mijn-home__declared--widget"
+							data-testid="mijn-home-declared-widget">
+							<GridFreeWidget
+								:widget="widgetOf(item, item.index)"
+								:portal="String((portal && portal.slug) || '')"
+								:mijn="mijnContext"
+								:locale="locale" />
+						</section>
+						<section
+							v-else
+							class="pq-mijn-home__page pq-mijn-home__declared"
+							:class="`pq-mijn-home__declared--${item.block.type}`"
+							data-page="__overview__"
+							data-testid="mijn-home-declared">
+							<ContributionPage
+								:entry="overviewEntryOf(item)"
+								:session="session"
+								:portal="portal"
+								:homeHeading="
+									item.block.type === 'greeting'
+									&& item.index === 0
+								"
+								:withoutAsideNotes="overviewRegions.columns"
+								:api="api"
+								:contributions="contributions"
+								:nav="nav"
+								:t="t"
+								:locale="locale"
+								@navigate="$emit('navigate', $event)" />
+						</section>
+					</template>
+				</component>
+			</div>
 		</template>
 
 		<template v-else>
@@ -343,6 +380,9 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
+	overviewLayoutOf,
+	overviewRegionsOf,
+	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
 import { deadlineBadge } from './rows.js'
@@ -365,6 +405,10 @@ export default {
 
 		EmptyState,
 		FiguresBlock,
+		GridFreeWidget: defineAsyncComponent(
+			() => import('../../pages/collections/GridFreeWidget.vue'),
+		),
+
 		InboxBlock,
 		LoadError,
 		Skeleton,
@@ -495,11 +539,55 @@ export default {
 		 * @return {Array<object>|null}
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
+		/**
+		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
+		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
+		 * a widget block of the overview reads its own rows from it.
+		 *
+		 * @return {object|null} The context.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+		 */
+		mijnContext() {
+			if (!this.session || !this.api) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		declaredOverview() {
 			return declaredOverviewOf(
 				this.portal?.overview,
 				this.contributions?.contributions,
 			)
+		},
+
+		/**
+		 * The declared overview in its regions (top, main, aside), or one flow.
+		 *
+		 * @return {{columns: boolean, flow: Array<object>, top: Array<object>, main: Array<object>, aside: Array<object>}}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+		 */
+		overviewRegions() {
+			return overviewRegionsOf(this.declaredOverview)
+		},
+
+		/**
+		 * The wrappers the template draws the regions in: one flow without
+		 * a side column (laid out as before), else the top row and the row
+		 * of the main and side columns.
+		 *
+		 * @return {Array<{key: string, class: string, columns: Array<{key: string, tag: string, class: string, items: Array<object>}>}>}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+		 */
+		overviewLayout() {
+			return overviewLayoutOf(this.overviewRegions)
 		},
 
 		/**
@@ -595,6 +683,18 @@ export default {
 		 * @return {object} The entry.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
+		/**
+		 * The live widget a widget block of the declared overview mounts.
+		 *
+		 * @param {{block: object}} item The resolved block.
+		 * @param {number} i Its place.
+		 * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+		 */
+		widgetOf(item, i) {
+			return overviewWidgetOf(item.block, i)
+		},
+
 		overviewEntryOf(item) {
 			return {
 				key: item.key,
@@ -896,8 +996,37 @@ export default {
 	font-weight: 600;
 }
 
-.pq-mijn-home > * + * {
+.pq-mijn-home > * + *,
+.pq-mijn-home__overview-flow > * + *,
+.pq-mijn-home__overview-main > * + *,
+.pq-mijn-home__overview-aside > * + * {
 	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/*
+ * The declared overview's two columns (board conduction/PtHome): the main
+ * column two thirds, the side column one third, one under the other on a
+ * phone. The same tokens as the closing row, so a theme sets both at once.
+ */
+.pq-mijn-home__overview-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: var(
+		--nldesign-website-account-closing-gap,
+		var(--utrecht-space-block-lg, 1.5rem)
+	);
+	align-items: start;
+}
+
+@media (width < 48em) {
+	.pq-mijn-home__overview-columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-mijn-home__overview-main,
+.pq-mijn-home__overview-aside {
+	min-width: 0;
 }
 
 .pq-mijn-home__note {

@@ -7,6 +7,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
 
+import { noteWidgetOf } from './blockNotes.js'
+
 /**
  * The pages a contribution marks `home: true`, in contribution order.
  *
@@ -147,7 +149,13 @@ export function detailsLeadsAndRest(sections) {
 }
 
 /** The blocks a portal-declared overview draws itself, without an app. */
-export const OVERVIEW_OWN_BLOCKS = ['greeting', 'figures', 'tasks', 'inbox']
+export const OVERVIEW_OWN_BLOCKS = [
+	'greeting',
+	'figures',
+	'tasks',
+	'inbox',
+	'widget',
+]
 
 /**
  * The portal's own overview (`portal.overview`), resolved against the apps
@@ -179,8 +187,30 @@ export function declaredOverviewOf(overview, contributions) {
  * @return {{key: string, block: object, contribution: null}|null} The item, null unless it is a block the portal draws itself.
  */
 function ownOverviewItem(block, i) {
-	return OVERVIEW_OWN_BLOCKS.includes(block.type)
-		? { key: `__overview__:${i}`, block, contribution: null }
+	if (!OVERVIEW_OWN_BLOCKS.includes(block.type)) {
+		return null
+	}
+	if (block.type === 'widget' && overviewWidgetOf(block, i) === null) {
+		return null
+	}
+	return { key: `__overview__:${i}`, block, contribution: null }
+}
+
+/**
+ * The live widget a `widget` block of the declared overview mounts (board
+ * commonground/PtStart "Opslag en gebruikers": nlOwnUsage), as a free
+ * placement `{id, widgetKey, props}`, or null. Only a public site widget
+ * (`nl` and a capital); the props are the widget's own fields.
+ *
+ * @param {object} block The block.
+ * @param {number} i Its place in the overview.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+ */
+export function overviewWidgetOf(block, i = 0) {
+	const placement = noteWidgetOf(block)
+	return placement
+		? { ...placement, id: `overview-${i}-${placement.widgetKey}` }
 		: null
 }
 
@@ -210,6 +240,109 @@ function appOverviewItem(block, i, contribution) {
 	return contribution
 		? { key: `__overview__:${i}:${block.app}`, block, contribution }
 		: null
+}
+
+/** The blocks of the declared overview that stand above the columns unless they say otherwise. */
+const OVERVIEW_TOP_BLOCKS = ['greeting', 'figures']
+
+/**
+ * Where a resolved block of the declared overview stands: its own `place`
+ * when it gives one, else `top` for the greeting band and the figures and
+ * `main` for the rest.
+ *
+ * @param {{block?: object}} item A block of `declaredOverviewOf`.
+ * @return {string} `top`, `main` or `aside`.
+ */
+function overviewPlaceOf(item) {
+	const place = item?.block?.place
+	if (['top', 'main', 'aside'].includes(place)) {
+		return place
+	}
+	return OVERVIEW_TOP_BLOCKS.includes(item?.block?.type) ? 'top' : 'main'
+}
+
+/**
+ * The declared overview laid out in its regions (board conduction/PtHome: the
+ * greeting band and the figures across the page, "Je omgeving" and "Open
+ * tickets" in the main column, "Volgende stap" and "Berichten" in the side
+ * column). Only when a block stands in the `aside` does the overview split
+ * into a top row and two columns; otherwise it is one flow in the portal's
+ * order, exactly as before. Every item keeps its `index` in the portal's order.
+ *
+ * @param {Array<object>|null} items The blocks of `declaredOverviewOf`.
+ * @return {{columns: boolean, flow: Array<object>, top: Array<object>, main: Array<object>, aside: Array<object>}} The regions.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+ */
+export function overviewRegionsOf(items) {
+	const list = (Array.isArray(items) ? items : []).map((item, index) => ({
+		...item,
+		index,
+	}))
+	const placed = list.map((item) => ({ item, place: overviewPlaceOf(item) }))
+	const columns = placed.some(({ place }) => place === 'aside')
+	const at = (where) =>
+		columns
+			? placed.filter(({ place }) => place === where).map(({ item }) => item)
+			: []
+	return {
+		columns,
+		flow: columns ? [] : list,
+		top: at('top'),
+		main: at('main'),
+		aside: at('aside'),
+	}
+}
+
+/**
+ * One column of the overview: the side column draws as an `aside`, every
+ * other one as a `div`.
+ *
+ * @param {string} key The column's key.
+ * @param {Array<object>} items Its blocks.
+ * @return {{key: string, tag: string, class: string, items: Array<object>}} The column.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+ */
+function overviewColumn(key, items) {
+	const kind = key === 'main' || key === 'aside' ? key : 'flow'
+	const tag = key === 'aside' ? 'aside' : 'div'
+	return { key, tag, class: `pq-mijn-home__overview-${kind}`, items }
+}
+
+/**
+ * One row of the overview with its columns.
+ *
+ * @param {string} key The row's key: flow, top or columns.
+ * @param {Array<object>} columns Its columns, from {@link overviewColumn}.
+ * @return {{key: string, class: string, columns: Array<object>}} The row.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+ */
+function overviewRow(key, columns) {
+	return { key, class: `pq-mijn-home__overview-${key}`, columns }
+}
+
+/**
+ * The wrappers the overview draws its regions in: one flow without a side
+ * column, else the top row (when it holds a block) and the row of the main
+ * and side columns.
+ *
+ * @param {{columns: boolean, flow: Array<object>, top: Array<object>, main: Array<object>, aside: Array<object>}} regions From {@link overviewRegionsOf}.
+ * @return {Array<{key: string, class: string, columns: Array<object>}>} The rows.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+ */
+export function overviewLayoutOf(regions) {
+	if (!regions?.columns) {
+		const flow = Array.isArray(regions?.flow) ? regions.flow : []
+		return [overviewRow('flow', [overviewColumn('flow-items', flow)])]
+	}
+	const top =
+		regions.top.length > 0
+			? [overviewRow('top', [overviewColumn('top-items', regions.top)])]
+			: []
+	const sides = [
+		overviewColumn('main', regions.main),
+		overviewColumn('aside', regions.aside),
+	]
+	return [...top, overviewRow('columns', sides)]
 }
 
 /**

@@ -398,6 +398,10 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 			if ($site === 'mijn-conduction') {
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
+				// Board conduction/PtTickets: 'Lees de volledige SLA' under the agreements.
+				$sla = [$notes[0]['label'], $notes[0]['route']];
+				$this->assertSame(expected: ['Lees de volledige SLA', '/mijn/pipelinq/contracts'], actual: $sla, message: $site);
+				$this->assertSame(expected: 'Read the full SLA', actual: $notes[0]['translations']['en']['label'], message: $site);
 				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
 			}
 		}

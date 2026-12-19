@@ -4733,7 +4733,7 @@
                                 "type"
                             ],
                             "properties": {
-                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"], "title": "Type", "description": "Type for the overview of the portal."},
+                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "widget", "collection", "detail"], "title": "Type", "description": "Type for the overview of the portal."},
                                 "app": {"type": "string", "maxLength": 80, "title": "App", "description": "App for the overview of the portal."},
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
@@ -4742,6 +4742,8 @@
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
+                                "only": {"type": "array", "maxItems": 20, "description": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.", "items": {"type": "string", "maxLength": 64}, "title": "Only fields"},
+                                "widget": {"type": "object", "title": "Widget", "description": "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "maxLength": 80, "title": "Widget key", "description": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage)."}, "props": {"type": "object", "title": "Props", "description": "The plain props the widget gets, such as app, collection and extendHref."}}},
                                 "columns": {"type": "array", "maxItems": 20, "description": "A collection block: the collection's columns it draws, in this order (Open tickets on the overview shows four).", "items": {"type": "string", "maxLength": 64}, "title": "Columns"},
                                 "where": {
                                     "title": "Keeps rows",
@@ -4994,6 +4996,9 @@
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
+                                "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
+                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}}},
+                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.", "items": {"type": "string", "maxLength": 80}},
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
