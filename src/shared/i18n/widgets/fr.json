@@ -121,6 +121,8 @@
 	"A table with public data from an app.": "Un tableau de données publiques d'une application.",
 	"Package calculator": "Calculateur de forfaits",
 	"Pick a package, a number of users and options, and see the lines, the monthly sum without VAT and the price per user, from the package catalogue.": "Choisissez un forfait, un nombre d'utilisateurs et des options, et voyez les lignes, le total mensuel hors TVA et le prix par utilisateur, d'après le catalogue des forfaits.",
+	"Order on the current package": "Commande sur le forfait actuel",
+	"Starting from the current contract, pick a package, users and options, see the sum now and after, the start and the first invoice, and place the order as a ticket.": "À partir du contrat actuel, choisissez un forfait, des utilisateurs et des options, voyez le montant actuel et après, le début et la première facture, et passez la commande sous forme de ticket.",
 	"Do it now": "À faire tout de suite",
 	"Tiles with the tasks visitors come to do most often.": "Des tuiles avec les démarches les plus fréquentes des visiteurs.",
 	"Quote": "Citation",

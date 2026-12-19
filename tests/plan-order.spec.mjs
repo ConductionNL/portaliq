@@ -12,9 +12,11 @@ import { test } from 'node:test'
 import {
 	currentOf,
 	dayOf,
+	orderAction,
 	orderSummary,
 	prorated,
 	summaryRows,
+	ticketFields,
 	ticketOf,
 } from '../src/site/widgets/nlPlanCalculator/order.js'
 
@@ -123,4 +125,33 @@ test('the order ticket reads as PlanOrder::ticket() writes it (REQ-CPO-003, Q4)'
 			`First invoice (2026-12): ${summary.firstInvoice.cents} cents`,
 		].join('\n'),
 	})
+})
+
+test('the order writes only through a create action the visitor is offered (REQ-CPO-003)', () => {
+	const createRequest = { id: 'createRequest', type: 'create', fields: ['title', 'description', 'category'] }
+	const contributions = [
+		{ app: 'stackiq', actions: [{ id: 'createRequest', type: 'create' }] },
+		{ app: 'pipelinq', actions: [{ id: 'withdraw', type: 'row' }, createRequest] },
+	]
+	assert.equal(orderAction(contributions, 'pipelinq', 'createRequest'), createRequest)
+	assert.equal(orderAction(contributions, 'pipelinq', 'withdraw'), null, 'not a create action')
+	assert.equal(orderAction(contributions, 'shillinq', 'createRequest'), null)
+	assert.equal(orderAction(undefined, 'pipelinq', 'createRequest'), null)
+
+	const ticket = ticketOf(orderSummary({ monthlyCents: 134000 }, change('2026-12-17')))
+	assert.deepEqual(ticketFields(createRequest, ticket, 'Sales'), {
+		title: 'Order Noorderwaard',
+		description: ticket.body,
+		category: 'Sales',
+	})
+	assert.deepEqual(
+		ticketFields({ fields: ['title'] }, ticket, 'Sales'),
+		{ title: 'Order Noorderwaard' },
+		'a field the action does not whitelist is not sent',
+	)
+	assert.deepEqual(
+		Object.keys(ticketFields(createRequest, ticket, '')),
+		['title', 'description'],
+		'no category when the page names none',
+	)
 })

@@ -1133,6 +1133,11 @@ export const SITE_COMPOSITIONS = [
 		why: 'The packages page calculator: package, users and options in, lines, monthly sum and price per user out, every price read from the package catalogue (client-plan-order task 1, REQ-CPO-001).',
 	},
 	{
+		key: 'nlPlanOrder',
+		composes: ['Form Field', 'Description List', 'Button'],
+		why: 'The order page on the current package: the sum now and after, the start, the first invoice and the purchase number, placed as a ticket (client-plan-order task 3, REQ-CPO-003).',
+	},
+	{
 		key: 'nlPublicDetail',
 		composes: ['Description List', 'Heading', 'Button', 'Radio Button'],
 		why: 'The page of one course or programme of an app: facts, sections, dates with places and an enrol card.',

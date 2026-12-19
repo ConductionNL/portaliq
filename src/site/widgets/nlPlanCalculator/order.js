@@ -195,3 +195,86 @@ export function ticketOf(summary) {
 		body: body.join('\n'),
 	}
 }
+
+/**
+ * The create action the order writes its ticket through, as the visitor's own
+ * contributions declare it, or null when the visitor is not offered it. The
+ * widget never posts to an action it did not find there, so the action's
+ * whitelist and audience stay the server's.
+ *
+ * @param {Array<object>} contributions The contributions the shell holds.
+ * @param {string} app The app, pipelinq.
+ * @param {string} id The action, createRequest.
+ * @return {object|null} The action.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function orderAction(contributions, app, id) {
+	const contribution = (Array.isArray(contributions) ? contributions : []).find(
+		(entry) => entry?.app === app,
+	)
+	return (
+		(contribution?.actions || []).find(
+			(entry) => entry?.id === id && entry?.type === 'create',
+		) || null
+	)
+}
+
+/**
+ * The fields the ticket write sends: only those the action whitelists.
+ *
+ * @param {object} action The create action.
+ * @param {{title: string, body: string}} ticket The ticket of ticketOf().
+ * @param {string} category The category the page files it under.
+ * @return {object} The whitelisted values.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function ticketFields(action, ticket, category) {
+	const wanted = { title: ticket.title, description: ticket.body, category }
+	const allowed = Array.isArray(action?.fields) ? action.fields : []
+	return Object.fromEntries(
+		Object.entries(wanted).filter(
+			([field, value]) => allowed.includes(field) && value !== '',
+		),
+	)
+}
+
+const PAGE_WORDS = {
+	nl: {
+		noCurrent:
+			'We kunnen je huidige pakket nu niet lezen. Zet je bestelling in een ticket.',
+		missing:
+			'Je kunt nu niet bestellen vanuit het portaal. Zet je bestelling in een ticket.',
+		start: 'Vanaf',
+		purchaseNumber: 'Inkoopnummer (als je dat hebt)',
+		summary: 'Overzicht',
+		confirm: 'Bestelling plaatsen',
+		sending: 'Bezig…',
+		sent: 'Je bestelling staat als ticket klaar. We voeren hem uit en je ziet het in dat ticket.',
+		failed: 'Je bestelling is niet verstuurd. Probeer het opnieuw.',
+	},
+	en: {
+		noCurrent:
+			'We cannot read your current package right now. Put your order in a ticket.',
+		missing:
+			'You cannot order from the portal right now. Put your order in a ticket.',
+		start: 'From',
+		purchaseNumber: 'Purchase number (if you have one)',
+		summary: 'Summary',
+		confirm: 'Place the order',
+		sending: 'Sending…',
+		sent: 'Your order is a ticket now. We carry it out and you follow it in that ticket.',
+		failed: 'Your order was not sent. Try again.',
+	},
+}
+
+/**
+ * One word of the order page in the page language.
+ *
+ * @param {string} locale nl or en.
+ * @param {string} key The word.
+ * @return {string} The word.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function orderWord(locale, key) {
+	return (PAGE_WORDS[locale] || PAGE_WORDS.en)[key] || key
+}

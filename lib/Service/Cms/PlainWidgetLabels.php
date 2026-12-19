@@ -111,6 +111,7 @@ class PlainWidgetLabels {
 		'nlProgressBar'      => 'Voortgangsbalk',
 		'nlProgressCircle'   => 'Voortgangscirkel',
 		'nlPlanCalculator'   => 'Pakketcalculator',
+		'nlPlanOrder'        => 'Bestellen op je pakket',
 		'nlPublicDetail'     => 'Openbaar detail',
 		'nlPublicTable'      => 'Openbare tabel',
 		'nlQuickTasks'       => 'Snelle taken',

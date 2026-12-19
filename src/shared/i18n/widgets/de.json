@@ -121,6 +121,8 @@
 	"A table with public data from an app.": "Eine Tabelle mit öffentlichen Daten aus einer App.",
 	"Package calculator": "Paketrechner",
 	"Pick a package, a number of users and options, and see the lines, the monthly sum without VAT and the price per user, from the package catalogue.": "Wählen Sie ein Paket, eine Benutzerzahl und Optionen und sehen Sie die Zeilen, die Monatssumme ohne MwSt. und den Preis pro Benutzer, aus dem Paketkatalog.",
+	"Order on the current package": "Bestellung zum aktuellen Paket",
+	"Starting from the current contract, pick a package, users and options, see the sum now and after, the start and the first invoice, and place the order as a ticket.": "Wählen Sie ausgehend vom aktuellen Vertrag ein Paket, Benutzer und Optionen, sehen Sie den Betrag jetzt und danach, den Beginn und die erste Rechnung, und geben Sie die Bestellung als Ticket auf.",
 	"Do it now": "Direkt erledigen",
 	"Tiles with the tasks visitors come to do most often.": "Kacheln mit den Aufgaben, die Besucher am häufigsten erledigen.",
 	"Quote": "Zitat",
