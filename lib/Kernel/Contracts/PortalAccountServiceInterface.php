@@ -233,4 +233,20 @@ interface PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function voidPending(string $subjectRef, string $reason, string $voidedBy = ''): bool;
+
+	/**
+	 * Close an active account, with the reason on the row.
+	 *
+	 * The account becomes `void` and never matches a login again. Its cases
+	 * stay with the organisation. The caller revokes its live sessions.
+	 *
+	 * @param string $subjectRef The account to close.
+	 * @param string $reason     Why it is closed, kept on the row.
+	 *
+	 * @return array<string, mixed>|null The account as it was, or null when
+	 *                                   it is not active or nothing was saved.
+	 *
+	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+	 */
+	public function closeActive(string $subjectRef, string $reason): ?array;
 }//end interface

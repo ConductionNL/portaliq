@@ -176,3 +176,37 @@ test('a term typed in the header search is what the catalogue block asks the ser
 		block.getByTestId('nl-catalogue-search').locator('input').first(),
 	).toHaveValue(TERM)
 })
+
+test("Enter in the catalogue block's own search field searches for the typed words, never for an event", async ({
+	page,
+}) => {
+	// @e2e site-search::enter-in-the-catalogues-search-field
+	await page.goto(`${SITE}/zoeken?portal=${PORTAL}`)
+	const block = page.getByTestId('nl-catalogue')
+	const field = block.getByTestId('nl-catalogue-search').locator('input').first()
+	await expect(field).toBeVisible()
+
+	const seen: string[] = []
+	page.on('request', (req) => {
+		if (/\/catalogue\?/.test(req.url())) {
+			seen.push(new URL(req.url()).searchParams.get('search') ?? '')
+		}
+	})
+	const asked = page.waitForResponse(
+		(res) =>
+			/\/catalogue\?/.test(res.url())
+			&& new URL(res.url()).searchParams.get('search') === 'rekenen',
+	)
+	await field.fill('rekenen')
+	await field.press('Enter')
+
+	const answer = await asked
+	expect(answer.ok()).toBe(true)
+	const total = Number((await answer.json()).total ?? 0)
+	await expect(block.getByTestId('nl-catalogue-count')).toHaveText(
+		total === 1
+			? '1 resultaat voor "rekenen"'
+			: `${total} resultaten voor "rekenen"`,
+	)
+	expect(seen.some((term) => term.includes('[object'))).toBe(false)
+})
