@@ -67,14 +67,19 @@ export const EXPORT_ACTION = 'export'
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
  */
 export function exportableTable(parts) {
-	for (const part of parts || []) {
-		for (const item of part?.items || []) {
-			if (item?.kind === 'table' && item.block?.export) {
-				return item
-			}
-		}
-	}
-	return null
+	const items = (parts || []).flatMap((part) => part?.items || [])
+	return items.find(isExportableTable) || null
+}
+
+/**
+ * Whether an item is a table block that offers an export.
+ *
+ * @param {object} item The item.
+ * @return {boolean} Whether it exports.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+ */
+function isExportableTable(item) {
+	return item?.kind === 'table' && Boolean(item.block?.export)
 }
 
 /**

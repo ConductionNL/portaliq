@@ -589,7 +589,22 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		pageProps() {
-			const contract = {
+			const contract = { ...this.pageData, ...this.pageRoutes }
+			const wanted = declaredProps(this.pageComponent)
+			return Object.fromEntries(
+				Object.entries(contract).filter(([name]) => wanted.includes(name)),
+			)
+		},
+
+		/**
+		 * The data half of the page contract: the entry, the session and
+		 * what the portal holds.
+		 *
+		 * @return {object} The data props.
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		pageData() {
+			return {
 				entry: this.entry,
 				page: this.entry && this.entry.page,
 				contribution: this.entry && this.entry.contribution,
@@ -600,8 +615,20 @@ export default {
 				nav: this.nav,
 				t: this.t,
 				locale: this.locale,
-				navigate: (target) => this.$emit('navigate', target),
 				closedMarker: this.contributions?.cases?.closedMarker === true,
+			}
+		},
+
+		/**
+		 * The route half of the page contract: how the page navigates and
+		 * what the route and the head hand it.
+		 *
+		 * @return {object} The route props.
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		pageRoutes() {
+			return {
+				navigate: (target) => this.$emit('navigate', target),
 				canOpen: (target) => navKeyFor(this.nav, target) !== null,
 				openCase: (target, row) => this.openCase(target, row),
 				caseRoute: (target) => this.caseRoute(target),
@@ -615,10 +642,6 @@ export default {
 				// table's export, drawn once (board conduction/PtTickets).
 				headActions: this.headButtons.map((button) => button.action),
 			}
-			const wanted = declaredProps(this.pageComponent)
-			return Object.fromEntries(
-				Object.entries(contract).filter(([name]) => wanted.includes(name)),
-			)
 		},
 	},
 

@@ -171,15 +171,27 @@ class PortalPageHeads {
 			$button['tone'] = $one['tone'];
 		}
 
-		// `icon`: a Material Design Icons name drawn before the words (board
-		// conduction/PtTickets: the arrow on Exporteren, the plus on Nieuw ticket).
-		$icon = ($one['icon'] ?? null);
+		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
+	}//end headAction()
+
+	/**
+	 * A head button's `icon`: a Material Design Icons name drawn before the
+	 * words (board conduction/PtTickets: the arrow on Exporteren, the plus on
+	 * Nieuw ticket); anything else is left out.
+	 *
+	 * @param mixed $icon The icon as stored.
+	 *
+	 * @return array<string, string> `['icon' => name]`, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+	 */
+	private function headIcon(mixed $icon): array {
 		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
-			$button['icon'] = $icon;
+			return ['icon' => $icon];
 		}
 
-		return $button;
-	}//end headAction()
+		return [];
+	}//end headIcon()
 
 	/**
 	 * A head button's words per language: keys are language tags.
