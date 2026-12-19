@@ -4742,7 +4742,11 @@
         "Start in the own area": "Starten in de eigen omgeving",
         "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.": "Of de start van het portaal (/) de eigen omgeving van de bezoeker opent: uitgelogd de inlogpagina, ingelogd het overzicht. Voor een klantportaal zonder eigen openbare start. Uit houdt de startpagina.",
         "Route the entry opens, such as /mijn/details.": "Route die het item opent, bijvoorbeeld /mijn/details.",
-        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "Het woord van het item per taal, bijvoorbeeld {nl: Je gegevens, en: Your details}."
+        "The entry's word per language, such as {nl: Je gegevens, en: Your details}.": "Het woord van het item per taal, bijvoorbeeld {nl: Je gegevens, en: Your details}.",
+        "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.": "Een zoekveld boven een verzameltabel (bord conduction/PtTickets 'Zoek in tickets'): `label` geeft het een naam, per taal in `labels`, en is de tekst in het lege veld tenzij `placeholder` (per taal in `placeholders`) die tekst apart formuleert. Het filtert de rijen van de tabel op hun eigen woorden; de tabbladen blijven alle rijen tellen.",
+        "Placeholders": "Teksten in het lege veld",
+        "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint.": "De hint in het zoekveld, als het bord die los van het label formuleert (bord commonground/PtTickets 'Zoek op nummer of onderwerp'); zonder dit is het label de hint.",
+        "The placeholder per language, keyed by language code.": "De tekst in het lege veld per taal, met de taalcode als sleutel."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
