@@ -59,7 +59,9 @@
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
 			"--nldesign-website-header-band": "light",
-			"--nldesign-website-header-link-color": "#006b99"
+			"--nldesign-website-header-link-color": "#006b99",
+			"--nldesign-website-band-split-start": "#f6ad00",
+			"--nldesign-website-band-split-end": "#00a1e5"
 		},
 		"texts": {
 			"en": {
@@ -1379,7 +1381,7 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
@@ -1411,14 +1413,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Inloggen",
 							"display": "card",
 							"tone": "outline",
-							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres. Je account is beveiligd met een tweede stap.",
-							"buttonLabel": "Inloggen",
-							"note": "Nog geen omgeving? Vraag er een aan.",
+							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+							"buttonLabel": "Inloggen met je organisatie",
+							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
 							"noteLink": {
-								"label": "Omgeving aanvragen",
+								"label": "Vraag er een aan",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}
@@ -1438,7 +1441,7 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
@@ -1470,14 +1473,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Log in",
 							"display": "card",
 							"tone": "outline",
-							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address. Your account is protected by a second step.",
-							"buttonLabel": "Log in",
-							"note": "No environment yet? Ask for one.",
+							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+							"buttonLabel": "Log in with your organisation",
+							"note": "Your account is protected by a second step. No environment yet?",
 							"noteLink": {
-								"label": "Ask for an environment",
+								"label": "Ask for one",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}

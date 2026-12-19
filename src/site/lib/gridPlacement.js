@@ -453,11 +453,15 @@ function closeStack(stack) {
 /**
  * The tones a row band may take, each a ground the theme's set defines:
  * `primary-light` paints `--nldesign-color-primary-light`, the tint a
- * company start page draws behind its welcome and sign-in card.
+ * company start page draws behind its welcome and sign-in card; `split`
+ * paints the window's left half on `--nldesign-website-band-split-start` and
+ * its right half on `--nldesign-website-band-split-end` (board
+ * commonground/PtSignIn: yellow behind the dark card, blue behind the
+ * sign-in card), each falling back to the light tint.
  *
  * @type {string[]}
  */
-export const ROW_BAND_TONES = ['primary-light']
+export const ROW_BAND_TONES = ['primary-light', 'split']
 
 /**
  * The rows a page paints edge to edge on a tone of the theme

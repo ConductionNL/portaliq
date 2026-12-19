@@ -1089,6 +1089,35 @@ export default {
 	clip-path: inset(0 -100vmax);
 }
 
+/* Two halves (board commonground/PtSignIn): the ground is a layer as wide as
+   the window behind the run, its left half one tone and its right half the
+   other, split at the middle of the window. */
+.pq-row-band--split {
+	position: relative;
+	isolation: isolate;
+	clip-path: inset(0 -100vmax);
+}
+
+.pq-row-band--split::before {
+	content: '';
+	position: absolute;
+	inset: 0 -100vmax;
+	z-index: -1;
+	background: linear-gradient(
+		90deg,
+		var(
+				--nldesign-website-band-split-start,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%,
+		var(
+				--nldesign-website-band-split-end,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%
+	);
+}
+
 .pq-grid {
 	display: grid;
 	grid-template-columns: repeat(12, 1fr);

@@ -3291,7 +3291,9 @@ they SHALL keep the set's muted ink and primary link colour.
 A grid page body MAY name `bands`, a list of `{from, to, tone}`. The site SHALL draw the main
 region's widgets whose `gridY` lies from `from` up to (not including) `to` as one run, painted
 from the left to the right edge of the window on the tone, with the widgets inside the page's
-container. The only tone is `primary-light`, which paints the set's `--nldesign-color-primary-light`.
+container. The tone `primary-light` paints the set's `--nldesign-color-primary-light`; the tone
+`split` paints the window's left half on `--nldesign-website-band-split-start` and its right half
+on `--nldesign-website-band-split-end`, each falling back to `--nldesign-color-primary-light`.
 A band whose `from` and `to` are not whole numbers with `0 <= from < to`, or whose tone is
 another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands. Without
 `bands`, a page SHALL render as before.
@@ -3302,6 +3304,11 @@ another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands.
 - **WHEN** a visitor opens the start page
 - **THEN** the welcome and the card stand on a band of `--nldesign-color-primary-light` that reaches both edges of the window
 - **AND** the services below row 4 stand on the page ground
+
+#### Scenario: The sign-in band in two halves
+- **GIVEN** the start page of `mijn-commonground` with `bands: [{from: 0, to: 4, tone: split}]` and the portal tokens `--nldesign-website-band-split-start` yellow and `--nldesign-website-band-split-end` blue (board commonground/PtSignIn)
+- **WHEN** a visitor opens the start page
+- **THEN** the dark card stands on yellow reaching the left edge of the window and the sign-in card on blue reaching the right edge
 
 #### Scenario: A band with a tone the site does not know
 - **GIVEN** `bands: [{from: 0, to: 2, tone: red}]`
