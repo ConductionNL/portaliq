@@ -73,3 +73,26 @@ test('on a phone the bell and the account menu share the logo row', () => {
 	const phone = css.slice(css.indexOf("THE PHONE HEADER'S SIGNED-IN ROW"))
 	assert.match(phone, /\.pq-header-tools__session \{[^}]*grid-area: account;/)
 })
+
+// Board commonground/PtHeader: signed out, the way in is the plain word
+// "Inloggen", so "Omgeving aanvragen" stays the one filled button.
+test('a portal may name the signed-out way in, per language', () => {
+	const tools = headerToolsOf({ signIn: { nl: 'Inloggen', en: 'Log in' } }, { locale: 'en' })
+	assert.equal(tools.signIn, 'Log in')
+	assert.equal(headerToolsOf({ signIn: { nl: 'Inloggen' } }, { locale: 'en' }).signIn, 'Inloggen')
+	assert.equal('signIn' in headerToolsOf({ signIn: ' ' }, {}), false)
+	const vue = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(vue, /v-else-if="accountLabel"[^>]*:class="\s*signIn\s*\? 'pq-header-tools__sign-in'/)
+	assert.match(read('css/site-theme.css'), /\.pq-header-tools__sign-in \{[^}]*background: none;/)
+	assert.match(vue, /<svg\s+v-if="!signIn"/)
+	assert.match(vue, /\{\{ signIn \|\| accountLabel \}\}/)
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal(header.match(/:signIn="headerTools\.signIn \|\| ''"/g).length, 2)
+	assert.match(read('src/site/App.vue'), /unread: this\.unreadCount,\s*locale: this\.locale,/)
+})
+
+test('mijn-commonground signs in with the word Inloggen', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(portal.headerTools, { locale: 'nl' }).signIn, 'Inloggen')
+	assert.equal(headerToolsOf(portal.headerTools, { locale: 'en' }).signIn, 'Log in')
+})

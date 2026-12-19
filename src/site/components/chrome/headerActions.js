@@ -8,6 +8,8 @@
  * the person chip that opens a menu with the own area and signing out).
  */
 
+import { inLanguage } from '../../lib/inLanguage.js'
+
 /**
  * Whether a value is a route the shell can open: a path starting with "/".
  *
@@ -65,8 +67,8 @@ function unreadCount(ctx) {
 /**
  * The header's signed-in tools for a portal.
  *
- * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help}`.
- * @param {object} ctx `{t, unread}`: the translator and the inbox's unread count.
+ * @param {object|null} config The portal's `headerTools`: `{accountMenu, notifications, help, signIn}`.
+ * @param {object} ctx `{t, unread, locale}`: the translator, the inbox's unread count and the page's language.
  * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>}} The tools.
  */
 export function headerToolsOf(config, ctx) {
@@ -81,6 +83,12 @@ export function headerToolsOf(config, ctx) {
 	}
 	if (isRoute(config.help)) {
 		tools.actions.push(helpAction(config.help, t))
+	}
+	// The signed-out way in as a plain word, such as "Inloggen" (board
+	// commonground/PtHeader); none keeps the account button.
+	const signIn = inLanguage(config.signIn, ctx?.locale)
+	if (signIn !== '') {
+		tools.signIn = signIn
 	}
 	return tools
 }
