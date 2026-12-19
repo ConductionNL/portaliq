@@ -84,11 +84,22 @@ export function headerToolsOf(config, ctx) {
 	if (isRoute(config.help)) {
 		tools.actions.push(helpAction(config.help, t))
 	}
-	// The signed-out way in as a plain word, such as "Inloggen" (board
-	// commonground/PtHeader); none keeps the account button.
-	const signIn = inLanguage(config.signIn, ctx?.locale)
-	if (signIn !== '') {
-		tools.signIn = signIn
+	return withSignIn(tools, config.signIn, ctx?.locale)
+}
+
+/**
+ * The tools with the signed-out way in as a plain word, such as "Inloggen"
+ * (board commonground/PtHeader); none keeps the account button.
+ *
+ * @param {object} tools The tools so far.
+ * @param {unknown} signIn The portal's `signIn` word, per language.
+ * @param {string} [locale] The page's language.
+ * @return {object} The tools.
+ */
+function withSignIn(tools, signIn, locale) {
+	const word = inLanguage(signIn, locale)
+	if (word !== '') {
+		tools.signIn = word
 	}
 	return tools
 }

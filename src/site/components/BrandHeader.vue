@@ -446,6 +446,7 @@ import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
 import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
+import { brandActionLink } from './chrome/brandAction.js'
 
 // The action's button-link classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -852,31 +853,11 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		actionLink() {
-			const route =
-				typeof this.action?.route === 'string'
-					? this.action.route.trim()
-					: ''
-			const href =
-				typeof this.action?.href === 'string' ? this.action.href.trim() : ''
-			const label = inLanguage(this.action?.label, this.languages?.current)
-			const primary = this.action?.appearance === 'primary'
-			// A visitor's action, such as requesting an environment, is gone
-			// once signed in (board commonground/PtStart draws none).
-			if (
-				label === ''
-				|| (this.action?.signedOutOnly === true && this.session)
-			) {
-				return null
-			}
-			if (route.startsWith('/') && !route.startsWith('//')) {
-				return { route, href: this.hrefFor(route), label, primary }
-			}
-			// Another site, such as the public site's request form: only an
-			// https address, opened as an ordinary link.
-			if (route === '' && /^https:\/\/[^/\s]+/.test(href)) {
-				return { route: '', href, label, primary }
-			}
-			return null
+			return brandActionLink(this.action, {
+				locale: this.languages?.current,
+				session: this.session,
+				hrefFor: (route) => this.hrefFor(route),
+			})
 		},
 	},
 
