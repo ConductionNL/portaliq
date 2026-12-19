@@ -59,7 +59,7 @@ class AccountClosing {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function close(string $subjectRef, string $reason): JSONResponse {
-		$user = $this->clerk->resolve();
+		$user = $this->clerk->requireClerk();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}

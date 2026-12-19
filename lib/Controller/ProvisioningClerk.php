@@ -60,7 +60,7 @@ class ProvisioningClerk {
 	 *
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
-	public function resolve(): IUser|JSONResponse {
+	public function requireClerk(): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user instanceof IUser && $this->mayProvision(user: $user) === true) {
 			return $user;
@@ -72,7 +72,7 @@ class ProvisioningClerk {
 		}
 
 		return new JSONResponse(['error' => $refusal['error']], $refusal['status']);
-	}//end resolve()
+	}//end requireClerk()
 
 	/**
 	 * Whether this user holds the provision action.
