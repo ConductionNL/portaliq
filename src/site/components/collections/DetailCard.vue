@@ -546,7 +546,10 @@ export default {
 			const entries = detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => !this.omit.includes(field.field))
-				.filter((field) => this.only.length === 0 || this.only.includes(field.field))
+				.filter(
+					(field) =>
+						this.only.length === 0 || this.only.includes(field.field),
+				)
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
@@ -648,7 +651,10 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
-				.filter((field) => this.only.length === 0 || this.only.includes(field.field))
+				.filter(
+					(field) =>
+						this.only.length === 0 || this.only.includes(field.field),
+				)
 				.map((field) =>
 					lineTable(this.collection, field.field, row, context),
 				)
