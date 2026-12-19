@@ -94,6 +94,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the soonest planned window is "Release 2026.12" on 18 December from 20:00 to 22:00
 - **WHEN** the overview renders
 - **THEN** the figure shows "18 dec" with "Release 2026.12, 20:00 tot 22:00" under it
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure note may be filled from the row its value comes from, never half' (node)
 - **AND** a planned window without an end shows "van je omgeving" instead
 
 #### Scenario: A figure counts open tickets
