@@ -112,6 +112,7 @@ Each case on the site's "My cases" page MUST show its status as the status's pub
 - GIVEN a case whose only status value is a uuid
 - WHEN the row renders
 - THEN it shows no status
+- @e2e exclude covered by tests/my-cases-page.spec.mjs 'a case status reads as its public label, never as a uuid' (node)
 
 ### Requirement: My cases MUST name each case's type (REQ-SMO-030)
 
@@ -233,8 +234,10 @@ An eHerkenning session that carries its company's KVK number SHALL also list, fr
 - **GIVEN** two employees of KVK 12345678, and a case the first filed with `portalParty` "kvk:12345678"
 - **WHEN** the second signs in with eHerkenning for that company and opens Mijn zaken
 - **THEN** the case is on the list
+- @e2e exclude covered by PortalCaseListReaderTest::testACompanySessionListsTheCasesFiledForItsCompany (phpunit)
 
 #### Scenario: A resident reads no company's cases
 - **GIVEN** a resident signed in with DigiD
 - **WHEN** they open Mijn zaken
 - **THEN** no collection is read by party
+- @e2e exclude covered by PortalCaseListReaderTest::testNoOtherSessionReadsByTheParty (phpunit)
