@@ -13,6 +13,7 @@ The contribution contract SHALL accept an `onCase` key on a create action, with 
 - **GIVEN** dossiq's `createBezwaar` with `crossRefs.againstCaseId` and `onCase: {crossRef: "againstCaseId", window: {from: "decisionSentAt", days: 42}}`
 - **WHEN** portaliq normalises the citizen contribution
 - **THEN** the action carries `onCase` with the same values
+- @e2e exclude covered by OnCaseConfigNormaliserTest::testAWellFormedDeclarationIsKept (phpunit)
 
 #### Scenario: A placement without its guard is dropped
 - **GIVEN** a create action with `onCase.crossRef: "caseId"` and no `crossRefs.caseId`
@@ -82,6 +83,7 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 - **GIVEN** a create request with `onCase` naming a case the resident cannot read
 - **WHEN** the request arrives
 - **THEN** the server answers 403 and nothing is stored
+- @e2e exclude covered by ContributionControllerOnCaseTest::testSomeoneElsesCaseIsRefused (phpunit)
 
 ### Requirement: The resident gets a receipt on the case page (REQ-COC-005)
 

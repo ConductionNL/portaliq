@@ -412,6 +412,7 @@ A roll-up portal SHALL sum its members' `zeroResultSearches` per term and their
 - **GIVEN** on one day the searches "parkeervergunning" (12 results), "parkeervergunnig" (0 results) twice and "hondenbelasting" (0 results) once
 - **WHEN** the day is rolled up
 - **THEN** `zeroResultSearches` SHALL hold "parkeervergunnig" with 2 and "hondenbelasting" with 1, and not "parkeervergunning"
+- @e2e exclude covered by TrafficRollupTest::testTwoTermsFoundNothing (phpunit)
 
 #### Scenario: An unknown count is not a zero
 - **GIVEN** a `search` event with a term and no result count
