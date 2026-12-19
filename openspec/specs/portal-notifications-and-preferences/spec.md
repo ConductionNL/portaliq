@@ -238,6 +238,7 @@ write only `read`, on the bearer's own notice.
 - **GIVEN** a case app that declares an inbox collection
 - **WHEN** the resident reads their inbox
 - **THEN** its messages and portaliq's own notices are in one list, newest first
+- @e2e exclude covered by PortalInboxReaderTest::testMergesInboxCollectionsAcrossAppsSortedByReceivedAtDesc (phpunit)
 
 ### Requirement: A receipt, a notification mail and a task notice are written in the portal's language only
 
@@ -572,6 +573,7 @@ whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on
 - GIVEN an inbox collection that names `messageFields.readAt`
 - WHEN a resident asks to mark one of its messages unread
 - THEN the answer is 409 `unread_not_supported` and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testMarkUnreadRefusesACollectionWithItsOwnReadDate (phpunit)
 
 ### Requirement: The message a split inbox opens by itself may count as read
 A split inbox whose portal sets `inboxSplit.readOnOpen` SHALL mark the message it opens by itself
@@ -611,6 +613,7 @@ lookup.
 - GIVEN a portalMessage of another resident with a file
 - WHEN Fenna asks for that file through the download route
 - THEN she gets 404 `not_found` and no byte of the file
+- @e2e exclude covered by ContributionControllerTest::testAForeignOwnMessageFileIs404 (phpunit)
 
 ### Requirement: A split inbox may filter by record and answer in the open message
 
