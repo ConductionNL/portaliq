@@ -14,6 +14,7 @@ The site's resident menu MUST put every contributed page that declares a `group`
 - AND dossiq's "Mijn uren" declares no group
 - WHEN a signed-in resident opens a `/mijn` page
 - THEN the menu shows "Mijn zaken en verzoeken" with both items, then "Dossiq" with "Mijn uren"
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'pages with the same group share one heading across apps, in the order they first appear' (node)
 
 #### Scenario: Two items of one name are told apart
 - GIVEN dossiq contributes "Mijn afspraken" in the group "Mijn zaken en verzoeken"

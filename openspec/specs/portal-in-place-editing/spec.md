@@ -72,6 +72,7 @@ stay the page's address, so a move never changes a link.
 - **GIVEN** the portal edit mode on `/over-ons`
 - **WHEN** the editor creates "Contact" under it with route `/over-ons/contact`
 - **THEN** a draft page with that parent and route exists and is not served publicly
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'an editor creates a page under another, as a draft the schema accepts' (node)
 
 #### Scenario: A published page cannot be deleted from the portal
 - **GIVEN** a published page

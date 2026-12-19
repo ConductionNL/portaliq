@@ -16,6 +16,7 @@ A form SHALL show "Hulp nodig?" when the portal or the form has help details. It
 - **WHEN** a resident has typed her request in step 1 and opens "Hulp nodig?"
 - **THEN** the dialog shows the phone number, opening hours and the desk
 - **AND** after Sluiten her text is still in the field
+- @e2e exclude covered by tests/form-help.spec.mjs 'help halfway the request shows the details, and the typed text is still there after Sluiten' (node)
 
 #### Scenario: A form with its own phone line
 - **WHEN** the form sets `help.phone` and the portal sets another
