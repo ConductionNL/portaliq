@@ -461,6 +461,7 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - GIVEN that account exists
 - WHEN the same event is dispatched again
 - THEN nothing is written and the same subjectRef is answered
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testASecondCallWritesNothing (phpunit)
 
 #### Scenario: Somebody else's account
 - GIVEN an account with subjectRef `training-deelnemer-151` in organisation `gemeente-x`, or a waiting account in `academie` for the same address under a minted subjectRef
@@ -472,6 +473,7 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - GIVEN a portal that offers only `digid`
 - WHEN the event names it
 - THEN it is refused as `mode_not_offered`
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testTheUserAndThePortalAreChecked (phpunit)
 
 ### Requirement: A portal written earlier in the same request is read fresh before a refusal
 
@@ -481,6 +483,7 @@ The published-portal list is memoised for the request, and an occ command is one
 - GIVEN the memoised list was read before the portal existed
 - WHEN an app asks for an account on that portal in the same request
 - THEN the portal is read fresh and the account is provisioned
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testAPortalWrittenEarlierInTheRequestIsReadFresh (phpunit)
 
 ### Requirement: A clerk may create an account for a register object (REQ-PIS-OBJ-001)
 
@@ -647,3 +650,4 @@ MUST be handled as before.
 - GIVEN no published portal with slug `elders`, and a published portal bound to no organisation
 - WHEN an app dispatches the event naming either portal and no organisation
 - THEN it is refused as `unknown_portal` and `no_organisation` respectively, and nothing is written
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testWithoutAnOrganisationAnUnboundPortalIsRefused (phpunit)

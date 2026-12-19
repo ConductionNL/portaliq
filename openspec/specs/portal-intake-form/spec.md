@@ -479,6 +479,7 @@ The portal MUST accept a submit to a form whose portal, binding and form ask no 
 - **GIVEN** a binding whose destination names `answersAt: intakeAnswers`
 - **WHEN** the form is sent
 - **THEN** the destination receives the form's answers as one object at `intakeAnswers`, and the tracking fields stay flat
+- @e2e exclude covered by DestinationMappingTest::testAnswersAtGathersTheAnswersIntoOneObject (phpunit)
 
 #### Scenario: A form that asks a sign-in still refuses
 - **GIVEN** the Buurtfeest form, which asks a sign-in
