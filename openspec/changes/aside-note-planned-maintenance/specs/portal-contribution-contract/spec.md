@@ -33,8 +33,10 @@ through the subject-scoped read; signed out it MUST read nothing.
 - **GIVEN** a planned window on Sunday 20 December at 02.00 updating Nextcloud to 33.0.2 with 10 minutes downtime
 - **WHEN** the page is in Dutch
 - **THEN** the line reads 'Gepland: zo 20 dec 02.00 uur, update naar 33.0.2, 10 minuten.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'the line reads as the board in Dutch and English' (node)
 
 #### Scenario: nothing planned
 
 - **GIVEN** only completed or cancelled windows
 - **THEN** the line reads 'Geen onderhoud gepland.'
+- @e2e exclude covered by tests/own-maintenance.spec.mjs 'no window says nothing is planned' (node)
