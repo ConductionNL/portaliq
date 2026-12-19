@@ -23,6 +23,7 @@ SHALL be no default, first or fallback portal.
 - **GIVEN** a request whose host matches no portal
 - **THEN** the response is 404
 - **AND** no portal's name, theme, logo or content appears in it
+- @e2e exclude covered by PortalResolverTest::testAnUnknownHostDoesNotFallBackToAnySite and ContentControllerTest::testAnUnresolvedSiteIsNotFound (phpunit)
 
 #### Scenario: A client-supplied host header does not select a portal
 
@@ -30,6 +31,7 @@ SHALL be no default, first or fallback portal.
   while the trusted proxy reports the real one
 - **WHEN** the portal is resolved
 - **THEN** the trusted value decides
+- @e2e exclude covered by PortalResolverTest::testAForgedHostHeaderSelectsNoDomainAndNoPortal (phpunit)
 
 #### Scenario: Two portals on one installation stay separate
 
@@ -37,6 +39,7 @@ SHALL be no default, first or fallback portal.
 - **WHEN** each domain is requested
 - **THEN** each returns its own page, and neither page is reachable from the
   other's domain by any request parameter
+- @e2e exclude covered by PortalResolverTest::testEachHostResolvesToItsOwnSite (phpunit)
 
 ### Requirement: A custom domain MUST be verified before it serves
 
@@ -50,6 +53,7 @@ be re-checked periodically, and a removed record SHALL eventually unbind.
 - **GIVEN** a domain resolving to Portaliq with no verification record
 - **WHEN** it is requested
 - **THEN** it returns 404
+- @e2e exclude covered by PortalResolverTest::testAnUnverifiedDomainDoesNotResolve (phpunit)
 
 #### Scenario: Verification succeeds when the record is present
 
@@ -58,6 +62,7 @@ be re-checked periodically, and a removed record SHALL eventually unbind.
 - **THEN** the domain becomes active
 - **AND** this positive case is tested alongside the negative one, so a
   permanently-failing verifier cannot pass for a working one
+- @e2e exclude covered by PortalResolverTest::testAVerifiedHostResolves (phpunit)
 
 #### Scenario: A tenant cannot bind a domain it does not control
 
