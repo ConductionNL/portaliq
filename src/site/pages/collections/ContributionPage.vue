@@ -1186,6 +1186,8 @@ export default {
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
 		homeHeading: { type: Boolean, default: false },
+		/** Whether the portal's side-column notes stay off (the declared overview that has its own side column). */
+		withoutAsideNotes: { type: Boolean, default: false },
 		/** The navigation entry: `key`, `label`, `page`, `contribution`. */
 		entry: { type: Object, default: null },
 		/** The page, when no entry carries it. */
@@ -1449,6 +1451,17 @@ export default {
 		},
 
 		/**
+		 * The portal's notes this page may draw in its side column: none on a
+		 * block of the declared overview that lays out its own side column.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+		 */
+		asideNoteSource() {
+			return this.withoutAsideNotes ? [] : this.portal?.blockNotes
+		},
+
+		/**
 		 * The portal's notes for the side column, for the blocks on screen.
 		 *
 		 * @return {Array<object>}
@@ -1465,7 +1478,7 @@ export default {
 			)
 			return (
 				asideNotesFor(
-					this.portal?.blockNotes,
+					this.asideNoteSource,
 					{
 						app: this.currentContribution?.app || '',
 						blocks: this.visibleBlocks.map((item) => ({

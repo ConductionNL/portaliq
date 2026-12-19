@@ -61,7 +61,12 @@ class CollectionFieldConfigNormaliser {
 	/**
 	 * The render kinds a line column or a total may ask for.
 	 */
-	private const LINE_RENDERS = ['text', 'number', 'currency', 'date'];
+	private const LINE_RENDERS = ['text', 'number', 'currency', 'date', 'chip'];
+
+	/**
+	 * The tones a `chip` column may give a value: the data badge's states.
+	 */
+	private const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info'];
 
 	/**
 	 * The most columns, and the most totals, a line field keeps.
@@ -265,7 +270,7 @@ class CollectionFieldConfigNormaliser {
 		}
 
 		if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
-			$line['render'] = $item['render'];
+			$line = $this->withRender(line: $line, item: $item);
 		}
 
 		if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
@@ -274,4 +279,34 @@ class CollectionFieldConfigNormaliser {
 
 		return $line;
 	}//end lineEntry()
+
+	/**
+	 * A line entry with its known render; a `chip` column also keeps its
+	 * words per value (`valueLabels`) and its tone per value (`tones`, a known
+	 * tone per value key, at most one hundred).
+	 *
+	 * @param array<string, mixed> $line The entry so far.
+	 * @param array<mixed>         $item The declared entry.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	private function withRender(array $line, array $item): array {
+		$line['render'] = $item['render'];
+		if ($item['render'] !== 'chip') {
+			return $line;
+		}
+
+		$line  = (new ValueLabelsNormaliser())->apply(entry: $line, source: $item);
+		$tones = array_filter(
+			array_slice((array) ($item['tones'] ?? []), 0, 100, true),
+			fn (mixed $tone): bool => in_array($tone, self::CHIP_TONES, true)
+		);
+		if ($tones !== []) {
+			$line['tones'] = array_combine(array_map('strval', array_keys($tones)), $tones);
+		}
+
+		return $line;
+	}//end withRender()
 }//end class

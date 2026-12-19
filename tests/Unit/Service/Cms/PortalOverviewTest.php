@@ -346,7 +346,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'detail', 'collection', 'tasks', 'inbox'],
+				['greeting', 'figures', 'detail', 'collection', 'collection', 'inbox'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [

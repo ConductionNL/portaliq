@@ -724,8 +724,26 @@
 				}
 			},
 			{
-				"type": "tasks",
-				"place": "aside"
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientMaintenance",
+				"label": "Volgende stap",
+				"labels": {
+					"en": "Next step"
+				},
+				"display": "list",
+				"place": "aside",
+				"limit": 1,
+				"rows": {
+					"titleTemplate": "{title}",
+					"subtitleTemplate": "{changes}"
+				},
+				"where": {
+					"field": "status",
+					"in": [
+						"planned"
+					]
+				}
 			},
 			{
 				"type": "inbox",
