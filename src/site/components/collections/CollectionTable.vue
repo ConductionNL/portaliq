@@ -170,13 +170,13 @@
 						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
-							:value="row[column.field]"
+							:value="fieldValue(row, column.field)"
 							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
-							:value="String(row[column.field] ?? '')"
+							:value="String(fieldValue(row, column.field) ?? '')"
 							:column="column"
 							compact
 							:open="openQr === qrKey(row, column)"
@@ -263,6 +263,7 @@ import {
 import {
 	badgeModifier,
 	deriveColumns,
+	fieldValue,
 	formatCell,
 	rowColumn,
 	rowIdOf,
@@ -464,13 +465,15 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
+		fieldValue,
+
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
 		},
 
 		cellText(row, column) {
-			return formatCell(row?.[column.field], column.render, {
+			return formatCell(fieldValue(row, column.field), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
@@ -478,7 +481,7 @@ export default {
 		},
 
 		badge(row, column) {
-			return badgeModifier(row?.[column.field])
+			return badgeModifier(fieldValue(row, column.field))
 		},
 
 		/**

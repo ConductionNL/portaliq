@@ -52,6 +52,13 @@ class PortalFieldProjector {
 	public const TRANSLATIONS_FIELD = 'portalTranslations';
 
 	/**
+	 * The envelope members a declaration may name one by one as `@self.<member>`.
+	 *
+	 * @var list<string>
+	 */
+	private const ENVELOPE_MOMENTS = ['updated', 'created'];
+
+	/**
 	 * The reader's language, once worked out for this request; null until then.
 	 *
 	 * @var string|null
@@ -130,14 +137,49 @@ class PortalFieldProjector {
 		}
 
 		$projected = [];
-		foreach ($this->fieldWhitelist(fields: $fields) as $field) {
+		$whitelist = $this->fieldWhitelist(fields: $fields);
+		foreach ($whitelist as $field) {
 			if (array_key_exists($field, $row) === true) {
 				$projected[$field] = $row[$field];
 			}
 		}
 
-		return $this->inReaderLanguage(row: $this->preserveIdentifiers(row: $row, projected: $projected));
+		$projected = $this->preserveIdentifiers(row: $row, projected: $projected);
+
+		return $this->inReaderLanguage(row: $this->withEnvelopeMoments(row: $row, projected: $projected, whitelist: $whitelist));
 	}//end projectRow()
+
+	/**
+	 * Keep the envelope moments a declaration names one by one
+	 * (`@self.updated`, `@self.created`): a client table shows when a record
+	 * last changed (board conduction/PtTickets "Laatste update") without the
+	 * rest of the envelope (owner, organisation, register) leaving the server.
+	 * Only these two members can be named; any other `@self.<member>` stays out.
+	 *
+	 * @param array<string, mixed> $row       The original verified row.
+	 * @param array<string, mixed> $projected The projection with identifiers preserved.
+	 * @param array<int, string>   $whitelist The declared field names.
+	 *
+	 * @return array<string, mixed> The projection with the named moments.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+	 */
+	private function withEnvelopeMoments(array $row, array $projected, array $whitelist): array {
+		$self = $row['@self'] ?? null;
+		if (is_array($self) === false || in_array('@self', $whitelist, true) === true) {
+			return $projected;
+		}
+
+		foreach (self::ENVELOPE_MOMENTS as $member) {
+			if (in_array('@self.'.$member, $whitelist, true) === true && array_key_exists($member, $self) === true) {
+				$kept = $projected['@self'] ?? [];
+				$kept[$member] = $self[$member];
+				$projected['@self'] = $kept;
+			}
+		}
+
+		return $projected;
+	}//end withEnvelopeMoments()
 
 	/**
 	 * The row in the reader's language: a field the row shows takes its words

@@ -866,6 +866,7 @@ export function meterPausedNote(value, { locale }) {
 }
 
 const RENDERED = {
+	recent: (value, { locale }) => recentMoment(value, locale),
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
@@ -883,6 +884,75 @@ const RENDERED = {
 			return String(value)
 		}
 	},
+}
+
+/**
+ * A row's value for a column's `field`: its own property, or for
+ * `@self.updated` and `@self.created` that member of the record's envelope
+ * (a collection that names it in its `fields` keeps it).
+ *
+ * @param {object|null} row The row.
+ * @param {string} field The column's field.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function fieldValue(row, field) {
+	const name = String(field ?? '')
+	if (name.startsWith('@self.')) {
+		return row?.['@self']?.[name.slice('@self.'.length)]
+	}
+	return row?.[name]
+}
+
+/**
+ * A moment as a list reads when it was last touched (board
+ * conduction/PtTickets "Laatste update"): today or yesterday as that day's
+ * word with the time ("Vandaag 09:40", "Gisteren 16:12"), an older moment as
+ * its day and month ("8 december"), with the year when it is not this year.
+ *
+ * @param {unknown} value The moment.
+ * @param {string} locale The page language.
+ * @param {Date} [now] The present, for tests.
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function recentMoment(value, locale, now = new Date()) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		const days = Math.round((dayStart(now) - dayStart(date)) / 86400000)
+		if (days === 0 || days === 1) {
+			const word = new Intl.RelativeTimeFormat(locale, {
+				numeric: 'auto',
+			}).format(-days, 'day')
+			const time = date.toLocaleTimeString(locale, {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
+			return `${word.charAt(0).toLocaleUpperCase(locale) + word.slice(1)} ${time}`
+		}
+		const sameYear = date.getFullYear() === now.getFullYear()
+		return date.toLocaleDateString(
+			locale,
+			sameYear
+				? { day: 'numeric', month: 'long' }
+				: { day: 'numeric', month: 'long', year: 'numeric' },
+		)
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * The start of a moment's local day, in milliseconds.
+ *
+ * @param {Date} date The moment.
+ * @return {number}
+ */
+function dayStart(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 }
 
 /**

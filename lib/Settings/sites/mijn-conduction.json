@@ -988,6 +988,7 @@
 					"priority",
 					"status",
 					"agreement",
+					"@self.updated",
 					"handlerName"
 				],
 				"rows": {
