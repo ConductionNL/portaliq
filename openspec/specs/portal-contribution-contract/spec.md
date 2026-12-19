@@ -5005,6 +5005,19 @@ language.
 - **GIVEN** a collection whose fields name `@self.owner`
 - **WHEN** a row is projected
 - **THEN** its `@self` carries only `id` and `uuid`
+### Requirement: A rows note may carry a line under each row
+
+In a side-column note with `display: rows`, a line MAY hold a second ` | `.
+The words after it SHALL read as a short line under the row's head and the
+words beside it; a line with one ` | ` reads as before. The note's `counts`
+SHALL fill placeholders in that line as in the rest of the note.
+
+#### Scenario: The first response line in Je afspraken
+
+- **GIVEN** mijn-conduction's "Je afspraken" note with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand` and `replyTime` averaging occurredAt to firstResponseAt this month
+- **AND** two tickets this month answered after 60 and 140 minutes
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 
 ## Non-Functional Requirements
 
