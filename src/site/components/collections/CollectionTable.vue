@@ -170,13 +170,13 @@
 						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
-							:value="row[column.field]"
+							:value="fieldValue(row, column.field)"
 							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
-							:value="String(row[column.field] ?? '')"
+							:value="String(fieldValue(row, column.field) ?? '')"
 							:column="column"
 							compact
 							:open="openQr === qrKey(row, column)"
@@ -193,6 +193,15 @@
 						<template v-else>
 							{{ cellText(row, column) }}
 						</template>
+						<!-- The line under a row's first cell, from the table's
+						     `rows.subtitleTemplate` (board conduction/PtTickets:
+						     "T-2026-0871 · OpenCatalogi" under the ticket's title). -->
+						<span
+							v-if="columnIndex === 0 && cellLineOf(row) !== ''"
+							class="pq-collection-table__cell-line"
+							data-testid="collection-table-cell-line"
+							>{{ cellLineOf(row) }}</span
+						>
 					</td>
 					<td
 						v-if="actions.length > 0"
@@ -254,6 +263,7 @@ import {
 import {
 	badgeModifier,
 	deriveColumns,
+	fieldValue,
 	formatCell,
 	rowColumn,
 	rowIdOf,
@@ -313,6 +323,11 @@ export default {
 		rowsLayout: { type: Object, default: null },
 		/** Draw the list as tiles, three to a row (a portal's `display: tiles`). */
 		tiles: { type: Boolean, default: false },
+		/**
+		 * How the table's rows read under their first cell, when drawn as a
+		 * table: `{subtitleTemplate, subtitleTemplates}`. Null draws no line.
+		 */
+		cellLine: { type: Object, default: null },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -401,6 +416,21 @@ export default {
 			return this.columns.map((column) => rowColumn(column, row))
 		},
 
+		/**
+		 * The line under a row's first cell, or '' without a template or when
+		 * a field it names has no value.
+		 *
+		 * @param {object} row The row.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(row) {
+			if (!this.cellLine) {
+				return ''
+			}
+			return subtitleOf(row, this.cellLine, this.collection, this.locale)
+		},
+
 		keyOf(row, index) {
 			return rowIdOf(row) || `row-${index}`
 		},
@@ -435,21 +465,39 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
+		fieldValue,
+
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
 		},
 
+		/**
+		 * A cell's text, its column's field read from the row (an envelope moment too).
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		cellText(row, column) {
-			return formatCell(row?.[column.field], column.render, {
+			return formatCell(fieldValue(row, column.field), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
 			})
 		},
 
+		/**
+		 * A badge cell's tone, from its column's field.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		badge(row, column) {
-			return badgeModifier(row?.[column.field])
+			return badgeModifier(fieldValue(row, column.field))
 		},
 
 		/**
@@ -688,6 +736,16 @@ export default {
 
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* The line under a row's first cell reads as the list's meta line. */
+.pq-collection-table__cell-line {
+	display: block;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
 }
 
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")

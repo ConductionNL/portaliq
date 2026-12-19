@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Portaliq",
-        "version": "0.3.0-beta.7",
+        "version": "0.3.0-beta.8",
         "description": "The JSON API of Portaliq, the portal app for Nextcloud: portals and their pages, content, news, events and activities, messages and newsletters, proposals and polls, invitations and access requests, staff tools, traffic insight and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Portaliq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -775,6 +775,61 @@
                                     "reason": {
                                         "type": "string",
                                         "description": "Why it is withdrawn."
+                                    }
+                                },
+                                "required": [
+                                    "subjectRef"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/accounts/close": {
+            "post": {
+                "operationId": "portal-account-admin-close",
+                "summary": "Close an active account, with the reason on the row",
+                "description": "Close an active account, with the reason on the row, and revoke every live session of it. Behind the same right as void. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subjectRef": {
+                                        "type": "string",
+                                        "description": "The account to close."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "description": "Why it is closed."
                                     }
                                 },
                                 "required": [
@@ -9155,6 +9210,102 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/sites/{portal}/reload": {
+            "post": {
+                "operationId": "site-reload-reload",
+                "summary": "Load a portal's shipped site definition again",
+                "description": "Objects nobody changed since the install take the new definition; objects staff edited are kept and listed under `edited`. Objects installed before fingerprints were kept are listed under `unrecorded` and kept, unless `unrecorded` is `replace`. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "setup"
+                ],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The portal's slug.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9\\-]+$"
+                        }
+                    },
+                    {
+                        "name": "unrecorded",
+                        "in": "query",
+                        "required": false,
+                        "description": "`keep` (default) or `replace`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "keep",
+                                "replace"
+                            ],
+                            "default": "keep"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The site was loaded again.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "`unrecorded` is neither keep nor replace.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No shipped site defines this portal.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "OpenRegister is not available.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }

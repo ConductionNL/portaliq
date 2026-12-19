@@ -4105,13 +4105,65 @@ other block type is left out. The site MUST then draw the block's rows as a list
 (else the first column's text), the line under it, and on the right the amount as currency over a
 pill with the status in the collection's words and its tone. A row MUST open its record as the
 table's does and the open row MUST be marked; the collection's lead and sums stay; row actions stay on
-the record's card. Without `display: list` the block stays a table.
+the record's card. Without `display: list` the block stays a table, which MAY still draw a line under
+its first cell from the same `rows` (next requirement).
 
 #### Scenario: board zuidwaard/PtInvoices, Al je facturen
 - **GIVEN** Mijn Zuidwaard lays out shillinq's `salesInvoices` collection block as `display: list`, `place: aside`, labelled "Al je facturen", with `titleTemplate` `{invoiceLines.0.itemName}`, `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for a paid invoice "factuur {invoiceNumber} · {invoiceDate}", `amountField` `grossAmount` and `statusField` `lifecycleState`
 - **WHEN** Wilma opens Facturen
 - **THEN** the side column lists each invoice by what it is for with its number and dates under it, and its amount over its status pill ("Open", "Betaald")
 - **AND** "Betaald tot nu toe" still closes the list, and picking an invoice opens it in the main column
+
+### Requirement: A collection table may draw a line under its first cell
+
+A `blockLayout` entry for a `collection` block drawn as a table (no `display: list` or `tiles`) MAY
+give `rows` with a `subtitleTemplate`, `subtitleTemplates` per stored status and their
+`translations`, kept by the shell as for a list. The site MUST then draw, under the text of each row's
+first cell, that row's line in the page language, filled as a list's line is: a `{field}` reads in the
+collection's words or as a date, and a ` · ` part whose field has no value is left out. The other
+cells, the columns and the row's button MUST stay as they are; without a sentence no line is drawn.
+
+#### Scenario: board conduction/PtTickets, reference and app under the title
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table on the tickets page with `rows.subtitleTemplate` "{reference} · {category}"
+- **WHEN** Fatima opens Tickets
+- **THEN** under "Woo-publicatie blijft hangen op indexeren" stands "T-2026-0871 · OpenCatalogi", in the first cell only
+- **AND** a ticket without a reference shows only its app there
+
+### Requirement: A collection table may offer choice filters
+
+A `blockLayout` entry for a `collection` block MAY give `filters`: at most five `{field, label,
+labels?}`, `labels` per language code. The shell MUST keep only well-formed field names with a label,
+each field once, and leave `filters` out on any other block type. The site MUST draw, over the table
+and beside its search field, one select per filter: its first choice reads the filter's label in the
+page language and keeps every row; the other choices are the values the block's rows hold in that
+field, each once, in the collection's words, in text order. Choosing a value MUST narrow the table to
+the rows holding it, together with the chosen tab, the search and the other filters; the tabs keep
+counting every row. A filter names no values itself, so a portal never offers a value the app does
+not hold.
+
+#### Scenario: board conduction/PtTickets, Alle apps and Prioriteit
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `filters` `category` "Alle apps" and `priority` "Prioriteit"
+- **WHEN** Fatima opens Tickets and chooses "OpenCatalogi" under "Alle apps"
+- **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
+- **AND** choosing "Alle apps" again shows every ticket of the chosen tab
+
+### Requirement: A collection table may offer an export of its rows
+
+A `blockLayout` entry for a `collection` block MAY give `export: {label, labels?}`, `labels` per language
+code. The shell MUST keep it only with a label, and leave it out on any other block type. The site MUST
+draw a button with the label in the page language over the table, beside its search field and filters.
+Pressing it MUST download a CSV file named after the table, holding every row the chosen tab, the search
+and the filters keep (not only the first rows the table shows), in the table's order, with a header line
+of the table's column labels and each cell in the words the table writes it. The file starts with a byte
+order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
+holds, so it never shows a field the collection does not project.
+
+#### Scenario: board conduction/PtTickets, Exporteren
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
+- **AND** Fatima chose the tab "Open" and "OpenCatalogi" under "Alle apps"
+- **WHEN** she presses "Exporteren"
+- **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
+- **AND** a priority reads in the words the table shows, not its stored value
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
@@ -4928,6 +4980,45 @@ count out.
 - **GIVEN** the same note and a mean of 50 hours
 - **WHEN** the ticket list opens in Dutch
 - **THEN** the note reads "2d 2u"
+
+### Requirement: A collection may show when a record last changed
+
+A collection's `fields` MAY name `@self.updated` or `@self.created`. The
+projection SHALL then keep that one member of the record's envelope beside its
+`id`/`uuid`, and nothing else of the envelope; any other `@self.<member>` SHALL
+stay out. A column MAY name the same path as its `field`, and its cell SHALL
+read that member. A column with `render: recent` SHALL read a moment of today
+or yesterday as that day's word with the time ("Vandaag 09:40", "Gisteren
+16:12") and an older moment as its day and month ("8 december"), in the page
+language.
+
+#### Scenario: The ticket list shows the last update
+
+- **GIVEN** pipelinq's `clientRequests` collection declaring `@self.updated` in its fields and a column `{field: "@self.updated", label: "Laatste update", render: "recent"}`
+- **AND** a ticket last saved today at 09:40
+- **WHEN** a contact opens the ticket list on mijn-conduction in Dutch (board conduction/PtTickets)
+- **THEN** the "Laatste update" cell reads "Vandaag 09:40"
+- **AND** the row the page receives carries `@self` with `id`, `uuid` and `updated` only
+
+#### Scenario: Another envelope member is not kept
+
+- **GIVEN** a collection whose fields name `@self.owner`
+- **WHEN** a row is projected
+- **THEN** its `@self` carries only `id` and `uuid`
+
+### Requirement: A rows note may carry a line under each row
+
+In a side-column note with `display: rows`, a line MAY hold a second ` | `.
+The words after it SHALL read as a short line under the row's head and the
+words beside it; a line with one ` | ` reads as before. The note's `counts`
+SHALL fill placeholders in that line as in the rest of the note.
+
+#### Scenario: The first response line in Je afspraken
+
+- **GIVEN** mijn-conduction's "Je afspraken" note with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand` and `replyTime` averaging occurredAt to firstResponseAt this month
+- **AND** two tickets this month answered after 60 and 140 minutes
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 
 ## Non-Functional Requirements
 

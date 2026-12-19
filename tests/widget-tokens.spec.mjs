@@ -239,6 +239,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',
+		// board conduction/PtHome: the team rows, initials in a round mark;
+		// layout and tokens only.
+		'nlOwnPeople',
 		'nlProductFinder',
 		// home-and-theme-landing-pages: a card grid, a count grid and the
 		// subject page's picture; layout and tokens only.

@@ -361,6 +361,10 @@ class PortalShellTest extends TestCase {
 		$this->assertTrue(condition: $shell->project(portal: [])['ownAreaBreadcrumb']);
 		$this->assertTrue(condition: $shell->project(portal: ['ownAreaBreadcrumb' => 0])['ownAreaBreadcrumb']);
 		$this->assertFalse(condition: $shell->project(portal: ['ownAreaBreadcrumb' => false])['ownAreaBreadcrumb']);
+		// A portal may open its own area at its start (boards conduction/PtSignIn, PtHome); only a true does.
+		$this->assertFalse(condition: $shell->project(portal: [])['startsInOwnArea']);
+		$this->assertFalse(condition: $shell->project(portal: ['startsInOwnArea' => 1])['startsInOwnArea']);
+		$this->assertTrue(condition: $shell->project(portal: ['startsInOwnArea' => true])['startsInOwnArea']);
 		// The greeting's wording reaches the site (greeting-punctuation-and-date-case).
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingComma']);
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingDateCapitalised']);

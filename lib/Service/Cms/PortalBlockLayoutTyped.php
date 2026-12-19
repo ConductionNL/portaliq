@@ -37,6 +37,14 @@ use Closure;
  */
 final class PortalBlockLayoutTyped {
 	/**
+	 * A field name a block may pick or leave out: a property name, or one of the
+	 * envelope moments a collection may project (`@self.updated`, `@self.created`).
+	 *
+	 * @var string
+	 */
+	private const FIELD_NAME = '/^(?:[A-Za-z_][A-Za-z0-9_]{0,79}|@self\.(?:updated|created))$/';
+
+	/**
 	 * At most this many values in a detail block's `opensRow`.
 	 */
 	private const MAX_OPENS_ROW_VALUES = 20;
@@ -149,15 +157,13 @@ final class PortalBlockLayoutTyped {
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, mixed> The rows, tabs, behindButton or form, each only when kept.
+	 * @return array<string, mixed> The rows, tabs, search, columns, behindButton or form, each only when kept.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
-			return array_merge(
-				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
-				(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
-				(new PortalBlockLayoutSearch())->forEntry(entry: $entry)
-			);
+			return $this->collectionTable(entry: $entry);
 		}
 
 		if ($type !== 'action') {
@@ -262,6 +268,46 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
+	 * A collection table's rows, tabs, search field, filters, export button and picked columns.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The rows, tabs, search, filters, export and columns, each only when kept.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function collectionTable(array $entry): array {
+		return array_merge(
+			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
+			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
+			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
+			(new PortalBlockLayoutFilters())->forEntry(entry: $entry),
+			(new PortalBlockLayoutSearch())->forEntry(entry: $entry, key: 'export'),
+			$this->pickedColumns(columns: ($entry['columns'] ?? null))
+		);
+	}//end collectionTable()
+
+	/**
+	 * The collection's columns a collection table draws, in this order
+	 * (`columns`, board conduction/PtTickets): field names only, each once,
+	 * at most twenty.
+	 *
+	 * @param mixed $columns The list as stored.
+	 *
+	 * @return array<string, array<int, string>> The columns, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function pickedColumns(mixed $columns): array {
+		$names = $this->omitted(omit: $columns);
+		if ($names === []) {
+			return [];
+		}
+
+		return ['columns' => $names['omit']];
+	}//end pickedColumns()
+
+	/**
 	 * The fields a detail block leaves out (`omit`): field names only, each
 	 * once, at most twenty.
 	 *
@@ -278,7 +324,7 @@ final class PortalBlockLayoutTyped {
 
 		$names = [];
 		foreach ($omit as $name) {
-			if (is_string($name) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1 && in_array($name, $names, true) === false) {
+			if (is_string($name) === true && preg_match(self::FIELD_NAME, $name) === 1 && in_array($name, $names, true) === false) {
 				$names[] = $name;
 			}
 		}

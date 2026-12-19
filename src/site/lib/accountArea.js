@@ -261,3 +261,21 @@ function namedItemAt(items, route) {
 	)
 	return item ? { link: route, name: String(item.name).trim() } : null
 }
+
+/**
+ * Where the site's start should open instead, or '' to stay: a portal that
+ * sets `startsInOwnArea` has no public start of its own, so `/` opens the own
+ * area. Signed out that is the portal's sign-in page, signed in the overview
+ * (board conduction/PtSignIn and PtHome both stand at the portal's root).
+ *
+ * @param {object|null} site The site shell.
+ * @param {string} route The route on screen.
+ * @return {string} The route to replace it with, or ''.
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+ */
+export function startRedirect(site, route) {
+	if (site?.startsInOwnArea !== true) {
+		return ''
+	}
+	return route === '/' || route === '' ? ACCOUNT_ROUTE : ''
+}

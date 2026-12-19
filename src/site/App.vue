@@ -674,6 +674,7 @@ import {
 	accountRedirect,
 	loggedInAs,
 	pillLabel,
+	startRedirect,
 } from './lib/accountArea.js'
 import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
@@ -3393,6 +3394,12 @@ export default {
 		async loadRoute(route, { fresh = false } = {}) {
 			this.signInNeeded = false
 			this.subject = null
+			// A portal without a public start opens its own area at `/`.
+			const start = startRedirect(this.site, route)
+			if (start) {
+				this.replaceRoute(start)
+				route = start
+			}
 			if (this.openPagelessRoute(route)) {
 				return
 			}

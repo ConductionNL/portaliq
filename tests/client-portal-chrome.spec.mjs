@@ -157,3 +157,17 @@ test('mijn-conduction places the board PtHome buttons beside the greeting', asyn
 		['Ask for an app', 'New ticket'],
 	)
 })
+
+// Board conduction/PtSignIn stands at the portal's root: signed out, `/` is the
+// split sign-in page, signed in the overview (site-navigation, "A portal may
+// start in its own area").
+test('mijn-conduction starts in its own area', async () => {
+	const { startRedirect } = await import('../src/site/lib/accountArea.js')
+	const portal = read('lib/Settings/sites/mijn-conduction.json').portal
+	assert.equal(portal.startsInOwnArea, true)
+	assert.equal(portal.authentication.signInPage.layout, 'split')
+	assert.equal(startRedirect({ startsInOwnArea: true }, '/'), '/mijn')
+	assert.equal(startRedirect({ startsInOwnArea: true }, '/aanvragen'), '')
+	assert.equal(startRedirect({ startsInOwnArea: 'yes' }, '/'), '')
+	assert.equal(startRedirect(null, '/'), '')
+})

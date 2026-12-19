@@ -92,4 +92,23 @@ class PortalBlockLayoutTabsTest extends TestCase {
 			$this->assertCount(expectedCount: 1, haystack: $behind, message: $site);
 		}
 	}//end testTheClientPortalsKeepTheirTicketLayout()
+
+	/**
+	 * A collection table keeps the columns it picks as field names, each once; anything else is left out.
+	 *
+	 * @return void
+	 */
+	public function testACollectionTableKeepsTheColumnsItPicks(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'collection', 'collection' => 'clientRequests', 'columns' => ['title', 'priority', 'title', 'bad name', 7, 'status']],
+				['type' => 'collection', 'collection' => 'x', 'columns' => 'title'],
+				['type' => 'action', 'collection' => '', 'columns' => ['title']],
+			]
+		);
+
+		$this->assertSame(expected: ['title', 'priority', 'status'], actual: $out[0]['columns']);
+		$this->assertArrayNotHasKey(key: 'columns', array: ($out[1] ?? []));
+		$this->assertArrayNotHasKey(key: 'columns', array: ($out[2] ?? []));
+	}//end testACollectionTableKeepsTheColumnsItPicks()
 }//end class
