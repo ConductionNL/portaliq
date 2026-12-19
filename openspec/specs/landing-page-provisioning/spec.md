@@ -206,6 +206,7 @@ A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`
 - **GIVEN** the registration form whose destination is stackiq's organisation schema, which has no campaign fields
 - **WHEN** a visitor sends it
 - **THEN** the mapping holds the form's own fields and no campaign field
+- @e2e exclude covered by DestinationMappingTest::testCampaignFieldsGoOnlyWhereTheDestinationDeclaresThem (phpunit)
 
 ### Requirement: A landing-page form may post to an app endpoint on this instance (REQ-LFE-001)
 
@@ -216,17 +217,20 @@ A landing-page form's `destination` MAY name an `endpoint` instead of a `registe
 - **WHEN** a signed-out visitor fills in "Gemeente Voorbeeld", Gemeente, KvK number, contact name and e-mail and presses "Aanmelding versturen"
 - **THEN** stackiq's intake receives `{organisation: {name, type, registrationNumber, registrationContactName, registrationContactEmail, website, registrationStatus: "pending"}}` and the visitor sees the success screen
 - e2e: stackiq `tests/e2e/workflows/self-registration.spec.ts`
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop (phpunit)
 
 #### Scenario: A field the form does not declare never reaches the endpoint
 - **GIVEN** the same form
 - **WHEN** the submit body also carries `registrationStatus: "approved"` and `isAdmin: true`
 - **THEN** the endpoint receives `registrationStatus: "pending"` and no `isAdmin`
 - PHPUnit `ContributionControllerEndpointFormTest`
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop (phpunit)
 
 #### Scenario: An address on another host is refused
 - **GIVEN** a form whose destination names `endpoint: "https://example.org/register"`
 - **WHEN** the site's actions are built
 - **THEN** the form is not submittable and a warning names the form
+- @e2e exclude covered by FormSubmitActionsTest::testAnEndpointOnAnotherHostIsRefused (phpunit)
 
 ### Requirement: The endpoint's answer is the visitor's answer (REQ-LFE-002)
 
@@ -235,10 +239,12 @@ A 2xx answer of the endpoint SHALL be the success screen. A 400, 409 or 422 SHAL
 #### Scenario: The same organisation registers twice
 - **WHEN** the endpoint answers 400, 409 or 422 with "Deze organisatie is al aangemeld"
 - **THEN** the visitor sees that message and the answers stay in the form
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testADuplicateShowsTheEndpointsMessage (phpunit)
 
 #### Scenario: One visitor floods the form
 - **WHEN** one address submits past portaliq's anonymous limit
 - **THEN** portaliq answers 429 and the endpoint is not called
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheVisitorsLimitRunsBeforeAnyForward (phpunit)
 
 ### Requirement: An endpoint destination is checked and drained as such (REQ-LFE-003)
 
