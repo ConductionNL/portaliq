@@ -108,11 +108,13 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident who switched e-mail off for case changes
 - **WHEN** a handler changes their case status
 - **THEN** the inbox message is written and no e-mail is sent
+- @e2e exclude covered by PortalRecordChangeListenerTest::testStatusChangeWritesAMessageAndDispatches and NotificationDispatchJobTest::testKindEmailOffSendsNoEmail (phpunit)
 
 #### Scenario: Push on for messages
 - **GIVEN** a resident with a registered device who switched push on for new messages
 - **WHEN** a handler writes to them
 - **THEN** a push arrives, unless their quiet hours hold it back
+- @e2e exclude covered by NotificationDispatchJobTest::testKindPushOnSendsAPush and PushDeliveryServiceTest::testAPushDuringQuietHoursIsQueuedNotDropped (phpunit)
 
 #### Scenario: Another account's choices are out of reach
 - **GIVEN** a resident's session
