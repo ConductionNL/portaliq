@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PortalBlockNotes;
+use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use OCA\Portaliq\Service\Cms\PortalShell;
 use PHPUnit\Framework\TestCase;
 
@@ -374,14 +375,10 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts);
-			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'.
-			$expected = 3;
-			if ($site === 'mijn-commonground') {
-				$expected = 4;
-			}
-
-			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts), and the outage card;
+			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'. Its
+			// outage card went to the page head as a button (board commonground/PtTickets draws none).
+			$this->assertCount(expectedCount: 3, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
@@ -394,6 +391,23 @@ class PortalBlockNotesTest extends TestCase {
 
 			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
 			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
+			if ($site === 'mijn-commonground') {
+				$this->assertSame(expected: [], actual: $outages, message: $site);
+				$head = (new PortalPageHeads())->project(heads: $file['portal']['pageHeads'])['pipelinq:organisationRequests'];
+				$this->assertSame(
+					expected: [
+						['createRequest', 'Storing melden', 'Report an outage', 'danger'],
+						['createRequest', 'Ticket aanmaken', 'Create a ticket', 'primary'],
+					],
+					actual: array_map(
+						static fn (array $button): array => [$button['action'], $button['label'], $button['labels']['en'], $button['tone']],
+						$head['actions']
+					),
+					message: $site
+				);
+				continue;
+			}
+
 			$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
 			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 			if ($site === 'mijn-conduction') {

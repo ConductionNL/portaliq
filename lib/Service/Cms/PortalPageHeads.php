@@ -149,6 +149,27 @@ class PortalPageHeads {
 	 * @return array<string, mixed>|null The button.
 	 */
 	private function headAction(mixed $one): ?array {
+		$button = $this->headActionBase(one: $one);
+		if ($button === null) {
+			return null;
+		}
+
+		$labels = $this->headActionLabels(given: ($one['labels'] ?? null));
+		if ($labels !== []) {
+			$button['labels'] = $labels;
+		}
+
+		return array_merge($button, $this->headActionTone(tone: ($one['tone'] ?? null)));
+	}//end headAction()
+
+	/**
+	 * A button's action and words, trimmed, or null when either is missing.
+	 *
+	 * @param mixed $one One entry of the head's `actions`.
+	 *
+	 * @return array<string, string>|null The action and the label.
+	 */
+	private function headActionBase(mixed $one): ?array {
 		if (is_array($one) === false) {
 			return null;
 		}
@@ -159,18 +180,23 @@ class PortalPageHeads {
 			return null;
 		}
 
-		$button = ['action' => $action, 'label' => $label];
-		$labels = $this->headActionLabels(given: ($one['labels'] ?? null));
-		if ($labels !== []) {
-			$button['labels'] = $labels;
+		return ['action' => $action, 'label' => $label];
+	}//end headActionBase()
+
+	/**
+	 * A button's look, only when it is primary, secondary or danger.
+	 *
+	 * @param mixed $tone The button's `tone`.
+	 *
+	 * @return array<string, string> `['tone' => ...]`, or nothing.
+	 */
+	private function headActionTone(mixed $tone): array {
+		if (in_array($tone, ['primary', 'secondary', 'danger'], true) === true) {
+			return ['tone' => $tone];
 		}
 
-		if (in_array(($one['tone'] ?? null), ['primary', 'secondary', 'danger'], true) === true) {
-			$button['tone'] = $one['tone'];
-		}
-
-		return $button;
-	}//end headAction()
+		return [];
+	}//end headActionTone()
 
 	/**
 	 * A button's words per language, without empty or unkeyed entries.
