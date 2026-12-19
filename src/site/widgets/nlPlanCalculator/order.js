@@ -143,3 +143,55 @@ export function summaryRows(summary, locale = 'nl') {
 		{ label: words.purchaseNumber, value: summary.purchaseNumber || words.none },
 	]
 }
+
+/**
+ * The current subscription from the client's pipelinq contract, the row the
+ * contract card beside the invoices reads: its `valuePerInterval` is the
+ * monthly sum in euros. Null when the contract carries no usable amount, so
+ * the order page draws no sum rather than a guessed one.
+ *
+ * @param {object|null} contract The contract row.
+ * @return {{monthlyCents: number}|null} The current subscription.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function currentOf(contract) {
+	const value = contract?.valuePerInterval
+	const text = typeof value === 'string' ? value.trim() : value
+	if (
+		text === ''
+		|| text === null
+		|| text === undefined
+		|| typeof text === 'boolean'
+	) {
+		return null
+	}
+	const amount = Number(text)
+	if (!Number.isFinite(amount) || amount < 0) {
+		return null
+	}
+	return { monthlyCents: Math.round(amount * 100) }
+}
+
+/**
+ * The ticket the order writes for the operator (category order, Q4): the same
+ * title and body as PlanOrder::ticket() on the server, so what the page sends
+ * and what the server would write read the same.
+ *
+ * @param {object} summary The summary of orderSummary().
+ * @return {{category: string, title: string, body: string}} The ticket.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function ticketOf(summary) {
+	const body = [
+		`Organisation: ${summary.organisation}`,
+		`Purchase number: ${summary.purchaseNumber}`,
+		`Start: ${summary.start}`,
+		`Monthly sum: ${summary.beforeCents} -> ${summary.afterCents} cents`,
+		`First invoice (${summary.firstInvoice.month}): ${summary.firstInvoice.cents} cents`,
+	]
+	return {
+		category: 'order',
+		title: `Order ${summary.organisation}`,
+		body: body.join('\n'),
+	}
+}

@@ -10,10 +10,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	currentOf,
 	dayOf,
 	orderSummary,
 	prorated,
 	summaryRows,
+	ticketOf,
 } from '../src/site/widgets/nlPlanCalculator/order.js'
 
 function change (start) {
@@ -96,4 +98,29 @@ test('the summary rows name every line for the aside', () => {
 	)
 	assert.equal(en[6].value, 'None')
 	assert.equal(en[5].label, 'On the January 2027 invoice')
+})
+
+test('the current subscription is the monthly sum of the contract card, in cents (REQ-CPO-003)', () => {
+	assert.deepEqual(currentOf({ valuePerInterval: 1340 }), { monthlyCents: 134000 })
+	assert.deepEqual(currentOf({ valuePerInterval: '1340.50' }), { monthlyCents: 134050 })
+	assert.deepEqual(currentOf({ valuePerInterval: 0 }), { monthlyCents: 0 })
+	for (const value of [undefined, null, '', '  ', 'veel', -5, true, Number.NaN]) {
+		assert.equal(currentOf({ valuePerInterval: value }), null, `no sum from ${String(value)}`)
+	}
+	assert.equal(currentOf(null), null)
+})
+
+test('the order ticket reads as PlanOrder::ticket() writes it (REQ-CPO-003, Q4)', () => {
+	const summary = orderSummary({ monthlyCents: 134000 }, change('2026-12-17'))
+	assert.deepEqual(ticketOf(summary), {
+		category: 'order',
+		title: 'Order Noorderwaard',
+		body: [
+			'Organisation: Noorderwaard',
+			'Purchase number: NW-2026-0133',
+			'Start: 2026-12-17',
+			'Monthly sum: 134000 -> 142000 cents',
+			`First invoice (2026-12): ${summary.firstInvoice.cents} cents`,
+		].join('\n'),
+	})
 })
