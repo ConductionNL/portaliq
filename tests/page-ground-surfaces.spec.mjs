@@ -101,3 +101,14 @@ test('a page that holds only its aside is one column', () => {
 	assert.match(body, /part\.place === 'aside'/)
 	assert.match(body, /part\.place === 'main'/)
 })
+
+test('the tab count may be tinted by the set', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	const at = page.indexOf('.pq-contribution-page__tab-count {')
+	const rule = page.slice(at, page.indexOf('}', at))
+	assert.match(rule, /--nldesign-website-tab-count-background/)
+	assert.match(rule, /--nldesign-website-tab-count-color/)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+		.tokens
+	assert.equal(tokens['--nldesign-website-tab-count-background'], '#dce3f0')
+})
