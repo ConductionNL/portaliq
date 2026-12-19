@@ -7,8 +7,8 @@
  * or nothing.
  */
 
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
 import { brandActionLink } from '../src/site/components/chrome/brandAction.js'
 
 const ctx = { locale: 'nl', session: null, hrefFor: (route) => `/site${route}` }
