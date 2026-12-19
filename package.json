@@ -382,6 +382,7 @@
     "check:mijn-conduction-menu-stackiq": "node --test tests/mijn-conduction-menu-stackiq.spec.mjs",
     "check:link-rows": "node --test tests/link-rows.spec.mjs",
     "check:meter-render": "node --test tests/meter-render.spec.mjs",
+    "check:user-render": "node --test tests/user-render.spec.mjs",
     "check:own-maintenance": "node --test tests/own-maintenance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs"
   },
