@@ -11,6 +11,7 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"headerVariant": "single",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
 			"shillinq:salesInvoices": {
@@ -46,7 +47,11 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"notifications": "/mijn/inbox"
+			"notifications": "/mijn/inbox",
+			"signIn": {
+				"nl": "Inloggen",
+				"en": "Log in"
+			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
@@ -124,7 +129,21 @@
 					"id": "brand-header",
 					"widgetKey": "brandHeader",
 					"props": {
-						"lockup": true
+						"lockup": true,
+						"lockupWithoutRule": true,
+						"subtitle": {
+							"nl": "DAWO, zelf gehost",
+							"en": "DAWO, self-hosted"
+						},
+						"action": {
+							"label": {
+								"nl": "Omgeving aanvragen",
+								"en": "Request an environment"
+							},
+							"href": "https://commonground.nu/aanvragen",
+							"appearance": "primary",
+							"signedOutOnly": true
+						}
 					}
 				}
 			]

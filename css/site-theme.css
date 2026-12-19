@@ -940,6 +940,22 @@ body:has(.pq-site) {
 	text-decoration: none;
 }
 
+/* The signed-out way in as a plain link (headerTools.signIn, board
+   commonground/PtHeader "Inloggen"). */
+.pq-header-tools__sign-in {
+	background: none;
+	border-color: transparent;
+	color: var(--utrecht-link-color, var(--nldesign-color-primary));
+	font-weight: 700;
+	padding-inline: 0.5rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-tools__sign-in:hover {
+	text-decoration: underline;
+}
+
 .pq-header-tools__chip {
 	display: inline-flex;
 	align-items: center;

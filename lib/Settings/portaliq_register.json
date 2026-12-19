@@ -3851,7 +3851,8 @@
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
-                            "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."}
+                            "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
+                            "signIn": { "type": "object", "title": "Sign-in word", "description": "The signed-out way in as a plain link with this word, per language ({nl: Inloggen, en: Log in}); without it a visitor sees the filled account button." }
                         }
                     },
                     "pageHeads": {

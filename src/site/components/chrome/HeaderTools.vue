@@ -214,11 +214,20 @@
 		</div>
 		<a
 			v-else-if="accountLabel"
-			class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action pq-header-tools__account"
+			class="utrecht-button-link utrecht-button-link--html-a pq-header-tools__account"
+			:class="
+				signIn
+					? 'pq-header-tools__sign-in'
+					: 'utrecht-button-link--primary-action'
+			"
 			:href="accountHref"
 			data-testid="site-account-button"
 			@click.prevent="$emit('navigate', accountRoute)">
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<svg
+				v-if="!signIn"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false">
 				<path
 					:d="PERSON"
 					fill="none"
@@ -226,7 +235,11 @@
 					stroke-width="2.4"
 					stroke-linecap="round" />
 			</svg>
-			{{ accountLabel }}
+			<!-- A portal that names a sign-in word (headerTools.signIn) draws
+			     the way in as a plain link with that word, so the masthead's one
+			     action stays the only filled button (board commonground/PtHeader:
+			     "Inloggen"). -->
+			{{ signIn || accountLabel }}
 		</a>
 
 		<button
@@ -278,6 +291,8 @@ export default {
 		accountLabel: { type: String, default: '' },
 		/** The own area's route and address. */
 		accountRoute: { type: String, default: '/mijn' },
+		/** The signed-out way in as a plain link with this word; empty draws the account button with accountLabel. */
+		signIn: { type: String, default: '' },
 		accountHref: { type: String, default: '' },
 		/** The visitor's portal session, or null. */
 		session: { type: Object, default: null },

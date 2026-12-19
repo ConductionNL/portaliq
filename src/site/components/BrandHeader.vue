@@ -69,6 +69,7 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
 						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
@@ -253,12 +254,20 @@
 				     one way to the own area, the person chip, loaded on demand. -->
 				<!-- The block's one action, outlined, at the end of the masthead
 				     (header-utility-bar), such as a company's "Offerte aanvragen". -->
+				<!-- An action to another site (`href`) is a plain link; one in
+				     the site navigates in place. `appearance: primary` fills it
+				     (board commonground/PtHeader: "Omgeving aanvragen"). -->
 				<a
 					v-if="actionLink"
-					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-site__header-action"
+					class="utrecht-button-link utrecht-button-link--html-a pq-site__header-action"
+					:class="
+						actionLink.primary
+							? 'utrecht-button-link--primary-action'
+							: 'utrecht-button-link--secondary-action'
+					"
 					:href="actionLink.href"
 					data-testid="site-header-action"
-					@click.prevent="$emit('navigate', actionLink.route)">
+					@click="onAction">
 					{{ actionLink.label }}
 				</a>
 				<template v-if="designed && !utilityBar">
@@ -291,6 +300,7 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
 						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
@@ -532,8 +542,11 @@ export default {
 		 */
 		utilityLine: { type: [String, Object], default: '' },
 		/**
-		 * The masthead's one outlined action: `{label, route}`, the label as
-		 * text or per language; without both, none (header-utility-bar).
+		 * The masthead's one action: `{label, route}` in this site or
+		 * `{label, href}` to another site over https, the label as text or per
+		 * language, `appearance: 'primary'` to fill it, `signedOutOnly` to draw
+		 * it for visitors only; without a label and a place, none
+		 * (header-utility-bar).
 		 */
 		action: { type: Object, default: null },
 		/**
@@ -840,11 +853,45 @@ export default {
 				typeof this.action?.route === 'string'
 					? this.action.route.trim()
 					: ''
+			const href =
+				typeof this.action?.href === 'string' ? this.action.href.trim() : ''
 			const label = inLanguage(this.action?.label, this.languages?.current)
-			if (!route.startsWith('/') || route.startsWith('//') || label === '') {
+			const primary = this.action?.appearance === 'primary'
+			// A visitor's action, such as requesting an environment, is gone
+			// once signed in (board commonground/PtStart draws none).
+			if (
+				label === ''
+				|| (this.action?.signedOutOnly === true && this.session)
+			) {
 				return null
 			}
-			return { route, href: this.hrefFor(route), label }
+			if (route.startsWith('/') && !route.startsWith('//')) {
+				return { route, href: this.hrefFor(route), label, primary }
+			}
+			// Another site, such as the public site's request form: only an
+			// https address, opened as an ordinary link.
+			if (route === '' && /^https:\/\/[^/\s]+/.test(href)) {
+				return { route: '', href, label, primary }
+			}
+			return null
+		},
+	},
+
+	methods: {
+		/**
+		 * Opens the action: in place for a route of this site, as an ordinary
+		 * link for another site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		onAction(event) {
+			if (this.actionLink?.route) {
+				event.preventDefault()
+				this.$emit('navigate', this.actionLink.route)
+			}
 		},
 	},
 }

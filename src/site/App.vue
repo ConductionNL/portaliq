@@ -2039,6 +2039,7 @@ export default {
 			return headerToolsOf(this.site?.headerTools, {
 				t: this.t,
 				unread: this.unreadCount,
+				locale: this.locale,
 			})
 		},
 
