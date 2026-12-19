@@ -271,6 +271,7 @@ final class PortalBlockLayoutTyped {
 			(new PortalBlockLayoutRows())->forEntry(entry: $entry),
 			(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry),
+			(new PortalBlockLayoutFilters())->forEntry(entry: $entry),
 			$this->pickedColumns(columns: ($entry['columns'] ?? null))
 		);
 	}//end collectionTable()

@@ -46,10 +46,11 @@ test('the whole list, when opened, still leaves the first row out', () => {
 		'utf8',
 	)
 	// The opened list is the tab's rows (collection tabs, after the block's
-	// own `where`), sorted, without the rows the highlight already shows.
+	// own `where`, then its search and choice filters), sorted, without the
+	// rows the highlight already shows.
 	assert.match(
 		source,
-		/const rows = (?:rowsMatching\(\s*)?rowsInTab\(\s*item\.block\.tabs,\s*(?:rowsWhere\(\s*item\.block\.where,\s*)?this\.rowsOf\(item\)\)?,\s*this\.chosenTabs\[item\.index\],?\s*\)/,
+		/const (?:rows|matched) = (?:rowsMatching\(\s*)?rowsInTab\(\s*item\.block\.tabs,\s*(?:rowsWhere\(\s*item\.block\.where,\s*)?this\.rowsOf\(item\)\)?,\s*this\.chosenTabs\[item\.index\],?\s*\)/,
 	)
 	assert.match(
 		source,

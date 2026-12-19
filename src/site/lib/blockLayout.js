@@ -17,6 +17,7 @@
 
 import { kindRoutesIn } from '../components/collections/linkRows.js'
 import { actionFormIn } from './actionForm.js'
+import { filtersIn } from './tableFilters.js'
 
 /** Where a block may stand. `main` is where every block stands by default. */
 export const PLACES = ['top', 'main', 'aside']
@@ -380,13 +381,16 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	const tabs = tabsIn(entry.tabs, locale)
-	if (tabs) {
-		changed.tabs = tabs
+	// The tabs, the search field and the choice filters over the table.
+	const over = {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
 	}
-	const search = searchIn(entry.search, locale)
-	if (search) {
-		changed.search = search
+	for (const [key, value] of Object.entries(over)) {
+		if (value) {
+			changed[key] = value
+		}
 	}
 	applyColumns({ changed, entry })
 	// A list reads its rows; a table keeps their sentences for the line under

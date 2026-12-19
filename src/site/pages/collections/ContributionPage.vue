@@ -466,6 +466,38 @@
 								data-testid="contribution-page-search"
 								@input="searchTable(item, $event.target.value)" />
 						</div>
+						<!-- Choice filters over the rows (blockLayout `filters`, board
+				     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
+				     choice keeps every row, the others are the rows' own values. -->
+						<div
+							v-if="item.block.filters && groupsOf(item).length === 0"
+							class="pq-contribution-page__filters"
+							data-testid="contribution-page-filters">
+							<select
+								v-for="filter in item.block.filters"
+								:key="filter.field"
+								class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+								:aria-label="filter.label"
+								:value="chosenOf(item, filter.field)"
+								:data-testid="`contribution-page-filter-${filter.field}`"
+								@change="
+									chooseFilter(
+										item,
+										filter.field,
+										$event.target.value,
+									)
+								">
+								<option value="">
+									{{ filter.label }}
+								</option>
+								<option
+									v-for="choice in filterChoicesOf(item, filter)"
+									:key="choice.value"
+									:value="choice.value">
+									{{ choice.text }}
+								</option>
+							</select>
+						</div>
 						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 						<PdfDownloadButton
 							v-if="item.collection.exportPdf === true"
@@ -1076,6 +1108,7 @@ import {
 	recordHeadFor,
 	trailCurrentOf,
 } from '../../lib/recordHead.js'
+import { filterChoices, rowsChosen } from '../../lib/tableFilters.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1236,6 +1269,8 @@ export default {
 			chosenTabs: {},
 			// What the resident typed in a table's search field, per block.
 			searchQueries: {},
+			// The value each table's choice filters keep, per block and field.
+			chosenFilters: {},
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -2736,13 +2771,18 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const rows = rowsMatching(
+			const matched = rowsMatching(
 				rowsInTab(
 					item.block.tabs,
 					rowsWhere(item.block.where, this.rowsOf(item)),
 					this.chosenTabs[item.index],
 				),
 				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
+			const rows = rowsChosen(
+				matched,
+				item.block.filters,
+				this.chosenFilters[item.index],
 			)
 			if (this.expanded[item.index]) {
 				return {
@@ -3139,6 +3179,47 @@ export default {
 		 * @return {object|null}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
 		 */
+		/**
+		 * The value a table's choice filter keeps, '' for every row.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @return {string}
+		 */
+		chosenOf(item, field) {
+			return this.chosenFilters[item.index]?.[field] || ''
+		},
+
+		/**
+		 * Keep the rows with this value in a filter's field ('' keeps every row).
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @param {string} value The chosen value.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		chooseFilter(item, field, value) {
+			this.chosenFilters = {
+				...this.chosenFilters,
+				[item.index]: { ...this.chosenFilters[item.index], [field]: value },
+			}
+		},
+
+		/**
+		 * The values a choice filter offers: those the table's rows hold.
+		 *
+		 * @param {object} item The table block.
+		 * @param {{field: string}} filter The filter.
+		 * @return {Array<{value: string, text: string}>}
+		 */
+		filterChoicesOf(item, filter) {
+			return filterChoices(filter, this.rowsOf(item), {
+				collection: item.collection,
+				locale: this.lang,
+			})
+		},
+
 		cellLineOf(item) {
 			return cellLineIn(item.block, this.lang)
 		},
@@ -3415,6 +3496,18 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--pq-space-sm, 0.5rem);
+}
+
+.pq-contribution-page__filter {
+	inline-size: auto;
+	max-inline-size: 100%;
+}
+
 .pq-contribution-page__search {
 	margin-block: 0 var(--nldesign-spacing-md, 12px);
 }

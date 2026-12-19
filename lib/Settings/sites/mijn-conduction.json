@@ -843,7 +843,23 @@
 				],
 				"rows": {
 					"subtitleTemplate": "{reference} · {category}"
-				}
+				},
+				"filters": [
+					{
+						"field": "category",
+						"label": "Alle apps",
+						"labels": {
+							"en": "All apps"
+						}
+					},
+					{
+						"field": "priority",
+						"label": "Prioriteit",
+						"labels": {
+							"en": "Priority"
+						}
+					}
+				]
 			},
 			{
 				"type": "action",

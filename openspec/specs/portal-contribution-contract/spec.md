@@ -4129,6 +4129,24 @@ cells, the columns and the row's button MUST stay as they are; without a sentenc
 - **THEN** under "Woo-publicatie blijft hangen op indexeren" stands "T-2026-0871 · OpenCatalogi", in the first cell only
 - **AND** a ticket without a reference shows only its app there
 
+### Requirement: A collection table may offer choice filters
+
+A `blockLayout` entry for a `collection` block MAY give `filters`: at most five `{field, label,
+labels?}`, `labels` per language code. The shell MUST keep only well-formed field names with a label,
+each field once, and leave `filters` out on any other block type. The site MUST draw, over the table
+and beside its search field, one select per filter: its first choice reads the filter's label in the
+page language and keeps every row; the other choices are the values the block's rows hold in that
+field, each once, in the collection's words, in text order. Choosing a value MUST narrow the table to
+the rows holding it, together with the chosen tab, the search and the other filters; the tabs keep
+counting every row. A filter names no values itself, so a portal never offers a value the app does
+not hold.
+
+#### Scenario: board conduction/PtTickets, Alle apps and Prioriteit
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `filters` `category` "Alle apps" and `priority` "Prioriteit"
+- **WHEN** Fatima opens Tickets and chooses "OpenCatalogi" under "Alle apps"
+- **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
+- **AND** choosing "Alle apps" again shows every ticket of the chosen tab
+
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
 A `fieldConfigs` entry MAY carry `format: iban`; the normaliser MUST keep it, and the site MUST write
