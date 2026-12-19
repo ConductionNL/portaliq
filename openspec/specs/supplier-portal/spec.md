@@ -794,6 +794,7 @@ The site's own user-visible words SHALL come from an English-keyed bundle (`src/
 - **GIVEN** the locale is an unsupported value such as `fr`
 - **WHEN** the translator resolves its bundle
 - **THEN** it uses the English bundle, and no word renders empty
+- @e2e exclude covered by tests/site-i18n-bundles.spec.mjs 'an English or unknown locale reads the key itself' (node)
 
 ### Requirement: A contribution MUST be able to declare an endpoint-forwarding action
 
@@ -1047,6 +1048,7 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **WHEN** Pieter opens its row menu
 - **THEN** the menu has no "Opnieuw registreren"
 - **AND** a direct call to the endpoint answers 409 and writes nothing
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'Register again shows on a failed or pending row, never on a delivered one' (node) and SubmissionAdminControllerTest::testADeliveredRowIsRefused (phpunit)
 
 #### Scenario: A retry that fails leaves the row failed
 - **GIVEN** a failed submission whose receipt write throws again
