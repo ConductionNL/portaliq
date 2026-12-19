@@ -314,6 +314,21 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testATintToneIsKept()
 
 	/**
+	 * `tone: inverse` is kept as well (board conduction/PtTickets "Storing?
+	 * Bel direct.": a card on the primary colour with an accent button).
+	 *
+	 * @return void
+	 */
+	public function testAnInverseToneIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest', 'link' => ['label' => 'Meld een storing']],
+			]
+		);
+		$this->assertSame(expected: 'inverse', actual: $notes[0]['tone']);
+	}//end testAnInverseToneIsKept()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void

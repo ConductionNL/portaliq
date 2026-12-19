@@ -44,6 +44,11 @@ class PortalBlockNotes {
 	public const DISPLAYS = ['rows', 'terms', 'person'];
 
 	/**
+	 * The tones a note may take besides plain.
+	 */
+	public const TONES = ['tint', 'inverse'];
+
+	/**
 	 * The placeholders a note fills without a record: the signed-in person,
 	 * whom they act for, their registered address and their masked BSN.
 	 *
@@ -212,8 +217,11 @@ class PortalBlockNotes {
 
 		// `tone: tint`: in the side column among record cards, a card on the
 		// set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
-		if (($note['tone'] ?? null) === 'tint') {
-			$out['tone'] = 'tint';
+		// `tone: inverse`: a card on the set's primary colour, its words light
+		// and its button in the accent (board conduction/PtTickets "Storing?
+		// Bel direct.").
+		if (in_array(($note['tone'] ?? null), self::TONES, true) === true) {
+			$out['tone'] = $note['tone'];
 		}
 
 		// `at: top`: in the side column, above the blocks placed there (board

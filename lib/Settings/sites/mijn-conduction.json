@@ -1284,6 +1284,7 @@
 					"label": "Meld een storing"
 				},
 				"action": "createRequest",
+				"tone": "inverse",
 				"translations": {
 					"en": {
 						"title": "Outage? Call right away.",

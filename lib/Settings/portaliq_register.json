@@ -4325,9 +4325,10 @@
                                     "type": "string",
                                     "enum": [
                                         "plain",
-                                        "tint"
+                                        "tint",
+                                        "inverse"
                                     ],
-                                    "description": "How a side-column note stands among record cards: `plain` (the default, a card like the blocks beside it), or `tint`, a card on the set's tint with a border in the same colour (board kvk/PtStatus \"Wat andere organisaties nu doen\").",
+                                    "description": "How a side-column note stands among record cards: `plain` (the default, a card like the blocks beside it), `tint`, a card on the set's tint with a border in the same colour (board kvk/PtStatus \"Wat andere organisaties nu doen\"), or `inverse`, a card on the set's primary colour with its button in the accent (board conduction/PtTickets \"Storing? Bel direct.\").",
                                     "example": "tint"
                                 },
                                 "at": {
