@@ -34,6 +34,7 @@ Every mandate portaliq writes MUST store `onBehalfOf` as `kvk:` followed by 8 di
 - GIVEN staff grant an access request for company 87654321
 - WHEN the mandate is written
 - THEN its `onBehalfOf` is `kvk:87654321`
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit)
 
 ### Requirement: The represented party MUST see who may act for it (REQ-SMR-002)
 

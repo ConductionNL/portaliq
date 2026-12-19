@@ -218,6 +218,7 @@ name the group: it is configuration.
 - **GIVEN** portal `zuiddrecht` offers `nextcloud` and names `ondernemers` as its business group
 - **WHEN** `karin` is added to `ondernemers`, and later removed
 - **THEN** her `core`/`defaultapp` is `portaliq`, and after the removal it is gone unless she is still in a group a portal names
+- @e2e exclude covered by ResidentLandingListenerTest::testABusinessContactStartsOnPortaliqAndLeavesItWithTheGroup and ResidentLandingListenerTest::testABusinessContactInBothGroupsKeepsPortaliqAfterLeavingOne (phpunit)
 
 #### Scenario: The business group opens no registration link
 - **GIVEN** the registration app puts new users in `ondernemers`, the portal's business group
