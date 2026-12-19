@@ -140,6 +140,7 @@ rule under its heading, as between its notes.
 #### Scenario: A field the record does not hold
 - **WHEN** the record has no website
 - **THEN** the Contactgegevens card leaves the Website row out
+- @e2e exclude covered by tests/details-from-linked-record.spec.mjs 'a section leaves out its empty rows, and an empty section is left out' (node)
 
 #### Scenario: An account with a KvK number
 - **WHEN** an eHerkenning account with a KvK number opens My details
