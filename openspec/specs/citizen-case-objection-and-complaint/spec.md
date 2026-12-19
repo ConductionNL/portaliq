@@ -20,6 +20,7 @@ The contribution contract SHALL accept an `onCase` key on a create action, with 
 - **WHEN** portaliq normalises the contribution
 - **THEN** the action is kept without `onCase`
 - **AND** the case page offers no button for it
+- @e2e exclude covered by OnCaseConfigNormaliserTest::testAnUnknownCrossRefDropsTheKeyAndKeepsTheAction and CaseActionsResolverTest::testAContributionWithoutOnCaseListsNothing (phpunit)
 
 ### Requirement: The case page offers the actions the server lists (REQ-COC-002)
 

@@ -2627,6 +2627,7 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - GIVEN a summary whose template names `{bsn}`, which is not one of the action's fields
 - WHEN the contribution is normalised
 - THEN the action carries no summary
+- @e2e exclude covered by FormStepsApplyTest::testASummaryNamingAFieldTheActionDoesNotSendIsDropped (phpunit)
 
 #### Scenario: A date answer
 - GIVEN a summary with `{when}` and no phrase for it, on Monday 5 October 2026
@@ -2638,6 +2639,7 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - GIVEN an app that still declares the sentence object under `summary`
 - WHEN the contribution is normalised, or a stored contribution is upgraded
 - THEN the action carries the sentence under `answerSummary` and no object under `summary`
+- @e2e exclude covered by FormStepsApplyTest::testCreateActionKeepsSoundDeclarations and MoveActionSummarySentenceTest::testTheOldSentenceObjectMovesAndTheRecordFitsTheSchema (phpunit)
 
 ### Requirement: A card may say where its record stands today
 

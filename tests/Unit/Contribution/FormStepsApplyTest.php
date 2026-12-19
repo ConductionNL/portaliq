@@ -115,6 +115,27 @@ class FormStepsApplyTest extends TestCase {
 	}//end testTheWooEndpointActionKeepsItsStepsDraftAndConfirmation()
 
 	/**
+	 * A summary whose template names a field the action does not send is
+	 * dropped: the action carries no summary in either shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-placeholder-for-a-field-the-action-does-not-send
+	 */
+	public function testASummaryNamingAFieldTheActionDoesNotSendIsDropped(): void {
+		$normaliser = new FormStepsNormaliser();
+		foreach (['summary', 'answerSummary'] as $key) {
+			$out = $normaliser->applyToAction(['type' => 'create', $key => ['template' => 'Aanvraag van {naam}, bsn {bsn}']], ['naam', 'adres']);
+
+			$this->assertArrayNotHasKey('summary', $out, $key);
+			$this->assertArrayNotHasKey('answerSummary', $out, $key);
+		}
+
+		$kept = $normaliser->applyToAction(['type' => 'create', 'answerSummary' => ['template' => 'Aanvraag van {naam}']], ['naam', 'adres']);
+		$this->assertSame('Aanvraag van {naam}', $kept['answerSummary']['template'], 'the same summary over a sent field stays');
+	}//end testASummaryNamingAFieldTheActionDoesNotSendIsDropped()
+
+	/**
 	 * Draft retention is clamped to 1..90 days.
 	 *
 	 * @return void
