@@ -16,11 +16,13 @@ copy without a readable version MUST still fail.
 - GIVEN `js/` from `NODE_ENV=development webpack --config webpack.site.js`, where one chunk quotes the error in a comment and one chunk embeds Dexie
 - WHEN `npm run check:dexie` runs
 - THEN it exits 0 and reports one Dexie version across one chunk
+- @e2e exclude covered by tests/site-look/dexie-guard.spec.mjs 'a chunk that only quotes the error in a comment is no Dexie copy' (node)
 
 #### Scenario: Two versions
 - GIVEN two chunks embedding different Dexie versions
 - WHEN the guard runs
 - THEN it exits 1
+- @e2e exclude covered by tests/site-look/dexie-guard.spec.mjs 'two versions still fail' (node)
 
 ### Requirement: The admin entry loads what one page draws when that page draws it
 

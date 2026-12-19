@@ -41,6 +41,7 @@ scaffold and removed.
 - WHEN its annotations are inspected
 - THEN it MUST declare `scope` and `reach` explicitly
 - AND a read tool MUST carry `readOnlyHint: true` so hermiq's fail-closed classifier does not grant-lock it as write/destructive
+- @e2e exclude covered by PortaliqToolProviderTest::testEveryToolDeclaresScopeReachAndHints (phpunit)
 
 ### Requirement: A curated read-only dialect on the portal inbox
 The system MUST declare `x-openregister-mcp` on `portalMessage` with the `search` and `get` verbs only, `scope: 'read'`, `readOnlyHint: true`, and `search.filters` naming only real declared properties of the schema.
@@ -107,6 +108,7 @@ its refusal of `update`/`delete`.
 - GIVEN every `x-openregister-mcp` block in `lib/Settings/portaliq_register.json`
 - WHEN the derived catalog is built
 - THEN it MUST contain no derived tool id ending in `.create`, `.update` or `.delete`
+- @e2e exclude covered by McpDocumentationTest::testTheDerivedCatalogueStaysReadOnly (phpunit)
 
 ### Requirement: Every staff write action is a curated tool governed by scope and reach
 
@@ -185,12 +187,14 @@ portal visitors are not Nextcloud users; agents act for internal staff only.)
 - WHEN it is presented to any MCP listing or invocation path for `portaliq`
 - THEN the request is rejected as unauthenticated
 - AND the rejection is identical for a valid and an invalid bearer — no oracle about bearer validity
+- @e2e exclude covered by PortalBearerReachesNoToolTest::testTheSameBearerIsRefusedByEveryToolLikeAForgedOne (phpunit)
 
 #### Scenario: The edge carries no MCP surface
 
 - GIVEN the full route table and the `#[PublicPage]` controller set
 - WHEN audited
 - THEN no `/portal/*` route and no public controller method lists, proxies or invokes an MCP tool
+- @e2e exclude covered by PortalEdgeMcpTest::testNoEdgeControllerReachesMcp (phpunit)
 
 ### Requirement: Every tool invocation leaves an app-side audit record
 
