@@ -54,7 +54,7 @@
 						:hrefFor="hrefFor"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:otherOnly="otherLanguagesOnly"
@@ -76,6 +76,7 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:languageLinks="menuLanguageLinks"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -289,7 +290,7 @@
 						:hrefFor="hrefFor"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:current="languages.current || ''"
@@ -315,6 +316,7 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:languageLinks="menuLanguageLinks"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -768,6 +770,44 @@ export default {
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
+		/**
+		 * Whether the account menu lists the other languages instead of the
+		 * header (headerTools.languagesInMenu, board conduction/PtHeader: no
+		 * language switch beside the bell). Only for a signed-in person with the
+		 * account menu; signed out the header keeps the switch.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		languagesInMenu() {
+			return Boolean(
+				this.session
+				&& this.headerTools.accountMenu
+				&& this.headerTools.languagesInMenu === true,
+			)
+		},
+
+		/**
+		 * Whether the header draws the language switch: two or more languages,
+		 * unless the account menu lists them.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerShowsLanguages() {
+			return this.languageEntries.length > 1 && !this.languagesInMenu
+		},
+
+		/**
+		 * The other languages as account menu links, when the menu lists them.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		menuLanguageLinks() {
+			return this.languagesInMenu ? this.otherLanguages : []
+		},
+
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {
 				return this.languageEntries

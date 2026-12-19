@@ -152,6 +152,21 @@
 							>{{ item.label }}</a
 						>
 					</li>
+					<!-- The other languages, when the portal lists them here
+					     instead of in the header (headerTools.languagesInMenu). -->
+					<li
+						v-for="link in languageLinks"
+						:key="'lang-' + link.locale"
+						role="none"
+						data-testid="site-account-menu-language">
+						<a
+							role="menuitem"
+							:href="link.href"
+							:hreflang="link.locale"
+							:lang="link.locale"
+							>{{ link.label }}</a
+						>
+					</li>
 					<li v-if="accountLink" role="none">
 						<a
 							role="menuitem"
@@ -327,6 +342,8 @@ export default {
 		accountMenu: { type: Boolean, default: false },
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
+		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
+		languageLinks: { type: Array, default: () => [] },
 		/** The chip's accessible name when it opens the menu; {name} is the person. */
 		accountMenuLabel: { type: String, default: 'Menu of {name}' },
 		/** A route's address, for the action links. */
