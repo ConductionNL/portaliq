@@ -1407,6 +1407,7 @@ forwards `{ itemId }` with the proven dossier id. A `removeAction` without
 - **WHEN** the manifest is normalised
 - **THEN** `removeAction` is dropped and the list still renders
 - test: PHPUnit `tests/Unit/Contribution/ItemListConfigNormaliserTest.php` ("remove action without itemId")
+- @e2e exclude covered by ItemListConfigNormaliserTest::testRemoveActionWithoutItemId (phpunit)
 
 ### Requirement: A link in an action's answer MUST be shown to the resident (REQ-MYD-004)
 
@@ -1451,11 +1452,13 @@ A contribution page MAY declare `group`: a short label in the reader's language,
 - GIVEN pipelinq's page `vragen` declares `group: "Vragen en contact"`
 - WHEN the manifest is normalised
 - THEN the page carries `group: "Vragen en contact"`
+- @e2e exclude covered by PortalPageGroupTest::testAPageKeepsItsGroup (phpunit)
 
 #### Scenario: A malformed group is dropped
 - GIVEN a page declaring `group` as an empty string, a number, a list or a string over 80 characters
 - WHEN the manifest is normalised
 - THEN the page has no `group` and keeps its id, label and blocks
+- @e2e exclude covered by PortalPageGroupTest::testAMalformedGroupIsDropped (phpunit)
 
 ### Requirement: A collection may say how the values of any of its fields read
 
@@ -1644,6 +1647,7 @@ A `cases` collection MAY declare `steps: { label?, provider }`, naming a provide
 - GIVEN `turnField: waitingOn` and `waitingOn` is not in the collection's `fields`
 - WHEN the manifest is normalised
 - THEN the collection has no `turnField`
+- @e2e exclude covered by CollectionConfigNormaliserTest::testATurnFieldMustBeProjected (phpunit)
 
 ### Requirement: A via join MAY grant only through live join rows (REQ-SMO-023)
 
@@ -1660,6 +1664,7 @@ A `via` declaration MAY carry `when: { field, in: [scalars] }` and `validUntilFi
 - AND the share expired on 1 October 2026
 - WHEN the assessor opens the entries on 2 October 2026
 - THEN no entry of that share is listed
+- @e2e exclude covered by PortalObjectReaderTest::testAnExpiredJoinRowGrantsNothing (phpunit)
 
 #### Scenario: A malformed filter fails closed
 - GIVEN a `via` with `when: { field: status }` and no `in`
@@ -2335,6 +2340,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN a step whose `fields` include `iban` and the action has no field `iban`
 - WHEN the contribution is normalised
 - THEN that step is dropped and its other fields go to the last step
+- @e2e exclude covered by PortalFormBindingResolverTest::testAStepNamingAnUnknownFieldIsDropped (phpunit)
 
 #### Scenario: A review step carries no fields
 - GIVEN an action whose last step "Controleren en versturen" declares `review: true`
@@ -2346,6 +2352,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN an action whose `fields` hold `toelichting` and whose steps do not name it
 - WHEN the contribution is normalised
 - THEN `toelichting` is placed in a last step of its own
+- @e2e exclude covered by PortalFormBindingResolverTest::testLooseFieldsGetALastStep (phpunit)
 
 #### Scenario: The Woo endpoint action runs in steps
 - GIVEN dossiq's `startWooVerzoek` is an endpoint action posting to `/api/portal/woo-verzoek` and declares the four steps
@@ -2732,12 +2739,14 @@ action from resolving as a row action.
 - **WHEN** the contribution is normalised
 - **THEN** the action keeps `rowWhen: {field: lifecycle, in: [booked]}` and a warning names `before`
 - test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops an unknown operator and keeps the rest")
+- @e2e exclude covered by RowWhenNormaliserTest::testDropsAnUnknownOperatorAndKeepsTheRest (phpunit)
 
 #### Scenario: A malformed condition on an update action is dropped
 - **GIVEN** `rowWhen: {field: lifecycle, in: []}` on an update action
 - **WHEN** the aggregate is built
 - **THEN** the action has no `rowWhen` and a warning is logged with the app
 - test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops a malformed condition on an update action") and `tests/Unit/Contribution/PortalContributionRegistryTest.php` ("a malformed row condition is dropped from the aggregate")
+- @e2e exclude covered by RowWhenNormaliserTest::testDropsAMalformedConditionOnAnUpdateAction (phpunit)
 
 ### Requirement: A grouped collection MAY order its groups by its rows
 
@@ -2758,6 +2767,7 @@ A contribution collection that keeps `groupByField` MAY declare `groupOrder`. Wi
 - GIVEN a collection that declares `groupOrder: 'rows'` and no `groupByField`
 - WHEN the manifest is normalised
 - THEN `groupOrder` is dropped
+- @e2e exclude covered by CollectionGroupOrderKeyTest::testAnUnknownOrderOrOneWithoutAGroupFieldIsDropped (phpunit)
 
 ### Requirement: An endpoint action MAY keep its draft on a declared schema
 
@@ -2844,6 +2854,7 @@ A contribution MAY declare `publicRecords`, each entry with an `id`, a `label`, 
 - GIVEN an entry with `recordProvider: getContribution`
 - WHEN the manifest is normalised
 - THEN the entry is dropped
+- @e2e exclude covered by PublicRecordsNormaliserTest::testAContractMethodIsNeverAProvider (phpunit)
 
 #### Scenario: An id outside the list
 - GIVEN the list answer does not hold person id X
@@ -2990,6 +3001,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN `contacts: {provider: getContribution}`
 - WHEN the manifest is normalised
 - THEN the collection has no `contacts`
+- @e2e exclude covered by PublicRecordsNormaliserTest::testAContractMethodIsNeverAProvider (phpunit)
 
 #### Scenario: A school links the staff view of an enrolment
 - GIVEN `contacts: {provider: messageContactsFor, recordLink: "/apps/learniq/#/enrolments/{id}"}`
