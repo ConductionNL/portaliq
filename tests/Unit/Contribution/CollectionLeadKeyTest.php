@@ -120,4 +120,34 @@ class CollectionLeadKeyTest extends TestCase {
 		$this->assertSame(expected: ['fields' => ['a']], actual: $key->normalise(collection: ['fields' => ['a'], 'lead' => [['one' => ' ']]]));
 		$this->assertSame(expected: ['fields' => ['a']], actual: $key->normalise(collection: ['fields' => ['a'], 'lead' => []]));
 	}//end testAListKeepsItsWellFormedSentences()
+	/**
+	 * A lead may say a `none` sentence and hold all of a list of conditions,
+	 * one of them on a key of a projected object field (board
+	 * conduction/PtTickets "Alles binnen de afgesproken tijd.").
+	 *
+	 * @return void
+	 */
+	public function testNoneAndAllConditionsStay(): void {
+		$key   = new CollectionLeadKey();
+		$where = [
+			['field' => 'status', 'values' => ['open']],
+			['field' => 'agreement.state', 'values' => ['breached']],
+		];
+		$this->assertSame(
+			expected: ['none' => 'Alles binnen de afgesproken tijd.', 'where' => $where],
+			actual: $key->normalise(
+				collection: ['fields' => ['status', 'agreement'], 'lead' => ['none' => ' Alles binnen de afgesproken tijd. ', 'where' => $where]]
+			)['lead']
+		);
+		// A none text with a place, a key of an unprojected field, a path two keys deep or a bad condition in the list drop.
+		$this->assertSame(expected: ['fields' => ['a']], actual: $key->normalise(collection: ['fields' => ['a'], 'lead' => ['none' => '{a} ok']]));
+		foreach (['secret.state', 'agreement.state.deep'] as $field) {
+			$bad = $key->normalise(collection: ['fields' => ['agreement'], 'lead' => ['none' => 'x', 'where' => ['field' => $field, 'values' => ['b']]]]);
+			$this->assertSame(expected: ['fields' => ['agreement']], actual: $bad, message: $field);
+		}
+
+		$twoWheres = [['field' => 'status', 'values' => ['open']], ['field' => 'status', 'values' => []]];
+		$oneBad    = $key->normalise(collection: ['fields' => ['status'], 'lead' => ['none' => 'x', 'where' => $twoWheres]]);
+		$this->assertSame(expected: ['fields' => ['status']], actual: $oneBad);
+	}//end testNoneAndAllConditionsStay()
 }//end class

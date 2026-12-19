@@ -15,17 +15,34 @@
 import { filled } from './detailNotes.js'
 
 /**
- * Whether a row counts for the lead's `where`.
+ * A row's value at a field or a `field.key` path, as a string.
  *
  * @param {object} row The row.
- * @param {{field: string, values: Array<string>}|undefined} where The condition.
+ * @param {string} path The field, or the key of an object field.
+ * @return {string}
+ */
+function valueAt(row, path) {
+	const [field, key] = path.split('.')
+	const value = key === undefined ? row?.[field] : row?.[field]?.[key]
+	return String(value ?? '')
+}
+
+/**
+ * Whether a row counts for the lead's `where`: one condition, or a list that
+ * must all hold.
+ *
+ * @param {object} row The row.
+ * @param {object|Array<object>|undefined} where The condition(s).
  * @return {boolean}
  */
 function counts(row, where) {
+	if (Array.isArray(where)) {
+		return where.every((one) => counts(row, one))
+	}
 	if (!where || typeof where.field !== 'string' || !Array.isArray(where.values)) {
 		return true
 	}
-	return where.values.includes(String(row?.[where.field] ?? ''))
+	return where.values.includes(valueAt(row, where.field))
 }
 
 /**
@@ -56,6 +73,10 @@ function sentenceOf(lead, rows, context) {
 	}
 	if (matching.length > 1 && typeof lead.many === 'string') {
 		return lead.many.replace(/\{count\}/g, String(matching.length))
+	}
+	// Said only about rows: an empty or loading table claims nothing.
+	if (matching.length === 0 && rows.length > 0 && typeof lead.none === 'string') {
+		return lead.none
 	}
 	return ''
 }

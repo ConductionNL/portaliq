@@ -49,6 +49,11 @@ class CollectionLeadKey {
 	private const MAX_SENTENCES = 4;
 
 	/**
+	 * The most conditions one lead's `where` may hold.
+	 */
+	private const MAX_CONDITIONS = 3;
+
+	/**
 	 * Keep a well-formed lead: a `one` text whose places hold as a note's do,
 	 * a `many` text whose only place is `{count}`, at least one of the two,
 	 * and an optional `where` as a note's. A list of such leads (at most
@@ -135,12 +140,17 @@ class CollectionLeadKey {
 			$lead['many'] = trim($many);
 		}
 
+		$none = ($declared['none'] ?? null);
+		if ($this->isPlainText(text: $none) === true) {
+			$lead['none'] = trim($none);
+		}
+
 		if ($lead === []) {
 			return [];
 		}
 
 		if (array_key_exists('where', $declared) === true) {
-			$where = $notes->where(where: $declared['where'], projected: $projected);
+			$where = $this->conditions(where: $declared['where'], projected: $projected);
 			if ($where === []) {
 				// A condition that does not hold would speak of every row.
 				return [];
@@ -151,6 +161,90 @@ class CollectionLeadKey {
 
 		return $lead;
 	}//end sentence()
+
+	/**
+	 * A lead's `where`: one condition as a note's, or a list of at most three
+	 * that must all hold (board conduction/PtTickets: open AND breached). A
+	 * condition may name `field.key` of a projected object field. [] when any
+	 * condition does not hold.
+	 *
+	 * @param mixed $where     The declared condition(s).
+	 * @param mixed $projected The fields the collection projects.
+	 *
+	 * @return array<mixed>
+	 */
+	private function conditions(mixed $where, mixed $projected): array {
+		if (is_array($where) === false || $where === []) {
+			return [];
+		}
+
+		if (array_is_list($where) === false) {
+			return $this->condition(where: $where, projected: $projected);
+		}
+
+		if (count($where) > self::MAX_CONDITIONS) {
+			return [];
+		}
+
+		$kept = [];
+		foreach ($where as $one) {
+			$condition = $this->condition(where: $one, projected: $projected);
+			if ($condition === []) {
+				return [];
+			}
+
+			$kept[] = $condition;
+		}
+
+		return $kept;
+	}//end conditions()
+
+	/**
+	 * One condition: a note's `where`, whose field may also be `field.key`
+	 * when `field` is projected. [] when it does not hold.
+	 *
+	 * @param mixed $where     The declared condition.
+	 * @param mixed $projected The fields the collection projects.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function condition(mixed $where, mixed $projected): array {
+		if (is_array($where) === false || is_string($where['field'] ?? null) === false) {
+			return [];
+		}
+
+		$path  = $where['field'];
+		$parts = explode('.', $path);
+		if (count($parts) > 2) {
+			return [];
+		}
+
+		$kept = (new CollectionDetailNotesKey())->where(
+			where: ['field' => $parts[0], 'values' => ($where['values'] ?? [])],
+			projected: $projected
+		);
+		if ($kept === [] || (count($parts) === 2 && preg_match('/^[A-Za-z0-9_]{1,100}$/', $parts[1]) !== 1)) {
+			return [];
+		}
+
+		$kept['field'] = $path;
+		return $kept;
+	}//end condition()
+
+	/**
+	 * Whether a value is a `none` text: not blank, at most 1000 characters,
+	 * and without places (nothing is counted when it is said).
+	 *
+	 * @param mixed $text The declared text.
+	 *
+	 * @return bool
+	 */
+	private function isPlainText(mixed $text): bool {
+		return is_string($text) === true
+			&& trim($text) !== ''
+			&& mb_strlen($text) <= self::MAX_TEXT_LENGTH
+			&& preg_match('/[{}]/', $text) !== 1;
+	}//end isPlainText()
 
 	/**
 	 * Whether a value is a `many` text: not blank, at most 1000 characters,
