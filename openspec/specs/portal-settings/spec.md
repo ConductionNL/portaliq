@@ -32,6 +32,7 @@ A domain SHALL carry `certificateValidUntil` and `certificateCheckedAt`. A verif
 #### Scenario: The host does not answer
 - **WHEN** the host does not answer on port 443
 - **THEN** `certificateValidUntil` keeps its earlier value and `certificateCheckedAt` is updated
+- @e2e exclude covered by PortalDomainVerifierTest::testAHostThatDoesNotAnswerKeepsTheEarlierEndDate (phpunit)
 
 ### Requirement: A portal lists who looks after it (REQ-PDE-003)
 

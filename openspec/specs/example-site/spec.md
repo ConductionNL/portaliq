@@ -104,11 +104,13 @@ NOT be used as proof.
 - GIVEN a register whose portal schema does not know `headerSearch`
 - WHEN the site is installed
 - THEN the report names `portal zuiddrecht: headerSearch.label` among the lost keys and the command exits 2
+- @e2e exclude covered by ExampleSiteInstallerTest::testAKeyTheRegisterDropsIsNamed (phpunit)
 
 #### Scenario: A page does not arrive
 - GIVEN a store that refuses one page
 - WHEN the site is installed
 - THEN the report counts 32 of 33 pages and names the route that is missing
+- @e2e exclude covered by ExampleSiteInstallerTest::testAPageThatDoesNotArriveIsNamed (phpunit)
 
 ### Requirement: An administrator must be able to remove an example site
 

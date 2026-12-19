@@ -56,6 +56,7 @@ the write happens rather than only in the interface that offers it.
 - **GIVEN** a user in a configured editor group
 - **WHEN** they save a page through OpenRegister's object API
 - **THEN** the write succeeds
+- @e2e exclude covered by PageEditorServiceTest::testAConfiguredEditorMayEdit (phpunit)
 
 #### Scenario: An authenticated non-editor is refused
 
@@ -63,6 +64,7 @@ the write happens rather than only in the interface that offers it.
   admin rights
 - **WHEN** they attempt to save a page through OpenRegister's object API
 - **THEN** the write is refused
+- @e2e exclude covered by PageEditorServiceTest::testAnAuthenticatedNonEditorMayNotEdit (phpunit)
 
 #### Scenario: Clearing the setting does not open the schema
 

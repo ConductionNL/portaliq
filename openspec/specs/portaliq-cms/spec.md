@@ -1616,6 +1616,7 @@ When the serving portal's theme resolves to a token set, the site MUST link the 
 - GIVEN the installed theme app has no `css/public-bridge.css`
 - WHEN a portal on a resolvable set renders
 - THEN the set is linked and no link to `public-bridge.css` is emitted
+- @e2e exclude covered by PortalThemeResolverTest::testNoBridgeWithoutAThemeApp (phpunit)
 
 ### Requirement: The site MUST link the faces the theme app bundles (REQ-STB-002)
 
@@ -2195,6 +2196,7 @@ label or a destination. An empty colophon SHALL fall back to the portal title.
 - **GIVEN** `portal.footer.socials` holds an entry with a label and no href
 - **WHEN** the content API serves the site
 - **THEN** that entry is absent from the response
+- @e2e exclude covered by PortalShellTest::testAFooterLinkWithoutADestinationOrLabelIsDropped (phpunit)
 
 #### Scenario: The legal bar always names someone
 
@@ -2513,11 +2515,13 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - GIVEN a public item for `vaartveld`
 - WHEN `wilgenboom`'s news is read
 - THEN the item is not in it
+- @e2e exclude covered by PublicNewsReaderTest::testOneItemCarriesItsBodyAndAnotherPortalGetsNothing (phpunit)
 
 #### Scenario: A photo from outside the library is not shown
 - GIVEN a public item whose only photo is an address on another site
 - WHEN it is read publicly
 - THEN its image is empty
+- @e2e exclude covered by PublicNewsReaderTest::testOnlyAPhotoFromThisPortalsPublishedLibraryIsShown (phpunit)
 
 #### Scenario: Editing the text keeps the item on the website
 - GIVEN a public item

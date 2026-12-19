@@ -212,6 +212,7 @@ portal's words for the page language (the full code, else its base language), fi
 - GIVEN `texts` with a key `dutch`, a number as a value and an empty value
 - WHEN `/api/content/site` is read
 - THEN none of them is served
+- @e2e exclude covered by PortalTextsTest::testOnlyTextUnderALanguageCodeIsServed (phpunit)
 
 ### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
 

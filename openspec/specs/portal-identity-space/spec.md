@@ -211,6 +211,7 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a `pending` account with a code
 - **WHEN** the app asks for a mailed invitation for it
 - **THEN** the code no longer works and the link does
+- @e2e exclude covered by WaitingAccountInvitationTest::testThereIsOneLiveSecretALinkEndsACodeAndACodeEndsALink (phpunit)
 
 ### Requirement: The invitation fields are readable by administrators only (REQ-PIS-011)
 

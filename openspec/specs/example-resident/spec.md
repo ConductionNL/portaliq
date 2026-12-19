@@ -71,6 +71,7 @@ whose account id the set did not make or adopt, MUST NOT make anyone the example
 - GIVEN set `zuiddrecht` installed the portal account `portaalaccount-sanne` for the account `sanne.devries` it created
 - WHEN portaliq asks for the example resident of portal `zuiddrecht`
 - THEN it MUST get set `zuiddrecht` and account `sanne.devries`
+- @e2e exclude covered by ExampleResidentSignInTest::testTheUserIsTheInstalledResidentOfTheNamedPortal (phpunit)
 
 #### Scenario: An edited account makes nobody the resident
 - GIVEN the recorded portal account's `subjectRef` was changed to an account the set did not make

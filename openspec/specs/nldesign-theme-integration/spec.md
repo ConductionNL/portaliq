@@ -84,6 +84,7 @@ app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
 - **GIVEN** the theme app's `dark_variants` switch is off
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
+- @e2e exclude covered by PortalThemeResolverTest::testTheDarkVariantFollowsTheThemeAppSwitch (phpunit)
 
 #### Scenario: An older theme app whose variant applies on body alone
 - **GIVEN** an installed theme app whose dark variant has no `:root` scope

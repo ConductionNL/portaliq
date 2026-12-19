@@ -20,6 +20,7 @@ field outside that set SHALL be refused.
 - **WHEN** the citizen opens the case in the portal
 - **THEN** those two fields are editable and every other field is read-only
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenWritableSetResolverTest::testOnlyTheDeclaredFieldsAreWritable (phpunit)
 
 #### Scenario: A write outside the set is refused
 - **GIVEN** the same case

@@ -52,6 +52,7 @@ A contribution page without a published `portalPageGrid` SHALL render through `p
 - **GIVEN** a published grid that places the steps block 8 columns wide and the documents block 4 columns wide beside it
 - **WHEN** a resident opens that page
 - **THEN** the steps and the documents stand side by side in those columns, and no GridStack code was loaded
+- @e2e exclude covered by PortalPageGridsTest::testAConvertedPageCarriesItsPublishedGridAndNeverTheDraft (phpunit)
 
 #### Scenario: A draft is never served
 - **GIVEN** a page whose grid has a draft that moves the inbox to the top
@@ -67,6 +68,7 @@ Before answering, the server SHALL drop every grid widget whose `block` the norm
 - **GIVEN** a grid on dossiq's Mijn zaken page that names a shillinq collection
 - **WHEN** a resident opens the page
 - **THEN** that widget renders nothing and no shillinq data is read for it
+- @e2e exclude covered by PortalPageGridsTest::testABlockOfAnotherAppIsDropped (phpunit)
 
 #### Scenario: A block the app adds later still shows
 - **GIVEN** a converted page, and dossiq then adds a timeline block to it

@@ -149,6 +149,7 @@ all resident groups, SHALL get the app page as before.
 - **GIVEN** a clerk outside every resident group, or an administrator who is also in `inwoners`
 - **WHEN** they open portaliq's app page
 - **THEN** the app page renders
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testStaffAndAdministratorsKeepTheApp (phpunit)
 
 ### Requirement: A resident's Nextcloud start page is the portal (REQ-NCL-007)
 

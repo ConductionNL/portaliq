@@ -60,6 +60,7 @@ SHALL name the mandate that grants it.
 - **WHEN** they open their case list
 - **THEN** neither case is listed
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by MyCasesControllerTest::testAColleagueWithNoMandateSeesNoOrganisationCases (phpunit)
 
 #### Scenario: A mandate narrower than the organisation
 - **GIVEN** an identity mandated for one case type only
@@ -119,12 +120,14 @@ list that is not empty SHALL refuse an address outside it.
 - **WHEN** a stranger registers
 - **THEN** the account is pending and cannot sign in until it is approved
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalRegistrationPolicyServiceTest::testUnderApprovalTheAccountWaits (phpunit)
 
 #### Scenario: An address outside the list is refused
 - **GIVEN** an allowed domain list holding one domain
 - **WHEN** a registration arrives from another domain
 - **THEN** it is refused and no account is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalRegistrationPolicyServiceTest::testAnAddressOutsideTheAllowedDomainsIsRefused (phpunit)
 
 ### Requirement: The challenge runs here, not at a vendor (REQ-PIOC-005)
 
@@ -184,6 +187,7 @@ carry that out: the account and its claims go, and the cases remain.
 - **THEN** the account and its claims are gone
 - **AND** the case still exists for the municipality
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAccountAndItsClaimsGoAndTheCaseStays (phpunit)
 
 ### Requirement: Asking for access is recorded, not mailed (REQ-PIOC-007)
 

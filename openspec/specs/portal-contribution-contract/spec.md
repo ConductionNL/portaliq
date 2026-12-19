@@ -2420,6 +2420,7 @@ Ruben decided on 3 October 2026: "Let an action name its required fields". A cre
 - GIVEN an action whose `requiredFields` is the text `"onderwerp"` instead of a list
 - WHEN the contribution is normalised
 - THEN the action keeps no `requiredFields` and no field carries `required` from it
+- @e2e exclude covered by RequiredFieldsNormaliserTest::testAMalformedListIsDropped (phpunit)
 
 #### Scenario: A schema-required field cannot be made optional
 - GIVEN a create action whose schema requires `dateFrom` and whose `fieldConfigs.dateFrom` says `required: false`
@@ -2814,6 +2815,7 @@ An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY de
 - GIVEN the trainer sends the assessment
 - WHEN learniq's endpoint answers 422
 - THEN her draft is kept
+- @e2e exclude covered by ContributionControllerForwardDraftTest::testARefusedBodyOrAnActionWithoutADraftSchemaKeepsIt (phpunit)
 
 #### Scenario: A draft schema on a create action is dropped
 - GIVEN a create action that declares `draftSchema`
@@ -4024,6 +4026,7 @@ A contributing app MAY hand, on a row, the words of its own fields in other lang
 - **WHEN** a resident opens the case on MijnOverheid (voorbeeld) in English
 - **THEN** the record head's badge reads "In progress"
 - **AND** in Dutch it reads "In behandeling", and neither page receives `portalTranslations`
+- @e2e exclude covered by PortalFieldProjectorReaderLanguageTest::testAnEnglishReaderReadsTheEnglishWords (phpunit)
 
 ### Requirement: A collection may record when its owner first opened a record
 
@@ -5063,6 +5066,7 @@ language.
 - **GIVEN** a collection whose fields name `@self.owner`
 - **WHEN** a row is projected
 - **THEN** its `@self` carries only `id` and `uuid`
+- @e2e exclude covered by PortalFieldProjectorEnvelopeMomentsTest::testAnotherEnvelopeMemberStaysOut (phpunit)
 
 ### Requirement: A rows note may carry a line under each row
 

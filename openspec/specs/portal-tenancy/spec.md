@@ -47,11 +47,13 @@ For a change rule that names its recipients by an account claim, portaliq SHALL 
 - **GIVEN** rows with a resolving slug and the default organisation, rows already restamped, and rows without a slug or with an unknown slug
 - **WHEN** the command runs without `--apply`
 - **THEN** it prints the counts per organisation and lists the unresolved rows, and no row is written
+- @e2e exclude covered by PortalOrganisationRestampTest::testTheDryRunCountsPerOrganisationAndWritesNothing (phpunit)
 
 #### Scenario: The apply restamps only what resolves
 - **GIVEN** the same rows
 - **WHEN** the command runs with `--apply`
 - **THEN** only the rows with a resolving slug that sit in the default organisation or in none get the organisation uuid, rows in another organisation are listed and not moved, and a failed write makes the command exit 1
+- @e2e exclude covered by PortalOrganisationRestampTest::testTheApplyRestampsOnlyTheRowsThatResolveAndDiffer (phpunit)
 
 ### Requirement: Every schema declares how it is kept apart (REQ-OPO-001)
 

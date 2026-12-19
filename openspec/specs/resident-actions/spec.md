@@ -32,6 +32,7 @@ The owner SHALL be able to assign an action to an approved contact. The assignee
 #### Scenario: An assignee cannot delete
 - **WHEN** the assignee tries to delete the action
 - **THEN** the portal refuses it
+- @e2e exclude covered by PortalActionServiceTest::testTheAssigneeChangesStatusButCannotDeleteOrReassign (phpunit)
 
 ### Requirement: The assignee gets a reminder before the end date (REQ-RAL-003)
 

@@ -28,6 +28,7 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** a field is added to the published form and the page is opened again
 - **THEN** the new field is rendered
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormBindingResolverTest::testAnEditedFormReachesThePortalWithNoPortalChange (phpunit)
 
 #### Scenario: The confirmation text is the form's
 - **GIVEN** a binding whose confirmation text is set
@@ -73,6 +74,7 @@ indicate that a value was available.
 - **WHEN** that citizen opens a form with an applicant block
 - **THEN** the name and address are filled in
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalApplicantPrefillTest::testASignedInCitizenDoesNotRetypeTheirName (phpunit)
 
 #### Scenario: An anonymous visitor gets an empty block
 - **GIVEN** no portal session
@@ -165,6 +167,7 @@ binding resolves to.
 - **WHEN** a visitor starts it
 - **THEN** that form is rendered
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalCatalogueReaderTest::testAnEntryCarriesTheRouteThatStartsItsForm (phpunit)
 
 #### Scenario: The catalogue is read, never kept
 - **GIVEN** an entry withdrawn from the published catalogue

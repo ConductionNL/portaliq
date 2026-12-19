@@ -33,6 +33,7 @@ scaffold and removed.
 - WHEN hand-written tools are listed
 - THEN every one originates from `PortaliqToolProvider`
 - AND neither `portaliq.ping` nor `portaliq.describeApp` appears
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testOnlyTheGovernedProviderIsRegistered (phpunit)
 
 #### Scenario: An unannotated curated tool is a defect, not a default
 
@@ -58,6 +59,7 @@ a real downside.
 - GIVEN every `x-openregister-mcp` block in `portaliq_register.json`
 - WHEN the derived catalog is built
 - THEN it MUST contain no tool id ending in `.create`, `.update` or `.delete`
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testNoWriteToolIsDerivable (phpunit)
 
 #### Scenario: A message read cannot cross subjects
 - GIVEN a derived tool call always runs as a Nextcloud user under OpenRegister RBAC, and a portal subject's bearer reaches no tool
@@ -79,6 +81,7 @@ LLM prompt. `exampleDocument` is the app template's reference content type, not 
 - WHEN an agent enumerates available tools
 - THEN no `portaliq.portalaccount.*` and no `portaliq.portalsession.*` tool MUST appear
 - AND no tool returning an IdP claims blob or a session `jti` MUST exist
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testIdentityAndSessionObjectsAreNotTools (phpunit)
 
 ### Requirement: Derived read dialects cover the operational record
 
@@ -209,6 +212,7 @@ grant denials are the governor's records and MUST NOT be double-written by porta
 - GIVEN `AuditTrailService` cannot write (OpenRegister unavailable)
 - WHEN a granted tool executes
 - THEN the action completes and the audit gap is logged for reconciliation
+- @e2e exclude covered by PortaliqToolProviderTest::testAnAuditOutageDoesNotBlockTheAction (phpunit)
 
 ## Non-Functional Requirements
 

@@ -724,6 +724,7 @@ rate limited.
 - **GIVEN** public publications whose summaries contain "hondenbelasting", and none containing "hondenbelasing"
 - **WHEN** a visitor searches "hondenbelasing" and gets 0 results
 - **THEN** the block SHALL offer "Bedoelde u: hondenbelasting?" and following it SHALL show results
+- @e2e exclude covered by SpellingSuggesterTest::testASummaryWordGetsASuggestion (phpunit)
 
 #### Scenario: No suggestion that finds nothing
 - **GIVEN** a term whose closest correction also returns 0 results

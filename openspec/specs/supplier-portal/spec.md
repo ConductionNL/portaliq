@@ -1035,6 +1035,7 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
 - **THEN** the resident's inbox holds the ontvangstbevestiging for that submission
 - **AND** the row reads "Bevestigd" and its `submittedAt` is unchanged
+- @e2e exclude covered by SubmissionAdminControllerTest::testAFailedRowIsRegisteredAgain (phpunit)
 
 #### Scenario: A delivered row cannot be registered twice
 - **GIVEN** a submission with `deliveryStatus` `delivered`

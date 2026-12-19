@@ -94,6 +94,7 @@ For a portal that offers the account route, the sign-in page SHALL show "Wachtwo
 #### Scenario: A DigiD-only portal
 - **WHEN** a portal offers only DigiD
 - **THEN** the sign-in page shows no "Wachtwoord vergeten"
+- @e2e exclude covered by ContentControllerTest::testADigidOnlyPortalIsServedNoLostPasswordAddress (phpunit)
 
 ### Requirement: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)
 
