@@ -739,6 +739,7 @@ limits").
 - WHEN a guardian signs up
 - THEN the sign-up is recorded and the role shows 1 of 2 taken
   UI ships a live capacity counter in this change
+- @e2e exclude covered by EventSignupServiceTest::testASignupIsAcceptedWhileCapacityRemains (phpunit)
 
 #### Scenario: A sign-up is refused once the role is full
 
@@ -1031,6 +1032,7 @@ Portaliq's Nextcloud app MUST offer a News page where a signed-in staff member s
 - GIVEN learniq's `enrolment.cohortId` carries `$ref: Cohort`
 - WHEN a teacher opens the News dialog
 - THEN the groups they may read are offered by name
+- @e2e exclude covered by NewsAudienceOptionsTest::testGroupsFollowTheFieldReference (phpunit)
 
 #### Scenario: No source means a reference field
 - GIVEN the school app declares no school source and the school field has no `$ref`
@@ -1790,6 +1792,7 @@ page on the same website, and that a published website has a page at `/`.
 - **AND** this is the exact defect the rig produced: `/begrippen` sat in the
   menu with no page behind it, and the only symptom was a console 404 on a
   page that otherwise looked correct
+- @e2e exclude covered by CmsPublishValidatorTest::testAMenuItemPointingAtNoPageIsRefusedNamingTheRoute (phpunit)
 
 #### Scenario: A drafted target is distinguished from a missing one
 
@@ -1806,6 +1809,7 @@ page on the same website, and that a published website has a page at `/`.
 - **THEN** it is refused
 - **AND** this prevents a site that 404s on its own front door, which
   `open-venray` currently does
+- @e2e exclude covered by CmsPublishValidatorTest::testAPortalWithNoPublishedPageAtTheRootIsRefused (phpunit)
 
 #### Scenario: Duplicate routes within a site are refused
 @e2e exclude covered by PageRouteClaimTest and PageRouteGuardListenerTest
@@ -2098,12 +2102,14 @@ that fails either rule SHALL be dropped, not escaped.
 - **GIVEN** a portal token whose value is `#111; } body { display:none } .x {`
 - **WHEN** the site renders
 - **THEN** the served CSS contains no `display:none` and the body renders
+- @e2e exclude covered by PortalTokenCssTest::testAValueThatClosesTheRuleIsDropped (phpunit)
 
 #### Scenario: An unknown token family is dropped
 
 - **GIVEN** a portal token named `--evil-background`
 - **WHEN** the site renders
 - **THEN** no declaration for it is served
+- @e2e exclude covered by PortalTokenCssTest::testAnUnknownFamilyIsDropped (phpunit)
 
 ### Requirement: A theme that extends another MUST load its parent first (REQ-PTB-003)
 
@@ -2239,6 +2245,7 @@ existing `body.widgets`, and SHALL list a slot that names no region in
 - **GIVEN** a stored page whose widgets all carry `slot: "body"`
 - **WHEN** the content API serves it
 - **THEN** every widget is in `body.regions.main` and `body.widgets` is unchanged
+- @e2e exclude covered by PortalRegionResolverTest::testExistingPagesNeedNoMigration (phpunit)
 
 #### Scenario: A misspelt region is reported
 

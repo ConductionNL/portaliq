@@ -32,6 +32,7 @@ SHALL offer only the kinds the case type declares.
 - **GIVEN** a request naming a register, schema and case type the portal has published no form binding for
 - **WHEN** a citizen asks for a reference link
 - **THEN** the case type is never read and the answer is the same refusal an `account` only case type gets
+- @e2e exclude covered by PortalFormBindingResolverTest::testAPortalDeclaresOnlyTheCaseTypesItPublishedABindingFor (phpunit)
 
 #### Scenario: A reference link works once
 - **GIVEN** a reference link already used
@@ -94,6 +95,7 @@ sent, opened, accepted or expired. An invitation SHALL expire.
 - **GIVEN** an invitation past its expiry
 - **WHEN** it is opened
 - **THEN** access is refused and the state reads expired
+- @e2e exclude covered by PortalInvitationServiceTest::testAnExpiredInvitationReadsExpiredAndAdmitsNobody (phpunit)
 
 ### Requirement: Self-registration is governed by a policy (REQ-PIOC-004)
 

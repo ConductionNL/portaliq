@@ -75,6 +75,7 @@ whose account id the set did not make or adopt, MUST NOT make anyone the example
 - GIVEN the recorded portal account's `subjectRef` was changed to an account the set did not make
 - WHEN portaliq asks for the example resident of the portal
 - THEN there MUST be none, and the demo sign-in MUST offer nobody
+- @e2e exclude covered by ExampleSetResidentsTest::testAPortalAccountTheSetDidNotRecordMakesNobodyTheResident (phpunit)
 
 #### Scenario: The set keeps the Woo journey's cases
 - GIVEN the shipped `zuiddrecht.json`

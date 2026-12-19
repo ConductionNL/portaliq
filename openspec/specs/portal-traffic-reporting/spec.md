@@ -66,7 +66,7 @@ says "Roll-up of N portals".
 
 - **WHEN** the members' records are summed
 - **THEN** each member's numbers appear once, a shared page path is one row with both counts, and a member with no record is not an error
-
+- @e2e exclude covered by TrafficAggregationServiceTest::testARollUpPortalSumsItsMembersAndNeverCountsItself (phpunit)
 
 ### Requirement: A scheduled report MUST be sent once per period
 
@@ -119,6 +119,7 @@ app's Notifier.
 
 - **WHEN** a `below` or `changeAbove` alert is evaluated
 - **THEN** it reads the last complete day or week, and `changeAbove` stays quiet when the period before had nothing to compare with
+- @e2e exclude covered by TrafficReportServiceTest::testBelowAndChangeAboveJudgeTheLastCompletePeriod (phpunit)
 
 ### Requirement: The daily records MUST be exportable
 
@@ -159,6 +160,7 @@ the request context, read and dropped the same way.
 - **WHEN** a batch is posted with the portal's token
 - **THEN** it is stored under the reported visitor
 - **AND** the same batch with a wrong token answers 401 and stores nothing
+- @e2e exclude covered by TrafficControllerTest::testTheServerApiAcceptsAValidTokenAndRefusesAWrongOne (phpunit)
 
 ### Requirement: An access log MUST import as page views without assets or bots
 
@@ -181,6 +183,7 @@ aggregation recomputes the days the views fall on.
 
 - **WHEN** a combined line and a JSON line are parsed
 - **THEN** each yields the address, agent, UTC timestamp, path without query and referrer, and every reason to skip is honoured
+- @e2e exclude covered by TrafficLogParserTest::testACombinedPageLineIsAPageView and ::testAJsonLineIsAPageView (phpunit)
 
 ### Requirement: Script errors MUST be reported without the stack or the query string
 
@@ -282,10 +285,12 @@ unparseable timestamp becomes the time of receipt.
 #### Scenario: A skewed clock
 - **WHEN** an event is dated two minutes ahead of the server
 - **THEN** it is stored as occurring now
+- @e2e exclude covered by TrafficEventValidatorTest::testTheTimestampIsClampedToTheServerClock (phpunit)
 
 #### Scenario: A replayed queue
 - **WHEN** an event is dated more than seven days ago
 - **THEN** it is refused with the reason `timestamp-out-of-range`
+- @e2e exclude covered by TrafficEventValidatorTest::testTheTimestampIsClampedToTheServerClock (phpunit)
 
 ### Requirement: The collector MUST survive being a public endpoint
 
@@ -313,6 +318,7 @@ reach the portal, the same posture as the portal itself.
 - **WHEN** a page that cannot run scripts requests `/api/traffic/pixel.gif` with a portal, an event name and a location
 - **THEN** one event goes through the same validation and the same rate limit as a posted batch
 - **AND** the answer is a 1x1 GIF that is never cached
+- @e2e exclude covered by TrafficControllerTest::testThePixelIngestsOneEventAndAnswersAGif (phpunit)
 
 ### Requirement: The served client MUST be one file for every renderer
 
@@ -411,11 +417,13 @@ A roll-up portal SHALL sum its members' `zeroResultSearches` per term and their
 - **GIVEN** a `search` event with a term and no result count
 - **WHEN** the day is rolled up
 - **THEN** the term SHALL NOT be in `zeroResultSearches` and `searchesWithoutCount` SHALL be 1
+- @e2e exclude covered by TrafficAggregationServiceTest::testTheDailyJobStoresZeroResultSearches (phpunit)
 
 #### Scenario: A roll-up portal sums its members
 - **GIVEN** two member portals that each recorded "afvalkalender" with 0 results once
 - **WHEN** the roll-up portal's day is computed
 - **THEN** its `zeroResultSearches` SHALL hold "afvalkalender" with 2
+- @e2e exclude covered by TrafficAggregationServiceTest::testARollUpPortalSumsItsMembersAndNeverCountsItself (phpunit)
 
 ### Requirement: The Traffic page shows what the public did not find (REQ-PZR-002)
 

@@ -111,6 +111,7 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** a member of a portal's resident group
 - **WHEN** they open `/apps/portaliq/`
 - **THEN** they are redirected to that portal's account route
+- @e2e exclude covered by DashboardControllerTest::testAResidentIsStillSentToTheirPortal (phpunit)
 
 #### Scenario: An editor outside the staff group still reads the drafts they edit
 - **GIVEN** an editor group configured in the page editor setting

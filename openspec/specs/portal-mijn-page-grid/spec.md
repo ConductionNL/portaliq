@@ -131,6 +131,7 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
 - **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules name `portaliq-medewerkers` and `redactie`
+- @e2e exclude covered by PageEditorServiceTest::testTheEditorGroupsReachTheMijnPageGrid (phpunit)
 
 #### Scenario: An editor outside the staff group saves and restores the grid
 - **GIVEN** a user in the editor group `redactie` who is not in `portaliq-medewerkers` and not an administrator
@@ -156,6 +157,7 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** a resident with a portal session
 - **WHEN** they request a `portalPageGrid` object from OpenRegister's object API
 - **THEN** the request is refused
+- @e2e exclude covered by PortalPageGridsTest::testAResidentCannotReadAGridDirectly (phpunit)
 
 ### Requirement: A Mijn page MUST hold at most one grid (REQ-MPG-010)
 
@@ -165,6 +167,7 @@ A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be
 - **GIVEN** a Mijn page of dossiq on the portal `zuidwaard` whose `portalPageGrid` is stored
 - **WHEN** a page editor whose edit mode opened the page as unconverted saves, and the save creates a `portalPageGrid` for `zuidwaard`, `dossiq` and that page
 - **THEN** OpenRegister refuses the write, the stored grid is unchanged and still the only one, and the editor reads "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout." with the reload offered
+- @e2e exclude covered by PortalPageGridsTest::testASecondGridForTheSamePageIsRefusedAtTheWrite (phpunit)
 
 #### Scenario: A grid created meanwhile is a conflict before any write
 - **GIVEN** an editor who opened a Mijn page while it had no grid
@@ -179,6 +182,7 @@ The edit mode SHALL offer as preview accounts only the portal accounts the porta
 - **GIVEN** a portal whose example set holds Sanne and Henk, and whose `previewAccounts` lists Fenna Roelofs
 - **WHEN** an editor opens the preview account list in edit mode
 - **THEN** it lists Sanne, Henk and Fenna Roelofs with their roles, and no other account
+- @e2e exclude covered by PreviewAccountsTest::testOnlyOfferedAccountsAreListed (phpunit)
 
 #### Scenario: Another account is refused
 - **GIVEN** a resident account not offered for preview
