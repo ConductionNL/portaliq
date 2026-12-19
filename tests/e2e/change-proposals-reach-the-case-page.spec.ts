@@ -420,6 +420,7 @@ test.describe('change proposals reach the case page', () => {
 		await page.context().close()
 	})
 
+	// @e2e change-proposal-queue::a-handler-accepts-a-proposal
 	test('the handler accepts, the case carries the value and its audit trail names the handler', async () => {
 		const queue = await proposalsIn(
 			await admin.get(`${APP_API_BASE}/proposals?${recordQuery(caseId)}`),

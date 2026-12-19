@@ -99,6 +99,7 @@ async function seedCaseType(request: APIRequestContext): Promise<string> {
 }
 
 test.describe('a report without an account, and a custodian who may reveal it', () => {
+	// @e2e report-without-an-account::the-reporter-reads-the-answer
 	test('a stranger files a report, keeps the code, and reads the answer with it', async ({
 		request,
 	}) => {
