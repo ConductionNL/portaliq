@@ -26,7 +26,11 @@ export function reloadPath(slug) {
  * @return {number} The count.
  */
 export function countOf(perSchema) {
-	if (perSchema === null || typeof perSchema !== 'object' || Array.isArray(perSchema)) {
+	if (
+		perSchema === null
+		|| typeof perSchema !== 'object'
+		|| Array.isArray(perSchema)
+	) {
 		return 0
 	}
 	return Object.values(perSchema).reduce(
@@ -79,14 +83,18 @@ export function createSiteReloadHandlers({
 	reload,
 }) {
 	const send = async (slug, unrecorded) =>
-		(await post(generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded, {}))?.data ?? {}
+		(await post(generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded, {}))
+			?.data ?? {}
 
 	const done = (answer) => {
 		notify(
-			translate('Design loaded again: {replaced} replaced, {edited} kept because they were changed.', {
-				replaced: countOf(answer.replaced),
-				edited: countOf(answer.edited),
-			}),
+			translate(
+				'Design loaded again: {replaced} replaced, {edited} kept because they were changed.',
+				{
+					replaced: countOf(answer.replaced),
+					edited: countOf(answer.edited),
+				},
+			),
 		)
 		reload()
 		return true
@@ -109,7 +117,10 @@ export function createSiteReloadHandlers({
 			try {
 				const answer = await send(slug, 'keep')
 				const unrecorded = countOf(answer.unrecorded)
-				if (unrecorded === 0 || (await confirmUnrecorded(unrecorded)) !== true) {
+				if (
+					unrecorded === 0
+					|| (await confirmUnrecorded(unrecorded)) !== true
+				) {
 					return done(answer)
 				}
 				return done(await send(slug, 'replace'))
