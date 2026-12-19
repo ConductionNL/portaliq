@@ -440,6 +440,7 @@ A stepped form SHALL read or offer to save a draft only when its action declares
 - **GIVEN** a create action that declares a draft, and a resident without one
 - **WHEN** the form opens
 - **THEN** the drafts endpoint answers 200 `{found: false}` and the form starts empty
+- @e2e exclude covered by PortalDraftControllerTest::testNoDraftIsAQuietAnswerAndAnUnknownActionIsNotFound (phpunit)
 
 ### Requirement: A date question may fill a range (REQ-SDR-001)
 

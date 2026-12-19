@@ -176,6 +176,7 @@ one sentence under the form.
 - GIVEN a portal whose `linkSent` has no heading or no card title
 - WHEN `/api/content/site` is read
 - THEN it carries no `linkSent`, and the form keeps its one sentence
+- @e2e exclude covered by PortalLinkSentTextTest::testWithoutAHeadingOrACardTitleThereIsNoPage (phpunit)
 
 ### Requirement: The footer may speak each language of the site
 
