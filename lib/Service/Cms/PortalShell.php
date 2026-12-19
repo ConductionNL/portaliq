@@ -160,6 +160,8 @@ class PortalShell {
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// A portal without a public start: `/` opens the own area (boards conduction/PtSignIn, PtHome).
+			'startsInOwnArea' => (($portal['startsInOwnArea'] ?? false) === true),
 			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
 			'pageHeads' => $overview['pageHeads'],
 			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).

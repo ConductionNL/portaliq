@@ -3873,6 +3873,12 @@
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
                         "default": true
                     },
+                    "startsInOwnArea": {
+                        "title": "Start in the own area",
+                        "type": "boolean",
+                        "description": "Whether the portal's start (/) opens the visitor's own area: signed out its sign-in page, signed in its overview. For a client portal with no public start of its own. Off keeps the start page.",
+                        "default": false
+                    },
                     "greetingComma": {
                         "title": "Comma in the greeting",
                         "type": "boolean",
