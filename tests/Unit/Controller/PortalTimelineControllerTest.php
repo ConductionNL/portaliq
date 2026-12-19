@@ -96,6 +96,42 @@ class PortalTimelineControllerTest extends TestCase {
 
 	}//end testNoSessionIsA401()
 
+	/**
+	 * A request without a bearer is told it is not signed in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-timeline/spec.md#scenario-no-session
+	 */
+	public function testNoSessionAnswersThatItIsNotSignedIn(): void {
+		$response = $this->controller(subject: null)->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['authenticated' => false], actual: $response->getData());
+	}//end testNoSessionAnswersThatItIsNotSignedIn()
+
+	/**
+	 * Two entries from the app come back both, in the app's order, under the
+	 * declared label: none added, none dropped, none reordered by the server.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-timeline/spec.md#scenario-two-entries-come-back
+	 */
+	public function testTwoEntriesComeBackAsTheAppAnsweredThem(): void {
+		$entries    = [
+			['id' => 'e1', 'message' => 'Ontvangen', 'occurredAt' => '2026-09-18T09:00:00+00:00'],
+			['id' => 'e2', 'message' => 'In behandeling', 'occurredAt' => '2026-09-20T10:00:00+00:00'],
+		];
+		$controller = $this->controller();
+		$this->doubles['timelines']->expects($this->once())->method('entries')->willReturn($entries);
+
+		$response = $controller->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['label' => 'Wat er is gebeurd', 'entries' => $entries], actual: $response->getData());
+	}//end testTwoEntriesComeBackAsTheAppAnsweredThem()
+
 	public function testACollectionOutsideTheSubjectsContributionsIsA403(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->expects($this->never())->method('readObject');

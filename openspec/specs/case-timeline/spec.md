@@ -56,6 +56,7 @@ SHALL answer 403, and a record outside the subject's scope SHALL answer 404.
 #### Scenario: No session
 - **WHEN** a request without a bearer asks for a timeline
 - **THEN** the answer is 401 with `authenticated: false`
+- @e2e exclude covered by PortalTimelineControllerTest::testNoSessionAnswersThatItIsNotSignedIn (phpunit)
 
 ### Requirement: The app's answer is passed on as it came (REQ-CTL-003)
 
@@ -69,6 +70,7 @@ callable, the call throws or the answer is not a list, the endpoint SHALL answer
 - **GIVEN** dossiq's `caseTimeline` returns two entries for a case
 - **WHEN** the resident's case is read
 - **THEN** the answer carries both entries under the declared label
+- @e2e exclude covered by PortalTimelineControllerTest::testTwoEntriesComeBackAsTheAppAnsweredThem (phpunit)
 
 #### Scenario: The case app fails
 - **GIVEN** the provider method throws
