@@ -92,3 +92,21 @@ test('the figures over the band read their card look from tokens', () => {
 	assert.equal(tokens['--nldesign-website-account-figure-border-color'], '#b6c2dd')
 	assert.equal(tokens['--nldesign-website-account-figure-box-shadow'], 'none')
 })
+
+test('a card-layout detail reads its surface from tokens, unset flat', () => {
+	const detail = read('src/site/components/collections/DetailCard.vue')
+	const card = detail.slice(detail.indexOf('.pq-detail--card {'))
+	for (const token of [
+		'--nldesign-website-detail-card-padding, 0',
+		'--nldesign-website-detail-card-border-width, 0',
+		'--nldesign-website-detail-card-border-color, transparent',
+		'--nldesign-website-detail-card-border-radius, 0',
+		'--nldesign-website-detail-card-background, transparent',
+	]) {
+		assert.ok(card.includes(token), token)
+	}
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+		.tokens
+	assert.equal(tokens['--nldesign-website-detail-card-border-color'], '#b6c2dd')
+	assert.equal(tokens['--nldesign-website-detail-card-background'], '#ffffff')
+})
