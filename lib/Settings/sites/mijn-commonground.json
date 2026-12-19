@@ -276,6 +276,7 @@
 					"props": {
 						"lockup": true,
 						"lockupWithoutRule": true,
+						"stripePlacement": "top",
 						"mastheadName": "commonground.nu",
 						"subtitle": {
 							"nl": "DAWO, zelf gehost",

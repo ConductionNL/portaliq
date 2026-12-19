@@ -101,3 +101,14 @@ test("the bar holds the layout's groups only, in its order: no extra tab", () =>
 		'Bestellen of uitbreiden',
 	])
 })
+
+// The yellow and blue seam runs above the whole header, not under the menu bar
+// (board commonground/PtHeader, `.g-seam` before the header row). The colours
+// and the half-and-half image come from thematiq's commonground set
+// (--nldesign-brand-stripe-image); the portal only places it.
+test('the commonground seam runs above the header', () => {
+	const header = site.portal.regions.header.find(
+		(block) => block.widgetKey === 'brandHeader',
+	)
+	assert.equal(header.props.stripePlacement, 'top')
+})
