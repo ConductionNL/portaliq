@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteInstallRun
+ * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint
+ * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteReloader
  */
 class ExampleSiteInstallerGoldenTest extends TestCase {
 
