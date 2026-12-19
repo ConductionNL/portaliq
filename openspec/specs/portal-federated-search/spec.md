@@ -19,6 +19,7 @@ The worded part at the top of the site's publication page MUST show the title, t
 - GIVEN the search answers with category buckets `infocat014` and `infocat016`
 - WHEN the filter column renders
 - THEN the checkboxes read "Woo-verzoeken en -besluiten" and "Beschikkingen"
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a Woo category reads as its name, in the site language' (node)
 
 ### Requirement: The publication page MUST show a published table's saved views (REQ-DSV-003)
 
@@ -141,6 +142,7 @@ resident could have found".
 - **WHEN** they choose "Bewaar deze zoekopdracht", name it "Fietspaden" and keep "Dagelijks"
 - **THEN** the action receives `{ title: "Fietspaden", frequency: "daily", query: { text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: [], periodFrom: "", periodTo: "" }, catalog: "" } }`
 - test: `tests/woo-entry-points.spec.mjs` ("save search body")
+- @e2e exclude covered by tests/save-buttons-steps.spec.mjs 'saving a search posts the trimmed name, frequency and query and says what happens next' (node)
 
 ### Requirement: The search block MUST filter on information category and organisation (REQ-WSD-001)
 
@@ -208,6 +210,7 @@ notify only about publications the resident could have found".
 - **WHEN** the block describes its search
 - **THEN** it returns `{ text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: ["org-1"], periodFrom: "", periodTo: "" }, catalog: "" }`
 - test: `tests/federated-search.spec.mjs` ("search query object")
+- @e2e exclude covered by tests/federated-search-reads-and-pages.spec.mjs 'the saved-search query names C2 filters from either field name' (node)
 
 ### Requirement: The publication page MUST list and offer every document for download (REQ-WSD-005)
 
@@ -566,11 +569,13 @@ nothing, never a state the portal computed itself.
 - **GIVEN** a publication whose comment period is `open` until 2026-11-16 with a zienswijze form
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL say "Reageren kan tot en met 16 november 2026" and link the form
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the publication page offers view, metadata, download alles and the reaction period' (node)
 
 #### Scenario: Closed, no form
 - **GIVEN** a period reported `closed`, ended 2026-11-16
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL say "De reactietermijn is verlopen op 16 november 2026" and show no form link
+- @e2e exclude covered by tests/publication-detail.spec.mjs 'closed links no form' (node)
 
 ### Requirement: Error reports are opt-in and need a named owner (REQ-PER-001)
 
@@ -642,6 +647,7 @@ record.
 - **GIVEN** `showWithheldNotices` true and a publication withdrawn on 2026-10-01 with public reason "Gepubliceerd in strijd met de AVG" and no title
 - **WHEN** a visitor opens its link
 - **THEN** the page SHALL answer 410 and say "Deze publicatie is ingetrokken op 1 oktober 2026" with that reason, and no title
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'a 410 with notices on shows the withdrawal' (node)
 
 ### Requirement: A publication lists what was held back, with the ground (REQ-PER-005)
 
@@ -827,3 +833,4 @@ OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anon
 - **GIVEN** a page whose publication block is marked `signIn`
 - **WHEN** a visitor without a session opens a link to a sign-in publication
 - **THEN** the page says "Log in to read this publication" with a link to log in, not "Publication not found"
+- @e2e exclude covered by tests/signed-in-publication.spec.mjs 'the block shows the prompt and has its words in every language' (node)

@@ -3391,6 +3391,7 @@ MUST show as before.
 - GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
 - WHEN the overview has loaded
 - THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a block that declares hideWhenEmpty leaves the page once it has loaded with no rows' (node)
 
 ### Requirement: A per-record page draws no switcher of its own
 
@@ -3415,11 +3416,13 @@ without a label or with another route SHALL NOT be drawn.
 - **GIVEN** portal `mijnoverheid-voorbeeld` with "Iets aanvragen of melden" → `/woo-verzoek-indienen` and "Uw gegevens bekijken" → `/mijn/details`
 - **WHEN** Esther van Dam opens /mijn
 - **THEN** beside the greeting stand "Iets aanvragen of melden" as the primary button and "Uw gegevens bekijken" as the secondary one
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal places at most two buttons beside the greeting, in the page language (greeting-actions-from-the-portal)' (node)
 
 #### Scenario: In English
 - **GIVEN** the first entry carries `labels.en` "Request or report something"
 - **WHEN** the page is in English
 - **THEN** the primary button reads "Request or report something"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal places at most two buttons beside the greeting, in the page language (greeting-actions-from-the-portal)' (node)
 
 #### Scenario: The block's own action wins
 - **GIVEN** a greeting block with a `label` and a page of its own
@@ -3455,6 +3458,7 @@ NOT be drawn. The portal never holds a value.
 #### Scenario: The English page reads the organisation card
 - **WHEN** Fenna reads the overview in English
 - **THEN** the card reads "Your organisation" with "Name" and "KVK number"
+- @e2e exclude covered by tests/organisation-card.spec.mjs 'the card speaks the page language, en-GB through en' (node)
 
 ### Requirement: A portal may word a line under the greeting (REQ-GL-002)
 
@@ -3468,6 +3472,7 @@ placeholder has no value.
 - **AND** Fenna's session names Bakkerij De Gouden Korst with `kvkNumber` 90012345
 - **WHEN** she opens /mijn
 - **THEN** under the greeting reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90012345."
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a portal words a line under the greeting from the company facts, never a half line' (node)
 
 #### Scenario: A value missing
 - **GIVEN** the same line and a session without `kvkNumber`
@@ -3714,6 +3719,7 @@ written by the portal: it is the mandate's own `label`.
 - **GIVEN** the same note
 - **WHEN** a person who holds no mandate reads the overview
 - **THEN** the note reads its `emptyText` ("Bepaal wie uw zaken mag inzien of namens u mag regelen.") and its link
+- @e2e exclude covered by tests/block-notes.spec.mjs 'a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate' (node)
 
 #### Scenario: Uw gegevens names the registered address, as board rijkshuisstijl/PtOverview
 - **GIVEN** portal `mijnoverheid-voorbeeld` places the aside note "Uw gegevens" with `display: terms` and the lines `Naam | {viewer}` and `Adres | {address}`
@@ -3745,10 +3751,12 @@ collection, and a page no entry names SHALL draw the eyebrow as before.
 - **GIVEN** the same head, and a case whose `caseTypeName` is empty
 - **WHEN** Esther opens MVZ-2026-1187
 - **THEN** the meta line reads "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187", without the case type part
+- @e2e exclude covered by tests/record-head.spec.mjs 'filled from the record, a part or sentence without its value left out' (node)
 
 #### Scenario: In English the record head
 - **WHEN** the page is in English, on a case whose `caseTypeName` is empty
 - **THEN** the meta line reads "Ministerie van Voorbeeldzaken · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+- @e2e exclude covered by tests/record-head.spec.mjs 'the ministry portal words its case head, nl and en, and the page draws it' (node)
 
 #### Scenario: The overview does not draw the case page's notes
 - **GIVEN** the tasks entry and the "Uw rechten" note name the case page `mijnZaken`, and the notes "Uw gegevens", "Machtigingen" and "Instellingen" stand aside beside a cases block
@@ -3862,6 +3870,7 @@ no such call to action (a record read under a mandate) SHALL draw no head button
 #### Scenario: In English the record head buttons
 - **WHEN** the page is in English
 - **THEN** the buttons read "Ask a question" and "Add to your request"
+- @e2e exclude covered by tests/case-messages.spec.mjs 'the ask button is a cta that carries the open case, worded per language' (node)
 
 #### Scenario: Under a mandate
 - **GIVEN** a case read under a mandate, whose page offers no write
@@ -3891,6 +3900,7 @@ Youssef". A list without a text leaves the place empty, so the title falls back 
 - **GIVEN** a block with `titleTemplate: "{assignedTo} komt, met {sharedWith}"` over a visit of Kees Rozendaal with Niek van Doorn and Youssef Haddaoui
 - **WHEN** the page is in Dutch
 - **THEN** the row reads "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a list in a row sentence reads as words in the page language' (node)
 
 ### Requirement: A dated row may show a person's initials instead of a date
 
@@ -4076,6 +4086,7 @@ A page with `detailsSection: true` MAY declare `detailsLead: true`. The page res
 - GIVEN shillinq's `customerLineOnDetails` page declares `detailsSection: true` and `detailsLead: true` with a text block "Customer since {customerSince} · customer number {customerNumber}"
 - WHEN Wilma Brands opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" as a muted line right above the heading, as board zuidwaard/PtAccount
+- @e2e exclude covered by tests/details-sections.spec.mjs 'a template writes a date named in months as its month and year' (node)
 
 ### Requirement: A text block may write a date as its month and year
 
@@ -4085,6 +4096,7 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - GIVEN a template "Klant sinds {customerSince}" with `months: ["customerSince"]` and a record whose `customerSince` is 2024-06-12
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
+- @e2e exclude covered by tests/details-sections.spec.mjs 'a template writes a date named in months as its month and year' (node)
 
 ### Requirement: A rows block may draw a two-state status as a switch
 
@@ -4151,6 +4163,7 @@ to the card's own words; a row with a route MUST open that page, a row without o
 - **WHEN** Wilma opens Mijn gegevens in Dutch
 - **THEN** the page ends with that card, its two rows each opening their page, and the closing line with "privacyverklaring" as a link
 - **AND** in English she reads "Your data and privacy", "Who sees what" and "privacy statement"
+- @e2e exclude covered by tests/registered-details.spec.mjs 'site: a portal words its own cards at the end of My details' (node)
 
 ### Requirement: A portal may sum up the resident's notice choices on My details
 
@@ -4206,6 +4219,7 @@ cells, the columns and the row's button MUST stay as they are; without a sentenc
 - **WHEN** Fatima opens Tickets
 - **THEN** under "Woo-publicatie blijft hangen op indexeren" stands "T-2026-0871 · OpenCatalogi", in the first cell only
 - **AND** a ticket without a reference shows only its app there
+- @e2e exclude covered by tests/collection-list.spec.mjs 'a table takes only its line from the rows; a list or tiles draw their own' (node)
 
 ### Requirement: A collection table may offer choice filters
 
@@ -4242,6 +4256,7 @@ holds, so it never shows a field the collection does not project.
 - **WHEN** she presses "Exporteren"
 - **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
 - **AND** a priority reads in the words the table shows, not its stored value
+- @e2e exclude covered by tests/block-layout.spec.mjs 'a table exports as CSV with its labels, its words and quoted fields' (node)
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
@@ -4261,6 +4276,7 @@ without the template's words.
 - **GIVEN** the same declaration and a debtor without `ibanHolder`
 - **WHEN** the card is drawn
 - **THEN** it reads "NL98 BANK 0000 1234 56"
+- @e2e exclude covered by tests/detail-field-account.spec.mjs 'an account number reads in groups of four, upper case' (node)
 
 ### Requirement: A resident downloads everything the portal shows them as one zip, by a link in their e-mail
 
@@ -4410,6 +4426,7 @@ A portal MAY set `greetingOrganisation` with a label, optional labels per langua
 - WHEN Fenna opens /mijn
 - THEN a button "Organisatie: Bakkerij De Gouden Korst, eigenaar" stands under the line
 - AND choosing it opens /mijn/details
+- @e2e exclude covered by tests/greeting-intro-and-organisation.spec.mjs 'the organisation button is filled from the session, in the page language' (node)
 
 #### Scenario: Without the key nothing is added
 - GIVEN a portal without `greetingOrganisation`
@@ -4534,6 +4551,7 @@ The overview's organisation card SHALL fill `{fact}` and `{fact|date}` placehold
 #### Scenario: Fenna's registration date
 - **WHEN** Fenna's account carries the fact registeredOn 2026-12-03 and the kvk site's note reads "Ingeschreven op {registeredOn|date}"
 - **THEN** the card closes with "Ingeschreven op 3 december 2026"
+- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' (node)
 
 #### Scenario: No such fact
 - **WHEN** the account carries no registeredOn
@@ -4773,6 +4791,7 @@ be dropped.
 - WHEN Fenna opens it on 9 December
 - THEN Termijn reads "Dag 9 van 14" with "uiterlijk 15 december" at the end of the line
 - AND the bar under it is filled for 9 of 14 parts
+- @e2e exclude covered by tests/note-figure-bar.spec.mjs 'a bar note carries its display and how far the term has run' (node)
 
 #### Scenario: Another portal draws large figures
 - GIVEN zuiddrecht's portal, whose notes set no `figureDisplay`
@@ -4954,6 +4973,7 @@ route out of the site SHALL NOT be kept.
 - **AND** the detail block routes `environment` to `/mijn/stackiq/clientEnvironments`
 - **WHEN** the client opens the ticket
 - **THEN** the card draws "OpenCatalogi 2.4.0" as a link to the environment page, with "zuiddrecht.conduction.cloud" under it
+- @e2e exclude covered by tests/link-rows.spec.mjs 'a row takes its route from its kind, an unknown kind reads as text' (node)
 
 #### Scenario: A route out of the site
 
