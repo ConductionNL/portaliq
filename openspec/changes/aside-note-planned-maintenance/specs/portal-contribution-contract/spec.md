@@ -17,6 +17,7 @@ third MUST be dropped.
 
 - **GIVEN** a note whose widget list holds `mijnCases` between two public widgets
 - **THEN** the note draws the two public widgets only
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAListOfAtMostThreeWidgets (phpunit)
 
 ### Requirement: A side-column note may show the next planned maintenance
 
