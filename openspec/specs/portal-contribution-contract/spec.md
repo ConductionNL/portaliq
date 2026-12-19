@@ -4187,6 +4187,20 @@ the same way, and that table MUST then draw no export button of its own, so the 
 - **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
 - **AND** a priority reads in the words the table shows, not its stored value
 
+### Requirement: A page head button may carry an icon
+
+A button of `pageHeads` `actions` MAY name an `icon`, a Material Design Icons name (a capital, then
+letters and digits, at most 64). The shell MUST keep only such a name and drop any other value. The
+site MUST draw the icon the portal knows by that name before the button's words, decorative (hidden
+from assistive technology, the words carry the meaning), in the button's own ink, and draw nothing
+for a name it does not know.
+
+#### Scenario: board conduction/PtTickets, the arrow and the plus
+- **GIVEN** Mijn Conduction's Tickets head carries Exporteren with `icon: Upload` and Nieuw ticket with `icon: Plus`
+- **WHEN** Fatima opens Tickets
+- **THEN** Exporteren shows the arrow and Nieuw ticket the plus before their words
+- **AND** a screen reader announces only "Exporteren" and "Nieuw ticket"
+
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
 A `fieldConfigs` entry MAY carry `format: iban`; the normaliser MUST keep it, and the site MUST write

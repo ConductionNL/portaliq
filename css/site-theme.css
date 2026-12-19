@@ -7727,6 +7727,19 @@ body:has(.pq-plain__header) .pq-site__skip {
 	gap: 10px;
 }
 
+/* A head button's icon before its words (pageHeads `icon`, board
+   conduction/PtTickets: 18px, the button's own ink). */
+.pq-account__head-actions .utrecht-button {
+	gap: var(--nldesign-website-head-action-icon-gap, 8px);
+}
+
+.pq-account__head-action-icon {
+	flex: none;
+	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
+	block-size: var(--nldesign-website-head-action-icon-size, 18px);
+	fill: currentColor;
+}
+
 /*
  * THE PHONE HEADER'S SIGNED-IN ROW (board conduction/PtHeader at 390 px).
  * The bell and the account menu were grid items without an area, because the

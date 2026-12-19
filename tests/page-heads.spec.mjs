@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { headActions, pageHeadFor } from '../src/site/lib/pageHead.js'
+import { headActions, headIconPath, pageHeadFor } from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const heads = {
@@ -37,6 +37,33 @@ test('the page language wins per word, by locale or by language', () => {
 		eyebrow: 'Berichten',
 		lede: 'Conversations with your team.',
 	})
+})
+
+test('a head button may name an icon: a known name draws its path, anything else nothing', () => {
+	const actions = pageHeadFor(
+		{
+			t: {
+				actions: [
+					{ action: 'export', label: 'Exporteren', icon: 'Upload' },
+					{ action: 'createRequest', label: 'Nieuw ticket', icon: 'Plus', tone: 'primary' },
+					{ action: 'a', label: 'A', icon: 'not-a-name' },
+					{ action: 'b', label: 'B', icon: 'Unknown' },
+				],
+			},
+		},
+		{ key: 't' },
+		'nl',
+	).actions
+	assert.deepEqual(
+		actions.map((one) => one.icon),
+		['Upload', 'Plus', undefined, 'Unknown'],
+	)
+	assert.match(headIconPath(actions[0]), /^M9,16V10H5L12,3/)
+	assert.match(headIconPath(actions[1]), /^M19,13H13V19/)
+	assert.equal(headIconPath(actions[2]), '')
+	assert.equal(headIconPath(actions[3]), '')
+	assert.equal(headIconPath({ icon: 'constructor' }), '')
+	assert.equal(headIconPath(null), '')
 })
 
 test('no heads, no entry, an unknown page or only blanks give null', () => {

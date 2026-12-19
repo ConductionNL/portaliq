@@ -56,7 +56,8 @@
 						"labels": {
 							"en": "Export"
 						},
-						"tone": "secondary"
+						"tone": "secondary",
+						"icon": "Upload"
 					},
 					{
 						"action": "createRequest",
@@ -64,7 +65,8 @@
 						"labels": {
 							"en": "New ticket"
 						},
-						"tone": "primary"
+						"tone": "primary",
+						"icon": "Plus"
 					}
 				],
 				"translations": {
