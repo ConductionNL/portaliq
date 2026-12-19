@@ -264,14 +264,30 @@ export function overviewRegionsOf(items) {
 }
 
 /**
+ * One column of the overview: the side column draws as an `aside`, every
+ * other one as a `div`.
+ *
  * @param {string} key The column's key.
  * @param {Array<object>} items Its blocks.
- * @param {string} tag The element it draws as.
  * @return {{key: string, tag: string, class: string, items: Array<object>}} The column.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
  */
-function overviewColumn(key, items, tag = 'div') {
+function overviewColumn(key, items) {
 	const kind = key === 'main' || key === 'aside' ? key : 'flow'
+	const tag = key === 'aside' ? 'aside' : 'div'
 	return { key, tag, class: `pq-mijn-home__overview-${kind}`, items }
+}
+
+/**
+ * One row of the overview with its columns.
+ *
+ * @param {string} key The row's key: flow, top or columns.
+ * @param {Array<object>} columns Its columns, from {@link overviewColumn}.
+ * @return {{key: string, class: string, columns: Array<object>}} The row.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+ */
+function overviewRow(key, columns) {
+	return { key, class: `pq-mijn-home__overview-${key}`, columns }
 }
 
 /**
@@ -286,35 +302,17 @@ function overviewColumn(key, items, tag = 'div') {
 export function overviewLayoutOf(regions) {
 	if (!regions?.columns) {
 		const flow = Array.isArray(regions?.flow) ? regions.flow : []
-		return [
-			{
-				key: 'flow',
-				class: 'pq-mijn-home__overview-flow',
-				columns: [overviewColumn('flow-items', flow)],
-			},
-		]
+		return [overviewRow('flow', [overviewColumn('flow-items', flow)])]
 	}
 	const top =
 		regions.top.length > 0
-			? [
-					{
-						key: 'top',
-						class: 'pq-mijn-home__overview-top',
-						columns: [overviewColumn('top-items', regions.top)],
-					},
-				]
+			? [overviewRow('top', [overviewColumn('top-items', regions.top)])]
 			: []
-	return [
-		...top,
-		{
-			key: 'columns',
-			class: 'pq-mijn-home__overview-columns',
-			columns: [
-				overviewColumn('main', regions.main),
-				overviewColumn('aside', regions.aside, 'aside'),
-			],
-		},
+	const sides = [
+		overviewColumn('main', regions.main),
+		overviewColumn('aside', regions.aside),
 	]
+	return [...top, overviewRow('columns', sides)]
 }
 
 /**
