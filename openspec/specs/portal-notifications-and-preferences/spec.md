@@ -167,6 +167,7 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** a message for `declined` with `{declineNote}`
 - **WHEN** the teacher declines with the note "Ik ben ziek"
 - **THEN** the message body contains "Ik ben ziek"
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testADeclineCarriesTheTeachersNote (phpunit)
 
 #### Scenario: A value without words is not reported
 - **GIVEN** the same rule, with no message for `cancelled`
@@ -360,6 +361,7 @@ notice path".
 - **GIVEN** opencatalogi does not declare `pipelinq.question.answered`
 - **WHEN** a `portalMessage` with that key is written
 - **THEN** the dispatch is asked for app `pipelinq` only, so opencatalogi's contribution never sends it
+- @e2e exclude covered by PortalRecordChangeListenerTest::testAppFromTheRuleKey (phpunit)
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("app from the rule key")
 
 #### Scenario: portaliq's own message
@@ -393,6 +395,7 @@ An inbox collection MAY name a sender role field, an about field with an optiona
 - **GIVEN** an action whose address is `https://example.org/pay`
 - **WHEN** the notice is opened
 - **THEN** no button is shown
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'an action outside the portal draws no button' (node)
 
 ### Requirement: The inbox may be filtered by tabs and marked read at once
 
