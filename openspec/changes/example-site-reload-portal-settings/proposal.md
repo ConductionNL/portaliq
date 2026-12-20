@@ -19,8 +19,17 @@ and must not silently overwrite one somebody did.
 - The request body `{"apply": ["closed", "residentMenu.onlyDeclared"]}` on the same route takes the
   shipped value for just those settings (`portal.applied`); a path the shipped file does not declare
   is never written and is listed under `portal.skipped`.
-- "Ontwerp opnieuw laden" on the portal's detail page lists the differing settings and, after the
-  administrator confirms, takes the shipped value for them.
+- "Ontwerp opnieuw laden" on the portal's detail page lists the differing fields with a checkbox
+  each and takes the shipped value for the ticked ones only.
+- The instance wiring is never written by a reload, an untouched one or an `apply`: organisation,
+  bindsDefaultOrganisation, domains, clientLink, and in authentication everything but its
+  presentation (signInPage, modeLabels and their translations). The fingerprint leaves it out, so
+  wiring the instance set for itself does not make the portal count as edited.
+- `texts` merges per language: shipped words win, words only the stored portal has stay. An object
+  keyed by free text (tokens, page heads, the words of one language) is one setting, so every
+  named path can be sent back as `apply`.
+- The answer adds `portal.kept`: the settings that still differ after the reload. `portal.differs`
+  names what differed before it.
 
 ## Decision
 
