@@ -1,6 +1,10 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Counted sentence": "Getelde zin",
+        "Counted sentences": "Getelde zinnen",
+        "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "Het deel van het tabblad in de regel boven de tabbladen, {count} het aantal rijen, zoals {count} open. Weggelaten zolang het tabblad geen rij heeft.",
+        "The counted sentence per language code.": "De getelde zin per taalcode.",
         "Motif": "Motief",
         "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none.": "Een bewegend patroon achter de woorden van het paneel: hex-wave tekent het kloppende hexraster van de Conduction-inlog. Leeg tekent er geen.",
         "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none.": "Een klein label boven de kop, in de inlogkaart, zoals platform.commonground.nu. Leeg toont er geen.",

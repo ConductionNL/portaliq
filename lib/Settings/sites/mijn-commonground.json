@@ -854,6 +854,10 @@
 				"labels": {
 					"en": "Health of your environment"
 				},
+				"empty": "De gezondheid van je omgeving staat hier zodra we die voor je meten.",
+				"empties": {
+					"en": "The health of your environment shows here as soon as we measure it for you."
+				},
 				"display": "tiles",
 				"place": "main",
 				"rows": {
@@ -888,6 +892,10 @@
 				"label": "Open tickets",
 				"labels": {
 					"en": "Open tickets"
+				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
 				},
 				"display": "list",
 				"place": "main",

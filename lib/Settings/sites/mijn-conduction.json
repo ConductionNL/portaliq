@@ -49,7 +49,6 @@
 			},
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Support · {organisationName}",
-				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
 				"actions": [
 					{
 						"action": "export",
@@ -72,8 +71,7 @@
 				],
 				"translations": {
 					"en": {
-						"eyebrow": "Support · {organisationName}",
-						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
+						"eyebrow": "Support · {organisationName}"
 					}
 				}
 			},
@@ -1018,6 +1016,10 @@
 				"labels": {
 					"en": "Next step"
 				},
+				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
+				"empties": {
+					"en": "No maintenance is planned. As soon as something comes up, you see it here."
+				},
 				"display": "list",
 				"place": "aside",
 				"limit": 1,
@@ -1094,6 +1096,10 @@
 							"labels": {
 								"en": "Open"
 							},
+							"sentence": "{count} open.",
+							"sentences": {
+								"en": "{count} open."
+							},
 							"in": [
 								"new",
 								"open",
@@ -1105,6 +1111,10 @@
 							"label": "Wacht op jou",
 							"labels": {
 								"en": "Waiting for you"
+							},
+							"sentence": "{count} wacht op je antwoord.",
+							"sentences": {
+								"en": "{count} waiting for your answer."
 							},
 							"in": [
 								"awaiting_customer"

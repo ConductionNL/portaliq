@@ -980,8 +980,10 @@ export function pageParts(items, asideNotes = false) {
 
 /**
  * The tabs a collection table draws over one of its fields, in the page
- * language: `{field, items: [{id, label, in}]}`, where `in` lists the field's
- * values of the tab, or is null for a tab that shows every row ("Alles").
+ * language: `{field, items: [{id, label, in, sentence?}]}`, where `in` lists
+ * the field's values of the tab, or is null for a tab that shows every row
+ * ("Alles"), and `sentence` (per language in `sentences`) is the tab's part
+ * of the counted line over the tabs, `{count}` its number of rows.
  * Null when the entry names no field or no valid tab; a tab without an id or
  * a label is left out. At most six tabs.
  *
@@ -1002,6 +1004,11 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// The tab's part of the counted line under the page title, with
+			// {count} for its rows (board conduction/PtTickets "3 open.").
+			...(labelIn(item, { locale, one: 'sentence' }) !== ''
+				? { sentence: labelIn(item, { locale, one: 'sentence' }) }
+				: {}),
 		}))
 		.filter(
 			(item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id),
@@ -1048,6 +1055,23 @@ export function tabCounts(tabs, rows) {
 		...tab,
 		count: all.filter((row) => inTab(row, { field: tabs.field, tab })).length,
 	}))
+}
+
+/**
+ * The counted line a table's tabs write over themselves (board
+ * conduction/PtTickets "3 open. 1 wacht op je antwoord."): the sentence of
+ * every tab that has one and holds at least one row, `{count}` filled, in the
+ * tabs' order. Empty when no tab with a sentence holds a row.
+ *
+ * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
+ * @return {string} The line.
+ * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+ */
+export function tabsLine(counted) {
+	return (Array.isArray(counted) ? counted : [])
+		.filter((tab) => typeof tab?.sentence === 'string' && tab.count > 0)
+		.map((tab) => tab.sentence.split('{count}').join(String(tab.count)))
+		.join(' ')
 }
 
 /**
