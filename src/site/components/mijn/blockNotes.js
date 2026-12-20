@@ -1656,14 +1656,13 @@ export function averageMinutes(rows, average, count, today) {
  * no row holds both (board conduction/PtTickets "Je afspraken").
  *
  * @param {Array<object>} rows The collection's rows.
- * @param {{from: string, to: string, minutes: number}} within The two moments and the limit.
- * @param {object} count The count (its `where` and `since` pick the rows).
- * @param {Date} today Today.
+ * @param {{count: object, today: Date}} counted The count (its `where` and `since` pick the rows, its `within` holds the two moments and the limit) and today.
  * @return {number|null} The percentage 0 to 100, or null.
  * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
  */
-export function withinShare(rows, within, count, today) {
-	const spans = rowsOf(rows, { count, today })
+export function withinShare(rows, counted) {
+	const { within } = counted.count
+	const spans = rowsOf(rows, counted)
 		.map(
 			(row) =>
 				Date.parse(String(row?.[within.to] ?? ''))
@@ -1751,6 +1750,16 @@ export function meanText(rows, mean, count, today, locale = '') {
 }
 
 /**
+ * A share as the board writes it: "92%", '–' when nothing was measured.
+ *
+ * @param {number|null} share The percentage, or null.
+ * @return {string} The text.
+ */
+function percentText(share) {
+	return share === null ? '–' : `${share}%`
+}
+
+/**
  * One count of a note, as the text that replaces its placeholder.
  *
  * @param {object} count The count definition.
@@ -1761,8 +1770,7 @@ export function meanText(rows, mean, count, today, locale = '') {
  */
 function countValue(count, rows, today, locale) {
 	if (count.within) {
-		const share = withinShare(rows, count.within, count, today)
-		return share === null ? '–' : `${share}%`
+		return percentText(withinShare(rows, { count, today }))
 	}
 	if (count.mean) {
 		return meanText(rows, count.mean, count, today, locale)

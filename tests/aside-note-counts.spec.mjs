@@ -261,9 +261,12 @@ test("a within count takes the share of this month's answered rows done in time,
 	const within = { from: 'occurredAt', to: 'firstResponseAt', minutes: 90 }
 	const count = { since: { field: 'occurredAt', period: 'month' }, within }
 	// This month two rows hold both moments: 60 min (in time) and 140 min (late).
-	assert.equal(withinShare(ANSWERED, within, count, TODAY), 50)
+	assert.equal(withinShare(ANSWERED, { count, today: TODAY }), 50)
 	assert.equal(
-		withinShare([{ occurredAt: '2026-12-04T09:00:00Z' }], within, count, TODAY),
+		withinShare([{ occurredAt: '2026-12-04T09:00:00Z' }], {
+			count,
+			today: TODAY,
+		}),
 		null,
 	)
 	assert.deepEqual(countsOf({ onTime: count }).onTime.within, within)
