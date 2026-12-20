@@ -31,6 +31,7 @@ rendered by the client.
 - **GIVEN** a notice in `draft` with a window that contains now
 - **WHEN** a visitor opens the site
 - **THEN** the notice is not shown
+- @e2e exclude covered by PortalNoticeReaderTest::testDraftIsNotActive (phpunit)
 
 ### Requirement: A visitor can close a notice for the visit (REQ-OMN-002)
 
