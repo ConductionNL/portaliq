@@ -8,14 +8,21 @@ menus (every menu whose position is not 0) link to. The page list SHALL name onl
 menus SHALL be only the footer menus, and the glossary, news, search, lookup, catalogue and
 contribution reads SHALL answer the same 401. The site SHALL open the own area at `/`, so a
 signed-out visitor sees the portal's sign-in page, and SHALL show that sign-in on any other refused
-route. A caller with a session SHALL read the portal as on an open portal. Without the key, or with
+route. On the bare address the site SHALL keep the address as it is: it SHALL NOT write `?route=`
+or a page path for the sign-in, nor for the overview it opens there after the sign-in. A caller with a session SHALL read the portal as on an open portal. Without the key, or with
 any other value, the portal SHALL stay open as before. The check SHALL be made by the server, not
 only by the site.
 
 #### Scenario: a signed-out visitor opens a closed portal's start
 - **GIVEN** the portal `mijn-commonground` with `closed: true`
 - **WHEN** a visitor who is not signed in opens `https://mijn.commonground.nu/`
-- **THEN** the address reads `/mijn` and the page is the portal's sign-in page, without the header menu "Wat je krijgt / De apps / Pakketten / Hoe het werkt / Vertrouwen"
+- **THEN** the address stays `https://mijn.commonground.nu/` and the page is the portal's sign-in page, without the header menu "Wat je krijgt / De apps / Pakketten / Hoe het werkt / Vertrouwen"
+
+#### Scenario: the client signs in on the bare address
+- **GIVEN** the same portal and a visitor on `https://mijn.commonground.nu/`
+- **WHEN** they sign in with the portal's own form
+- **THEN** the page is the overview and the address still reads `https://mijn.commonground.nu/`
+- **AND** a link they follow from there writes its own route as usual
 
 #### Scenario: the content API refuses a non-public page
 - **GIVEN** the same portal
