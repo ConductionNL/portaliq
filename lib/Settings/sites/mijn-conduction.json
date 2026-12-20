@@ -444,7 +444,9 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?"
+					"lostPasswordLabel": "Vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
@@ -489,7 +491,9 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?"
+							"lostPasswordLabel": "Forgot it?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {

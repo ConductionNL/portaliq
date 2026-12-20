@@ -155,7 +155,20 @@ class PortalSignInText {
 			// `form: password` draws the account's fields in the page (portal-sign-in-in-page).
 			$texts = $this->words->texts(
 				source: $card,
-				keys: ['title', 'text', 'button', 'hint', 'icon', 'form', 'userLabel', 'userPlaceholder', 'passwordLabel', 'lostPasswordLabel']
+				keys: [
+					'title',
+					'text',
+					'button',
+					'hint',
+					'icon',
+					'form',
+					'userLabel',
+					'userPlaceholder',
+					'passwordLabel',
+					'lostPasswordLabel',
+					'resetButtonLabel',
+					'resetSentLabel',
+				]
 			);
 			if ($texts !== []) {
 				$kept[$mode] = $texts;
