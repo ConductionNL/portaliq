@@ -13,13 +13,11 @@ Every portal bearer, new or rotated, SHALL expire one idle window after it was m
 - **GIVEN** a resident signed in with the default idle window
 - **WHEN** 15 minutes pass without a refresh
 - **THEN** `GET /portal/api/session` with that bearer answers 401
-- @e2e exclude covered by PortalSessionServiceTest::testAnUnattendedBearerStopsResolvingAfterTheIdleWindow and SessionControllerTest::testIndexReturns401ForAnInvalidBearer (phpunit)
 
 #### Scenario: The session reports when it ends
 - **GIVEN** a signed-in resident
 - **WHEN** the portal SPA calls `GET /portal/api/session`
 - **THEN** the answer carries `expiresAt`, `hardExpiresAt` and `idleTimeout`
-- @e2e exclude covered by SessionControllerTest::testIndexReportsExpiry (phpunit)
 
 ### Requirement: Only activity keeps a session alive (REQ-SIS-002)
 
