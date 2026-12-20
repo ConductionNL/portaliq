@@ -14,28 +14,27 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 // Scenario: the-list-heads-a-conversation-with-its-sender-and-moment
 test('itemHead sender heads a row with the sender and the moment', () => {
-	assert.deepEqual(
-		listHead('sender', { senderRole: ' Noor de Vries ' }, 'vandaag 10:12'),
-		{ sender: 'Noor de Vries', moment: 'vandaag 10:12' },
-	)
+	assert.deepEqual(listHead({ senderRole: ' Noor de Vries ' }, 'vandaag 10:12'), {
+		sender: 'Noor de Vries',
+		moment: 'vandaag 10:12',
+	})
 	// Without a role the source app's label names the sender.
 	assert.deepEqual(
-		listHead('sender', { senderRole: '', _source: { label: 'Stackiq' } }, ''),
+		listHead({ senderRole: '', _source: { label: 'Stackiq' } }, ''),
 		{ sender: 'Stackiq', moment: '' },
 	)
-	assert.equal(listHead('sender', {}, ''), null)
-	assert.equal(listHead('sender', null, undefined), null)
+	assert.equal(listHead({}, ''), null)
+	assert.equal(listHead(null, undefined), null)
 })
 
 // Scenario: without-the-option-the-subject-comes-first
 test('any other itemHead draws no head line', () => {
-	for (const head of [undefined, '', 'Sender', 'date', true, ['sender']]) {
-		assert.equal(
-			listHead(head, { senderRole: 'Noor' }, 'vandaag'),
-			null,
-			String(head),
-		)
-	}
+	// The page asks listHead only for itemHead "sender"; anything else draws none.
+	const page = read('../src/site/pages/inbox/InboxPage.vue')
+	assert.match(
+		page,
+		/this\.splitConfig\?\.itemHead === 'sender'\s*\?\s*listHead\(/,
+	)
 })
 
 test('the page draws the head above the subject and the grey line keeps the record', () => {

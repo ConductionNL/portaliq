@@ -1512,25 +1512,34 @@ export function senderInitials(sender) {
  * The head line a listed conversation starts with when the portal asks for
  * one (inboxSplit.itemHead "sender", board conduction/PtMessages): the
  * sender on the left and when it came in on the right, the subject under it.
- * Null for any other itemHead, or when there is neither a sender nor a moment.
+ * Null when there is neither a sender nor a moment. The caller checks
+ * itemHead.
  *
- * @param {unknown} itemHead The portal's inboxSplit.itemHead.
  * @param {object} message The message.
  * @param {string} moment When it came in, already written for the list.
  * @return {{sender: string, moment: string}|null} The head, or null.
  * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
  */
-export function listHead(itemHead, message, moment) {
-	if (itemHead !== 'sender') {
-		return null
-	}
-	const named = [message?.senderRole, message?._source?.label].find(
-		(value) => typeof value === 'string' && value.trim() !== '',
-	)
-	const sender = named ? named.trim() : ''
+export function listHead(message, moment) {
+	const sender = listSender(message)
 	const when = typeof moment === 'string' ? moment : ''
 	if (sender === '' && when === '') {
 		return null
 	}
 	return { sender, moment: when }
+}
+
+/**
+ * Who a listed message is from: its sender's role, else the label of the app
+ * it came from, trimmed; '' when neither is filled.
+ *
+ * @param {object} message The message.
+ * @return {string} The sender.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listSender(message) {
+	const named = [message?.senderRole, message?._source?.label].find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
+	return named ? named.trim() : ''
 }

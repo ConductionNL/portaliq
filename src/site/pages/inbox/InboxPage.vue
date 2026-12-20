@@ -946,6 +946,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} This page's origin, to tell links into the site from others.
+		 * @spec openspec/changes/inbox-split-search/tasks.md#t2
 		 */
 		origin() {
 			return pageOrigin()
@@ -1417,11 +1418,9 @@ export default {
 		 * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
 		 */
 		headOf(message) {
-			return listHead(
-				this.splitConfig?.itemHead,
-				message,
-				this.listMoment(message?.receivedAt),
-			)
+			return this.splitConfig?.itemHead === 'sender'
+				? listHead(message, this.listMoment(message?.receivedAt))
+				: null
 		},
 
 		/**
