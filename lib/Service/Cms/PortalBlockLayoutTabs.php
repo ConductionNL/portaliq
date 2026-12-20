@@ -137,22 +137,14 @@ class PortalBlockLayoutTabs {
 	 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 	 */
 	private function sentence(mixed $item): array {
-		$sentence = '';
-		if (is_array($item) === true) {
-			$sentence = $this->text(value: ($item['sentence'] ?? ''));
-		}
-
-		if ($sentence === '' || is_array($item) === false) {
+		$words    = (array) $item;
+		$sentence = $this->text(value: ($words['sentence'] ?? ''));
+		$out      = ['sentence' => $sentence, 'sentences' => $this->labels(labels: ($words['sentences'] ?? null))];
+		if ($sentence === '') {
 			return [];
 		}
 
-		return array_filter(
-			[
-				'sentence'  => $sentence,
-				'sentences' => $this->labels(labels: ($item['sentences'] ?? null)),
-			],
-			static fn (mixed $value): bool => $value !== []
-		);
+		return array_filter($out, static fn (mixed $value): bool => $value !== []);
 	}//end sentence()
 
 	/**
