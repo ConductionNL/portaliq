@@ -11,6 +11,7 @@ A portal's `theme` MUST resolve against the `nldesign` catalogue of installed
 token sets. An id absent from the catalogue MUST resolve to nothing.
 
 #### Scenario: An unknown theme renders unstyled rather than branded
+@e2e exclude covered by tests/Unit/Service/PortalThemeResolverTest.php::testAnUnknownThemeResolvesToNullRatherThanADefault (phpunit)
 
 - **WHEN** a portal declares a `theme` no installed token set provides
 - **THEN** the portal renders with no token layer

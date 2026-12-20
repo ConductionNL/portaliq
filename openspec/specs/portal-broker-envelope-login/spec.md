@@ -48,6 +48,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **THEN** no session is minted and the browser lands on the login screen with the failure message
 
 #### Scenario: A refused exchange ends the login
+@e2e exclude covered by tests/Unit/Service/Signin/BrokerLoginTest.php::testALostBrokerOrAnUnreachableExchangeEndsTheLogin (phpunit)
 - **GIVEN** a valid state row
 - **WHEN** integriq's exchange answers 401
 - **THEN** no account is created, no session is minted, and the failure message is shown
