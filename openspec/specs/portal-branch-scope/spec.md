@@ -39,6 +39,7 @@ the branch.
 - **GIVEN** a session restricted to a branch and a case collection that declares no `branchField`
 - **WHEN** the manager opens the page of that collection
 - **THEN** it lists no cases
+- @e2e exclude covered by PortalBranchScopeTest::testACollectionWithoutBranchFieldShowsNothingToARestrictedLogin (phpunit)
 
 ### Requirement: A whole-company user can narrow to a branch (REQ-SEB-003)
 

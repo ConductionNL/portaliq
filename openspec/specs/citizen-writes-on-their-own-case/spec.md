@@ -164,6 +164,7 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - GIVEN a running case whose amendment window has closed
 - WHEN the resident opens it
 - THEN the screen shows the case type's sentence for the closed window
+- @e2e exclude covered by CitizenWritableSetResolverTest::testARunningCaseKeepsTheCaseTypesSentences (phpunit)
 
 ### Requirement: The case screen receives only the fields its collection declares
 

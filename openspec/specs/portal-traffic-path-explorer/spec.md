@@ -15,6 +15,7 @@ The Traffic page shows the steps visitors took from a starting point or towards 
 - WHEN the paths are requested from the start of a visit with three steps
 - THEN step 2 lists `/contact` with 1 visit
 - AND no visit that started on `/about` reaches `/contact`
+- @e2e exclude covered by TrafficPathsTest::testAPathIsWhatOneVisitDidNotAChainOfPairs (phpunit)
 
 #### Scenario: A reload is not a step
 
@@ -27,6 +28,7 @@ The Traffic page shows the steps visitors took from a starting point or towards 
 
 - WHEN the paths are requested with `steps=12` or `mode=sideways`
 - THEN the response is 400 with `invalid-steps` or `invalid-mode`
+- @e2e exclude covered by TrafficPathControllerTest::testAMalformedRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The explorer MUST start from a visit's start or a page, or end at a visit's end or a page
 
@@ -56,6 +58,7 @@ Each step SHALL list its five busiest pages by visits, and SHALL sum every other
 - WHEN the step is built
 - THEN it shows the five pages with 10, 9, 8, 7 and 6 visits
 - AND one "+2 more" node with 3 visits
+- @e2e exclude covered by TrafficPathsTest::testTheSixthPageAndBeyondBecomeOneNode (phpunit)
 
 #### Scenario: Drop-offs are counted per node and per step
 
@@ -63,6 +66,7 @@ Each step SHALL list its five busiest pages by visits, and SHALL sum every other
 - WHEN the paths are built from the start of a visit
 - THEN `/home` on step 0 has 5 visits and 2 drop-offs
 - AND step 0 reads 5 visits and 2 drop-offs
+- @e2e exclude covered by TrafficPathsTest::testDropOffsAreCountedPerNodeAndPerStep (phpunit)
 
 ### Requirement: The reader MUST be able to expand from a node and change the number of steps
 
@@ -74,6 +78,7 @@ Choosing a page node SHALL narrow every later step to the visits that passed thr
 - WHEN the reader chooses `/news` on step 1
 - THEN step 2 lists `/contact` with 1 visit and no `/faq`
 - AND step 1 still lists both `/news` and `/about`
+- @e2e exclude covered by TrafficPathsTest::testAChosenNodeNarrowsTheNextSteps (phpunit)
 
 #### Scenario: Steps can be added and removed
 
@@ -91,6 +96,7 @@ Paths SHALL cover only the days whose raw events are still kept. When the chosen
 - GIVEN a portal that keeps raw events for 90 days
 - WHEN the reader chooses a custom period of the last 180 days
 - THEN the explorer says the paths cover only the last 90 days, with their first and last date
+- @e2e exclude covered by TrafficPathServiceTest::testAPeriodBeyondRetentionNamesTheDaysCovered (phpunit)
 
 #### Scenario: A capped read says it is truncated
 
@@ -98,6 +104,7 @@ Paths SHALL cover only the days whose raw events are still kept. When the chosen
 - WHEN the paths are requested
 - THEN the response carries `truncated: true` and the first day it read
 - AND the explorer says the paths show the most recent visits only
+- @e2e exclude covered by TrafficPathServiceTest::testACappedReadSaysItIsTruncated (phpunit)
 
 ### Requirement: The explorer MUST follow the page's portal, period and segment
 

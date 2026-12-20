@@ -53,6 +53,7 @@ When OpenRegister reports an update to a record of a collection with a change ru
 - **GIVEN** the same rule
 - **WHEN** a handler changes only an internal note on the case
 - **THEN** no message is written and nothing is dispatched
+- @e2e exclude covered by PortalRecordChangeListenerTest::testUnchangedFieldDoesNothing (phpunit)
 
 ### Requirement: A resident is not told about their own change (REQ-NAP-003)
 
@@ -62,6 +63,7 @@ A change portaliq writes on the resident's behalf SHALL NOT produce a change mes
 - **GIVEN** a rule on a field the resident may amend
 - **WHEN** the resident saves a correction from the case screen
 - **THEN** no change message appears in their own inbox
+- @e2e exclude covered by PortalRecordChangeListenerTest::testResidentsOwnWriteIsNotReported (phpunit)
 
 ### Requirement: A case app's message triggers an e-mail (REQ-NAP-004)
 
@@ -106,11 +108,13 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident who switched e-mail off for case changes
 - **WHEN** a handler changes their case status
 - **THEN** the inbox message is written and no e-mail is sent
+- @e2e exclude covered by PortalRecordChangeListenerTest::testStatusChangeWritesAMessageAndDispatches and NotificationDispatchJobTest::testKindEmailOffSendsNoEmail (phpunit)
 
 #### Scenario: Push on for messages
 - **GIVEN** a resident with a registered device who switched push on for new messages
 - **WHEN** a handler writes to them
 - **THEN** a push arrives, unless their quiet hours hold it back
+- @e2e exclude covered by NotificationDispatchJobTest::testKindPushOnSendsAPush and PushDeliveryServiceTest::testAPushDuringQuietHoursIsQueuedNotDropped (phpunit)
 
 #### Scenario: Another account's choices are out of reach
 - **GIVEN** a resident's session
@@ -147,6 +151,7 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **GIVEN** a booking without a `guardianRef`
 - **WHEN** it changes
 - **THEN** no account is looked for, no message is written and nothing is dispatched
+- @e2e exclude covered by ChangeRuleNoticesTest::testNoValueOrNoRecordIdMeansNoRecipients (phpunit)
 
 ### Requirement: A change rule may say in its own words what happened (REQ-NAP-013)
 
@@ -166,6 +171,7 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the same rule, with no message for `cancelled`
 - **WHEN** the booking moves to `cancelled`
 - **THEN** no message is written and nothing is dispatched
+- @e2e exclude covered by ChangeNoticeTextTest::testAValueWithoutAMessageRendersNothing (phpunit)
 
 #### Scenario: A placeholder on an unprojected field drops the rule
 - **GIVEN** a message whose body names a field the collection does not project
@@ -236,6 +242,7 @@ write only `read`, on the bearer's own notice.
 - **GIVEN** a case app that declares an inbox collection
 - **WHEN** the resident reads their inbox
 - **THEN** its messages and portaliq's own notices are in one list, newest first
+- @e2e exclude covered by PortalInboxReaderTest::testMergesInboxCollectionsAcrossAppsSortedByReceivedAtDesc (phpunit)
 
 ### Requirement: A receipt, a notification mail and a task notice are written in the portal's language only
 
@@ -570,6 +577,7 @@ whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on
 - GIVEN an inbox collection that names `messageFields.readAt`
 - WHEN a resident asks to mark one of its messages unread
 - THEN the answer is 409 `unread_not_supported` and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testMarkUnreadRefusesACollectionWithItsOwnReadDate (phpunit)
 
 ### Requirement: The message a split inbox opens by itself may count as read
 A split inbox whose portal sets `inboxSplit.readOnOpen` SHALL mark the message it opens by itself
@@ -609,6 +617,7 @@ lookup.
 - GIVEN a portalMessage of another resident with a file
 - WHEN Fenna asks for that file through the download route
 - THEN she gets 404 `not_found` and no byte of the file
+- @e2e exclude covered by ContributionControllerTest::testAForeignOwnMessageFileIs404 (phpunit)
 
 ### Requirement: A split inbox may filter by record and answer in the open message
 

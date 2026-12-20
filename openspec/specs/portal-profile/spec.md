@@ -39,6 +39,7 @@ the link's fragment and SHALL NOT be logged.
 - **GIVEN** a resident whose confirmed address is old@example.nl
 - **WHEN** they enter new@example.nl on "My account"
 - **THEN** a confirmation mail goes to new@example.nl, and notifications still go to old@example.nl
+- @e2e exclude covered by PortalContactAddressServiceTest::testAChangedAddressWaitsForTheLinkAndNotificationsStayOnTheOldOne (phpunit)
 
 #### Scenario: Following the link confirms the address
 - **GIVEN** a confirmation mail sent to new@example.nl
@@ -63,6 +64,7 @@ notifications go to.
 - **GIVEN** a resident who just added c@example.nl and has not confirmed it
 - **WHEN** they try to mark it preferred
 - **THEN** the portal refuses and reads "Confirm this address first."
+- @e2e exclude covered by PortalContactAddressServiceTest::testAnUnconfirmedAddressCannotBePreferred (phpunit)
 
 ### Requirement: You choose how the organisation contacts you (REQ-IPP-004)
 

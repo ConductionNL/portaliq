@@ -116,12 +116,14 @@ shown.
 - **GIVEN** a form bound on route `aanvragen/evenement` and shown on the site page `/e2e/evenement`
 - **WHEN** the resident pays from that page
 - **THEN** the payment returns to `?route=/e2e/evenement&reference=<reference>` on the portal's site address
+- @e2e exclude covered by PortalIntakePaymentsTest::testThePaymentReturnsToThePageThePayerCameFrom (phpunit)
 
 #### Scenario: A route that is not a plain path is ignored
 
 - **GIVEN** a pay call whose `returnRoute` is `https://evil.example/` or `/a/../b`
 - **WHEN** the return address is built
 - **THEN** it uses the binding's route on the portal's site address
+- @e2e exclude covered by PortalIntakePaymentsTest::testOnlyAPlainSitePathIsAReturnRoute (phpunit)
 
 ### Requirement: The return page reads the payment state live from the case app (REQ-IPS-007)
 
@@ -133,18 +135,21 @@ A case type's `portalFee` MAY name a `statusAction`: the id of an endpoint actio
 - **AND** the case app answers `feeStatus` with `paymentState` `paid`
 - **WHEN** the resident, signed in, comes back on the form page with their reference
 - **THEN** the status reports the payment as `paid`
+- @e2e exclude covered by PortalIntakePaymentsTest::testTheReturnPageReadsThePaymentStateLiveFromTheCaseApp (phpunit)
 
 #### Scenario: A stale ledger is no news
 
 - **GIVEN** the case app answers `paymentState` `stale`
 - **WHEN** the status is asked
 - **THEN** it reports the state the case holds, never `paid`
+- @e2e exclude covered by PortalIntakePaymentsTest::testAnAnswerThatIsNoNewsLeavesTheStoredState (phpunit)
 
 #### Scenario: Nobody signed in is never forwarded
 
 - **GIVEN** no portal session
 - **WHEN** the status of a reference is asked
 - **THEN** the case app is not asked, and the state the case holds is reported
+- @e2e exclude covered by PortalIntakePaymentsTest::testTheCaseAppIsAskedOnlyForTheSignedInOwner (phpunit)
 
 ### Requirement: A journey's payment step is answered through the portal's own forward (REQ-IPS-008)
 
@@ -175,23 +180,28 @@ The portal SHALL offer a site page kind `journey` whose menu entry names a publi
 - **WHEN** they complete a step that declares writes
 - **THEN** the site posts the step's answers to `/portal/api/journeys/J/runs/answer` with the portal bearer
 - **AND** OpenRegister commits the writes owned by `portal:<subjectRef>` and the written object reaches the `payment` step
+- @e2e exclude covered by PortalJourneyRunControllerTest::testAnAnswerRunsAsTheBearersSubject (phpunit)
 
 #### Scenario: The written application is the resident's
 - **GIVEN** published binding `B` naming journey `J`, destination `dossiq`/`case` with `subjectField` `portalSubject`
 - **WHEN** resident `bsn:1` answers a writing step whose answers carry `portalSubject: bsn:999`
 - **THEN** the committed case carries `portalSubject: bsn:1`, so the resident's own lists and the `payment` step find it
+- @e2e exclude covered by PortalJourneyRunControllerTest::testACommittedWriteIsStampedWithTheSessionsSubject (phpunit)
 
 #### Scenario: A journey no binding publishes is not run
 - **GIVEN** journey `K` that no published binding names
 - **WHEN** a signed-in resident asks any of the four journey routes for `K`
 - **THEN** the answer is 404 and OpenRegister's run service is not called
+- @e2e exclude covered by PortalJourneyRunControllerTest::testAJourneyNoBindingNamesIsNotRun (phpunit)
 
 #### Scenario: Another resident cannot resume the run
 - **GIVEN** resident A saved a run of journey `J`
 - **WHEN** resident B asks `/portal/api/journeys/J/runs/resume`
 - **THEN** the answer is 404, the same as for no run at all
+- @e2e exclude covered by PortalJourneyRunControllerTest::testOnlyTheSavingSubjectResumesTheRun (phpunit)
 
 #### Scenario: No session reaches nothing
 - **GIVEN** a request without a portal bearer
 - **WHEN** it asks any of the four journey routes
 - **THEN** the answer is 401 and OpenRegister's run service is not called
+- @e2e exclude covered by PortalJourneyRunControllerTest::testEveryRouteRefusesWithoutASession (phpunit)
