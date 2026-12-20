@@ -490,7 +490,8 @@
 						"ISO 27001",
 						"NEN 7510",
 						"Gehost in Nederland"
-					]
+					],
+					"motif": "hex-wave"
 				}
 			},
 			"translations": {
@@ -537,7 +538,8 @@
 								"ISO 27001",
 								"NEN 7510",
 								"Hosted in the Netherlands"
-							]
+							],
+							"motif": "hex-wave"
 						}
 					}
 				}

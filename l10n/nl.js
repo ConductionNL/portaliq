@@ -5,6 +5,8 @@ OC.L10N.register(
         "Counted sentences": "Getelde zinnen",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "Het deel van het tabblad in de regel boven de tabbladen, {count} het aantal rijen, zoals {count} open. Weggelaten zolang het tabblad geen rij heeft.",
         "The counted sentence per language code.": "De getelde zin per taalcode.",
+        "Motif": "Motief",
+        "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none.": "Een bewegend patroon achter de woorden van het paneel: hex-wave tekent het kloppende hexraster van de Conduction-inlog. Leeg tekent er geen.",
         "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none.": "Een klein label boven de kop, in de inlogkaart, zoals platform.commonground.nu. Leeg toont er geen.",
         "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).": "De sleutel van de openbare live sitewidget die het blok toont, `nl` en een hoofdletter (nlOwnUsage).",
         "The plain props the widget gets, such as app, collection and extendHref.": "De eenvoudige props die de widget krijgt, zoals app, collection en extendHref.",

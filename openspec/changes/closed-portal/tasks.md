@@ -6,3 +6,5 @@
 - [x] T04 mijn-conduction and mijn-commonground set `closed: true`.
 - [ ] T05 Render signed out (`/`, a client route, `/toegankelijkheid`, the reset path) on both portals after the release.
 - [x] T06 The bare address stays bare: `replaceRoute` changes only the route on screen when the address names no route (`namesNoRoute`) and the move is into the own area of a portal without a public start (`keepsStartAddress`); tests in site-address and client-portal-chrome.
+- [x] T07 The site shows a closed portal's signed-out sign-in as the whole page: no header, hero or footer region, the split filling the viewport, and a row in the page with the languages and the legal links.
+- [x] T08 A split sign-in panel may name `motif: "hex-wave"` (PortalSignInText keeps only that value); SignInPage mounts nextcloud-vue's mountHexWave behind the panel on demand; mijn-conduction names it.

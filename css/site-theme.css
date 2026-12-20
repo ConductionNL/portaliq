@@ -1827,6 +1827,15 @@ body:has(.pq-site) {
 	);
 }
 
+/* The beating hex grid behind the panel's words (panel.motif "hex-wave",
+ * board conduction/SignInAnimated). nextcloud-vue's hex-wave.css draws it
+ * at z-index -1 inside the panel, which isolates itself; the set's
+ * --cn-hex-wave-* tokens colour it. */
+.pq-signin--split .pq-signin__panel--hex-wave {
+	position: relative;
+	overflow: hidden;
+}
+
 .pq-signin--split .pq-signin__panel--accent {
 	background-color: var(
 		--nldesign-website-signin-panel-accent-background,
@@ -1973,6 +1982,78 @@ body:has(.pq-site) {
 
 	.pq-signin--split .pq-signin__panel {
 		padding: 40px 24px;
+	}
+}
+
+/*
+ * A CLOSED PORTAL'S SIGN-IN IS THE WHOLE PAGE (closed-portal T06, boards
+ * conduction/PtSignIn and commonground/PtSignIn have no site chrome). The
+ * shell leaves the header, hero and footer regions out
+ * (`.pq-site--full-page-signin`); here the account column lets go of its
+ * reading width and a split sign-in fills the viewport edge to edge. The
+ * languages and legal links stand in one short row at the foot of the form
+ * half.
+ */
+.pq-site--full-page-signin {
+	position: relative;
+	min-block-size: 100vh;
+	min-block-size: 100dvh;
+}
+
+.pq-site--full-page-signin
+	.pq-site__main
+	.container.pq-account:has(.pq-signin--split) {
+	box-sizing: border-box;
+	inline-size: auto;
+	max-inline-size: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-site--full-page-signin .pq-signin--split {
+	min-block-size: 100vh;
+	min-block-size: 100dvh;
+	padding-block: 0;
+}
+
+.pq-site--full-page-signin .pq-signin--split .pq-signin__main {
+	margin-block: 72px;
+}
+
+.pq-site__signin-foot {
+	display: flex;
+	background-color: var(
+		--nldesign-website-signin-ground,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 24px;
+	box-sizing: border-box;
+	padding: 16px 24px;
+	font-size: 0.875rem;
+}
+
+.pq-site__signin-foot-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-site__signin-foot [aria-current='true'] {
+	font-weight: 700;
+	text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+	.pq-site--full-page-signin .pq-site__signin-foot {
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline-end: 0;
+		inline-size: 50%;
 	}
 }
 

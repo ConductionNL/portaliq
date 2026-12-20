@@ -389,11 +389,12 @@ class PortalSignInText {
 	 * conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
 	 * each only when written, so a panel without them reads as before; with
 	 * its tone (only `accent`), the marks at its foot ("ISO 27001 · NEN 7510
-	 * · Gehost in Nederland") and its powered-by line.
+	 * · Gehost in Nederland"), its powered-by line and its motif (only
+	 * `hex-wave`: the beating hex grid of board conduction/SignInAnimated).
 	 *
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
-	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges` and `poweredBy`, each only when set.
+	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges`, `poweredBy` and `motif`, each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -404,6 +405,7 @@ class PortalSignInText {
 			'tone'      => $this->words->oneOf(value: ($panel['tone'] ?? ''), allowed: 'accent'),
 			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
 			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
+			'motif'     => $this->words->oneOf(value: ($panel['motif'] ?? ''), allowed: 'hex-wave'),
 		];
 
 		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);

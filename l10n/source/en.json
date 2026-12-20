@@ -4,6 +4,8 @@
         "Counted sentences": "Counted sentences",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.",
         "The counted sentence per language code.": "The counted sentence per language code.",
+        "Motif": "Motif",
+        "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none.": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none.",
         "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none.": "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none.",
         "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).",
         "The plain props the widget gets, such as app, collection and extendHref.": "The plain props the widget gets, such as app, collection and extendHref.",
