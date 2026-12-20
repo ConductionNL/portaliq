@@ -5104,6 +5104,18 @@
                                         }
                                     }
                                 },
+                                "foot": {
+                                    "title": "Foot line",
+                                    "type": "object",
+                                    "description": "The line under a collection table (board commonground/PtInvoices: '7 van 10 facturen' left, 'Totaal: € 12.920,00' right): `sentence` (per language in `sentences`) with {count} for the rows the table shows and {all} for every row it loaded, and `sumField`, a field of the rows whose values add up to an amount in euros after `sumLabel` (per language in `sumLabels`). The total counts the shown rows only.",
+                                    "properties": {
+                                        "sentence": {"type": "string", "maxLength": 80, "title": "Sentence", "description": "The sentence on the left, with {count} and {all}."},
+                                        "sentences": {"type": "object", "title": "Sentences", "description": "The sentence per language, keyed by language code."},
+                                        "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
+                                        "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
+                                        "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."}
+                                    }
+                                },
                                 "tabs": {
                                     "title": "Tabs",
                                     "type": "object",

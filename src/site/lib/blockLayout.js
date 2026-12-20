@@ -387,6 +387,8 @@ function applyCollection({ changed, entry, locale }) {
 		search: searchIn(entry.search, locale),
 		filters: filtersIn(entry.filters, locale),
 		export: searchIn(entry.export, locale),
+		// The line under the table: how many rows and their sum (board commonground/PtInvoices).
+		foot: footIn(entry.foot, locale),
 	}
 	for (const [key, value] of Object.entries(over)) {
 		if (value) {
@@ -1145,6 +1147,39 @@ export function searchIn(raw, locale) {
 	}
 	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
 	return placeholder === '' ? { label } : { label, placeholder }
+}
+
+/**
+ * A collection table's foot line from a layout entry's `foot` (board
+ * commonground/PtInvoices "7 van 10 facturen · Totaal: € 12.920,00"):
+ * `sentence` in the page language, with `{count}` for the rows the table
+ * shows and `{all}` for every row it loaded, and, when the entry names a
+ * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * Null when the entry names neither words nor a sum.
+ *
+ * @param {object|undefined} raw The entry's `foot`.
+ * @param {string} locale The page language.
+ * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+export function footIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const sentence = labelIn(raw, { locale, one: 'sentence' })
+	const sumField =
+		typeof raw.sumField === 'string'
+		&& /^[A-Za-z][A-Za-z0-9_]*$/.test(raw.sumField)
+			? raw.sumField
+			: ''
+	if (sentence === '' && sumField === '') {
+		return null
+	}
+	return {
+		sentence,
+		sumLabel: sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' }),
+		sumField,
+	}
 }
 
 /**
