@@ -1106,6 +1106,7 @@ to its own app's collection forwards without being one of that collection's
 - **THEN** nothing is found and the answer is 403
 - test: PHPUnit `tests/Unit/Contribution/AttachedActionResolverTest.php` ("the forward lookup honours the collection")
 - @e2e exclude covered by tests/Unit/Contribution/AttachedActionResolverTest.php ("the forward lookup honours the collection") (phpunit, named by this scenario)
+- @e2e exclude covered by PortalRowActionControllerTest::testAnUnlistedAttachedActionIsForbidden (phpunit)
 
 ### Requirement: An attached action MUST carry its rowWhen to the renderer (REQ-ATO-002)
 
@@ -1480,13 +1481,11 @@ A contribution page MAY declare `group`: a short label in the reader's language,
 - GIVEN pipelinq's page `vragen` declares `group: "Vragen en contact"`
 - WHEN the manifest is normalised
 - THEN the page carries `group: "Vragen en contact"`
-- @e2e exclude covered by PortalPageGroupTest::testAPageKeepsItsGroup (phpunit)
 
 #### Scenario: A malformed group is dropped
 - GIVEN a page declaring `group` as an empty string, a number, a list or a string over 80 characters
 - WHEN the manifest is normalised
 - THEN the page has no `group` and keeps its id, label and blocks
-- @e2e exclude covered by PortalPageGroupTest::testAMalformedGroupIsDropped (phpunit)
 
 ### Requirement: A collection may say how the values of any of its fields read
 
@@ -1515,7 +1514,6 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
 - WHEN the manifest is normalised
 - THEN those entries are dropped, and the key goes when nothing is left
-- @e2e exclude covered by CollectionFieldConfigNormaliserTest::testMalformedConfigsAreDropped (phpunit)
 
 #### Scenario: An empty label leaves the field without one
 - GIVEN dossiq's permit collection declares `fieldConfigs.adres: {label: ""}` and `metaFields` names `adres`
@@ -2053,13 +2051,11 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
-- @e2e exclude covered by CollectionIntroKeyTest::testAnIntroIsKeptAsTypedWithoutInterpretingMarkup (phpunit)
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
-- @e2e exclude covered by CollectionIntroKeyTest::testAnEmptyOrNonTextIntroIsDropped (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -2431,7 +2427,6 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN a step whose `fields` include `iban` and the action has no field `iban`
 - WHEN the contribution is normalised
 - THEN that step is dropped and its other fields go to the last step
-- @e2e exclude covered by PortalFormBindingResolverTest::testAStepNamingAnUnknownFieldIsDropped (phpunit)
 
 #### Scenario: A review step carries no fields
 - GIVEN an action whose last step "Controleren en versturen" declares `review: true`
@@ -2443,7 +2438,6 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN an action whose `fields` hold `toelichting` and whose steps do not name it
 - WHEN the contribution is normalised
 - THEN `toelichting` is placed in a last step of its own
-- @e2e exclude covered by PortalFormBindingResolverTest::testLooseFieldsGetALastStep (phpunit)
 
 #### Scenario: The Woo endpoint action runs in steps
 - GIVEN dossiq's `startWooVerzoek` is an endpoint action posting to `/api/portal/woo-verzoek` and declares the four steps
