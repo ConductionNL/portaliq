@@ -182,6 +182,11 @@ class PortalRegisteredDetailsServiceTest extends TestCase {
 		$company = $service->forKvkNumber('12345678');
 
 		$this->assertSame('Jan de Vries', $person['person']['name']);
+		// The resident's own page adds family and contact details; an
+		// employee's lookup carries neither (registered-details 'Nothing
+		// extra for an employee').
+		$this->assertArrayNotHasKey('family', $person['person']);
+		$this->assertArrayNotHasKey('contact', $person['person']);
 		$this->assertSame('Bakkerij de Korenschoof', $company['company']['tradeName']);
 		$this->assertSame(['available' => false, 'reason' => 'no_registration_identifier'], $service->forBsn('123456789'));
 		$this->assertSame(['available' => false, 'reason' => 'no_registration_identifier'], $service->forKvkNumber('1234567'));

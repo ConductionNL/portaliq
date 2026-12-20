@@ -415,6 +415,11 @@ class TrafficIngestServiceTest extends TestCase {
 		$this->assertSame(1, $result['accepted']);
 		$this->assertSame(['event-not-enabled' => 1, 'missing-sequence' => 1, 'malformed-event' => 1], $result['refused']);
 		$this->assertSame(1, $this->config->values['portaliq/' . TrafficMetrics::ACCEPTED_KEY]);
+		$this->assertSame(
+			expected: 1,
+			actual: $this->config->values['portaliq/' . TrafficMetrics::REFUSED_PREFIX . 'event-not-enabled'],
+			message: 'an unlisted event is counted under its reason, not silently dropped'
+		);
 	}//end testAMixedBatchIsCountedPerReason()
 
 

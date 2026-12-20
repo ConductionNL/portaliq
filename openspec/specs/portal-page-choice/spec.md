@@ -78,12 +78,14 @@ action out is presentation only, not access control.
 - AND portal mijnoverheid-voorbeeld lists `dossiq:startParkeervergunningBewoners` and `dossiq:startBezoekersurenKopen` in `hiddenActions`
 - WHEN Esther van Dam opens her overview there
 - THEN "Wat kan ik regelen" offers neither action
+- @e2e exclude covered by ActionChoiceTest::testMinistryExampleSiteLeavesOutTheParkingStarts and ActionChoiceTest::testListedActionsLeaveOnlyTheirOwnApp (phpunit)
 
 #### Scenario: Another portal on the same instance still offers them
 
 - GIVEN portal zuiddrecht without `hiddenActions`
 - WHEN Sanne de Vries opens her overview there
 - THEN both parking actions are offered as before
+- @e2e exclude covered by ActionChoiceTest::testNothingListedChangesNothing (phpunit)
 
 ### Requirement: A portal may restate the blocks of a page it shows (REQ-PGC-005)
 
@@ -100,6 +102,7 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - WHEN a business account opens /mijn on mijn-kvk
 - THEN the overview shows mijn-kvk's blocks
 - AND the same account's page on another portal shows dossiq's blocks
+- @e2e exclude covered by PageChoiceTest::testMijnKvkRestatesTheDossiqOverview (phpunit)
 
 #### Scenario: Blocks that do not resolve
 

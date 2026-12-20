@@ -297,6 +297,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		}
 	})
 
+	// @e2e portal-intake-form::one-case-type-carries-two-forms
 	test('a case type with two forms renders only the bound audience, and an edit reaches the portal', async ({
 		request,
 	}) => {
@@ -430,6 +431,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		expect(render.fields).toBeUndefined()
 	})
 
+	// @e2e portal-intake-form::an-anonymous-visitor
 	test('an anonymous visitor gets an empty applicant block, and a signed-in citizen does not retype their name', async ({
 		request,
 	}) => {

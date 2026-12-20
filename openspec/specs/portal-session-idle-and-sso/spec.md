@@ -27,11 +27,13 @@ The portal SPA and the site renderer SHALL refresh the bearer only when the resi
 - **GIVEN** a resident filling in a form for 40 minutes with a 15 minute idle window
 - **WHEN** they keep typing
 - **THEN** they stay signed in and see no warning
+- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: An open tab alone does not keep a session
 - **GIVEN** a resident who leaves the portal open and does nothing
 - **WHEN** the idle window passes
 - **THEN** the portal shows the login screen
+- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: Activity in another tab counts
 - **GIVEN** a resident with the portal open in two tabs, active in the first
@@ -65,6 +67,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident seven hours and 58 minutes into an eight hour session
 - **WHEN** the warning appears
 - **THEN** it says the session ends and offers only to sign in again
+- @e2e exclude covered by tests/idle-session.spec.mjs 'the session can be extended only before the cap' (node)
 
 ### Requirement: A resident known to the broker reaches the portal without signing in again (REQ-SIS-005)
 
@@ -84,6 +87,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** an organisation with silent sign-in on and a resident unknown to the broker
 - **WHEN** the resident reloads the portal twice
 - **THEN** the portal tries the silent sign-in once and then shows the login screen
+- @e2e exclude covered by tests/idle-session.spec.mjs 'silent sign-in is tried once per browser session, and only when turned on' (node)
 
 ### Requirement: Signing out ends the shared sign-in (REQ-SIS-006)
 
@@ -93,17 +97,20 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident signed in with DigiD through the organisation's broker
 - **WHEN** they press "Sign out" in the portal
 - **THEN** the portal session is revoked and the browser visits the broker's logout endpoint, then returns to the portal
+- @e2e exclude covered by SessionControllerTest::testLogoutReturnsTheBrokerLogoutUrl (phpunit)
 
 #### Scenario: A broker without logout
 - **GIVEN** a broker whose discovery document has no `end_session_endpoint`
 - **WHEN** the resident signs out
 - **THEN** the portal session is revoked and the resident stays on the portal login screen
+- @e2e exclude covered by SessionControllerTest::testLogoutWithoutEndSessionReturnsNone (phpunit)
 
 ### Requirement: A test instance may open the idle warning on request (REQ-SIS-007)
 
 The app flag `session_idle_preview_enabled` MUST default to `no`. Only when it is `yes` MUST the session answer carry `idlePreview: true`, and only then MAY the site open the idle warning immediately for a signed-in page whose address holds `idleWarning=now`. When the flag is not `yes`, the session answer MUST carry `idlePreview: false` and the site MUST ignore the parameter.
 
 #### Scenario: Measuring the SessionExpires board
+@e2e exclude Unit tests: PortalSessionServiceTest, tests/idle-warning-preview.spec.mjs
 - GIVEN a development instance with `session_idle_preview_enabled` set to `yes`
 - WHEN a signed-in resident opens `/mijn?idleWarning=now`
 - THEN the idle warning is open at once, with its "Ingelogd blijven" and "Uitloggen" buttons
@@ -112,3 +119,4 @@ The app flag `session_idle_preview_enabled` MUST default to `no`. Only when it i
 - GIVEN the flag is unset
 - WHEN a resident opens a page with `idleWarning=now`
 - THEN no warning opens before the idle window has passed
+- @e2e exclude covered by tests/idle-warning-preview.spec.mjs 'the warning opens at once only when the session allows it and the address asks' (node)

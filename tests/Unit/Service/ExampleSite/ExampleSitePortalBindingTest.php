@@ -95,6 +95,7 @@ class ExampleSitePortalBindingTest extends TestCase {
 		$site = json_decode((string) file_get_contents(__DIR__ . '/../../../../lib/Settings/sites/mijn-kvk.json'), true);
 
 		$this->assertTrue($site['portal']['bindsDefaultOrganisation']);
+		$this->assertSame('example-sites/kvk-logo.svg', $site['portal']['logoAsset']);
 		$this->assertFileExists(__DIR__ . '/../../../../img/' . $site['portal']['logoAsset']);
 	}//end testTheShippedKvkSiteDeclaresBoth()
 

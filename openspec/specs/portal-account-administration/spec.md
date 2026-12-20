@@ -19,6 +19,7 @@ address and SHALL NOT show the secret to the staff member.
 - **GIVEN** a clerk holding `portal.provision`
 - **WHEN** they invite piet@leverancier.nl from "Invite someone"
 - **THEN** a mail with the invitation link goes to piet@leverancier.nl, and the clerk sees the invitation as sent with its expiry date, not the link
+- @e2e exclude covered by PortalAccountAdminControllerTest::testTheInvitationIsMailedAndTheClerkNeverSeesItsSecret (phpunit)
 
 ### Requirement: Staff see and withdraw invitations (REQ-ISA-002)
 
@@ -48,6 +49,7 @@ offer it.
 - **GIVEN** an account already exists for identity reference 999993653
 - **WHEN** a clerk issues another account for 999993653
 - **THEN** the dialog shows the refusal and no second account is made
+- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'a duplicate identity is refused in words and no second account is claimed' (node)
 
 ### Requirement: Staff set the registration policy and approve registrations (REQ-ISA-004)
 
@@ -71,10 +73,12 @@ An instance administrator SHALL be able to revoke one portal session by its toke
 - **THEN** that bearer is refused from then on
 - **AND** Sanne's laptop session still works
 - **AND** the history shows `admin-revoke` with the administrator's name
+- @e2e exclude covered by PortalSessionServiceTest::testAnAdminRevokesOneSessionAndIsNamed (phpunit)
 
 #### Scenario: Not an administrator
 - **WHEN** a user who is not an instance administrator posts to the revoke route
 - **THEN** Nextcloud refuses the request before the session is read
+- @e2e exclude covered by AdminOnlyPostureTest::testMethodDeclaresNoAccessWideningAttribute (phpunit)
 
 #### Scenario: From the session to its account
 - **WHEN** a clerk chooses "Naar het account" on a session row
@@ -93,10 +97,12 @@ A clerk holding `portal.provision` SHALL be able to send an invitation that is s
 #### Scenario: Already accepted
 - **WHEN** a clerk sends an accepted invitation again
 - **THEN** nothing is mailed and the clerk reads that it was already accepted
+- @e2e exclude covered by PortalAccountAdminControllerTest::testAResendThatCannotBeDoneSaysWhy (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts to the resend route
 - **THEN** the request is refused before the invitation is read
+- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: Staff withdraw an account issued by mistake (REQ-RSP-001)
 
@@ -112,6 +118,7 @@ Staff who may manage portal accounts SHALL be able to withdraw an account that i
 - **WHEN** a staff member opens an account that is already active
 - **THEN** no "Withdraw this account" action is offered
 @e2e tests/e2e/identity-staff-account-screens.spec.ts (node: tests/staff-account-screens.spec.mjs)
+- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'only a pending account offers withdrawal, and withdrawing needs a reason' (node)
 
 ### Requirement: Staff close an active account with a reason (REQ-ISA-012)
 

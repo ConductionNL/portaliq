@@ -32,11 +32,13 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** a portal page whose DigiD link carries `portal=<slug>` and no `org`
 - **WHEN** a resident follows it
 - **THEN** the state row records the portal's organisation and the browser is sent to integriq
+- @e2e exclude covered by BrokerSessionControllerTest::testStartResolvesOrganisationFromPortal and BrokerLoginTest::testStartRedirectsWithRelayState (phpunit)
 
 #### Scenario: An OIDC-routed provider cannot be started on the broker route
 - **GIVEN** an organisation whose eHerkenning provider is routed to `oidc`
 - **WHEN** a request opens `/portal/api/session/broker/start?provider=eherkenning`
 - **THEN** no state row is written and the browser lands on the login screen with the failure message
+- @e2e exclude covered by BrokerLoginTest::testAnExplicitlyOidcRoutedProviderIsNotStartedBesideACompleteBroker and BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 ### Requirement: The callback redeems the code once, over the authenticated exchange (REQ-BEL-003)
 
@@ -46,11 +48,13 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** a broker callback that has already completed
 - **WHEN** the same `state` and `code` arrive a second time
 - **THEN** no session is minted and the browser lands on the login screen with the failure message
+- @e2e exclude covered by BrokerLoginTest::testCallbackRefusesANon200Exchange and BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 #### Scenario: A refused exchange ends the login
 - **GIVEN** a valid state row
 - **WHEN** integriq's exchange answers 401
 - **THEN** no account is created, no session is minted, and the failure message is shown
+- @e2e exclude covered by BrokerLoginTest::testCallbackRefusesANon200Exchange (phpunit)
 
 ### Requirement: Every claim portaliq acts on is checked (REQ-BEL-004)
 
@@ -66,6 +70,7 @@ Before acting on an envelope, portaliq SHALL check that `use` is `idp-envelope`,
 - **GIVEN** a login started for DigiD
 - **WHEN** the exchange returns an envelope whose `provider` is `eherkenning`
 - **THEN** no session is minted and the failure message is shown
+- @e2e exclude covered by BrokerLoginTest::testAnEnvelopeForAnotherProviderIsRefused (phpunit)
 
 #### Scenario: A leaked envelope is not a session
 - **GIVEN** an envelope returned by the exchange
@@ -80,6 +85,7 @@ Portaliq SHALL find or create the `portalAccount` with `identityType` set to the
 - **GIVEN** an organisation routed to the broker and an integriq envelope with `provider` `digid`, `trust` `substantial`
 - **WHEN** the resident completes the login
 - **THEN** the portal shows them signed in with audience `client` and trust `substantial`
+- @e2e exclude covered by BrokerLoginTest::testEnvelopeMintsASessionWithItsTrust (phpunit)
 
 #### Scenario: Confidential papers open at substantial trust
 - **GIVEN** a contribution collection with `minTrust` `substantial`
@@ -90,6 +96,7 @@ Portaliq SHALL find or create the `portalAccount` with `identityType` set to the
 - **GIVEN** an envelope whose `trust` is not `low`, `substantial` or `high`
 - **WHEN** the login completes
 - **THEN** the session's trust is `low`
+- @e2e exclude covered by BrokerLoginTest::testUnknownTrustBecomesLow (phpunit)
 
 ### Requirement: A failed login returns to the login screen without a reason (REQ-BEL-006)
 
@@ -99,6 +106,7 @@ Every failure of the broker start or callback SHALL redirect the browser to the 
 - **GIVEN** one login refused for an expired state and another refused for a wrong organisation claim
 - **WHEN** the resident lands back on the portal after each
 - **THEN** both show the same message and the same address
+- @e2e exclude covered by BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 ### Requirement: A broker login returns to the portal it started from (REQ-BEL-007)
 
@@ -114,6 +122,7 @@ The broker start SHALL resolve the `portal` it is given once. When `org` is empt
 - **GIVEN** no portal with slug `no-such-portal`
 - **WHEN** a broker login starts with `portal=no-such-portal`
 - **THEN** the stored return address is the plain portal address
+- @e2e exclude covered by BrokerSessionControllerTest::testALoginStartedFromAPortalReturnsToIt (phpunit)
 
 ### Requirement: A failed broker login shows its message on the portal it started from (REQ-BEL-008)
 
@@ -169,6 +178,7 @@ A session minted from an eHerkenning sign-in, on the `oidc` and the `broker` rou
 - **GIVEN** an organisation whose eHerkenning provider is routed to the broker
 - **WHEN** a business user completes the eHerkenning sign-in
 - **THEN** the session's identity type is `eherkenning` and its audience is `supplier`
+- @e2e exclude covered by BrokerLoginTest::testAnEherkenningEnvelopeMintsASupplierSession (phpunit)
 
 #### Scenario: A malformed branch number does not stop the sign-in
 - **GIVEN** an organisation whose claim map names the branch claim `vestigingsnummer`
@@ -184,6 +194,7 @@ A session minted from an eIDAS sign-in SHALL carry the identity type `eidas` and
 - **GIVEN** an organisation offering eIDAS on the broker route
 - **WHEN** a visitor completes an eIDAS sign-in with level `substantial` mapped to `substantial`
 - **THEN** the session's identity type is `eidas`, its audience is `client` and its trust is `substantial`
+- @e2e exclude covered by BrokerLoginTest::testAnEidasEnvelopeMintsAClientSession (phpunit)
 
 #### Scenario: An unmapped level stays low
 - **GIVEN** an eIDAS sign-in whose level the organisation's map does not name
