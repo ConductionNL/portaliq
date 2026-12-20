@@ -102,28 +102,29 @@
 						     line and chevron (board ThemeOverview); an action on
 						     the one product it applies to opens that row's form;
 						     else it stays text and works on a row below. -->
-						<a
-							v-if="routeOfAction(entry)"
+						<component
+							:is="routeOfAction(entry) ? 'a' : 'button'"
+							v-if="routeOfAction(entry) || heldOffer(entry)"
 							class="pq-theme__action-link"
-							:href="hrefOf(routeOfAction(entry))"
+							:class="{
+								'pq-theme__action-button': !routeOfAction(entry),
+							}"
+							:href="
+								routeOfAction(entry)
+									? hrefOf(routeOfAction(entry))
+									: undefined
+							"
+							:type="routeOfAction(entry) ? undefined : 'button'"
 							data-testid="theme-action-link"
-							@click="openAction($event, entry)">
+							@click="actOn($event, entry)">
 							<span class="pq-theme__action-text">
 								<span class="pq-theme__name pq-theme__action-name">{{
-									entry.action.label
-									|| entry.action.title
-									|| entry.action.id
+									actionName(entry)
 								}}</span>
 								<span
-									v-if="
-										entry.action.summary
-										|| entry.action.description
-									"
+									v-if="actionLine(entry)"
 									class="pq-theme__sub"
-									>{{
-										entry.action.summary
-										|| entry.action.description
-									}}</span
+									>{{ actionLine(entry) }}</span
 								>
 							</span>
 							<svg
@@ -137,58 +138,14 @@
 									stroke="currentColor"
 									stroke-width="2" />
 							</svg>
-						</a>
-						<button
-							v-else-if="heldOffer(entry)"
-							type="button"
-							class="pq-theme__action-link pq-theme__action-button"
-							data-testid="theme-action-link"
-							@click="editing = heldOffer(entry)">
-							<span class="pq-theme__action-text">
-								<span class="pq-theme__name pq-theme__action-name">{{
-									entry.action.label
-									|| entry.action.title
-									|| entry.action.id
-								}}</span>
-								<span
-									v-if="
-										entry.action.summary
-										|| entry.action.description
-									"
-									class="pq-theme__sub"
-									>{{
-										entry.action.summary
-										|| entry.action.description
-									}}</span
-								>
-							</span>
-							<svg
-								class="pq-theme__chevron"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									d="M9 6l6 6-6 6"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2" />
-							</svg>
-						</button>
+						</component>
 						<template v-else>
 							<strong class="pq-theme__name">{{
-								entry.action.label
-								|| entry.action.title
-								|| entry.action.id
+								actionName(entry)
 							}}</strong>
-							<span
-								v-if="
-									entry.action.summary || entry.action.description
-								"
-								class="pq-theme__sub"
-								>{{
-									entry.action.summary || entry.action.description
-								}}</span
-							>
+							<span v-if="actionLine(entry)" class="pq-theme__sub">{{
+								actionLine(entry)
+							}}</span>
 						</template>
 					</li>
 				</ul>
@@ -788,6 +745,41 @@ export default {
 		 */
 		openAction(event, entry) {
 			this.openRoute(event, this.routeOfAction(entry))
+		},
+
+		/**
+		 * Act on an action's link: follow its start page, or open the form of
+		 * the one product it applies to.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {object} entry The action entry.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		actOn(event, entry) {
+			if (this.routeOfAction(entry)) {
+				this.openAction(event, entry)
+				return
+			}
+			this.editing = this.heldOffer(entry)
+		},
+
+		/**
+		 * @param {object} entry The action entry.
+		 * @return {string} The action's name: its label, title or id.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		actionName(entry) {
+			return entry.action.label || entry.action.title || entry.action.id
+		},
+
+		/**
+		 * @param {object} entry The action entry.
+		 * @return {string} The line under the name, or ''.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		actionLine(entry) {
+			return entry.action.summary || entry.action.description || ''
 		},
 
 		/**
