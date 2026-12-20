@@ -275,7 +275,7 @@ export async function postAction(request, fetchImpl = fetch) {
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export async function fetchAnswer(url, init, fetchImpl = fetch) {
-	withPagePortal(init.headers || {})
+	withPagePortal(init.headers)
 	try {
 		const response = await fetchImpl(url, init)
 		const answer = await response.json().catch(() => ({}))
