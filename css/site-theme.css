@@ -3199,6 +3199,25 @@ body:has(.pq-site) {
 	);
 }
 
+.pq-site
+	.ac-footer
+	.pq-footer__band--designed
+	.pq-footer__cta.utrecht-button-link:not(:hover) {
+	/* A set may fill the button (board commonground/PtFooter: a yellow
+	   button with a 1px yellow edge and navy text); unset it keeps the
+	   outlined button in the footer's text colour. */
+	border-width: var(--nldesign-website-footer-cta-border-width, 2px);
+	border-color: var(--nldesign-website-footer-cta-border-color, currentcolor);
+	background-color: var(
+		--nldesign-website-footer-cta-background-color,
+		var(--nldesign-website-footer-cta-background, transparent)
+	);
+	color: var(
+		--nldesign-website-footer-cta-color,
+		var(--tilburg-footer-color, inherit)
+	);
+}
+
 .pq-site:has(.pq-site__header--designed)
 	.ac-footer
 	section.pq-footer__band--legal.pq-footer__band {

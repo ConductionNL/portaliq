@@ -158,6 +158,8 @@ class PortalOverview {
 		return match ($one['type']) {
 			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
 			'figures' => $this->figures->onBlock(one: $one, block: $block),
+			// The line over the greeting, instead of today's date (board conduction/PtHome).
+			'greeting' => [...$one, ...$this->figures->wording(entry: $block, field: 'eyebrow')],
 			default   => $one,
 		};
 	}//end block()

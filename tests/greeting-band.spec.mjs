@@ -48,7 +48,8 @@ test('the band reads its ground, ink and measures from tokens', () => {
 
 test("mijn-conduction opens on the band, at the board's measures", () => {
 	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-	assert.deepEqual(portal.overview[0], { type: 'greeting', display: 'band' })
+	assert.equal(portal.overview[0].type, 'greeting')
+	assert.equal(portal.overview[0].display, 'band')
 	assert.equal(
 		portal.tokens['--nldesign-website-account-greeting-band-background'],
 		'#21468b',
@@ -58,4 +59,54 @@ test("mijn-conduction opens on the band, at the board's measures", () => {
 		'36px',
 	)
 	assert.equal(portal.overview[1].display, 'overEdge')
+})
+
+test('the figures over the band read their card look from tokens', () => {
+	const figures = read('src/site/components/mijn/FiguresBlock.vue')
+	const css = figures.slice(figures.indexOf('<style'))
+	for (const token of [
+		'--nldesign-website-account-figures-over-edge-padding-inline',
+		'--nldesign-website-account-figures-gap',
+		'--nldesign-website-account-figure-border-color',
+		'--nldesign-website-account-figure-box-shadow',
+		'--nldesign-website-account-figure-border-radius',
+		'--nldesign-website-account-figure-row-gap',
+		'--nldesign-website-account-figure-label-font-family',
+		'--nldesign-website-account-figure-label-text-transform',
+		'--nldesign-website-account-figure-value-font-size',
+		'--nldesign-website-account-figure-state-background',
+		'--nldesign-website-account-figure-padding-block',
+		'--nldesign-website-account-figure-padding-inline',
+	]) {
+		assert.ok(css.includes(token), token)
+	}
+	// Board conduction/PtHome: four cards of 289 over the full 1216 row
+	// (gap 20), cobalt-200 border, no shadow, padding 20/24.
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+		.tokens
+	assert.equal(
+		tokens['--nldesign-website-account-figures-over-edge-padding-inline'],
+		'0px',
+	)
+	assert.equal(tokens['--nldesign-website-account-figures-gap'], '20px')
+	assert.equal(tokens['--nldesign-website-account-figure-border-color'], '#b6c2dd')
+	assert.equal(tokens['--nldesign-website-account-figure-box-shadow'], 'none')
+})
+
+test('a card-layout detail reads its surface from tokens, unset flat', () => {
+	const detail = read('src/site/components/collections/DetailCard.vue')
+	const card = detail.slice(detail.indexOf('.pq-detail--card {'))
+	for (const token of [
+		'--nldesign-website-detail-card-padding, 0',
+		'--nldesign-website-detail-card-border-width, 0',
+		'--nldesign-website-detail-card-border-color, transparent',
+		'--nldesign-website-detail-card-border-radius, 0',
+		'--nldesign-website-detail-card-background, transparent',
+	]) {
+		assert.ok(card.includes(token), token)
+	}
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+		.tokens
+	assert.equal(tokens['--nldesign-website-detail-card-border-color'], '#b6c2dd')
+	assert.equal(tokens['--nldesign-website-detail-card-background'], '#ffffff')
 })

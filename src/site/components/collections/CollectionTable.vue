@@ -743,6 +743,19 @@ export default {
 .pq-collection-table__scroll {
 	overflow-x: auto;
 	container: pq-collection-table / inline-size;
+	/*
+	 * On a tinted page ground the board draws the table as a card
+	 * (conduction/PtTickets): a set gives it ground, border and radius.
+	 * Unset, the table sits on the page as before.
+	 */
+	border: var(--nldesign-website-collection-table-border-width, 0) solid
+		var(--nldesign-website-collection-table-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-table-border-radius, 0);
+	background: var(--nldesign-website-collection-table-background, transparent);
+}
+
+.pq-collection-table__scroll > .pq-collection-table__lead {
+	padding-inline: var(--nldesign-website-collection-table-padding-inline, 0);
 }
 
 .pq-collection-table {
