@@ -492,4 +492,20 @@ class PortalOverviewTest extends TestCase {
 			actual: $blocks
 		);
 	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
+
+	/**
+	 * A block keeps the sentence it says without rows, per language.
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+	 *
+	 * @return void
+	 */
+	public function testABlockKeepsItsEmptySentence(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'empty' => ' Je hebt geen open tickets. ', 'empties' => ['en' => 'You have no open tickets.']]]
+		);
+
+		$this->assertSame('Je hebt geen open tickets.', $blocks[0]['empty']);
+		$this->assertSame(['en' => 'You have no open tickets.'], $blocks[0]['empties']);
+	}//end testABlockKeepsItsEmptySentence()
 }//end class

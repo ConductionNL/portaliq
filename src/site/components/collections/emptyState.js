@@ -35,3 +35,20 @@ function emptyAction(action) {
 	const link = label ? authoredLink(action?.href) : null
 	return link ? { label, href: link.href } : null
 }
+
+/**
+ * The sentence an overview block wrote for no rows, in the page language
+ * (`empties[lang]`), else its own `empty`; '' when it wrote none.
+ *
+ * @param {{empty?: string, empties?: Object<string, string>}|null} block The block.
+ * @param {string} locale The page language (`nl`, `en-GB`).
+ * @return {string} The sentence, or ''.
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+ */
+export function blockEmptyText(block, locale) {
+	const lang = String(locale || '').split('-')[0]
+	const own = block?.empties?.[lang]
+	return String(
+		(typeof own === 'string' && own.trim()) || block?.empty || '',
+	).trim()
+}

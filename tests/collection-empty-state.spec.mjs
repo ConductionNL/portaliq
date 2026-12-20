@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { emptyState } from '../src/site/components/collections/emptyState.js'
+import { blockEmptyText, emptyState } from '../src/site/components/collections/emptyState.js'
 import strings from '../src/site/pages/collections/strings.js'
 
 const nl = (key) => strings.nl[key] ?? key
@@ -47,4 +47,12 @@ test('the table no longer draws the empty state in italics', () => {
 	const empty = source.slice(source.indexOf('collection-table-empty'), source.indexOf('pq-collection-table__scroll'))
 	assert.ok(!empty.includes('<em>'))
 	assert.ok(empty.includes('{{ empty.text }}'))
+})
+
+test('an overview block words its empty state per language', () => {
+	const block = { empty: 'Je hebt geen open tickets.', empties: { en: 'You have no open tickets.' } }
+	assert.equal(blockEmptyText(block, 'nl'), 'Je hebt geen open tickets.')
+	assert.equal(blockEmptyText(block, 'en-GB'), 'You have no open tickets.')
+	assert.equal(blockEmptyText({}, 'nl'), '')
+	assert.equal(blockEmptyText(null, 'en'), '')
 })
