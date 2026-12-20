@@ -52,6 +52,10 @@ export default {
 		Folder: 'Map',
 		Date: 'Datum',
 		Amount: 'Bedrag',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Zoek in documenten',
+		'No documents match your search.':
+			'Geen documenten gevonden met deze zoekterm.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
@@ -324,6 +328,9 @@ export default {
 		Folder: 'Folder',
 		Date: 'Date',
 		Amount: 'Amount',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Search documents',
+		'No documents match your search.': 'No documents match your search.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
@@ -588,6 +595,10 @@ export default {
 		Folder: 'Dossier',
 		Date: 'Date',
 		Amount: 'Montant',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'Rechercher dans les documents',
+		'No documents match your search.':
+			'Aucun document ne correspond à votre recherche.',
 		Status: 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
@@ -859,6 +870,10 @@ export default {
 		Folder: 'Ordner',
 		Date: 'Datum',
 		Amount: 'Betrag',
+		// client-documents-overview REQ-CDO-005: the search over the table
+		'Search documents': 'In Dokumenten suchen',
+		'No documents match your search.':
+			'Keine Dokumente entsprechen Ihrer Suche.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',

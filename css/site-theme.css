@@ -6679,6 +6679,27 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The search over the own-record list (nlOwnRecordList `search`; board
+   conduction/PtDocuments 'Zoek in documenten' above the table). */
+.nl-own-record-list__search {
+	display: block;
+	margin-block: 8px 12px;
+}
+
+.nl-own-record-list__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 360px;
+	block-size: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
    conduction/PtMessages). Hex is the Conduction motif, so only a portal that
    asks for it gets one; round is the neutral look. */

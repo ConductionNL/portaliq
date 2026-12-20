@@ -2400,6 +2400,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"search": true,
 							"label": "Alle documenten",
 							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
@@ -2613,6 +2614,7 @@
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
+							"search": true,
 							"label": "All documents",
 							"lede": "{count} documents, newest first",
 							"sources": [

@@ -189,8 +189,9 @@ export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 /**
  * @param {unknown} limit The wanted number of rows.
  * @return {number} How many rows to keep, at most MAX_ROWS.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
  */
-function rowLimit(limit) {
+export function rowLimit(limit) {
 	const count = Math.trunc(Number(limit))
 	return count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
 }
@@ -402,4 +403,42 @@ function emptyAction(action, language) {
 	return label !== '' && link
 		? { label, href: link.href, route: link.route }
 		: null
+}
+
+/**
+ * The rows whose title, note, folder or status holds every word of a search,
+ * ignoring case and accents (board conduction/PtDocuments: "Zoek in
+ * documenten" over the table). An empty search keeps them all, in order.
+ *
+ * @param {Array<{title?: string, meta?: string, folder?: string, status?: string}>} rows The table's rows.
+ * @param {unknown} query What the visitor typed.
+ * @return {Array<object>} The rows that match.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ */
+export function rowsMatching(rows, query) {
+	const list = Array.isArray(rows) ? rows : []
+	const words = foldedText(query).split(/\s+/).filter(Boolean)
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((row) => {
+		const haystack = foldedText(
+			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Overeenkomst" is found by "overeenkomst".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return (typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
 }
