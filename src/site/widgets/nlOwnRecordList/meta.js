@@ -41,7 +41,17 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
-		{ name: 'lede', kind: 'string', label: 'Regel onder de kop' },
+		{
+			name: 'lede',
+			kind: 'string',
+			label: 'Regel onder de kop ({count} telt de rijen)',
+		},
+		{ name: 'empty', kind: 'string', label: 'Zin bij een lege tabel' },
+		{
+			name: 'emptyAction',
+			kind: 'json',
+			label: 'Actie bij een lege tabel (label, labels, href)',
+		},
 		{
 			name: 'sources',
 			kind: 'json',

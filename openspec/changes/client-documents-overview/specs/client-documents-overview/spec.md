@@ -30,3 +30,23 @@ ticket, as the card's note says.
 - GIVEN no app holds an SLA document for Gemeente Zuiddrecht
 - WHEN Fatima opens Documenten
 - THEN the 'Mappen' card shows Alles, Contracten and Facturen only
+
+### Requirement: The table counts its documents and an empty table offers a way on (REQ-CDO-003)
+
+The line under the 'Alle documenten' heading MAY count the rows (`{count}` in the authored line,
+board: '38 documenten, nieuwste eerst'); the count MUST be every row the client's sources hold, not
+only the rows the table's limit shows, and the line MUST be left out while there is nothing to
+count. An empty table MUST say a calm sentence the site authors and MAY offer one action the site
+names (ask for a document through a ticket), never a bare 'Geen items.'. Board: conduction/PtDocuments.
+
+#### Scenario: The line counts the documents
+@e2e exclude render check in the conduction demo first; the unit specs cover the count
+- GIVEN Gemeente Zuiddrecht has one contract and three invoices
+- WHEN Fatima opens Documenten
+- THEN the line under 'Alle documenten' reads '4 documenten, nieuwste eerst'
+
+#### Scenario: An empty table offers a ticket
+@e2e exclude render check in the conduction demo first; the unit specs cover the empty state
+- GIVEN Gemeente Zuiddrecht has no contract and no invoice yet
+- WHEN Fatima opens Documenten
+- THEN the card says that her contracts and invoices appear here, offers 'Vraag een document aan' and shows no count

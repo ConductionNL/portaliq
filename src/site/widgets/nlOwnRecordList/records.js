@@ -289,3 +289,75 @@ function metaOf(source, row) {
 function statusOf(source, row) {
 	return source.status ? lineOf(row[source.status]) : ''
 }
+
+/**
+ * How many rows the sources hold in all, before the table's limit: the
+ * number the board's line under the heading counts ('38 documenten,
+ * nieuwste eerst'). A row without a title is not counted, as it is not drawn.
+ *
+ * @param {Array<object>} sources The sources `authoredSources` kept.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @return {number} The count.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function recordCount(sources, store) {
+	return (Array.isArray(sources) ? sources : []).reduce(
+		(sum, source) => sum + sourceEntries(source, store, '').length,
+		0,
+	)
+}
+
+/**
+ * The line under the heading. A line with `{count}` in it counts the rows
+ * ('{count} documenten, nieuwste eerst'); it is left out while there is
+ * nothing to count, so an empty table never says '0 documenten'.
+ *
+ * @param {unknown} lede The authored line.
+ * @param {number} count The number of rows.
+ * @return {string} The line to show, '' for none.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function countedLede(lede, count) {
+	const text = textIn(lede)
+	if (!text.includes('{count}')) {
+		return text
+	}
+	return count > 0 ? text.split('{count}').join(String(count)) : ''
+}
+
+/**
+ * What an empty table says and offers, as the board draws an empty card: a
+ * calm sentence and, when the placement names one, an action that goes on
+ * from there (`emptyAction: {label, labels?, href}`, e.g. ask for a document
+ * through a ticket). Without an authored sentence the widget keeps its own.
+ *
+ * @param {unknown} empty The authored sentence, text or `{nl, en}`.
+ * @param {unknown} action The authored action.
+ * @param {string} [locale] The page language.
+ * @return {{text: string, action: {label: string, href: string, route: string}|null}} The empty state.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function emptyState(empty, action, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const text =
+		empty && typeof empty === 'object'
+			? textIn(empty[language]) || textIn(empty.nl)
+			: textIn(empty)
+	return { text, action: emptyAction(action, language) }
+}
+
+/**
+ * @param {unknown} action The authored action.
+ * @param {string} language The page language.
+ * @return {{label: string, href: string, route: string}|null} The action, null without a label or a safe link.
+ */
+function emptyAction(action, language) {
+	if (!action || typeof action !== 'object') {
+		return null
+	}
+	const label = textInLanguage(action, 'label', 'labels', language)
+	const link = authoredLink(action.href)
+	return label !== '' && link
+		? { label, href: link.href, route: link.route }
+		: null
+}

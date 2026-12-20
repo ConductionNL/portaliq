@@ -18,8 +18,11 @@
 			<h2 v-if="label" class="utrecht-heading-2">
 				{{ label }}
 			</h2>
-			<p v-if="lede" class="utrecht-paragraph nl-own-record-list__lede">
-				{{ lede }}
+			<p
+				v-if="shownLede"
+				class="utrecht-paragraph nl-own-record-list__lede"
+				data-testid="nl-own-record-list-lede">
+				{{ shownLede }}
 			</p>
 			<table
 				v-if="rows.length > 0"
@@ -81,12 +84,22 @@
 				data-testid="nl-own-record-list-failed">
 				{{ tr('Not available right now.') }}
 			</p>
-			<p
+			<div
 				v-else-if="!loading"
-				class="utrecht-paragraph"
+				class="nl-own-record-list__empty"
 				data-testid="nl-own-record-list-none">
-				{{ tr('There is nothing to show here yet.') }}
-			</p>
+				<p class="utrecht-paragraph">
+					{{ empties.text || tr('There is nothing to show here yet.') }}
+				</p>
+				<a
+					v-if="empties.action"
+					class="utrecht-link"
+					:href="empties.action.href"
+					data-testid="nl-own-record-list-empty-action"
+					@click="open($event, empties.action)"
+					>{{ empties.action.label }}</a
+				>
+			</div>
 		</template>
 	</section>
 </template>
@@ -96,7 +109,13 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
-import { authoredSources, recordRows } from './records.js'
+import {
+	authoredSources,
+	countedLede,
+	emptyState,
+	recordCount,
+	recordRows,
+} from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -113,8 +132,12 @@ export default {
 	props: {
 		/** The heading. */
 		label: { type: String, default: '' },
-		/** The line under the heading. */
+		/** The line under the heading; `{count}` in it counts the rows. */
 		lede: { type: String, default: '' },
+		/** What an empty table says, text or `{nl, en}`; the widget's own sentence when absent. */
+		empty: { type: [String, Object], default: '' },
+		/** What an empty table offers: `{label, labels?, href}`. */
+		emptyAction: { type: Object, default: null },
 		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
 		sources: { type: Array, default: () => [] },
 		/** How many rows, at most. */
@@ -169,6 +192,25 @@ export default {
 				this.pageLocale,
 				this.limit,
 			)
+		},
+
+		/**
+		 * @return {string} The line under the heading, with the rows counted.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		shownLede() {
+			return countedLede(
+				this.lede,
+				this.loading ? 0 : recordCount(this.ownSources, this.store),
+			)
+		},
+
+		/**
+		 * @return {{text: string, action: object|null}} What an empty table says and offers.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		empties() {
+			return emptyState(this.empty, this.emptyAction, this.pageLocale)
 		},
 
 		/**

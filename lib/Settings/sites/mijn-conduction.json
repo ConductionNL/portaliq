@@ -2346,7 +2346,7 @@
 						"gridHeight": 8,
 						"props": {
 							"label": "Alle documenten",
-							"lede": "Nieuwste eerst.",
+							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2423,7 +2423,12 @@
 									},
 									"href": "/mijn/shillinq/salesInvoices"
 								}
-							]
+							],
+							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
@@ -2500,7 +2505,7 @@
 						"gridHeight": 8,
 						"props": {
 							"label": "All documents",
-							"lede": "Newest first.",
+							"lede": "{count} documents, newest first",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2577,7 +2582,12 @@
 									},
 									"href": "/mijn/shillinq/salesInvoices"
 								}
-							]
+							],
+							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
