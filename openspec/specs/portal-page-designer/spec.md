@@ -29,6 +29,7 @@ body untouched.
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** the public content API still returns the previous body, and the
   response carries no draft in any form
+- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 #### Scenario: Publishing promotes the draft
 
