@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * The public half of a portal's sign-in configuration: its texts, never anything else.
  */
 #[CoversClass(PortalSignInText::class)]
+#[CoversClass(\OCA\Portaliq\Service\Cms\PortalAccountHelpText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalSignInOverlay::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalLinkSentText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\SignInWords::class)]
@@ -108,6 +109,20 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * The page keeps an eyebrow over its title as plain text; a blank one is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSignInPageEyebrow(): void {
+		$page = $this->text->project(['signInPage' => ['eyebrow' => ' platform.commonground.nu ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertSame('platform.commonground.nu', $page['eyebrow']);
+
+		$blank = $this->text->project(['signInPage' => ['eyebrow' => '  ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertArrayNotHasKey('eyebrow', $blank);
+	}//end testSignInPageEyebrow()
+
+
+	/**
 	 * A staff link to a protocol-relative, script or unlabelled address is dropped.
 	 *
 	 * @return void
@@ -141,6 +156,123 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(['title' => '', 'items' => [['title' => 'Snel', 'text' => 'In 1 minuut', 'icon' => 'clock']]], $page['panel']);
 		$this->assertSame([], $this->text->project(['signInPage' => ['panel' => ['items' => [['text' => 'x']]]]]));
 	}//end testPanelKeepsTitledItems()
+
+
+	/**
+	 * A panel keeps its eyebrow and text when written (board conduction/PtSignIn).
+	 *
+	 * @return void
+	 */
+	public function testPanelKeepsItsEyebrowAndText(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'panel' => [
+						'eyebrow' => 'Mijn Conduction',
+						'title'   => 'Je omgeving op één plek.',
+						'text'    => 'Het portaal voor klanten.',
+						'items'   => [],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(
+			expected: ['title' => 'Je omgeving op één plek.', 'items' => [], 'eyebrow' => 'Mijn Conduction', 'text' => 'Het portaal voor klanten.'],
+			actual: $page['panel']
+		);
+		$this->assertSame(
+			expected: [],
+			actual: $this->text->project(['signInPage' => ['panel' => ['eyebrow' => 'Alleen een regel']]])
+		);
+	}//end testPanelKeepsItsEyebrowAndText()
+
+
+	/**
+	 * The split layout, the panel's accent tone, its badges, its foot line and
+	 * its hex-wave motif reach the page (board conduction/PtSignIn); anything else is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSplitLayoutAndPanelFootReachThePage(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'layout' => 'split',
+					'panel'  => [
+						'title'     => 'Je omgeving op één plek.',
+						'tone'      => 'accent',
+						'badges'    => ['ISO 27001', ' ', 'NEN 7510', 42, ['x']],
+						'poweredBy' => 'Mogelijk gemaakt door Conduction',
+						'motif'     => 'hex-wave',
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(expected: 'split', actual: $page['layout']);
+		$this->assertSame(
+			expected: [
+				'title'     => 'Je omgeving op één plek.',
+				'items'     => [],
+				'tone'      => 'accent',
+				'badges'    => ['ISO 27001', 'NEN 7510'],
+				'poweredBy' => 'Mogelijk gemaakt door Conduction',
+				'motif'     => 'hex-wave',
+			],
+			actual: $page['panel']
+		);
+
+		$other = $this->text->project(
+			['signInPage' => ['layout' => 'grid', 'panel' => ['title' => 'Paneel', 'tone' => 'loud', 'badges' => 'ISO', 'motif' => 'stars']]]
+		)['signInPage'];
+		$this->assertArrayNotHasKey(key: 'layout', array: $other);
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
+	}//end testSplitLayoutAndPanelFootReachThePage()
+
+	/**
+	 * The full-bleed panel layout and its wordmark reach the page (board
+	 * conduction/PtSignIn); another layout is dropped.
+	 *
+	 * @return void
+	 */
+	public function testFullBleedPanelReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'layout' => ' fullBleed ', 'wordmark' => ' Conduction ']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'fullBleed', actual: $panel['layout']);
+		$this->assertSame(expected: 'Conduction', actual: $panel['wordmark']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'layout' => 'grid', 'wordmark' => ['x']]]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testFullBleedPanelReachesThePage()
+
+	/**
+	 * The block on how to get an account reaches the page with its link; a
+	 * link that cannot be followed is dropped, and a block without a title
+	 * is left out.
+	 *
+	 * @return void
+	 */
+	public function testAccountHelpReachesThePage(): void {
+		$help = [
+			'title' => 'Nog geen account?',
+			'text'  => 'De beheerder van je organisatie zet je erbij.',
+			'link'  => ['text' => 'Nog geen klant?', 'label' => 'Neem contact met ons op', 'href' => 'https://www.conduction.nl/contact/'],
+		];
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $help]])['signInPage'];
+		$this->assertSame(expected: $help, actual: $page['accountHelp']);
+
+		$unsafe = $help;
+		$unsafe['link']['href'] = 'javascript:alert(1)';
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $unsafe]])['signInPage'];
+		$this->assertSame(expected: ['title' => $help['title'], 'text' => $help['text']], actual: $page['accountHelp']);
+
+		$untitled = $this->text->project(['signInPage' => ['title' => 'Inloggen', 'accountHelp' => ['text' => 'Alleen tekst.']]])['signInPage'];
+		$this->assertArrayNotHasKey(key: 'accountHelp', array: $untitled);
+	}//end testAccountHelpReachesThePage()
 
 
 	/**
@@ -259,6 +391,8 @@ class PortalSignInTextTest extends TestCase {
 						'userPlaceholder'   => 'naam@voorbeeld.nl',
 						'passwordLabel'     => 'Wachtwoord',
 						'lostPasswordLabel' => 'Wachtwoord vergeten?',
+						'resetButtonLabel'  => 'Stuur een link',
+						'resetSentLabel'    => 'Kijk in je mail.',
 						'icon'              => 'none',
 						'password'          => 'never',
 					],
@@ -276,6 +410,8 @@ class PortalSignInTextTest extends TestCase {
 				'userPlaceholder'   => 'naam@voorbeeld.nl',
 				'passwordLabel'     => 'Wachtwoord',
 				'lostPasswordLabel' => 'Wachtwoord vergeten?',
+				'resetButtonLabel'  => 'Stuur een link',
+				'resetSentLabel'    => 'Kijk in je mail.',
 			],
 			actual: $public['modeLabels']['nextcloud']
 		);

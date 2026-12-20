@@ -422,6 +422,20 @@
 							data-testid="contribution-page-collection-intro">
 							{{ introOf(item.collection) }}
 						</p>
+						<!-- The tabs' counted line over them (blockLayout tabs
+						     `sentence`, board conduction/PtTickets "3 open. 1 wacht
+						     op je antwoord."). -->
+						<p
+							v-if="
+								item.block.tabs
+								&& groupsOf(item).length === 0
+								&& tabsLineOf(item) !== ''
+							"
+							class="utrecht-paragraph pq-contribution-page__tabs-line"
+							aria-live="polite"
+							data-testid="contribution-page-tabs-line">
+							{{ tabsLineOf(item) }}
+						</p>
 						<!-- Tabs over one field of the rows, each with its count
 				     (blockLayout `tabs`, board conduction/PtTickets). -->
 						<div
@@ -451,23 +465,75 @@
 								}}</span>
 							</button>
 						</div>
-						<!-- A search field over the rows (blockLayout `search`, board
-				     conduction/PtTickets 'Zoek in tickets'). -->
+						<!-- The search and the choice filters stand on one row, the
+						     filters after the search (board conduction/PtTickets:
+						     search, Alle apps, Prioriteit); they wrap on a phone. -->
 						<div
-							v-if="item.block.search && groupsOf(item).length === 0"
-							class="pq-contribution-page__search"
-							role="search">
-							<input
-								type="search"
-								class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-								:aria-label="item.block.search.label"
-								:placeholder="
-									item.block.search.placeholder
-									|| item.block.search.label
+							v-if="
+								(item.block.search || item.block.filters)
+								&& groupsOf(item).length === 0
+							"
+							class="pq-contribution-page__table-tools"
+							data-testid="contribution-page-table-tools">
+							<!-- A search field over the rows (blockLayout `search`, board
+					     conduction/PtTickets 'Zoek in tickets'). -->
+							<div
+								v-if="
+									item.block.search && groupsOf(item).length === 0
 								"
-								:value="searchQueries[item.index] || ''"
-								data-testid="contribution-page-search"
-								@input="searchTable(item, $event.target.value)" />
+								class="pq-contribution-page__search"
+								role="search">
+								<input
+									type="search"
+									class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+									:aria-label="item.block.search.label"
+									:placeholder="
+										item.block.search.placeholder
+										|| item.block.search.label
+									"
+									:value="searchQueries[item.index] || ''"
+									data-testid="contribution-page-search"
+									@input="
+										searchTable(item, $event.target.value)
+									" />
+							</div>
+							<!-- Choice filters over the rows (blockLayout `filters`, board
+					     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
+					     choice keeps every row, the others are the rows' own values. -->
+							<div
+								v-if="
+									item.block.filters && groupsOf(item).length === 0
+								"
+								class="pq-contribution-page__filters"
+								data-testid="contribution-page-filters">
+								<select
+									v-for="filter in item.block.filters"
+									:key="filter.field"
+									class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+									:aria-label="filter.label"
+									:value="chosenOf(item, filter.field)"
+									:data-testid="`contribution-page-filter-${filter.field}`"
+									@change="
+										chooseFilter(
+											item,
+											filter.field,
+											$event.target.value,
+										)
+									">
+									<option value="">
+										{{ filter.label }}
+									</option>
+									<option
+										v-for="choice in filterChoicesOf(
+											item,
+											filter,
+										)"
+										:key="choice.value"
+										:value="choice.value">
+										{{ choice.text }}
+									</option>
+								</select>
+							</div>
 						</div>
 						<!-- The rows as a file (blockLayout `export`, board
 				     conduction/PtTickets 'Exporteren'): what the tab, the search
@@ -483,38 +549,6 @@
 							@click="exportTable(item)">
 							{{ item.block.export.label }}
 						</button>
-						<!-- Choice filters over the rows (blockLayout `filters`, board
-				     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
-				     choice keeps every row, the others are the rows' own values. -->
-						<div
-							v-if="item.block.filters && groupsOf(item).length === 0"
-							class="pq-contribution-page__filters"
-							data-testid="contribution-page-filters">
-							<select
-								v-for="filter in item.block.filters"
-								:key="filter.field"
-								class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
-								:aria-label="filter.label"
-								:value="chosenOf(item, filter.field)"
-								:data-testid="`contribution-page-filter-${filter.field}`"
-								@change="
-									chooseFilter(
-										item,
-										filter.field,
-										$event.target.value,
-									)
-								">
-								<option value="">
-									{{ filter.label }}
-								</option>
-								<option
-									v-for="choice in filterChoicesOf(item, filter)"
-									:key="choice.value"
-									:value="choice.value">
-									{{ choice.text }}
-								</option>
-							</select>
-						</div>
 						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 						<PdfDownloadButton
 							v-if="item.collection.exportPdf === true"
@@ -623,6 +657,7 @@
 							:collection="item.collection"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
+							:emptyText="detailEmptyText(item)"
 							:api="api"
 							:proposeAction="item.proposeAction"
 							:editAction="item.editAction || null"
@@ -1080,6 +1115,7 @@ import {
 	formatCell,
 	rowIdOf,
 } from '../../components/collections/cells.js'
+import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1114,6 +1150,7 @@ import {
 	rowsMatching,
 	rowsWhere,
 	tabCounts,
+	tabsLine,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1626,9 +1663,21 @@ export default {
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
-		/** Whether the page draws a side column. */
+		/**
+		 * Whether the page draws a side column: only beside a main part. A page
+		 * that holds nothing but its aside (an overview block placed in the
+		 * overview's own side column, board conduction/PtHome) is one column,
+		 * else its content sat in a third of the block beside an empty two
+		 * thirds.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
 		hasAside() {
-			return this.parts.some((part) => part.place === 'aside')
+			return (
+				this.parts.some((part) => part.place === 'aside')
+				&& this.parts.some((part) => part.place === 'main')
+			)
 		},
 
 		/**
@@ -2800,6 +2849,18 @@ export default {
 		},
 
 		/**
+		 * The sentence a detail block wrote for no record, in the page
+		 * language, or '' (board conduction/PtHome 'Je omgeving').
+		 *
+		 * @param {object} item The detail block.
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		detailEmptyText(item) {
+			return blockEmptyText(item.block, this.locale)
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks.
 		 *
 		 * @param {object} item The table block.
@@ -2807,7 +2868,9 @@ export default {
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 		 */
 		tableCollectionOf(item) {
-			return columnsPicked(item.collection, item.block.columns)
+			const picked = columnsPicked(item.collection, item.block.columns)
+			const text = blockEmptyText(item.block, this.locale)
+			return text ? { ...picked, empty: { text } } : picked
 		},
 
 		/**
@@ -2909,6 +2972,17 @@ export default {
 		 */
 		tabsOf(item) {
 			return tabCounts(item.block.tabs, this.rowsOf(item))
+		},
+
+		/**
+		 * The counted line a table's tabs write over themselves, or ''.
+		 *
+		 * @param {object} item The table block.
+		 * @return {string}
+		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+		 */
+		tabsLineOf(item) {
+			return tabsLine(this.tabsOf(item))
 		},
 
 		/**
@@ -3606,6 +3680,24 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__table-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--nldesign-spacing-md, 12px);
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search,
+.pq-contribution-page__table-tools > .pq-contribution-page__filters {
+	margin-block: 0;
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search {
+	flex: 1 1 240px;
+	max-inline-size: 360px;
+}
+
 .pq-contribution-page__filters {
 	display: flex;
 	flex-wrap: wrap;
@@ -3661,12 +3753,24 @@ export default {
 	outline-offset: 2px;
 }
 
+.pq-contribution-page__tabs-line {
+	margin: var(--nldesign-website-tabs-line-margin, 0 0 16px);
+	color: var(--nldesign-website-tabs-line-color, inherit);
+	font-size: var(--nldesign-website-tabs-line-font-size, inherit);
+}
+
 .pq-contribution-page__tab-count {
 	min-width: 24px;
 	padding: 0 8px;
 	border-radius: 999px;
-	background: var(--utrecht-color-grey-90, #eef0f3);
-	font-size: 13px;
+	/* A set may tint the count (board conduction/PtTickets: primary light). */
+	background: var(
+		--nldesign-website-tab-count-background,
+		var(--utrecht-color-grey-90, #eef0f3)
+	);
+	color: var(--nldesign-website-tab-count-color, inherit);
+	font-size: var(--nldesign-website-tab-count-font-size, 13px);
+	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
 	line-height: 22px;
 	text-align: center;
 }

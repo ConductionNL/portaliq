@@ -24,6 +24,7 @@ A published form field of type `group` with `repeat` SHALL render as a list of i
 #### Scenario: The server checks each item
 - **WHEN** a submission arrives with a neighbour whose required name is empty
 - **THEN** the server refuses it and names the item and the field
+- @e2e exclude covered by PortalFormValidatorTest::testTheServerChecksEachItemAndNamesItAndTheField (phpunit)
 
 ### Requirement: A calculated value is worked out by the server (REQ-FFL-002)
 

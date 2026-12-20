@@ -116,6 +116,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** an attacker who added the victim's address to the attacker's own account, and a `pending` account for that address carrying the victim's claims
 - **WHEN** the victim opens the confirmation link without a session, or in the victim's own session
 - **THEN** the address is confirmed on the attacker's account, the pending account stays `pending`, the attacker's account gains no claim and no join is recorded
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAVictimOpeningAnAttackersConfirmationJoinsNothing (phpunit)
 
 #### Scenario: A low-trust or foreign session joins nothing
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
@@ -131,6 +132,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a `pending` account for `ouder@example.org`
 - **WHEN** the person adds and confirms `Ouder@Example.ORG` in her own session
 - **THEN** the pending account is joined
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAddressIsMatchedWhateverItsCase (phpunit)
 
 #### Scenario: A waiting account nobody may claim by address is left alone
 - **GIVEN** a `pending` account on the confirmed address that is unverified, sits on an identity reference, belongs to another organisation or is for another audience
@@ -142,6 +144,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a `pending` account for an address, and a confirmation link for that address that is expired, unknown or already used
 - **WHEN** the link is followed
 - **THEN** the answer is the one refusal every dead link gets and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testALinkThatAdmitsNobodyJoinsNothing (phpunit)
 
 #### Scenario: A conflicting claim leaves the waiting account alone
 - **GIVEN** an account with `claims.learniq.guardianRef = guardian-1`
@@ -149,6 +152,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **WHEN** the person confirms that address in her own session
 - **THEN** her account still reads `guardian-1` only, the pending account stays `pending` for its real holder, and the address is confirmed
 - **AND** a pending account whose `guardianRef` equals the one she holds is joined, and its other claims arrive
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAConflictingClaimLeavesTheWaitingAccountAlone (phpunit)
 
 ### Requirement: The join at sign-in respects audience and held claims (REQ-PIS-010)
 
@@ -158,6 +162,7 @@ The join a sign-in with a verified address runs (REQ-PIS-005, portal-invitation-
 - **GIVEN** a supplier account in the organisation and a `pending` parent account with the supplier's verified address
 - **WHEN** the supplier signs in with that address
 - **THEN** the parent account stays `pending` and the supplier gains no claim
+- @e2e exclude covered by PortalAccountProvisionTest::testASignInOfAnotherAudienceJoinsNothing (phpunit)
 
 #### Scenario: A sign-in with a conflicting claim joins nothing
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1` and a `pending` account with `guardian-2` on her verified address
@@ -178,6 +183,7 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a guardian with no address of her own, and a waiting account with the address the school entered
 - **WHEN** she types the code from the letter
 - **THEN** her account carries that address with `verifiedEmail = false`; after a mailed link it would be `true`
+- @e2e exclude covered by WaitingAccountInvitationTest::testACodeBringsTheAddressUnverifiedAndALinkVerified (phpunit)
 
 #### Scenario: A guardian types the code from the school's letter
 - **GIVEN** a `pending` account carrying `claims.learniq.guardianRef` and the hash of a code
@@ -261,22 +267,26 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a portal session at trust level low
 - **WHEN** it offers a valid secret
 - **THEN** the answer is `403` with `trust_too_low` and the invitation is untouched
+- @e2e exclude covered by PortalAccountClaimControllerTest::testASessionBelowSubstantialIsRefusedBeforeTheSecretIsLookedAt (phpunit)
 
 #### Scenario: Two redeems of one secret join once
 - **GIVEN** an invitation forwarded to two people who are both signed in
 - **WHEN** both hand in the secret at the same moment, the second request running between the first one's read and its write
 - **THEN** exactly one account receives the claims, the waiting account is withdrawn once, one join is recorded, and the other request gets the dead-secret refusal
+- @e2e exclude covered by WaitingAccountInvitationTest::testTwoRedeemsOfOneSecretJoinExactlyOnce (phpunit)
 
 #### Scenario: A conflicting claim is refused before the secret is spent
 - **GIVEN** a signed-in account holding `claims.learniq.guardianRef = guardian-1`
 - **AND** an invitation whose waiting account carries `guardianRef = guardian-2`
 - **WHEN** she hands in that invitation's secret
 - **THEN** the answer is `409 invitation_conflict`, her claims are unchanged, the waiting account stays `pending` with its hash, and nothing is counted or recorded
+- @e2e exclude covered by WaitingAccountInvitationTest::testAConflictingClaimIsRefusedBeforeTheSecretIsSpent (phpunit)
 
 #### Scenario: Another audience cannot take over the invitation
 - **GIVEN** a supplier account in the same organisation and a parent's invitation
 - **WHEN** the supplier hands in the parent's secret
 - **THEN** the answer is the dead-secret refusal and the invitation is not spent
+- @e2e exclude covered by WaitingAccountInvitationTest::testAnAccountOfAnotherAudienceCannotTakeOverTheInvitation (phpunit)
 
 #### Scenario: An account that cannot receive is told so
 - **GIVEN** a session whose own account is not active, has no identity reference, or sits in another organisation
@@ -357,6 +367,7 @@ When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an
 - **GIVEN** an unbound `client` account and a `pending` `parent` account with a code for a letter
 - **WHEN** the code is typed on "My account"
 - **THEN** the answer is the refusal every dead secret gets, the code is not spent, and no notice is mailed
+- @e2e exclude covered by WaitingAccountInvitationTest::testACodeFromALetterNeverMovesAnAudience (phpunit)
 
 #### Scenario: The organisation decides which audiences an unbound account may take on
 - **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`

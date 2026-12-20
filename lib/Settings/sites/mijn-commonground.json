@@ -9,9 +9,11 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "commonground",
 		"headerVariant": "single",
+		"signedInHeaderVariant": "double",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
 			"shillinq:salesInvoices": {
@@ -100,10 +102,56 @@
 			"--nldesign-website-masthead-height": "72px",
 			"--nldesign-website-nav-font-size": "14px",
 			"--nldesign-website-nav-padding-block": "18px 17px",
-			"--nldesign-website-account-padding-block-start": "32px"
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-account-figure-border-color": "#e3e3e3",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-padding-block": "24px",
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-footer-cta-background": "#f6ad00",
+			"--nldesign-website-footer-cta-border-color": "#f6ad00",
+			"--nldesign-website-footer-cta-border-width": "1px",
+			"--nldesign-website-footer-cta-color": "#143462",
+			"--nldesign-website-footer-cta-font-size": "15px",
+			"--nldesign-website-footer-cta-font-weight": "700",
+			"--nldesign-website-footer-cta-min-height": "44px",
+			"--nldesign-website-footer-cta-padding-block": "0px",
+			"--nldesign-website-footer-cta-padding-inline": "20px",
+			"--nldesign-website-footer-cta-hover-background": "#ffc200",
+			"--nldesign-website-footer-cta-hover-color": "#143462",
+			"--nldesign-website-footer-padding-block-start": "48px",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#e3e3e3",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-padding-block": "20px",
+			"--nldesign-website-overview-card-padding-inline": "24px"
 		},
 		"texts": {
 			"en": {
+				"Ook bereikbaar op": "Also reachable at",
+				"Testomgeving": "Test environment",
+				"Nextcloud-editie": "Nextcloud edition",
+				"Opslag in gebruik": "Storage in use",
+				"Actief (30 dagen)": "Active (30 days)",
+				"Vandaag actief": "Active today",
+				"Inlogdienst": "Identity provider",
+				"Groepensynchronisatie": "Group synchronisation",
+				"Tweede stap": "Second step",
+				"Bewaartermijn back-ups": "Back-up retention",
+				"Locatie back-ups": "Back-up location",
+				"Back-ups versleuteld": "Back-ups encrypted",
+				"Hersteltijd (uren)": "Restore time (hours)",
+				"Laatste melding": "Last report",
+				"Bron van de melding": "Report source",
 				"Adres": "Address",
 				"Pakket": "Package",
 				"Nextcloud-versie": "Nextcloud version",
@@ -349,19 +397,22 @@
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
-					"text": "Werkt inloggen met je organisatie niet? Log dan in met je e-mailadres en wachtwoord.",
+					"text": "Voor gebruikers die een account kregen van commonground.nu of van de beheerder in hun organisatie.",
 					"button": "Inloggen",
 					"icon": "none",
 					"form": "password",
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@gemeente.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Wachtwoord vergeten?"
+					"lostPasswordLabel": "Wachtwoord vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
+				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
@@ -382,6 +433,15 @@
 						}
 					],
 					"poweredBy": "powered by Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Werkt je gemeente al met DAWO? Dan zet de beheerder van je gemeente je erbij. Vraag het aan je functioneel beheerder.",
+					"link": {
+						"text": "Nog geen omgeving voor je gemeente?",
+						"label": "Neem contact op",
+						"href": "https://commonground.nu/contact"
+					}
 				}
 			},
 			"translations": {
@@ -389,17 +449,19 @@
 					"modeLabels": {
 						"nextcloud": {
 							"title": "With your e-mail address",
-							"text": "Does logging in with your organisation not work? Then log in with your e-mail address and password.",
+							"text": "For users who got an account from commonground.nu or from the administrator in their organisation.",
 							"button": "Log in",
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@municipality.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot your password?"
+							"lostPasswordLabel": "Forgot your password?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+						"intro": "You log in with your e-mail address and your account's password.",
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
@@ -420,6 +482,15 @@
 								}
 							],
 							"poweredBy": "powered by Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Does your municipality already work with DAWO? Then your municipality's administrator adds you. Ask your application administrator.",
+							"link": {
+								"text": "No environment for your municipality yet?",
+								"label": "Get in touch",
+								"href": "https://commonground.nu/contact"
+							}
 						}
 					}
 				}
@@ -448,6 +519,7 @@
 			"email": "support@commonground.nu"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{
@@ -800,6 +872,10 @@
 				"labels": {
 					"en": "Health of your environment"
 				},
+				"empty": "De gezondheid van je omgeving staat hier zodra we die voor je meten.",
+				"empties": {
+					"en": "The health of your environment shows here as soon as we measure it for you."
+				},
 				"display": "tiles",
 				"place": "main",
 				"rows": {
@@ -834,6 +910,10 @@
 				"label": "Open tickets",
 				"labels": {
 					"en": "Open tickets"
+				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
 				},
 				"display": "list",
 				"place": "main",
@@ -1589,8 +1669,8 @@
 							"heading": "Inloggen",
 							"display": "card",
 							"tone": "outline",
-							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
-							"buttonLabel": "Inloggen met je organisatie",
+							"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+							"buttonLabel": "Inloggen",
 							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
 							"noteLink": {
 								"label": "Vraag er een aan",
@@ -1651,8 +1731,8 @@
 							"heading": "Log in",
 							"display": "card",
 							"tone": "outline",
-							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
-							"buttonLabel": "Log in with your organisation",
+							"intro": "You log in with your e-mail address and your account's password.",
+							"buttonLabel": "Log in",
 							"note": "Your account is protected by a second step. No environment yet?",
 							"noteLink": {
 								"label": "Ask for one",

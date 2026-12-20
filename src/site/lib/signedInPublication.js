@@ -10,6 +10,8 @@
 //
 // @spec openspec/specs/portal-federated-search/spec.md#requirement-a-signed-in-reader-opens-a-publication-for-signed-in-readers-req-psr-003
 
+import { withPagePortal } from '../../shared/pagePortal.js'
+
 /**
  * The trusted-read route, next to the content API: `.../api/content` becomes
  * `.../api/site/publications/<id>/signed-in`.
@@ -65,10 +67,10 @@ export async function readForSignedInReader(
 
 	try {
 		const response = await fetchImpl(signedInUrlFrom(apiBase, id), {
-			headers: {
+			headers: withPagePortal({
 				Accept: 'application/json',
 				Authorization: `Bearer ${token}`,
-			},
+			}),
 		})
 		if (response.ok !== true) {
 			return null

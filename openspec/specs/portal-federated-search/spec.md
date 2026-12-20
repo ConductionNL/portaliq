@@ -724,6 +724,7 @@ rate limited.
 - **GIVEN** a draft publication titled "Reorganisatie geheim"
 - **WHEN** the word list is rebuilt and a visitor searches "geheimm"
 - **THEN** no suggestion SHALL be "geheim"
+- @e2e exclude covered by SuggestionWordListTest::testADraftNeverReachesTheList and SpellingSuggesterTest::testAnEmptyListSuggestsNothing (phpunit)
 
 ### Requirement: The publisher can read how search ranks (REQ-SSR-006)
 

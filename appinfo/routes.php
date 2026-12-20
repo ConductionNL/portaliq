@@ -483,6 +483,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'emailLink#request', 'url' => '/portal/api/identity/email-link', 'verb' => 'POST'],
         ['name' => 'emailLink#describe', 'url' => '/portal/api/identity/email-link/describe', 'verb' => 'POST'],
         ['name' => 'emailLink#redeem', 'url' => '/portal/api/identity/email-link/redeem', 'verb' => 'POST'],
+        // client-password-reset-in-the-portal: "Vergeten?" on the portal's own sign-in page.
+        ['name' => 'passwordReset#request', 'url' => '/portal/api/identity/password-reset', 'verb' => 'POST'],
         // The one case a redeemed reference link opens, read only, for the
         // short reference session it started (identity-ways-in-screens D2).
         ['name' => 'portalIdentity#referenceCase', 'url' => '/portal/api/identity/reference-case', 'verb' => 'GET'],

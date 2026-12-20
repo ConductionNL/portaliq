@@ -35,14 +35,18 @@ final class ExampleSiteReloadMode {
 	/**
 	 * Constructor.
 	 *
-	 * @param bool $replacesUnrecorded Whether objects with no fingerprint are replaced too.
+	 * @param bool               $replacesUnrecorded Whether objects with no fingerprint are replaced too.
+	 * @param array<int, string> $apply              Portal settings (dotted paths) to take from the shipped
+	 *                                               declaration even when the stored portal is kept.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
 	public function __construct(
 		public readonly bool $replacesUnrecorded,
+		public readonly array $apply=[],
 	) {
 	}//end __construct()
 

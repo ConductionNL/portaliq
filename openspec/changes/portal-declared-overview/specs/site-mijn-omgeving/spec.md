@@ -5,7 +5,9 @@
 A portal's site definition MAY declare `overview`: an ordered list of blocks, each naming the app
 and the collection it reads. When it is present, `/mijn` MUST render those blocks, in that order,
 instead of the overview composed from contributed home pages. When it is absent, `/mijn` MUST stay
-as it is. A block whose app does not contribute to the portal MUST NOT show.
+as it is. A block whose app does not contribute to the portal MUST NOT show, unless the block wrote
+its own empty sentence (`empty` or `empties`): then it MUST show as its card with its heading and
+that sentence in the page language, so the overview keeps the board's frame before there is data.
 
 #### Scenario: The client portal opens on its declared overview
 
@@ -21,6 +23,14 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 - **AND** shillinq does not contribute to the portal
 - **WHEN** the overview renders
 - **THEN** that block does not show and the others do
+
+#### Scenario: A block that wrote its empty sentence keeps its card
+
+- **GIVEN** the declared overview names stackiq's `clientEnvironments` under "Je omgeving" with the
+  empty sentence "Je omgeving staat hier zodra we die voor je hebben ingericht."
+- **AND** stackiq does not contribute to the portal yet
+- **WHEN** the overview renders
+- **THEN** the "Je omgeving" card shows with that sentence, not a bare "Geen items."
 
 ### Requirement: A declared overview may place blocks in a side column
 
@@ -90,6 +100,17 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **WHEN** the overview renders
 - **THEN** the figure shows "18 dec" with "Release 2026.12, 20:00 tot 22:00" under it
 - **AND** a planned window without an end shows "van je omgeving" instead
+
+#### Scenario: A figure adds up the open invoices
+
+- **GIVEN** the figure "Facturen" sums `netAmount` over the rows of `salesInvoices` whose
+  `lifecycleState` is issued, overdue or disputed, with the prefix "€ " (board conduction/PtHome)
+- **AND** the organisation has one issued invoice of 4840 and older ones that are paid
+- **WHEN** the overview renders in Dutch
+- **THEN** the figure shows "€ 4.840"
+- **AND** with no open invoice it shows its empty value "Geen open facturen", never "€ 0"
+
+@e2e exclude value folding is a plain function, covered by the node test tests/mijn-figures.spec.mjs ('a sum figure adds up ...') and PHPUnit PortalOverviewTest; a browser run needs shillinq invoices seeded (workspace-demo)
 
 #### Scenario: A figure counts open tickets
 

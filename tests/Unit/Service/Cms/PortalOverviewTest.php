@@ -128,6 +128,27 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsAKnownDisplay()
 
 	/**
+	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownMotif(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'],
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'stripes'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'motif' => 'hex-mesh'],
+			]
+		);
+
+		$this->assertSame(['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'], $blocks[0]);
+		$this->assertSame(['type' => 'greeting', 'display' => 'band'], $blocks[1]);
+		$this->assertArrayNotHasKey('motif', $blocks[2]);
+	}//end testGreetingKeepsAKnownMotif()
+
+	/**
 	 * A greeting keeps the line over it and that line per language; a bad language code and an empty line are left out.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
@@ -162,7 +183,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsTheLineOverIt()
 
 	/**
-	 * A field figure keeps a known aggregate; decimals and suffix go with mean only.
+	 * A field figure keeps a known aggregate; decimals, prefix and suffix go with a number fold only.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 *
@@ -176,7 +197,8 @@ class PortalOverviewTest extends TestCase {
 					'figures' => [
 						['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 7, 'suffix' => '%']],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'decimals' => 2, 'suffix' => 'x', 'where' => ['field' => 'status', 'in' => ['planned']]]],
-						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'aggregate' => 'sum']],
+						['label' => 'Facturen', 'source' => ['app' => 'shillinq', 'collection' => 'salesInvoices', 'field' => 'netAmount', 'aggregate' => 'sum', 'decimals' => 0, 'prefix' => '€ ', 'where' => ['field' => 'lifecycleState', 'in' => ['issued']]]],
+						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'aggregate' => 'total']],
 						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'aggregate' => 'mean']],
 					],
 				],
@@ -187,6 +209,7 @@ class PortalOverviewTest extends TestCase {
 			[
 				['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 3, 'suffix' => '%']],
 				['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'where' => ['field' => 'status', 'in' => ['planned']]]],
+				['label' => 'Facturen', 'source' => ['app' => 'shillinq', 'collection' => 'salesInvoices', 'field' => 'netAmount', 'aggregate' => 'sum', 'decimals' => 0, 'prefix' => '€ ', 'where' => ['field' => 'lifecycleState', 'in' => ['issued']]]],
 				['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f']],
 				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
 			],
@@ -492,4 +515,20 @@ class PortalOverviewTest extends TestCase {
 			actual: $blocks
 		);
 	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
+
+	/**
+	 * A block keeps the sentence it says without rows, per language.
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+	 *
+	 * @return void
+	 */
+	public function testABlockKeepsItsEmptySentence(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'empty' => ' Je hebt geen open tickets. ', 'empties' => ['en' => 'You have no open tickets.']]]
+		);
+
+		$this->assertSame('Je hebt geen open tickets.', $blocks[0]['empty']);
+		$this->assertSame(['en' => 'You have no open tickets.'], $blocks[0]['empties']);
+	}//end testABlockKeepsItsEmptySentence()
 }//end class

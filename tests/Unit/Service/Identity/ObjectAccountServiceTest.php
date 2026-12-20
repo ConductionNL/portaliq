@@ -641,4 +641,28 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->invitation->method('send')->willReturn(false);
 		$this->assertSame('mail_not_sent', $this->service()->resend(portal: 'mijn-kvk', email: 'fenna@example.org'));
 	}//end testAResendThatDoesNotLeaveIsMailNotSent()
+
+	/**
+	 * A reset mails an invited and an active holder, and nobody else.
+	 *
+	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 *
+	 * @return void
+	 */
+	public function testAResetMailsAHolderAndNobodyElse(): void {
+		$user = $this->heldAccount(pending: false);
+		$this->invitation->expects($this->once())->method('send')
+			->with($user, ['slug' => 'mijn-kvk', 'organisation' => 'kvk'])->willReturn(true);
+		$this->assertTrue($this->service()->reset(portal: 'mijn-kvk', email: 'Fenna@example.org'));
+
+		$this->setUp();
+		$this->heldAccount(pending: true);
+		$this->invitation->expects($this->once())->method('send')->willReturn(true);
+		$this->assertTrue($this->service()->reset(portal: 'mijn-kvk', email: 'fenna@example.org'));
+
+		$this->setUp();
+		$this->users->method('get')->willReturn(null);
+		$this->invitation->expects($this->never())->method('send');
+		$this->assertFalse($this->service()->reset(portal: 'mijn-kvk', email: 'fenna@example.org'));
+	}//end testAResetMailsAHolderAndNobodyElse()
 }//end class

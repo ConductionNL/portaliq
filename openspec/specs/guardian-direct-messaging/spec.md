@@ -176,6 +176,7 @@ On the messages page, a message the resident sent MUST show "Gelezen door {name}
 - GIVEN Juf Esra is the only staff party to a thread about Sami
 - WHEN Meester Daan calls `GET /api/staff/messages/threads`
 - THEN that thread is not in the answer
+- @e2e exclude covered by MessageStaffControllerTest::testAThreadOfAnotherTeacherIsNotListed (phpunit)
 
 ### Requirement: The staff conversations page shows the staff member's record threads and lets them reply
 

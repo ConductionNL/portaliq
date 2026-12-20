@@ -196,6 +196,7 @@ portaliq SHALL call `OCA\Hermiq\Service\MessageTranslationEngine::translate()` o
 - GIVEN hermiq answers `available: true` without `translatedByAi`
 - WHEN a guardian reads a thread
 - THEN no translation MUST be stored or returned
+- @e2e exclude covered by MessageTranslationClientTest::testAnUnlabelledAnswerIsDropped (phpunit)
 
 ### Requirement: The stored message keeps both texts and the provenance
 
@@ -230,6 +231,7 @@ The translator SHALL ask hermiq for at most three new translations per request, 
 - GIVEN a thread holding a message the reader sent
 - WHEN the reader reads the thread
 - THEN hermiq MUST NOT be called for that message
+- @e2e exclude covered by GuardianMessageTranslatorTest::testTheReadersOwnMessageIsNotTranslated (phpunit)
 
 ### Requirement: The reader sees a notice that AI translated the text, with the original one step away
 

@@ -385,7 +385,10 @@ both opt-ins SHALL be unchanged.
 The `nlOwnPeople` widget SHALL draw the people a list field (`field`, `portalTeam` by default) of
 the visitor's own record names, read through the shell's subject-scoped collection read: per
 person the initials, the name, the role and one action, with an optional line under the list
-(`note`) under a heading (`label`); the overview keeps widget props plain, so both are one text each. An action SHALL
+(`note`) under a heading (`label`); the overview keeps widget props plain, so both are one text each,
+and both go through the page translator, so the portal's own words (`texts`) give them another
+language. While the record names nobody the widget SHALL keep its heading and line and show the
+calm sentence `empty` in place of the list. An action SHALL
 show only with its words and an address that is a portal path, an http(s) address or a mailto:
 or tel: link. Board conduction/PtHome "Je team bij Conduction" places it in the overview aside
 over pipelinq's `clientOrganisation.portalTeam`.
@@ -399,3 +402,13 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN a team entry whose `actionHref` is `javascript:alert(1)`
 - WHEN the widget draws it
 - THEN the person shows without an action
+
+#### Scenario: a record that names nobody yet keeps its card
+- GIVEN a signed-in contact whose client record has no `portalTeam` entries yet
+- WHEN they open `/mijn` on mijn-conduction
+- THEN the aside still shows the heading "Je team bij Conduction", the calm sentence the placement gives in `empty` and the `note` line, never a blank card
+
+#### Scenario: the team card reads in the page language
+- GIVEN the portal's own words (`texts.en`) carry English for the heading, the line and the empty sentence
+- WHEN the client reads `/mijn` in English
+- THEN the card says "Your team at Conduction" and the English line

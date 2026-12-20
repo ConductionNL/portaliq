@@ -3734,6 +3734,17 @@
                         ],
                         "example": "double"
                     },
+                    "signedInHeaderVariant": {
+                        "title": "Header shape when signed in",
+                        "type": "string",
+                        "description": "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.",
+                        "enum": [
+                            "double",
+                            "single",
+                            "emblem"
+                        ],
+                        "example": "double"
+                    },
                     "inboxTabs": {
                         "title": "Filter chips on the messages page",
                         "type": "boolean",
@@ -3891,6 +3902,12 @@
                         "type": "boolean",
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
                         "default": true
+                    },
+                    "closed": {
+                        "title": "Closed portal",
+                        "type": "boolean",
+                        "description": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+                        "default": false
                     },
                     "startsInOwnArea": {
                         "title": "Start in the own area",
@@ -4420,6 +4437,22 @@
                                                         "type": "string"
                                                     }
                                                 }
+                                            },
+                                            "within": {
+                                                "type": "object",
+                                                "description": "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").",
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    },
+                                                    "to": {
+                                                        "type": "string"
+                                                    },
+                                                    "minutes": {
+                                                        "type": "integer",
+                                                        "minimum": 1
+                                                    }
+                                                }
                                             }
                                         }
                                     },
@@ -4772,7 +4805,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `sum` adds it up, shown with `decimals` and a `prefix` (\"€ 4.840\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4784,8 +4817,11 @@
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
+                                "empty": {"type": "string", "maxLength": 300, "title": "Sentence without rows", "description": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.", "example": "Je hebt geen open tickets."},
+                                "empties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Sentences without rows per language", "description": "The sentence without rows per page language, keyed by language code.", "example": {"en": "You have no open tickets."}},
                                 "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
                                 "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
+                                "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
@@ -4945,8 +4981,9 @@
                                                     "app": {"type": "string", "maxLength": 80, "title": "App", "description": "App for the source of the portal."},
                                                     "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the source of the portal."},
                                                     "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "Field for the source of the portal."},
-                                                    "aggregate": {"type": "string", "enum": ["mean", "soonest"], "title": "Aggregate", "description": "Aggregate for the source of the portal."},
+                                                    "aggregate": {"type": "string", "enum": ["mean", "sum", "soonest"], "title": "Aggregate", "description": "Aggregate for the source of the portal."},
                                                     "decimals": {"type": "integer", "minimum": 0, "maximum": 3, "title": "Decimals", "description": "Decimals for the source of the portal."},
+                                                    "prefix": {"type": "string", "maxLength": 8, "title": "Prefix", "description": "Text before a mean or sum figure, such as a currency sign."},
                                                     "suffix": {"type": "string", "maxLength": 8, "title": "Suffix", "description": "Suffix for the source of the portal."},
                                                     "format": {"type": "string", "enum": ["bytes"], "title": "Format", "description": "How a field figure writes its value: bytes as kB, MB, GB or TB."},
                                                     "where": {
@@ -5084,7 +5121,9 @@
                                                     "id": {"type": "string", "maxLength": 80, "title": "Id", "description": "Id for the items of the portal."},
                                                     "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
-                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."}
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
+                                                    "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
+                                                    "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."}
                                                 }
                                             }
                                         }
@@ -6120,6 +6159,12 @@
                                     }
                                 }
                             },
+                            "onlyDeclared": {
+                                "title": "Only the declared groups",
+                                "type": "boolean",
+                                "description": "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.",
+                                "default": false
+                            },
                             "inHeader": {
                                 "title": "Menu in the header bar",
                                 "type": "boolean",
@@ -6185,7 +6230,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
@@ -6193,7 +6238,8 @@
                             "emailField": {"type": "string", "description": "The contact field holding the e-mail address.", "title": "Email field"},
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
-                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"}
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
                         },
                         "example": {
                             "app": "pipelinq",
@@ -6453,6 +6499,11 @@
                                 "type": "object",
                                 "description": "The text around the sign-in cards. Every part is optional.",
                                 "properties": {
+                                    "eyebrow": {
+                                        "title": "Eyebrow",
+                                        "type": "string",
+                                        "description": "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none."
+                                    },
                                     "title": {
                                         "title": "Heading",
                                         "type": "string",
@@ -6575,6 +6626,16 @@
                                             "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the staff link of the portal."}, "label": {"type": "string", "title": "Label", "description": "Label for the staff link of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the staff link of the portal."}}, "title": "Staff link"}
                                         }
                                     },
+                                    "accountHelp": {
+                                        "title": "How to get an account",
+                                        "type": "object",
+                                        "description": "A block under the sign-in form for a visitor without an account: a title such as Nog geen account?, a text on who adds you, and a line with one link, such as the contact page.",
+                                        "properties": {
+                                            "title": {"title": "Heading", "type": "string", "description": "The heading of the block. Without it the block does not show."},
+                                            "text": {"title": "Text", "type": "string", "description": "Who gives a visitor an account."},
+                                            "link": {"title": "Link", "type": "object", "description": "A line with one link under the text.", "properties": {"text": {"title": "Text before the link", "type": "string", "description": "The words before the link, such as Nog geen klant?"}, "label": {"title": "Link label", "type": "string", "description": "The words of the link."}, "href": {"title": "Link address", "type": "string", "description": "Where the link goes: a path on this site or a full address."}}}
+                                        }
+                                    },
                                     "layout": {"title": "Layout", "type": "string", "description": "split draws the side panel beside the sign-in cards on a wide screen, as the client portals' boards do. Empty keeps the cards alone."},
                                     "panel": {
                                         "title": "Side panel",
@@ -6586,6 +6647,9 @@
                                             "tone": {"title": "Tone", "type": "string", "description": "The panel's colour: accent draws it on the set's accent ground. Empty keeps the primary ground."},
                                             "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
                                             "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
+                                            "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
+                                            "layout": {"title": "Panel layout", "type": "string", "enum": ["fullBleed"], "description": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."},
+                                            "wordmark": {"title": "Wordmark", "type": "string", "description": "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",

@@ -37,6 +37,13 @@
 					:key="column.key"
 					:class="column.class"
 					:data-testid="`mijn-home-overview-${column.key}`">
+					<!-- The ask for an e-mail address (AccountArea's prompt slot)
+					     opens the main column, under the greeting band and the
+					     figures; board conduction/PtHome draws nothing above the
+					     band. In one flow it opens the flow. -->
+					<slot
+						v-if="column.key === 'main' || column.key === 'flow-items'"
+						name="prompt" />
 					<template v-for="item in column.items" :key="item.key">
 						<FiguresBlock
 							v-if="item.block.type === 'figures'"
@@ -82,6 +89,22 @@
 									@open="openTask(task)" />
 							</ul>
 						</section>
+						<!-- A card whose app does not contribute yet keeps its
+						     frame and its own calm sentence (board
+						     conduction/PtHome, env-portal-match-1220 C). -->
+						<section
+							v-else-if="item.absent"
+							class="pq-mijn-home__page pq-mijn-home__declared"
+							:class="`pq-mijn-home__declared--${item.block.type}`"
+							:aria-labelledby="`pq-mijn-home-absent-${item.index}`"
+							data-testid="mijn-home-declared-absent">
+							<h2
+								:id="`pq-mijn-home-absent-${item.index}`"
+								class="utrecht-heading-3">
+								{{ item.block.label }}
+							</h2>
+							<EmptyState :text="absentTextOf(item)" />
+						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
 						<section
@@ -122,6 +145,8 @@
 		</template>
 
 		<template v-else>
+			<!-- Without a declared overview the prompt stands above the heading. -->
+			<slot name="prompt" />
 			<h1
 				v-if="!homeGreets"
 				id="site-account-title"
@@ -372,6 +397,7 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
+import { blockEmptyText } from '../collections/emptyState.js'
 import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
@@ -380,6 +406,7 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
+	overviewIn,
 	overviewLayoutOf,
 	overviewRegionsOf,
 	overviewWidgetOf,
@@ -561,9 +588,15 @@ export default {
 			}
 		},
 
+		/**
+		 * The portal's own overview, each block headed in the page language.
+		 *
+		 * @return {Array<object>|null} The blocks, or null.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
 		declaredOverview() {
 			return declaredOverviewOf(
-				this.portal?.overview,
+				overviewIn(this.portal?.overview, this.locale),
 				this.contributions?.contributions,
 			)
 		},
@@ -693,6 +726,17 @@ export default {
 		 */
 		widgetOf(item, i) {
 			return overviewWidgetOf(item.block, i)
+		},
+
+		/**
+		 * The sentence a card whose app does not contribute says.
+		 *
+		 * @param {{block: object}} item The resolved block.
+		 * @return {string} Its own empty sentence in the page language.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		absentTextOf(item) {
+			return blockEmptyText(item.block, this.locale)
 		},
 
 		overviewEntryOf(item) {
@@ -1027,6 +1071,24 @@ export default {
 .pq-mijn-home__overview-main,
 .pq-mijn-home__overview-aside {
 	min-width: 0;
+}
+
+/*
+ * On a tinted page ground the board draws every overview block in the two
+ * columns as a card (conduction/PtHome: Je omgeving, Open tickets, Volgende
+ * stap, Berichten, Je team). A set gives the card its ground, border, radius
+ * and padding; unset, the blocks stand on the page as before. The block is
+ * the surface, so a table inside it does not draw a card of its own.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared {
+	--nldesign-website-collection-table-border-width: 0px;
+	--nldesign-website-collection-table-padding-inline: 0px;
+	padding-block: var(--nldesign-website-overview-card-padding-block, 0);
+	padding-inline: var(--nldesign-website-overview-card-padding-inline, 0);
+	border: var(--nldesign-website-overview-card-border-width, 0) solid
+		var(--nldesign-website-overview-card-border-color, transparent);
+	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
+	background: var(--nldesign-website-overview-card-background, transparent);
 }
 
 .pq-mijn-home__note {

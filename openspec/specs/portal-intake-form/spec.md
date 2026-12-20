@@ -40,6 +40,7 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** an administrator opens the page in the CMS admin
 - **THEN** the admin surface states that the binding resolves to no form
 - **AND** the portal page renders a message and no fields, such as "Dit formulier is niet meer beschikbaar"
+- @e2e exclude covered by PortalFormBindingResolverTest::testABindingThatResolvesToNoFormSaysSoAndRendersNoFields (phpunit)
 
 ### Requirement: Intake can point at an externally hosted start form (REQ-PIFO-002)
 
@@ -82,6 +83,7 @@ indicate that a value was available.
 - **GIVEN** a signed-in citizen and a second portal identity in the same portal
 - **WHEN** the form is rendered
 - **THEN** no claim of the second identity appears in the response
+- @e2e exclude covered by PortalApplicantPrefillTest::testPrefillNeverReadsAnotherIdentity (phpunit)
 
 ### Requirement: A submission is validated against its destination's schema before anything is stored (REQ-PIFO-004)
 
@@ -121,6 +123,7 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - **WHEN** someone who is not the signed-in subject on that case asks the reference page for that number
 - **THEN** the page answers that the reference is not found
 - **AND** an earlier `AANVRAAG-` or `WOO-` reference, copied to `externalReference` by the drain, still finds the case for anyone who holds it
+- @e2e exclude covered by DestinationLookupTest::testACaseNumberAloneFindsNothing (phpunit)
 
 #### Scenario: The citizen is not held on the page
 - **GIVEN** a valid submission
@@ -219,6 +222,7 @@ The intake catalogue (`GET /portal/api/intake/catalogue`) and the address lookup
 - **WHEN** they call an intake route that reads or writes their own data, such as the family list or their saved drafts
 - **THEN** the answer is a 401
 - The form route itself answers per its binding: an anonymous form renders, and a form that asks a sign-in answers 401 (REQ-IPS-002).
+- @e2e exclude covered by PortalAuthMiddlewareTest::testTheOtherIntakeMethodsStillNeedASession (phpunit)
 
 ### Requirement: A closed destination is written as portaliq for the portal's organisation (REQ-PCD-001)
 
@@ -577,6 +581,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a date field mapped to a date-time property
 - **WHEN** the resident saves a draft with a phone number in it
 - **THEN** that field shows the error and nothing is saved
+- @e2e exclude covered by DestinationDraftTest::testATypeInvalidDraftKeepsItsFindingsAndNoOwnerOrServiceIsTryAgainLater (phpunit)
 
 #### Scenario: Sending the draft makes it a received case
 - **GIVEN** a saved draft that now holds every required answer
@@ -587,6 +592,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - GIVEN a draft last changed 31 days ago on an action without its own retention
 - WHEN the resident opens the form
 - THEN no draft is offered and the draft object is discarded
+- @e2e exclude covered by ActionDraftTest::testADraftPastItsRetentionOrWithoutAMomentIsDiscardedAndReadsAsNone (phpunit)
 
 #### Scenario: Someone else's draft stays out of reach
 - GIVEN a draft owned by `portal:sanne`

@@ -1,0 +1,11 @@
+# Tasks
+
+- [x] T01 `ClosedPortal`: whether a portal is closed and which routes stay public (statement route, in-site links of the footer menus).
+- [x] T02 `PublicContentGate`: a closed portal refuses a caller without a session (401 `authentication_required`) on every content read; `ContentController` menus, pages and page answer the public part instead.
+- [x] T03 `PortalShell` projects `closed`; the register schema documents it; the site opens the own area at `/` on a closed portal.
+- [x] T04 mijn-conduction and mijn-commonground set `closed: true`.
+- [ ] T05 Render signed out (`/`, a client route, `/toegankelijkheid`, the reset path) on both portals after the release.
+- [x] T06 The bare address stays bare: `replaceRoute` changes only the route on screen when the address names no route (`namesNoRoute`) and the move is into the own area of a portal without a public start (`keepsStartAddress`); tests in site-address and client-portal-chrome.
+- [x] T07 The site shows a closed portal's signed-out sign-in as the whole page: no header, hero or footer region, the split filling the viewport, and a row in the page with the languages and the legal links.
+- [x] T08 A split sign-in panel may name `motif: "hex-wave"` (PortalSignInText keeps only that value); SignInPage mounts nextcloud-vue's mountHexWave behind the panel on demand; mijn-conduction names it.
+- [x] T09 A closed portal paints once: `SiteShell` inlines `closed` in the page config; the site reads the session first, holds a quiet ground (`closedBootHold`) until site, session, route and the sign-in chunks are in, and skips glossary, contributions and editing-context for a signed-out visitor (read after sign-in instead).

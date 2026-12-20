@@ -156,7 +156,13 @@ for (const [site, keys] of [
 			.pageHeads
 		assert.deepEqual(Object.keys(own), keys)
 		for (const head of Object.values(own)) {
-			assert.ok(head.lede && head.translations.en.lede)
+			// A head may leave the lede out when the page writes its own
+			// counted line under the title (PtTickets, #4784); a lede it
+			// does carry stands in both languages.
+			assert.equal(Boolean(head.lede), Boolean(head.translations?.en?.lede))
+			if (!head.lede) {
+				continue
+			}
 			assert.doesNotMatch(head.lede, formal)
 			assert.doesNotMatch(head.lede, /—/)
 		}

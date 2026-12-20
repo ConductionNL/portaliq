@@ -38,7 +38,14 @@
 	-->
 	<div
 		class="pq-site ac-app-container"
-		:class="themeClass"
+		:class="[
+			themeClass,
+			{
+				'pq-site--full-page-signin': fullPageSignIn,
+				'pq-site--closed-wait': closedBootHold,
+			},
+		]"
+		:aria-busy="closedBootHold ? 'true' : null"
 		data-testid="site-root">
 		<!--
 			NO SKIP LINK HERE — it is emitted by `templates/site.php`, ahead of
@@ -57,7 +64,9 @@
 			hard-code; a portal or page can replace it or leave it empty. The
 			shell owns the data, the block owns the markup (REQ-PTB-004).
 		-->
-		<template v-for="block in regions.header" :key="block.id || block.widgetKey">
+		<template
+			v-for="block in fullPageSignIn || closedBootHold ? [] : regions.header"
+			:key="block.id || block.widgetKey">
 			<BrandHeader
 				v-if="block.widgetKey === 'brandHeader'"
 				v-bind="authoredProps(block)"
@@ -225,6 +234,7 @@
 				<WidgetGrid
 					v-if="
 						!guestLink
+						&& !fullPageSignIn
 						&& !loading
 						&& !error
 						&& page
@@ -602,7 +612,57 @@
 
 		<!-- THE FOOTER REGION. Its default is one `footerColumns` block
 		     (REQ-PTB-005); a portal or page can replace it or leave it empty. -->
-		<template v-for="block in regions.footer" :key="block.id || block.widgetKey">
+		<!-- A closed portal's sign-in is the whole page: its languages and
+		     legal links stand in one short row inside it (closed-portal T06). -->
+		<div
+			v-if="
+				fullPageSignIn && (signInLanguages.length > 1 || legalLinks.length)
+			"
+			class="pq-site__signin-foot"
+			data-testid="site-signin-foot">
+			<nav
+				v-if="signInLanguages.length > 1"
+				:aria-label="t('Language')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="entry in signInLanguages" :key="entry.locale">
+						<a
+							class="utrecht-link"
+							:href="entry.href"
+							:hreflang="entry.locale"
+							:lang="entry.locale"
+							:aria-current="
+								entry.locale === languages.current
+									? 'true'
+									: undefined
+							"
+							data-testid="site-signin-foot-language">
+							{{ entry.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				v-if="legalLinks.length"
+				:aria-label="t('Legal links')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="item in legalLinks" :key="item.href">
+						<a
+							class="utrecht-link"
+							:href="hrefForRoute(item.href)"
+							data-testid="site-signin-foot-legal"
+							@click="onSignInFootLink($event, item.href)">
+							{{ item.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+
+		<template
+			v-for="block in fullPageSignIn || closedBootHold ? [] : regions.footer"
+			:key="block.id || block.widgetKey">
 			<FooterColumns
 				v-if="block.widgetKey === 'footerColumns'"
 				v-bind="authoredProps(block)"
@@ -651,6 +711,7 @@ import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
+import { withPagePortal } from '../shared/pagePortal.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -663,6 +724,7 @@ import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
+import { isJumpOnPage } from './components/mijn/links.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -672,6 +734,7 @@ import {
 import {
 	accountCrumbs,
 	accountRedirect,
+	keepsStartAddress,
 	loggedInAs,
 	pillLabel,
 	startRedirect,
@@ -745,6 +808,7 @@ import { authenticationIn } from './lib/signInText.js'
 import {
 	addressAfterMove,
 	addressOfRoute,
+	namesNoRoute,
 	routeOfLocation,
 	splitRoute,
 } from './lib/siteAddress.js'
@@ -793,13 +857,69 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
 // first paint, so they load on demand (site-content S18).
 // The area reads through the portal API, which loads on demand as well: the
 // component renders only once both have arrived, so it never sees a null `api`.
-const AccountArea = defineAsyncComponent(() =>
-	Promise.all([
-		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
-		loadPortalApi(),
-		loadWaysInTranslator(),
-	]).then(([component]) => component),
-)
+/**
+ * The shell's boot state.
+ *
+ * - `sessionKnown`: whether the session has been read yet; until then the
+ *   signed-in area shows neither the way in nor a page.
+ * - `bootSettled`: whether the first load (site, session, route) has settled.
+ *   A closed portal shows nothing but its quiet ground until then, so a
+ *   visitor sees one layout, never the shell on its way there.
+ * - `sessionRead`: the session read started first thing at boot, so it runs
+ *   beside the portal read instead of after it.
+ * - `skippedSignedOut`: whether a closed portal left its glossary and the
+ *   contributions unread while signed out, to read once a session arrives.
+ *
+ * @return {object} The initial boot state.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+ */
+function bootState() {
+	return {
+		sessionKnown: false,
+		bootSettled: false,
+		sessionRead: null,
+		skippedSignedOut: false,
+	}
+}
+
+let accountAreaLoad = null
+
+/**
+ * The signed-in area and what it reads through, loaded once. A closed portal
+ * starts this at boot, beside the session read, so its sign-in is in when the
+ * first paint is (closed-portal A5).
+ *
+ * @return {Promise<object>} The AccountArea component.
+ */
+function loadAccountArea() {
+	if (accountAreaLoad === null) {
+		accountAreaLoad = Promise.all([
+			import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+			loadPortalApi(),
+			loadWaysInTranslator(),
+		]).then(([component]) => component)
+	}
+	return accountAreaLoad
+}
+
+/**
+ * What a closed portal's first paint needs besides the session: the signed-in
+ * area and its sign-in page. A failure is the async component's to show.
+ *
+ * @return {Promise<void>} Resolves when loaded or failed.
+ */
+function preloadClosedSignIn() {
+	return Promise.all([
+		loadAccountArea(),
+		import('./components/chrome/SignInPage.vue'),
+	]).then(
+		() => undefined,
+		() => undefined,
+	)
+}
+
+const AccountArea = defineAsyncComponent(loadAccountArea)
 
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
@@ -977,9 +1097,9 @@ export default {
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
 			freshSignIn: /[#&]token=/.test(String(window.location.hash || '')),
-			// Whether the session has been read yet: until then the
-			// signed-in area shows neither the way in nor a page.
-			sessionKnown: false,
+			// Whether the session is read yet, and how the first load went
+			// (bootState, closed-portal A5).
+			...bootState(),
 			// What the signed-in shell loaded for the session (the
 			// contributions aggregate, message threads and news feed); the
 			// navigation is built from it (src/shared/portalNav.js).
@@ -1100,6 +1220,97 @@ export default {
 		 */
 		themeClass() {
 			return this.site.theme ? `${this.site.theme}-theme` : ''
+		},
+
+		/**
+		 * Whether the portal is closed: the site record says so, or, before it
+		 * has loaded, the page config the server inlined with the shell.
+		 *
+		 * @return {boolean} True for a closed portal.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		closedPortal() {
+			return this.site.closed === true || runtimeConfig().closed === true
+		},
+
+		/**
+		 * Whether a closed portal still holds its first paint: until the site,
+		 * the session and the route have settled it shows only its ground, no
+		 * header, no footer and no loading line, so there is one first paint
+		 * and one final layout, signed out and signed in alike.
+		 *
+		 * @return {boolean} True while the closed portal holds.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		closedBootHold() {
+			return this.closedPortal && !this.bootSettled
+		},
+
+		/**
+		 * Whether a closed portal's sign-in is the whole page: signed out, on
+		 * the screen where the signed-in area shows its way in, with no one-off
+		 * screen (a guest link, a mailed way in, the sent-link page) or the
+		 * editor in its place. The header, hero and footer regions then stay
+		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 *
+		 * @return {boolean} True when the sign-in fills the page.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		fullPageSignIn() {
+			return (
+				this.site.closed === true
+				&& this.signedOutOnSignIn
+				&& !this.signInReplaced
+			)
+		},
+
+		/**
+		 * Whether the visitor is known to be signed out and stands where the
+		 * signed-in area shows its way in.
+		 *
+		 * @return {boolean} True on the sign-in screen, signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signedOutOnSignIn() {
+			return (
+				this.sessionKnown
+				&& !this.session
+				&& Boolean(this.accountRoute || this.signInNeeded)
+			)
+		},
+
+		/**
+		 * Whether a one-off screen (a guest link, a mailed way in, the sent-link
+		 * page) or the editor stands in the sign-in's place.
+		 *
+		 * @return {boolean} True when the sign-in is not on screen.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInReplaced() {
+			return Boolean(
+				this.guestLink
+				|| this.wayInLink
+				|| this.linkSentShown
+				|| this.editMode,
+			)
+		},
+
+		/**
+		 * The portal's languages for the row inside a full-page sign-in.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLanguages() {
+			return Array.isArray(this.languages.locales)
+				? this.languages.locales
+				: []
 		},
 
 		/**
@@ -1458,6 +1669,7 @@ export default {
 				recordRows: this.recordRows,
 				layout: this.site?.residentMenu?.groups,
 				leaveOut: this.site?.residentMenu?.leaveOut,
+				onlyDeclared: this.site?.residentMenu?.onlyDeclared === true,
 				openTasks: this.openTasks,
 				locale: this.locale,
 				// From the menu's own chunk: this source is read only with it.
@@ -2103,7 +2315,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		headerVariant() {
-			return headerVariantOf(this.site)
+			return headerVariantOf(this.site, this.session !== null)
 		},
 
 		/**
@@ -2301,6 +2513,14 @@ export default {
 		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
 	},
 
+	/**
+	 * Boot the shell: the landing, the kept links, the site and the route. A
+	 * closed portal holds its first paint until all of it has settled.
+	 *
+	 * @return {Promise<void>} Resolves when booted.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -2346,9 +2566,17 @@ export default {
 		this.route = this.routeFromLocation()
 		window.addEventListener('popstate', this.onPopState)
 		window.addEventListener(LINK_SENT_EVENT, this.onLinkSent)
-		await this.loadSite()
-		captureLanding(this.site.slug || this.portalSlug)
-		await this.loadRoute(this.route)
+		// A closed portal holds its first paint until all of this has settled
+		// (closedBootHold); its sign-in chunks load beside the reads.
+		const signInReady = this.closedPortal ? preloadClosedSignIn() : null
+		try {
+			await this.loadSite()
+			captureLanding(this.site.slug || this.portalSlug)
+			await this.loadRoute(this.route)
+			await signInReady
+		} finally {
+			this.bootSettled = true
+		}
 	},
 
 	/**
@@ -2432,6 +2660,16 @@ export default {
 		 */
 		onPopState() {
 			const next = this.routeFromLocation()
+			// A fragment link (`#nl-own-team-invite`) only moves on the page:
+			// the browser scrolls, the page stays as it is.
+			if (
+				isJumpOnPage(next, {
+					route: this.route,
+					hash: window.location.hash,
+				})
+			) {
+				return
+			}
 			this.route = next
 			this.loadRoute(next)
 		},
@@ -2444,11 +2682,21 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
 		 */
 		async loadSite() {
+			// The session is asked FIRST, beside the portal read, not after it:
+			// a closed portal's first paint waits on it (closed-portal A5).
+			this.sessionRead = fetchSession(authBaseFrom(resolveApiBase()))
 			if (!(await this.loadPortal())) {
 				return
 			}
-			await this.loadContributions()
-			await this.readSession()
+			if (this.closedPortal) {
+				// A closed portal reads nothing more for a visitor without a
+				// session: the contributions would only answer 401.
+				await this.readSession()
+				await this.catchUpSignedIn()
+			} else {
+				await this.loadContributions()
+				await this.readSession()
+			}
 
 			// A confirmation link needs no session; it is read once, at boot.
 			// The portal API loads only when the address carries a link to confirm.
@@ -2491,6 +2739,8 @@ export default {
 		 * visitor's language; a portal behind its sign-in still names itself.
 		 *
 		 * @return {Promise<Array>} The site, the menus and the glossary.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		readPortal() {
 			return Promise.all([
@@ -2499,11 +2749,38 @@ export default {
 					fetchMenus(this.portalSlug, this.chosenLocale),
 					[],
 				),
+				this.closedPortal
+					? []
+					: this.unlessSignInNeeded(
+							fetchGlossary(this.portalSlug, this.chosenLocale),
+							[],
+						),
+			])
+		},
+
+		/**
+		 * What a closed portal left unread while the session was unknown (its
+		 * glossary and the contributions), read once there is a session; a
+		 * visitor without one asks for neither (closed-portal A5).
+		 *
+		 * @return {Promise<void>} Resolves when read, or at once signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		async catchUpSignedIn() {
+			if (!this.session) {
+				this.skippedSignedOut = true
+				return
+			}
+			this.skippedSignedOut = false
+			const [glossary] = await Promise.all([
 				this.unlessSignInNeeded(
 					fetchGlossary(this.portalSlug, this.chosenLocale),
 					[],
-				),
+				).catch(() => []),
+				this.loadContributions(),
 			])
+			this.glossary = glossary
 		},
 
 		/**
@@ -2538,7 +2815,9 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async readSession() {
-			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			const session = await (this.sessionRead
+				?? fetchSession(authBaseFrom(resolveApiBase())))
+			this.sessionRead = null
 			if (session) {
 				// Everything a session shows reads through the portal API, so it
 				// is in before the session is (portalApiLoader.js).
@@ -2681,6 +2960,9 @@ export default {
 				await this.portalApiReady()
 				this.session = session
 				this.watchIdle()
+				if (this.skippedSignedOut) {
+					await this.catchUpSignedIn()
+				}
 			}
 		},
 
@@ -3005,6 +3287,17 @@ export default {
 		 */
 		replaceRoute(route) {
 			this.route = route
+			// A portal without a public start keeps its bare address: `/`
+			// shows the sign-in, and the overview after it, without `?route=`.
+			if (
+				keepsStartAddress(this.site, {
+					bareAddress: namesNoRoute(window.location, runtimeConfig()),
+					route,
+				})
+			) {
+				this.applyDocumentTitle()
+				return
+			}
 			const url = addressAfterMove(
 				route,
 				window.location.href,
@@ -3184,10 +3477,10 @@ export default {
 						// only this tab forgets — a sign-out that leaves a live
 						// token behind is the one failure mode that matters here.
 						headers: token
-							? {
+							? withPagePortal({
 									Accept: 'application/json',
 									Authorization: `Bearer ${token}`,
-								}
+								})
 							: {},
 					},
 				)
@@ -3831,6 +4124,11 @@ export default {
 			if (this.editingDenied === true) {
 				return
 			}
+			// A closed portal's signed-out visitor edits nothing, so it is not
+			// asked (that read only answered 401, closed-portal A5).
+			if (this.closedPortal && !this.session) {
+				return
+			}
 
 			const context = await fetchEditingContext(
 				editorBaseFrom(resolveApiBase()),
@@ -3992,6 +4290,22 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
 		 */
+		/**
+		 * Follow a legal link in the full-page sign-in's row inside the site.
+		 *
+		 * @param {Event} event The click.
+		 * @param {string} link The route.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		onSignInFootLink(event, link) {
+			if (!String(link || '').startsWith('/')) {
+				return
+			}
+			event.preventDefault()
+			this.go(link)
+		},
+
 		go(link) {
 			if (!link || !link.startsWith('/')) {
 				return
@@ -4070,6 +4384,19 @@ body.layout-base {
 		var(--utrecht-document-background-color, Canvas)
 	);
 	overflow: auto;
+}
+
+/*
+ * The vendored nlds-app.css clears every secondary action's ground
+ * (`:not(:hover, :focus-visible) { background-color: #0000 !important }`).
+ * On a tinted page ground the board draws it on white (conduction/PtTickets
+ * "Exporteren"), so a set may give it a ground; unset it stays clear.
+ */
+.pq-site .utrecht-button--secondary-action:not(:hover, :focus-visible) {
+	background-color: var(
+		--nldesign-website-secondary-action-background,
+		transparent
+	) !important;
 }
 
 body.layout-base #content.app-public {
@@ -4252,7 +4579,19 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, var(--utrecht-document-background-color, Canvas));
+	/*
+	 * The portal's own page ground (`--nldesign-color-page-background`, the
+	 * same token body.layout-base reads) comes before the document ground:
+	 * the site body never carries layout-base, so without it a set's ground
+	 * (mijn-conduction #eef2f8, board conduction/PtTickets) never showed.
+	 */
+	background: var(
+		--pq-bg-color,
+		var(
+			--nldesign-color-page-background,
+			var(--utrecht-document-background-color, Canvas)
+		)
+	);
 	min-height: 100vh;
 
 	/*
