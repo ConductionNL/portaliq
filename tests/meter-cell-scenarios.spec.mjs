@@ -22,25 +22,37 @@ const collection = {
 }
 
 test('a paused agreement fills the cell bar to its progress and reads its words', async () => {
-	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
-		collection,
-		objects: [{ id: 'a', title: 'Wacht op klant', agreement: { progress: 55, paused: true } }],
-		loading: false,
-		t: (key) => key,
-		locale: 'nl-NL',
-	})
+	const html = await renderSfc(
+		'src/site/components/collections/CollectionTable.vue',
+		{
+			collection,
+			objects: [
+				{
+					id: 'a',
+					title: 'Wacht op klant',
+					agreement: { progress: 55, paused: true },
+				},
+			],
+			loading: false,
+			t: (key) => key,
+			locale: 'nl-NL',
+		},
+	)
 	assert.match(html, /class="pq-meter__fill"[^>]*inline-size:\s*55%/)
 	assert.match(html, /data-testid="meter-text">55%, gepauzeerd</)
 })
 
 test('an empty agreement leaves the cell empty and the card without the field', async () => {
-	const table = await renderSfc('src/site/components/collections/CollectionTable.vue', {
-		collection,
-		objects: [{ id: 'b', title: 'Zonder afspraak', agreement: {} }],
-		loading: false,
-		t: (key) => key,
-		locale: 'nl-NL',
-	})
+	const table = await renderSfc(
+		'src/site/components/collections/CollectionTable.vue',
+		{
+			collection,
+			objects: [{ id: 'b', title: 'Zonder afspraak', agreement: {} }],
+			loading: false,
+			t: (key) => key,
+			locale: 'nl-NL',
+		},
+	)
 	assert.doesNotMatch(table, /data-testid="meter-value"/)
 	const card = await renderSfc('src/site/components/collections/DetailCard.vue', {
 		collection,
