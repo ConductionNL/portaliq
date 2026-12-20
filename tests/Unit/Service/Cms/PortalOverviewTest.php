@@ -139,7 +139,7 @@ class PortalOverviewTest extends TestCase {
 			overview: [
 				['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'],
 				['type' => 'greeting', 'display' => 'band', 'motif' => 'stripes'],
-				['type' => 'figures', 'motif' => 'hex-mesh'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'motif' => 'hex-mesh'],
 			]
 		);
 
