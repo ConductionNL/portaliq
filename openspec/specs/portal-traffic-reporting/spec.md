@@ -273,6 +273,7 @@ refused from HTTP, whatever the portal enabled.
 - **WHEN** a client posts an `email_open` event over HTTP
 - **THEN** the event is refused with the reason `event-server-side-only`
 - **AND** the same event from a server-side caller is stored
+- @e2e exclude covered by tests/Unit/Service/TrafficEventValidatorTest.php::testMailEventsAreServerSideOnly (phpunit)
 
 ### Requirement: The client timestamp MUST be clamped to the server clock
 
@@ -309,6 +310,7 @@ reach the portal, the same posture as the portal itself.
 #### Scenario: An oversized or malformed batch
 - **WHEN** a batch exceeds the size limit or fails validation
 - **THEN** it is refused whole, with a reason, and nothing partial is stored
+- @e2e exclude covered by tests/Unit/Controller/TrafficControllerTest.php::testAnOversizedBatchIsRefusedWhole and ::testAMalformedBatchIsRefusedWholeWithNothingStored (phpunit)
 
 #### Scenario: An accepted batch answers without a body or a cookie
 - **WHEN** a valid batch is posted anonymously
@@ -332,6 +334,7 @@ and a served one run the same bytes.
 #### Scenario: An anonymous request for the client
 - **WHEN** a visitor's browser requests `/api/traffic-client.js` with no session
 - **THEN** it receives the script as `application/javascript`, cacheable for an hour
+- @e2e exclude covered by tests/Unit/Controller/TrafficControllerTest.php::testTheClientIsServedWithAnEtagAndAnswers304OnAMatch and ::testEveryRoutedMethodCarriesTheFullPublicPosture (phpunit)
 
 #### Scenario: The served site loads the client
 - **WHEN** a portal with measurement enabled is rendered by the built-in renderer
@@ -375,6 +378,7 @@ objects through OpenRegister's object API rather than a bespoke endpoint.
 #### Scenario: The job runs twice
 - **WHEN** the aggregation job runs twice over the same raw events
 - **THEN** the day's counts are the same after the second run as after the first
+- @e2e exclude covered by tests/Unit/Service/TrafficAggregationServiceTest.php::testRunningTwiceGivesTheSameNumbersAndOneObjectPerDay (phpunit)
 
 #### Scenario: A rollup exists after the job
 - **WHEN** events were accepted for a portal and the job has run
