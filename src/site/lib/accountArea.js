@@ -282,3 +282,25 @@ export function startRedirect(site, route) {
 	}
 	return route === '/' || route === '' ? ACCOUNT_ROUTE : ''
 }
+
+/**
+ * Whether a move to an own-area route keeps the bare address in the address
+ * bar: a portal without a public start (`startsInOwnArea` or `closed`) shows
+ * its sign-in, and once signed in its overview, at its root itself, so the
+ * address stays `/` instead of taking `?route=/mijn` (Ruben, 20 Dec 2026). A
+ * route outside the own area, or an address that already names a route,
+ * moves as always.
+ *
+ * @param {object|null} site The site shell.
+ * @param {{bareAddress: boolean, route: string}} move Whether the address bar names no route (no `?route=`, no page path), and the route the shell moves to.
+ * @return {boolean} True to change the route on screen only.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ */
+export function keepsStartAddress(site, { bareAddress, route }) {
+	return (
+		bareAddress === true
+		&& startRedirect(site, '/') !== ''
+		&& isAccountRoute(route)
+	)
+}

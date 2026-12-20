@@ -5,3 +5,4 @@
 - [x] T03 `PortalShell` projects `closed`; the register schema documents it; the site opens the own area at `/` on a closed portal.
 - [x] T04 mijn-conduction and mijn-commonground set `closed: true`.
 - [ ] T05 Render signed out (`/`, a client route, `/toegankelijkheid`, the reset path) on both portals after the release.
+- [x] T06 The bare address stays bare: `replaceRoute` changes only the route on screen when the address names no route (`namesNoRoute`) and the move is into the own area of a portal without a public start (`keepsStartAddress`); tests in site-address and client-portal-chrome.
