@@ -1,0 +1,61 @@
+<?php
+
+/**
+ * Unit tests for SignInWords.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Test
+ * @package   OCA\Portaliq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://portaliq.conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\SignInWords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The plain-text helpers the sign-in projection reads authored values with.
+ */
+#[CoversClass(SignInWords::class)]
+class SignInWordsTest extends TestCase {
+
+	/**
+	 * A field that knows one value keeps it, trimmed; anything else is empty.
+	 *
+	 * @return void
+	 */
+	public function testOneOfKeepsOnlyTheAllowedValue(): void {
+		$words = new SignInWords();
+
+		$this->assertSame(expected: 'split', actual: $words->oneOf(value: ' split ', allowed: 'split'));
+		$this->assertSame(expected: '', actual: $words->oneOf(value: 'grid', allowed: 'split'));
+		$this->assertSame(expected: '', actual: $words->oneOf(value: ['split'], allowed: 'split'));
+		$this->assertSame(expected: '', actual: $words->oneOf(value: null, allowed: 'split'));
+	}//end testOneOfKeepsOnlyTheAllowedValue()
+
+
+	/**
+	 * A list keeps its trimmed strings that say something, in order; a non-list gives nothing.
+	 *
+	 * @return void
+	 */
+	public function testStringsKeepsTheStringsThatSaySomething(): void {
+		$words = new SignInWords();
+
+		$this->assertSame(
+			expected: ['ISO 27001', 'NEN 7510'],
+			actual: $words->strings(source: [' ISO 27001 ', '  ', 42, ['x'], null, 'NEN 7510'])
+		);
+		$this->assertSame(expected: [], actual: $words->strings(source: 'ISO 27001'));
+		$this->assertSame(expected: [], actual: $words->strings(source: []));
+	}//end testStringsKeepsTheStringsThatSaySomething()
+}//end class

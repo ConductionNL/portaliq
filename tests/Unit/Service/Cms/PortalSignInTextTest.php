@@ -188,6 +188,47 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * The split layout, the panel's accent tone, its badges and its foot line
+	 * reach the page (board conduction/PtSignIn); anything else is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSplitLayoutAndPanelFootReachThePage(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'layout' => 'split',
+					'panel'  => [
+						'title'     => 'Je omgeving op één plek.',
+						'tone'      => 'accent',
+						'badges'    => ['ISO 27001', ' ', 'NEN 7510', 42, ['x']],
+						'poweredBy' => 'Mogelijk gemaakt door Conduction',
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(expected: 'split', actual: $page['layout']);
+		$this->assertSame(
+			expected: [
+				'title'     => 'Je omgeving op één plek.',
+				'items'     => [],
+				'tone'      => 'accent',
+				'badges'    => ['ISO 27001', 'NEN 7510'],
+				'poweredBy' => 'Mogelijk gemaakt door Conduction',
+			],
+			actual: $page['panel']
+		);
+
+		$other = $this->text->project(
+			['signInPage' => ['layout' => 'grid', 'panel' => ['title' => 'Paneel', 'tone' => 'loud', 'badges' => 'ISO']]]
+		)['signInPage'];
+		$this->assertArrayNotHasKey(key: 'layout', array: $other);
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
+	}//end testSplitLayoutAndPanelFootReachThePage()
+
+
+	/**
 	 * A language's translation is written over the site's own text, part by part, and projected the same way.
 	 *
 	 * @return void

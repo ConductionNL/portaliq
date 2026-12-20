@@ -212,7 +212,7 @@ class PortalSignInText {
 	}//end signInPage()
 
 	/**
-	 * The parts with the page's ground, when it is one the page knows.
+	 * The parts with the page's layout and ground, when they are ones the page knows.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
 	 * @param array<array-key, mixed> $page The authored block.
@@ -222,6 +222,10 @@ class PortalSignInText {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withGround(array $kept, array $page): array {
+		// `layout: split` sets the side panel as the brand half of the page
+		// (boards conduction/PtSignIn, commonground/PtSignIn).
+		$kept = [...$kept, ...array_filter(array: ['layout' => $this->words->oneOf(value: ($page['layout'] ?? ''), allowed: 'split')])];
+
 		// `breadcrumb: false`: the page stands without a trail.
 		if (($page['breadcrumb'] ?? null) === false) {
 			$kept['breadcrumb'] = false;
@@ -383,21 +387,26 @@ class PortalSignInText {
 	/**
 	 * The line over the panel's title and the sentence under it (board
 	 * conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
-	 * each only when written, so a panel without them reads as before.
+	 * each only when written, so a panel without them reads as before; with
+	 * its tone (only `accent`), the marks at its foot ("ISO 27001 · NEN 7510
+	 * · Gehost in Nederland") and its powered-by line.
 	 *
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
-	 * @return array<string, string> `eyebrow` and `text`, each only when set.
+	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges` and `poweredBy`, each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
 	private function panelWords(array $panel): array {
 		$words = [
-			'eyebrow' => $this->words->text(value: ($panel['eyebrow'] ?? '')),
-			'text'    => $this->words->text(value: ($panel['text'] ?? '')),
+			'eyebrow'   => $this->words->text(value: ($panel['eyebrow'] ?? '')),
+			'text'      => $this->words->text(value: ($panel['text'] ?? '')),
+			'tone'      => $this->words->oneOf(value: ($panel['tone'] ?? ''), allowed: 'accent'),
+			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
+			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
 		];
 
-		return array_filter(array: $words, callback: static fn (string $value): bool => $value !== '');
+		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);
 	}//end panelWords()
 
 }//end class
