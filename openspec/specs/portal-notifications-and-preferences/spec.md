@@ -141,6 +141,7 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **WHEN** the teacher moves the booking from `booked` to `acknowledged`
 - **THEN** Fatima's inbox holds one new message about the booking, and the rule's key is dispatched for her account only
 - **AND** an account holding the same value under another app's claim, and a withdrawn account, are not told
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold (phpunit)
 
 #### Scenario: Another family's guardian is not told
 - **GIVEN** an account holding the claim value on the record that the collection's scoped read refuses
