@@ -230,6 +230,7 @@ enabled.
 - **WHEN** a client posts an event whose name the portal has not enabled
 - **THEN** the collector rejects the batch entry with a reason
 - **AND** the rejection is counted in a metric, so a misconfigured client is visible rather than merely ineffective
+- @e2e exclude covered by tests/Unit/Service/TrafficIngestServiceTest.php::testAMixedBatchIsCountedPerReason (phpunit)
 
 #### Scenario: An unlisted dimension is stripped
 @e2e exclude covered by TrafficEventValidatorTest::testAnUnlistedDimensionIsStrippedNotFatal; a stripped key leaves nothing on a page to assert
