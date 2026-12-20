@@ -76,6 +76,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - GIVEN a publication whose `depublicationDate` is empty
 - WHEN a visitor opens its page
 - THEN the "All details" table has no row for `@self`, `id` or the depublication date
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the All details table lists every stored property except metadata and empty values' (node)
 
 ### Requirement: The save actions MUST show only to a signed-in resident who is offered them (REQ-WJE-001)
 

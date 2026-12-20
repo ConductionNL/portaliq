@@ -58,6 +58,7 @@ A `collection` options provider MAY declare `descriptionField`; each option MUST
 - GIVEN the absence form's `learnerRef` provider with `labelField: givenName` and `descriptionField: groupLabel`
 - WHEN a guardian of Vera ("Groep 7 · Meester Daan") and Sami ("Groep 4 · Juf Esra") opens the form
 - THEN she sees a card "Vera" with "Groep 7 · Meester Daan" under it and a card "Sami" with "Groep 4 · Juf Esra" under it
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'a child card carries its group and teacher as a second line (wilgenboom/MobielDetail)' and 'a collection option carries the row field its provider names as its description' (node)
 
 #### Scenario: When, as today and tomorrow
 - GIVEN a `dateChoices` field with two named days, opened on Monday 5 October 2026

@@ -4627,6 +4627,7 @@ A tasks block with `display: rows` MAY list a dotted path in `textFields` (`miss
 - AND a request whose `missingItems` is [{"item": "Voor je nevenvestiging hebben we een bewijs van het adres nodig.", "received": false}]
 - WHEN Fenna opens /mijn
 - THEN the row "Stuur het huurcontract van Marktplein 4 mee" shows "Voor je nevenvestiging hebben we een bewijs van het adres nodig." under its title
+- @e2e exclude covered by tests/tasks-dated-rows.spec.mjs 'a text field may name a key inside a list of rows (task-rows-measures)' (node)
 
 #### Scenario: A path into a field the collection does not project
 - GIVEN `textFields` ["secret.item"] and a collection that does not project `secret`
