@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
-use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
@@ -43,26 +42,13 @@ use OCA\Portaliq\Kernel\Contracts\SiteHeadInterface;
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
  */
 class SiteShell implements SiteShellInterface {
-	/**
-	 * The portal slug this request names, once read (see requestedPortalSlug()).
-	 *
-	 * @var string|null
-	 */
-	private ?string $requestedSlug = null;
 
 	/**
-	 * The theme of the portal the request names.
+	 * What the shell reads off the request.
 	 *
-	 * @var SiteShellTheme|null
+	 * @var SiteShellRequest|null
 	 */
-	private ?SiteShellTheme $themeOfRequest = null;
-
-	/**
-	 * How the pages of the site are addressed on this request's host.
-	 *
-	 * @var SiteAddressing
-	 */
-	private readonly SiteAddressing $addressing;
+	private ?SiteShellRequest $siteRequest = null;
 
 	/**
 	 * Constructor.
@@ -90,8 +76,23 @@ class SiteShell implements SiteShellInterface {
 		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
 		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
-		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
 	}//end __construct()
+
+	/**
+	 * What the shell reads off the request, built once.
+	 *
+	 * @return SiteShellRequest
+	 */
+	private function site(): SiteShellRequest {
+		if ($this->siteRequest === null) {
+			$this->siteRequest = (new SiteShellRequest(request: $this->request))
+				->withPortals(portalResolver: $this->portalResolver, themeResolver: $this->themeResolver)
+				->withUrls(urlGenerator: $this->urlGenerator)
+				->withDressing(siteOrganisation: $this->siteOrganisation, houseStyle: $this->houseStyle);
+		}
+
+		return $this->siteRequest;
+	}//end site()
 
 	/**
 	 * The template parameters of the site shell.
@@ -104,7 +105,7 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function templateParams(string $path = ''): array {
-		$theme = $this->theme();
+		$theme = $this->site()->theme();
 
 		return [
 			// The ONLY things resolved server-side: which site, when the caller
@@ -127,10 +128,7 @@ class SiteShell implements SiteShellInterface {
 				// the site route, and the page its bare address opens
 				// (site-at-the-root-of-a-portal-host). Read from the verified
 				// domain the host matches, so an unknown host gets neither.
-				'addressing' => $this->addressing->forRequest(
-					request: $this->request,
-					portalSlug: $this->requestedPortalSlug()
-				),
+				'addressing' => $this->site()->addressingOfRequest(),
 			],
 			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
 			// Everything else this renderer shows is fetched after boot,
@@ -164,7 +162,7 @@ class SiteShell implements SiteShellInterface {
 			// Never the empty string: this value becomes `<html lang="">`,
 			// which is a WCAG failure and is exactly the shape a request
 			// carrying no Accept-Language would otherwise produce.
-			'locale'          => $this->siteLocale(),
+			'locale'          => $this->site()->locale(portal: $this->servingPortal()),
 			'head'            => $this->siteHead(path: $path),
 			// The plain version of this page, for the notice a browser
 			// without JavaScript shows (site-honest-without-javascript).
@@ -174,10 +172,9 @@ class SiteShell implements SiteShellInterface {
 			// this app's own mark.
 			'portalIcon'      => $this->sitePortalIcon(),
 			// The portal's own logo, which the header draws over its set's
-			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
-			'portalLogoUrl'   => $this->sitePortalLogo(),
-			// Its light logo for the dark footer band (mijn-kvk-footer); '' leaves the set's.
-			'portalLightLogoUrl' => $this->sitePortalLogo(light: true),
+			// (example-site-binds-its-organisation-and-logo), and its light logo
+			// for the dark footer band (mijn-kvk-footer); '' leaves the set's.
+			...$this->sitePortalLogos(),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -254,8 +251,8 @@ class SiteShell implements SiteShellInterface {
 
 		return [
 			'portal' => $portal,
-			'route'  => $this->addressing->route(request: $this->request, portalSlug: $slug, path: ''),
-			'locale' => $this->siteLocale(),
+			'route'  => $this->site()->route(),
+			'locale' => $this->site()->locale(portal: $this->servingPortal()),
 			'slug'   => $slug,
 			'query'  => $this->stringParam(name: '_search'),
 			'page'   => $page,
@@ -296,26 +293,6 @@ class SiteShell implements SiteShellInterface {
 	}//end servesAPortal()
 
 	/**
-	 * The theme of the portal this request names.
-	 *
-	 * @return SiteShellTheme
-	 */
-	private function theme(): SiteShellTheme {
-		if ($this->themeOfRequest === null) {
-			$this->themeOfRequest = new SiteShellTheme(
-				request: $this->request,
-				portalResolver: $this->portalResolver,
-				themeResolver: $this->themeResolver,
-				urlGenerator: $this->urlGenerator,
-				slug: $this->requestedPortalSlug(),
-				houseStyle: $this->houseStyle
-			);
-		}
-
-		return $this->themeOfRequest;
-	}//end theme()
-
-	/**
 	 * The portal this request names, read once: `?portal=`, else the one
 	 * published portal of the organisation `?org=` names, else '' (the host
 	 * decides). Mails built for an organisation carry `?org=`, and so did
@@ -328,74 +305,8 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function requestedPortalSlug(): string {
-		if ($this->requestedSlug !== null) {
-			return $this->requestedSlug;
-		}
-
-		$slug = (string)(new RequestedPortal())->slug(request: $this->request);
-		$org = trim((string)$this->request->getParam('org', ''));
-		if ($slug === '' && $org !== '') {
-			try {
-				$portal = $this->portalResolver->resolveByOrganisation(organisation: $org);
-				$slug = (string)($portal['slug'] ?? '');
-			} catch (\Throwable) {
-				$slug = '';
-			}
-		}
-
-		$this->requestedSlug = $slug;
-		return $slug;
+		return $this->site()->slug();
 	}//end requestedPortalSlug()
-
-	/**
-	 * The document language for the standalone shell, never empty.
-	 *
-	 * `resolveLocale()` answers '' when the request carries no usable
-	 * `Accept-Language`, which is the ordinary case for a bot, a curl, or a
-	 * browser with the header stripped. Passing that through would emit
-	 * `<html lang="">` — a WCAG 3.1.1 failure that no screenshot shows and no
-	 * functional test notices, because the page otherwise renders perfectly.
-	 *
-	 * @return string A non-empty BCP-47 tag.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
-	 */
-	private function siteLocale(): string {
-		// A language the visitor chose with the site's switch wins over the
-		// browser's, as it does for the content the site loads.
-		$chosen = $this->chosenLocale();
-		if ($chosen !== '') {
-			return $this->portalResolver->chosenLocaleFor(portal: $this->servingPortal(), locale: $chosen);
-		}
-
-		$locale = $this->resolveLocale();
-		if ($locale === '') {
-			$locale = 'nl';
-		}
-
-		return $this->portalResolver->localeFor(portal: $this->servingPortal(), locale: $locale);
-	}//end siteLocale()
-
-	/**
-	 * The language the visitor chose with the site's switch (`?lang=`), or ''.
-	 *
-	 * @return string A well-formed language tag, or ''.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
-	 */
-	private function chosenLocale(): string {
-		$value = $this->request->getParam('lang');
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		$value = strtolower(trim($value));
-		if (preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/', $value) !== 1) {
-			return '';
-		}
-
-		return $value;
-	}//end chosenLocale()
 
 	/**
 	 * The portal this request is served as, for its declared locales; null
@@ -439,13 +350,13 @@ class SiteShell implements SiteShellInterface {
 			$portal = null;
 		}
 
-		$route = $this->addressing->route(request: $this->request, portalSlug: $portalSlug, path: $path);
+		$route = $this->site()->route(path: $path);
 
 		return $this->siteHead->for(
 			portal: $portal,
 			route: $route,
-			locale: $this->siteLocale(),
-			canonical: $this->addressing->canonical(request: $this->request, portalSlug: $portalSlug, route: $route)
+			locale: $this->site()->locale(portal: $this->servingPortal()),
+			canonical: $this->site()->canonical(route: $route)
 		);
 	}//end siteHead()
 
@@ -472,32 +383,31 @@ class SiteShell implements SiteShellInterface {
 	}//end sitePortalIcon()
 
 	/**
-	 * The serving portal's own logo, or '' when it sets none that resolves.
+	 * The serving portal's own logo and its light logo; each '' when it sets none that resolves.
 	 *
-	 * @param bool $light True for its light logo on the dark footer band.
-	 *
-	 * @return string
+	 * @return array{portalLogoUrl: string, portalLightLogoUrl: string}
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
 	 */
-	private function sitePortalLogo(bool $light=false): string {
+	private function sitePortalLogos(): array {
+		$logos = ['portalLogoUrl' => '', 'portalLightLogoUrl' => ''];
 		if ($this->siteIcon === null) {
-			return '';
+			return $logos;
 		}
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
 			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
-			if ($light === true) {
-				return $this->siteIcon->lightLogoForPortal(portal: $portal);
-			}
-
-			return $this->siteIcon->logoForPortal(portal: $portal);
+			// Each is kept as soon as it resolves, so a failing light logo leaves the logo.
+			$logos['portalLogoUrl']      = $this->siteIcon->logoForPortal(portal: $portal);
+			$logos['portalLightLogoUrl'] = $this->siteIcon->lightLogoForPortal(portal: $portal);
 		} catch (\Throwable) {
-			return '';
+			// What resolved stays; the rest leaves the set's.
 		}
-	}//end sitePortalLogo()
+
+		return $logos;
+	}//end sitePortalLogos()
 
 	/**
 	 * The head's `DCTERMS.creator`: the portal's organisation and its type, or ''.
@@ -513,7 +423,7 @@ class SiteShell implements SiteShellInterface {
 				return '';
 			}
 
-			return (new SiteCreator())->content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
+			return $this->site()->creator(portal: $portal);
 		} catch (\Throwable) {
 			return '';
 		}
@@ -536,7 +446,7 @@ class SiteShell implements SiteShellInterface {
 			portalSlug: $this->requestedPortalSlug(),
 			orgValue: ''
 		);
-		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->siteLocale());
+		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->site()->locale(portal: $this->servingPortal()));
 
 		return [
 			'devLogin'             => (($config['devLogin'] ?? false) === true),
@@ -624,27 +534,4 @@ class SiteShell implements SiteShellInterface {
 		return (string)($portal['title'] ?? '');
 	}//end siteTitle()
 
-	/**
-	 * Resolve the visitor's locale from the `Accept-Language` header
-	 * (portal-spa-i18n-locale-support) — the visitor is unauthenticated at
-	 * this point, so there is no session/tenant locale to prefer yet. Only
-	 * the first (highest-priority) language tag is read; normalisation to a
-	 * supported locale (falling back to `nl`) happens in
-	 * `PortalOrganisationConfigService`.
-	 *
-	 * @return string The raw first `Accept-Language` tag, or `''` when absent.
-	 *
-	 * @spec openspec/specs/supplier-portal/spec.md#requirement-the-public-site-must-render-its-own-words-through-a-locale-aware-translation-layer
-	 */
-	private function resolveLocale(): string {
-		$header = $this->request->getHeader('Accept-Language');
-		if ($header === '') {
-			return '';
-		}
-
-		$first = explode(',', $header)[0];
-		$first = explode(';', $first)[0];
-
-		return trim($first);
-	}//end resolveLocale()
 }//end class

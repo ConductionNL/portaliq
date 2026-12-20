@@ -77,7 +77,7 @@ class ClientContactLink {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function refresh(array $portal, array $account): array {
-		$config = ClientLinkConfig::fromPortal(portal: $portal);
+		$config = (new ClientLinkConfigReader())->read(portal: $portal);
 		if ($config === null) {
 			return $account;
 		}
@@ -91,6 +91,9 @@ class ClientContactLink {
 		}
 
 		if ($written === false) {
+			// The claims stayed as they were: say so, or a client whose data
+			// never reaches the portal leaves no trace of why (env-portal-data-r5).
+			$this->logger->warning('Portaliq could not store the client claims on the account', ['portal' => (string)($portal['slug'] ?? '')]);
 			return $account;
 		}
 
@@ -123,6 +126,12 @@ class ClientContactLink {
 		$client = self::reference(value: ($contact[$config->clientField] ?? null));
 		$id     = $this->idOf(row: $contact);
 		if ($client === '' || $id === '') {
+			$reason = 'the contact has no id';
+			if ($client === '') {
+				$reason = 'the contact names no client';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return $none;
 		}
 
@@ -145,6 +154,12 @@ class ClientContactLink {
 	private function contactOf(ClientLinkConfig $config, array $account): ?array {
 		$email = trim((string)($account['email'] ?? ''));
 		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
+			$reason = 'the account address is not verified';
+			if ($email === '') {
+				$reason = 'the account has no address';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return null;
 		}
 
@@ -169,11 +184,34 @@ class ClientContactLink {
 		));
 
 		if (count($matches) !== 1) {
+			$reason = 'more than one contact carries the address';
+			if ($matches === []) {
+				$reason = 'no contact carries the address';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return null;
 		}
 
 		return $matches[0];
 	}//end contactOf()
+
+	/**
+	 * Record why an account links to no client. Every step of the link fails
+	 * closed to "no client", which on the portal reads as an empty overview;
+	 * this line names the step, without the address itself.
+	 *
+	 * @param string           $reason Which step found no link.
+	 * @param ClientLinkConfig $config Where the contacts live.
+	 *
+	 * @return void
+	 */
+	private function noLink(string $reason, ClientLinkConfig $config): void {
+		$this->logger->info(
+			'Portaliq links the account to no client: '.$reason,
+			['register' => $config->register, 'schema' => $config->contactSchema, 'emailField' => $config->emailField]
+		);
+	}//end noLink()
 
 	/**
 	 * The client's display name, or null when it cannot be read.

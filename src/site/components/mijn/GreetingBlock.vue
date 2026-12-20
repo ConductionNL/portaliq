@@ -12,12 +12,18 @@
 	the page.
 -->
 <template>
-	<div class="pq-greeting" data-testid="mijn-greeting">
+	<div
+		class="pq-greeting"
+		:class="{ 'pq-greeting--band': block.display === 'band' }"
+		data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
 			<p
 				v-if="today"
 				class="pq-greeting__date"
-				:class="{ 'pq-greeting__date--last-login': lastLogin !== '' }"
+				:class="{
+					'pq-greeting__date--last-login': lastLogin !== '',
+					'pq-greeting__date--eyebrow': lastLogin === '' && eyebrow !== '',
+				}"
 				data-testid="mijn-greeting-date">
 				{{ today }}
 			</p>
@@ -69,7 +75,8 @@
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 					focusable="false">
-					<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+					<path
+						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 				</svg>
 				<span translate="no">{{ organisation.label }}</span>
 				<svg
@@ -77,7 +84,8 @@
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 					focusable="false">
-					<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+					<path
+						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 				</svg>
 			</button>
 		</div>
@@ -102,7 +110,8 @@
 			<a
 				v-for="action in portalActions"
 				:key="action.route"
-				class="utrecht-button" :class="[
+				class="utrecht-button"
+				:class="[
 					action.primary
 						? 'utrecht-button--primary-action'
 						: 'utrecht-button--secondary-action',
@@ -110,6 +119,16 @@
 				:href="action.href"
 				data-testid="mijn-greeting-portal-action"
 				@click="go($event, action.route)">
+				<!-- The button's icon (greetingActions `icon`, board
+				     conduction/PtHome): decorative, the words carry the meaning. -->
+				<svg
+					v-if="iconPathOf(action)"
+					class="pq-greeting__action-icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path :d="iconPathOf(action)" />
+				</svg>
 				{{ action.label }}
 			</a>
 		</div>
@@ -120,8 +139,20 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor, lastLoginLineOf, salutationOf } from './greeting.js'
-import { mijnTranslator, siteHref } from './rows.js'
+import { headIconPath } from '../../lib/pageHead.js'
+import {
+	dateLineOf,
+	firstNameOf,
+	greetingActionsFor,
+	greetingFor,
+	greetingLineFor,
+	greetingLinePartsFor,
+	lastLoginLineOf,
+	portalTextIn,
+	salutationOf,
+} from './greeting.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
@@ -192,7 +223,9 @@ export default {
 		 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#requirement-browser-translation-leaves-names-and-personal-data-alone-req-pdu-001
 		 */
 		marked() {
-			const salutation = this.salutation ? salutationOf(this.session, this.locale) : ''
+			const salutation = this.salutation
+				? salutationOf(this.session, this.locale)
+				: ''
 			return markAround(this.words, salutation || firstNameOf(this.session))
 		},
 
@@ -207,23 +240,42 @@ export default {
 		},
 
 		/**
-		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or '' for a block without its date.
+		 * The block's line over the greeting (`eyebrow`, per language in
+		 * `eyebrows`), filled from the session: "Gemeente Zuiddrecht · klant
+		 * sinds 2024" on board conduction/PtHome. '' without one or with a
+		 * value missing, and the date stands.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		eyebrow() {
+			return greetingLineFor(
+				portalTextIn(this.block.eyebrow, this.block.eyebrows, this.locale),
+				this.session,
+			)
+		},
+
+		/**
+		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, the block's own line over the greeting, or '' for a block without its date.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
-			const previous = this.lastLogin
 			// The previous sign-in is the portal's own line: it shows over an
-			// app's greeting that leaves today's date out (dossiq's overview).
-			if (previous !== '') {
-				return previous
+			// app's greeting that leaves today's date out (dossiq's overview);
+			// then the block's own line over the greeting.
+			const lead = this.lastLogin || this.eyebrow
+			if (lead !== '') {
+				return lead
 			}
 			if (this.block.showDate === false) {
 				return ''
 			}
-			const text = new Intl.DateTimeFormat(
-				formatTag(this.locale),
-				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
-			).format(this.now || new Date())
+			const text = new Intl.DateTimeFormat(formatTag(this.locale), {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+			}).format(this.now || new Date())
 			return dateLineOf(text, this.dateCapitalised)
 		},
 
@@ -260,6 +312,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The path of a greeting button's icon, or '' for none.
+		 *
+		 * @param {{icon?: string}} action The button.
+		 * @return {string} The path data (24 by 24 viewBox).
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		iconPathOf(action) {
+			return headIconPath(action)
+		},
+
 		/**
 		 * A plain click on the call to action stays in the site.
 		 *
@@ -324,15 +387,63 @@ export default {
 	);
 }
 
+/* The block's own line over the greeting (board conduction/PtHome: mono
+   11px capitals behind an orange hexagon). Every look is a set token;
+   unset, it keeps the date's style and draws no mark. */
+.pq-greeting__date--eyebrow {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-greeting-eyebrow-gap, 0);
+	font-family: var(
+		--nldesign-website-account-greeting-eyebrow-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-greeting-eyebrow-font-size, inherit);
+	font-weight: var(
+		--nldesign-website-account-greeting-eyebrow-font-weight,
+		inherit
+	);
+	letter-spacing: var(
+		--nldesign-website-account-greeting-eyebrow-letter-spacing,
+		normal
+	);
+	line-height: var(
+		--nldesign-website-account-greeting-eyebrow-line-height,
+		inherit
+	);
+	text-transform: var(
+		--nldesign-website-account-greeting-eyebrow-text-transform,
+		none
+	);
+}
+
+.pq-greeting__date--eyebrow::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
+	block-size: var(--nldesign-website-account-greeting-eyebrow-mark-height, 0);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(
+		--nldesign-website-account-greeting-eyebrow-mark-color,
+		currentColor
+	);
+}
+
 /* The previous sign-in is a meta line on board rijkshuisstijl/PtOverview
    (13px, #334155). Without the tokens it keeps the date's own style. */
 .pq-greeting__date--last-login {
-	font-size: var(--nldesign-website-account-greeting-last-login-font-size, inherit);
+	font-size: var(
+		--nldesign-website-account-greeting-last-login-font-size,
+		inherit
+	);
 	color: var(
 		--nldesign-website-account-greeting-last-login-color,
 		var(
 			--thematiq-website-text-muted,
-			var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
 		)
 	);
 }
@@ -368,19 +479,29 @@ h1.pq-greeting__title {
 	inline-size: fit-content;
 	align-items: center;
 	gap: 0.5rem;
-	min-block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
+	min-block-size: var(
+		--nldesign-website-account-greeting-organisation-height,
+		36px
+	);
 	margin-block-start: var(--nldesign-website-account-greeting-gap, 0.375rem);
 	padding: 0 0.75rem;
-	border: 1px solid var(
-		--nldesign-website-account-greeting-organisation-border-color,
-		var(--nldesign-color-border, #bebebe)
-	);
+	border: 1px solid
+		var(
+			--nldesign-website-account-greeting-organisation-border-color,
+			var(--nldesign-color-border, #bebebe)
+		);
 	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
-	background: var(--nldesign-website-account-greeting-organisation-background, Canvas);
+	background: var(
+		--nldesign-website-account-greeting-organisation-background,
+		Canvas
+	);
 	/* A set may name the label's colour (board kvk/PtHome: #343434). */
 	color: var(--nldesign-website-account-greeting-organisation-color, currentColor);
 	font: inherit;
-	font-size: var(--nldesign-website-account-greeting-organisation-font-size, 0.875rem);
+	font-size: var(
+		--nldesign-website-account-greeting-organisation-font-size,
+		0.875rem
+	);
 	cursor: pointer;
 }
 
@@ -407,8 +528,89 @@ h1.pq-greeting__title {
 	flex: none;
 }
 
+/* `display: band` (board conduction/PtHome): the greeting on a full-width
+   band in the set's primary colour, from under the header down behind the
+   top of the figures row (the band's overlap). The band is the box's own
+   shadow, clipped at the sides of the viewport and at the own area's top
+   padding, so it bleeds without widening the page. Its ground, ink, quiet
+   ink, padding, overlap and the title size are tokens
+   (account-greeting-band-*); unset, the primary colour and its text colour.
+   The buttons on it follow: the secondary outlined in the band's ink, the
+   primary filled in the accent. */
+.pq-greeting--band {
+	--pq-greeting-band-ground: var(
+		--nldesign-website-account-greeting-band-background,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	--pq-greeting-band-ink: var(
+		--nldesign-website-account-greeting-band-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	--utrecht-button-secondary-action-color: var(--pq-greeting-band-ink);
+	--utrecht-button-secondary-action-border-color: var(--pq-greeting-band-ink);
+	--utrecht-button-secondary-action-background-color: transparent;
+	--utrecht-button-primary-action-background-color: var(
+		--nldesign-website-account-greeting-band-action-background,
+		var(--nldesign-color-accent, CanvasText)
+	);
+	--utrecht-button-primary-action-border-color: var(
+		--nldesign-website-account-greeting-band-action-background,
+		var(--nldesign-color-accent, CanvasText)
+	);
+	--utrecht-button-primary-action-color: var(
+		--nldesign-website-account-greeting-band-action-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	position: relative;
+	margin-block-end: 0;
+	padding-block: var(
+			--nldesign-website-account-greeting-band-padding-block-start,
+			1.5rem
+		)
+		var(--nldesign-website-account-greeting-band-padding-block-end, 2.5rem);
+	background: var(--pq-greeting-band-ground);
+	box-shadow: 0 0 0 100vmax var(--pq-greeting-band-ground);
+	clip-path: inset(
+		calc(-1 * var(--nldesign-website-account-padding-block-start, 0px)) -100vmax
+			calc(
+				-1 * var(--nldesign-website-account-greeting-band-overlap, 0px)
+			) -100vmax
+	);
+	color: var(--pq-greeting-band-ink);
+}
+
+.pq-greeting--band .pq-greeting__title {
+	color: inherit;
+}
+
+.pq-greeting--band h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
+	letter-spacing: var(--nldesign-website-account-greeting-letter-spacing, normal);
+}
+
+.pq-greeting--band .pq-greeting__date,
+.pq-greeting--band .pq-greeting__line {
+	color: var(--nldesign-website-account-greeting-band-muted-color, inherit);
+}
+
 /* The pair of greeting buttons wraps inside its own row on a phone instead
    of keeping the desktop width (two buttons, 397) and widening the page. */
+/* A greeting button's icon before its words (board conduction/PtHome: the
+   plus on Nieuw ticket, 18px in the button's own ink). */
+.pq-greeting__actions .utrecht-button {
+	gap: var(--nldesign-website-head-action-icon-gap, 8px);
+}
+
+.pq-greeting__action-icon {
+	flex: none;
+	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
+	block-size: var(--nldesign-website-head-action-icon-size, 18px);
+	fill: currentColor;
+}
+
 .pq-greeting__actions {
 	display: flex;
 	flex: 0 1 auto;

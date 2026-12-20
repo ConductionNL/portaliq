@@ -110,7 +110,9 @@ async function openOverview(
 	await page.route('**/api/content/site*', async (route) => {
 		const response = await route.fetch()
 		const json = await response.json()
-		const locales = Array.from(new Set([...(json.locales || ['nl']), 'nl', 'en']))
+		const locales = Array.from(
+			new Set([...(json.locales || ['nl']), 'nl', 'en']),
+		)
 		await route.fulfill({
 			response,
 			json: { ...json, locales, ...(setup.portal || {}) },
@@ -149,7 +151,11 @@ async function openOverview(
 								icon: 'HomeOutline',
 								home: true,
 								blocks: [
-									{ type: 'greeting', showDate: true, ...(setup.greeting || {}) },
+									{
+										type: 'greeting',
+										showDate: true,
+										...(setup.greeting || {}),
+									},
 									...(setup.blocks || []),
 								],
 							},
@@ -177,7 +183,10 @@ const FENNA = {
 }
 
 test.describe('the greeting a portal words', () => {
-	test('the portal places two buttons beside the greeting', async ({ page, request }) => {
+	test('the portal places two buttons beside the greeting', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-ministry-overview
 		await openOverview(page, request, {
 			portal: { greetingActions: MINISTRY_ACTIONS },
@@ -190,10 +199,15 @@ test.describe('the greeting a portal words', () => {
 		await expect(buttons.nth(1)).toHaveText('Uw gegevens bekijken')
 		await expect(buttons.nth(1)).toHaveClass(/utrecht-button--secondary-action/)
 		await expect(page.getByTestId('mijn-greeting-action')).toHaveCount(0)
-		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Esther')
+		await expect(page.getByTestId('site-account-title')).toHaveText(
+			'Goedemorgen, Esther',
+		)
 	})
 
-	test('in English the button takes its English label', async ({ page, request }) => {
+	test('in English the button takes its English label', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::in-english
 		await openOverview(page, request, {
 			portal: { greetingActions: MINISTRY_ACTIONS },
@@ -214,7 +228,9 @@ test.describe('the greeting a portal words', () => {
 			portal: { greetingActions: MINISTRY_ACTIONS },
 			greeting: { label: 'Melding maken', page: 'details' },
 		})
-		await expect(page.getByTestId('mijn-greeting-action')).toHaveText('Melding maken')
+		await expect(page.getByTestId('mijn-greeting-action')).toHaveText(
+			'Melding maken',
+		)
 		await expect(page.getByTestId('mijn-greeting-actions')).toHaveCount(0)
 		await expect(page.getByTestId('mijn-greeting-portal-action')).toHaveCount(0)
 	})
@@ -229,7 +245,9 @@ test.describe('the greeting a portal words', () => {
 		// @e2e portal-contribution-contract::a-portal-without-the-greeting-wording-keys-is-unchanged
 		// @e2e portal-contribution-contract::without-the-key-nothing-is-added
 		await openOverview(page, request, { session: FENNA })
-		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Fenna')
+		await expect(page.getByTestId('site-account-title')).toHaveText(
+			'Goedemorgen, Fenna',
+		)
 		const date = page.locator('.pq-greeting__date')
 		await expect(date).toHaveText(/^Donderdag 3 december 2026$/)
 		await expect(page.getByTestId('mijn-greeting-actions')).toHaveCount(0)
@@ -246,13 +264,17 @@ test.describe('the greeting a portal words', () => {
 			portal: { greetingComma: false, greetingDateCapitalised: false },
 			session: FENNA,
 		})
-		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen Fenna')
-		await expect(page.locator('.pq-greeting__date')).toHaveText('donderdag 3 december 2026')
+		await expect(page.getByTestId('site-account-title')).toHaveText(
+			'Goedemorgen Fenna',
+		)
+		await expect(page.locator('.pq-greeting__date')).toHaveText(
+			'donderdag 3 december 2026',
+		)
 	})
 })
 
 test.describe('the line under the greeting', () => {
-	test("the business overview names the company and its KVK number", async ({
+	test('the business overview names the company and its KVK number', async ({
 		page,
 		request,
 	}) => {
@@ -275,7 +297,9 @@ test.describe('the line under the greeting', () => {
 			portal: { greetingLine: LINE },
 			session: { organisationName: COMPANY, organisationFacts: {} },
 		})
-		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Fenna')
+		await expect(page.getByTestId('site-account-title')).toHaveText(
+			'Goedemorgen, Fenna',
+		)
 		await expect(page.getByTestId('mijn-greeting-line')).toHaveCount(0)
 	})
 
@@ -294,7 +318,9 @@ test.describe('the line under the greeting', () => {
 		await expect(bold).toHaveText(COMPANY)
 		// Bolder than the rest of the line.
 		const weightOf = (node: Element) => Number(getComputedStyle(node).fontWeight)
-		expect(await bold.evaluate(weightOf)).toBeGreaterThan(await line.evaluate(weightOf))
+		expect(await bold.evaluate(weightOf)).toBeGreaterThan(
+			await line.evaluate(weightOf),
+		)
 	})
 
 	test('the English page reads the English line', async ({ page, request }) => {
@@ -333,7 +359,7 @@ test.describe('the line under the greeting', () => {
 	})
 })
 
-test.describe("the signed-in company on the overview", () => {
+test.describe('the signed-in company on the overview', () => {
 	test("Mijn KVK names Fenna's company and the button opens her details", async ({
 		page,
 		request,
@@ -388,7 +414,9 @@ test.describe("the signed-in company on the overview", () => {
 			portal: { organisationCard: ORGANISATION_CARD },
 			session: { organisationName: '', organisationFacts: {} },
 		})
-		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Fenna')
+		await expect(page.getByTestId('site-account-title')).toHaveText(
+			'Goedemorgen, Fenna',
+		)
 		await expect(page.getByTestId('mijn-home-organisation')).toHaveCount(0)
 		await expect(page.getByText('Je organisatie')).toHaveCount(0)
 	})
@@ -430,11 +458,17 @@ const HELP_NOTE = {
 /** Fenna, with her establishment's address among the facts. */
 const FENNA_WITH_ADDRESS = {
 	organisationName: COMPANY,
-	organisationFacts: { kvkNumber: KVK_NUMBER, address: 'Marktplein 4, Amersfoort' },
+	organisationFacts: {
+		kvkNumber: KVK_NUMBER,
+		address: 'Marktplein 4, Amersfoort',
+	},
 }
 
 test.describe('the overview closes with a facts check and a side column', () => {
-	test('Mijn KVK asks Fenna to check her registration', async ({ page, request }) => {
+	test('Mijn KVK asks Fenna to check her registration', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::mijn-kvk-asks-fenna-to-check-her-registration
 		await openOverview(page, request, {
 			portal: { factsCheck: FACTS_CHECK },
@@ -447,10 +481,14 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first()).toContainText('Vestiging')
 		await expect(rows.first()).toContainText('Marktplein 4, Amersfoort')
-		const change = rows.first().getByRole('link', { name: 'Wijzigen: Vestiging' })
+		const change = rows
+			.first()
+			.getByRole('link', { name: 'Wijzigen: Vestiging' })
 		await expect(change).toBeVisible()
 		await change.click()
-		await expect(page).toHaveURL(/route=%2Fverhuizing-doorgeven|\/verhuizing-doorgeven/)
+		await expect(page).toHaveURL(
+			/route=%2Fverhuizing-doorgeven|\/verhuizing-doorgeven/,
+		)
 	})
 
 	test('the company card stands in the side column beside the facts check', async ({
@@ -492,7 +530,9 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		await expect(notes.nth(1)).toContainText('Hulp nodig?')
 		await expect(notes.nth(1)).not.toHaveClass(/pq-block-note--tint/)
 		await expect(notes.nth(1)).toHaveClass(/pq-mijn-home__aside-block--plain/)
-		await expect(notes.nth(1).getByRole('link', { name: 'Vraag stellen bij je zaak' })).toBeVisible()
+		await expect(
+			notes.nth(1).getByRole('link', { name: 'Vraag stellen bij je zaak' }),
+		).toBeVisible()
 		expect((await notes.nth(0).boundingBox())!.y).toBeGreaterThan(cardBox!.y)
 	})
 
@@ -506,12 +546,17 @@ test.describe('the overview closes with a facts check and a side column', () => 
 			session: FENNA,
 		})
 		await expect(page.getByTestId('mijn-home-organisation')).toBeVisible()
-		await expect(page.getByTestId('mijn-home-organisation')).not.toHaveClass(/--aside/)
+		await expect(page.getByTestId('mijn-home-organisation')).not.toHaveClass(
+			/--aside/,
+		)
 		await expect(page.getByTestId('mijn-home-facts-check')).toHaveCount(0)
 		await expect(page.getByTestId('mijn-home-aside-block')).toHaveCount(0)
 	})
 
-	test("Fenna's safety note carries a shield before its title", async ({ page, request }) => {
+	test("Fenna's safety note carries a shield before its title", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::fennas-safety-note
 		await openOverview(page, request, {
 			portal: { factsCheck: FACTS_CHECK, overviewAside: [SAFETY_NOTE] },
@@ -528,7 +573,9 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		const words = await title.evaluate((node) => {
 			const range = document.createRange()
 			const text = Array.from(node.childNodes).find(
-				(child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim() !== '',
+				(child) =>
+					child.nodeType === Node.TEXT_NODE
+					&& child.textContent!.trim() !== '',
 			)
 			if (!text) {
 				return null
@@ -542,7 +589,9 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		// The link follows the text.
 		const text = note.getByText('KVK stuurt nooit een link in een e-mail.')
 		const link = note.getByRole('link', { name: 'Hoe je oplichting herkent' })
-		expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual((await text.boundingBox())!.y)
+		expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(
+			(await text.boundingBox())!.y,
+		)
 	})
 
 	test('a name that is not an icon name draws the title without an icon', async ({
@@ -585,23 +634,39 @@ test.describe('the tiles under the greeting', () => {
 					text: 'Een digitaal gewaarmerkt uittreksel van je eigen onderneming.',
 					groupHeading: 'Wat wil je regelen',
 				},
-				{ type: 'cta', route: '/verhuizing-doorgeven', label: 'Wijziging doorgeven' },
+				{
+					type: 'cta',
+					route: '/verhuizing-doorgeven',
+					label: 'Wijziging doorgeven',
+				},
 			],
 		})
 		const section = page.getByTestId('mijn-quick-tiles-section')
-		await expect(section.getByRole('heading', { name: 'Wat wil je regelen' })).toBeVisible()
+		await expect(
+			section.getByRole('heading', { name: 'Wat wil je regelen' }),
+		).toBeVisible()
 		const tiles = section.getByTestId('mijn-quick-tile')
 		await expect(tiles).toHaveCount(2)
 
 		const withLine = tiles.nth(0)
-		await expect(withLine.locator('.pq-quick-tiles__label')).toHaveText('Uittreksel bestellen')
+		await expect(withLine.locator('.pq-quick-tiles__label')).toHaveText(
+			'Uittreksel bestellen',
+		)
 		const text = withLine.getByTestId('mijn-quick-tile-text')
-		await expect(text).toHaveText('Een digitaal gewaarmerkt uittreksel van je eigen onderneming.')
-		const labelBox = await withLine.locator('.pq-quick-tiles__label').boundingBox()
-		expect((await text.boundingBox())!.y).toBeGreaterThanOrEqual(labelBox!.y + labelBox!.height - 1)
+		await expect(text).toHaveText(
+			'Een digitaal gewaarmerkt uittreksel van je eigen onderneming.',
+		)
+		const labelBox = await withLine
+			.locator('.pq-quick-tiles__label')
+			.boundingBox()
+		expect((await text.boundingBox())!.y).toBeGreaterThanOrEqual(
+			labelBox!.y + labelBox!.height - 1,
+		)
 
 		const plain = tiles.nth(1)
-		await expect(plain.locator('.pq-quick-tiles__label')).toHaveText('Wijziging doorgeven')
+		await expect(plain.locator('.pq-quick-tiles__label')).toHaveText(
+			'Wijziging doorgeven',
+		)
 		await expect(plain.getByTestId('mijn-quick-tile-text')).toHaveCount(0)
 	})
 })

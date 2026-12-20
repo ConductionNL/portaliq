@@ -16,6 +16,7 @@ use OCA\Portaliq\Service\PortalTokenCss;
 use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Service\SiteAddressing;
 use OCA\Portaliq\Service\SiteShell;
+use OCA\Portaliq\Service\SiteShellRequest;
 use OCA\Portaliq\Service\SiteShellTheme;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
@@ -31,12 +32,14 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SiteShell::class)]
 #[CoversClass(SiteShellTheme::class)]
+#[CoversClass(SiteShellRequest::class)]
 #[UsesClass(SiteAddressing::class)]
 #[UsesClass(SiteCreator::class)]
 #[UsesClass(PortalThemeParents::class)]
 #[UsesClass(PortalHouseStyle::class)]
 #[UsesClass(PortalTokenCss::class)]
 #[UsesClass(RequestedPortal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\RequestLocale::class)]
 class SiteShellTest extends TestCase {
 	/**
 	 * Build the shell over doubles.

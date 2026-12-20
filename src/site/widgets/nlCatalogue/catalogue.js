@@ -136,15 +136,23 @@ export function toggleFilter(filters, label, value) {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function countText(lang, total, q, countLabel = '') {
-	if (countLabel && !q) {
-		return countLabel.split('{count}').join(String(total))
-	}
 	if (q) {
 		return word(lang, total === 1 ? 'countOneFor' : 'countFor', {
 			count: total,
 			q,
 		})
 	}
+	return countLabel
+		? countLabel.split('{count}').join(String(total))
+		: plainCount(lang, total)
+}
+
+/**
+ * @param {string} lang The page language.
+ * @param {number} total How many.
+ * @return {string} The count in words, for no search.
+ */
+function plainCount(lang, total) {
 	return word(lang, total === 1 ? 'countOne' : 'count', { count: total })
 }
 

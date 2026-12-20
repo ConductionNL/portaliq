@@ -205,6 +205,10 @@ const blockComponents = {
 	sharedBlock: 'src/site/components/SharedBlock.vue',
 }
 const widgetProps = {}
+// The widgets that need a signed-in visitor (`scope: signedIn`, the own-area
+// widgets such as nlOwnTeam). WidgetGrid renders them like the public ones;
+// a site may place them only when its portal signs visitors in.
+const signedInWidgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
 	assert.match(
 		publicMap,
@@ -242,6 +246,8 @@ for (const dir of readdirSync(new URL('src/site/widgets/', root))) {
 		)
 		if (metaOf.scope === 'public') {
 			widgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
+		} else if (metaOf.scope === 'signedIn') {
+			signedInWidgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
 		}
 	}
 }
@@ -583,6 +589,7 @@ for (const { file, site } of sites) {
 			for (const widget of page.body.widgets) {
 				const where = `page ${page.route} widget ${widget.id}`
 				const known = widgetProps[widget.widgetKey]
+					|| (site.portal?.authentication ? signedInWidgetProps[widget.widgetKey] : undefined)
 				if (!known) {
 					problems.push(
 						`${where}: ${widget.widgetKey} is not a public widget`,
@@ -717,7 +724,7 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG|Conduction|DAWO/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG|Conduction|DAWO|Entra ID|Entra/g
 		// German writes every noun with a capital, so its rows are left out.
 		const sentenceCase = (row) => row.locale !== 'de'
 		const titled = []
@@ -886,7 +893,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// That name in the page language: accountLabels, else accountLabel.
 	assert.match(
 		read('src/site/App.vue'),
-		/accountLabel\(\) \{\s*return portalTextIn\(this\.site\?\.accountLabel, this\.site\?\.accountLabels, this\.locale\)/,
+		/accountLabel\(\s*,?\s*\)\s*\{\s*return\s*portalTextIn\(\s*this\.site\?\.accountLabel,\s*this\.site\?\.accountLabels,\s*this\.locale,?\s*\)/,
 	)
 })
 
@@ -1019,6 +1026,22 @@ test('the Zuiddrecht site names its organisation and no placeholder text', () =>
 	for (const placeholder of ['[telefoonnummer]', '[e-mailadres]', '[adres]']) {
 		assert.ok(!text.includes(placeholder), `${placeholder} is filled in`)
 	}
+	// No text of the declaration holds a bracketed placeholder, whatever it names
+	// (a markdown link `[text](url)` is not one).
+	const bracketed = []
+	const visit = (value, path) => {
+		if (typeof value === 'string') {
+			for (const match of value.matchAll(/\[[^\]\n]{2,60}\](?!\()/g)) {
+				bracketed.push(`${path}: ${match[0]}`)
+			}
+		} else if (value && typeof value === 'object') {
+			for (const [key, child] of Object.entries(value)) {
+				visit(child, `${path}/${key}`)
+			}
+		}
+	}
+	visit(site, '')
+	assert.deepEqual(bracketed, [], 'no text holds a bracketed placeholder')
 	assert.ok(
 		text.includes('Is er direct gevaar? Bel dan 112.'),
 		'direct danger names 112',

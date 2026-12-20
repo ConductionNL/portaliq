@@ -181,10 +181,13 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 			}
 		}
 
-		return array_map(
-			static fn (array $entry): array => ($entry + (isset($blocks[$entry['page']]) === true ? ['blocks' => $blocks[$entry['page']]] : [])),
-			$sent
-		);
+		foreach ($sent as $index => $entry) {
+			if (isset($blocks[$entry['page']]) === true) {
+				$sent[$index] = ($entry + ['blocks' => $blocks[$entry['page']]]);
+			}
+		}
+
+		return $sent;
 	}//end withStoredBlocks()
 
 	/**

@@ -28,6 +28,14 @@ export function splitCases(cases) {
 }
 
 /**
+ * @param {object|null} row The case row.
+ * @return {string} The row's id, wherever the envelope keeps it, or ''.
+ */
+function rowIdOf(row) {
+	return row?.id || row?.uuid || row?.['@self']?.id || ''
+}
+
+/**
  * Where a case opens: its app, its collection and its id, or null when the
  * row does not say where it came from.
  *
@@ -38,8 +46,8 @@ export function splitCases(cases) {
  */
 export function caseTarget(row) {
 	const source = row?._source || {}
-	const id = row?.id || row?.uuid || row?.['@self']?.id || ''
-	if (!source.appId || !source.collection || !id) {
+	const id = rowIdOf(row)
+	if (![source.appId, source.collection, id].every(Boolean)) {
 		return null
 	}
 	return {
@@ -64,7 +72,7 @@ export function caseTitle(row) {
 			return value
 		}
 	}
-	return String(row?.id || row?.uuid || row?.['@self']?.id || '')
+	return String(rowIdOf(row))
 }
 
 /** A uuid: an identifier, never words a resident reads. */

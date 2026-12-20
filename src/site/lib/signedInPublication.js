@@ -28,6 +28,27 @@ export function signedInUrlFrom(apiBase, id) {
 }
 
 /**
+ * Whether a signed-in read can be made: a publication, a bearer and a fetch.
+ *
+ * @param {string} id The publication id.
+ * @param {{token: string, fetchImpl: unknown}} options The resident's bearer and the fetch.
+ * @return {boolean}
+ */
+function canRead(id, { token, fetchImpl }) {
+	return Boolean(token) && Boolean(id) && typeof fetchImpl === 'function'
+}
+
+/**
+ * A body that is a plain object, else null.
+ *
+ * @param {unknown} body The parsed body.
+ * @return {object|null} The body, or null.
+ */
+function objectOrNull(body) {
+	return body && typeof body === 'object' && !Array.isArray(body) ? body : null
+}
+
+/**
  * Read a publication for the signed-in resident.
  *
  * @param {string} id The publication id.
@@ -38,7 +59,7 @@ export async function readForSignedInReader(
 	id,
 	{ apiBase, token, fetchImpl = globalThis.fetch },
 ) {
-	if (!token || !id || typeof fetchImpl !== 'function') {
+	if (!canRead(id, { token, fetchImpl })) {
 		return null
 	}
 
@@ -53,7 +74,7 @@ export async function readForSignedInReader(
 			return null
 		}
 		const body = await response.json()
-		return body && typeof body === 'object' && !Array.isArray(body) ? body : null
+		return objectOrNull(body)
 	} catch {
 		return null
 	}

@@ -15,6 +15,10 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 
+import { kindRoutesIn } from '../components/collections/linkRows.js'
+import { actionFormIn } from './actionForm.js'
+import { filtersIn } from './tableFilters.js'
+
 /** Where a block may stand. `main` is where every block stands by default. */
 export const PLACES = ['top', 'main', 'aside']
 
@@ -42,15 +46,46 @@ export const DISPLAYS = {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
  */
 export function rowsIn(rows, locale) {
-	if (!rows || typeof rows !== 'object' || Array.isArray(rows)) {
+	if (!isPlainObject(rows)) {
 		return null
 	}
 	const { translations, ...base } = rows
-	const lang = String(locale || '')
 	const all = translations && typeof translations === 'object' ? translations : {}
-	const own = all[lang] || all[lang.split('-')[0]]
+	const own = ownIn(all, locale)
 	const merged = { ...base, ...(own && typeof own === 'object' ? own : {}) }
 	return Object.keys(merged).length > 0 ? merged : null
+}
+
+/**
+ * Whether a value is a non-null, non-array object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The value a map holds for the page language, else for its base language.
+ *
+ * @param {object|undefined} map The values per language.
+ * @param {string} locale The page language.
+ * @return {unknown} The value, or undefined.
+ */
+function ownIn(map, locale) {
+	const lang = String(locale || '')
+	return map?.[lang] || map?.[lang.split('-')[0]]
+}
+
+/**
+ * A value when it is a string, else ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The string, or ''.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -59,17 +94,14 @@ export function rowsIn(rows, locale) {
  * line with `line` and `lines`.
  *
  * @param {object} entry The layout entry.
- * @param {string} locale The page language.
- * @param {string} one The key of the text (`label`).
- * @param {string} many The key of the text per language (`labels`).
+ * @param {{locale: string, one?: string}} ask The page language and the key of the text (`label`; the key per language adds an s).
  * @return {string} The text, or ''.
  */
-function labelIn(entry, locale, one = 'label', many = 'labels') {
-	const all =
-		entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]]
-	return String((typeof own === 'string' && own) || entry[one] || '').trim()
+function labelIn(entry, ask) {
+	const one = ask.one || 'label'
+	return String(
+		textOf(ownIn(entry[`${one}s`], ask.locale)) || entry[one] || '',
+	).trim()
 }
 
 /**
@@ -94,22 +126,84 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	const collection = String(block.collection || '')
+	return layout.find((entry) => entryMatches(entry, { block, app, page })) || null
+}
+
+/**
+ * Whether the entry's `type` and `collection` are the block's.
+ *
+ * @param {object} entry The layout entry.
+ * @param {object} block The page block.
+ * @return {boolean} True when both match.
+ */
+function sameBlock(entry, block) {
 	return (
-		layout.find(
-			(entry) =>
-				entry
-				&& typeof entry === 'object'
-				&& entry.type === block.type
-				&& String(entry.collection || '') === collection
-				&& (!entry.app || entry.app === app)
-				&& (!entry.page || entry.page === page)
-				&& (!entry.blockDisplay
-					|| entry.blockDisplay === String(block.display || ''))
-				&& (typeof entry.blockTogether !== 'boolean'
-					|| entry.blockTogether === (block.together === true)),
-		) || null
+		entry.type === block.type
+		&& String(entry.collection || '') === String(block.collection || '')
 	)
+}
+
+/**
+ * Whether the entry's optional `app` and `page` allow this app and page.
+ *
+ * @param {object} entry The layout entry.
+ * @param {{app: string, page: string}} scope The contributing app and the page id.
+ * @return {boolean} True when neither names another one.
+ */
+function sameScope(entry, scope) {
+	return (
+		(!entry.app || entry.app === scope.app)
+		&& (!entry.page || entry.page === scope.page)
+	)
+}
+
+/**
+ * Whether the entry's optional `blockDisplay` and `blockTogether` allow the block.
+ *
+ * @param {object} entry The layout entry.
+ * @param {object} block The page block.
+ * @return {boolean} True when neither names another one.
+ */
+function sameDisplay(entry, block) {
+	return (
+		(!entry.blockDisplay || entry.blockDisplay === String(block.display || ''))
+		&& (typeof entry.blockTogether !== 'boolean'
+			|| entry.blockTogether === (block.together === true))
+	)
+}
+
+/**
+ * Whether one layout entry lays out the block.
+ *
+ * @param {*} entry The layout entry.
+ * @param {{block: object, app: string, page: string}} where The page block, the contributing app and the page id.
+ * @return {boolean} True when it does.
+ */
+function entryMatches(entry, where) {
+	const { block, app, page } = where
+	return (
+		Boolean(entry)
+		&& typeof entry === 'object'
+		&& sameBlock(entry, block)
+		&& sameScope(entry, { app, page })
+		&& sameDisplay(entry, block)
+	)
+}
+
+/**
+ * The keys each block type takes from its entry on top of the common ones.
+ */
+const APPLIERS = {
+	inbox: applyCountLink,
+	cases: applyCases,
+	tasks: applyTasks,
+	steps: applySteps,
+	documents: applyDocuments,
+	citizenCase: applyCitizenCase,
+	collection: applyCollection,
+	action: applyAction,
+	messages: applyMessages,
+	detail: applyDetail,
 }
 
 /**
@@ -124,10 +218,30 @@ export function entryFor(layout, block, app, page) {
  */
 export function laidOut(block, entry, locale) {
 	const changed = { ...block }
+	const part = { changed, block, entry, locale }
+	applyCommon(part)
+	if (Object.hasOwn(APPLIERS, block.type)) {
+		APPLIERS[block.type](part)
+	}
+	return changed
+}
+
+/**
+ * The keys every block type takes from its entry: display, label, heading,
+ * line, place, hidden and order.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.block
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyCommon({ changed, block, entry, locale }) {
 	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
 		changed.display = entry.display
 	}
-	const label = labelIn(entry, locale)
+	const label = labelIn(entry, { locale })
 	if (label !== '') {
 		changed.label = label
 	}
@@ -136,13 +250,8 @@ export function laidOut(block, entry, locale) {
 	if (entry.heading === false) {
 		changed.label = ''
 	}
-	// The count after an inbox or cases block's all-link (board
-	// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
-	if ((block.type === 'inbox' || block.type === 'cases') && entry.allCount === true) {
-		changed.allCount = true
-	}
 	// One line under each item, filled from its record by the block.
-	const line = labelIn(entry, locale, 'line', 'lines')
+	const line = labelIn(entry, { locale, one: 'line' })
 	if (line !== '') {
 		changed.line = line
 	}
@@ -155,80 +264,308 @@ export function laidOut(block, entry, locale) {
 	if (Number.isFinite(entry.order)) {
 		changed.order = entry.order
 	}
-	// A cases block's open-only filter: `false` lists the closed cases too,
-	// after the open ones (rijkshuisstijl/PtOverview lists the granted parking
-	// permit under Lopende zaken as Afgerond).
-	if (block.type === 'cases' && typeof entry.open === 'boolean') {
+}
+
+/**
+ * The count after an inbox or cases block's all-link (board
+ * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyCountLink({ changed, entry }) {
+	if (entry.allCount === true) {
+		changed.allCount = true
+	}
+}
+
+/**
+ * A cases block: the count after its all-link and its open-only filter
+ * (`false` lists the closed cases too, after the open ones).
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyCases({ changed, entry }) {
+	applyCountLink({ changed, entry })
+	if (typeof entry.open === 'boolean') {
 		changed.open = entry.open
 	}
-	// A tasks block that also lists the resident's unfinished forms
-	// (frankendesk/PtOverview: the draft Uittreksel under Vraagt uw actie).
-	if (block.type === 'tasks' && entry.drafts === true) {
+}
+
+/**
+ * A tasks block: it may list the resident's unfinished forms, draw its
+ * highlight button as the secondary one, and tick the rows a checklist
+ * reads as done (`doneWhen`, tasks-checklist-display).
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyTasks({ changed, entry }) {
+	if (entry.drafts === true) {
 		changed.drafts = true
 	}
-	// A highlight card whose button is the secondary one (board
-	// rijkshuisstijl/PtOverview: 'Document toevoegen' white with a blue edge).
-	if (block.type === 'tasks' && entry.button === 'secondary') {
+	if (entry.button === 'secondary') {
 		changed.button = 'secondary'
 	}
-	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
-	// one of `doneWhen.in` (tasks-checklist-display).
-	if (block.type === 'tasks' && validRowWhen(entry.doneWhen)) {
-		changed.doneWhen = { field: entry.doneWhen.field, in: [...entry.doneWhen.in] }
+	if (validRowWhen(entry.doneWhen)) {
+		changed.doneWhen = {
+			field: entry.doneWhen.field,
+			in: [...entry.doneWhen.in],
+		}
 	}
-	// A steps block that draws only the steps reached so far (done or
-	// current), and a count line beside its heading with `{done}` and
-	// `{total}` (board kvk/PtStatus '5 van 5 stappen klaar').
-	if (block.type === 'steps' && entry.reached === true) {
+}
+
+/**
+ * A steps block that draws only the steps reached so far, and a count line
+ * beside its heading with `{done}` and `{total}`.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applySteps({ changed, entry, locale }) {
+	if (entry.reached === true) {
 		changed.reached = true
 	}
-	const count = block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
+	const count = labelIn(entry, { locale, one: 'count' })
 	if (count !== '') {
 		changed.count = count
 	}
-	// A documents block without its add button (board kvk/PtStatus lists the
-	// documents only).
-	if (block.type === 'documents' && entry.upload === false) {
+}
+
+/**
+ * A documents block without its add button.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyDocuments({ changed, entry }) {
+	if (entry.upload === false) {
 		changed.upload = false
 	}
-	// A case block without its withdraw button (board rijkshuisstijl/PtCase
-	// words the right to withdraw inside Uw rechten).
-	if (block.type === 'citizenCase' && entry.withdraw === false) {
+}
+
+/**
+ * A case block without its withdraw button.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyCitizenCase({ changed, entry }) {
+	if (entry.withdraw === false) {
 		changed.withdraw = false
 	}
-	// A detail block that opens on the first row meeting a condition until
-	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
-	// A collection table drawn as a list reads its rows this way
-	// (zuidwaard/PtInvoices: Al je facturen in the side column).
-	if (block.type === 'collection' && changed.display === 'list') {
-		changed.rows = rowsIn(entry.rows, locale) || {}
+}
+
+/**
+ * A collection table: tabs over one field, a search field, the columns it
+ * draws, and, drawn as a list, how its rows read.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyCollection({ changed, entry, locale }) {
+	// The tabs, the search field, the choice filters and the export button over the table.
+	const over = {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
 	}
-	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
-		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
+	for (const [key, value] of Object.entries(over)) {
+		if (value) {
+			changed[key] = value
+		}
 	}
-	// One in-site link beside a detail block's heading (board kvk/PtStatus
-	// 'Al je gegevens'); a route out of the site is left out.
-	const link = block.type === 'detail' ? headingLinkIn(entry.link, locale) : null
+	applyColumns({ changed, entry })
+	applyRows({ changed, entry, locale })
+}
+
+/**
+ * How a collection's rows read: a list reads its rows; a table keeps their
+ * sentences for the line under its first cell (board conduction/PtTickets:
+ * "T-2026-0871 · OpenCatalogi").
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
+ * @return {void}
+ */
+function applyRows({ changed, entry, locale }) {
+	const rows = rowsIn(entry.rows, locale)
+	if (changed.display === 'list' || rows) {
+		changed.rows = rows || {}
+	}
+}
+
+/**
+ * The collection's columns a table draws, in this order (board conduction/PtTickets).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ */
+function applyColumns({ changed, entry }) {
+	const columns = omittedFields(entry.columns)
+	if (columns.length > 0) {
+		changed.columns = columns
+	}
+}
+
+/**
+ * The line a collection table draws under each row's first cell: the block's
+ * `subtitleTemplate` and `subtitleTemplates`, in the page language, when the
+ * block is drawn as a table. Null for a list or tiles (they draw their own
+ * line) and for a block without a line.
+ *
+ * @param {object} block The laid-out block.
+ * @param {string} locale The page language.
+ * @return {object|null} `{subtitleTemplate?, subtitleTemplates?}`, or null.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+ */
+export function cellLineIn(block, locale) {
+	const rows = ['list', 'tiles'].includes(block?.display)
+		? null
+		: rowsIn(block?.rows, locale)
+	const line = Object.fromEntries(
+		['subtitleTemplate', 'subtitleTemplates']
+			.filter((key) => rows?.[key] !== undefined)
+			.map((key) => [key, rows[key]]),
+	)
+	return Object.keys(line).length > 0 ? line : null
+}
+
+/**
+ * An action block: its form waits behind its button, and may read in the
+ * portal's own steps and words.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyAction({ changed, entry, locale }) {
+	if (entry.behindButton === true) {
+		changed.behindButton = true
+	}
+	const form = actionFormIn(entry.form, locale)
+	if (form) {
+		changed.form = form
+	}
+}
+
+/**
+ * A messages block whose reply form stays open under the conversation, with
+ * its own label in the page language.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyMessages({ changed, entry, locale }) {
+	if (entry.askOpen === true) {
+		changed.askOpen = true
+	}
+	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
+	if (askLabel !== '') {
+		changed.askLabel = askLabel
+	}
+}
+
+/**
+ * A detail block: the row it opens on, one heading link, the fields it
+ * leaves out or sets apart, the order and joins of its facts, and where its
+ * link rows lead.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @return {void}
+ */
+function applyDetail(part) {
+	applyDetailHead(part)
+	applyDetailLists(part)
+	applyDetailRoutes(part)
+}
+
+/**
+ * The row a detail block opens on and its one heading link.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyDetailHead({ changed, entry, locale }) {
+	if (validRowWhen(entry.opensRow)) {
+		changed.opensRow = {
+			field: entry.opensRow.field,
+			in: [...entry.opensRow.in],
+		}
+	}
+	const link = headingLinkIn(entry.link, locale)
 	if (link) {
 		changed.link = link
 	}
-	// The fields a detail block leaves out (`omit`), such as the team a side
-	// note already shows (board kvk/PtStatus 'Behandeld door').
-	const omit = block.type === 'detail' ? omittedFields(entry.omit) : []
-	if (omit.length > 0) {
-		changed.omit = omit
+}
+
+/**
+ * The fields a detail block leaves out or sets apart and the order and joins
+ * of its facts; each only when the entry names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyDetailLists({ changed, entry, locale }) {
+	const lists = {
+		omit: omittedFields(entry.omit),
+		fieldOrder: fieldOrderIn(entry.fieldOrder),
+		joinFacts: joinFactsIn(entry.joinFacts, locale),
+		apartFields: omittedFields(entry.apartFields),
 	}
-	// The order a detail block draws its facts in and the facts it reads as
-	// one (board rijkshuisstijl/PtCase: Periode on one line, Contact last).
-	const order = block.type === 'detail' ? fieldOrderIn(entry.fieldOrder) : []
-	if (order.length > 0) {
-		changed.fieldOrder = order
+	for (const key of Object.keys(lists)) {
+		if (lists[key].length > 0) {
+			changed[key] = lists[key]
+		}
 	}
-	const joins = block.type === 'detail' ? joinFactsIn(entry.joinFacts, locale) : []
-	if (joins.length > 0) {
-		changed.joinFacts = joins
+}
+
+/**
+ * Where a detail block's link rows lead, only when the entry names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
+ * @return {void}
+ */
+function applyDetailRoutes({ changed, entry }) {
+	const kindRoutes = kindRoutesIn(entry.kindRoutes)
+	if (Object.keys(kindRoutes).length > 0) {
+		changed.kindRoutes = kindRoutes
 	}
-	return changed
 }
 
 /**
@@ -244,9 +581,24 @@ function isOrderName(name) {
 	}
 	const colon = name.indexOf(':')
 	const field = colon < 0 ? name : name.slice(0, colon)
-	const label = colon < 0 ? null : [...name.slice(colon + 1)]
-	return /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-		&& (label === null || (label.length >= 1 && label.length <= 80 && label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)))
+	return (
+		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& (colon < 0 || isFactLabel([...name.slice(colon + 1)]))
+	)
+}
+
+/**
+ * Whether the characters of a fact label are 1-80 and none a control character.
+ *
+ * @param {Array<string>} label The characters.
+ * @return {boolean}
+ */
+function isFactLabel(label) {
+	return (
+		label.length >= 1
+		&& label.length <= 80
+		&& label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)
+	)
 }
 
 /**
@@ -271,14 +623,69 @@ export function fieldOrderIn(order) {
  * The text per language: `texts[<language>]`, else `texts[<lang>]`, else the fallback.
  *
  * @param {object|undefined} texts The texts per language.
- * @param {string} fallback The text without one.
- * @param {string} locale The page language.
+ * @param {{fallback: string, locale: string}} wanted The text without one and the page language.
  * @return {string}
  */
-function inLanguage(texts, fallback, locale) {
-	const lang = String(locale || '')
-	const own = texts && typeof texts === 'object' ? (texts[lang] || texts[lang.split('-')[0]]) : ''
-	return String(typeof own === 'string' && own.trim() !== '' ? own : fallback || '').trim()
+function inLanguage(texts, wanted) {
+	const own = ownIn(texts, wanted.locale)
+	const usable = typeof own === 'string' && own.trim() !== ''
+	return String(usable ? own : wanted.fallback || '').trim()
+}
+
+/**
+ * Whether a join has a field name, a label, a `{1}` template and two to four facts.
+ *
+ * @param {{field: string, name: string, template: string, facts: Array<string>}} join The parts.
+ * @return {boolean}
+ */
+function validJoin({ field, name, template, facts }) {
+	return (
+		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& name !== ''
+		&& template.includes('{1}')
+		&& facts.length >= 2
+		&& facts.length <= 4
+	)
+}
+
+/**
+ * The trimmed, non-empty fact names of a join, each once.
+ *
+ * @param {Array<unknown>} facts The join's `facts`.
+ * @return {Array<string>}
+ */
+function uniqueFacts(facts) {
+	return facts
+		.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
+		.map((fact) => fact.trim())
+		.filter((fact, i, all) => all.indexOf(fact) === i)
+}
+
+/**
+ * One `joinFacts` entry in the page language, or null when it does not hold.
+ *
+ * @param {unknown} join The entry.
+ * @param {string} locale The page language.
+ * @return {object|null} `{field, facts, name, label, template}`, or null.
+ */
+function joinOf(join, locale) {
+	if (!Array.isArray(join?.facts)) {
+		return null
+	}
+	const facts = uniqueFacts(join.facts)
+	const name = String(join.label || '').trim()
+	const template = inLanguage(join.templates, { fallback: join.template, locale })
+	const field = String(join.field || '')
+	if (!validJoin({ field, name, template, facts })) {
+		return null
+	}
+	return {
+		field,
+		facts,
+		name,
+		label: inLanguage(join.labels, { fallback: name, locale }),
+		template,
+	}
 }
 
 /**
@@ -295,24 +702,10 @@ export function joinFactsIn(joins, locale) {
 	if (!Array.isArray(joins)) {
 		return []
 	}
-	const out = []
-	for (const join of joins) {
-		if (!join || typeof join !== 'object' || !Array.isArray(join.facts)) {
-			continue
-		}
-		const facts = join.facts
-			.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
-			.map((fact) => fact.trim())
-			.filter((fact, i, all) => all.indexOf(fact) === i)
-		const name = String(join.label || '').trim()
-		const template = inLanguage(join.templates, join.template, locale)
-		const field = String(join.field || '')
-		if (!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field) || name === '' || !template.includes('{1}') || facts.length < 2 || facts.length > 4) {
-			continue
-		}
-		out.push({ field, facts, name, label: inLanguage(join.labels, name, locale), template })
-	}
-	return out.slice(0, 5)
+	return joins
+		.map((join) => joinOf(join, locale))
+		.filter((join) => join !== null)
+		.slice(0, 5)
 }
 
 /**
@@ -348,7 +741,9 @@ export function stepsCount(template, steps) {
 		return ''
 	}
 	const done = steps.filter((step) => step?.state === 'done').length
-	return text.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(steps.length))
+	return text
+		.replace(/\{done\}/g, String(done))
+		.replace(/\{total\}/g, String(steps.length))
 }
 
 /**
@@ -363,9 +758,53 @@ export function omittedFields(omit) {
 		return []
 	}
 	return omit
-		.filter((name) => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name))
+		.filter(
+			(name) =>
+				typeof name === 'string'
+				&& /^(?:[A-Za-z_][A-Za-z0-9_]{0,79}|@self\.(?:updated|created))$/.test(
+					name,
+				),
+		)
 		.filter((name, i, all) => all.indexOf(name) === i)
 		.slice(0, 20)
+}
+
+/**
+ * The collection a table block draws: its own columns, or the pick and order
+ * the block names in `columns` (board conduction/PtHome, "Open tickets").
+ * A name the collection has no column for is skipped; when none is left the
+ * collection is drawn as declared.
+ *
+ * @param {object|null} collection The collection, with its `columns`.
+ * @param {unknown} columns The block's `columns`.
+ * @return {object|null} The collection, or a copy with the picked columns.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+ */
+export function columnsPicked(collection, columns) {
+	const names = omittedFields(columns)
+	if (!collection || names.length === 0 || !Array.isArray(collection.columns)) {
+		return collection
+	}
+	const picked = names
+		.map((name) => collection.columns.find((column) => column?.field === name))
+		.filter(Boolean)
+	return picked.length > 0 ? { ...collection, columns: picked } : collection
+}
+
+/**
+ * Whether a link is an object with an in-site route ('/...', not '//...').
+ *
+ * @param {unknown} link The link.
+ * @return {boolean}
+ */
+function inSiteLink(link) {
+	return (
+		Boolean(link)
+		&& typeof link === 'object'
+		&& typeof link.route === 'string'
+		&& link.route.startsWith('/')
+		&& !link.route.startsWith('//')
+	)
 }
 
 /**
@@ -378,18 +817,10 @@ export function omittedFields(omit) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-detail-block-as-pairs-with-a-heading-link
  */
 export function headingLinkIn(link, locale) {
-	if (
-		!link
-		|| typeof link !== 'object'
-		|| typeof link.route !== 'string'
-		|| !link.route.startsWith('/')
-		|| link.route.startsWith('//')
-	) {
+	if (!inSiteLink(link)) {
 		return null
 	}
-	const lang = String(locale || '')
-	const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
-	const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+	const label = String(ownIn(link.labels, locale) || link.label || '').trim()
 	return label === '' ? null : { label, route: link.route }
 }
 
@@ -401,8 +832,7 @@ export function headingLinkIn(link, locale) {
  */
 function validRowWhen(when) {
 	return (
-		!!when
-		&& typeof when === 'object'
+		isPlainObject(when)
 		&& typeof when.field === 'string'
 		&& when.field !== ''
 		&& Array.isArray(when.in)
@@ -497,7 +927,12 @@ export function withBlockLayout(page, layout, app, locale) {
 		return page
 	}
 	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+		const entry = entryFor(
+			layout,
+			block,
+			String(app || ''),
+			String(page.id || ''),
+		)
 		return entry ? laidOut(block, entry, locale) : block
 	})
 	return {
@@ -539,7 +974,186 @@ export function pageParts(items, asideNotes = false) {
 		items: list.filter((item) => placeOf(item) === place),
 	}))
 	return parts.filter(
-		(part) =>
-			part.items.length > 0 || (part.place === 'aside' && asideNotes),
+		(part) => part.items.length > 0 || (part.place === 'aside' && asideNotes),
 	)
+}
+
+/**
+ * The tabs a collection table draws over one of its fields, in the page
+ * language: `{field, items: [{id, label, in}]}`, where `in` lists the field's
+ * values of the tab, or is null for a tab that shows every row ("Alles").
+ * Null when the entry names no field or no valid tab; a tab without an id or
+ * a label is left out. At most six tabs.
+ *
+ * @param {unknown} raw The layout entry's `tabs`.
+ * @param {string} locale The page language.
+ * @return {{field: string, items: Array<{id: string, label: string, in: Array<string>|null}>}|null}
+ */
+export function tabsIn(raw, locale) {
+	if (!raw || typeof raw !== 'object' || !nonEmptyString(raw.field)) {
+		return null
+	}
+	const seen = new Set()
+	const items = (Array.isArray(raw.items) ? raw.items : [])
+		.filter(
+			(item) => item && typeof item === 'object' && nonEmptyString(item.id),
+		)
+		.map((item) => ({
+			id: item.id,
+			label: labelIn(item, { locale }),
+			in: Array.isArray(item.in) ? item.in.map(String) : null,
+		}))
+		.filter(
+			(item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id),
+		)
+		.slice(0, 6)
+	return items.length === 0 ? null : { field: raw.field, items }
+}
+
+/**
+ * Whether a value is a string that is not empty.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function nonEmptyString(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * Whether a row belongs in a tab: every row for a tab without values,
+ * otherwise a row whose field holds one of them.
+ *
+ * @param {object} row The row.
+ * @param {{field: string, tab: {in: Array<string>|null}}} tabbed The tabs' field and the tab.
+ * @return {boolean}
+ */
+function inTab(row, tabbed) {
+	return (
+		tabbed.tab.in === null
+		|| tabbed.tab.in.includes(String(row?.[tabbed.field] ?? ''))
+	)
+}
+
+/**
+ * The tabs with the number of rows in each, for the counts beside their labels.
+ *
+ * @param {{field: string, items: Array<object>}} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<{id: string, label: string, in: Array<string>|null, count: number}>}
+ */
+export function tabCounts(tabs, rows) {
+	const all = Array.isArray(rows) ? rows : []
+	return tabs.items.map((tab) => ({
+		...tab,
+		count: all.filter((row) => inTab(row, { field: tabs.field, tab })).length,
+	}))
+}
+
+/**
+ * The rows of the chosen tab; the first tab when none (or an unknown one) is
+ * chosen. Without tabs, all rows.
+ *
+ * @param {{field: string, items: Array<object>}|null|undefined} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {Array<object>}
+ */
+export function rowsInTab(tabs, rows, chosen) {
+	const all = Array.isArray(rows) ? rows : []
+	if (!(Array.isArray(tabs?.items) && tabs.items.length > 0)) {
+		return all
+	}
+	const tab = tabs.items.find((item) => item.id === chosen) || tabs.items[0]
+	return all.filter((row) => inTab(row, { field: tabs.field, tab }))
+}
+
+/**
+ * The rows a block keeps by its own condition (`where: {field, in}`), such as
+ * an overview's "Open tickets" that lists only the open ones (boards
+ * conduction/PtHome, commonground/PtStart). Without a usable condition, all
+ * rows.
+ *
+ * @param {{field: string, in: Array<string>}|null|undefined} where The block's condition.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<object>}
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names
+ */
+export function rowsWhere(where, rows) {
+	const all = Array.isArray(rows) ? rows : []
+	const values = Array.isArray(where?.in) ? where.in.map(String) : []
+	if (!where?.field || values.length === 0) {
+		return all
+	}
+	return all.filter((row) => values.includes(String(row?.[where.field] ?? '')))
+}
+
+/**
+ * The id of the tab a table shows: the chosen one when it exists, else the first.
+ *
+ * @param {{items: Array<object>}} tabs The block's tabs.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {string}
+ */
+export function activeTab(tabs, chosen) {
+	return (tabs.items.find((item) => item.id === chosen) || tabs.items[0]).id
+}
+
+/**
+ * A collection table's search field or export button from a layout entry's
+ * `search` or `export` (`{label, labels, placeholder, placeholders}`):
+ * `{label}` in the page language, plus `placeholder` when the entry names one
+ * (the hint inside the field, which a board can word apart from the label),
+ * or null when the entry asks for none or names no words.
+ *
+ * @param {object|undefined} raw The entry's `search` or `export`.
+ * @param {string} locale The page language.
+ * @return {{label: string, placeholder?: string}|null} The search field.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function searchIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const label = labelIn(raw, { locale })
+	if (label === '') {
+		return null
+	}
+	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
+	return placeholder === '' ? { label } : { label, placeholder }
+}
+
+/**
+ * The rows whose own words hold every word of the query, ignoring case and
+ * accents: each of a row's text and number fields counts, so the search
+ * needs no field names. An empty query keeps every row.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {string} query What the resident typed.
+ * @return {Array<object>} The rows that match.
+ */
+export function rowsMatching(rows, query) {
+	const all = Array.isArray(rows) ? rows : []
+	const fold = (text) =>
+		String(text)
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+	const words = fold(query || '')
+		.split(/\s+/)
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return all
+	}
+	return all.filter((row) => {
+		const text = fold(
+			Object.values(row && typeof row === 'object' ? row : {})
+				.filter(
+					(value) =>
+						typeof value === 'string' || typeof value === 'number',
+				)
+				.join(' '),
+		)
+		return words.every((word) => text.includes(word))
+	})
 }

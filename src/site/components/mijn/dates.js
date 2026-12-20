@@ -78,6 +78,15 @@ export function longDate(value, locale) {
 }
 
 /**
+ * @param {{day: string, month: string}} first One day.
+ * @param {{day: string, month: string}} last Another day.
+ * @return {boolean} Whether both name the same day and month.
+ */
+function sameDayAndMonth(first, last) {
+	return last.day === first.day && last.month === first.month
+}
+
+/**
  * A short label for one day or a run of days: "7 okt", "17 - 25 okt",
  * "30 sep - 2 okt".
  *
@@ -92,9 +101,17 @@ export function dayLabel(start, end, locale) {
 		return ''
 	}
 	const last = end ? dayAndMonth(end, locale) : null
-	if (!last || (last.day === first.day && last.month === first.month)) {
-		return `${first.day} ${first.month}`
-	}
+	return !last || sameDayAndMonth(first, last)
+		? `${first.day} ${first.month}`
+		: runLabel(first, last)
+}
+
+/**
+ * @param {{day: string, month: string}} first The first day.
+ * @param {{day: string, month: string}} last A later day.
+ * @return {string} The run, "17 - 25 okt" or "30 sep - 2 okt".
+ */
+function runLabel(first, last) {
 	return last.month === first.month
 		? `${first.day} - ${last.day} ${last.month}`
 		: `${first.day} ${first.month} - ${last.day} ${last.month}`
@@ -139,8 +156,7 @@ export function weekdayDay(value, locale, now = new Date()) {
 	const month = new Intl.DateTimeFormat(lang, { month: 'short' })
 		.format(date)
 		.replace(/\.$/, '')
-	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
-	const text = `${weekday} ${date.getDate()} ${month}${year}`
+	const text = `${weekday} ${date.getDate()} ${month}${yearSuffix(date, now)}`
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
@@ -165,13 +181,30 @@ export function fullDay(value, locale, options = {}) {
 	const lang = dateLocale(locale)
 	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
 	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(date)
-	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
-	const text = `${weekday} ${date.getDate()} ${month}${year}`
-	// English writes its weekday with a capital everywhere; Dutch only at the start.
-	if (options.lower && lang !== 'en-GB') {
+	const text = `${weekday} ${date.getDate()} ${month}${yearSuffix(date, now)}`
+	return casedDay(text, lang, options.lower)
+}
+
+/**
+ * @param {string} text The day in words.
+ * @param {string} lang The date locale.
+ * @param {boolean|undefined} lower Whether to keep it lower case.
+ * @return {string} The text, lower case or opening with a capital. English writes its weekday with a capital everywhere; Dutch only at the start.
+ */
+function casedDay(text, lang, lower) {
+	if (lower && lang !== 'en-GB') {
 		return text.toLowerCase()
 	}
 	return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * @param {Date} date A day.
+ * @param {Date} now Today.
+ * @return {string} A space and the year, '' in this year.
+ */
+function yearSuffix(date, now) {
+	return date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
 }
 
 /**
@@ -183,8 +216,10 @@ export function fullDay(value, locale, options = {}) {
  */
 export function isToday(value, now = new Date()) {
 	const date = toDate(value)
-	return Boolean(date)
+	return (
+		Boolean(date)
 		&& date.getFullYear() === now.getFullYear()
 		&& date.getMonth() === now.getMonth()
 		&& date.getDate() === now.getDate()
+	)
 }

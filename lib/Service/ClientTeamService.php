@@ -52,13 +52,15 @@ class ClientTeamService {
 	 * Constructor.
 	 *
 	 * @param ClientTeamRules      $rules    The role gate and guards.
-	 * @param PortalAccountService $accounts Writes the role.
+	 * @param PortalAccountService $accounts Withdraws an account.
+	 * @param ClientTeamAccounts   $roster   Writes the role and the invitation.
 	 * @param AuditTrailService    $audit    Records the change.
 	 * @param PortalSessionRevoker $sessions Ends a withdrawn person's sessions.
 	 */
 	public function __construct(
 		private readonly ClientTeamRules $rules,
 		private readonly PortalAccountService $accounts,
+		private readonly ClientTeamAccounts $roster,
 		private readonly AuditTrailService $audit,
 		private readonly PortalSessionRevoker $sessions,
 	) {
@@ -96,7 +98,7 @@ class ClientTeamService {
 		}
 
 		$from = $this->rules->roleOf(account: $target);
-		if ($this->accounts->setClientRole(account: $target, role: $newRole) === false) {
+		if ($this->roster->setRole(account: $target, role: $newRole) === false) {
 			return self::FAILED;
 		}
 
@@ -214,7 +216,7 @@ class ClientTeamService {
 			$newRole = ClientTeamRules::ADMINISTRATOR;
 		}
 
-		$subjectRef = $this->accounts->provisionClientColleague(
+		$subjectRef = $this->roster->invite(
 			email: trim($email),
 			organisation: $tenant,
 			clientOrganisation: $organisation,
@@ -232,7 +234,7 @@ class ClientTeamService {
 			register: 'portaliq',
 			schema: 'portalAccount',
 			id: $subjectRef,
-			detail: ['invited' => true, 'clientRole.to' => $newRole]
+			detail: ['invited' => 'true', 'clientRole.to' => $newRole]
 		);
 
 		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];

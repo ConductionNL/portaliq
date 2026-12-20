@@ -13,6 +13,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'setup#status',    'url' => '/api/setup/status',            'verb' => 'GET'],
         ['name' => 'setup#runAction', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
         ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',           'verb' => 'POST'],
+        // Load a portal's shipped site definition again (example-site-reload).
+        ['name' => 'siteReload#reload', 'url' => '/api/sites/{portal}/reload',  'verb' => 'POST', 'requirements' => ['portal' => '[a-z0-9\\-]+']],
         ['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
         ['name' => 'settings#index', 'url' => '/api/settings', 'verb' => 'GET'],
         ['name' => 'settings#create', 'url' => '/api/settings', 'verb' => 'POST'],
@@ -117,9 +119,12 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The identity space (portal-identity-space). Staff acts, gated by
         // the ADR-023 action `portal.provision`; a citizen never reaches them.
         ['name' => 'portalAccountAdmin#provision', 'url' => '/api/accounts/provision', 'verb' => 'POST'],
+        ['name' => 'nextcloudAccountAdmin#provision', 'url' => '/api/accounts/provision-user', 'verb' => 'POST'],
         ['name' => 'objectAccount#availability', 'url' => '/api/accounts/for-object', 'verb' => 'GET'],
         ['name' => 'objectAccount#create', 'url' => '/api/accounts/for-object', 'verb' => 'POST'],
+        ['name' => 'objectAccount#resend', 'url' => '/api/accounts/for-object/resend', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#void', 'url' => '/api/accounts/void', 'verb' => 'POST'],
+        ['name' => 'portalAccountClose#close', 'url' => '/api/accounts/close', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#signInAddress', 'url' => '/api/accounts/{subjectRef}/sign-in-address', 'verb' => 'POST'],
@@ -503,6 +508,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The client administrator changes a role in, or withdraws access from, their own team (client-organisation-users REQ-COU-004).
         // Actor and organisation from the bearer only.
         ['name' => 'clientTeam#list', 'url' => '/portal/api/team', 'verb' => 'GET'],
+        // The signed-in person's own read-only card (client-organisation-users REQ-COU-005).
+        ['name' => 'clientOwnCard#show', 'url' => '/portal/api/team/me', 'verb' => 'GET'],
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],
         ['name' => 'clientTeam#invite', 'url' => '/portal/api/team/invitations', 'verb' => 'POST'],
         ['name' => 'clientTeam#withdraw', 'url' => '/portal/api/team/{subjectRef}', 'verb' => 'DELETE'],

@@ -118,7 +118,7 @@ test("the header's two rows keep the page gutter beside the header column", () =
 	const top = row[0].slice(0, row[0].indexOf('}'))
 	assert.match(top, /--nldesign-website-page-gutter, 16px/)
 	assert.match(top, /padding-inline: var\(--pq-header-row-gutter\)/)
-	assert.match(top, /\+\s*2 \* var\(--pq-header-row-gutter\)/)
+	assert.match(top, /\+\s*2\s*\*\s*var\(\s*--pq-header-row-gutter,?\s*\)/)
 	// The logo row: at least the page gutter less the header gutter the logo already has.
 	assert.match(
 		css,

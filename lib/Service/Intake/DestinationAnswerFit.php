@@ -144,12 +144,7 @@ final class DestinationAnswerFit {
 			return [$field, $answers];
 		}
 
-		$data = [];
-		foreach ($answers[$name] as $file) {
-			if (is_array($file) === true && is_string($file['data'] ?? null) === true) {
-				$data[] = $file['data'];
-			}
-		}
+		$data = $this->fileData(files: $answers[$name]);
 
 		$answers[$name] = $data;
 		if ($toList === false) {
@@ -158,6 +153,24 @@ final class DestinationAnswerFit {
 
 		return [$field, $answers];
 	}//end withFileData()
+
+	/**
+	 * The data addresses of the uploaded files, skipping entries without one.
+	 *
+	 * @param array<mixed> $files The file answer.
+	 *
+	 * @return array<int, string>
+	 */
+	private function fileData(array $files): array {
+		$data = [];
+		foreach ($files as $file) {
+			if (is_array($file) === true && is_string($file['data'] ?? null) === true) {
+				$data[] = $file['data'];
+			}
+		}
+
+		return $data;
+	}//end fileData()
 
 	/**
 	 * The answers as "Label: answer" lines, a file answer as its file names.

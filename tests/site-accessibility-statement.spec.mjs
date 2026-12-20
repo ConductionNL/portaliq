@@ -153,7 +153,7 @@ test('the shell renders the statement page on its route and puts the link in the
 		/withStatementLink\(\s*legalLinksOf\(this\.site, this\.menus\),\s*this\.t\('Accessibility'\),\s*this\.footerMenus,/,
 	)
 	assert.match(app, /if \(isStatementRoute\(route\)\) \{/)
-	assert.match(read('src/site/lib/contentApi.js'), /get\('\/accessibility'/)
+	assert.match(read('src/site/lib/contentApi.js'), /(get|read)\('\/accessibility'/)
 })
 
 test('every string of the statement page is in the Dutch bundle', () => {
@@ -179,24 +179,44 @@ async function statementPage(statement) {
 	const page = await loadSfc('src/site/components/AccessibilityStatementPage.vue')
 	return renderComponent(
 		{ ...page, data: () => ({ loaded: true, failed: false, statement }) },
-		{ portalSlug: 'zuiddrecht', portalName: 'Gemeente Zuiddrecht', locale: 'nl', t },
+		{
+			portalSlug: 'zuiddrecht',
+			portalName: 'Gemeente Zuiddrecht',
+			locale: 'nl',
+			t,
+		},
 	)
 }
 
 test('the statement names the organisation, never its tenant key, and says "this website"', async () => {
-	const html = await statementPage({ organisation: 'zuiddrecht', website: 'Gemeente Zuiddrecht', status: 'C' })
-	assert.match(html, /Gemeente Zuiddrecht wil dat iedereen deze website kan gebruiken\./)
+	const html = await statementPage({
+		organisation: 'zuiddrecht',
+		website: 'Gemeente Zuiddrecht',
+		status: 'C',
+	})
+	assert.match(
+		html,
+		/Gemeente Zuiddrecht wil dat iedereen deze website kan gebruiken\./,
+	)
 	assert.doesNotMatch(html, />\s*zuiddrecht wil/)
 })
 
 test('the status stands in a box of its own, coloured by how far the site is', async () => {
-	const partly = await statementPage({ website: 'Gemeente Zuiddrecht', status: 'C' })
-	assert.match(partly, /<section class="utrecht-alert--warning utrecht-alert pq-accessibility-statement__status" aria-labelledby="pq-accessibility-status">/)
-	assert.match(partly, /<h2 id="pq-accessibility-status" class="utrecht-heading-3">\s*Status\s*<\/h2>/)
+	const partly = await statementPage({
+		website: 'Gemeente Zuiddrecht',
+		status: 'C',
+	})
+	assert.match(
+		partly,
+		/<section class="utrecht-alert--warning utrecht-alert pq-accessibility-statement__status" aria-labelledby="pq-accessibility-status">/,
+	)
+	assert.match(
+		partly,
+		/<h2 id="pq-accessibility-status" class="utrecht-heading-3">\s*Status\s*<\/h2>/,
+	)
 	assert.match(await statementPage({ status: 'A' }), /utrecht-alert--ok/)
 	assert.match(await statementPage({ status: null }), /utrecht-alert--info/)
 })
-
 
 test('an authored page at /toegankelijkheid takes the route; without one the statement shows', async () => {
 	const page = { title: 'Toegankelijkheidsverklaring', body: { widgets: [] } }
@@ -212,16 +232,25 @@ test('an authored page at /toegankelijkheid takes the route; without one the sta
 	assert.equal(await authoredStatement(async () => null), null)
 
 	assert.equal(
-		showsGeneratedStatement('/toegankelijkheid', { loading: false, authored: false }),
+		showsGeneratedStatement('/toegankelijkheid', {
+			loading: false,
+			authored: false,
+		}),
 		true,
 	)
 	assert.equal(
-		showsGeneratedStatement('/toegankelijkheid', { loading: false, authored: true }),
+		showsGeneratedStatement('/toegankelijkheid', {
+			loading: false,
+			authored: true,
+		}),
 		false,
 		'the authored page renders as any page',
 	)
 	assert.equal(
-		showsGeneratedStatement('/toegankelijkheid', { loading: true, authored: false }),
+		showsGeneratedStatement('/toegankelijkheid', {
+			loading: true,
+			authored: false,
+		}),
 		false,
 		'no generated statement flashes while the page is read',
 	)

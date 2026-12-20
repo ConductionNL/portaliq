@@ -4,6 +4,7 @@
 	"Log in to view your information.": "Log in om uw gegevens te bekijken.",
 	"Log in with {provider}": "Inloggen met {provider}",
 	"Signing in did not work. Try again or choose another way in.": "Inloggen is niet gelukt. Probeer het opnieuw of kies een andere manier.",
+	"Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Je account heeft nog geen toegang tot dit portaal. Vraag je contactpersoon bij {organisation} om toegang.",
 	"No login method is configured for this organisation yet.": "Er is nog geen inlogmethode geconfigureerd voor deze organisatie.",
 	"Dev-login (test)": "Dev-login (test)",
 	"Dev-login is disabled on this environment.": "Dev-login is uitgeschakeld op deze omgeving.",
@@ -685,5 +686,9 @@
 	"Pages…": "Pagina’s…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "In de beheeromgeving openen",
-	"Save draft": "Concept opslaan"
+	"Save draft": "Concept opslaan",
+	"Notifications": "Meldingen",
+	"Notifications, {count} new": "Meldingen, {count} nieuw",
+	"Help": "Hulp",
+	"Menu of {name}": "Menu van {name}"
 }

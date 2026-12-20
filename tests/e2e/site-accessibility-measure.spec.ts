@@ -30,7 +30,11 @@ const PORTALS = '/index.php/apps/portaliq/api/portals'
 const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
 const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
-const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+const HEADERS = {
+	Authorization: `Basic ${ADMIN}`,
+	'OCS-APIRequest': 'true',
+	Accept: 'application/json',
+}
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const SLUG = `meten-${Date.now()}`
@@ -57,29 +61,49 @@ async function signIn(page: Page): Promise<void> {
 test.beforeAll(async ({ request }) => {
 	const res = await request.post(`${OR_OBJECTS}/portal`, {
 		headers: HEADERS,
-		data: { title: 'Proefgemeente Meten', slug: SLUG, status: 'published', theme: 'vng', locales: ['nl'] },
+		data: {
+			title: 'Proefgemeente Meten',
+			slug: SLUG,
+			status: 'published',
+			theme: 'vng',
+			locales: ['nl'],
+		},
 	})
-	expect(res.ok(), `seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	state.portal = String(body['@self']?.id ?? body.id ?? body.uuid)
 })
 
 test.afterAll(async ({ request }) => {
 	if (state.portal) {
-		await request.delete(`${OR_OBJECTS}/portal/${state.portal}`, { headers: HEADERS })
+		await request.delete(`${OR_OBJECTS}/portal/${state.portal}`, {
+			headers: HEADERS,
+		})
 	}
 })
 
-test('"Measure accessibility" stores one run with its evidence, and a page that refuses the frame is not a pass', async ({ page, request }) => {
+test('"Measure accessibility" stores one run with its evidence, and a page that refuses the frame is not a pass', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-run-is-stored-with-its-evidence
 	// @e2e portaliq-cms::a-page-that-cannot-be-framed-is-not-a-pass
 	// That one page refuses to be framed, as a page with X-Frame-Options does.
-	await page.route((url) => url.pathname.endsWith('/apps/portaliq/site') && url.searchParams.get('route') === REFUSED, (route) => route.fulfill({
-		status: 200,
-		contentType: 'text/html',
-		headers: { 'X-Frame-Options': 'DENY' },
-		body: '<!doctype html><title>Geweigerd</title><main data-testid="site-root">Geweigerd</main>',
-	}))
+	await page.route(
+		(url) =>
+			url.pathname.endsWith('/apps/portaliq/site')
+			&& url.searchParams.get('route') === REFUSED,
+		(route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				headers: { 'X-Frame-Options': 'DENY' },
+				body: '<!doctype html><title>Geweigerd</title><main data-testid="site-root">Geweigerd</main>',
+			}),
+	)
 
 	await signIn(page)
 	await page.goto(`/index.php/apps/portaliq/portals/${state.portal}`)
@@ -90,35 +114,54 @@ test('"Measure accessibility" stores one run with its evidence, and a page that 
 	await expect(widget).toContainText('This portal has not been measured yet.')
 
 	// The administrator adds the page to the list and saves.
-	await widget.getByRole('textbox', { name: 'Other pages to measure, one site route per line' }).fill(REFUSED)
+	await widget
+		.getByRole('textbox', {
+			name: 'Other pages to measure, one site route per line',
+		})
+		.fill(REFUSED)
 	await widget.getByTestId('portal-accessibility-save').click()
 	await expect(widget).toContainText('The accessibility settings are saved.')
 
 	await widget.getByTestId('portal-accessibility-measure').click()
-	await expect(widget.getByTestId('portal-accessibility-last')).toBeVisible({ timeout: 180_000 })
+	await expect(widget.getByTestId('portal-accessibility-last')).toBeVisible({
+		timeout: 180_000,
+	})
 
 	// One measurement, with the axe version, the five tags, theme vng and a row per page.
-	const view = await (await request.get(`${PORTALS}/${SLUG}/accessibility`, { headers: HEADERS })).json()
+	const view = await (
+		await request.get(`${PORTALS}/${SLUG}/accessibility`, { headers: HEADERS })
+	).json()
 	const routes: string[] = view.pages
 	expect(routes).toContain('/')
 	expect(routes).toContain(REFUSED)
-	const list = await request.get(`${OR_OBJECTS}/accessibilityMeasurement?portal=${SLUG}&_limit=50`, { headers: HEADERS })
+	const list = await request.get(
+		`${OR_OBJECTS}/accessibilityMeasurement?portal=${SLUG}&_limit=50`,
+		{ headers: HEADERS },
+	)
 	expect(list.ok()).toBeTruthy()
-	const runs = ((await list.json()).results ?? []).filter((row: { portal?: string }) => row.portal === SLUG)
+	const runs = ((await list.json()).results ?? []).filter(
+		(row: { portal?: string }) => row.portal === SLUG,
+	)
 	expect(runs, 'exactly one measurement is stored for this portal').toHaveLength(1)
 	const run = runs[0]
 	expect(run.axeVersion).toMatch(/^\d+\.\d+\.\d+/)
 	expect(run.tags).toEqual(TAGS)
 	expect(run.theme).toBe('vng')
-	const rows: Array<{ url: string, measured: boolean, reason?: string }> = run.pages
+	const rows: Array<{ url: string; measured: boolean; reason?: string }> =
+		run.pages
 	expect(rows.map((row) => row.url).sort()).toEqual([...routes].sort())
 	const refused = rows.find((row) => row.url === REFUSED)
 	expect(refused?.measured).toBe(false)
 	expect(refused?.reason).toBe('The page refused to load in a frame.')
-	expect(rows.filter((row) => row.url !== REFUSED).every((row) => row.measured), 'every other page was measured').toBe(true)
+	expect(
+		rows.filter((row) => row.url !== REFUSED).every((row) => row.measured),
+		'every other page was measured',
+	).toBe(true)
 
 	// The stored row per page, read back from the statement the site serves.
-	await page.goto(`${SITE}?portal=${SLUG}&route=${encodeURIComponent('/toegankelijkheid')}`)
+	await page.goto(
+		`${SITE}?portal=${SLUG}&route=${encodeURIComponent('/toegankelijkheid')}`,
+	)
 	await expect(page.getByTestId('accessibility-statement')).toBeVisible()
 	const notMeasured = page.getByTestId('accessibility-statement-not-measured')
 	await expect(notMeasured).toHaveCount(1)

@@ -29,4 +29,3 @@ extendCatalogue({ nl, fr, de })
 export function widgetWords(language) {
 	return createTranslator(baseLanguage(language) || 'en')
 }
-

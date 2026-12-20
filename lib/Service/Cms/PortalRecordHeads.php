@@ -99,18 +99,11 @@ class PortalRecordHeads {
 			return null;
 		}
 
-		$one = ['collection' => $collection];
-		$app = $this->text(value: ($head['app'] ?? ''), length: 80);
-		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
-			$one['app'] = $app;
-		}
-
-		$badge = $this->text(value: ($head['badgeField'] ?? ''), length: 80);
-		if ($this->isName(name: $badge) === true) {
-			$one['badgeField'] = $badge;
-		}
-
-		$one     = array_merge($one, $this->words(words: $head), (new PortalRecordHeadLinks())->project(head: $head));
+		$one     = array_merge(
+			$this->naming(head: $head, collection: $collection),
+			$this->words(words: $head),
+			(new PortalRecordHeadLinks())->project(head: $head)
+		);
 		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
 		if ($buttons !== []) {
 			$one['buttons'] = $buttons;
@@ -134,6 +127,30 @@ class PortalRecordHeads {
 
 		return $one;
 	}//end head()
+
+	/**
+	 * What the head is for: its collection, the app that owns it and the
+	 * field its badge reads, each only when well formed.
+	 *
+	 * @param array<string, mixed> $head       The head as stored.
+	 * @param string               $collection The head's collection, already checked.
+	 *
+	 * @return array<string, string> The collection, app and badgeField.
+	 */
+	private function naming(array $head, string $collection): array {
+		$one = ['collection' => $collection];
+		$app = $this->text(value: ($head['app'] ?? ''), length: 80);
+		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
+			$one['app'] = $app;
+		}
+
+		$badge = $this->text(value: ($head['badgeField'] ?? ''), length: 80);
+		if ($this->isName(name: $badge) === true) {
+			$one['badgeField'] = $badge;
+		}
+
+		return $one;
+	}//end naming()
 
 	/**
 	 * The words of a head or of one of its languages: `{meta?, intro?}`.

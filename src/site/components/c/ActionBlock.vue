@@ -11,31 +11,11 @@
 		<!-- An action block's form: a create or update action, or an endpoint
 		     action that needs input, sent to the app's endpoint
 		     (site-action-forms). -->
+		<!-- A portal may keep the form behind a button with the block's label
+		     (`behindButton`, board conduction/PtTickets 'Nieuw ticket'); its
+		     cancel then closes it again instead of leaving the page. -->
 		<template v-if="isForm || isEndpointForm">
-			<h2 v-if="headed" class="utrecht-heading-2">
-				{{ resolved.label || resolved.id }}
-			</h2>
-			<SchemaForm
-				:action="resolved"
-				:api="api"
-				:t="t"
-				:app="(contribution && contribution.app) || ''"
-				:send="isForm ? null : sendForward"
-				cancellable
-				:portalHelp="portalHelp"
-				@cancel="leave"
-				@submitted="(object) => $emit('created', object, resolved)" />
-		</template>
-		<!-- A call to action whose action needs input: a button that opens the
-		     form instead of sending nothing (site-action-forms). One that
-		     creates something about the open record (a bezwaar, a klacht on a
-		     case page) carries the record in its `recordField`
-		     (case-actions-on-the-case-page). -->
-		<!-- A head button of the record page may open it instead: then the
-		     block draws no button of its own, only the form once opened
-		     (a-record-head-may-carry-buttons). -->
-		<template v-else-if="isRecordForm || opensForm">
-			<div v-if="!block.headOpens" class="pq-action-button">
+			<div v-if="block.behindButton" class="pq-action-button">
 				<button
 					ref="opener"
 					type="button"
@@ -48,7 +28,50 @@
 				</button>
 			</div>
 			<div
-				v-if="open"
+				v-if="!block.behindButton || open"
+				:id="block.behindButton ? `pq-action-form-${resolved.id}` : null"
+				ref="form"
+				:class="{ 'pq-action-block__form': block.behindButton }">
+				<h2 v-if="headed" class="utrecht-heading-2">
+					{{ resolved.label || resolved.id }}
+				</h2>
+				<SchemaForm
+					:action="resolved"
+					:api="api"
+					:t="t"
+					:app="(contribution && contribution.app) || ''"
+					:send="isForm ? null : sendForward"
+					cancellable
+					:portalHelp="portalHelp"
+					@cancel="block.behindButton ? close() : leave()"
+					@submitted="(object) => $emit('created', object, resolved)" />
+			</div>
+		</template>
+		<!-- A call to action whose action needs input: a button that opens the
+		     form instead of sending nothing (site-action-forms). One that
+		     creates something about the open record (a bezwaar, a klacht on a
+		     case page) carries the record in its `recordField`
+		     (case-actions-on-the-case-page). -->
+		<!-- A head button of the record page may open it instead: then the
+		     block draws no button of its own, only the form once opened
+		     (a-record-head-may-carry-buttons). A block that is `open` draws
+		     its form from the start, without a button (board conduction/PtTicket:
+		     the reply form under the conversation). -->
+		<template v-else-if="isRecordForm || opensForm">
+			<div v-if="!block.headOpens && !alwaysOpen" class="pq-action-button">
+				<button
+					ref="opener"
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					:aria-expanded="String(open)"
+					:aria-controls="`pq-action-form-${resolved.id}`"
+					:data-testid="`action-open-${resolved.id}`"
+					@click="open = !open">
+					{{ block.label || resolved.label || resolved.id }}
+				</button>
+			</div>
+			<div
+				v-if="open || alwaysOpen"
 				:id="`pq-action-form-${resolved.id}`"
 				ref="form"
 				class="pq-action-block__form">
@@ -56,7 +79,7 @@
 					{{ formHeading }}
 				</h2>
 				<SchemaForm
-					:key="opening ? opening.n : 0"
+					:key="`${opening ? opening.n : 0}-${cleared}`"
 					:action="resolved"
 					:api="api"
 					:t="t"
@@ -64,8 +87,8 @@
 					:preset="formPreset"
 					:send="!isRecordForm && endpoint ? sendForward : null"
 					cancellable
-					@cancel="close"
-					@submitted="(object) => $emit('created', object, resolved)" />
+					@cancel="alwaysOpen ? clear() : close()"
+					@submitted="(object) => submittedOpen(object)" />
 			</div>
 		</template>
 		<ActionButton
@@ -84,9 +107,10 @@
 import ActionButton from './ActionButton.vue'
 import SchemaForm from './SchemaForm.vue'
 import { redirectTarget } from '../../../shared/rowAction.js'
+import { withActionForm } from '../../lib/actionForm.js'
 import { forwardApi } from '../../lib/residentActions.js'
 import { residentAuthBase, residentToken } from '../../lib/residentSession.js'
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 import { asksInput, forwardResult, isEndpointAction } from './forms.js'
 
 /**
@@ -141,10 +165,21 @@ export default {
 	emits: ['created', 'closed'],
 
 	data() {
-		return { open: false }
+		return { open: false, cleared: 0 }
 	},
 
 	computed: {
+		/**
+		 * Whether the call to action's form stands open from the start, with
+		 * no button before it (`open`, a messages block's `askOpen`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		alwaysOpen() {
+			return this.block.type === 'cta' && this.block.open === true
+		},
+
 		/**
 		 * Whether the form prints the action's label as its heading: not when
 		 * the page it stands on already carries that title as its h1. A start
@@ -162,13 +197,21 @@ export default {
 			return title === '' || title !== label
 		},
 
+		/**
+		 * The block's action, with the portal's own steps and words laid over
+		 * it when the block carries a `form` (board conduction/PtRequest).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
 		resolved() {
-			return (
+			return withActionForm(
 				this.action
-				|| ((this.contribution && this.contribution.actions) || []).find(
-					(a) => a && a.id === this.block.action,
-				)
-				|| null
+					|| ((this.contribution && this.contribution.actions) || []).find(
+						(a) => a && a.id === this.block.action,
+					)
+					|| null,
+				this.block.form,
 			)
 		},
 
@@ -247,9 +290,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		formPreset() {
-			const own = this.opening?.preset && typeof this.opening.preset === 'object'
-				? this.opening.preset
-				: null
+			const own =
+				this.opening?.preset && typeof this.opening.preset === 'object'
+					? this.opening.preset
+					: null
 			if (!own) {
 				return this.recordPreset
 			}
@@ -312,13 +356,39 @@ export default {
 			}
 			this.open = true
 			this.$nextTick(() => {
-				this.$refs.form?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+				this.$refs.form?.scrollIntoView?.({
+					block: 'start',
+					behavior: 'smooth',
+				})
 				this.$refs.formHeading?.focus?.({ preventScroll: true })
 			})
 		},
 	},
 
 	methods: {
+		/**
+		 * Empties a form that stays open: a new, empty form in its place.
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		clear() {
+			this.cleared += 1
+		},
+
+		/**
+		 * After the form sent: tell the page, and empty a form that stays
+		 * open so the next reply starts blank.
+		 *
+		 * @param {object} object The object written.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		submittedOpen(object) {
+			this.$emit('created', object, this.resolved)
+			if (this.alwaysOpen) {
+				this.clear()
+			}
+		},
+
 		/**
 		 * Leave a form that has a page of its own: back to where the
 		 * resident came from, or to the site's home when the form was the

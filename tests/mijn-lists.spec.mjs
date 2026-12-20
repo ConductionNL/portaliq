@@ -365,3 +365,46 @@ test('Linda acts for her father: one bar with "Wissel naar" inside it', async ()
 	actingFor.mandates = []
 	actingFor.chosen = false
 })
+
+test('a table with tabs shows the chosen tab\'s rows, and each tab counts its own', () => {
+	// Board conduction/PtTickets: Open, Wacht op jou, Opgelost, Alles.
+	const tabs = {
+		field: 'status',
+		items: [
+			{ id: 'open', label: 'Open', in: ['open'] },
+			{ id: 'waiting', label: 'Wacht op jou', in: ['awaiting_customer'] },
+			{ id: 'all', label: 'Alles', in: null },
+		],
+	}
+	const tickets = [
+		{ id: 't1', status: 'open' },
+		{ id: 't2', status: 'awaiting_customer' },
+		{ id: 't3', status: 'open' },
+		{ id: 't4', status: 'closed' },
+	]
+	const contribution = { app: 'pipelinq', collections: [{ id: 'clientRequests', label: 'Tickets' }] }
+	const page = {
+		key: 'pipelinq:organisationRequests',
+		label: 'Tickets',
+		contribution,
+		page: { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests', limit: 1 }] },
+	}
+	const ctx = instance(ContributionPage, {
+		entry: page,
+		nav: [page],
+		t,
+		locale: 'nl',
+		initialData: { clientRequests: { loading: false, objects: tickets } },
+	})
+	const item = { ...ctx.blocks[0], block: { ...ctx.blocks[0].block, tabs, limit: undefined } }
+	assert.deepEqual(ctx.tabsOf(item).map((tab) => tab.count), [2, 1, 4])
+	assert.equal(ctx.tabOf(item), 'open')
+	assert.deepEqual(ctx.tableWindow(item).rows.map((row) => row.id), ['t1', 't3'])
+	ctx.expanded = { [item.index]: true }
+	ctx.chooseTab(item, 'waiting')
+	assert.equal(ctx.tabOf(item), 'waiting')
+	assert.equal(ctx.expanded[item.index], false, 'another tab starts from its first rows')
+	assert.deepEqual(ctx.tableWindow(item).rows.map((row) => row.id), ['t2'])
+	const plain = ctx.blocks[0]
+	assert.equal(ctx.tableWindow(plain).rows.length, 1, 'a table without tabs is unchanged')
+})

@@ -92,7 +92,7 @@ class ClientContactsListener implements IEventListener {
 			return;
 		}
 
-		$clientId = $event->getClientId();
+		$clientId = call_user_func([$event, 'getClientId']);
 		if (is_string($clientId) === false || $clientId === '') {
 			return;
 		}
@@ -101,14 +101,14 @@ class ClientContactsListener implements IEventListener {
 		if (method_exists($event, 'getSubjectRefs') === true) {
 			$only = array_values(
 				array_filter(
-					(array)$event->getSubjectRefs(),
+					(array)call_user_func([$event, 'getSubjectRefs']),
 					static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''
 				)
 			);
 		}
 
 		try {
-			$event->setContacts($this->contacts(clientId: $clientId, only: $only));
+			call_user_func([$event, 'setContacts'], $this->contacts(clientId: $clientId, only: $only));
 		} catch (Throwable $failure) {
 			$this->logger->warning('Portaliq could not answer the client contacts', ['exception' => $failure]);
 		}

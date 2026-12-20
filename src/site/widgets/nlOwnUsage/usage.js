@@ -42,10 +42,9 @@ export function usageEnvironment(rows, routeParam) {
 		return null
 	}
 	const own = rows.filter((row) => row && typeof row === 'object')
-	if (String(routeParam || '') === '') {
-		return own[0] ?? null
-	}
-	return own.find((row) => idOf(row) === String(routeParam)) ?? null
+	const wanted = String(routeParam || '')
+	const found = wanted === '' ? own[0] : own.find((row) => idOf(row) === wanted)
+	return found ?? null
 }
 
 /**
@@ -55,11 +54,33 @@ export function usageEnvironment(rows, routeParam) {
  * @return {number|null} The number.
  */
 function amount(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return null
 	}
 	const number = Number(value)
 	return Number.isFinite(number) && number >= 0 ? number : null
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is null, undefined or ''.
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
+/**
+ * @param {Array<object>} contractRows The visitor's subscription rows.
+ * @param {object|null} environment The environment row.
+ * @return {object|undefined} The environment's subscription row, else the only row.
+ */
+function contractRowOf(contractRows, environment) {
+	const wanted = String(environment?.subscription ?? '')
+	const rows = contractRows.filter((row) => row && typeof row === 'object')
+	if (wanted !== '') {
+		return rows.find((candidate) => idOf(candidate) === wanted)
+	}
+	return rows.length === 1 ? rows[0] : undefined
 }
 
 /**
@@ -77,18 +98,23 @@ export function contractedFigures(contractRows, environment, fields = {}) {
 	if (!Array.isArray(contractRows) || contractRows.length === 0) {
 		return none
 	}
-	const wanted = String(environment?.subscription ?? '')
-	const rows = contractRows.filter((row) => row && typeof row === 'object')
-	const row = wanted !== ''
-		? rows.find((candidate) => idOf(candidate) === wanted)
-		: (rows.length === 1 ? rows[0] : undefined)
+	const row = contractRowOf(contractRows, environment)
 	if (!row) {
 		return none
 	}
 	return {
-		storage: fields.storageField ? amount(row[fields.storageField]) : null,
-		licences: fields.licencesField ? amount(row[fields.licencesField]) : null,
+		storage: figureIn(row, fields.storageField),
+		licences: figureIn(row, fields.licencesField),
 	}
+}
+
+/**
+ * @param {object} row The subscription row.
+ * @param {string|undefined} field The field's name.
+ * @return {number|null} The contracted figure, null without a field.
+ */
+function figureIn(row, field) {
+	return field ? amount(row[field]) : null
 }
 
 /**
@@ -99,7 +125,9 @@ export function contractedFigures(contractRows, environment, fields = {}) {
  * @return {string} The words.
  */
 function countText(value, locale) {
-	return new Intl.NumberFormat(dateLocale(locale), { maximumFractionDigits: 0 }).format(value)
+	return new Intl.NumberFormat(dateLocale(locale), {
+		maximumFractionDigits: 0,
+	}).format(value)
 }
 
 /**
@@ -119,17 +147,38 @@ function line({ key, title, used, contracted, text }, tr) {
 		return null
 	}
 	if (contracted === null || contracted <= 0) {
-		return { key, title, figure: tr('{used} in use', { used: text(used) }), share: null, percent: '', warning: false }
+		return {
+			key,
+			title,
+			figure: tr('{used} in use', { used: text(used) }),
+			share: null,
+			percent: '',
+			warning: false,
+		}
 	}
 	const share = used / contracted
 	return {
 		key,
 		title,
-		figure: tr('{used} of {contracted}', { used: text(used), contracted: text(contracted) }),
+		figure: tr('{used} of {contracted}', {
+			used: text(used),
+			contracted: text(contracted),
+		}),
 		share: Math.min(1, share),
 		percent: `${Math.round(share * 100)}%`,
 		warning: share > WARNING_SHARE,
 	}
+}
+
+/**
+ * One contracted figure, null when there is none.
+ *
+ * @param {object|null} contracted The contracted figures.
+ * @param {string} key The figure's key.
+ * @return {number|null} The figure, or null.
+ */
+function contractedOf(contracted, key) {
+	return contracted ? (contracted[key] ?? null) : null
 }
 
 /**
@@ -147,20 +196,26 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 		return []
 	}
 	return [
-		line({
-			key: 'storage',
-			title: tr('Storage'),
-			used: amount(environment.storageUsedBytes),
-			contracted: contracted?.storage ?? null,
-			text: (value) => bigSize(value, locale) || '0 GB',
-		}, tr),
-		line({
-			key: 'users',
-			title: tr('Users'),
-			used: amount(environment.usersTotal),
-			contracted: contracted?.licences ?? null,
-			text: (value) => countText(value, locale),
-		}, tr),
+		line(
+			{
+				key: 'storage',
+				title: tr('Storage'),
+				used: amount(environment.storageUsedBytes),
+				contracted: contractedOf(contracted, 'storage'),
+				text: (value) => bigSize(value, locale) || '0 GB',
+			},
+			tr,
+		),
+		line(
+			{
+				key: 'users',
+				title: tr('Users'),
+				used: amount(environment.usersTotal),
+				contracted: contractedOf(contracted, 'licences'),
+				text: (value) => countText(value, locale),
+			},
+			tr,
+		),
 	].filter((item) => item !== null)
 }
 

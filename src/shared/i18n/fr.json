@@ -4,6 +4,7 @@
 	"Log in to view your information.": "Connectez-vous pour voir vos informations.",
 	"Log in with {provider}": "Se connecter avec {provider}",
 	"Signing in did not work. Try again or choose another way in.": "La connexion n'a pas abouti. Réessayez ou choisissez un autre moyen de connexion.",
+	"Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Votre compte n'a pas encore accès à ce portail. Demandez l'accès à votre contact chez {organisation}.",
 	"No login method is configured for this organisation yet.": "Aucun moyen de connexion n'est encore configuré pour cette organisation.",
 	"Dev-login (test)": "Connexion de développement (test)",
 	"Dev-login is disabled on this environment.": "La connexion de développement est désactivée dans cet environnement.",
@@ -262,6 +263,13 @@
 	"Remove": "Retirer",
 	"Link": "Lien",
 	"Copy link": "Copier le lien",
+	"Shown once": "Affiché une seule fois",
+	"Copy {label}": "Copier {label}",
+	"Copy": "Copier",
+	"Copied": "Copié",
+	"Hide now": "Masquer maintenant",
+	"Hides in {time}": "Masqué dans {time}",
+	"Hidden. It is not shown again here.": "Masqué. Il n'est plus affiché ici.",
 	"Whole company": "Toute l'entreprise",
 	"Acting for branch": "Agit pour l'établissement",
 	"That branch could not be chosen.": "Cet établissement n'a pas pu être choisi.",
@@ -678,5 +686,9 @@
 	"Pages…": "Pages…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "Ouvrir dans l’environnement de gestion",
-	"Save draft": "Enregistrer le brouillon"
+	"Save draft": "Enregistrer le brouillon",
+	"Notifications": "Notifications",
+	"Notifications, {count} new": "Notifications, {count} nouvelles",
+	"Help": "Aide",
+	"Menu of {name}": "Menu de {name}"
 }

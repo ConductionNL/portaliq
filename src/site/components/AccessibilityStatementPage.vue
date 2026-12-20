@@ -262,15 +262,12 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return String(iso || '')
 			}
-			return date.toLocaleDateString(
-				formatTag(this.locale),
-				{
-					day: 'numeric',
-					month: 'long',
-					year: 'numeric',
-					timeZone: 'Europe/Amsterdam',
-				},
-			)
+			return date.toLocaleDateString(formatTag(this.locale), {
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+				timeZone: 'Europe/Amsterdam',
+			})
 		},
 	},
 }

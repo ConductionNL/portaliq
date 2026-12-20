@@ -28,7 +28,9 @@
 					data-testid="nl-own-backups-row">
 					<span class="pq-backups__kind">{{ run.kind }}</span>
 					<span class="pq-backups__meta">{{ run.when }}</span>
-					<span v-if="run.size" class="pq-backups__meta">{{ run.size }}</span>
+					<span v-if="run.size" class="pq-backups__meta">{{
+						run.size
+					}}</span>
 					<DataBadge :text="run.result" :state="run.tone" />
 				</li>
 			</ul>
@@ -38,7 +40,9 @@
 				data-testid="nl-own-backups-restore-test">
 				<span class="pq-backups__kind">{{ tr('Last restore test') }}</span>
 				<span class="pq-backups__meta">{{ shown.restoreTest.when }}</span>
-				<DataBadge :text="shown.restoreTest.result" :state="shown.restoreTest.tone" />
+				<DataBadge
+					:text="shown.restoreTest.result"
+					:state="shown.restoreTest.tone" />
 			</p>
 		</template>
 		<p
@@ -60,7 +64,7 @@
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { dateLocale } from '../../components/mijn/dates.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
 import { backupItems, backupRuns } from './backups.js'
 
@@ -129,7 +133,8 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-backups__test {

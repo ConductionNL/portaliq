@@ -103,7 +103,9 @@
 					<!-- The block's row actions on this row ("Inschrijven voor
 					     dinsdag 6 oktober"), and why one is not offered. -->
 					<p
-						v-if="!switchOf(entry.row) && actionsFor(entry.row).length > 0"
+						v-if="
+							!switchOf(entry.row) && actionsFor(entry.row).length > 0
+						"
 						class="pq-date-rows__actions">
 						<button
 							v-for="action in actionsFor(entry.row)"
@@ -133,14 +135,22 @@
 						type="button"
 						role="switch"
 						class="pq-date-rows__switch"
-						:aria-checked="switchOf(entry.row) === 'on' ? 'true' : 'false'"
+						:aria-checked="
+							switchOf(entry.row) === 'on' ? 'true' : 'false'
+						"
 						:aria-label="entry.title"
-						:disabled="isBusy(entry.row) || actionsFor(entry.row).length === 0"
+						:disabled="
+							isBusy(entry.row) || actionsFor(entry.row).length === 0
+						"
 						data-testid="mijn-date-row-switch"
-						@click="$emit('rowAction', actionsFor(entry.row)[0], entry.row)">
+						@click="
+							$emit('rowAction', actionsFor(entry.row)[0], entry.row)
+						">
 						<span class="pq-date-rows__switch-knob" aria-hidden="true" />
 					</button>
-					<span class="pq-date-rows__switch-text" aria-hidden="true">{{ entry.status }}</span>
+					<span class="pq-date-rows__switch-text" aria-hidden="true">{{
+						entry.status
+					}}</span>
 				</div>
 				<div
 					v-else-if="entry.status || entry.amount || noteOf(entry)"
@@ -191,7 +201,8 @@ import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
 import { dateRows, overlineOf, rowActionLabel, switchOf } from './displays.js'
-import { mijnTranslator, statusNoteInWords } from './rows.js'
+import { statusNoteInWords } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 let counter = 0
 
@@ -255,7 +266,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		entries() {
-			return dateRows(this.rows, this.block, this.collection, this.locale, this.now)
+			return dateRows(
+				this.rows,
+				this.block,
+				this.collection,
+				this.locale,
+				this.now,
+			)
 		},
 
 		/**
@@ -277,7 +294,13 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
 		 */
 		openHeadLink(event) {
-			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) {
+			if (
+				event.metaKey
+				|| event.ctrlKey
+				|| event.shiftKey
+				|| event.altKey
+				|| event.button > 0
+			) {
 				return
 			}
 			event.preventDefault()
@@ -329,7 +352,9 @@ export default {
 		 */
 		reasonsFor(row) {
 			const out = []
-			for (const action of Array.isArray(this.rowActions) ? this.rowActions : []) {
+			for (const action of Array.isArray(this.rowActions)
+				? this.rowActions
+				: []) {
 				if (this.offers && !this.offers(action, row)) {
 					const text = unavailableReason(action, row)
 					if (text !== '') {
@@ -364,8 +389,12 @@ export default {
 			return switchOf(row, this.block)
 		},
 
-				isBusy(row) {
-			return this.busyRow !== null && this.busyRow !== undefined && this.busyRow === rowIdOf(row)
+		isBusy(row) {
+			return (
+				this.busyRow !== null
+				&& this.busyRow !== undefined
+				&& this.busyRow === rowIdOf(row)
+			)
 		},
 
 		noteOf(entry) {

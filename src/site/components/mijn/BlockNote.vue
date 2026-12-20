@@ -17,6 +17,7 @@
 			'pq-block-note--person': Boolean(note.person),
 			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
 			'pq-block-note--tint': note.tone === 'tint',
+			'pq-block-note--inverse': note.tone === 'inverse',
 		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
@@ -25,7 +26,10 @@
 			:is="aside ? `h${level}` : 'p'"
 			v-if="note.title"
 			class="pq-block-note__title"
-			:class="{ 'utrecht-heading-3': aside, 'pq-block-note__title--icon': iconPath !== '' }">
+			:class="{
+				'utrecht-heading-3': aside,
+				'pq-block-note__title--icon': iconPath !== '',
+			}">
 			<!-- An optional icon before the title, by its Material Design
 			     Icons name; decorative, the title carries the meaning. -->
 			<svg
@@ -53,16 +57,29 @@
 		     shows how far the term has run (board kvk/PtStatus Termijn); the
 		     line says it in words, so the bar is decorative. -->
 		<span
-			v-if="note.figure && note.figureDisplay === 'bar' && typeof note.progress === 'number'"
+			v-if="
+				note.figure
+				&& note.figureDisplay === 'bar'
+				&& typeof note.progress === 'number'
+			"
 			class="pq-block-note__bar"
 			aria-hidden="true"
 			data-testid="mijn-block-note-bar">
 			<span :style="{ inlineSize: `${Math.round(note.progress * 100)}%` }" />
 		</span>
+		<!-- What the page draws inside the note, such as the live widget a
+		     note names (`widget`, board commonground/PtTickets "Storingen en
+		     onderhoud"): under the title, above the text. -->
+		<slot />
 		<!-- A person (display `person`, board kvk/PtStatus "Behandeld door"):
 		     a square tile with their initials, the name and the line under it. -->
-		<div v-if="note.person" class="pq-block-note__person" data-testid="mijn-block-note-person">
-			<span class="pq-block-note__initials" aria-hidden="true">{{ note.person.initials }}</span>
+		<div
+			v-if="note.person"
+			class="pq-block-note__person"
+			data-testid="mijn-block-note-person">
+			<span class="pq-block-note__initials" aria-hidden="true">{{
+				note.person.initials
+			}}</span>
 			<span class="pq-block-note__person-words">
 				<strong>{{ note.person.name }}</strong>
 				<span v-if="note.person.sub">{{ note.person.sub }}</span>
@@ -70,24 +87,38 @@
 		</div>
 		<!-- Terms, each small over its value ("Naam", "Esther van Dam"),
 		     then the note's own sentence. -->
-		<dl v-if="note.terms && note.terms.length" class="pq-block-note__terms" data-testid="mijn-block-note-terms">
+		<dl
+			v-if="note.terms && note.terms.length"
+			class="pq-block-note__terms"
+			data-testid="mijn-block-note-terms">
 			<div v-for="(row, i) in note.terms" :key="i" class="pq-block-note__term">
 				<dt>{{ row.term }}</dt>
 				<dd>{{ row.value }}</dd>
 			</div>
 		</dl>
 		<!-- Rows of a head and a line under it ("Esther van Dam", "verzoeker (u)"). -->
-		<ul v-if="!note.terms && note.rows && note.rows.length" class="pq-block-note__rows" data-testid="mijn-block-note-rows">
+		<ul
+			v-if="!note.terms && note.rows && note.rows.length"
+			class="pq-block-note__rows"
+			data-testid="mijn-block-note-rows">
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
+				<small
+					v-if="row.note"
+					class="pq-block-note__row-note"
+					data-testid="mijn-block-note-row-note"
+					>{{ row.note }}</small
+				>
 			</li>
 		</ul>
 		<!-- A line may hold links of its own ("op elk moment [intrekken]
 		     (action:withdraw)", board rijkshuisstijl/PtCase "Uw rechten"):
 		     an in-site route, or a call to action of the page when the page
 		     offers it; otherwise the words read plain. -->
-		<ul v-else-if="note.lines && note.lines.length > 1" class="pq-block-note__lines">
+		<ul
+			v-else-if="note.lines && note.lines.length > 1"
+			class="pq-block-note__lines">
 			<li v-for="(parts, i) in lineRows" :key="i">
 				<template v-for="(part, p) in parts" :key="p">
 					<a
@@ -95,13 +126,17 @@
 						class="utrecht-link"
 						:href="hrefOf(part.route)"
 						data-testid="mijn-block-note-inline-link"
-						@click="goTo($event, part.route)">{{ part.text }}</a>
+						@click="goTo($event, part.route)"
+						>{{ part.text }}</a
+					>
 					<button
 						v-else-if="part.action && offers(part.action)"
 						type="button"
 						class="pq-block-note__inline-action"
 						data-testid="mijn-block-note-inline-action"
-						@click="$emit('action', part.action)">{{ part.text }}</button>
+						@click="$emit('action', part.action)">
+						{{ part.text }}
+					</button>
 					<template v-else>{{ part.text }}</template>
 				</template>
 			</li>
@@ -109,12 +144,18 @@
 		<p
 			v-else-if="note.text"
 			class="pq-block-note__text"
-			:class="{ 'pq-block-note__text--after-terms': note.terms && note.terms.length }">
+			:class="{
+				'pq-block-note__text--after-terms': note.terms && note.terms.length,
+			}">
 			<!-- A sentence with a bold value ("U handelt ook namens
 			     <strong>J. van Dam</strong>"), else the plain text. -->
 			<template v-if="note.parts && note.parts.length">
 				<template v-for="(part, i) in note.parts" :key="i">
-					<strong v-if="part.strong" data-testid="mijn-block-note-strong">{{ part.text }}</strong>
+					<strong
+						v-if="part.strong"
+						data-testid="mijn-block-note-strong"
+						>{{ part.text }}</strong
+					>
 					<template v-else>{{ part.text }}</template>
 				</template>
 			</template>
@@ -125,24 +166,36 @@
 						class="utrecht-link"
 						:href="hrefOf(part.route)"
 						data-testid="mijn-block-note-inline-link"
-						@click="goTo($event, part.route)">{{ part.text }}</a>
+						@click="goTo($event, part.route)"
+						>{{ part.text }}</a
+					>
 					<button
 						v-else-if="part.action && offers(part.action)"
 						type="button"
 						class="pq-block-note__inline-action"
 						data-testid="mijn-block-note-inline-action"
-						@click="$emit('action', part.action)">{{ part.text }}</button>
+						@click="$emit('action', part.action)">
+						{{ part.text }}
+					</button>
 					<template v-else>{{ part.text }}</template>
 				</template>
 			</template>
 			<template v-else>{{ note.text }}</template>
 		</p>
 		<!-- A button that opens a call to action of the page ("Vraag
-		     stellen"), outlined, when the note names one instead of a route. -->
-		<p v-if="!note.route && note.action && note.label" class="pq-block-note__action">
+		     stellen"), outlined, when the note names one instead of a route;
+		     filled in the accent on an inverse note ("Meld een storing"). -->
+		<p
+			v-if="!note.route && note.action && note.label"
+			class="pq-block-note__action">
 			<button
 				type="button"
-				class="utrecht-button utrecht-button--secondary-action"
+				class="utrecht-button"
+				:class="
+					note.tone === 'inverse'
+						? 'utrecht-button--primary-action'
+						: 'utrecht-button--secondary-action'
+				"
 				data-testid="mijn-block-note-action"
 				@click="$emit('action', note.action)">
 				{{ note.label }}
@@ -163,7 +216,7 @@
 <script>
 import icons from '../../lib/menuIcons.js'
 import { lineParts } from './blockNotes.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
@@ -196,7 +249,9 @@ export default {
 		 * @return {Array<Array<{text: string, route?: string, action?: string}>>} Each line as parts.
 		 */
 		lineRows() {
-			return (this.note.lines || []).map((line) => lineParts(line) || [{ text: line }])
+			return (this.note.lines || []).map(
+				(line) => lineParts(line) || [{ text: line }],
+			)
 		},
 
 		/**
@@ -270,10 +325,17 @@ export default {
 .pq-block-note {
 	display: grid;
 	gap: 0.375rem;
-	margin-block: calc(-1 * var(--utrecht-space-block-sm, 0.75rem)) var(--utrecht-space-block-lg, 1.5rem);
+	margin-block: calc(-1 * var(--utrecht-space-block-sm, 0.75rem))
+		var(--utrecht-space-block-lg, 1.5rem);
 	padding-block-start: 0.625rem;
 	border-block-start: 1px solid
-		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
+		var(
+			--thematiq-website-border-subtle,
+			var(
+				--nldesign-color-border-subtle,
+				color-mix(in srgb, currentColor 12%, transparent)
+			)
+		);
 }
 
 .pq-block-note p {
@@ -333,7 +395,13 @@ export default {
 .pq-block-note__text--after-terms {
 	padding-block-start: 0.625rem;
 	border-block-start: 1px solid
-		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
+		var(
+			--thematiq-website-border-subtle,
+			var(
+				--nldesign-color-border-subtle,
+				color-mix(in srgb, currentColor 12%, transparent)
+			)
+		);
 }
 
 .pq-block-note__inline-action {
@@ -352,7 +420,9 @@ export default {
 }
 
 .pq-block-note__inline-action:focus-visible {
-	outline: var(--utrecht-focus-outline-width, 2px) var(--utrecht-focus-outline-style, solid) var(--utrecht-focus-outline-color, currentColor);
+	outline: var(--utrecht-focus-outline-width, 2px)
+		var(--utrecht-focus-outline-style, solid)
+		var(--utrecht-focus-outline-color, currentColor);
 	outline-offset: 2px;
 }
 
@@ -400,6 +470,16 @@ export default {
 	gap: 0.125rem;
 }
 
+/* A row's line under its head ("Gemiddeld 1u 40 deze maand"), small and
+   muted (board conduction/PtTickets "Je afspraken"). */
+.pq-block-note__row-note {
+	font-size: var(--nldesign-website-note-row-note-font-size, 0.8125rem);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
 /* The figure as a line (`figureDisplay: bar`): its words at the start, its
    note at the end, and a bar of the term under it. Sizes and colours are
    tokens (note-figure-line-*, note-bar-*). */
@@ -412,7 +492,10 @@ export default {
 	font-size: inherit;
 	font-weight: var(--nldesign-website-note-figure-line-weight, 500);
 	line-height: var(--nldesign-website-note-figure-line-height, normal);
-	color: var(--nldesign-website-note-figure-line-color, var(--utrecht-document-color, inherit));
+	color: var(
+		--nldesign-website-note-figure-line-color,
+		var(--utrecht-document-color, inherit)
+	);
 }
 
 .pq-block-note__figure--bar span {
@@ -424,7 +507,10 @@ export default {
 	display: block;
 	block-size: var(--nldesign-website-note-bar-height, 0.5rem);
 	border-radius: var(--nldesign-website-note-bar-radius, 0);
-	background: var(--nldesign-website-note-bar-track, color-mix(in srgb, currentColor 8%, transparent));
+	background: var(
+		--nldesign-website-note-bar-track,
+		color-mix(in srgb, currentColor 8%, transparent)
+	);
 	overflow: hidden;
 }
 
@@ -454,7 +540,10 @@ export default {
 	inline-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
 	block-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
 	border-radius: var(--nldesign-website-note-person-tile-radius, 0);
-	background: var(--nldesign-website-note-person-tile-background, var(--utrecht-heading-color, CanvasText));
+	background: var(
+		--nldesign-website-note-person-tile-background,
+		var(--utrecht-heading-color, CanvasText)
+	);
 	color: var(--nldesign-website-note-person-tile-color, Canvas);
 	font-size: var(--nldesign-website-note-person-tile-font-size, 0.875rem);
 	font-weight: 700;
@@ -469,7 +558,10 @@ export default {
 
 .pq-block-note__person-words strong {
 	font-weight: var(--nldesign-website-note-person-name-weight, 500);
-	color: var(--nldesign-website-note-person-name-color, var(--utrecht-document-color, inherit));
+	color: var(
+		--nldesign-website-note-person-name-color,
+		var(--utrecht-document-color, inherit)
+	);
 }
 
 .pq-block-note__person-words span {
@@ -484,7 +576,10 @@ export default {
 /* The account's buttons take the account button height on a more specific
    selector, so the note hands its own height down through that token. */
 .pq-block-note__action {
-	--nldesign-website-account-button-min-height: var(--nldesign-website-note-action-min-height, 2.5rem);
+	--nldesign-website-account-button-min-height: var(
+		--nldesign-website-note-action-min-height,
+		2.5rem
+	);
 }
 
 .pq-block-note__action .utrecht-button {
@@ -500,7 +595,10 @@ export default {
 	gap: 0.75rem;
 	padding: 1.5rem;
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 	background: var(
 		--nldesign-website-note-aside-background,
 		var(
@@ -515,9 +613,97 @@ export default {
 	color: inherit;
 }
 
+/* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card
+   on the set's primary colour, radius 10, the title 18px in the primary text colour,
+   the sentence a 14px line in the light primary, and the button filled in the
+   set's accent at 44px / 15px / 600. Each is a token (note-inverse-*). */
+.pq-block-note--aside.pq-block-note--inverse {
+	border-width: 0;
+	border-radius: var(--nldesign-website-note-inverse-border-radius, 10px);
+	background: var(
+		--nldesign-website-note-inverse-background,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-note-inverse-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__title {
+	color: inherit;
+	font-size: var(--nldesign-website-note-inverse-title-font-size, 1.125rem);
+	line-height: var(--nldesign-website-note-inverse-title-line-height, 1.15);
+	letter-spacing: var(
+		--nldesign-website-note-inverse-title-letter-spacing,
+		-0.02em
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__text {
+	font-size: var(--nldesign-website-note-inverse-text-font-size, 0.875rem);
+	line-height: 1.5;
+	color: var(
+		--nldesign-website-note-inverse-text-color,
+		var(--nldesign-color-primary-light-hover, inherit)
+	);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__action .utrecht-button {
+	min-block-size: var(--nldesign-website-note-inverse-action-min-height, 44px);
+	padding-block: 0;
+	padding-inline: var(--nldesign-website-note-inverse-action-padding-inline, 18px);
+	border-color: var(
+		--nldesign-website-note-inverse-action-background,
+		var(--nldesign-color-accent, currentColor)
+	);
+	background-color: var(
+		--nldesign-website-note-inverse-action-background,
+		var(--nldesign-color-accent, transparent)
+	);
+	color: var(
+		--nldesign-website-note-inverse-action-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	font-size: var(--nldesign-website-note-inverse-action-font-size, 15px);
+	font-weight: var(--nldesign-website-note-inverse-action-font-weight, 600);
+}
+
+/* An inverse note's icon is a tile above its title (board conduction/PtTickets:
+   a 40 by 46 hexagon in the accent, the alert sign 20px in white over
+   "Storing? Bel direct."). Size, ground, ink and shape are tokens
+   (note-inverse-icon-*); unset, a 40px square in the accent. */
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__title--icon {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--nldesign-website-note-inverse-icon-gap, 12px);
+}
+
+.pq-block-note--aside.pq-block-note--inverse .pq-block-note__icon {
+	box-sizing: border-box;
+	inline-size: var(--nldesign-website-note-inverse-icon-width, 40px);
+	block-size: var(--nldesign-website-note-inverse-icon-height, 40px);
+	padding-block: calc(
+		(var(--nldesign-website-note-inverse-icon-height, 40px) - 20px) / 2
+	);
+	padding-inline: calc(
+		(var(--nldesign-website-note-inverse-icon-width, 40px) - 20px) / 2
+	);
+	background: var(
+		--nldesign-website-note-inverse-icon-background,
+		var(--nldesign-color-accent, currentColor)
+	);
+	fill: var(
+		--nldesign-website-note-inverse-icon-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+	clip-path: var(--nldesign-website-note-inverse-icon-shape, none);
+}
+
 /* Beside a person or a term bar the sentence is a muted note under it, as
    board kvk/PtStatus draws "Behandeld door" and "Termijn" (note-sentence-*). */
-.pq-block-note--aside:is(.pq-block-note--person, .pq-block-note--bar) .pq-block-note__text {
+.pq-block-note--aside:is(.pq-block-note--person, .pq-block-note--bar)
+	.pq-block-note__text {
 	font-size: var(--nldesign-website-note-sentence-font-size, 0.875rem);
 	font-weight: var(--nldesign-website-note-sentence-weight, 300);
 	color: var(

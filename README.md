@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/portaliq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/portaliq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/portaliq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/portaliq/actions/workflows/code-quality.yml"><img src="https://github.com/ConductionNL/portaliq/actions/workflows/code-quality.yml/badge.svg" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/portaliq/actions/workflows/ci.yml"><img src="https://github.com/ConductionNL/portaliq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 ---

@@ -35,7 +35,8 @@ import {
 } from '../src/site/components/mijn/displays.js'
 import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
-import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { decidedInWords, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 
 const COLLECTION = {
@@ -518,6 +519,11 @@ test('a portal places at most two buttons beside the greeting, in the page langu
 	assert.deepEqual(greetingActionsFor([{ label: 'Weg', route: 'https://example.com' }, { label: '', route: '/x' }, { label: 'Twee', route: '//x' }], 'nl'), [])
 	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
 	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
+	// Board conduction/PtHome: the main action is the second button.
+	assert.deepEqual(greetingActionsFor([{ label: 'Vraag een app aan', route: '/aanvragen' }, { label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' }], 'nl'), [
+		{ label: 'Vraag een app aan', route: '/aanvragen', primary: false },
+		{ label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' },
+	])
 })
 
 test('a dated row shows its amount in euros when the block names an amount field', () => {
@@ -592,9 +598,9 @@ test('the greeting line and the menu card read the page language, else the porta
 		'You are logged in for Bakkerij De Gouden Korst.',
 	)
 	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
-	assert.match(page, /portalTextIn\(this\.portal\?\.greetingLine, this\.portal\?\.greetingLines, this\.lang\)/)
+	assert.match(page, /portalTextIn\(\s*this\.portal\?\.greetingLine,\s*this\.portal\?\.greetingLines,\s*this\.lang,?\s*\)/)
 	const area = readFileSync(new URL('../src/site/components/AccountArea.vue', import.meta.url), 'utf8')
-	assert.match(area, /portalTextIn\(menu\?\.cardLabel, menu\?\.cardLabels, this\.locale\)/)
+	assert.match(area, /portalTextIn\(\s*menu\?\.cardLabel,\s*menu\?\.cardLabels,\s*this\.locale,?\s*\)/)
 })
 
 test('a dated row\'s sentence may name a path into a field', () => {
@@ -719,7 +725,7 @@ test('a consent row draws its status as a switch, a signed mandate keeps its pil
 	// The template draws a real switch that runs the row's one offered action.
 	const source = readFileSync(new URL('../src/site/components/mijn/DateRows.vue', import.meta.url), 'utf8')
 	assert.match(source, /role="switch"/)
-	assert.match(source, /:aria-checked="switchOf\(entry\.row\) === 'on'/)
+	assert.match(source, /:aria-checked="\s*switchOf\(\s*entry\.row,?\s*\)\s*===\s*'on'/)
 	assert.match(source, /\$emit\('rowAction', actionsFor\(entry\.row\)\[0\], entry\.row\)/)
-	assert.match(source, /v-if="!switchOf\(entry\.row\) && actionsFor\(entry\.row\)\.length > 0"/)
+	assert.match(source, /v-if="\s*!switchOf\(\s*entry\.row,?\s*\)\s*&&\s*actionsFor\(\s*entry\.row,?\s*\)\.length\s*>\s*0\s*"/)
 })

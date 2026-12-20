@@ -11,7 +11,7 @@ the same in every language. Any other value, or none, MUST keep the column foote
 
 - GIVEN the portal mijn-conduction with `footer.layout` `bar` and a footer menu Support, Documentatie, Privacy, Voorwaarden
 - WHEN a visitor opens any page in Dutch or English
-- THEN the footer is one row with the logo, those four links in a line and the colophon "Conduction B.V. · KVK 72640124 · Amsterdam"
+- THEN the footer is one row with the logo, those four links in a line and the colophon "Conduction B.V. · KVK 76741850 · Amsterdam"
 
 #### Scenario: An unknown layout keeps the columns
 

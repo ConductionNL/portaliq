@@ -142,7 +142,10 @@ export default {
 	padding: 0.875rem 1rem;
 	border: 0;
 	border-radius: var(--nldesign-website-tile-border-radius, 0);
-	background: var(--nldesign-color-primary-light, var(--nldesign-color-background-darker, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--nldesign-color-background-darker, Canvas)
+	);
 }
 
 .nl-description-list--facts .utrecht-data-list__item-key {

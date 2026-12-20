@@ -280,10 +280,12 @@ test('the designer delegates to the editor core', () => {
 test('nothing outside src/editor imports an editor file other than its index', () => {
 	for (const file of ['src/views/PageLayoutDesigner.vue']) {
 		const source = readFileSync(join(ROOT, file), 'utf8')
-		// PageGridEditor.vue is the one exception: node cannot load a .vue
-		// file, so index.js cannot re-export it.
+		// PageGridEditor.vue and registerPortalWidgets.js are the exceptions:
+		// node cannot load a .vue file, so index.js cannot re-export the one
+		// nor the other, which imports the site's WidgetGrid.vue and
+		// FieldListForm.vue to register the gallery's forms.
 		const deep = source.match(
-			/from '[^']*\/editor\/(?!index\.js'|PageGridEditor\.vue')[^']+'/g,
+			/from '[^']*\/editor\/(?!index\.js'|PageGridEditor\.vue'|registerPortalWidgets\.js')[^']+'/g,
 		)
 		assert.equal(deep, null, `${file} imports ${deep}`)
 	}

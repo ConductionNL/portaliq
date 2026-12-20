@@ -12,7 +12,9 @@
 -->
 <template>
 	<div class="pq-health">
-		<p class="utrecht-paragraph pq-health__summary" data-testid="nl-own-health-summary">
+		<p
+			class="utrecht-paragraph pq-health__summary"
+			data-testid="nl-own-health-summary">
 			<DataBadge :text="summary.text" :state="summary.tone" />
 			<span v-if="last" class="pq-health__muted">{{ last }}</span>
 		</p>
@@ -28,7 +30,9 @@
 				<time
 					v-if="item.time"
 					class="pq-health__muted pq-health__time"
-					:datetime="item.datetime">{{ item.time }}</time>
+					:datetime="item.datetime"
+					>{{ item.time }}</time
+				>
 			</li>
 		</ul>
 	</div>
@@ -81,7 +85,11 @@ export default {
 	align-items: center;
 	gap: 0.5rem 1rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-record-pairs-rule-color,
+			color-mix(in srgb, CanvasText 6%, Canvas)
+		);
 }
 
 @media (max-width: 30rem) {

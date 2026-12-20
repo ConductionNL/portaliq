@@ -103,6 +103,23 @@ test('head buttons: only for an action a call to action of the page runs, the fi
 	assert.deepEqual(headButtons(null, 'nl', ['replyToMessage']), [])
 })
 
+test('head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")', () => {
+	const head = {
+		collection: 'clientRequests',
+		buttons: [
+			{ action: 'resolveRequest', label: 'Zet op opgelost', translations: { en: { label: 'Mark as resolved' } }, secondary: true },
+			{ action: 'replyToRequest', label: 'Antwoorden' },
+		],
+	}
+	const both = headButtons(head, 'nl', ['replyToRequest'], ['resolveRequest'])
+	assert.deepEqual(both.map((b) => [b.label, b.row, b.primary]), [['Zet op opgelost', true, false], ['Antwoorden', false, true]])
+	assert.equal(headButtons(head, 'en', [], ['resolveRequest'])[0].label, 'Mark as resolved')
+	// A record that does not offer the action (already resolved) draws no button.
+	assert.deepEqual(headButtons(head, 'nl', [], []), [])
+	// Without the fourth argument the head reads as before.
+	assert.deepEqual(headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row), [false])
+})
+
 test('the ministry case head carries board PtCase\'s two buttons, and a head button opens the call to action in place', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
@@ -110,10 +127,10 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 	assert.deepEqual(headButtons(head, 'en', ['replyToMessage']).map((b) => b.label), ['Ask a question', 'Add to your request'])
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-head-actions"/)
-	assert.match(page, /:opening="item\.kind === 'cta' \? openingFor\(item\) : null"/)
+	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'(?:\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\))?\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
 	assert.match(page, /headOpens: true/)
 	const block = read('src/site/components/c/ActionBlock.vue')
-	assert.match(block, /v-if="!block\.headOpens"/)
+	assert.match(block, /v-if="!block\.headOpens(?: && !alwaysOpen)?"/)
 	assert.match(block, /:preset="formPreset"/)
 	assert.match(block, /\$emit\('closed'\)/)
 })
@@ -155,7 +172,7 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 	assert.match(page, /data-testid="record-trail"/)
 	assert.match(page, /data-testid="record-foot"/)
 	// The portal's foot is the way back: the head's own back button stays out.
-	assert.match(page, /v-if="recordRows\.length > 1 && !switching && ownFoot\.length === 0 && ownBack"/)
+	assert.match(page, /v-if="\s*recordRows\.length\s*>\s*1\s*&&\s*!switching\s*&&\s*ownFoot\.length\s*===\s*0\s*&&\s*ownBack\s*"/)
 	// A head may say its trail is the way back (`back: false`, board rijkshuisstijl/PtCase).
 	assert.match(page, /return !\(head && head\.back === false\)/)
 	const ministry = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))

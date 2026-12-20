@@ -20,7 +20,10 @@
 				{{ label }}
 			</h2>
 			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
-				<template v-for="item in linkItems" :key="item.key" #[`value-${item.key}`]>
+				<template
+					v-for="item in linkItems"
+					:key="item.key"
+					#[`value-${item.key}`]>
 					<span>
 						{{ item.value }}
 						<a
@@ -28,7 +31,9 @@
 							:href="item.href"
 							target="_blank"
 							rel="noopener noreferrer"
-							data-testid="nl-own-facts-link">{{ item.linkLabel }}</a>
+							data-testid="nl-own-facts-link"
+							>{{ item.linkLabel }}</a
+						>
 					</span>
 				</template>
 			</DescriptionList>
@@ -51,7 +56,7 @@
 <script>
 import DescriptionList from '../../components/mijn/DescriptionList.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
 import { authoredFacts, factItems, factsRecord } from './facts.js'
 
@@ -69,7 +74,7 @@ export default {
 	mixins: [ownRows],
 
 	props: {
-		/** The facts to show: `{field, label, link?}`, link being the label of a link that opens the value. */
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`. */
 		fields: { type: Array, default: () => [] },
 	},
 
@@ -87,7 +92,8 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
 		 */
 		items() {
-			return factItems(this.record, authoredFacts(this.fields))
+			const locale = this.mijn?.locale || this.locale
+			return factItems(this.record, authoredFacts(this.fields, locale), locale)
 		},
 
 		/**
@@ -111,4 +117,3 @@ export default {
 	},
 }
 </script>
-

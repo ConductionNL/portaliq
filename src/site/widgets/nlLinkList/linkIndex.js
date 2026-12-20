@@ -91,7 +91,9 @@ export function linkMatches(link, query, topic) {
 	if (topic !== '' && !(link.topics || []).includes(topic)) {
 		return false
 	}
-	const words = folded(query).split(/\s+/).filter((word) => word !== '')
+	const words = folded(query)
+		.split(/\s+/)
+		.filter((word) => word !== '')
 	if (words.length === 0) {
 		return true
 	}

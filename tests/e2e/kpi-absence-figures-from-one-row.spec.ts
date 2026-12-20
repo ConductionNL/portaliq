@@ -59,8 +59,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -73,7 +79,9 @@ async function seed(
  * @return The card.
  */
 function card(page: Page, label: string): Locator {
-	return page.getByTestId('kpi-card').filter({ has: page.getByText(label, { exact: true }) })
+	return page
+		.getByTestId('kpi-card')
+		.filter({ has: page.getByText(label, { exact: true }) })
 }
 
 test.describe('the absence figures of one row', () => {
@@ -83,7 +91,10 @@ test.describe('the absence figures of one row', () => {
 		}
 	})
 
-	test('days, details, times and the card that needs attention', async ({ page, request }) => {
+	test('days, details, times and the card that needs attention', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-guardian-reads-her-childs-absence-figures
 		await seed(request, 'portalCase', {
 			subjectRef: SUBJECT,
@@ -99,59 +110,94 @@ test.describe('the absence figures of one row', () => {
 			label: `Attendance ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `attendance-${STAMP}`,
-				kind: 'cases',
-				label: 'Attendance',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'caseType', 'omschrijving', 'toelichting', 'termNote', 'withdrawalReason'],
-			}],
-			pages: [{
-				id: `figures-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{
-					type: 'kpi',
-					collection: `attendance-${STAMP}`,
-					label: 'Absence',
-					caption: { field: 'reference', label: 'School year' },
-					cards: [{
-						field: 'caseType',
-						label: 'Absent',
-						unit: { one: 'day', other: 'days' },
-						details: [
-							{ field: 'omschrijving', label: 'with permission' },
-							{ field: 'toelichting', label: 'without permission' },
-						],
-					}, {
-						field: 'toelichting',
-						label: 'Unexcused',
-						unit: { one: 'day', other: 'days' },
-						highlight: true,
-					}, {
-						field: 'termNote',
-						label: 'Late',
-						unit: { one: 'time', other: 'times' },
-						details: [{ field: 'withdrawalReason', label: 'minutes' }],
-					}],
-				}],
-			}],
+			collections: [
+				{
+					id: `attendance-${STAMP}`,
+					kind: 'cases',
+					label: 'Attendance',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: [
+						'reference',
+						'caseType',
+						'omschrijving',
+						'toelichting',
+						'termNote',
+						'withdrawalReason',
+					],
+				},
+			],
+			pages: [
+				{
+					id: `figures-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
+						{
+							type: 'kpi',
+							collection: `attendance-${STAMP}`,
+							label: 'Absence',
+							caption: { field: 'reference', label: 'School year' },
+							cards: [
+								{
+									field: 'caseType',
+									label: 'Absent',
+									unit: { one: 'day', other: 'days' },
+									details: [
+										{
+											field: 'omschrijving',
+											label: 'with permission',
+										},
+										{
+											field: 'toelichting',
+											label: 'without permission',
+										},
+									],
+								},
+								{
+									field: 'toelichting',
+									label: 'Unexcused',
+									unit: { one: 'day', other: 'days' },
+									highlight: true,
+								},
+								{
+									field: 'termNote',
+									label: 'Late',
+									unit: { one: 'time', other: 'times' },
+									details: [
+										{
+											field: 'withdrawalReason',
+											label: 'minutes',
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
-		await expect(page.getByTestId('kpi-card')).toHaveCount(3, { timeout: 30_000 })
+		await expect(page.getByTestId('kpi-card')).toHaveCount(3, {
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('kpi-caption')).toContainText(YEAR)
 
 		const absent = card(page, 'Absent')
 		await expect(absent.locator('.pq-kpi__value')).toHaveText(/^\s*5\s*days\s*$/)
-		await expect(absent.locator('.pq-kpi__details')).toHaveText('3 with permission, 2 without permission')
+		await expect(absent.locator('.pq-kpi__details')).toHaveText(
+			'3 with permission, 2 without permission',
+		)
 		await expect(absent.getByTestId('kpi-attention')).toHaveCount(0)
 
 		const late = card(page, 'Late')
@@ -159,6 +205,8 @@ test.describe('the absence figures of one row', () => {
 		await expect(late.locator('.pq-kpi__details')).toHaveText('35 minutes')
 
 		// The unexcused card is marked in text, not by colour alone.
-		await expect(card(page, 'Unexcused').getByTestId('kpi-attention')).toHaveText('Needs attention')
+		await expect(
+			card(page, 'Unexcused').getByTestId('kpi-attention'),
+		).toHaveText('Needs attention')
 	})
 })

@@ -296,7 +296,7 @@
 				:disabled="submitting"
 				data-testid="schema-form-save-draft"
 				@click="askingToSave = true">
-				{{ translate('Save and continue later') }}
+				{{ draftLabel }}
 			</button>
 			<button
 				v-if="pending !== null"
@@ -380,7 +380,7 @@ import {
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
-import { mijnTranslator } from '../mijn/rows.js'
+import { mijnTranslator } from '../mijn/translator.js'
 import {
 	collectionProviders,
 	endpointFileSlot,
@@ -827,6 +827,22 @@ export default {
 		 */
 		offersSkip() {
 			return this.followUp !== null && (!this.hasSteps || this.onReview)
+		},
+
+		/**
+		 * The "save for later" button's words: the action's own `draftLabel`
+		 * (already in the reader's language), else portaliq's.
+		 *
+		 * @return {string} The words.
+		 *
+		 * @spec openspec/changes/action-draft-label/tasks.md#T2
+		 */
+		draftLabel() {
+			const own =
+				typeof this.action.draftLabel === 'string'
+					? this.action.draftLabel.trim()
+					: ''
+			return own || this.translate('Save and continue later')
 		},
 
 		submitLabel() {
@@ -1435,9 +1451,10 @@ export default {
 			this.reportFailed(result.id, result.failed)
 			// The submit button runs the create's follow-up on the new record;
 			// the second button left it out (create-action-follow-up).
-			const followed = followUp && this.followUp !== null && result.failed.length === 0
-				? await this.followUpOn(result.id)
-				: true
+			const followed =
+				followUp && this.followUp !== null && result.failed.length === 0
+					? await this.followUpOn(result.id)
+					: true
 			this.$emit('submitted', result.object, this.action)
 			if (!followed) {
 				return

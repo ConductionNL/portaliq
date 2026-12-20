@@ -790,7 +790,9 @@ test.describe('a text block filled from the record', () => {
 			route: '/mijn/learniq/uitleg',
 		})
 		const block = page.getByTestId('collections-richtext')
-		await expect(block.getByRole('heading', { name: 'Over het vak' })).toBeVisible()
+		await expect(
+			block.getByRole('heading', { name: 'Over het vak' }),
+		).toBeVisible()
 		// The tags are read as the words they are, and no element is made.
 		await expect(block).toContainText(
 			'<script>window.__richTextRan = true</script>',
@@ -799,7 +801,8 @@ test.describe('a text block filled from the record', () => {
 		await expect(block.locator('script, img')).toHaveCount(0)
 		expect(
 			await page.evaluate(
-				() => (window as unknown as { __richTextRan?: boolean }).__richTextRan,
+				() =>
+					(window as unknown as { __richTextRan?: boolean }).__richTextRan,
 			),
 		).toBeUndefined()
 	})

@@ -1017,6 +1017,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The latest changes to the signed-in visitor's own environment, newest first, an incident marked apart by a data badge whose text says so (client-environment-status task 2, REQ-CES-009).",
 	},
 	{
+		key: 'nlOwnMaintenance',
+		composes: ['Paragraph'],
+		why: "The next planned maintenance of the signed-in visitor's own environment in one line: when, what changes and how long it is down (board commonground/PtTickets 'Storingen en onderhoud').",
+	},
+	{
 		key: 'nlOwnApps',
 		composes: ['Data Badge'],
 		why: "The apps installed in the signed-in visitor's own environment with installed and newest version and a state in a data badge whose text says it (client-environment-status task 2, REQ-CES-005).",
@@ -1045,6 +1050,26 @@ export const SITE_COMPOSITIONS = [
 		key: 'nlOwnDomain',
 		composes: ['Description List'],
 		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",
+	},
+	{
+		key: 'nlOwnRecordList',
+		composes: ['Table', 'Link'],
+		why: "The signed-in visitor's own rows of several collections in one table, newest first, each with its folder, date and status (board conduction/PtDocuments 'Alle documenten', client-documents-overview REQ-CDO-001).",
+	},
+	{
+		key: 'nlOwnNotices',
+		composes: ['Switch'],
+		why: "The signed-in person's own notice choices as board conduction/PtTeam draws them ('Meldingen'): per kind a label, how it arrives and an e-mail switch that saves at once, over the account's own preferences (REQ-NAP-007).",
+	},
+	{
+		key: 'nlOwnPeople',
+		composes: ['Avatar', 'Link'],
+		why: "The people one of the signed-in visitor's own records names, as board conduction/PtHome draws 'Je team bij Conduction': initials, name, role and one action each, with a line under the list.",
+	},
+	{
+		key: 'nlOwnAccount',
+		composes: ['Description List'],
+		why: "The signed-in person's own account as board conduction/PtTeam draws it: initials in a hexagon, the name, the organisation they act for and the account's e-mail address, read from the visitor's own details only (portal-profile REQ-IPP-001).",
 	},
 	{
 		key: 'nlQuickTasks',

@@ -47,6 +47,12 @@ class AppStoreVersionsTest extends TestCase {
 		$this->assertSame(expected: ['dossiq' => '2.5.0', 'pipelinq' => '1.6.0'], actual: AppStoreVersions::newestOf(apps: self::CATALOGUE));
 	}//end testTheNewestStableReleasePerApp()
 
+	public function testAReleaseThatIsNotAnArrayIsSkipped(): void {
+		$apps = [['id' => 'dossiq', 'releases' => ['2.9.0', null, ['version' => '2.5.0']]]];
+
+		$this->assertSame(expected: ['dossiq' => '2.5.0'], actual: AppStoreVersions::newestOf(apps: $apps));
+	}//end testAReleaseThatIsNotAnArrayIsSkipped()
+
 	public function testThePlatformIsTheMajorVersion(): void {
 		$this->assertSame(expected: '33.0.0', actual: AppStoreVersions::platform(version: '33.0.1'));
 		$this->assertSame(expected: '35.0.0', actual: AppStoreVersions::platform(version: ' 35 '));

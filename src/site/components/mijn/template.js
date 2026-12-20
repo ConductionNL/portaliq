@@ -27,39 +27,106 @@ function intlLocale(locale) {
  * language ("5,2" in Dutch), a mark with one decimal ("6,0"), else its text.
  *
  * @param {unknown} value The field's value.
- * @param {string} locale The page language.
- * @param {boolean} [mark] Whether the field is written as a mark.
- * @param {boolean} [month] Whether a date is written as its month and year ("juni 2024").
+ * @param {{locale: string, mark?: boolean, month?: boolean}} how How it is written: the page language, as a mark with one decimal, or a date as its month and year ("juni 2024").
  * @return {string} The words, or '' for no value.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
  */
-function words(value, locale, mark = false, month = false) {
-	if (
+function words(value, { locale, mark, month }) {
+	if (isNoValue(value)) {
+		return ''
+	}
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return numberWords(value, locale, mark)
+	}
+	const text = String(value)
+	return isDateText(text) ? dateWords(text, locale, month) : text
+}
+
+/**
+ * @param {unknown} value A field's value.
+ * @return {boolean} Whether it is absent, empty or an object.
+ */
+function isNoValue(value) {
+	return (
 		value === undefined
 		|| value === null
 		|| value === ''
 		|| typeof value === 'object'
-	) {
-		return ''
+	)
+}
+
+/**
+ * @param {number} value A finite number.
+ * @param {string} locale The page language.
+ * @param {boolean} mark Whether to write it as a mark, one decimal.
+ * @return {string} The number in the page language.
+ */
+function numberWords(value, locale, mark) {
+	return new Intl.NumberFormat(
+		intlLocale(locale),
+		mark
+			? { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+			: { maximumFractionDigits: 2 },
+	).format(value)
+}
+
+/**
+ * @param {string} text A text.
+ * @return {boolean} Whether it is an ISO date or date-time.
+ */
+function isDateText(text) {
+	return /^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && !Number.isNaN(Date.parse(text))
+}
+
+/**
+ * @param {string} text An ISO date or date-time.
+ * @param {string} locale The page language.
+ * @param {boolean} month Whether to write only its month and year.
+ * @return {string} The date in words.
+ */
+function dateWords(text, locale, month) {
+	return new Date(text).toLocaleDateString(intlLocale(locale), {
+		...(month ? {} : { day: 'numeric' }),
+		month: 'long',
+		year: 'numeric',
+	})
+}
+
+/**
+ * @param {object} [options] The options of `fillTemplate`.
+ * @return {{whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} The options with their defaults.
+ */
+function templateOptions(options) {
+	const given = options === undefined ? {} : options
+	return {
+		whenEmpty: optionOr(given, 'whenEmpty', {}),
+		fields: optionOr(given, 'fields', null),
+		locale: optionOr(given, 'locale', 'nl'),
+		marks: optionOr(given, 'marks', []),
+		months: optionOr(given, 'months', []),
 	}
-	if (typeof value === 'number' && Number.isFinite(value)) {
-		return new Intl.NumberFormat(
-			intlLocale(locale),
-			mark
-				? { minimumFractionDigits: 1, maximumFractionDigits: 1 }
-				: { maximumFractionDigits: 2 },
-		).format(value)
-	}
-	const text = String(value)
-	if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && !Number.isNaN(Date.parse(text))) {
-		return new Date(text).toLocaleDateString(intlLocale(locale), {
-			...(month ? {} : { day: 'numeric' }),
-			month: 'long',
-			year: 'numeric',
-		})
-	}
-	return text
+}
+
+/**
+ * @param {object} given The options given.
+ * @param {string} key The option.
+ * @param {unknown} fallback The value when the option is undefined.
+ * @return {unknown} The option, or the fallback when it is undefined.
+ */
+function optionOr(given, key, fallback) {
+	return given[key] === undefined ? fallback : given[key]
+}
+
+/**
+ * @param {string} template The template.
+ * @return {Array<string>} Its sentences, trimmed, without empty ones.
+ */
+function sentencesOf(template) {
+	return String(template || '')
+		.split(/(?<=[.!?])\s+/)
+		.map((sentence) => sentence.trim())
+		.filter(Boolean)
 }
 
 /**
@@ -80,17 +147,18 @@ function words(value, locale, mark = false, month = false) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  */
-export function fillTemplate(
-	template,
-	record,
-	{ whenEmpty = {}, fields = null, locale = 'nl', marks = [], months = [] } = {},
-) {
-	return String(template || '')
-		.split(/(?<=[.!?])\s+/)
-		.map((sentence) => sentence.trim())
-		.filter(Boolean)
+export function fillTemplate(template, record, options) {
+	const { whenEmpty, fields, locale, marks, months } = templateOptions(options)
+	return sentencesOf(template)
 		.map((sentence) =>
-			filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }),
+			filledSentence(sentence, {
+				record,
+				whenEmpty,
+				fields,
+				locale,
+				marks,
+				months,
+			}),
 		)
 		.filter((sentence) => sentence !== null)
 }
@@ -103,21 +171,24 @@ export function fillTemplate(
  * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} context The record, the words per empty field, the projected fields, the page language, the fields written as a mark and the dates written as month and year.
  * @return {string|null} The sentence to show, or null.
  */
-function filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }) {
+function filledSentence(
+	sentence,
+	{ record, whenEmpty, fields, locale, marks, months },
+) {
 	const names = [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1])
 	if (Array.isArray(fields) && names.some((name) => !fields.includes(name))) {
 		return null
 	}
 	const asMark = (name) => Array.isArray(marks) && marks.includes(name)
 	const asMonth = (name) => Array.isArray(months) && months.includes(name)
-	const empty = names.find((name) => words(record?.[name], locale) === '')
+	const empty = names.find((name) => words(record?.[name], { locale }) === '')
 	if (empty !== undefined) {
 		return typeof whenEmpty?.[empty] === 'string' && whenEmpty[empty] !== ''
 			? whenEmpty[empty]
 			: null
 	}
 	return sentence.replace(PLACEHOLDER, (_, name) =>
-		words(record?.[name], locale, asMark(name), asMonth(name)),
+		words(record?.[name], { locale, mark: asMark(name), month: asMonth(name) }),
 	)
 }
 
@@ -152,12 +223,16 @@ export function ctaLabel(label, title) {
 export function recordLabel(block, open) {
 	const label = ctaLabel(block?.label, open.title)
 	const names = [...label.matchAll(PLACEHOLDER)].map((match) => match[1])
-	const empty = names.some((name) => words(open.record?.[name], 'nl') === '')
+	const empty = names.some(
+		(name) => words(open.record?.[name], { locale: 'nl' }) === '',
+	)
 	if (empty && block?.labelWhenEmpty) {
 		return block.labelWhenEmpty
 	}
 	return label
-		.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], 'nl'))
+		.replace(PLACEHOLDER, (_, name) =>
+			words(open.record?.[name], { locale: 'nl' }),
+		)
 		.replace(/\s+/g, ' ')
 		.trim()
 }

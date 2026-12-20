@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The own account card (board conduction/PtTeam): initials in a hexagon, the
+// name, the organisation and the account's e-mail address, read-only.
+//
+// @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import strings from '../src/site/components/mijn/strings.js'
+import {
+	accountCard,
+	contactFields,
+	initialsOf,
+} from '../src/site/widgets/nlOwnAccount/account.js'
+import { metaOf } from '../src/site/widgets/nlOwnAccount/meta.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+test('the initials are the first and the last word', () => {
+	assert.equal(initialsOf('Fatima el Idrissi'), 'FI')
+	assert.equal(initialsOf('  bram  '), 'B')
+	assert.equal(initialsOf(''), '')
+})
+
+test('the card reads the own details and the organisation', () => {
+	assert.deepEqual(
+		accountCard(
+			{ displayName: 'Fatima el Idrissi', email: 'f.elidrissi@zuiddrecht.nl' },
+			{ organisationName: 'Gemeente Zuiddrecht' },
+		),
+		{
+			name: 'Fatima el Idrissi',
+			initials: 'FI',
+			subline: 'Gemeente Zuiddrecht',
+			email: 'f.elidrissi@zuiddrecht.nl',
+		},
+	)
+	assert.equal(accountCard({ displayName: '' }, {}), null)
+	assert.equal(accountCard({ displayName: '999999990' }, {}), null)
+	assert.equal(accountCard(null, null), null)
+	assert.equal(accountCard({ displayName: 'Sanne' }, null).email, '')
+})
+
+test('the widget is registered, signed-in only, and draws the board card', () => {
+	assert.equal(metaOf.key, 'nlOwnAccount')
+	assert.equal(metaOf.scope, 'signedIn')
+	assert.match(read('src/site/widgets/index.js'), /nlOwnAccount: ownAccountMeta/)
+	assert.match(read('src/site/widgets/loaders.js'), /nlOwnAccount: \(\) => import/)
+	assert.match(read('src/site/widgets/coverage.js'), /key: 'nlOwnAccount'/)
+	const vue = read('src/site/widgets/nlOwnAccount/NlOwnAccount.vue')
+	assert.match(vue, /width: 96px;\s*height: 111px;/)
+	assert.match(vue, /readonly/)
+	assert.match(vue, /getDetails/)
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		assert.ok(strings[lang]["Comes from your organisation's account."], lang)
+		assert.ok(strings[lang]['E-mail address'], lang)
+	}
+	assert.equal(
+		strings.nl["Comes from your organisation's account."],
+		'Komt uit het account van je organisatie.',
+	)
+})
+
+test('Mijn Conduction puts the account card above the team on /team in both languages', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const pages = (site.pages || []).filter((page) => page.route === '/team')
+	assert.ok(pages.length >= 2)
+	for (const page of pages) {
+		const widgets = page.body.widgets
+		const account = widgets.find((w) => w.widgetKey === 'nlOwnAccount')
+		const team = widgets.find((w) => w.widgetKey === 'nlOwnTeam')
+		assert.ok(account, page.locale)
+		assert.ok(account.gridY < team.gridY, page.locale)
+	}
+})
+
+test('the card adds the job and outage phone the operator keeps, read-only (REQ-COU-005)', () => {
+	const ownCard = {
+		fields: [
+			{ key: 'name', value: 'Fatima', source: 'organisation', readOnly: true },
+			{
+				key: 'email',
+				value: 'f@example.org',
+				source: 'organisation',
+				readOnly: true,
+			},
+			{ key: 'job', value: ' Beheerder ', source: 'contact', readOnly: true },
+			{ key: 'outagePhone', value: '', source: 'contact', readOnly: true },
+		],
+	}
+	assert.deepEqual(contactFields(ownCard), [{ key: 'job', value: 'Beheerder' }])
+	assert.deepEqual(contactFields(null), [])
+	assert.deepEqual(contactFields({ fields: 'x' }), [])
+	const vue = read('src/site/widgets/nlOwnAccount/NlOwnAccount.vue')
+	assert.match(vue, /fetchOwnCard/)
+	assert.match(
+		read('src/shared/portalApi.js'),
+		/async fetchOwnCard\(\)[\s\S]*?\/team\/me/,
+	)
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		assert.ok(strings[lang].Job, lang)
+		assert.ok(strings[lang]['Phone for outages'], lang)
+		assert.ok(
+			strings[lang][
+				'Kept by your contact at the operator. Ask them to change it.'
+			],
+			lang,
+		)
+	}
+})

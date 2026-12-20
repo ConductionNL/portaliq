@@ -90,7 +90,18 @@ export function isOpenEnded(config, values) {
 	if (!open || typeof open.field !== 'string' || !Array.isArray(open.values)) {
 		return false
 	}
-	return open.values.includes(String((values || {})[open.field] ?? ''))
+	return open.values.includes(answerOf(values, open.field))
+}
+
+/**
+ * The typed answer of a field, '' when it has none.
+ *
+ * @param {Record<string, string>|null} values The typed values.
+ * @param {string} field The field.
+ * @return {string} The answer.
+ */
+function answerOf(values, field) {
+	return String((values || {})[field] ?? '')
 }
 
 /**
@@ -142,6 +153,17 @@ export function rangeErrors(action, values, errors, words) {
 }
 
 /**
+ * Whether the last day is a real day before the first day.
+ *
+ * @param {string} first The first day.
+ * @param {string} last The last day.
+ * @return {boolean} True when both are days and the last is earlier.
+ */
+function isBackwards(first, last) {
+	return ISO_DAY.test(first) && ISO_DAY.test(last) && last < first
+}
+
+/**
  * The refusal of a last day before the first day, or undefined.
  *
  * @param {Record<string, string>} values The typed values.
@@ -152,9 +174,9 @@ export function rangeErrors(action, values, errors, words) {
  * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
  */
 function orderError(values, { start, end }, { translate, labelOf }) {
-	const first = String((values || {})[start] ?? '')
-	const last = String((values || {})[end] ?? '')
-	if (!ISO_DAY.test(first) || !ISO_DAY.test(last) || last >= first) {
+	const first = answerOf(values, start)
+	const last = answerOf(values, end)
+	if (!isBackwards(first, last)) {
 		return undefined
 	}
 	return translate('{field}: the last day cannot be before the first day.', {
@@ -176,8 +198,8 @@ function orderError(values, { start, end }, { translate, labelOf }) {
 export function rangeAnswer(config, values, { first, textOf, until }) {
 	const end = rangeEndOf(config)
 	const firstText = textOf(first)
-	const last = end === '' ? '' : String((values || {})[end] ?? '')
-	if (last === '' || last === String((values || {})[first] ?? '')) {
+	const last = end === '' ? '' : answerOf(values, end)
+	if (last === '' || last === answerOf(values, first)) {
 		return firstText
 	}
 	return `${firstText} ${until} ${textOf(end)}`

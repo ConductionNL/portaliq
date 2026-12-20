@@ -17,14 +17,16 @@
 // newest first with who wrote them, none dropped.
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import {
+	askBlockForRow,
 	askBlockOf,
 	newestMessagesFirst,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
@@ -153,6 +155,22 @@ test('the ask button is a cta that carries the open case, worded per language', 
 	assert.equal(askBlockOf(null, nl), null)
 })
 
+test('on a list page the ask button follows the picked row, and waits for one', () => {
+	const block = { askAction: 'replyToRequest', askLabel: 'Reageren' }
+	assert.deepEqual(askBlockForRow(block, nl, 'T-2026-0871'), {
+		type: 'cta',
+		action: 'replyToRequest',
+		withRecord: true,
+		label: 'Reageren',
+		record: 'T-2026-0871',
+	})
+	assert.equal(askBlockForRow(block, nl, 42).record, '42')
+	assert.equal(askBlockForRow(block, nl, ''), null, 'no row picked, no ask')
+	assert.equal(askBlockForRow(block, nl, null), null)
+	assert.equal(askBlockForRow(block, nl, undefined), null)
+	assert.equal(askBlockForRow({ type: 'messages' }, nl, 'x'), null)
+})
+
 test('messages run newest first, undated ones last, none dropped or changed', () => {
 	const given = [{ id: 'undated', body: 'x' }, ...MESSAGES]
 	const copy = structuredClone(given)
@@ -210,4 +228,25 @@ test('a case without messages says so; a failed read says it failed', async () =
 	await block.load()
 	assert.equal(block.failed, true)
 	assert.equal(block.answer, null)
+})
+
+test('a messages block that keeps its ask open asks with an open cta', () => {
+	const nl = mijnTranslator(null, 'nl')
+	const block = { askAction: 'replyToRequest', askLabel: 'Je antwoord', askOpen: true }
+	assert.equal(askBlockOf(block, nl).open, true)
+	assert.equal(askBlockForRow(block, nl, 'r1').open, true)
+	assert.equal(askBlockForRow(block, nl, 'r1').record, 'r1')
+	assert.equal('open' in askBlockOf({ askAction: 'replyToRequest' }, nl), false)
+})
+
+test('the page puts an open reply form under the messages, a closed ask above them', () => {
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	const list = page.indexOf('<MessagesBlock')
+	const above = page.indexOf('item.action && !askBelow(item) && askBlock(item)')
+	const below = page.indexOf('item.action && askBelow(item) && askBlock(item)')
+	assert.ok(above > 0 && above < list, 'the closed ask stands above the messages')
+	assert.ok(below > list, 'the open reply form stands under the messages')
+	const action = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
+	assert.match(action, /v-if="!block\.headOpens && !alwaysOpen"/)
+	assert.match(action, /v-if="open \|\| alwaysOpen"/)
 })

@@ -1,0 +1,210 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The client portal boards draw every own-area page with an eyebrow above
+// its title and a lede under it (conduction/PtDocuments, PtMessages,
+// commonground/PtInvoices). A portal words them in `pageHeads`.
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { headActions, headIconPath, pageHeadFor } from '../src/site/lib/pageHead.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const heads = {
+	inbox: {
+		eyebrow: 'Berichten',
+		lede: 'Gesprekken met je team.',
+		translations: { en: { lede: 'Conversations with your team.' } },
+	},
+	'pipelinq:contracts': { lede: 'Je contract.' },
+	empty: { eyebrow: '  ' },
+}
+
+test('a special section finds its head by its section, an app page by its key', () => {
+	assert.deepEqual(
+		pageHeadFor(heads, { key: '__inbox__', special: 'inbox' }, 'nl'),
+		{ eyebrow: 'Berichten', lede: 'Gesprekken met je team.' },
+	)
+	assert.deepEqual(pageHeadFor(heads, { key: 'pipelinq:contracts' }, 'nl'), {
+		eyebrow: '',
+		lede: 'Je contract.',
+	})
+})
+
+test('the page language wins per word, by locale or by language', () => {
+	assert.deepEqual(pageHeadFor(heads, { special: 'inbox' }, 'en-GB'), {
+		eyebrow: 'Berichten',
+		lede: 'Conversations with your team.',
+	})
+})
+
+test('a head button may name an icon: a known name draws its path, anything else nothing', () => {
+	const actions = pageHeadFor(
+		{
+			t: {
+				actions: [
+					{ action: 'export', label: 'Exporteren', icon: 'Upload' },
+					{ action: 'createRequest', label: 'Nieuw ticket', icon: 'Plus', tone: 'primary' },
+					{ action: 'a', label: 'A', icon: 'not-a-name' },
+					{ action: 'b', label: 'B', icon: 'Unknown' },
+				],
+			},
+		},
+		{ key: 't' },
+		'nl',
+	).actions
+	assert.deepEqual(
+		actions.map((one) => one.icon),
+		['Upload', 'Plus', undefined, 'Unknown'],
+	)
+	assert.match(headIconPath(actions[0]), /^M9,16V10H5L12,3/)
+	assert.match(headIconPath(actions[1]), /^M19,13H13V19/)
+	assert.equal(headIconPath(actions[2]), '')
+	assert.equal(headIconPath(actions[3]), '')
+	assert.equal(headIconPath({ icon: 'constructor' }), '')
+	assert.equal(headIconPath(null), '')
+})
+
+test('no heads, no entry, an unknown page or only blanks give null', () => {
+	assert.equal(pageHeadFor(null, { special: 'inbox' }, 'nl'), null)
+	assert.equal(pageHeadFor(heads, null, 'nl'), null)
+	assert.equal(pageHeadFor(heads, { key: 'shillinq:salesInvoices' }, 'nl'), null)
+	assert.equal(pageHeadFor(heads, { key: 'empty' }, 'nl'), null)
+})
+
+test('a head carries its buttons in the page language, a known tone, none without action or words', () => {
+	const own = {
+		eyebrow: 'Tickets',
+		actions: [
+			{
+				action: 'createRequest',
+				label: 'Storing melden',
+				labels: { en: 'Report an outage' },
+				tone: 'danger',
+			},
+			{ action: 'createRequest', label: 'Ticket aanmaken', tone: 'loud' },
+			{ action: '', label: 'No action' },
+			{ action: 'createRequest', label: '  ' },
+			null,
+		],
+	}
+	assert.deepEqual(
+		pageHeadFor({ 'pipelinq:x': own }, { key: 'pipelinq:x' }, 'en-GB').actions,
+		[
+			{ action: 'createRequest', label: 'Report an outage', tone: 'danger' },
+			{ action: 'createRequest', label: 'Ticket aanmaken', tone: 'secondary' },
+		],
+	)
+	assert.deepEqual(
+		pageHeadFor(
+			{ only: { actions: [{ action: 'a', label: 'A', tone: 'primary' }] } },
+			{ key: 'only' },
+			'nl',
+		),
+		{
+			eyebrow: '',
+			lede: '',
+			actions: [{ action: 'a', label: 'A', tone: 'primary' }],
+		},
+	)
+	assert.deepEqual(headActions('not a list', 'nl'), [])
+	assert.equal('actions' in pageHeadFor(heads, { special: 'inbox' }, 'nl'), false)
+})
+
+test('AccountArea draws the head buttons beside the words, opening the page call to action', () => {
+	const vue = read('src/site/components/AccountArea.vue')
+	const words = vue.indexOf('class="pq-account__head-words"')
+	const lede = vue.indexOf('data-testid="site-account-lede"', words)
+	const buttons = vue.indexOf('data-testid="site-account-head-actions"', lede)
+	assert.ok(words > 0 && lede > words && buttons > lede)
+	assert.match(vue, /page\.openFromAction\(action\)/)
+	assert.match(vue, /ref="page"/)
+})
+
+test('AccountArea draws the eyebrow above the title and the lede under it', () => {
+	const vue = read('src/site/components/AccountArea.vue')
+	const eyebrow = vue.indexOf('data-testid="site-account-eyebrow"')
+	const title = vue.indexOf('data-testid="site-account-title"', eyebrow)
+	const lede = vue.indexOf('data-testid="site-account-lede"', title)
+	assert.ok(eyebrow > 0 && title > eyebrow && lede > title)
+})
+
+const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
+for (const [site, keys] of [
+	[
+		'mijn-conduction',
+		[
+			'inbox',
+			'pipelinq:contracts',
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
+	],
+	[
+		'mijn-commonground',
+		[
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
+	],
+]) {
+	test(`${site} words its page heads with "je", in Dutch and English`, () => {
+		const own = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.pageHeads
+		assert.deepEqual(Object.keys(own), keys)
+		for (const head of Object.values(own)) {
+			assert.ok(head.lede && head.translations.en.lede)
+			assert.doesNotMatch(head.lede, formal)
+			assert.doesNotMatch(head.lede, /—/)
+		}
+	})
+}
+
+test('an own-area eyebrow names the signed-in organisation as the boards draw it', () => {
+	const vue = readFileSync(
+		new URL('../src/site/components/AccountArea.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(
+		vue,
+		/eyebrowLine\(\s*head\.eyebrow,\s*this\.session\?\.organisationName/,
+	)
+	const conduction = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	).portal.pageHeads
+	assert.equal(conduction.inbox.eyebrow, 'Berichten · {organisationName}')
+	assert.equal(
+		conduction['pipelinq:contracts'].eyebrow,
+		'Documenten · {organisationName}',
+	)
+	assert.equal(
+		conduction['shillinq:salesInvoices'].eyebrow,
+		'Facturen · {organisationName}',
+	)
+	assert.equal(
+		conduction['pipelinq:organisationRequests'].eyebrow,
+		'Support · {organisationName}',
+	)
+	const commonground = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	).portal.pageHeads
+	assert.equal(commonground['pipelinq:organisationRequests'].eyebrow, 'Tickets')
+	// Board commonground/PtEnvironment: the environment page's eyebrow.
+	assert.equal(
+		commonground['stackiq:clientEnvironments'].eyebrow,
+		'Omgeving en apps',
+	)
+	assert.equal(
+		commonground['stackiq:clientEnvironments'].translations.en.eyebrow,
+		'Environment and apps',
+	)
+})

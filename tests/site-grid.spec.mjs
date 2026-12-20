@@ -257,7 +257,7 @@ test('the rows on a band form a run of their own tone; without bands the runs ar
 
 test('the grid paints a toned run edge to edge on its container and only the main region gets the bands', () => {
 	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
-	assert.match(grid, /runsFor\(this\.widgets, \(key, widget\) => this\.isBand\(key, widget\), this\.rowBands\)/)
+	assert.match(grid, /runsFor\(\s*this\.widgets,\s*\(key, widget\) => this\.isBand\(key, widget\),\s*this\.rowBands,?\s*\)/)
 	assert.match(grid, /pq-row-band--\$\{run\.tone\}/)
 	assert.match(grid, /\.pq-row-band--primary-light \{[^}]*var\(--nldesign-color-primary-light/)
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
@@ -273,4 +273,17 @@ test('a page names the room between its columns, 0 to 160 pixels', () => {
 	assert.equal(columnGapOf({ columnGap: 'wide' }), null)
 	assert.equal(columnGapOf({}), null)
 	assert.equal(columnGapOf(null), null)
+})
+
+// Board commonground/PtSignIn: the sign-in band in two halves, yellow and blue.
+test('a band may split the window in two tones the set names', () => {
+	assert.deepEqual(rowBandsOf({ bands: [{ from: 0, to: 4, tone: 'split' }] }), [{ from: 0, to: 4, tone: 'split' }])
+	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
+	assert.match(grid, /\.pq-row-band--split::before \{[\s\S]*?--nldesign-website-band-split-start[\s\S]*?--nldesign-website-band-split-end/)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-commonground.json'), 'utf8'))
+	assert.ok(site.portal.tokens['--nldesign-website-band-split-start'])
+	assert.ok(site.portal.tokens['--nldesign-website-band-split-end'])
+	for (const page of site.pages.filter((p) => p.route === '/')) {
+		assert.deepEqual(page.body.bands, [{ from: 0, to: 4, tone: 'split' }], page.locale)
+	}
 })

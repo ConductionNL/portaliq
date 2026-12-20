@@ -38,24 +38,36 @@ test.use({
  * @param request The request fixture.
  */
 async function ensureSite(request: APIRequestContext): Promise<void> {
-	const site = await request.get(`/index.php/apps/portaliq/api/content/site?portal=${PORTAL}`)
+	const site = await request.get(
+		`/index.php/apps/portaliq/api/content/site?portal=${PORTAL}`,
+	)
 	if (site.ok() && (await site.json()).slug === PORTAL) {
 		return
 	}
-	const res = await request.post(`/index.php/apps/portaliq/api/example-sites/${PORTAL}/install`, {
-		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
-	})
+	const res = await request.post(
+		`/index.php/apps/portaliq/api/example-sites/${PORTAL}/install`,
+		{
+			headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(res.ok(), `example site ${PORTAL} must install`).toBeTruthy()
 }
 
-test('"Storing buiten kantoortijd?" reads light on the primary colour, its two links outlined buttons on one line', async ({ page, request }) => {
+test('"Storing buiten kantoortijd?" reads light on the primary colour, its two links outlined buttons on one line', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::storing-buiten-kantoortijd
 	await ensureSite(request)
 	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}`)
 
-	const card = page.locator('.nl-link-list--inverse').filter({ hasText: 'Storing buiten kantoortijd?' })
+	const card = page
+		.locator('.nl-link-list--inverse')
+		.filter({ hasText: 'Storing buiten kantoortijd?' })
 	await expect(card).toHaveCount(1)
-	const heading = card.getByRole('heading', { name: 'Storing buiten kantoortijd?' })
+	const heading = card.getByRole('heading', {
+		name: 'Storing buiten kantoortijd?',
+	})
 	const intro = card.locator('.nl-link-list__intro')
 	const links = card.getByRole('link')
 	await expect(heading).toBeVisible()
@@ -67,7 +79,8 @@ test('"Storing buiten kantoortijd?" reads light on the primary colour, its two l
 		const probe = document.createElement('div')
 		document.body.appendChild(probe)
 		probe.style.color = 'var(--nldesign-color-primary-text)'
-		probe.style.backgroundColor = 'var(--nldesign-color-primary-hover, var(--nldesign-color-primary))'
+		probe.style.backgroundColor =
+			'var(--nldesign-color-primary-hover, var(--nldesign-color-primary))'
 		const style = getComputedStyle(probe)
 		const out = { text: style.color, ground: style.backgroundColor }
 		probe.remove()
@@ -75,10 +88,15 @@ test('"Storing buiten kantoortijd?" reads light on the primary colour, its two l
 	})
 	expect(set.ground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
 
-	const ground = await card.evaluate((element) => getComputedStyle(element).backgroundColor)
+	const ground = await card.evaluate(
+		(element) => getComputedStyle(element).backgroundColor,
+	)
 	expect(ground, 'the card stands on the primary colour').toBe(set.ground)
 	for (const part of [heading, intro, links.nth(0), links.nth(1)]) {
-		expect(await part.evaluate((element) => getComputedStyle(element).color), 'light text').toBe(set.text)
+		expect(
+			await part.evaluate((element) => getComputedStyle(element).color),
+			'light text',
+		).toBe(set.text)
 	}
 	expect(set.text, 'the text is not the ground').not.toBe(set.ground)
 
@@ -86,7 +104,12 @@ test('"Storing buiten kantoortijd?" reads light on the primary colour, its two l
 	for (const link of [links.nth(0), links.nth(1)]) {
 		const edge = await link.evaluate((element) => {
 			const style = getComputedStyle(element)
-			return { width: Number.parseFloat(style.borderTopWidth), style: style.borderTopStyle, colour: style.borderTopColor, ground: style.backgroundColor }
+			return {
+				width: Number.parseFloat(style.borderTopWidth),
+				style: style.borderTopStyle,
+				colour: style.borderTopColor,
+				ground: style.backgroundColor,
+			}
 		})
 		expect(edge.width).toBeGreaterThanOrEqual(1)
 		expect(edge.style).toBe('solid')

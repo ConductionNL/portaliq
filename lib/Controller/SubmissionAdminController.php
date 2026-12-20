@@ -91,7 +91,7 @@ class SubmissionAdminController extends Controller {
 			return $refusal;
 		}
 
-		$record = $this->reader->find(id: $id);
+		$record = $this->reader->byId(id: $id);
 		if ($record === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}

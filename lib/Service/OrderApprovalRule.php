@@ -100,6 +100,6 @@ class OrderApprovalRule {
 	 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-approval-in-a-ticket-places-the-order-req-cpo-005
 	 */
 	public function mayApprove(array $team, string $orderedBy, string $approver): bool {
-		return in_array($approver, $this->approvers($team, $orderedBy), true);
+		return in_array($approver, $this->approvers(team: $team, orderedBy: $orderedBy), true);
 	}//end mayApprove()
 }//end class

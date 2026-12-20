@@ -43,7 +43,6 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\CitizenCaseDocumentsInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenDocumentUploadInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWritableSetResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\CitizenWriteConfigNormaliserInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWriteRecorderInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWriteThrottleInterface;
 use OCA\Portaliq\Kernel\Contracts\MandatedCaseReaderInterface;
@@ -51,16 +50,17 @@ use OCA\Portaliq\Kernel\Contracts\PortalBranchScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileWriterInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalMandateServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalPartyTreeResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
+use OCA\Portaliq\Service\CasePageAnswer;
 use OCA\Portaliq\Service\CasePageReaders;
+use OCA\Portaliq\Service\Identity\CaseActingAs;
+use OCA\Portaliq\Service\Identity\CaseRefusals;
+use OCA\Portaliq\Service\Identity\CaseWriteContext;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CitizenCaseProjection;
-use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -71,7 +71,6 @@ use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
 
 /**
  * Serves and accepts the writes a citizen may make on their own case.
@@ -87,24 +86,26 @@ use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   -- see ExcessiveParameterList.
  */
 class CitizenCaseController extends Controller implements PortalProtected {
+	/**
+	 * Builds the data and events of a write.
+	 *
+	 * @var CaseWriteData
+	 */
+	private readonly CaseWriteData $data;
 
 	/**
-	 * The field names a citizen write declaration may configure, with the
-	 * name used when it does not.
+	 * The refusal responses of a write.
 	 *
-	 * @var array<string, string>
+	 * @var CaseRefusals
 	 */
-	private const WRITE_CONFIG_DEFAULTS = [
-		'statusField' => 'status',
-		'recordField' => 'portalWrites',
-	];
-	/**
-	 * The lazily built action lookup, see writeActions().
-	 *
-	 * @var CitizenWriteActionFinder|null
-	 */
-	private ?CitizenWriteActionFinder $writeActions = null;
+	private readonly CaseRefusals $refusals;
 
+	/**
+	 * Resolves the context a write runs in.
+	 *
+	 * @var CaseWriteContext
+	 */
+	private readonly CaseWriteContext $writeContext;
 
 	/**
 	 * Constructor.
@@ -120,12 +121,10 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @param CitizenWriteRecorderInterface $recorder Records and announces the write.
 	 * @param CitizenWriteThrottleInterface $throttle Counts writes per identity and per case.
 	 * @param CitizenDocumentUploadInterface $upload Reads and names the citizen's document.
-	 * @param PortalMandateServiceInterface $mandates The mandates the identity holds.
-	 * @param PortalPartyTreeResolverInterface $tree How far a mandate reaches.
+	 * @param CaseActingAs $acting Works out the mandate and entity a write acts under.
 	 * @param IL10N $l10n The sentences a refusal is given with.
 	 * @param LoggerInterface $logger Records the cause of a translated failure.
 	 * @param CitizenCaseDocumentsInterface $documents Lists and opens the documents on the case.
-	 * @param MandatePartiesInterface $mandateParties The MandateParties helper.
 	 * @param MandatedCaseReaderInterface|null $mandatedCases Reads a case listed under a
 	 *                                               mandate (cases-my-cases-page).
 	 *                                               Absent opens only own cases.
@@ -144,17 +143,25 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		private readonly CitizenWriteRecorderInterface $recorder,
 		private readonly CitizenWriteThrottleInterface $throttle,
 		private readonly CitizenDocumentUploadInterface $upload,
-		private readonly PortalMandateServiceInterface $mandates,
-		private readonly PortalPartyTreeResolverInterface $tree,
+		private readonly CaseActingAs $acting,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly CitizenCaseDocumentsInterface $documents,
-		private readonly MandatePartiesInterface $mandateParties,
 		private readonly ?MandatedCaseReaderInterface $mandatedCases = null,
 		private readonly PortalBranchScopeInterface $branches = new PortalBranchScope(),
 		private readonly CasePageReaders $pages = new CasePageReaders(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->data     = new CaseWriteData(recorder: $recorder);
+		$this->refusals = new CaseRefusals(l10n: $l10n, logger: $logger);
+		$this->writeContext = new CaseWriteContext(
+			reader: $reader,
+			writableSet: $writableSet,
+			branches: $branches,
+			actions: new CitizenWriteActionFinder(registry: $registry),
+			l10n: $l10n,
+			refusals: $this->refusals
+		);
 	}//end __construct()
 
 	/**
@@ -190,84 +197,15 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		}
 
 		$visible = $this->projected(context: $context, case: $context['case']);
-		return new JSONResponse([
-			'case' => $visible,
-			'writableSet' => $context['set'],
-			// What the portal may offer about ending this request, resolved
-			// from the case type rather than from any list the portal keeps
-			// (withdrawing-your-own-case REQ-WOC-001).
-			'withdrawal' => $this->writableSet->withdrawal(
-				action: $context['action'],
-				case: $context['case'],
-				closedField: (string)($context['closedField'] ?? '')
-			),
-			'documents' => $this->documents->listFor(context: $context, register: $register, schema: $schema, id: $id),
-			'documentsLabel' => (string)($context['documents']['label'] ?? ''),
-			// The open questions of the case's app on this case, each with the
-			// row action that answers it (woo-dossier-in-my-cases REQ-WDM-001).
-			'questions' => $this->openQuestions(context: $context),
-			// The create actions a contribution places on this case, open or closed
-			// as the server reckons it (case-page-objection-and-complaint REQ-COC-002).
-			'caseActions' => $this->caseActionsFor(context: $context, register: $register, schema: $schema),
-			// Which projected fields hold the public outcome and its explanation
-			// (case-outcome-on-the-case-page REQ-COC-001); the page shows them
-			// only once the case has ended.
-			'outcome' => ($context['outcome'] ?? null),
-			// What buildiq's page layout shows on this case, asked as the
-			// visitor (competitor-parity-2026-09 17.3); null renders as today.
-			'layout' => $this->pages->pageLayout?->forCase(
-				target: ['register' => $register, 'schema' => $schema, 'id' => $id],
-				case: $context['case'],
-				visible: $visible
-			),
-		]);
+		$answer = new CasePageAnswer(
+			writableSet: $this->writableSet,
+			documents: $this->documents,
+			registry: $this->registry,
+			pages: $this->pages
+		);
+
+		return new JSONResponse($answer->build(context: $context, visible: $visible, target: ['register' => $register, 'schema' => $schema, 'id' => $id]));
 	}//end show()
-
-	/**
-	 * The create actions placed on this case's page; none without the resolver.
-	 *
-	 * @param array<string, mixed> $context  The resolved case context.
-	 * @param string               $register The case's register.
-	 * @param string               $schema   The case's schema.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-case-page-objection-and-complaint/specs/citizen-case-objection-and-complaint/spec.md#requirement-the-case-page-offers-the-actions-the-server-lists-req-coc-002
-	 */
-	private function caseActionsFor(array $context, string $register, string $schema): array {
-		if ($this->pages->caseActions === null) {
-			return [];
-		}
-
-		return $this->pages->caseActions->forCase(
-			contributions: (array)($this->registry->aggregateFor($context['subject'])['contributions'] ?? []),
-			register: $register,
-			schema: $schema,
-			case: $context['case']
-		);
-	}//end caseActionsFor()
-
-	/**
-	 * The open questions on the case, each with its answer action; none without the reader.
-	 *
-	 * @param array<string, mixed> $context The resolved case context.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-woo-dossier-in-my-cases/specs/citizen-writes-on-their-own-case/spec.md#requirement-the-open-question-is-answered-on-the-case-page-req-wdm-001
-	 */
-	private function openQuestions(array $context): array {
-		if ($this->pages->questions === null) {
-			return [];
-		}
-
-		return $this->pages->questions->forCase(
-			subject: $context['subject'],
-			contributions: (array)($this->registry->aggregateFor($context['subject'])['contributions'] ?? []),
-			app: (string)$context['app'],
-			case: $context['case']
-		);
-	}//end openQuestions()
 
 	/**
 	 * Open one document the case screen listed. The id picks among what this
@@ -317,7 +255,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $write;
 		}
 
-		$refusal = $this->amendmentWindowRefusal(set: $write->context['set']);
+		$refusal = $this->refusals->amendmentWindow(set: $write->context['set']);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -353,25 +291,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end writableCase()
 
 	/**
-	 * The refusal when the amendment window is closed, else null.
-	 *
-	 * @param array<string, mixed> $set The resolved writable set.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function amendmentWindowRefusal(array $set): ?JSONResponse {
-		if (($set['window']['open'] ?? false) === true) {
-			return null;
-		}
-
-		return $this->refuse(
-			message: (string)($set['window']['reason'] ?? ''),
-			slug: 'amendment-window-closed',
-			status: Http::STATUS_CONFLICT
-		);
-	}//end amendmentWindowRefusal()
-
-	/**
 	 * The fields the request changes, or the refusal when one is not writable
 	 * or none is named.
 	 *
@@ -385,7 +304,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $submitted;
 		}
 
-		return $this->refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('There is nothing to change.'),
 			slug: 'nothing-to-change',
 			status: Http::STATUS_BAD_REQUEST
@@ -415,7 +334,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $write;
 		}
 
-		$refusal = $this->documentsClosedRefusal(set: $write->context['set']);
+		$refusal = $this->refusals->documentsClosed(set: $write->context['set']);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -429,25 +348,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end addDocument()
 
 	/**
-	 * The refusal when the case takes no documents now, else null.
-	 *
-	 * @param array<string, mixed> $set The resolved writable set.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function documentsClosedRefusal(array $set): ?JSONResponse {
-		if (($set['documents']['open'] ?? false) === true) {
-			return null;
-		}
-
-		return $this->refuse(
-			message: (string)($set['documents']['reason'] ?? ''),
-			slug: 'documents-closed',
-			status: Http::STATUS_CONFLICT
-		);
-	}//end documentsClosedRefusal()
-
-	/**
 	 * The uploaded `file`, or the refusal when there is none.
 	 *
 	 * @return array{name: string, content: string}|JSONResponse
@@ -458,7 +358,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $upload;
 		}
 
-		return $this->refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('There is no file to add.'),
 			slug: 'no-file',
 			status: Http::STATUS_BAD_REQUEST
@@ -476,7 +376,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	private function attachDocument(CaseWriteRun $write, array $upload): JSONResponse {
 		$attached = $this->attachedUpload(write: $write, upload: $upload);
 		if ($attached === null) {
-			return $this->refuse(
+			return $this->refusals->refuse(
 				message: $this->l10n->t('The document could not be added. Please try again.'),
 				slug: 'document-not-added',
 				status: Http::STATUS_BAD_GATEWAY
@@ -485,7 +385,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 
 		$write->act        = PortalClientWriteEvent::ACT_DOCUMENT;
 		$write->occurredAt = $this->recorder->now();
-		$this->announceWrite(write: $write, fields: [(string)($attached['name'] ?? '')]);
+		$this->data->announceWrite(write: $write, fields: [(string)($attached['name'] ?? '')]);
 
 		return new JSONResponse(['document' => $attached]);
 	}//end attachDocument()
@@ -565,7 +465,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $withdrawal;
 		}
 
-		return $this->refuse(
+		return $this->refusals->refuse(
 			message: (string)($withdrawal['reason'] ?? ''),
 			slug: 'withdrawal-not-open',
 			status: Http::STATUS_CONFLICT
@@ -584,18 +484,18 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 */
 	private function applyWithdrawal(CaseWriteRun $write, array $withdrawal): JSONResponse {
 		$change = $this->startWithdrawal(write: $write, withdrawal: $withdrawal);
-		$data   = $this->withdrawalData(write: $write, withdrawal: $change);
+		$data   = $this->data->withdrawalData(write: $write, withdrawal: $change);
 		try {
 			$updated = $this->updateCase(write: $write, data: $data);
 		} catch (\Throwable $e) {
-			return $this->withdrawalNotSaved(error: $e);
+			return $this->refusals->withdrawalNotSaved(error: $e);
 		}
 
 		if ($updated === null) {
-			return $this->caseNotYours();
+			return $this->refusals->caseNotYours();
 		}
 
-		$this->announceWithdrawal(write: $write, withdrawal: $change);
+		$this->data->announceWithdrawal(write: $write, withdrawal: $change);
 
 		return $this->withdrawnAnswer(write: $write, updated: $updated);
 	}//end applyWithdrawal()
@@ -617,86 +517,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			reason: trim((string)$this->request->getParam('reason', ''))
 		);
 	}//end startWithdrawal()
-
-	/**
-	 * What a withdrawal writes: the declared status, the moment and the
-	 * reason, then the record of the change beside the answers.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal being written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withdrawalData(CaseWriteRun $write, CaseWithdrawal $withdrawal): array {
-		$statusField = $this->writeConfigField(write: $write, key: 'statusField');
-		// The status is the case app's, whatever the body says: the request's
-		// own `status` is never read here, so there is nothing to tamper with.
-		$data = [
-			$statusField => $withdrawal->status,
-			'withdrawnAt' => $write->occurredAt,
-			'withdrawalReason' => $withdrawal->reason,
-		];
-		$data[$this->writeConfigField(write: $write, key: 'recordField')] = $this->writeRecord(
-			write: $write,
-			changes: $this->withdrawalChanges(write: $write, withdrawal: $withdrawal)
-		);
-
-		return $data;
-	}//end withdrawalData()
-
-	/**
-	 * What a withdrawal changes: the status, from the case's own to the
-	 * declared one, and the reason.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal being written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return array<string, array{from: mixed, to: mixed}>
-	 */
-	private function withdrawalChanges(CaseWriteRun $write, CaseWithdrawal $withdrawal): array {
-		$statusField = $this->writeConfigField(write: $write, key: 'statusField');
-		return [
-			$statusField => ['from' => ($write->context['case'][$statusField] ?? null), 'to' => $withdrawal->status],
-			'reason' => ['from' => null, 'to' => $withdrawal->reason],
-		];
-	}//end withdrawalChanges()
-
-	/**
-	 * The refusal for a withdrawal the store did not save, logged.
-	 *
-	 * @param \Throwable $error Why it was not saved.
-	 *
-	 * @return JSONResponse
-	 */
-	private function withdrawalNotSaved(\Throwable $error): JSONResponse {
-		$this->logger->error('Citizen withdrawal failed: ' . $error->getMessage(), ['exception' => $error]);
-		return $this->refuse(
-			message: $this->l10n->t('The request could not be withdrawn. Please try again.'),
-			slug: 'withdrawal-not-saved',
-			status: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end withdrawalNotSaved()
-
-	/**
-	 * Raise the withdrawal's own event.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return void
-	 */
-	private function announceWithdrawal(CaseWriteRun $write, CaseWithdrawal $withdrawal): void {
-		$this->recorder->announceWithdrawal(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			status: $withdrawal->status,
-			reason: $withdrawal->reason,
-			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
-		);
-	}//end announceWithdrawal()
 
 	/**
 	 * The case as the resident reads it: the fields the collection declares,
@@ -740,42 +560,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end withdrawnAnswer()
 
 	/**
-	 * A field name the citizen write declaration configures, or its default.
-	 *
-	 * @param CaseWriteRun $write The write.
-	 * @param string       $key   `statusField` or `recordField`.
-	 *
-	 * @return string
-	 */
-	private function writeConfigField(CaseWriteRun $write, string $key): string {
-		$config = (array)($write->context['action'][CitizenWriteConfigNormaliserInterface::KEY] ?? []);
-		return (string)($config[$key] ?? self::WRITE_CONFIG_DEFAULTS[$key]);
-	}//end writeConfigField()
-
-	/**
-	 * The case's write history with the record of this write appended,
-	 * naming the citizen and both answers.
-	 *
-	 * @param CaseWriteRun                                      $write   The write.
-	 * @param array<string, array{from: mixed, to: mixed}> $changes What changed.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function writeRecord(CaseWriteRun $write, array $changes): array {
-		$recordField = $this->writeConfigField(write: $write, key: 'recordField');
-		return $this->recorder->append(
-			existing: ($write->context['case'][$recordField] ?? null),
-			record: $this->recorder->buildRecord(
-				act: $write->act,
-				subject: $write->context['subject'],
-				action: $write->context['action'],
-				changes: $changes,
-				occurredAt: $write->occurredAt
-			)
-		);
-	}//end writeRecord()
-
-	/**
 	 * Save the write on the case under the action's scope. Null when the
 	 * scoped write finds no case. Nothing is thrown here: the writer fails
 	 * closed and turns an OpenRegister Exception into null.
@@ -799,40 +583,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end updateCase()
 
 	/**
-	 * The refusal for a case that is not the citizen's.
-	 *
-	 * @return JSONResponse
-	 */
-	private function caseNotYours(): JSONResponse {
-		return $this->refuse(
-			message: $this->l10n->t('This case is not yours.'),
-			slug: 'case-not-yours',
-			status: Http::STATUS_FORBIDDEN
-		);
-	}//end caseNotYours()
-
-	/**
-	 * Raise the citizen write event naming the fields or file written.
-	 *
-	 * @param CaseWriteRun      $write  The write.
-	 * @param array<int, string> $fields The fields or file written.
-	 *
-	 * @return void
-	 */
-	private function announceWrite(CaseWriteRun $write, array $fields): void {
-		$this->recorder->announce(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			act: $write->act,
-			fields: $fields,
-			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
-		);
-	}//end announceWrite()
-
-	/**
 	 * Resolve the subject, the citizen write action, the case and its writable
 	 * set, or the refusal that stops all three acts at the same gate.
 	 *
@@ -852,134 +602,14 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		// mandate rather than for themselves. Resolved here, from the mandate
 		// record and the party tree, so the request can name an entity but
 		// never grant itself one (REQ-PTV-006).
-		$subject = $this->actingAs(subject: $subject);
-
-		$match = $this->writableMatch(subject: $subject, register: $register, schema: $schema);
-		if ($match instanceof JSONResponse) {
-			return $match;
-		}
-
-		return $this->ownedCaseContext(subject: $subject, writable: $match, target: ['register' => $register, 'schema' => $schema, 'id' => $id]);
-	}//end context()
-
-	/**
-	 * The write context of a case the subject owns, or the refusal when the
-	 * case is not theirs, does not exist, or lies outside their branch.
-	 *
-	 * @param array<string, mixed>                                $subject  The resolved subject, acting as.
-	 * @param array<string, mixed>                                $writable The citizen write action and its app.
-	 * @param array{register: string, schema: string, id: string} $target   The case.
-	 *
-	 * @return array<string, mixed>|JSONResponse
-	 */
-	private function ownedCaseContext(array $subject, array $writable, array $target): array|JSONResponse {
-		$action = $writable['action'];
-
-		$case = $this->readOwnCase(subject: $subject, writable: $writable, target: $target);
-		// Change signin-eherkenning-branch D2: a branch session changes only its
-		// branch's cases, and answers the same as for a case not its own.
-		if ($case === null || $this->branches->admits(subject: $subject, collection: $action, row: $case) === false) {
-			return $this->refuse(
-				message: $this->l10n->t('This case is not yours.'),
-				slug: 'case-not-yours',
-				status: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return $this->writeContext(subject: $subject, match: $writable, case: $case);
-	}//end ownedCaseContext()
-
-	/**
-	 * The case read through the write action's scope, or null.
-	 *
-	 * The ownership boundary. A case that is not the citizen's and a case
-	 * that does not exist answer identically, so the portal never confirms
-	 * that someone else's case number is real.
-	 *
-	 * @param array<string, mixed>                                $subject  The resolved subject, acting as.
-	 * @param array<string, mixed>                                $writable The citizen write action and its app.
-	 * @param array{register: string, schema: string, id: string} $target   The case.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function readOwnCase(array $subject, array $writable, array $target): array|null {
-		$action = $writable['action'];
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($action['scopeClaim'] ?? ''),
-			contributingApp: $writable['app'],
-			audience: (string)($subject['audience'] ?? '')
+		$subject = $this->acting->actingAs(
+			subject: $subject,
+			actingFor: (string)$this->request->getParam('actingFor', ''),
+			mandateId: (string)$this->request->getParam('mandate', '')
 		);
-	}//end readOwnCase()
 
-	/**
-	 * The write context of an owned case: the subject, the matched action and
-	 * app, the case, and the fields the action may set on it.
-	 *
-	 * @param array<string,mixed> $subject The session subject.
-	 * @param array<string,mixed> $match   The matched write action.
-	 * @param array<string,mixed> $case    The owned case.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function writeContext(array $subject, array $match, array $case): array {
-		$action = $match['action'];
-
-		return [
-			'subject' => $subject,
-			'action' => $action,
-			'app' => $match['app'],
-			'filesDownload' => $match['filesDownload'],
-			'documents' => ($match['documents'] ?? null),
-			'fields' => ($match['fields'] ?? null),
-			'closedField' => (string)($match['closedField'] ?? ''),
-			'outcome' => ($match['outcome'] ?? null),
-			'case' => $case,
-			'set' => $this->writableSet->resolve(
-				action: $action,
-				case: $case,
-				audience: (string)($subject['audience'] ?? ''),
-				closedField: (string)($match['closedField'] ?? '')
-			),
-		];
-	}//end writeContext()
-
-	/**
-	 * The portal write action declared for this collection whose trust level
-	 * the subject meets, or the 403 refusal.
-	 *
-	 * @param array<string,mixed> $subject  The session subject.
-	 * @param string              $register The register.
-	 * @param string              $schema   The schema.
-	 *
-	 * @return array<string,mixed>|JSONResponse
-	 */
-	private function writableMatch(array $subject, string $register, string $schema): array|JSONResponse {
-		$match = $this->writeActions()->forSubject(subject: $subject, register: $register, schema: $schema);
-		if ($match === null) {
-			return $this->refuse(
-				message: $this->l10n->t('This case cannot be changed from the portal.'),
-				slug: 'portal-writes-not-declared',
-				status: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		$action = $match['action'];
-		if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($action['minTrust'] ?? null)) === false) {
-			return $this->refuse(
-				message: $this->l10n->t('This case cannot be changed from the portal.'),
-				slug: 'portal-writes-not-declared',
-				status: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return $match;
-	}//end writableMatch()
+		return $this->writeContext->resolve(subject: $subject, target: ['register' => $register, 'schema' => $schema, 'id' => $id]);
+	}//end context()
 
 	/**
 	 * The guard both write acts share: the throttle, counted per identity and
@@ -1001,7 +631,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return null;
 		}
 
-		return $this->refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('You have made a lot of changes in a short time. Please try again later.'),
 			slug: 'too-many-writes',
 			status: Http::STATUS_TOO_MANY_REQUESTS
@@ -1026,7 +656,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		foreach ($body as $field => $value) {
 			$field = (string)$field;
 			if ($this->writableSet->isWritable(set: $set, field: $field) === false) {
-				return $this->fieldNotWritable(set: $set, field: $field);
+				return $this->refusals->fieldNotWritable(set: $set, field: $field);
 			}
 
 			$submitted[$field] = $value;
@@ -1034,24 +664,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 
 		return $submitted;
 	}//end submittedFields()
-
-	/**
-	 * The refusal naming a field that is not open, with the writable set's
-	 * reason or the general one.
-	 *
-	 * @param array<string, mixed> $set   The resolved writable set.
-	 * @param string               $field The field the request names.
-	 *
-	 * @return JSONResponse
-	 */
-	private function fieldNotWritable(array $set, string $field): JSONResponse {
-		$reason = (string)($set['fields'][$field]['reason'] ?? '');
-		if ($reason === '') {
-			$reason = $this->l10n->t('This answer cannot be changed from the portal.');
-		}
-
-		return $this->refuse(message: $reason, slug: 'field-not-writable', status: Http::STATUS_UNPROCESSABLE_ENTITY);
-	}//end fieldNotWritable()
 
 	/**
 	 * Write the amendment, append the record naming the citizen, and announce
@@ -1066,217 +678,19 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	private function applyAmendment(CaseWriteRun $write, array $submitted): JSONResponse {
 		$write->act        = PortalClientWriteEvent::ACT_AMENDMENT;
 		$write->occurredAt = $this->recorder->now();
-		$data = $this->amendmentData(write: $write, submitted: $submitted);
+		$data = $this->data->amendmentData(write: $write, submitted: $submitted);
 		try {
 			$updated = $this->updateCase(write: $write, data: $data);
 		} catch (\Throwable $e) {
-			return $this->amendmentNotSaved(error: $e);
+			return $this->refusals->amendmentNotSaved(error: $e);
 		}
 
 		if ($updated === null) {
-			return $this->caseNotYours();
+			return $this->refusals->caseNotYours();
 		}
 
-		$this->announceWrite(write: $write, fields: array_map(strval(...), array_keys($submitted)));
+		$this->data->announceWrite(write: $write, fields: array_map(strval(...), array_keys($submitted)));
 
 		return new JSONResponse(['case' => $this->projected(context: $write->context, case: $updated)]);
 	}//end applyAmendment()
-
-	/**
-	 * What an amendment writes: the accepted fields, then the record carrying
-	 * both answers of each.
-	 *
-	 * @param CaseWriteRun         $write     The amendment being written.
-	 * @param array<string, mixed> $submitted The accepted fields.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function amendmentData(CaseWriteRun $write, array $submitted): array {
-		$changes = [];
-		foreach ($submitted as $field => $value) {
-			$changes[$field] = ['from' => ($write->context['case'][$field] ?? null), 'to' => $value];
-		}
-
-		$data = $submitted;
-		$data[$this->writeConfigField(write: $write, key: 'recordField')] = $this->writeRecord(write: $write, changes: $changes);
-
-		return $data;
-	}//end amendmentData()
-
-	/**
-	 * The refusal for an amendment the store did not save, logged.
-	 *
-	 * @param \Throwable $error Why it was not saved.
-	 *
-	 * @return JSONResponse
-	 */
-	private function amendmentNotSaved(\Throwable $error): JSONResponse {
-		$this->logger->error('Citizen amendment failed: ' . $error->getMessage(), ['exception' => $error]);
-		return $this->refuse(
-			message: $this->l10n->t('The change could not be saved. Please try again.'),
-			slug: 'amendment-not-saved',
-			status: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end amendmentNotSaved()
-
-	/**
-	 * A refusal the citizen can read: one sentence, plus a slug the portal
-	 * matches on so it can say the same thing in its own language (ADR-050).
-	 *
-	 * @param string $message The sentence to show.
-	 * @param string $slug The machine-readable refusal.
-	 * @param int $status The HTTP status.
-	 *
-	 * @return JSONResponse
-	 */
-	private function refuse(string $message, string $slug, int $status): JSONResponse {
-		return new JSONResponse(['message' => $message, 'error' => $slug], $status);
-	}//end refuse()
-
-	/**
-	 * Stamp the entity and mandate this write is made under onto the subject.
-	 *
-	 * A request may NAME an entity; it can never grant itself one. The named
-	 * mandate must be one the identity holds, and the named entity must be one
-	 * that mandate reaches at this moment. Anything else leaves the subject
-	 * exactly as it was, so the write is recorded as their own. The entity may
-	 * be named in the mandate's typed form (`kvk:00001001`) or bare; it is
-	 * matched and recorded bare, as the party tree and the case apps name it.
-	 * A write that names a held mandate and no entity acts for the party the
-	 * mandate is held on behalf of, as the site's case page reads it: the
-	 * page sends `mandate=` only, so its writes named nobody (found live,
-	 * 29 Nov 2026).
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
-	 */
-	private function actingAs(array $subject): array {
-		$entity = $this->mandateParties->untyped(value: (string)$this->request->getParam('actingFor', ''));
-		if ($entity === '') {
-			$entity = $this->mandateParty(subject: $subject);
-		}
-
-		if ($entity === '') {
-			return $subject;
-		}
-
-		$described = $this->mandateReaching(subject: $subject, entity: $entity);
-		if ($described === null) {
-			return $subject;
-		}
-
-		$subject['actingForEntity'] = $entity;
-		$subject['actingUnderMandate'] = $described['id'];
-		// The name the mandate holder and the represented person know it by,
-		// so the case app can say "namens" in words (write-record-names-the-mandate).
-		$subject['actingForLabel'] = (string)($described['label'] ?? '');
-
-		return $subject;
-	}//end actingAs()
-
-	/**
-	 * The bare party the named held mandate is held on behalf of, or ''.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
-	 */
-	private function mandateParty(array $subject): string {
-		if ((string)$this->request->getParam('mandate', '') === '') {
-			return '';
-		}
-
-		$active = $this->heldMandate(subject: $subject);
-		if ($active === null) {
-			return '';
-		}
-
-		return $this->mandateParties->untyped(value: (string)($this->mandates->describe(mandate: $active)['onBehalfOf'] ?? ''));
-	}//end mandateParty()
-
-	/**
-	 * The described mandate the request names when the identity holds it and
-	 * it reaches the named entity at this moment, else null.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param string               $entity  The entity the request names.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function mandateReaching(array $subject, string $entity): ?array {
-		$active = $this->heldMandate(subject: $subject);
-		if ($active === null) {
-			return null;
-		}
-
-		$described = $this->mandates->describe(mandate: $active);
-		$scope     = $this->mandateScope(mandate: $active, described: $described);
-		if ($scope['refused'] === true || in_array($entity, $scope['entities'], true) === false) {
-			return null;
-		}
-
-		return $described;
-	}//end mandateReaching()
-
-	/**
-	 * The active mandate the request names among those the identity holds,
-	 * or null.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function heldMandate(array $subject): ?array {
-		$held = $this->mandates->mandatesFor(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			holders: $this->mandateParties->holdersOf(subject: $subject)
-		);
-		return $this->mandates->activeMandate(mandates: $held, mandateId: (string)$this->request->getParam('mandate', ''));
-	}//end heldMandate()
-
-	/**
-	 * The entities a mandate reaches: from the party it is held on behalf of,
-	 * else its organisation, down the tree when its reach says so.
-	 *
-	 * @param array<string, mixed> $mandate   The active mandate.
-	 * @param array<string, mixed> $described The mandate, described.
-	 *
-	 * @return array{entities: array<int, string>, refused: bool}
-	 */
-	private function mandateScope(array $mandate, array $described): array {
-		$party = $described['onBehalfOf'];
-		if ($party === '') {
-			$party = $described['organisation'];
-		}
-
-		return $this->tree->entitiesFor(
-			root: $party,
-			reachesDown: ($this->mandates->reachOf(mandate: $mandate) === PortalMandateServiceInterface::REACH_TREE)
-		);
-	}//end mandateScope()
-	/**
-	 * Which contributed action admits a citizen write here.
-	 *
-	 * Built from this controller's own registry rather than injected, so the
-	 * constructor is unchanged and no caller or test had to move when the
-	 * lookup was split out.
-	 *
-	 * @return CitizenWriteActionFinder
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	private function writeActions(): CitizenWriteActionFinder {
-		if ($this->writeActions === null) {
-			$this->writeActions = new CitizenWriteActionFinder(registry: $this->registry);
-		}
-
-		return $this->writeActions;
-	}//end writeActions()
 }//end class

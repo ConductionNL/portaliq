@@ -81,6 +81,27 @@ export function fieldListFormFor(key, fields) {
 const registered = new Set()
 
 /**
+ * Register one portal widget with the dashboard, over its library entry.
+ *
+ * @param {object} entry The gallery entry.
+ */
+function registerEntry(entry) {
+	const { type, fields, ...gallery } = entry
+	const library = getWidgetTypeEntry(type)
+	registerDashboardWidget(type, {
+		...(library || {}),
+		...gallery,
+		renderer:
+			library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
+		form: fieldListFormFor(type, fields),
+		defaultContent: library?.defaultContent || {},
+		public: true,
+		noChrome: library ? Boolean(library.noChrome) : true,
+		surfaces: library ? library.surfaces : [PORTAL_PAGE_SURFACE],
+	})
+}
+
+/**
  * Register every public portal widget, each once. Called again once a key
  * becomes public later (the assistant, when the designer has read that the
  * portal offers it), it registers only the keys not registered yet.
@@ -99,20 +120,7 @@ export function registerPortalWidgets() {
 		defaultSizeFor,
 	})
 
-	for (const entry of entries) {
-		const { type, fields, ...gallery } = entry
-		const library = getWidgetTypeEntry(type)
-		registerDashboardWidget(type, {
-			...(library || {}),
-			...gallery,
-			renderer: library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
-			form: fieldListFormFor(type, fields),
-			defaultContent: library?.defaultContent || {},
-			public: true,
-			noChrome: library ? Boolean(library.noChrome) : true,
-			surfaces: library ? library.surfaces : [PORTAL_PAGE_SURFACE],
-		})
-	}
+	entries.forEach(registerEntry)
 
 	keys.forEach((key) => registered.add(key))
 	return [...registered]

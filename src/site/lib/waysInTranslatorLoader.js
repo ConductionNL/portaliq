@@ -24,7 +24,9 @@ export function loadWaysInTranslator() {
 		return Promise.resolve(waysInTranslatorLib.value)
 	}
 	if (pending === null) {
-		pending = import(/* webpackChunkName: "ways-in-text" */ './waysInTranslator.js')
+		pending = import(
+			/* webpackChunkName: "ways-in-text" */ './waysInTranslator.js'
+		)
 			.then((module) => {
 				waysInTranslatorLib.value = module
 				return module

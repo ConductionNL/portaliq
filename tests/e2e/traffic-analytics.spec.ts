@@ -497,9 +497,9 @@ test.describe('traffic analytics: the rollup and the Traffic page', () => {
 		await expect
 			.poll(
 				async () =>
-					(await page.getByTestId('traffic-tile-page-views').innerText()).match(
-						/\d+/,
-					)?.[0] ?? '0',
+					(
+						await page.getByTestId('traffic-tile-page-views').innerText()
+					).match(/\d+/)?.[0] ?? '0',
 				{ timeout: 15_000 },
 			)
 			.not.toBe('0')

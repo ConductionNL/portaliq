@@ -6,30 +6,78 @@
 // names. The rows come from the shell's subject-scoped read only, so a row
 // of another organisation is never among them.
 
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
 import { ownRecord } from '../ownData.js'
+
+/** How a fact may write its value: an amount in euros, or a day in words. */
+const RENDERS = ['currency', 'date']
 
 /**
  * The facts a placement names, kept to what can be drawn: each needs a
- * field; the label falls back to the field, a link label is kept only when
- * it is text.
+ * field; the label is the page language's (`labels.<lang>`), else `label`,
+ * else the field; a link label is kept only when it is text; `render` is
+ * kept only when it is one this widget writes (`currency`, `date`).
  *
  * @param {unknown} fields The placement's `fields` prop.
- * @return {Array<{field: string, label: string, link: string}>} The facts.
+ * @param {string} [locale] The page language, for `labels`.
+ * @return {Array<{field: string, label: string, link: string, render: string}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  */
-export function authoredFacts(fields) {
+export function authoredFacts(fields, locale = '') {
 	if (!Array.isArray(fields)) {
 		return []
 	}
+	const language = textLanguage(locale, MIJN_LANGUAGES)
 	return fields
-		.filter((entry) => entry && typeof entry.field === 'string' && entry.field.trim() !== '')
+		.filter(
+			(entry) =>
+				entry
+				&& typeof entry.field === 'string'
+				&& entry.field.trim() !== '',
+		)
 		.map((entry) => ({
 			field: entry.field.trim(),
-			label: typeof entry.label === 'string' && entry.label.trim() !== ''
-				? entry.label.trim()
-				: entry.field.trim(),
+			label:
+				textIn(entry.labels?.[language])
+				|| textIn(entry.label)
+				|| entry.field.trim(),
 			link: typeof entry.link === 'string' ? entry.link.trim() : '',
+			render: RENDERS.includes(entry.render) ? entry.render : '',
 		}))
+}
+
+/**
+ * A value as trimmed text when it is text, else ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textIn(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * A value written the way a fact's `render` asks, in the page language:
+ * "€ 1.340,00" or "3 maart 2026" on a Dutch page, "€1,340.00" or
+ * "3 March 2026" on an English one. A value the render cannot read (not a
+ * number, not a date) is written as plain text.
+ *
+ * @param {unknown} value The value.
+ * @param {string} render `currency`, `date` or ''.
+ * @param {string} [locale] The page language.
+ * @return {string} The text.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
+ */
+export function renderedFact(value, render, locale = '') {
+	const tag = formatTag(locale, MIJN_LANGUAGES)
+	const text =
+		render === 'currency'
+			? currencyText(value, tag)
+			: render === 'date'
+				? dateText(value, tag)
+				: ''
+	return text !== '' ? text : factText(value)
 }
 
 /**
@@ -72,6 +120,65 @@ export function linkHref(value) {
 }
 
 /**
+ * @param {unknown} value The value.
+ * @param {string} tag The language tag.
+ * @return {string} The value as euros, '' when it is not a number.
+ */
+function currencyText(value, tag) {
+	const amount = numberOfValue(value)
+	if (!Number.isFinite(amount)) {
+		return ''
+	}
+	return new Intl.NumberFormat(tag, {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(amount)
+}
+
+/**
+ * @param {unknown} value The value.
+ * @param {string} tag The language tag.
+ * @return {string} The value as a long date, '' when it is not a date.
+ */
+function dateText(value, tag) {
+	const day = dayOfValue(value)
+	if (day === null) {
+		return ''
+	}
+	return day.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {number} The number it holds, NaN when it holds none.
+ */
+function numberOfValue(value) {
+	if (typeof value === 'number') {
+		return value
+	}
+	return typeof value === 'string' && value.trim() !== ''
+		? Number(value)
+		: Number.NaN
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {Date|null} The day it names, null when it names none.
+ */
+function dayOfValue(value) {
+	if (typeof value !== 'string' || value.trim() === '') {
+		return null
+	}
+	const day = new Date(value)
+	return Number.isNaN(day.getTime()) ? null : day
+}
+
+/**
  * Draw a value as text: lists joined, objects by their name or title,
  * nothing for an empty value.
  *
@@ -84,12 +191,23 @@ export function factText(value) {
 		return ''
 	}
 	if (Array.isArray(value)) {
-		return value.map(factText).filter((text) => text !== '').join(', ')
+		return value
+			.map(factText)
+			.filter((text) => text !== '')
+			.join(', ')
 	}
 	if (typeof value === 'object') {
-		return factText(value.name ?? value.title ?? value.label ?? '')
+		return factText(nameOfObject(value))
 	}
 	return String(value).trim()
+}
+
+/**
+ * @param {object} value An object value.
+ * @return {unknown} Its name, title or label, '' when it has none.
+ */
+function nameOfObject(value) {
+	return value.name ?? value.title ?? value.label ?? ''
 }
 
 /**
@@ -98,29 +216,40 @@ export function factText(value) {
  * fact with a link label carries the address it opens.
  *
  * @param {object|null} row The row.
- * @param {Array<{field: string, label: string, link: string}>} facts The facts.
+ * @param {Array<{field: string, label: string, link: string, render?: string}>} facts The facts.
+ * @param {string} [locale] The page language, for a fact with a `render`.
  * @return {Array<{key: string, label: string, value: string, href: string, linkLabel: string, slot: boolean}>} The items.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  */
-export function factItems(row, facts) {
+export function factItems(row, facts, locale = '') {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	const items = []
-	for (const fact of facts) {
-		const value = factText(row[fact.field])
-		if (value === '') {
-			continue
-		}
-		const href = fact.link !== '' ? linkHref(row[fact.field]) : ''
-		items.push({
-			key: fact.field,
-			label: fact.label,
-			value,
-			href,
-			linkLabel: href !== '' ? fact.link : '',
-			slot: href !== '',
-		})
+	return facts
+		.map((fact) => factItem(row, fact, locale))
+		.filter((item) => item !== null)
+}
+
+/**
+ * @param {object} row The row.
+ * @param {{field: string, label: string, link: string, render?: string}} fact The fact.
+ * @param {string} locale The page language.
+ * @return {object|null} The item, null when the fact's value is empty.
+ */
+function factItem(row, fact, locale) {
+	const value = fact.render
+		? renderedFact(row[fact.field], fact.render, locale)
+		: factText(row[fact.field])
+	if (value === '') {
+		return null
 	}
-	return items
+	const href = fact.link !== '' ? linkHref(row[fact.field]) : ''
+	return {
+		key: fact.field,
+		label: fact.label,
+		value,
+		href,
+		linkLabel: href !== '' ? fact.link : '',
+		slot: href !== '',
+	}
 }

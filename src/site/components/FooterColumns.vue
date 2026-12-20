@@ -42,8 +42,14 @@
 						<a
 							:href="addressFor(link.href)"
 							:target="isExternal(link.href) ? '_blank' : undefined"
-							:rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
-							@click="onLink($event, link.href)">{{ link.label }}</a>
+							:rel="
+								isExternal(link.href)
+									? 'noopener noreferrer'
+									: undefined
+							"
+							@click="onLink($event, link.href)"
+							>{{ link.label }}</a
+						>
 					</li>
 				</ul>
 			</nav>
@@ -314,9 +320,10 @@ export default {
 			}))
 			// A portal may leave the brand column out: only the menu columns
 			// stand in the band, as board rijkshuisstijl/PtFooter draws them.
-			const brand = this.content.brandColumn !== false
-				? [{ key: 'brand', brand: true }]
-				: []
+			const brand =
+				this.content.brandColumn !== false
+					? [{ key: 'brand', brand: true }]
+					: []
 			if (!this.content.cta && !this.content.contact) {
 				return [...menus, ...brand]
 			}

@@ -90,3 +90,17 @@ test('a way without a label is not listed', () => {
 		[],
 	)
 })
+
+// Board commonground/PtSignIn: the card carries a small label over its heading.
+test('the sign-in card may carry an eyebrow over its heading', async () => {
+	const { readFileSync } = await import('node:fs')
+	const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+	const vue = read('src/site/widgets/nlSignIn/NlSignIn.vue')
+	assert.match(vue, /v-if="eyebrow"\s*class="nl-signin-card__eyebrow"[\s\S]*?<h2 v-if="heading"/)
+	assert.match(read('src/site/widgets/nlSignIn/meta.js'), /name: 'eyebrow'/)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	for (const page of site.pages.filter((p) => p.route === '/')) {
+		const card = page.body.widgets.find((w) => w.widgetKey === 'nlSignIn')
+		assert.equal(card.props.eyebrow, 'platform.commonground.nu', page.locale)
+	}
+})

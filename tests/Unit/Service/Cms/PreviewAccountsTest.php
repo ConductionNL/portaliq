@@ -79,12 +79,12 @@ class PreviewAccountsTest extends TestCase {
 		$offer  = $this->offer(['acc-fenna' => ['displayName' => 'Fenna Roelofs'], 'acc-other' => ['displayName' => 'Other']]);
 		$portal = ['slug' => 'kvk', 'previewAccounts' => [['account' => 'acc-fenna', 'role' => 'eigenaar']]];
 
-		$this->assertSame('Fenna Roelofs', $offer->find($portal, 'account:acc-fenna')['name']);
-		$this->assertSame('pq-sanne', $offer->find($portal, 'example:kvk-demo/sanne')['account']);
-		$this->assertNull($offer->find($portal, 'account:acc-other'));
-		$this->assertNull($offer->find($portal, 'account:nobody'));
-		$this->assertNull($offer->find($portal, ''));
-		$this->assertNull($offer->find(['slug' => 'elders', 'previewAccounts' => []], 'example:kvk-demo/sanne'));
+		$this->assertSame('Fenna Roelofs', $offer->offeredFor($portal, 'account:acc-fenna')['name']);
+		$this->assertSame('pq-sanne', $offer->offeredFor($portal, 'example:kvk-demo/sanne')['account']);
+		$this->assertNull($offer->offeredFor($portal, 'account:acc-other'));
+		$this->assertNull($offer->offeredFor($portal, 'account:nobody'));
+		$this->assertNull($offer->offeredFor($portal, ''));
+		$this->assertNull($offer->offeredFor(['slug' => 'elders', 'previewAccounts' => []], 'example:kvk-demo/sanne'));
 	}//end testAnAccountNotOfferedIsNotFound()
 
 	/**

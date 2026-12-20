@@ -113,6 +113,14 @@ function wordsOfText(text, source) {
 }
 
 /**
+ * @param {{template?: string}|null} summary The action's summary.
+ * @return {string} The template, '' when there is none.
+ */
+function templateOf(summary) {
+	return typeof summary?.template === 'string' ? summary.template : ''
+}
+
+/**
  * The summary sentence, or '' while an answer it names is missing.
  *
  * @param {{template: string, phrases?: object}|null} summary The action's summary.
@@ -122,7 +130,7 @@ function wordsOfText(text, source) {
  * @return {string} The sentence.
  */
 export function summarySentence(summary, values, options = {}, context = {}) {
-	const template = typeof summary?.template === 'string' ? summary.template : ''
+	const template = templateOf(summary)
 	if (template.trim() === '') {
 		return ''
 	}
@@ -136,15 +144,17 @@ export function summarySentence(summary, values, options = {}, context = {}) {
 				options: options?.[field],
 				context,
 			})
-			if (words === '') {
-				complete = false
-			}
+			complete = complete && words !== ''
 			return words
 		},
 	)
-	if (!complete) {
-		return ''
-	}
-	const text = sentence.replace(/\s+/g, ' ').trim()
+	return complete ? capitalised(sentence.replace(/\s+/g, ' ').trim()) : ''
+}
+
+/**
+ * @param {string} text The text.
+ * @return {string} The text with a capital first letter.
+ */
+function capitalised(text) {
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }

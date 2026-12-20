@@ -50,7 +50,7 @@ import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
 import Skeleton from './Skeleton.vue'
 import { upcomingItems } from '../../../shared/recordPage.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 let counter = 0
 

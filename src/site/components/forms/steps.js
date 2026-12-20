@@ -34,32 +34,43 @@ export function flowSteps(steps, titles) {
 	if (withFields.length === 0) {
 		return []
 	}
-	const out = withFields.map((step) => ({
+	const out = withFields.map((step) => flowStep(step, titles))
+	const review = list.find((step) => step.review === true)
+	out.push({
+		id: review && review.id ? String(review.id) : 'review',
+		title: filledText(review?.title) ? review.title : titles.review,
+		fields: [],
+		review: true,
+	})
+	return out
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function filledText(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * One step with fields, as the flow carries it.
+ *
+ * @param {object} step The declared step.
+ * @param {{other: string}} titles The fallback titles.
+ * @return {object} The flow step.
+ */
+function flowStep(step, titles) {
+	return {
 		id: String(step.id || ''),
-		title:
-			typeof step.title === 'string' && step.title !== ''
-				? step.title
-				: titles.other,
-		...(typeof step.description === 'string' && step.description !== ''
-			? { description: step.description }
-			: {}),
+		title: filledText(step.title) ? step.title : titles.other,
+		...(filledText(step.description) ? { description: step.description } : {}),
 		...stepNote(step.note),
 		fields: step.fields.filter((field) => typeof field === 'string'),
 		review: false,
 		...(step.decides === true ? { decides: true } : {}),
 		...stepFetches(step.fetch),
-	}))
-	const review = list.find((step) => step.review === true)
-	out.push({
-		id: review && review.id ? String(review.id) : 'review',
-		title:
-			review && typeof review.title === 'string' && review.title !== ''
-				? review.title
-				: titles.review,
-		fields: [],
-		review: true,
-	})
-	return out
+	}
 }
 
 /**
@@ -76,7 +87,7 @@ export function stepFetches(fetches) {
 		return {}
 	}
 	const kept = fetches
-		.filter((fetch) => fetch && typeof fetch.id === 'string' && fetch.id !== '')
+		.filter((fetch) => fetch && filledText(fetch.id))
 		.map((fetch) => ({
 			id: fetch.id,
 			fields: Array.isArray(fetch.fields)
@@ -85,6 +96,26 @@ export function stepFetches(fetches) {
 			checkLabel: typeof fetch.checkLabel === 'string' ? fetch.checkLabel : '',
 		}))
 	return kept.length > 0 ? { fetch: kept } : {}
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {string} The string trimmed, '' for anything else.
+ */
+function trimmedText(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * The note's items that hold text, trimmed.
+ *
+ * @param {unknown} items The declared items.
+ * @return {string[]} The lines.
+ */
+function noteItems(items) {
+	return (Array.isArray(items) ? items : [])
+		.filter((item) => typeof item === 'string' && item.trim() !== '')
+		.map((item) => item.trim())
 }
 
 /**
@@ -97,18 +128,23 @@ export function stepFetches(fetches) {
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 function stepNote(note) {
-	if (!note || typeof note !== 'object') {
-		return {}
-	}
-	const title = typeof note.title === 'string' ? note.title.trim() : ''
-	const text = typeof note.text === 'string' ? note.text.trim() : ''
-	const items = (Array.isArray(note.items) ? note.items : [])
-		.filter((item) => typeof item === 'string' && item.trim() !== '')
-		.map((item) => item.trim())
+	return note && typeof note === 'object' ? wordsOfNote(note) : {}
+}
+
+/**
+ * The `{note}` of a declared note object, or `{}` without words.
+ *
+ * @param {object} note The step's declared note.
+ * @return {object} `{note}` or `{}`.
+ */
+function wordsOfNote(note) {
+	const title = trimmedText(note.title)
+	const text = trimmedText(note.text)
+	const items = noteItems(note.items)
 	if (title === '' && text === '' && items.length === 0) {
 		return {}
 	}
-	return { note: { title, text, ...(items.length > 0 ? { items } : {}) } }
+	return { note: { title, text, ...(items.length > 0 && { items }) } }
 }
 
 /**

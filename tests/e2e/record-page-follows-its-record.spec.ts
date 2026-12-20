@@ -60,9 +60,19 @@ let portalId = ''
  * @param data The object.
  * @return The new object's id.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	created.push(`${schema}/${id}`)
@@ -75,12 +85,18 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
  * @param request The request fixture.
  * @param seconds The seconds, 0 for none.
  */
-async function refreshEvery(request: APIRequestContext, seconds: number): Promise<void> {
+async function refreshEvery(
+	request: APIRequestContext,
+	seconds: number,
+): Promise<void> {
 	const res = await request.patch(`${OR_OBJECTS}/portal/${portalId}`, {
 		headers: ADMIN,
 		data: { caseRefreshSeconds: seconds },
 	})
-	expect(res.ok(), `the portal takes caseRefreshSeconds: ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`the portal takes caseRefreshSeconds: ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -90,7 +106,10 @@ async function refreshEvery(request: APIRequestContext, seconds: number): Promis
  * @param status The status words.
  */
 async function moveCase(request: APIRequestContext, status: string): Promise<void> {
-	const res = await request.patch(`${OR_OBJECTS}/portalCase/${caseId}`, { headers: ADMIN, data: { status } })
+	const res = await request.patch(`${OR_OBJECTS}/portalCase/${caseId}`, {
+		headers: ADMIN,
+		data: { status },
+	})
 	expect(res.ok(), `the case takes the status: ${await res.text()}`).toBeTruthy()
 }
 
@@ -101,7 +120,10 @@ async function moveCase(request: APIRequestContext, status: string): Promise<voi
  * @param request The request fixture.
  * @return The number of record-collection reads so far, as a live counter.
  */
-async function openRecordPage(page: Page, request: APIRequestContext): Promise<{ count: () => number }> {
+async function openRecordPage(
+	page: Page,
+	request: APIRequestContext,
+): Promise<{ count: () => number }> {
 	let reads = 0
 	page.on('request', (r) => {
 		if (r.method() === 'GET' && new URL(r.url()).pathname.endsWith(READS)) {
@@ -111,15 +133,23 @@ async function openRecordPage(page: Page, request: APIRequestContext): Promise<{
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: PAGE_LABEL })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
-	await expect(page.locator('main')).toContainText(`Z-${STAMP}`, { timeout: 30_000 })
+	await expect(page.locator('main')).toContainText(`Z-${STAMP}`, {
+		timeout: 30_000,
+	})
 	return { count: () => reads }
 }
 
 test.beforeAll(async ({ request }) => {
-	const portals = await request.get(`${OR_OBJECTS}/portal?slug=${SITE_PORTAL}&_limit=1`, { headers: ADMIN })
+	const portals = await request.get(
+		`${OR_OBJECTS}/portal?slug=${SITE_PORTAL}&_limit=1`,
+		{ headers: ADMIN },
+	)
 	const list = await portals.json()
 	const portal = (list.results ?? list)[0]
 	portalId = (portal.id ?? portal['@self']?.id) as string
@@ -129,23 +159,30 @@ test.beforeAll(async ({ request }) => {
 		label: `Volgen ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [{
-			id: COLLECTION,
-			kind: 'cases',
-			label: 'Zaken',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'status'],
-			detail: { fields: ['reference', 'status'] },
-			fieldConfigs: { reference: { label: 'Zaaknummer' }, status: { label: 'Status' } },
-		}],
-		pages: [{
-			id: `volgen-${STAMP}`,
-			label: PAGE_LABEL,
-			records: { collection: COLLECTION },
-			blocks: [{ type: 'detail', collection: COLLECTION }],
-		}],
+		collections: [
+			{
+				id: COLLECTION,
+				kind: 'cases',
+				label: 'Zaken',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['reference', 'status'],
+				detail: { fields: ['reference', 'status'] },
+				fieldConfigs: {
+					reference: { label: 'Zaaknummer' },
+					status: { label: 'Status' },
+				},
+			},
+		],
+		pages: [
+			{
+				id: `volgen-${STAMP}`,
+				label: PAGE_LABEL,
+				records: { collection: COLLECTION },
+				blocks: [{ type: 'detail', collection: COLLECTION }],
+			},
+		],
 	})
 	caseId = await seed(request, 'portalCase', {
 		subjectRef: SUBJECT,
@@ -164,7 +201,10 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
-test('without the setting the record page reads its record once', async ({ page, request }) => {
+test('without the setting the record page reads its record once', async ({
+	page,
+	request,
+}) => {
 	// @e2e site-portal-parity::a-portal-without-the-setting-reads-a-record-page-once
 	await refreshEvery(request, 0)
 	await page.clock.install()
@@ -178,7 +218,10 @@ test('without the setting the record page reads its record once', async ({ page,
 	expect(reads.count(), 'no read after the first').toBe(first)
 })
 
-test('with the setting the open record page shows the handler\'s new status without a reload', async ({ page, request }) => {
+test("with the setting the open record page shows the handler's new status without a reload", async ({
+	page,
+	request,
+}) => {
 	// @e2e site-portal-parity::the-handler-moves-the-case-under-an-open-record-page
 	await refreshEvery(request, 15)
 	await moveCase(request, 'Ontvangen')
@@ -197,7 +240,10 @@ test('with the setting the open record page shows the handler\'s new status with
 	expect(loads, 'the page was not reloaded').toBe(loadsBefore)
 })
 
-test('a re-read that fails keeps the record as it was', async ({ page, request }) => {
+test('a re-read that fails keeps the record as it was', async ({
+	page,
+	request,
+}) => {
 	// @e2e site-portal-parity::a-read-fails
 	await refreshEvery(request, 5)
 	await moveCase(request, 'In behandeling')
@@ -206,12 +252,18 @@ test('a re-read that fails keeps the record as it was', async ({ page, request }
 	await expect(main).toContainText('In behandeling')
 
 	const before = reads.count()
-	await page.route(`**${READS}?*`, (route) => route.fulfill({ status: 500, json: { error: 'unavailable' } }))
+	await page.route(`**${READS}?*`, (route) =>
+		route.fulfill({ status: 500, json: { error: 'unavailable' } }),
+	)
 	await moveCase(request, 'Besluit genomen')
-	await expect.poll(() => reads.count(), { timeout: 20_000 }).toBeGreaterThan(before + 1)
+	await expect
+		.poll(() => reads.count(), { timeout: 20_000 })
+		.toBeGreaterThan(before + 1)
 
 	await expect(main).toContainText(`Z-${STAMP}`)
 	await expect(main).toContainText('In behandeling')
 	await expect(main).not.toContainText('Besluit genomen')
-	await expect(page.getByTestId('contribution-page-record-not-found')).toHaveCount(0)
+	await expect(page.getByTestId('contribution-page-record-not-found')).toHaveCount(
+		0,
+	)
 })

@@ -29,6 +29,8 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ExampleSetLoaderInterface;
+use OCA\Portaliq\Service\ExampleSiteSetup;
 use OCA\Portaliq\Settings\PortaliqAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -66,6 +68,13 @@ class SetupController extends Controller {
 	private const DEMO_DECIDED_KEY = 'demo_data_decided';
 
 	/**
+	 * Prefix of an example site's choice id.
+	 *
+	 * @var string
+	 */
+	private const SITE_PREFIX = 'site:';
+
+	/**
 	 * App-config key holding the dataset the operator picked.
 	 *
 	 * The wizard's `choice` step writes it through `POST /api/setup/config`.
@@ -84,6 +93,8 @@ class SetupController extends Controller {
 	 * @param IAppConfig      $appConfig       Records the demo-data decision.
 	 * @param LoggerInterface $logger          Records a failed import.
 	 * @param DemoDataServiceInterface $demoDataService Imports the shipped demo dataset.
+	 * @param ExampleSetLoaderInterface|null $exampleSets The OpenRegister example sets this app ships (none when null).
+	 * @param ExampleSiteSetup|null $sites The example sites this app ships and installs (none when null).
 	 *
 	 * @return void
 	 */
@@ -92,6 +103,8 @@ class SetupController extends Controller {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly DemoDataServiceInterface $demoDataService,
+		private readonly ?ExampleSetLoaderInterface $exampleSets=null,
+		private readonly ?ExampleSiteSetup $sites=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -132,7 +145,7 @@ class SetupController extends Controller {
 				// The choice step reads its options from here: it declares
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
-				'datasets'  => $this->demoDataService->listChoices(),
+				'datasets'  => $this->datasetChoices(),
 				// Every id of `manifest.setup.steps`, asserted by the status
 				// contract test: a step the server never reports stays open,
 				// and an open step reopens the wizard on every page.
@@ -310,6 +323,14 @@ class SetupController extends Controller {
 			return $this->skipped();
 		}
 
+		if (str_starts_with($picked, self::SITE_PREFIX) === true && $this->sites !== null) {
+			return $this->loadSite(id: substr($picked, strlen(self::SITE_PREFIX)), picked: $picked);
+		}
+
+		if ($this->exampleSets !== null && $this->exampleSets->isKnown(set: $picked) === true) {
+			return $this->loadExampleSet(set: $picked);
+		}
+
 		$imported = $this->import();
 		if ($imported instanceof JSONResponse) {
 			return $imported;
@@ -321,6 +342,108 @@ class SetupController extends Controller {
 
 		return new JSONResponse(data: ['success' => true, 'message' => self::importedMessage(imported: $imported)]);
 	}//end loadDataset()
+
+	/**
+	 * Every dataset the wizard offers: the app's own answers, the OpenRegister
+	 * example sets the app ships, then its example sites.
+	 *
+	 * A site's id carries the `site:` prefix, because a set and a site may
+	 * share a name (zuiddrecht).
+	 *
+	 * @return array<int, array<string, mixed>> The choices.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function datasetChoices(): array {
+		$choices = $this->demoDataService->listChoices();
+		if ($this->exampleSets !== null) {
+			$choices = array_merge($choices, $this->exampleSets->listChoices());
+		}
+
+		if ($this->sites === null) {
+			return $choices;
+		}
+
+		return array_merge($choices, $this->sites->choices(idPrefix: self::SITE_PREFIX));
+	}//end datasetChoices()
+
+	/**
+	 * Load one OpenRegister example set and record the pick once it loaded.
+	 *
+	 * The passwords of accounts the set made come back once, in this
+	 * response, and are stored nowhere.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return JSONResponse `{ success, message, passwords? }`.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function loadExampleSet(string $set): JSONResponse {
+		$result = $this->exampleSets->load(set: $set);
+		if ($result['success'] === false) {
+			return new JSONResponse(data: ['success' => false, 'message' => $result['message']], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		$this->recordLoaded(picked: $set);
+
+		$message = $result['message'];
+		if ($result['passwords'] !== []) {
+			$lines = [];
+			foreach ($result['passwords'] as $uid => $password) {
+				$lines[] = $uid . ': ' . $password;
+			}
+
+			$message .= ' New accounts, shown only now: ' . implode(', ', $lines) . '.';
+		}
+
+		return new JSONResponse(data: ['success' => true, 'message' => $message, 'passwords' => $result['passwords']]);
+	}//end loadExampleSet()
+
+	/**
+	 * Install one example site, as `occ portaliq:example-site:install` does.
+	 *
+	 * @param string $id     The site id.
+	 * @param string $picked The choice id, with its prefix.
+	 *
+	 * @return JSONResponse `{ success, message }`.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function loadSite(string $id, string $picked): JSONResponse {
+		$report = $this->sites->install(id: $id);
+		if ($report['status'] === ExampleSiteSetup::UNKNOWN) {
+			return new JSONResponse(data: ['success' => false, 'message' => 'No example site is called "' . $id . '".'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($report['status'] === ExampleSiteSetup::UNAVAILABLE) {
+			return new JSONResponse(
+				data: ['success' => false, 'message' => 'OpenRegister is not available, so nothing was written.'],
+				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY,
+			);
+		}
+
+		$this->recordLoaded(picked: $picked);
+
+		$message = 'Example site "' . $id . '" installed.';
+		if ($report['ok'] === false) {
+			$message = 'Example site "' . $id . '" installed, but not everything arrived. Run occ portaliq:example-site:install ' . $id . ' for the details.';
+		}
+
+		return new JSONResponse(data: ['success' => $report['ok'], 'message' => $message]);
+	}//end loadSite()
+
+	/**
+	 * Record a loaded pick: loading IS choosing it.
+	 *
+	 * @param string $picked The choice id.
+	 *
+	 * @return void
+	 */
+	private function recordLoaded(string $picked): void {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, $picked);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'installed');
+	}//end recordLoaded()
 
 	/**
 	 * Record that no example data is wanted, closing both the choice and the run step.
@@ -405,7 +528,7 @@ class SetupController extends Controller {
 			);
 		}
 
-		$known = array_column($this->demoDataService->listChoices(), 'id');
+		$known = array_column($this->datasetChoices(), 'id');
 		if (in_array((string)$value, $known, true) === true) {
 			return null;
 		}

@@ -71,7 +71,10 @@ export default {
 }
 
 .pq-form-aside__card--tint {
-	background: var(--nldesign-website-tint-background-color, var(--thematiq-website-tint, #e8eef6));
+	background: var(
+		--nldesign-website-tint-background-color,
+		var(--thematiq-website-tint, #e8eef6)
+	);
 	border-color: transparent;
 }
 

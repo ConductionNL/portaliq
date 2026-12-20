@@ -26,10 +26,20 @@ export const RESEND_AFTER = 60
 export function linkSentPage(auth, locale) {
 	const page = authenticationIn(auth, locale).signInPage
 	const sent = page && typeof page === 'object' ? page.linkSent : null
-	if (!sent || typeof sent !== 'object' || !sent.title || !sent.card?.title) {
-		return null
-	}
-	return sent
+	return isLinkSentPage(sent) ? sent : null
+}
+
+/**
+ * @param {unknown} sent A `linkSent` setting.
+ * @return {boolean} True for an object with a title and a card title.
+ */
+function isLinkSentPage(sent) {
+	return (
+		Boolean(sent)
+		&& typeof sent === 'object'
+		&& Boolean(sent.title)
+		&& Boolean(sent.card?.title)
+	)
 }
 
 /**
@@ -41,11 +51,7 @@ export function linkSentPage(auth, locale) {
  * @return {boolean} Whether it was said.
  */
 export function announceLinkSent(target, address, at = new Date()) {
-	if (
-		!target
-		|| typeof target.dispatchEvent !== 'function'
-		|| typeof CustomEvent !== 'function'
-	) {
+	if (!canDispatch(target)) {
 		return false
 	}
 	target.dispatchEvent(
@@ -54,6 +60,18 @@ export function announceLinkSent(target, address, at = new Date()) {
 		}),
 	)
 	return true
+}
+
+/**
+ * @param {object|undefined} target The window.
+ * @return {boolean} True when it can dispatch a custom event.
+ */
+function canDispatch(target) {
+	return (
+		Boolean(target)
+		&& typeof target.dispatchEvent === 'function'
+		&& typeof CustomEvent === 'function'
+	)
 }
 
 /**

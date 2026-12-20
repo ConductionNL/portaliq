@@ -74,9 +74,11 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
+				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
+				:headerTools="headerTools"
+				:accountMenuLabel="t('Menu of {name}')"
 				:userMenuLabel="t('User menu')"
 				:breadcrumbLabel="t('Breadcrumb')"
 				:logoLabel="t('Logo')"
@@ -291,7 +293,9 @@
 						<!-- Edit mode on a Mijn page: the editor mounts in place of the
 				     signed-in area, without a resident session (mijn-pages-on-grid REQ-MPG-006). -->
 						<div
-							v-else-if="accountRoute && editMode && editing && editing.mijn"
+							v-else-if="
+								accountRoute && editMode && editing && editing.mijn
+							"
 							data-testid="site-edit-host">
 							<p v-if="editorStatus" class="container" role="status">
 								{{ editorStatus }}
@@ -624,7 +628,9 @@
 			same buildiq square, last in the document. It renders nothing at
 			all until the probe has said yes — see `refreshEditingContext`.
 		-->
-		<div v-if="editing && !headerHasBrandHeader" class="container pq-site__beheer">
+		<div
+			v-if="editing && !headerHasBrandHeader"
+			class="container pq-site__beheer">
 			<SiteBuildiqSquare
 				:context="editing"
 				:editing="editingPage"
@@ -653,6 +659,7 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
+import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
@@ -667,6 +674,7 @@ import {
 	accountRedirect,
 	loggedInAs,
 	pillLabel,
+	startRedirect,
 } from './lib/accountArea.js'
 import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
@@ -678,7 +686,7 @@ import {
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
-	takeSigninFailed,
+	takeSigninNotices,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -753,7 +761,10 @@ import {
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
-import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
+import {
+	loadWaysInTranslator,
+	waysInTranslatorLib,
+} from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
 import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
@@ -793,7 +804,10 @@ const AccountArea = defineAsyncComponent(() =>
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
 const ActingForBar = defineAsyncComponent(
-	() => import(/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'),
+	() =>
+		import(
+			/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'
+		),
 )
 
 // A page names an article only on campaign pages; its block loads then.
@@ -817,7 +831,10 @@ const ContributionPage = defineAsyncComponent(
 	() => import('./components/ContributionPage.vue'),
 )
 const SiteBuildiqSquare = defineAsyncComponent(
-	() => import(/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'),
+	() =>
+		import(
+			/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'
+		),
 )
 // The warning before an inactivity sign-out shows only once a session goes
 // idle, so it loads then and the site entry stays inside its size budget.
@@ -864,10 +881,9 @@ const GuestActionPage = defineAsyncComponent(
 // when the address carries one.
 // With the ways-in translator it is handed (`waysInT`), which loads beside it.
 const WayInLink = defineAsyncComponent(() =>
-	Promise.all([
-		import('./components/WayInLink.vue'),
-		loadWaysInTranslator(),
-	]).then(([component]) => component),
+	Promise.all([import('./components/WayInLink.vue'), loadWaysInTranslator()]).then(
+		([component]) => component,
+	),
 )
 
 /**
@@ -930,17 +946,14 @@ export default {
 				this.accountLabel || this.ownAreaLink?.label || '',
 
 			siteContactRoute: () => this.site?.contactRoute || '',
+			// The signed-in organisation, for a heading's eyebrow (nlHeading).
+			siteOrganisationName: () => String(this.session?.organisationName || ''),
+
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
-			siteFormSignInWay: () =>
-				this.sessionKnown && !this.session
-					? formSignInWay(this.site, {
-							authBase: authBaseFrom(resolveApiBase()),
-							t: this.t,
-						})
-					: null,
+			siteFormSignInWay: () => this.formSignInWayNow(),
 		}
 	},
 
@@ -957,8 +970,9 @@ export default {
 			// Bumped when a French or German bundle arrives, so `t` reads it
 			// (site-french-and-german REQ-SFG-002).
 			bundleLoads: 0,
-			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
-			signinFailed: takeSigninFailed(),
+			// A failed sign-in (REQ-BEL-006), or no account on this portal
+			// (REQ-PIS-OBJ-007), that the edge sent back; each read once.
+			...takeSigninNotices(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
@@ -1141,7 +1155,12 @@ export default {
 				// Signed out, the own area is the sign-in page.
 				if (!this.session) {
 					// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
-					if (authenticationIn(this.site?.authentication, this.site?.locale).signInPage?.breadcrumb === false) {
+					if (
+						authenticationIn(
+							this.site?.authentication,
+							this.site?.locale,
+						).signInPage?.breadcrumb === false
+					) {
 						return []
 					}
 					return signInCrumbs(this.route, this.t, this.hrefForRoute)
@@ -1163,10 +1182,10 @@ export default {
 			const named = this.subject
 				? null
 				: authoredTrail(
-					this.page && this.page.body,
-					{ route: this.route, label: this.page && this.page.title },
-					(route) => this.hrefForRoute(route),
-				)
+						this.page && this.page.body,
+						{ route: this.route, label: this.page && this.page.title },
+						(route) => this.hrefForRoute(route),
+					)
 			if (named !== null) {
 				return named
 			}
@@ -1444,9 +1463,9 @@ export default {
 				// From the menu's own chunk: this source is read only with it.
 				themeCases: this.residentMenuLib
 					? this.residentMenuLib.themeCaseCounts(
-						this.account?.contributions?.contributions,
-						this.recordRows,
-					)
+							this.account?.contributions?.contributions,
+							this.recordRows,
+						)
 					: {},
 
 				area: this.accountLabel,
@@ -1469,7 +1488,10 @@ export default {
 					// `/mijn` (site-resident-menu), so both menus read alike.
 					residentGroups:
 						this.session && this.nav.length > 0 && this.residentMenuLib
-							? this.residentMenuLib.residentMenuGroups(this.nav, this.residentMenuSource)
+							? this.residentMenuLib.residentMenuGroups(
+									this.nav,
+									this.residentMenuSource,
+								)
 							: [],
 					menus: menusWithAddresses(
 						headerMenusOf(this.menus),
@@ -1547,7 +1569,11 @@ export default {
 		 * @return {boolean}
 		 */
 		editingPage() {
-			return Boolean(this.editMode && this.editing && (this.editing.pageId || this.editing.mijn))
+			return Boolean(
+				this.editMode
+				&& this.editing
+				&& (this.editing.pageId || this.editing.mijn),
+			)
 		},
 
 		/**
@@ -1555,10 +1581,12 @@ export default {
 		 * buildiq square in its utility row.
 		 *
 		 * @return {boolean} True when a `brandHeader` block is in the header.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		headerHasBrandHeader() {
-			return (this.regions?.header || []).some((block) => block && block.widgetKey === 'brandHeader')
+			return (this.regions?.header || []).some(
+				(block) => block && block.widgetKey === 'brandHeader',
+			)
 		},
 
 		/**
@@ -1752,7 +1780,11 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 		 */
 		accountLabel() {
-			return portalTextIn(this.site?.accountLabel, this.site?.accountLabels, this.locale)
+			return portalTextIn(
+				this.site?.accountLabel,
+				this.site?.accountLabels,
+				this.locale,
+			)
 		},
 
 		/**
@@ -1830,13 +1862,21 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		nav() {
-			if (!this.session || !this.account.contributions || !this.residentMenuLib) {
+			if (
+				!this.session
+				|| !this.account.contributions
+				|| !this.residentMenuLib
+			) {
 				return []
 			}
 			// A portal may name a contributed page its own way (residentMenu.labels).
 			return this.residentMenuLib.withPortalNames(
 				buildNav(
-					this.account.contributions.contributions,
+					// A portal may count a contributed page (residentMenu.badges).
+					this.residentMenuLib.withPortalBadges(
+						this.account.contributions.contributions,
+						this.site?.residentMenu?.badges,
+					),
 					this.t,
 					shellSections({ session: this.session, ...this.account }),
 				),
@@ -1991,6 +2031,23 @@ export default {
 		},
 
 		/**
+		 * The bell, help and account menu the portal declares in `headerTools`
+		 * (boards conduction/PtHeader, commonground/PtHeader).
+		 *
+		 * @return {{accountMenu: boolean, actions: Array}} The header's signed-in tools.
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		headerTools() {
+			return headerToolsOf(this.site?.headerTools, {
+				t: this.t,
+				unread: this.unreadCount,
+				locale: this.locale,
+				session: this.session,
+			})
+		},
+
+		/**
 		 * @return {number} The inbox's unread count.
 		 *
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
@@ -2009,6 +2066,32 @@ export default {
 		signinFailedMessage() {
 			return this.t(
 				'Signing in did not work. Try again or choose another way in.',
+			)
+		},
+
+		/**
+		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinMessage() {
+			return this.signinFailed
+				? this.signinFailedMessage
+				: this.signinNoAccessMessage
+		},
+
+		/**
+		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinNoAccessMessage() {
+			if (!this.signinNoAccess) {
+				return ''
+			}
+			return this.t(
+				'Your account has no access to this portal yet. Ask your contact at {organisation} for access.',
+				{ organisation: String(this.site?.title || '') },
 			)
 		},
 
@@ -2281,6 +2364,24 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The DigiD way in a form's introduction offers to a visitor who is not
+		 * signed in (board FormStart), or null once the visitor is signed in or
+		 * the session is not known yet.
+		 *
+		 * @return {object|null} The sign-in way, or null.
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-a-form-can-open-with-an-introduction-page-req-fci-001
+		 */
+		formSignInWayNow() {
+			if (!this.sessionKnown || this.session) {
+				return null
+			}
+			return formSignInWay(this.site, {
+				authBase: authBaseFrom(resolveApiBase()),
+				t: this.t,
+			})
+		},
+
 		/**
 		 * Keep the first install offer instead of letting the browser show its
 		 * own bar, and so mount the banner; the banner keeps any later one.
@@ -2653,7 +2754,9 @@ export default {
 				return
 			}
 			try {
-				const lib = await import(/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js')
+				const lib = await import(
+					/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js'
+				)
 				this.residentMenuLib = markRaw({ ...lib })
 			} catch {
 				// The page still renders; only the own menu stays away until
@@ -2693,9 +2796,12 @@ export default {
 			this.followAccountRoute()
 			this.recordRows = this.residentMenuLib
 				? await this.residentMenuLib.loadPerRecordRows(
-					contributions?.contributions,
-					this.api,
-				)
+						this.residentMenuLib.withPortalBadges(
+							contributions?.contributions,
+							this.site?.residentMenu?.badges,
+						),
+						this.api,
+					)
 				: {}
 			// The count beside "My tasks", from the same reads that page lists:
 			// the portal's tasks and what the apps ask in their tasks blocks.
@@ -2723,18 +2829,26 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		async myTasksCount(contributions) {
-			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {
+			if (
+				shellSections({ session: this.session, ...this.account }).tasks
+				!== true
+			) {
 				return 0
 			}
-			const portal = typeof this.api.fetchTasks === 'function' && this.residentMenuLib
-				? this.residentMenuLib.openTaskCount(await this.api.fetchTasks().catch(() => null))
-				: 0
+			const portal =
+				typeof this.api.fetchTasks === 'function' && this.residentMenuLib
+					? this.residentMenuLib.openTaskCount(
+							await this.api.fetchTasks().catch(() => null),
+						)
+					: 0
 			// The tasks page's own chunk: the shell's entry stays as small as it was.
-			const { contributedTaskCount } = await import('./pages/inbox/contributedTasks.js')
+			const { contributedTaskCount } =
+				await import('./pages/inbox/contributedTasks.js')
 			const apps = await contributedTaskCount(
 				contributions,
 				typeof this.api.fetchCollection === 'function'
-					? (collection, options) => this.api.fetchCollection(collection, options)
+					? (collection, options) =>
+							this.api.fetchCollection(collection, options)
 					: null,
 			).catch(() => 0)
 			return portal + apps
@@ -3284,6 +3398,12 @@ export default {
 		async loadRoute(route, { fresh = false } = {}) {
 			this.signInNeeded = false
 			this.subject = null
+			// A portal without a public start opens its own area at `/`.
+			const start = startRedirect(this.site, route)
+			if (start) {
+				this.replaceRoute(start)
+				route = start
+			}
 			if (this.openPagelessRoute(route)) {
 				return
 			}
@@ -3466,12 +3586,17 @@ export default {
 			const unnamed = unnamedParentRoutes(route, (parent) =>
 				menuLabelFor(this.menus, parent),
 			)
-			if (unnamed.length === 0 || this.parentTitlesLocale === this.chosenLocale) {
+			if (
+				unnamed.length === 0
+				|| this.parentTitlesLocale === this.chosenLocale
+			) {
 				return
 			}
 			const locale = this.chosenLocale
 			try {
-				const titles = pageTitlesByRoute(await fetchPages(this.portalSlug, locale))
+				const titles = pageTitlesByRoute(
+					await fetchPages(this.portalSlug, locale),
+				)
 				this.parentTitles = titles
 				this.parentTitlesLocale = locale
 			} catch {
@@ -3567,11 +3692,14 @@ export default {
 		 *
 		 * @param {string} key The action's key.
 		 * @return {Promise<void>} Resolves when the action ran.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		async onBuildiqAction(key) {
 			if (this.editMode) {
-				if (this.unmountEditor && typeof this.unmountEditor.command === 'function') {
+				if (
+					this.unmountEditor
+					&& typeof this.unmountEditor.command === 'function'
+				) {
 					this.unmountEditor.command(key)
 				}
 				return
@@ -3589,13 +3717,20 @@ export default {
 		 * (REQ-PGW-005). Only called once the editing context said yes.
 		 *
 		 * @return {Promise<void>} Resolves when edit mode is open, or at once.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
 		 */
 		async openEditModeFromAddress() {
-			if (typeof window === 'undefined' || !asksForEditMode(window.location.search)) {
+			if (
+				typeof window === 'undefined'
+				|| !asksForEditMode(window.location.search)
+			) {
 				return
 			}
-			window.history.replaceState(window.history.state, '', withoutEditParameter(window.location.href))
+			window.history.replaceState(
+				window.history.state,
+				'',
+				withoutEditParameter(window.location.href),
+			)
 			if (this.editing && (this.editing.pageId || this.editing.mijn)) {
 				await this.enterEditMode()
 			}
@@ -3898,6 +4033,31 @@ export default {
 	route, never to the admin SPA rendered by the same app.
 -->
 <style>
+/* A heading widget's eyebrow (nlHeading `eyebrow`): short text after a
+   hexagon in the portal's mark colour (board conduction/PtTeam). Here, not in
+   the widget: a widget only styles itself where NL Design System has no CSS. */
+.pq-heading__eyebrow {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin-block: 0 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+.pq-heading__eyebrow::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: 0.625rem;
+	block-size: 0.75rem;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(
+		--pq-heading-eyebrow-mark-color,
+		var(--utrecht-link-color, LinkText)
+	);
+}
+
 body.layout-base {
 	position: static;
 	width: 100%;

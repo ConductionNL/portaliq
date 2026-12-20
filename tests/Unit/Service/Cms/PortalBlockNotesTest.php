@@ -314,6 +314,40 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testATintToneIsKept()
 
 	/**
+	 * `tone: inverse` is kept as well (board conduction/PtTickets "Storing?
+	 * Bel direct.": a card on the primary colour with an accent button).
+	 *
+	 * @return void
+	 */
+	public function testAnInverseToneIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest', 'link' => ['label' => 'Meld een storing']],
+			]
+		);
+		$this->assertSame(expected: 'inverse', actual: $notes[0]['tone']);
+	}//end testAnInverseToneIsKept()
+
+	/**
+	 * A note's `icon` is kept when it is a Material Design Icons name, and
+	 * dropped otherwise (board conduction/PtTickets: the alert tile).
+	 *
+	 * @return void
+	 */
+	public function testAnIconNameIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'icon' => 'Alert'],
+				['collection' => 'x', 'text' => 'y', 'icon' => '<svg onload=x>'],
+				['collection' => 'x', 'text' => 'y', 'icon' => ['Alert']],
+			]
+		);
+		$this->assertSame(expected: 'Alert', actual: $notes[0]['icon']);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[2]);
+	}//end testAnIconNameIsKept()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
@@ -356,4 +390,258 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame('aside', $notes[0]['place']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testASideNoteMayStandAtTheTop()
+	/**
+	 * The client portals' ticket list carries its side column (boards
+	 * conduction/PtTickets and commonground/PtTickets): the agreements as
+	 * rows, on Mijn Conduction this month's figures as terms, then the outage
+	 * card whose button opens the new-ticket form.
+	 *
+	 * @return void
+	 */
+	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
+		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
+			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
+			$notes = array_values(
+				array_filter(
+					(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+					static fn (array $note): bool => $note['collection'] === 'clientRequests'
+				)
+			);
+
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts),
+			// and the outage card; mijn-commonground adds 'Storingen en onderhoud' with the live
+			// state and 'Zelf oplossen', its outage button stands in the page head (board
+			// commonground/PtTickets has no outage card).
+			$this->assertCount(expectedCount: 3, haystack: $notes, message: $site);
+			foreach ($notes as $note) {
+				$this->assertSame(
+					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
+					actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+					message: $site,
+				);
+				$this->assertArrayHasKey(key: 'en', array: $note['translations'], message: $site);
+				$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text'], message: $site);
+			}
+
+			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
+			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
+			if ($site === 'mijn-commonground') {
+				$this->assertCount(expectedCount: 0, haystack: $outages, message: $site);
+			}
+
+			if ($site === 'mijn-conduction') {
+				$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
+				$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+				$this->assertSame(expected: 'inverse', actual: $outages[0]['tone'], message: $site);
+				$this->assertSame(expected: 'Alert', actual: $outages[0]['icon'], message: $site);
+				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
+				// Board conduction/PtTickets: 'Lees de volledige SLA' under the agreements.
+				$sla = [$notes[0]['label'], $notes[0]['route']];
+				$this->assertSame(expected: ['Lees de volledige SLA', '/mijn/pipelinq/contracts'], actual: $sla, message: $site);
+				$this->assertSame(expected: 'Read the full SLA', actual: $notes[0]['translations']['en']['label'], message: $site);
+				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
+			}
+		}
+	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
+
+	/**
+	 * A side-column note may draw a live widget (board commonground/PtTickets
+	 * "Storingen en onderhoud"): a public key and plain props are kept, a
+	 * note with only a widget stands, anything else in it is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => [
+							'app'         => 'stackiq',
+							'summaryOnly' => true,
+							'limit'       => 3,
+							'nested'      => ['dropped'],
+							'bad name'    => 'dropped',
+						],
+					],
+				],
+				['collection' => 'clientRequests', 'widget' => ['widgetKey' => 'mijnCases']],
+				['collection' => 'clientRequests', 'widget' => ['nlOwnHealth']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection' => 'clientRequests',
+					'title'      => 'Storingen en onderhoud',
+					'place'      => 'aside',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => ['app' => 'stackiq', 'summaryOnly' => true, 'limit' => 3],
+					],
+				],
+			],
+			actual: $notes
+		);
+	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
+
+
+	/**
+	 * A widget prop may be a list of plain entries (board
+	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
+	 * label per language and a render); deeper values and odd entries are
+	 * dropped, and at most twelve entries are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
+		$many  = array_fill(0, 20, ['field' => 'title']);
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'salesInvoices',
+					'place'      => 'aside',
+					'title'      => 'Je contract',
+					'widget'     => [
+						'widgetKey' => 'nlOwnFacts',
+						'props'     => [
+							'collection' => 'clientContracts',
+							'fields'     => [
+								[
+									'field'  => 'startDate',
+									'label'  => 'Sinds',
+									'labels' => ['en' => 'Since', 'bad key' => 'x', 'fr' => ['deep']],
+									'render' => 'date',
+									'deep'   => [['x']],
+								],
+								'not an entry',
+								['bad key' => 'x'],
+							],
+							'many'       => $many,
+						],
+					],
+				],
+			],
+		);
+
+		$props = $notes[0]['widget']['props'];
+		$this->assertSame(
+			expected: [
+				[
+					'field'  => 'startDate',
+					'label'  => 'Sinds',
+					'labels' => ['en' => 'Since'],
+					'render' => 'date',
+				],
+			],
+			actual: $props['fields']
+		);
+		$this->assertCount(expectedCount: 12, haystack: $props['many']);
+		$this->assertSame(expected: 'clientContracts', actual: $props['collection']);
+	}//end testAWidgetPropMayBeAListOfPlainEntries()
+
+
+	/**
+	 * A side-column note may draw several live widgets in order (board
+	 * commonground/PtTickets "Storingen en onderhoud": the environment's
+	 * state, then the next planned maintenance): the first three entries,
+	 * ill-formed ones among them dropped (as noteWidgetsOf in the browser).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 */
+	public function testAnAsideNoteKeepsAListOfAtMostThreeWidgets(): void {
+		$health = ['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]];
+		$next   = ['widgetKey' => 'nlOwnMaintenance', 'props' => ['app' => 'stackiq']];
+		$notes  = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [$health, ['widgetKey' => 'mijnCases'], $next, $health, $next],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]],
+				['widgetKey' => 'nlOwnMaintenance', 'props' => ['app' => 'stackiq']],
+			],
+			actual: $notes[0]['widget']
+		);
+	}//end testAnAsideNoteKeepsAListOfAtMostThreeWidgets()
+
+	/**
+	 * A side-column note keeps its well-formed counts; a malformed count is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 */
+	public function testANoteKeepsItsWellFormedCounts(): void {
+		$notes = (new PortalBlockNotes())->project(
+			[
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'display'    => 'terms',
+					'title'      => 'Deze maand',
+					'text'       => "Gemeld | {reported}\nOpgelost | {resolved}",
+					'counts'     => [
+						'reported'  => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+						'resolved'  => [
+							'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+							'since' => ['field' => 'occurredAt', 'period' => 'month'],
+						],
+						'yearly'    => ['since' => ['field' => 'occurredAt', 'period' => 'year']],
+						'bad name'  => [],
+						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
+						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+						'replyTime' => [
+							'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+							'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+						],
+						'rating'    => ['mean' => ['field' => 'satisfaction']],
+						'halfAvg'   => ['average' => ['from' => 'occurredAt']],
+						'badAvg'    => ['average' => ['from' => 'a b', 'to' => 'firstResponseAt']],
+					],
+				],
+				[
+					'collection' => 'clientRequests',
+					'text'       => 'Geen telling',
+					'counts'     => ['only', 'a', 'list'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'reported' => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+				'resolved' => [
+					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+					'since' => ['field' => 'occurredAt', 'period' => 'month'],
+				],
+				'replyTime' => [
+					'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+					'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+				],
+				'rating'    => ['mean' => ['field' => 'satisfaction']],
+			],
+			actual: $notes[0]['counts']
+		);
+		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
+	}//end testANoteKeepsItsWellFormedCounts()
 }//end class

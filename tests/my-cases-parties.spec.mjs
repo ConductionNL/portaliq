@@ -18,7 +18,7 @@ import {
 	barSentence,
 	choiceOf,
 } from '../src/site/components/mijn/actingForChoice.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { EVERYONE, mergedAnswer, readsFor } from '../src/site/pages/e/caseParties.js'
 import { instance, t } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'

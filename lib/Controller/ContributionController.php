@@ -2026,7 +2026,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function downloadableCollection(array $subject, string $register, string $schema): array|JSONResponse {
 		$collectionId = (string)$this->request->getParam('collection', '');
-		$match = ($this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId) ?? $this->ownMessageFiles(register: $register, schema: $schema, collectionId: $collectionId));
+		$match = (
+			$this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId)
+			?? $this->ownMessageFiles(register: $register, schema: $schema, collectionId: $collectionId)
+		);
 		if ($match === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -2447,7 +2450,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function liveDraftOf(array $action, string $subjectRef): array|null {
 		try {
-			$draft = $this->drafts->find(action: $action, subjectRef: $subjectRef);
+			$draft = $this->drafts->existing(action: $action, subjectRef: $subjectRef);
 		} catch (\Throwable) {
 			// The draft could not be looked up: the answers are written as a new object, as before.
 			$draft = null;

@@ -74,7 +74,8 @@ export default {
    15 value of weight 500 with 3 between). */
 .pq-description-list--pairs {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--nldesign-website-record-pairs-row-gap, 12px) var(--nldesign-website-record-pairs-column-gap, 24px);
+	gap: var(--nldesign-website-record-pairs-row-gap, 12px)
+		var(--nldesign-website-record-pairs-column-gap, 24px);
 	margin-block-start: var(--nldesign-website-record-pairs-heading-gap, 16px);
 }
 
@@ -82,13 +83,20 @@ export default {
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
 	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-record-pairs-rule-color,
+			color-mix(in srgb, CanvasText 6%, Canvas)
+		);
 }
 
 .pq-description-list--pairs .pq-description-list__key {
 	font-size: var(--nldesign-website-record-pairs-key-font-size, 0.8125rem);
 	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
-	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #757575));
+	color: var(
+		--nldesign-website-record-pairs-key-color,
+		var(--color-text-maxcontrast, #757575)
+	);
 }
 
 .pq-description-list--pairs .pq-description-list__value {

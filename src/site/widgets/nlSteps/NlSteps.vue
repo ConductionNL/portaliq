@@ -28,7 +28,7 @@
 
 <script>
 import ProcessSteps from '../../components/mijn/ProcessSteps.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { authoredSteps } from '../ownData.js'
 
 import '@utrecht/heading-2-css/dist/index.css'

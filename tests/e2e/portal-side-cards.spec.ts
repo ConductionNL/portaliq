@@ -28,7 +28,11 @@ const OCS_USERS = '/ocs/v2.php/cloud/users'
 const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
 const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
-const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+const HEADERS = {
+	Authorization: `Basic ${ADMIN}`,
+	'OCS-APIRequest': 'true',
+	Accept: 'application/json',
+}
 
 const STAMP = Date.now()
 const PIETER = `pieter-${STAMP}`
@@ -37,7 +41,10 @@ const SLUG = `pnd-zuiddrecht-${STAMP}`
 
 const state = { portal: '' }
 
-test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 1000 } })
+test.use({
+	storageState: { cookies: [], origins: [] },
+	viewport: { width: 1440, height: 1000 },
+})
 test.describe.configure({ mode: 'serial' })
 
 /**
@@ -54,12 +61,22 @@ async function ocs(
 	path: string,
 	form: Record<string, string>,
 ): Promise<void> {
-	const res = await request[method](`${OCS_USERS}${path}`, { headers: HEADERS, form })
-	expect(res.ok(), `${method} ${path}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+	const res = await request[method](`${OCS_USERS}${path}`, {
+		headers: HEADERS,
+		form,
+	})
+	expect(
+		res.ok(),
+		`${method} ${path}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 }
 
 test.beforeAll(async ({ request }) => {
-	await ocs(request, 'post', '', { userid: PIETER, password: PIETER_PASSWORD, displayName: 'Pieter Jansen' })
+	await ocs(request, 'post', '', {
+		userid: PIETER,
+		password: PIETER_PASSWORD,
+		displayName: 'Pieter Jansen',
+	})
 	await ocs(request, 'put', `/${PIETER}`, { key: 'language', value: 'nl' })
 	await ocs(request, 'post', `/${PIETER}/groups`, { groupid: 'admin' })
 
@@ -71,22 +88,35 @@ test.beforeAll(async ({ request }) => {
 			status: 'draft',
 			locales: ['nl'],
 			domains: [{ hostname: `${SLUG}.example.nl` }],
-			editors: [{ userId: PIETER, displayName: 'Pieter Jansen', role: 'chief-editor' }],
+			editors: [
+				{
+					userId: PIETER,
+					displayName: 'Pieter Jansen',
+					role: 'chief-editor',
+				},
+			],
 		},
 	})
-	expect(res.ok(), `seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	state.portal = String(body.id ?? body.uuid ?? body['@self']?.id)
 })
 
 test.afterAll(async ({ request }) => {
 	if (state.portal) {
-		await request.delete(`${OR_OBJECTS}/portal/${state.portal}`, { headers: HEADERS })
+		await request.delete(`${OR_OBJECTS}/portal/${state.portal}`, {
+			headers: HEADERS,
+		})
 	}
 	await request.delete(`${OCS_USERS}/${PIETER}`, { headers: HEADERS })
 })
 
-test('Pieter opens Gemeente Zuiddrecht: Taal "Nederlands" and "PJ Pieter Jansen, Hoofdredacteur"', async ({ page }) => {
+test('Pieter opens Gemeente Zuiddrecht: Taal "Nederlands" and "PJ Pieter Jansen, Hoofdredacteur"', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::the-side-cards-of-gemeente-zuiddrecht
 	await page.goto('/index.php/login')
 	await page.fill('#user', PIETER)
@@ -100,7 +130,9 @@ test('Pieter opens Gemeente Zuiddrecht: Taal "Nederlands" and "PJ Pieter Jansen,
 	await expect(domain).toBeVisible()
 	const language = domain.locator('.portal-summary__terms dt', { hasText: 'Taal' })
 	await expect(language).toHaveCount(1)
-	await expect(language.locator('xpath=following-sibling::dd[1]')).toHaveText('Nederlands')
+	await expect(language.locator('xpath=following-sibling::dd[1]')).toHaveText(
+		'Nederlands',
+	)
 	await expect(domain.locator('dd', { hasText: /^\s*nl\s*$/ })).toHaveCount(0)
 
 	const people = page.getByTestId('portal-summary-editors')
@@ -108,5 +140,7 @@ test('Pieter opens Gemeente Zuiddrecht: Taal "Nederlands" and "PJ Pieter Jansen,
 	await expect(person).toHaveCount(1)
 	await expect(person.locator('.portal-summary__initials')).toHaveText('PJ')
 	await expect(person.locator('.portal-summary__name')).toHaveText('Pieter Jansen')
-	await expect(person.locator('.portal-summary__muted')).toHaveText('Hoofdredacteur')
+	await expect(person.locator('.portal-summary__muted')).toHaveText(
+		'Hoofdredacteur',
+	)
 })

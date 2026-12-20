@@ -31,7 +31,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REGISTER = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/portaliq_register.json'), 'utf8'))
 const SCHEMA_TYPES =
 	REGISTER.components.schemas.portalPage.properties.pages.items.properties.blocks.items.properties.type.enum
-const REGISTRATION = readFileSync(join(ROOT, 'src/editor/registerMijnWidgets.js'), 'utf8')
+const REGISTRATION = readFileSync(join(ROOT, 'src/editor/mijnWidgetRegistration.js'), 'utf8')
 
 /**
  * @param {string} dir A folder.
@@ -103,7 +103,7 @@ test('the widgets are on the Mijn surface only, public and without chrome', () =
 test('only the editor registers them; the visitor entry never imports it', () => {
 	const importers = filesBelow(join(ROOT, 'src'))
 		.filter((path) => /\.(js|vue)$/.test(path))
-		.filter((path) => /registerMijnWidgets\.js['"]/.test(readFileSync(path, 'utf8')))
+		.filter((path) => /mijnWidgetRegistration\.js['"]/.test(readFileSync(path, 'utf8')))
 		.map((path) => path.slice(ROOT.length + 1))
 	assert.deepEqual(importers, ['src/editor/PageGridEditor.vue'])
 })

@@ -23,13 +23,19 @@ export function placesLine(entry, say) {
 	if (typeof entry?.placesLine === 'string' && entry.placesLine !== '') {
 		return entry.placesLine
 	}
-	if (!Number.isInteger(entry?.places)) {
-		return ''
-	}
-	if (entry.places === 0) {
+	return Number.isInteger(entry?.places) ? placesCount(entry.places, say) : ''
+}
+
+/**
+ * @param {number} places How many places are left.
+ * @param {(key: string, vars?: object) => string} say The widget's words.
+ * @return {string} The count in words.
+ */
+function placesCount(places, say) {
+	if (places === 0) {
 		return say('full')
 	}
-	return say(entry.places === 1 ? 'placesOne' : 'places', { count: entry.places })
+	return say(places === 1 ? 'placesOne' : 'places', { count: places })
 }
 
 /**

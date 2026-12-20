@@ -82,10 +82,10 @@ test('site: the login screen starts each button at the edge for its portal and s
 	assert.match(routes[1].href, /provider=generic/, 'a mode is not a provider')
 
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
-	assert.match(app, /signinFailed: takeSigninFailed\(\)/)
+	assert.match(app, /\.\.\.takeSigninNotices\(\)/)
 	assert.match(
 		app,
-		/:signinFailedMessage="signinFailed \? signinFailedMessage : ''"/,
+		/:signinFailedMessage="signinMessage"/,
 	)
 	assert.match(
 		app,

@@ -1519,12 +1519,26 @@ in the side column of one page.
 
 ### Requirement: A collection may lead its table with a sentence
 
-A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row the table shows matches the `where` (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row of the block matches the `where` (counted before the table's tabs, search and paging, so the sentence stays the same in every tab) (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+
+A lead MAY also declare `none`, a text of at most 1000 characters without places, which the site MUST show when the block has rows and none matches. A lead's `where` MAY be a list of at most three conditions that MUST all hold, and a condition's `field` MAY name `field.key`, a key of a projected object field; the normaliser MUST drop the lead when any condition does not hold.
+
+A collection MAY instead declare `lead` as a list of such objects. The normaliser MUST keep the well-formed entries in order, at most four, and MUST drop the key when none is left. The site MUST show the sentence of each entry that has something to say, in order and separated by a space, and nothing when none has.
 
 #### Scenario: Mijn Zuidwaard's invoice list says what is open
 - GIVEN shillinq's salesInvoices declares a lead over the invoices whose `lifecycleState` is issued, overdue or disputed, "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}."
 - WHEN Wilma Brands opens Facturen with her paid down payment and her one open thermostat invoice of € 185
 - THEN above the list she reads "Eén factuur staat open: € 185,00, factuur VF-2026-0318, te betalen voor <its due date>.", as board zuidwaard/PtInvoices opens the page
+
+#### Scenario: Mijn Conduction's ticket list counts what is open and what waits
+- GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
+- WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
+- THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+
+#### Scenario: Every open ticket is within its agreed time
+- GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
+- WHEN no open ticket of the organisation has breached its agreed term
+- THEN the sentence ends with "Alles binnen de afgesproken tijd."
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -1548,13 +1562,18 @@ A collection MAY declare `detailAction`: an `action` (the id of one of its row a
 
 ### Requirement: A detail field may read as a table of lines with totals
 
-A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
+A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency`, `date` or `chip`; a `chip` column MAY carry `valueLabels` (the words per value) and `tones` (per value one of `neutral`, `success`, `warning`, `error` or `info`), a boolean value keyed as `true` or `false`, and the site MUST draw its cell as a status badge in that tone (neutral when none is declared) carrying the declared word, else the value. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
 
 #### Scenario: An invoice's lines read as a table with subtotal, VAT and total
 - GIVEN shillinq's salesInvoices declares `fieldConfigs.invoiceLines: {format: lines, columns: [itemName, quantity, netPrice, netAmount], totals: [netAmount, vatAmount, grossAmount (emphasis)]}`
 - WHEN Wilma Brands opens her open invoice for the thermostat in Mijn Zuidwaard
 - THEN the card shows Omschrijving, Aantal, Prijs and Bedrag over the thermostat line, then Subtotaal € 152,89, BTW € 32,11 and Totaal € 185,00, as on board zuidwaard/PtInvoices
 - AND the lines no longer read as one run of their raw parts among the facts
+
+#### Scenario: The environment's apps read with a status chip
+- GIVEN a collection declares `fieldConfigs.apps: {format: lines, columns: [name, version, {field: enabled, render: chip, valueLabels: {true: Actief, false: Uit}, tones: {true: success, false: neutral}}]}`
+- WHEN a client opens the environment card in Mijn Conduction
+- THEN each app reads with its version and a green 'Actief' badge, or a neutral 'Uit' badge, as on board conduction/PtHome 'Je omgeving'
 
 ### Requirement: A detail field may hold a list of facts, each read as a fact of its own
 
@@ -3470,7 +3489,6 @@ page stays generic.
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
 
-
 #### Scenario: A line links inside its sentence
 - **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`
 - **WHEN** the note is drawn
@@ -3482,6 +3500,7 @@ page stays generic.
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** "in gebreke stellen" opens the frequently asked questions, which answer "Wat kan ik doen als een besluit te laat is?", and "intrekken" opens the withdraw confirmation, though no "Aanvraag intrekken" button stands on the page
 - **AND** in English the same links read "notice of default" and "withdraw"
+
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and
@@ -4100,13 +4119,87 @@ other block type is left out. The site MUST then draw the block's rows as a list
 (else the first column's text), the line under it, and on the right the amount as currency over a
 pill with the status in the collection's words and its tone. A row MUST open its record as the
 table's does and the open row MUST be marked; the collection's lead and sums stay; row actions stay on
-the record's card. Without `display: list` the block stays a table.
+the record's card. Without `display: list` the block stays a table, which MAY still draw a line under
+its first cell from the same `rows` (next requirement).
 
 #### Scenario: board zuidwaard/PtInvoices, Al je facturen
 - **GIVEN** Mijn Zuidwaard lays out shillinq's `salesInvoices` collection block as `display: list`, `place: aside`, labelled "Al je facturen", with `titleTemplate` `{invoiceLines.0.itemName}`, `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for a paid invoice "factuur {invoiceNumber} · {invoiceDate}", `amountField` `grossAmount` and `statusField` `lifecycleState`
 - **WHEN** Wilma opens Facturen
 - **THEN** the side column lists each invoice by what it is for with its number and dates under it, and its amount over its status pill ("Open", "Betaald")
 - **AND** "Betaald tot nu toe" still closes the list, and picking an invoice opens it in the main column
+
+### Requirement: A collection table may draw a line under its first cell
+
+A `blockLayout` entry for a `collection` block drawn as a table (no `display: list` or `tiles`) MAY
+give `rows` with a `subtitleTemplate`, `subtitleTemplates` per stored status and their
+`translations`, kept by the shell as for a list. The site MUST then draw, under the text of each row's
+first cell, that row's line in the page language, filled as a list's line is: a `{field}` reads in the
+collection's words or as a date, and a ` · ` part whose field has no value is left out. The other
+cells, the columns and the row's button MUST stay as they are; without a sentence no line is drawn.
+
+#### Scenario: board conduction/PtTickets, reference and app under the title
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table on the tickets page with `rows.subtitleTemplate` "{reference} · {category}"
+- **WHEN** Fatima opens Tickets
+- **THEN** under "Woo-publicatie blijft hangen op indexeren" stands "T-2026-0871 · OpenCatalogi", in the first cell only
+- **AND** a ticket without a reference shows only its app there
+
+### Requirement: A collection table may offer choice filters
+
+A `blockLayout` entry for a `collection` block MAY give `filters`: at most five `{field, label,
+labels?}`, `labels` per language code. The shell MUST keep only well-formed field names with a label,
+each field once, and leave `filters` out on any other block type. The site MUST draw, over the table
+and beside its search field, one select per filter: its first choice reads the filter's label in the
+page language and keeps every row; the other choices are the values the block's rows hold in that
+field, each once, in the collection's words, in text order. Choosing a value MUST narrow the table to
+the rows holding it, together with the chosen tab, the search and the other filters; the tabs keep
+counting every row. A filter names no values itself, so a portal never offers a value the app does
+not hold.
+
+#### Scenario: board conduction/PtTickets, Alle apps and Prioriteit
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `filters` `category` "Alle apps" and `priority` "Prioriteit"
+- **WHEN** Fatima opens Tickets and chooses "OpenCatalogi" under "Alle apps"
+- **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
+- **AND** choosing "Alle apps" again shows every ticket of the chosen tab
+
+### Requirement: A collection table may offer an export of its rows
+
+A `blockLayout` entry for a `collection` block MAY give `export: {label, labels?}`, `labels` per language
+code. The shell MUST keep it only with a label, and leave it out on any other block type. The site MUST
+draw a button with the label in the page language over the table, beside its search field and filters.
+Pressing it MUST download a CSV file named after the table, holding every row the chosen tab, the search
+and the filters keep (not only the first rows the table shows), in the table's order, with a header line
+of the table's column labels and each cell in the words the table writes it. The file starts with a byte
+order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
+holds, so it never shows a field the collection does not project. A page head MAY name the action
+`export` among its `actions` (pageHeads): its button MUST download the page's first exporting table
+the same way, and that table MUST then draw no export button of its own, so the page offers it once.
+
+#### Scenario: board conduction/PtTickets, Exporteren beside the title
+- **GIVEN** Mijn Conduction's pageHeads for `pipelinq:organisationRequests` carry `{action: export, label: Exporteren}` before "Nieuw ticket"
+- **WHEN** Fatima opens Tickets
+- **THEN** "Exporteren" stands beside "Nieuw ticket" over the title and not over the table
+- **AND** pressing it downloads "Je tickets.csv" as the table's own button would
+
+#### Scenario: board conduction/PtTickets, Exporteren
+- **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
+- **AND** Fatima chose the tab "Open" and "OpenCatalogi" under "Alle apps"
+- **WHEN** she presses "Exporteren"
+- **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
+- **AND** a priority reads in the words the table shows, not its stored value
+
+### Requirement: A page head button may carry an icon
+
+A button of `pageHeads` `actions` MAY name an `icon`, a Material Design Icons name (a capital, then
+letters and digits, at most 64). The shell MUST keep only such a name and drop any other value. The
+site MUST draw the icon the portal knows by that name before the button's words, decorative (hidden
+from assistive technology, the words carry the meaning), in the button's own ink, and draw nothing
+for a name it does not know.
+
+#### Scenario: board conduction/PtTickets, the arrow and the plus
+- **GIVEN** Mijn Conduction's Tickets head carries Exporteren with `icon: Upload` and Nieuw ticket with `icon: Plus`
+- **WHEN** Fatima opens Tickets
+- **THEN** Exporteren shows the arrow and Nieuw ticket the plus before their words
+- **AND** a screen reader announces only "Exporteren" and "Nieuw ticket"
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
@@ -4768,6 +4861,221 @@ For a contribution page with a published `portalPageGrid` (portal-mijn-page-grid
 - **GIVEN** a converted page whose `blockLayout` entry placed the documents `aside`
 - **WHEN** an editor restores the standard layout
 - **THEN** the documents stand in the side column again
+
+### Requirement: A column may draw its value as a meter
+
+A collection column MAY declare `render: meter`. Its value SHALL be read as a
+number from 0 to 100, or as an object with `progress` (0 to 100) and optional
+`paused` and `state`. The portal SHALL draw it as a bar with role `meter` and
+its words: the whole percentage, followed by the word for paused while
+`paused` is true. A value without a progress SHALL draw nothing. The same
+render SHALL apply on the detail card of a row.
+
+#### Scenario: A ticket waits on the customer
+
+- **GIVEN** a `clientRequests` column `agreement` with render `meter`
+- **WHEN** a row's agreement is `{progress: 55, paused: true}`
+- **THEN** the cell draws a bar filled to 55% and reads "55%, gepauzeerd" in Dutch
+
+#### Scenario: No agreement
+
+- **GIVEN** the same column
+- **WHEN** a row's agreement is `{}`
+- **THEN** the cell is empty and the detail card leaves the field out
+
+### Requirement: A user column may show the person's initials beside the name
+
+A collection column MAY declare `render: user`, a field that holds a person's
+name. The table SHALL draw the initials of that name in a round mark before the
+name: the first letter of its first and of its last word ("JB" for Jules
+Bakker), of the first name when the field holds a list. The mark is decorative
+and hidden from assistive technology; the name stays as the cell's text. A cell
+without a name SHALL draw nothing.
+
+#### Scenario: Who handles a ticket
+
+- **GIVEN** a `clientRequests` column `handlerName` with render `user` (board conduction/PtTickets 'Behandelaar')
+- **WHEN** a row's handler is "Jules Bakker"
+- **THEN** the cell shows "JB" in a round mark beside "Jules Bakker"
+
+#### Scenario: Nobody handles it yet
+
+- **GIVEN** the same column
+- **WHEN** a row has no handler
+- **THEN** the cell is empty
+
+### Requirement: A field config may read a moment as a date
+
+A collection's `fieldConfigs.<field>.format` MAY be `date`. A field with that
+format and no column of its own SHALL read as a date on the detail card, and
+the contribution normaliser SHALL keep the format.
+
+#### Scenario: The first answer reads as a date
+
+- **GIVEN** `clientRequests` declares `fieldConfigs.firstResponseAt: {label: "Eerste antwoord", format: "date"}` and no column for it
+- **WHEN** a ticket with `firstResponseAt` `2026-12-02T11:30:00+00:00` opens
+- **THEN** its card reads "Eerste antwoord" over the date, not the ISO string
+
+### Requirement: A detail field may read as link rows
+
+A collection's field whose `fieldConfigs` format is `links` SHALL hold a list
+of `{kind, title, detail}` and the detail card SHALL draw it as rows of the
+title over the detail, at most five, leaving out a row without a title. A
+detail block's `kindRoutes` SHALL map a kind to an in-site route; a row whose
+kind has a route SHALL lead there, and any other row SHALL read as text. A
+route out of the site SHALL NOT be kept.
+
+#### Scenario: The ticket names its environment
+
+- **GIVEN** a ticket whose `relations` hold `{kind: environment, title: "OpenCatalogi 2.4.0", detail: "zuiddrecht.conduction.cloud"}`
+- **AND** the detail block routes `environment` to `/mijn/stackiq/clientEnvironments`
+- **WHEN** the client opens the ticket
+- **THEN** the card draws "OpenCatalogi 2.4.0" as a link to the environment page, with "zuiddrecht.conduction.cloud" under it
+
+#### Scenario: A route out of the site
+
+- **GIVEN** a detail block whose `kindRoutes` route `environment` to `https://example.org`
+- **WHEN** the layout is read
+- **THEN** that route is left out and the row reads as text
+
+### Requirement: A block may draw link rows as a section of their own
+
+A detail block's `apartFields` SHALL name link-rows fields that the card draws
+as a section of their own after the timeline, headed by the field's label,
+instead of among the facts.
+
+#### Scenario: Hoort bij under the timeline
+
+- **GIVEN** a ticket card whose block names `relations` in `apartFields`
+- **WHEN** the client opens the ticket
+- **THEN** "Hoort bij" is a section of its own after the facts and the timeline, and not a fact in Details
+
+### Requirement: A messages block on a list page follows the picked row
+
+On a page that is not a record page, a `messages` block MUST read the messages
+of the row picked in its collection's table, and its ask button MUST appear only
+once a row is picked and MUST carry that row's id as the record of the ask
+action. On a record page the block keeps reading the open record.
+
+#### Scenario: a client opens a ticket from the ticket list
+
+- **GIVEN** the client portal's ticket page lists the organisation's tickets with a detail block and a messages block with `askAction: replyToRequest`
+- **WHEN** the client picks ticket T-2026-0871 in the table
+- **THEN** the messages block shows that ticket's conversation
+- **AND** the reply form writes T-2026-0871 into the action's `recordField`
+
+#### Scenario: no ticket picked
+
+- **GIVEN** the same page
+- **WHEN** no row is picked
+- **THEN** no reply button is drawn
+
+### Requirement: A messages block may keep its reply form open under the conversation
+
+A portal's `blockLayout` entry for a `messages` block MAY set `askOpen: true`
+(only a boolean true counts) and MAY name the ask form's heading in `askLabel`,
+per language in `askLabels`. With `askOpen` the ask form MUST stand under the
+messages, open from the start, without a button before it, and cancelling or
+sending MUST leave an empty form in its place. Without `askOpen` the ask stays a
+button above the messages.
+
+#### Scenario: a client answers on a ticket
+
+- **GIVEN** mijn-conduction's ticket page with pipelinq's messages block (`askAction: replyToRequest`) and a blockLayout entry with `askOpen: true` and `askLabel: Je antwoord`
+- **WHEN** the client picks ticket T-2026-0871
+- **THEN** the conversation shows, with the form 'Je antwoord' open under it
+- **AND** sending the reply writes it on T-2026-0871 and leaves an empty form
+
+#### Scenario: a portal without the option
+
+- **GIVEN** a messages block whose layout entry has no `askOpen`
+- **THEN** the ask is a button above the messages, as before
+
+### Requirement: A side-column note may show the mean of a number of its rows
+
+A count in a side-column note's `counts` MAY carry `mean: {field}`. Its
+placeholder SHALL then read the mean of that field's numbers over the rows the
+count takes, with one decimal in the page language, and "–" when no row holds a
+number. A malformed `mean` SHALL leave the count out.
+
+#### Scenario: This month's satisfaction
+
+- **GIVEN** mijn-conduction's "Deze maand" note with `satisfaction: {since: {field: occurredAt, period: month}, mean: {field: satisfaction}}`
+- **AND** two tickets of this month rated 5 and 4.6 and one not rated
+- **WHEN** a contact opens the ticket list in Dutch
+- **THEN** the note reads "Tevredenheid" over "4,8"
+
+#### Scenario: Nothing rated yet
+
+- **GIVEN** the same note and no rated ticket this month
+- **WHEN** the ticket list opens
+- **THEN** the note reads "Tevredenheid" over "–"
+
+### Requirement: A side-column note may show the mean time between two moments of its rows
+
+A count in a side-column note's `counts` MAY carry `average: {from, to}`. Its
+placeholder SHALL then read the mean time from `from` to `to` over the rows the
+count takes, leaving out rows without both moments or with `to` before `from`.
+With no measured row it SHALL read "–". A malformed `average` SHALL leave the
+count out.
+
+#### Scenario: The reply time this month
+
+- **GIVEN** mijn-conduction's "Deze maand" note with `replyTime: {since: {field: occurredAt, period: month}, average: {from: occurredAt, to: firstResponseAt}}`
+- **AND** two tickets reported this month, answered after 60 and 140 minutes, and one not answered yet
+- **WHEN** a contact opens the ticket list in Dutch
+- **THEN** the note reads "Reactietijd" over "1u 40"
+
+#### Scenario: Nothing answered yet
+
+- **GIVEN** the same note and no ticket of this month with a first answer
+- **WHEN** the ticket list opens
+- **THEN** the note reads "Reactietijd" over "–", never "0"
+
+#### Scenario: A longer wait reads in days
+
+- **GIVEN** the same note and a mean of 50 hours
+- **WHEN** the ticket list opens in Dutch
+- **THEN** the note reads "2d 2u"
+
+### Requirement: A collection may show when a record last changed
+
+A collection's `fields` MAY name `@self.updated` or `@self.created`. The
+projection SHALL then keep that one member of the record's envelope beside its
+`id`/`uuid`, and nothing else of the envelope; any other `@self.<member>` SHALL
+stay out. A column MAY name the same path as its `field`, and its cell SHALL
+read that member. A column with `render: recent` SHALL read a moment of today
+or yesterday as that day's word with the time ("Vandaag 09:40", "Gisteren
+16:12") and an older moment as its day and month ("8 december"), in the page
+language.
+
+#### Scenario: The ticket list shows the last update
+
+- **GIVEN** pipelinq's `clientRequests` collection declaring `@self.updated` in its fields and a column `{field: "@self.updated", label: "Laatste update", render: "recent"}`
+- **AND** a ticket last saved today at 09:40
+- **WHEN** a contact opens the ticket list on mijn-conduction in Dutch (board conduction/PtTickets)
+- **THEN** the "Laatste update" cell reads "Vandaag 09:40"
+- **AND** the row the page receives carries `@self` with `id`, `uuid` and `updated` only
+
+#### Scenario: Another envelope member is not kept
+
+- **GIVEN** a collection whose fields name `@self.owner`
+- **WHEN** a row is projected
+- **THEN** its `@self` carries only `id` and `uuid`
+
+### Requirement: A rows note may carry a line under each row
+
+In a side-column note with `display: rows`, a line MAY hold a second ` | `.
+The words after it SHALL read as a short line under the row's head and the
+words beside it; a line with one ` | ` reads as before. The note's `counts`
+SHALL fill placeholders in that line as in the rest of the note.
+
+#### Scenario: The first response line in Je afspraken
+
+- **GIVEN** mijn-conduction's "Je afspraken" note with the line `Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand` and `replyTime` averaging occurredAt to firstResponseAt this month
+- **AND** two tickets this month answered after 60 and 140 minutes
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 
 ## Non-Functional Requirements
 

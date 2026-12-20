@@ -72,6 +72,13 @@ interface PortalIdentityMailerInterface {
 	public const TEMPLATE_MANDATE_INVITATION = 'mandate-invitation';
 
 	/**
+	 * The set-password link of a new `nextcloud`-mode account a clerk made
+	 * (client-account-invitation REQ-PIS-OBJ-005). Its secret is the whole
+	 * Nextcloud link, not a fragment on the portal's address.
+	 */
+	public const TEMPLATE_PASSWORD_SETUP = 'password-setup';
+
+	/**
 	 * Mail one secret to the address it belongs to, inside its link.
 	 *
 	 * Never throws. A mail that did not leave answers false and is logged by

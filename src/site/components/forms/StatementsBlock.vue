@@ -11,7 +11,9 @@
 -->
 <template>
 	<fieldset class="pq-statements" data-testid="form-statements">
-		<legend class="utrecht-heading-3" :class="{ 'pq-statements__legend--hidden': hideHeading }">
+		<legend
+			class="utrecht-heading-3"
+			:class="{ 'pq-statements__legend--hidden': hideHeading }">
 			{{ words.heading }}
 		</legend>
 		<div
@@ -26,10 +28,12 @@
 					:aria-invalid="errors[statement.key] ? 'true' : 'false'"
 					:data-testid="`statement-${statement.key}`"
 					@change="toggle(statement.key)" />
-				<span v-if="statement.text"><LinkedText
-					:text="wordsOf(statement).text"
-					:links="wordsOf(statement).links"
-					:name="name" /></span>
+				<span v-if="statement.text"
+					><LinkedText
+						:text="wordsOf(statement).text"
+						:links="wordsOf(statement).links"
+						:name="name"
+				/></span>
 				<span v-else>{{ words.noText }}</span>
 			</label>
 			<p
@@ -102,9 +106,15 @@ export default {
 			const lang = pageLocale(this.locale)
 			const own = statement.translations && statement.translations[lang]
 			if (own && typeof own.text === 'string' && own.text !== '') {
-				return { text: own.text, links: Array.isArray(own.links) ? own.links : [] }
+				return {
+					text: own.text,
+					links: Array.isArray(own.links) ? own.links : [],
+				}
 			}
-			return { text: statement.text, links: Array.isArray(statement.links) ? statement.links : [] }
+			return {
+				text: statement.text,
+				links: Array.isArray(statement.links) ? statement.links : [],
+			}
 		},
 
 		/**

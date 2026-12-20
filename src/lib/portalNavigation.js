@@ -49,12 +49,21 @@ export function accountPagesUrl(subjectRef, generateUrl) {
 export function movePage(pages, index, step) {
 	const list = [...(pages || [])]
 	const target = index + step
-	if (index < 0 || index >= list.length || target < 0 || target >= list.length) {
+	if (!inRange(index, list.length) || !inRange(target, list.length)) {
 		return list
 	}
 	const [page] = list.splice(index, 1)
 	list.splice(target, 0, page)
 	return list
+}
+
+/**
+ * @param {number} index A position.
+ * @param {number} length The list's length.
+ * @return {boolean} Whether the position is in the list.
+ */
+function inRange(index, length) {
+	return index >= 0 && index < length
 }
 
 /**
@@ -71,11 +80,19 @@ export function navigationFrom(audiences) {
 		if (!group || !group.audience) {
 			continue
 		}
-		out[group.audience] = (group.pages || [])
-			.filter((page) => page && page.page)
-			.map((page) => ({ page: page.page, hidden: page.hidden === true }))
+		out[group.audience] = navigationPages(group.pages)
 	}
 	return out
+}
+
+/**
+ * @param {Array<object>|undefined} pages An audience's pages.
+ * @return {Array<{page: string, hidden: boolean}>} Each page with its key, in order.
+ */
+function navigationPages(pages) {
+	return (pages || [])
+		.filter((page) => page && page.page)
+		.map((page) => ({ page: page.page, hidden: page.hidden === true }))
 }
 
 /**

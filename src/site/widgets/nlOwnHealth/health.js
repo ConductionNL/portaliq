@@ -9,7 +9,14 @@
 // environment is never among them (REQ-CES-001).
 
 /** The services in the order the board lists them (stackiq `environmentCheck.service`). */
-export const SERVICES = ['workplace', 'sign-in', 'mail', 'backup', 'test-environment', 'certificate']
+export const SERVICES = [
+	'workplace',
+	'sign-in',
+	'mail',
+	'backup',
+	'test-environment',
+	'certificate',
+]
 
 /** The English name of each service, the key the translator looks up. */
 export const SERVICE_NAMES = {
@@ -30,7 +37,12 @@ export const STATE_TEXTS = {
 }
 
 /** The data badge tone of each state: the text always carries the meaning too. */
-const TONES = { ok: 'success', warning: 'warning', failed: 'error', unknown: 'neutral' }
+const TONES = {
+	ok: 'success',
+	warning: 'warning',
+	failed: 'error',
+	unknown: 'neutral',
+}
 
 /**
  * A stored date-time as a Date, or null.
@@ -79,29 +91,90 @@ export function environmentChecks(rows, routeParam) {
 	if (!Array.isArray(rows) || rows.length === 0) {
 		return []
 	}
-	const wanted = String(routeParam || '') !== ''
-		? String(routeParam)
-		: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const newest = newestPerService(rows, wantedEnvironment(rows, routeParam))
+	return [...newest.values()].sort(
+		(a, b) =>
+			serviceRank(a.service) - serviceRank(b.service)
+			|| a.service.localeCompare(b.service),
+	)
+}
+
+/**
+ * The environment the checks are about: the route's, else the first row's.
+ *
+ * @param {Array<object>} rows The check rows.
+ * @param {string} routeParam The environment id the route carries, or ''.
+ * @return {string} The environment id, or ''.
+ */
+function wantedEnvironment(rows, routeParam) {
+	if (String(routeParam || '') !== '') {
+		return String(routeParam)
+	}
+	return String(rows.find((row) => row && row.environment)?.environment ?? '')
+}
+
+/**
+ * The newest check of each service within the wanted environment.
+ *
+ * @param {Array<object>} rows The check rows.
+ * @param {string} wanted The environment id, or '' for every environment.
+ * @return {Map<string, object>} The newest row by service.
+ */
+function newestPerService(rows, wanted) {
 	const newest = new Map()
 	for (const row of rows) {
-		if (!row || typeof row.service !== 'string' || row.service === '') {
-			continue
-		}
-		if (wanted !== '' && String(row.environment ?? '') !== wanted) {
+		if (!belongsTo(row, wanted)) {
 			continue
 		}
 		const held = newest.get(row.service)
-		const time = toTime(row.checkedAt)?.getTime() ?? -Infinity
-		const heldTime = held ? toTime(held.checkedAt)?.getTime() ?? -Infinity : null
-		if (!held || time > heldTime) {
+		if (!held || checkedTime(row) > checkedTime(held)) {
 			newest.set(row.service, row)
 		}
 	}
-	const rank = (service) => {
-		const at = SERVICES.indexOf(service)
-		return at === -1 ? SERVICES.length : at
+	return newest
+}
+
+/**
+ * Whether a row is a check of a service within the wanted environment.
+ *
+ * @param {object} row The check row.
+ * @param {string} wanted The environment id, or ''.
+ * @return {boolean} Whether it counts.
+ */
+function belongsTo(row, wanted) {
+	if (!isServiceRow(row)) {
+		return false
 	}
-	return [...newest.values()].sort((a, b) => rank(a.service) - rank(b.service) || a.service.localeCompare(b.service))
+	return wanted === '' || String(row.environment ?? '') === wanted
+}
+
+/**
+ * @param {object} row The check row.
+ * @return {boolean} Whether it names a service.
+ */
+function isServiceRow(row) {
+	return Boolean(row) && typeof row.service === 'string' && row.service !== ''
+}
+
+/**
+ * When a check was made, as a number; the oldest possible when unknown.
+ *
+ * @param {object} row The check row.
+ * @return {number} The time.
+ */
+function checkedTime(row) {
+	return toTime(row.checkedAt)?.getTime() ?? -Infinity
+}
+
+/**
+ * The place of a service on the board; unknown services come last.
+ *
+ * @param {string} service The service name.
+ * @return {number} The rank.
+ */
+function serviceRank(service) {
+	const at = SERVICES.indexOf(service)
+	return at === -1 ? SERVICES.length : at
 }
 
 /**
@@ -154,25 +227,44 @@ export function checkTime(value, locale, now) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-health-of-each-service-and-when-it-was-last-checked-req-ces-003
  */
 export function healthItems(checks, tr, locale, now) {
-	return checks.map((row) => {
-		const state = checkState(row, now)
-		const own = typeof row.text === 'string' ? row.text.trim() : ''
-		let text = tr(STATE_TEXTS[state])
-		if (isStale(row, now)) {
-			text = tr('Not available right now.')
-		} else if (own !== '') {
-			text = own
-		}
-		return {
-			key: row.service,
-			name: SERVICE_NAMES[row.service] ? tr(SERVICE_NAMES[row.service]) : row.service,
-			state,
-			tone: TONES[state],
-			text,
-			time: checkTime(row.checkedAt, locale, now),
-			datetime: toTime(row.checkedAt)?.toISOString() ?? '',
-		}
-	})
+	return checks.map((row) => healthItem(row, tr, locale, now))
+}
+
+/**
+ * @param {object} row One check.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale A BCP 47 tag.
+ * @param {Date} now The moment of reading.
+ * @return {object} The service's row.
+ */
+function healthItem(row, tr, locale, now) {
+	const state = checkState(row, now)
+	return {
+		key: row.service,
+		name: SERVICE_NAMES[row.service]
+			? tr(SERVICE_NAMES[row.service])
+			: row.service,
+		state,
+		tone: TONES[state],
+		text: stateText(row, state, tr, now),
+		time: checkTime(row.checkedAt, locale, now),
+		datetime: toTime(row.checkedAt)?.toISOString() ?? '',
+	}
+}
+
+/**
+ * @param {object} row One check.
+ * @param {string} state Its state.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {Date} now The moment of reading.
+ * @return {string} The words: stale, else its own text, else the state's.
+ */
+function stateText(row, state, tr, now) {
+	if (isStale(row, now)) {
+		return tr('Not available right now.')
+	}
+	const own = typeof row.text === 'string' ? row.text.trim() : ''
+	return own !== '' ? own : tr(STATE_TEXTS[state])
 }
 
 /**
@@ -189,18 +281,32 @@ export function healthSummary(items, tr) {
 	if (items.length === 0) {
 		return { text: '', tone: 'neutral' }
 	}
-	const named = (state) => items.filter((item) => item.state === state).map((item) => item.name)
+	const named = (state) =>
+		items.filter((item) => item.state === state).map((item) => item.name)
 	const failed = named('failed')
 	if (failed.length > 0) {
-		return { text: tr('Not working: {services}.', { services: failed.join(', ') }), tone: 'error' }
+		return {
+			text: tr('Not working: {services}.', { services: failed.join(', ') }),
+			tone: 'error',
+		}
 	}
 	const warning = named('warning')
 	if (warning.length > 0) {
-		return { text: tr('Needs attention: {services}.', { services: warning.join(', ') }), tone: 'warning' }
+		return {
+			text: tr('Needs attention: {services}.', {
+				services: warning.join(', '),
+			}),
+			tone: 'warning',
+		}
 	}
 	const unknown = named('unknown')
 	if (unknown.length > 0) {
-		return { text: tr('Could not be checked: {services}.', { services: unknown.join(', ') }), tone: 'neutral' }
+		return {
+			text: tr('Could not be checked: {services}.', {
+				services: unknown.join(', '),
+			}),
+			tone: 'neutral',
+		}
 	}
 	return { text: tr('Everything works.'), tone: 'success' }
 }
@@ -215,10 +321,16 @@ export function healthSummary(items, tr) {
 export function lastCheck(checks) {
 	let newest = null
 	for (const row of checks) {
-		const time = toTime(row.checkedAt)
-		if (time !== null && (newest === null || time > newest)) {
-			newest = time
-		}
+		newest = laterOf(newest, toTime(row.checkedAt))
 	}
 	return newest === null ? '' : newest.toISOString()
+}
+
+/**
+ * @param {Date|null} newest The latest so far.
+ * @param {Date|null} time A candidate.
+ * @return {Date|null} The later of the two.
+ */
+function laterOf(newest, time) {
+	return time !== null && (newest === null || time > newest) ? time : newest
 }

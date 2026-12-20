@@ -169,6 +169,16 @@
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Une rangée de tuiles, chacune avec un statut, un nombre, une courte note et un lien ; chaque nombre provient de l'application qui le gère.",
 	"Team of your organisation": "Équipe de votre organisation",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "Les personnes de votre organisation ayant accès au portail, leur rôle, leur dernière activité et les places utilisées.",
+	"Your records from several collections": "Vos éléments de plusieurs collections",
+	"Your own rows of several collections in one table, newest first: title, folder, date and status.": "Vos propres lignes de plusieurs collections dans un tableau, les plus récentes d'abord : titre, dossier, date et statut.",
 	"Domain and sign-in of your environment": "Domaine et connexion de votre environnement",
-	"The address, certificate end and sign-in settings of your own environment.": "L'adresse, la fin du certificat et les paramètres de connexion de votre propre environnement."
+	"The address, certificate end and sign-in settings of your own environment.": "L'adresse, la fin du certificat et les paramètres de connexion de votre propre environnement.",
+	"Your own account": "Votre compte",
+	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "La personne connectée : initiales, nom, l'organisation pour laquelle elle agit et l'adresse e-mail de son compte.",
+	"Your notices": "Vos notifications",
+	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Un interrupteur par type de notification : la personne connectée reçoit-elle un e-mail.",
+	"Next planned maintenance": "Prochaine maintenance prévue",
+	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "La prochaine maintenance prévue de votre environnement en une ligne : quand, ce qui change et combien de temps il est indisponible.",
+	"People of your own record": "Personnes de votre propre dossier",
+	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Les personnes qu'un de vos propres dossiers nomme, chacune avec un rôle et une action, comme votre équipe chez le fournisseur."
 }

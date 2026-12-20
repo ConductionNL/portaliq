@@ -39,10 +39,12 @@ test.use({
  * @param page the test's page
  */
 async function openOtherSite(page: Page): Promise<void> {
-	await page.route(`${OTHER_SITE}/**`, (route) => route.fulfill({
-		contentType: 'text/html',
-		body: '<!doctype html><html lang="nl"><head><title>Gemeente</title></head><body><h1>Gemeente</h1></body></html>',
-	}))
+	await page.route(`${OTHER_SITE}/**`, (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><html lang="nl"><head><title>Gemeente</title></head><body><h1>Gemeente</h1></body></html>',
+		}),
+	)
 	await page.goto(`${OTHER_SITE}/`)
 	expect(await page.evaluate(() => window.location.origin)).toBe(OTHER_SITE)
 }
@@ -54,7 +56,10 @@ async function openOtherSite(page: Page): Promise<void> {
  * @param url the absolute URL
  * @return what the script could read: the status and body, or the error
  */
-async function fetchFromOtherSite(page: Page, url: string): Promise<{ read: boolean, status?: number, body?: string, error?: string }> {
+async function fetchFromOtherSite(
+	page: Page,
+	url: string,
+): Promise<{ read: boolean; status?: number; body?: string; error?: string }> {
 	return await page.evaluate(async (target) => {
 		try {
 			const answer = await fetch(target)
@@ -65,15 +70,22 @@ async function fetchFromOtherSite(page: Page, url: string): Promise<{ read: bool
 	}, url)
 }
 
-test('a script on another site reads a published page from the content API', async ({ page }) => {
+test('a script on another site reads a published page from the content API', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-municipal-website-reads-a-page
 	await openOtherSite(page)
 	const url = `${BASE}/index.php/apps/portaliq/api/content/page?portal=${PORTAL}&route=${encodeURIComponent('/')}`
-	const seen = page.waitForResponse((answer) => answer.url().split('?')[0] === url.split('?')[0])
+	const seen = page.waitForResponse(
+		(answer) => answer.url().split('?')[0] === url.split('?')[0],
+	)
 	const result = await fetchFromOtherSite(page, url)
 	const answer = await seen
 
-	expect(result.read, `the browser let the other site read the answer: ${result.error ?? ''}`).toBe(true)
+	expect(
+		result.read,
+		`the browser let the other site read the answer: ${result.error ?? ''}`,
+	).toBe(true)
 	expect(result.status).toBe(200)
 	const body = JSON.parse(result.body!)
 	expect(body.route ?? body.page?.route ?? '/').toBe('/')
@@ -85,15 +97,20 @@ test('a script on another site reads a published page from the content API', asy
 	expect(headers.vary ?? '').toMatch(/Origin/)
 })
 
-test('the same script is refused a resident\'s own API route', async ({ page }) => {
+test("the same script is refused a resident's own API route", async ({ page }) => {
 	// @e2e portaliq-cms::another-route-stays-closed
 	await openOtherSite(page)
 	const url = `${BASE}/index.php/apps/portaliq/portal/api/session`
-	const failed = page.waitForEvent('requestfailed', (request) => request.url() === url)
+	const failed = page.waitForEvent(
+		'requestfailed',
+		(request) => request.url() === url,
+	)
 	const result = await fetchFromOtherSite(page, url)
 
 	// The browser keeps the answer from the other site: the fetch fails.
-	expect(result.read, 'the browser keeps the answer from the other site').toBe(false)
+	expect(result.read, 'the browser keeps the answer from the other site').toBe(
+		false,
+	)
 	expect(result.error).toMatch(/TypeError/)
 	await failed
 
@@ -104,6 +121,9 @@ test('the same script is refused a resident\'s own API route', async ({ page }) 
 	expect(answer.headers()['access-control-allow-origin']).toBeUndefined()
 
 	// The control: the content API, asked by the same script, does answer.
-	const open = await fetchFromOtherSite(page, `${BASE}/index.php/apps/portaliq/api/content/page?portal=${PORTAL}&route=${encodeURIComponent('/')}`)
+	const open = await fetchFromOtherSite(
+		page,
+		`${BASE}/index.php/apps/portaliq/api/content/page?portal=${PORTAL}&route=${encodeURIComponent('/')}`,
+	)
 	expect(open.read).toBe(true)
 })

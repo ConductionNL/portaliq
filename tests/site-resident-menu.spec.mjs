@@ -278,7 +278,7 @@ test('the menu shows signed in on a /mijn page only; a public page and a signed-
 	const app = read('src', 'site', 'App.vue')
 	// The menu module loads once a resident is signed in (public-bundle-budget).
 	assert.match(app, /if \(!lib \|\| !lib\.showsResidentMenu\(this\.session, this\.route, this\.nav\)\)/)
-	assert.match(app, /import\(\/\* webpackChunkName: "resident-menu" \*\/ '\.\/lib\/residentMenu\.js'\)/)
+	assert.match(app, /import\(\s*\/\*\s*webpackChunkName:\s*"resident-menu\s*"\s*\*\/\s*'\.\/lib\/residentMenu\.js',?\s*\)/)
 	assert.doesNotMatch(app, /from '\.\/lib\/residentMenu\.js'/, 'the menu stays out of the site entry')
 })
 

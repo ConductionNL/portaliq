@@ -77,7 +77,7 @@ import Skeleton from './Skeleton.vue'
 import { newestMessagesFirst, writerOf } from './caseMessages.js'
 import { longDate } from './dates.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07

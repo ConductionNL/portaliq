@@ -35,6 +35,13 @@ the environment owns them.
   service account on each client environment, or a platform API that brokers it. Neither exists.
   For the commonground.nu tenants on the Argo platform, the platform is the natural owner. For
   cloud.conduction.nl (AIO), there is no tenant per client at all.
+
+  Coordinator decision (16 Dec 2026): until Q1 is decided, no card reads environment users; the
+  Gebruikers en groepen page keeps saying so and sends the client to a ticket.
+  Listing an organisation's users to an external portal widens data exposure, so the build of
+  REQ-COU-007 to REQ-COU-010 also needs an explicit consent or visibility field per environment
+  before any card reads users.
+
 - **Q2. Sign in through the client's organisation.** PtSignIn on both portals offers "Log in met je
   organisatie". The broker configuration in `supplier-portal` is per organisation of the portal.
   Here the portal belongs to the operator and each client brings its own identity provider. Does

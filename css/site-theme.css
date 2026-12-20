@@ -631,6 +631,9 @@
 .pq-site .utrecht-table__header-cell {
 	padding-block: var(--utrecht-table-cell-padding-block-start, 12px)
 		var(--utrecht-table-cell-padding-block-end, 12px);
+	/* A set may give a cell room at its sides (board conduction/PtTickets
+	   .cn-th and its cells: 16px); unset, a cell keeps none. */
+	padding-inline: var(--nldesign-website-table-cell-padding-inline, 0);
 	border-block-end: var(--utrecht-table-row-border-block-end-width, 1px) solid
 		var(
 			--utrecht-table-row-border-block-end-color,
@@ -640,6 +643,60 @@
 			)
 		);
 	text-align: start;
+}
+
+/*
+ * A selectable table opens a row from its first cell, a subtle button
+ * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
+ * subtle button's own size, weight, ink, height and side padding. A set may
+ * make it read as the row's title instead (board conduction/PtTickets: the
+ * ticket title 15px/600 in the text's ink, flush with the cell's own 16px
+ * inset): it names the role with --nldesign-website-table-title-*.
+ * Utrecht's appearance properties carry size, weight and ink, so hover and
+ * focus keep working; the focus ring is untouched.
+ */
+.pq-site .pq-collection-table__select {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-title-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	--_utrecht-button-appearance-font-weight: var(
+		--nldesign-website-table-title-font-weight,
+		var(--utrecht-button-subtle-font-weight)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-table-title-color,
+		var(--utrecht-button-subtle-color)
+	);
+	min-block-size: var(
+		--nldesign-website-table-title-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+}
+
+/*
+ * A set may give a table's column heads their own look (board
+ * conduction/PtTickets .cn-th: mono 11px/500 over 13.2px, uppercase, 0.08em,
+ * cobalt). The portal does not load Utrecht's table CSS, so this rule reads
+ * Utrecht's header-cell tokens itself, plus face, tracking and line from the
+ * bridge vocabulary. Unset, a head looks as before (the browser's bold th).
+ */
+.pq-site .utrecht-table__header-cell {
+	color: var(--utrecht-table-header-cell-color, inherit);
+	font-size: var(--utrecht-table-header-cell-font-size, inherit);
+	font-weight: var(--utrecht-table-header-cell-font-weight, bold);
+	text-transform: var(--utrecht-table-header-cell-text-transform, none);
+	font-family: var(--nldesign-website-table-head-font-family, inherit);
+	letter-spacing: var(--nldesign-website-table-head-letter-spacing, normal);
+	line-height: var(--nldesign-website-table-head-line-height, inherit);
 }
 
 .pq-site .utrecht-table__caption {
@@ -718,8 +775,14 @@
  */
 .pq-site .utrecht-alert--notice {
 	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
-		var(--utrecht-alert-notice-border-color, var(--nldesign-color-warning, currentColor));
-	border-radius: var(--nldesign-website-border-radius, var(--utrecht-border-radius-md, 6px));
+		var(
+			--utrecht-alert-notice-border-color,
+			var(--nldesign-color-warning, currentColor)
+		);
+	border-radius: var(
+		--nldesign-website-border-radius,
+		var(--utrecht-border-radius-md, 6px)
+	);
 	background-color: var(
 		--utrecht-alert-notice-background-color,
 		var(--nldesign-component-status-badge-warning-background-color, transparent)
@@ -774,6 +837,19 @@ body:has(.pq-site__header--designed) .pq-site__skip {
 html:has(.pq-site),
 body:has(.pq-site) {
 	background-color: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+/*
+ * And the page's own ink, the same way (env sweep, 16 Dec 2026): the vendored
+ * sheet sets no text colour on the site, so text without a class of its own
+ * (a side note's sentence, a term's label) inherited the browser's black. In
+ * light that read as the set's ink by luck; on the set's dark variant it was
+ * black on the dark ground. The site reads the document colour, so a dark
+ * variant reaches every line.
+ */
+.pq-site {
+	color: var(--utrecht-document-color, CanvasText);
 }
 
 /* The vendored sheet names its own face on a bulleted list with !important,
@@ -859,6 +935,12 @@ body:has(.pq-site) {
 	gap: 12px;
 }
 
+/* The signed-in controls' box adds nothing on a wide screen; on a phone it
+   holds them on the logo row (see THE PHONE HEADER'S SIGNED-IN ROW). */
+.pq-header-tools__session {
+	display: contents;
+}
+
 .pq-header-tools__search {
 	position: relative;
 	display: flex;
@@ -915,6 +997,22 @@ body:has(.pq-site) {
 	text-decoration: none;
 }
 
+/* The signed-out way in as a plain link (headerTools.signIn, board
+   commonground/PtHeader "Inloggen"). */
+.pq-header-tools__sign-in {
+	background: none;
+	border-color: transparent;
+	color: var(--utrecht-link-color, var(--nldesign-color-primary));
+	font-weight: 700;
+	padding-inline: 0.5rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-tools__sign-in:hover {
+	text-decoration: underline;
+}
+
 .pq-header-tools__chip {
 	display: inline-flex;
 	align-items: center;
@@ -926,6 +1024,20 @@ body:has(.pq-site) {
 	border-radius: var(--nldesign-website-border-radius-large, 999px);
 	color: var(--nldesign-color-text, var(--tilburg-document-color));
 	text-decoration: none;
+}
+
+/* Words for assistive technology only: they follow the visible name, so the
+   chip's accessible name starts with what is on screen (WCAG 2.5.3). */
+.pq-header-tools__hint {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
 .pq-header-tools__chip:hover {
@@ -978,6 +1090,134 @@ body:has(.pq-site) {
 	font-weight: 700;
 	text-decoration: underline;
 	text-underline-offset: 3px;
+}
+
+/* The bell, help and account menu of boards conduction/PtHeader and commonground/PtHeader. */
+.pq-header-tools__action {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 44px;
+	block-size: 44px;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-header-tools__action:hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
+.pq-header-tools__action svg {
+	inline-size: 22px;
+	block-size: 22px;
+}
+
+.pq-header-tools__count {
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-end: 3px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 18px;
+	block-size: 18px;
+	padding-inline: 4px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background-color: var(--nldesign-color-primary, Highlight);
+	color: var(--nldesign-color-primary-text, HighlightText);
+	font-size: 0.6875rem;
+	font-weight: 700;
+}
+
+.pq-header-tools__account-menu {
+	position: relative;
+}
+
+.pq-header-tools__account-menu > .pq-header-tools__chip {
+	border: 0;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+.pq-header-tools__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+/* The signed-in organisation of board commonground/PtHeader: a building, the
+   client's name and a chevron, left of the languages. On a phone only the
+   building stays; the name is in the link's accessible name. */
+.pq-header-organisation {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 44px;
+	padding-inline: 12px;
+	border: 1px solid var(--nldesign-color-border, var(--tilburg-line-border-color));
+	border-radius: var(--nldesign-website-border-radius-large, 999px);
+	color: var(--nldesign-color-text, var(--tilburg-document-color));
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-organisation:hover {
+	background-color: var(
+		--nldesign-color-background-hover,
+		var(--tilburg-color-gray-100)
+	);
+}
+
+.pq-header-organisation__icon {
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--nldesign-website-header-link-color, currentColor);
+}
+
+.pq-header-organisation__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+@media (max-width: 599px) {
+	.pq-header-organisation__name,
+	.pq-header-organisation__chevron {
+		display: none;
+	}
+}
+
+.pq-header-tools__menu-list {
+	position: absolute;
+	inset-block-start: calc(100% + 4px);
+	inset-inline-end: 0;
+	z-index: 20;
+	min-inline-size: 200px;
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	border: 1px solid var(--nldesign-color-border, GrayText);
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background-color: var(--nldesign-color-background, Canvas);
+}
+
+.pq-header-tools__menu-list :is(a, button) {
+	display: block;
+	inline-size: 100%;
+	padding: 10px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-text, CanvasText);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.pq-header-tools__menu-list :is(a, button):hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
 }
 
 .pq-header-tools__menu {
@@ -1564,7 +1804,10 @@ body:has(.pq-site) {
 	gap: 0;
 	align-items: stretch;
 	padding-block: 0;
-	background-color: var(--nldesign-website-signin-ground, var(--nldesign-color-background-subtle, Canvas));
+	background-color: var(
+		--nldesign-website-signin-ground,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
 }
 
 .pq-signin--split .pq-signin__panel {
@@ -1578,13 +1821,19 @@ body:has(.pq-site) {
 		--nldesign-website-signin-panel-background,
 		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
 	);
-	color: var(--nldesign-website-signin-panel-color, var(--nldesign-color-primary-text, Canvas));
+	color: var(
+		--nldesign-website-signin-panel-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
 }
 
 .pq-signin--split .pq-signin__panel--accent {
 	background-color: var(
 		--nldesign-website-signin-panel-accent-background,
-		var(--thematiq-accent-color, var(--nldesign-color-secondary, var(--nldesign-color-primary)))
+		var(
+			--thematiq-accent-color,
+			var(--nldesign-color-secondary, var(--nldesign-color-primary))
+		)
 	);
 	color: var(
 		--nldesign-website-signin-panel-accent-color,
@@ -1605,7 +1854,11 @@ body:has(.pq-site) {
 	align-items: center;
 	gap: 10px;
 	margin: 0;
-	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-family: var(
+		--nldesign-website-eyebrow-font-family,
+		'IBM Plex Mono',
+		monospace
+	);
 	font-size: 0.75rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1639,7 +1892,11 @@ body:has(.pq-site) {
 	margin: auto 0 0;
 	padding: 24px 0 0;
 	list-style: none;
-	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-family: var(
+		--nldesign-website-eyebrow-font-family,
+		'IBM Plex Mono',
+		monospace
+	);
 	font-size: 0.6875rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1978,10 +2235,7 @@ body:has(.pq-site) {
 .pq-site .ac-hero.pq-hero--plain .pq-hero__popular-label {
 	color: var(
 		--pq-hero-popular-color,
-		var(
-			--thematiq-website-text-muted,
-			var(--nldesign-color-text-muted, inherit)
-		)
+		var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit))
 	);
 }
 
@@ -2549,9 +2803,9 @@ body:has(.pq-site) {
 			var(--nldesign-website-page-gutter, 16px)
 		);
 		max-inline-size: calc(
-			var(--nldesign-website-header-max-width, 1232px) -
-				2 * var(--nldesign-website-header-gutter, 16px) +
-				2 * var(--pq-header-row-gutter)
+			var(--nldesign-website-header-max-width, 1232px) - 2 *
+				var(--nldesign-website-header-gutter, 16px) + 2 *
+				var(--pq-header-row-gutter)
 		);
 		padding-inline: var(--pq-header-row-gutter);
 	}
@@ -2744,7 +2998,7 @@ body:has(.pq-site) {
 /* A notice closes with a small underlined "× Deze mededeling sluiten", not an
    outlined button (board Home). It stays a real button; the cross is
    decoration with empty alternative text. */
-.pq-site:has(.pq-site__header--designed) .nl-banner [data-testid="nl-banner-close"] {
+.pq-site:has(.pq-site__header--designed) .nl-banner [data-testid='nl-banner-close'] {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375rem;
@@ -2761,8 +3015,10 @@ body:has(.pq-site) {
 	cursor: pointer;
 }
 
-.pq-site:has(.pq-site__header--designed) .nl-banner [data-testid="nl-banner-close"]::before {
-	content: "\00d7" / "";
+.pq-site:has(.pq-site__header--designed)
+	.nl-banner
+	[data-testid='nl-banner-close']::before {
+	content: '\00d7' / '';
 	font-size: 1.125rem;
 	line-height: 1;
 	text-decoration: none;
@@ -2866,10 +3122,18 @@ body:has(.pq-site) {
 	margin-block-end: 0;
 }
 
+/*
+ * The brand column and the gap between the columns come from the set, so a
+ * board with another footer grid needs no portal CSS: commonground's Voet is
+ * 1.4fr 1fr 1fr 1fr with 40px between. Unset, board Voet's 420px and 32px.
+ */
 @media screen and (min-width: 1025px) {
 	.ac-footer section.pq-footer__band--designed.pq-footer__band .container {
-		grid-template-columns: minmax(0, 420px);
-		column-gap: 32px;
+		grid-template-columns: minmax(
+			0,
+			var(--nldesign-website-footer-brand-column-width, 420px)
+		);
+		column-gap: var(--nldesign-website-footer-column-gap, 32px);
 	}
 
 	.pq-site .pq-footer__band--designed .ac-footer__logo {
@@ -3036,20 +3300,33 @@ body:has(.pq-site) {
 /* Board Home: two runs of widgets in a row keep the rows' own gap between
    them (Direct regelen, the Online melden / Liever bellen halves, Nieuws);
    each run is a grid of its own, so the row gap alone left them touching. */
-.pq-site:has(.pq-site__header--designed) .pq-site__main .container:has(> .pq-grid) + .container:has(> .pq-grid) {
+.pq-site:has(.pq-site__header--designed)
+	.pq-site__main
+	.container:has(> .pq-grid)
+	+ .container:has(> .pq-grid) {
 	margin-block-start: var(--nldesign-website-row-gap, 24px);
 }
 
 /* A set may give the row after a band more room (board kvk-PtStart: 56px under the light band, 32px between rows). */
-.pq-site:has(.pq-site__header--designed) .pq-site__main .container.pq-row-band + .container:has(> .pq-grid) {
-	margin-block-start: var(--nldesign-website-row-gap-after-band, var(--nldesign-website-row-gap, 24px));
+.pq-site:has(.pq-site__header--designed)
+	.pq-site__main
+	.container.pq-row-band
+	+ .container:has(> .pq-grid) {
+	margin-block-start: var(
+		--nldesign-website-row-gap-after-band,
+		var(--nldesign-website-row-gap, 24px)
+	);
 }
 
 /* A grid inside a cell (a shared block such as Contact en openingstijden)
    already stands in the page's container: no second gutter, so the block
    fills the aside as drawn. */
 .pq-site__main .pq-grid__cell .container,
-.pq-site:has(.pq-site__header--designed) .pq-site__main [data-testid="widget-grid"] .pq-grid__cell .container {
+.pq-site:has(.pq-site__header--designed)
+	.pq-site__main
+	[data-testid='widget-grid']
+	.pq-grid__cell
+	.container {
 	max-inline-size: none;
 	padding-inline: 0;
 }
@@ -3241,14 +3518,24 @@ body:has(.pq-site) {
 /* A resident page's own title (boards MyCases, Berichten, MyAccount,
    MyDetails, Machtigingen): 44px on the page title's line, as the
    overview's greeting; a record's name keeps the 40px of its heading. A set
-   may give these titles their own line (--nldesign-website-account-title-
-   line-height), falling back to the page title's. */
+   may give these titles their own size (--nldesign-website-account-title-
+   size, else the heading's) and line (--nldesign-website-account-title-
+   line-height), falling back to the page title's. The title sits in the
+   page head's words box (pageHeads); :where keeps the weight as before. */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > h1,
+.pq-site:has(.pq-site__header--designed)
+	.pq-account__content
+	> :where(.pq-account__head)
+	> :where(.pq-account__head-words)
+	> h1,
 .pq-site:has(.pq-site__header--designed) .pq-cases > h1,
 .pq-site:has(.pq-site__header--designed)
 	:is(#pq-account-title, #pq-details-title, #pq-access-title) {
 	margin-block-start: 0;
-	font-size: var(--utrecht-heading-1-font-size, 2.75rem);
+	font-size: var(
+		--nldesign-website-account-title-size,
+		var(--utrecht-heading-1-font-size, 2.75rem)
+	);
 	line-height: var(
 		--nldesign-website-account-title-line-height,
 		var(
@@ -3256,6 +3543,9 @@ body:has(.pq-site) {
 			var(--utrecht-heading-1-line-height, revert)
 		)
 	);
+	/* A set whose boards track the title tighter names it (conduction-new:
+	   -0.02em); without the token the title inherits, as before. */
+	letter-spacing: var(--nldesign-website-account-title-letter-spacing, inherit);
 }
 
 /*
@@ -3348,12 +3638,18 @@ body:has(.pq-site) {
 		padding: 0 16px 12px;
 	}
 
-	.pq-site .pq-site__header--designed .pq-acting-for-bar--compact .pq-acting-for-bar__switch {
+	.pq-site
+		.pq-site__header--designed
+		.pq-acting-for-bar--compact
+		.pq-acting-for-bar__switch {
 		flex: 1 1 auto;
 		min-inline-size: 0;
 	}
 
-	.pq-site .pq-site__header--designed .pq-acting-for-bar--compact .pq-acting-for-bar__select {
+	.pq-site
+		.pq-site__header--designed
+		.pq-acting-for-bar--compact
+		.pq-acting-for-bar__select {
 		flex: 1 1 auto;
 		min-inline-size: 0;
 		max-inline-size: 100%;
@@ -3963,14 +4259,24 @@ body:has(.pq-site) {
 	border-block-start: 0;
 }
 
-.pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__item {
+.pq-site:has(.pq-site__header--designed)
+	.pq-detail
+	.pq-description-list--pairs
+	.pq-description-list__item {
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
 	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-record-pairs-rule-color,
+			color-mix(in srgb, CanvasText 6%, Canvas)
+		);
 }
 
-.pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__key {
+.pq-site:has(.pq-site__header--designed)
+	.pq-detail
+	.pq-description-list--pairs
+	.pq-description-list__key {
 	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
 }
 
@@ -4329,7 +4635,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-site .ac-footer.pq-footer--light > .pq-footer__band--content {
 	background-color: var(
 		--thematiq-footer-light-background-color,
-		color-mix(in srgb, var(--nldesign-color-primary) 6%, var(--tilburg-color-white))
+		color-mix(
+			in srgb,
+			var(--nldesign-color-primary) 6%,
+			var(--tilburg-color-white)
+		)
 	);
 	background-image: none;
 	border-block-start: 4px solid var(--nldesign-color-primary);
@@ -4362,7 +4672,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--utrecht-link-hover-color, var(--utrecht-link-color));
 }
 
-.pq-site .ac-footer.pq-footer--light > section.pq-footer__band--legal.pq-footer__band {
+.pq-site
+	.ac-footer.pq-footer--light
+	> section.pq-footer__band--legal.pq-footer__band {
 	background-color: var(--nldesign-color-primary);
 	color: var(--nldesign-color-primary-text, var(--tilburg-color-white));
 }
@@ -4374,9 +4686,18 @@ body:has(.pq-plain__header) .pq-site__skip {
  * parts, 24px between the links). Every colour comes from the set.
  */
 .pq-site .ac-footer.pq-footer--bar {
-	background-color: var(--utrecht-page-background-color, var(--tilburg-color-white));
+	/* The page's ground when the set names no page colour: a literal white
+	   stayed white under the set's dark variant (env sweep, 16 Dec 2026). */
+	background-color: var(
+		--utrecht-page-background-color,
+		var(--utrecht-document-background-color, var(--tilburg-color-white))
+	);
 	background-image: none;
-	border-block-start: 1px solid var(--utrecht-separator-color, var(--nldesign-color-primary-light, currentColor));
+	border-block-start: 1px solid
+		var(
+			--utrecht-separator-color,
+			var(--nldesign-color-primary-light, currentColor)
+		);
 	color: var(--utrecht-document-color);
 	padding: 0;
 }
@@ -4437,7 +4758,10 @@ body:has(.pq-plain__header) .pq-site__skip {
  * note. Board rijkshuisstijl/PtHeader. Every colour comes from the set.
  */
 .pq-site .pq-site__header--emblem {
-	background-color: var(--utrecht-page-background-color, var(--tilburg-color-white));
+	background-color: var(
+		--utrecht-page-background-color,
+		var(--tilburg-color-white)
+	);
 	color: var(--utrecht-document-color);
 }
 
@@ -4553,7 +4877,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 .pq-site .pq-site__emblem-subtitle {
-	color: var(--nldesign-website-emblem-subtitle-color, var(--utrecht-document-color));
+	color: var(
+		--nldesign-website-emblem-subtitle-color,
+		var(--utrecht-document-color)
+	);
 	font-size: 0.8125rem;
 	font-weight: normal;
 }
@@ -4614,7 +4941,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 		grid-template-columns: auto 1fr;
 	}
 
-	.pq-site .pq-site__emblem-row:not(.pq-site__emblem-row--signed-in) .pq-site__emblem-start {
+	.pq-site
+		.pq-site__emblem-row:not(.pq-site__emblem-row--signed-in)
+		.pq-site__emblem-start {
 		display: none;
 	}
 
@@ -4623,7 +4952,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	}
 }
 
-.pq-site .pq-site__header--emblem .ac-header__navigation-secondary .ac-c-navigation__label {
+.pq-site
+	.pq-site__header--emblem
+	.ac-header__navigation-secondary
+	.ac-c-navigation__label {
 	background-color: transparent;
 	color: inherit;
 }
@@ -4634,21 +4966,31 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /* A count in the bar (residentMenu.inHeader) stands beside its name, light on
    the primary band, as board rijkshuisstijl/PtHeader draws the message box. */
-.pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__link:has(.pq-menu__badge) {
+.pq-site
+	.pq-site__header--emblem
+	.ac-header__navigation-secondary
+	.pq-menu__link:has(.pq-menu__badge) {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 }
 
 .pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__badge {
-	background: var(--nldesign-color-primary-text, var(--tilburg-color-white, Canvas));
+	background: var(
+		--nldesign-color-primary-text,
+		var(--tilburg-color-white, Canvas)
+	);
 	color: var(--nldesign-color-primary, var(--utrecht-link-color, CanvasText));
 	font-weight: 700;
 }
 
-.pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__link[aria-current='page'] {
+.pq-site
+	.pq-site__header--emblem
+	.ac-header__navigation-secondary
+	.pq-menu__link[aria-current='page'] {
 	background-color: var(--utrecht-link-color);
-	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary-text, var(--tilburg-color-white));
+	box-shadow: inset 0 -4px 0
+		var(--nldesign-color-primary-text, var(--tilburg-color-white));
 	font-weight: 700;
 }
 
@@ -4759,9 +5101,15 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 .pq-site .pq-site__header--lockup .ac-header__logo .logo-text,
-.pq-site .pq-site__header--designed.pq-site__header--lockup .ac-header__logo .logo-text {
+.pq-site
+	.pq-site__header--designed.pq-site__header--lockup
+	.ac-header__logo
+	.logo-text {
 	margin: 0;
-	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	color: var(
+		--nldesign-website-color-text,
+		var(--utrecht-document-color, inherit)
+	);
 	font-size: var(--nldesign-website-lockup-font-size, 18px);
 	font-weight: 500;
 	line-height: 24px;
@@ -4769,22 +5117,68 @@ body:has(.pq-plain__header) .pq-site__skip {
 	text-transform: none;
 }
 
+/*
+ * A PORTAL THAT PINS A LIGHT HEADER BAND NAMES ITS INK THERE TOO.
+ * mijn-commonground keeps its header white in both schemes
+ * (--nldesign-color-header-background), while the name, the languages and
+ * the menu button read the scheme's text and link colours: in dark those
+ * are light and fall to 1.3:1 and 1.9:1 on the white band (axe
+ * color-contrast at 1440 and 390). Such a portal opts in with
+ *
+ *   --nldesign-website-header-band: light
+ *   --nldesign-website-header-link-color  the band's link colour (optional)
+ *
+ * and the band then takes --nldesign-color-header-text for its text in every
+ * scheme. A portal without the token keeps its header exactly as it was.
+ */
+@container style(--nldesign-website-header-band: light) {
+	.pq-site .pq-site__header .ac-header__navigation-main {
+		--nldesign-color-text: var(--nldesign-color-header-text);
+		--nldesign-website-color-text: var(--nldesign-color-header-text);
+		--utrecht-document-color: var(--nldesign-color-header-text);
+		--nldesign-color-link: var(
+			--nldesign-website-header-link-color,
+			var(--nldesign-color-header-text)
+		);
+		--utrecht-link-color: var(
+			--nldesign-website-header-link-color,
+			var(--nldesign-color-header-text)
+		);
+		color: var(--nldesign-color-header-text);
+	}
+}
+
 /* A label over the name (board conduction/PtHeader): the label small, in
  * capitals and the set's link colour, the name under it bold. Only a header
  * that names a label gets these rules, so no other portal changes. */
 .pq-site .ac-header__logo .pq-site__eyebrow {
-	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-family: var(
+		--nldesign-website-eyebrow-font-family,
+		'IBM Plex Mono',
+		monospace
+	);
 	font-size: var(--nldesign-website-eyebrow-font-size, 11px);
 	font-weight: normal;
 	letter-spacing: 0.08em;
 	line-height: 1.15;
 	text-transform: uppercase;
-	color: var(--nldesign-website-eyebrow-color, var(--nldesign-color-link, inherit));
+	color: var(
+		--nldesign-website-eyebrow-color,
+		var(--nldesign-color-link, inherit)
+	);
 	white-space: nowrap;
 }
 
-.pq-site .pq-site__header--lockup .ac-header__logo .pq-site__title-stack--eyebrow .logo-text,
-.pq-site .pq-site__header--designed.pq-site__header--lockup .ac-header__logo .pq-site__title-stack--eyebrow .logo-text {
+.pq-site
+	.pq-site__header--lockup
+	.ac-header__logo
+	.pq-site__title-stack--eyebrow
+	.logo-text,
+.pq-site
+	.pq-site__header--designed.pq-site__header--lockup
+	.ac-header__logo
+	.pq-site__title-stack--eyebrow
+	.logo-text {
 	font-size: var(--nldesign-website-lockup-font-size, 17px);
 	font-weight: 700;
 	line-height: 1.15;
@@ -4836,9 +5230,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--nldesign-website-page-gutter, 16px)
 	);
 	max-inline-size: calc(
-		var(--nldesign-website-header-max-width, 1232px) -
-			2 * var(--nldesign-website-header-gutter, 16px) +
-			2 * var(--pq-utility-row-gutter)
+		var(--nldesign-website-header-max-width, 1232px) - 2 *
+			var(--nldesign-website-header-gutter, 16px) + 2 *
+			var(--pq-utility-row-gutter)
 	);
 	margin-inline: auto;
 	padding-inline: var(--pq-utility-row-gutter);
@@ -4850,7 +5244,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-site__header-languages
 	.utrecht-alternate-lang-nav__link {
 	padding-inline: 0;
-	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	color: var(
+		--nldesign-website-color-text,
+		var(--utrecht-document-color, inherit)
+	);
 	font-weight: 400;
 	text-decoration: none;
 }
@@ -4878,15 +5275,34 @@ body:has(.pq-plain__header) .pq-site__skip {
 	padding-inline: 0;
 	border: 0;
 	background: transparent;
-	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	color: var(
+		--nldesign-website-color-text,
+		var(--utrecht-document-color, inherit)
+	);
 	font-size: inherit;
 	font-weight: 500;
 }
 
-.pq-site .pq-site__header--lockup .pq-site__utility-tools .pq-header-tools__account svg {
+.pq-site
+	.pq-site__header--lockup
+	.pq-site__utility-tools
+	.pq-header-tools__account
+	svg {
 	inline-size: 16px;
 	block-size: 16px;
 	color: var(--nldesign-color-primary, currentcolor);
+}
+
+/* Where the menu stands in the header row: between the logo and the tools it
+ * centres (the row spreads its parts); a set may hang it after the logo
+ * instead (board conduction/PtHeader: 40px after the lockup) with
+ * --nldesign-website-nav-margin-inline-start and -end (auto). Wide only: a
+ * narrow header places the menu on its own row. */
+@media (min-width: 1024px) {
+	.pq-site .pq-site__header--designed .pq-site__header-nav {
+		margin-inline-start: var(--nldesign-website-nav-margin-inline-start, 0);
+		margin-inline-end: var(--nldesign-website-nav-margin-inline-end, 0);
+	}
 }
 
 /* The menu items' type and room, and the item on screen. */
@@ -4937,7 +5353,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-menu__list
 	> .pq-menu__item:first-child
 	> .ac-c-navigation__link-container {
-	padding-inline-start: var(--nldesign-website-nav-first-padding-inline-start, 14px);
+	padding-inline-start: var(
+		--nldesign-website-nav-first-padding-inline-start,
+		14px
+	);
 }
 
 /*
@@ -4957,16 +5376,25 @@ body:has(.pq-plain__header) .pq-site__skip {
  *   --nldesign-website-nav-current-shadow      a shadow on the item on screen (none)
  */
 .pq-site .pq-site__header--designed .ac-header__navigation-secondary .pq-menu__list {
-	gap: var(
-		--nldesign-website-nav-gap,
-		var(--conduction-primary-top-nav-list-gap)
-	);
+	gap: var(--nldesign-website-nav-gap, var(--conduction-primary-top-nav-list-gap));
 }
 
 .pq-site .pq-site__header--designed .ac-c-navigation__link-container {
 	display: var(--nldesign-website-nav-item-display, block);
 	box-sizing: border-box;
 	block-size: var(--nldesign-website-nav-item-height, auto);
+	align-items: center;
+}
+
+/* A counted item (Tickets 3) is one row: the badge beside the label, on the
+   baseline of the other items. The rule above sets `display: block`, which
+   beat the menu's own `pq-menu__link--counted` and dropped the badge under
+   the name (env sweep, 16 Dec 2026). */
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container.pq-menu__link--counted {
+	display: flex;
+	flex-flow: row nowrap;
 	align-items: center;
 }
 
@@ -4991,7 +5419,10 @@ body:has(.pq-plain__header) .pq-site__skip {
  * ============================================================================
  */
 .pq-signin--with-blocks {
-	grid-template-columns: minmax(0, 1fr) minmax(0, var(--nldesign-website-signin-aside-width, 440px));
+	grid-template-columns: minmax(0, 1fr) minmax(
+			0,
+			var(--nldesign-website-signin-aside-width, 440px)
+		);
 	column-gap: var(--nldesign-website-signin-aside-gap, 48px);
 	align-items: start;
 }
@@ -5043,7 +5474,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	inline-size: 100%;
 	block-size: var(--nldesign-website-control-min-block-size, 48px);
 	padding: 0 12px;
-	border: 1px solid var(--nldesign-color-text-muted, currentcolor);
+	/* A set names its text boxes' edge in the bridge vocabulary (thematiq
+	 * commonground: the board's field grey); unset = the muted text. */
+	border: 1px solid
+		var(
+			--nldesign-website-control-border-color,
+			var(--nldesign-color-text-muted, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background-color: var(--utrecht-document-background-color, Canvas);
 	color: var(--utrecht-document-color, CanvasText);
@@ -5070,10 +5507,17 @@ body:has(.pq-plain__header) .pq-site__skip {
 	min-inline-size: 160px;
 	block-size: 48px;
 	padding: 0 20px;
-	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
+	border: 1px solid
+		var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
 	border-radius: var(--nldesign-website-border-radius, 4px);
-	background-color: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
-	color: var(--nldesign-color-action-text, var(--nldesign-color-primary-text, Canvas));
+	background-color: var(
+		--nldesign-color-action,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-color-action-text,
+		var(--nldesign-color-primary-text, Canvas)
+	);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
@@ -5105,7 +5549,8 @@ body:has(.pq-plain__header) .pq-site__skip {
 	gap: 10px;
 	block-size: 48px;
 	padding: 0 20px;
-	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	border: 1px solid
+		var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background-color: var(--utrecht-document-background-color, Canvas);
 	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
@@ -5160,7 +5605,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 .pq-signin__block--card {
 	border: 1px solid
-		var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	background-color: var(--utrecht-document-background-color, Canvas);
 }
 
@@ -5228,7 +5676,8 @@ body:has(.pq-plain__header) .pq-site__skip {
  * size, lead and card-text tokens reach the page. Each keeps today's value
  * when the set names none. A page on the light ground runs on to the footer.
  */
-.pq-site:has(.pq-site__header--designed) .pq-signin.pq-signin--with-blocks.pq-signin--ground {
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin.pq-signin--with-blocks.pq-signin--ground {
 	padding-block: var(--nldesign-website-band-padding-block-start, 32px)
 		var(--nldesign-website-band-padding-block-end, 72px);
 }
@@ -5245,14 +5694,21 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 .pq-site .pq-signin--with-blocks .pq-signin__title.utrecht-heading-1 {
-	font-size: var(--nldesign-website-heading-1-font-size, var(--utrecht-heading-1-font-size));
+	font-size: var(
+		--nldesign-website-heading-1-font-size,
+		var(--utrecht-heading-1-font-size)
+	);
 }
 
-.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__title.utrecht-heading-1 {
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin--with-blocks
+	.pq-signin__title.utrecht-heading-1 {
 	margin-block-end: 0;
 }
 
-.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__intro.utrecht-paragraph {
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin--with-blocks
+	.pq-signin__intro.utrecht-paragraph {
 	max-inline-size: var(--nldesign-website-lead-max-width, 760px);
 	margin-block: 16px var(--nldesign-website-signin-intro-gap, 32px);
 	font-size: var(--nldesign-website-lead-font-size, 1.25rem);
@@ -5265,7 +5721,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	line-height: 28px;
 }
 
-.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__card-text.utrecht-paragraph,
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin--with-blocks
+	.pq-signin__card-text.utrecht-paragraph,
 .pq-site:has(.pq-site__header--designed)
 	.pq-signin--with-blocks
 	.pq-signin__card:only-child
@@ -5283,7 +5741,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /* Without a mark, the title and its line are the card's own rows, as drawn. */
-.pq-signin--with-blocks .pq-signin__card .pq-signin__card-head:not(:has(.pq-signin__mark)),
+.pq-signin--with-blocks
+	.pq-signin__card
+	.pq-signin__card-head:not(:has(.pq-signin__mark)),
 .pq-signin--with-blocks
 	.pq-signin__card
 	.pq-signin__card-head:not(:has(.pq-signin__mark))
@@ -5317,14 +5777,26 @@ body:has(.pq-plain__header) .pq-site__skip {
  * classes alone, so it stays apart from the restated vendored rule above.)
  */
 .pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
-	padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-elephant))
-		var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-elephant));
+	padding-block: var(
+			--nldesign-website-footer-padding-block-start,
+			var(--tilburg-space-row-elephant)
+		)
+		var(
+			--nldesign-website-footer-padding-block-end,
+			var(--tilburg-space-row-elephant)
+		);
 }
 
 @media screen and (max-width: 768px) {
 	.pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
-		padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-cat))
-			var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-cat));
+		padding-block: var(
+				--nldesign-website-footer-padding-block-start,
+				var(--tilburg-space-row-cat)
+			)
+			var(
+				--nldesign-website-footer-padding-block-end,
+				var(--tilburg-space-row-cat)
+			);
 	}
 }
 
@@ -5342,7 +5814,8 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.ac-footer
 	section.pq-footer__band--designed.pq-footer__band--content {
 	padding-block-start: calc(
-		var(--nldesign-website-footer-padding-block-start, 56px) + var(--cn-brand-stripe-height, 0px)
+		var(--nldesign-website-footer-padding-block-start, 56px) +
+			var(--cn-brand-stripe-height, 0px)
 	);
 }
 
@@ -5352,6 +5825,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	h3.ac-footer__menu-title {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+	/* A set may draw the column titles as a small eyebrow (board
+	   commonground/PtFooter: 14px, 800, uppercase, 0.08em, yellow); unset
+	   they keep the heading's weight, colour and case. */
+	font-weight: var(--nldesign-website-footer-heading-font-weight, 700);
+	color: var(--nldesign-website-footer-heading-color, inherit);
+	letter-spacing: var(--nldesign-website-footer-heading-letter-spacing, normal);
+	text-transform: var(--nldesign-website-footer-heading-text-transform, none);
 }
 
 /*
@@ -5432,17 +5912,24 @@ body:has(.pq-plain__header) .pq-site__skip {
  * ============================================================================
  */
 .pq-site [data-testid='nl-heading'].utrecht-heading-1 {
-	font-size: var(--nldesign-website-heading-1-font-size, var(--utrecht-heading-1-font-size, revert));
+	font-size: var(
+		--nldesign-website-heading-1-font-size,
+		var(--utrecht-heading-1-font-size, revert)
+	);
 }
 
 .pq-site .nl-quick-tasks--tiles .nl-quick-tasks__heading,
-.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__heading {
+.pq-site:has(.pq-site__header--designed)
+	.nl-quick-tasks--tiles
+	.nl-quick-tasks__heading {
 	font-size: var(--nldesign-website-heading-2-font-size, 1.625rem);
 	line-height: var(--nldesign-website-heading-2-line-height, 1.2);
 }
 
 .pq-site .nl-quick-tasks--tiles .nl-quick-tasks__label,
-.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__label {
+.pq-site:has(.pq-site__header--designed)
+	.nl-quick-tasks--tiles
+	.nl-quick-tasks__label {
 	font-size: inherit;
 }
 
@@ -5450,7 +5937,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--nldesign-website-color-text, inherit);
 }
 
-.pq-site .nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action {
+.pq-site
+	.nl-signin-card--outline
+	.nl-signin-card__button.utrecht-button--primary-action {
 	--_utrecht-button-appearance-background-color: var(
 		--nldesign-website-signin-button-color,
 		var(--utrecht-button-primary-action-background-color)
@@ -5472,7 +5961,10 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 .pq-site .pq-account__content {
 	padding-inline: var(--nldesign-website-account-content-inset, 0);
-	padding-block-start: var(--nldesign-website-account-content-padding-block-start, 0);
+	padding-block-start: var(
+		--nldesign-website-account-content-padding-block-start,
+		0
+	);
 }
 
 .pq-site .pq-account .utrecht-button--primary-action {
@@ -5496,9 +5988,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--utrecht-button-min-block-size, 44px)
 	);
 	padding-inline: var(
-		--nldesign-website-account-button-padding-inline,
-		var(--utrecht-button-padding-inline-start, 1.25em)
-	)
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-start, 1.25em)
+		)
 		var(
 			--nldesign-website-account-button-padding-inline,
 			var(--utrecht-button-padding-inline-end, 1.25em)
@@ -5506,9 +5998,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* A theme may set the block padding so a button keeps its height
 	   (board kvk/PtHome: 48 with a 2px edge); default the Utrecht padding. */
 	padding-block: var(
-		--nldesign-website-account-button-padding-block,
-		var(--utrecht-button-padding-block-start)
-	)
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
 		var(
 			--nldesign-website-account-button-padding-block,
 			var(--utrecht-button-padding-block-end)
@@ -5533,9 +6025,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--utrecht-button-min-block-size, 44px)
 	);
 	padding-inline: var(
-		--nldesign-website-account-button-padding-inline,
-		var(--utrecht-button-padding-inline-start)
-	)
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
 		var(
 			--nldesign-website-account-button-padding-inline,
 			var(--utrecht-button-padding-inline-end)
@@ -5543,9 +6035,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* A theme may set the block padding so a button keeps its height
 	   (board kvk/PtHome: 48 with a 2px edge); default the Utrecht padding. */
 	padding-block: var(
-		--nldesign-website-account-button-padding-block,
-		var(--utrecht-button-padding-block-start)
-	)
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
 		var(
 			--nldesign-website-account-button-padding-block,
 			var(--utrecht-button-padding-block-end)
@@ -5563,14 +6055,19 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 @container style(--nldesign-website-account-button-plain: on) {
 	.pq-site .pq-account .utrecht-button--primary-action,
-	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger),
+	.pq-site
+		.pq-account
+		.utrecht-button--secondary-action:not(.utrecht-button--danger),
 	.pq-site .pq-account .utrecht-button-link--primary-action,
 	.pq-site .pq-account .utrecht-button-link--secondary-action {
 		border-width: var(--nldesign-website-account-button-border-width, 2px);
 		font-weight: var(--nldesign-website-account-button-font-weight, 500);
 		/* Board rijkshuisstijl/PtOverview sets its buttons in 15px; without
 		   the token the size the Utrecht button had. */
-		font-size: var(--nldesign-website-account-button-font-size, var(--utrecht-button-font-size));
+		font-size: var(
+			--nldesign-website-account-button-font-size,
+			var(--utrecht-button-font-size)
+		);
 		text-decoration-line: none;
 	}
 }
@@ -5616,17 +6113,17 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--utrecht-button-min-block-size, 44px)
 	);
 	padding-inline: var(
-		--nldesign-website-account-button-padding-inline,
-		var(--utrecht-button-padding-inline-start)
-	)
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
 		var(
 			--nldesign-website-account-button-padding-inline,
 			var(--utrecht-button-padding-inline-end)
 		);
 	padding-block: var(
-		--nldesign-website-account-button-padding-block,
-		var(--utrecht-button-padding-block-start)
-	)
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
 		var(
 			--nldesign-website-account-button-padding-block,
 			var(--utrecht-button-padding-block-end)
@@ -5682,7 +6179,8 @@ body:has(.pq-plain__header) .pq-site__skip {
 @container style(--nldesign-website-account-ground: on) {
 	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) {
 		background-color: var(--nldesign-website-account-ground-color, transparent);
-		box-shadow: 0 0 0 100vmax var(--nldesign-website-account-ground-color, transparent);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-account-ground-color, transparent);
 		clip-path: inset(0 -100vmax);
 	}
 
@@ -5692,8 +6190,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* !important as the edge and colour rules above: nlds-app.css paints the
 	   outlined button transparent and wins on order (measured on kvk/PtHome
 	   card@1112,340 and kvk/PtCompany card@1062,340, still the grey efefef). */
-	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) .utrecht-button--secondary-action {
-		background-color: var(--nldesign-website-card-background-color, Canvas) !important;
+	.pq-site
+		.pq-site__main:has(.pq-account):not(:has(.pq-signin))
+		.utrecht-button--secondary-action {
+		background-color: var(
+			--nldesign-website-card-background-color,
+			Canvas
+		) !important;
 	}
 }
 
@@ -5739,10 +6242,16 @@ body:has(.pq-plain__header) .pq-site__skip {
 	);
 	--_pq-split-border: var(
 		--nldesign-website-card-border-color,
-		var(--nldesign-color-border, color-mix(in srgb, currentcolor 20%, transparent))
+		var(
+			--nldesign-color-border,
+			color-mix(in srgb, currentcolor 20%, transparent)
+		)
 	);
 	--_pq-split-muted: var(--nldesign-color-text-muted, inherit);
-	--_pq-split-action: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	--_pq-split-action: var(
+		--nldesign-color-action,
+		var(--nldesign-color-primary, currentcolor)
+	);
 }
 
 .pq-inbox-split__lead {
@@ -5782,7 +6291,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 .pq-inbox-split {
 	display: grid;
-	grid-template-columns: var(--nldesign-website-inbox-list-width, 420px) minmax(0, 1fr);
+	grid-template-columns: var(--nldesign-website-inbox-list-width, 420px) minmax(
+			0,
+			1fr
+		);
 	gap: 20px;
 	align-items: start;
 }
@@ -5931,8 +6443,14 @@ body:has(.pq-plain__header) .pq-site__skip {
 	display: inline-flex;
 	align-items: center;
 	padding: var(--nldesign-website-account-task-badge-padding, 2px 8px);
-	background: var(--nldesign-website-account-task-badge-warning-background, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas));
-	color: var(--nldesign-website-account-task-badge-warning-color, var(--nldesign-color-warning-dark, inherit));
+	background: var(
+		--nldesign-website-account-task-badge-warning-background,
+		color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas)
+	);
+	color: var(
+		--nldesign-website-account-task-badge-warning-color,
+		var(--nldesign-color-warning-dark, inherit)
+	);
 	font-size: var(--nldesign-website-account-task-badge-font-size, 13px);
 	font-weight: var(--nldesign-website-account-task-badge-font-weight, 600);
 	line-height: var(--nldesign-website-account-task-badge-line-height, 16px);
@@ -6129,7 +6647,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /* With its icon (inboxSplit.settingsIconPath) the toggle is one 18px row:
    an 18px icon, a 6px gap, the label centred (board kvk/PtMessages). */
-.pq-site .pq-inbox-split__lead > .pq-notification-settings:not([open]) > summary.pq-notification-settings__toggle--icon {
+.pq-site
+	.pq-inbox-split__lead
+	> .pq-notification-settings:not([open])
+	> summary.pq-notification-settings__toggle--icon {
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -6143,7 +6664,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin-inline-end: 0;
 }
 
-.pq-site .pq-inbox-split__lead > .pq-notification-settings:not([open]) > summary:has(.pq-notification-settings__icon) {
+.pq-site
+	.pq-inbox-split__lead
+	> .pq-notification-settings:not([open])
+	> summary:has(.pq-notification-settings__icon) {
 	white-space: nowrap;
 }
 
@@ -6221,7 +6745,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-inbox-split__tabs--pills .pq-inbox-split__tab[aria-selected='true'] {
 	border-color: var(--_pq-split-action);
 	background: var(--_pq-split-action);
-	color: var(--nldesign-color-action-text, var(--nldesign-color-background, Canvas));
+	color: var(
+		--nldesign-color-action-text,
+		var(--nldesign-color-background, Canvas)
+	);
 }
 
 .pq-inbox-split__from-line.utrecht-paragraph {
@@ -6250,15 +6777,24 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-record-details {
 	--_pq-record-border: var(
 		--nldesign-website-card-border-color,
-		var(--nldesign-color-border, color-mix(in srgb, currentcolor 20%, transparent))
+		var(
+			--nldesign-color-border,
+			color-mix(in srgb, currentcolor 20%, transparent)
+		)
 	);
 	--_pq-record-line: var(
 		--nldesign-website-account-ground-color,
 		color-mix(in srgb, currentcolor 10%, transparent)
 	);
 	--_pq-record-muted: var(--nldesign-color-text-muted, inherit);
-	--_pq-record-heading: var(--utrecht-heading-color, var(--nldesign-color-primary, currentcolor));
-	--_pq-record-tint: var(--nldesign-color-primary-light, color-mix(in srgb, var(--_pq-record-heading) 10%, Canvas));
+	--_pq-record-heading: var(
+		--utrecht-heading-color,
+		var(--nldesign-color-primary, currentcolor)
+	);
+	--_pq-record-tint: var(
+		--nldesign-color-primary-light,
+		color-mix(in srgb, var(--_pq-record-heading) 10%, Canvas)
+	);
 }
 
 .pq-site .pq-record-details > * + * {
@@ -6310,10 +6846,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 	box-sizing: border-box;
 	block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
 	padding: 0 12px;
-	border: 1px solid var(
-		--nldesign-website-account-greeting-organisation-border-color,
-		var(--nldesign-color-border, currentcolor)
-	);
+	border: 1px solid
+		var(
+			--nldesign-website-account-greeting-organisation-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
 	background: var(--nldesign-website-card-background-color, Canvas);
 	color: var(--nldesign-website-account-greeting-organisation-color, inherit);
@@ -6534,7 +7071,17 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* A set's warning ground (kvk: the waiting badge's light orange fff3e0, board PtCompany) before the mixed tint. */
 	background: var(
 		--nldesign-website-record-notice-background,
-		var(--nldesign-color-warning-light, var(--nldesign-website-account-task-badge-warning-background, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas)))
+		var(
+			--nldesign-color-warning-light,
+			var(
+				--nldesign-website-account-task-badge-warning-background,
+				color-mix(
+					in srgb,
+					var(--nldesign-color-warning, currentcolor) 12%,
+					Canvas
+				)
+			)
+		)
 	);
 }
 
@@ -6663,9 +7210,19 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-record-badge--done {
 	background: var(
 		--nldesign-website-account-task-badge-success-background,
-		var(--nldesign-color-success-light, color-mix(in srgb, var(--nldesign-color-success, currentcolor) 10%, Canvas))
+		var(
+			--nldesign-color-success-light,
+			color-mix(
+				in srgb,
+				var(--nldesign-color-success, currentcolor) 10%,
+				Canvas
+			)
+		)
 	);
-	color: var(--nldesign-website-account-task-badge-success-color, var(--nldesign-color-success, inherit));
+	color: var(
+		--nldesign-website-account-task-badge-success-color,
+		var(--nldesign-color-success, inherit)
+	);
 }
 
 .pq-record-badge--waiting {
@@ -6745,7 +7302,10 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 @container style(--nldesign-website-header-one-ground: on) {
 	.pq-site .ac-header.pq-site__header {
-		background-color: var(--tilburg-header-background-color, var(--nldesign-color-header-background, Canvas));
+		background-color: var(
+			--tilburg-header-background-color,
+			var(--nldesign-color-header-background, Canvas)
+		);
 	}
 
 	.pq-site .pq-site__header .ac-header__navigation-main {
@@ -6806,7 +7366,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	}
 
 	/* The trail and the foot stand in the page's rows, without margins. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail {
 		margin-block-end: 0;
 	}
 
@@ -6818,31 +7380,52 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   board's 20px (--nldesign-website-record-trail-min-height), as the other
 	   record-cards tokens default to the board's values. A set without an
 	   offset keeps its page where it was. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):has(> .pq-record__trail) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled):has(
+			> .pq-record__trail
+		) {
 		margin-block-start: var(--nldesign-website-record-trail-offset, 0);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail.pq-record__trail {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail.pq-record__trail {
 		margin-block-start: 0;
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail > .pq-record__trail-list {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-record__trail
+		> .pq-record__trail-list {
 		min-block-size: var(--nldesign-website-record-trail-min-height, 20px);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):not(.pq-contribution-page--columns) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled):not(
+			.pq-contribution-page--columns
+		) {
 		display: flex;
 		flex-direction: column;
 	}
 
 	.pq-site .pq-contribution-page > .pq-record__head--titled,
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--top > :not(:empty),
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--main > :not(:empty),
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > :not(:empty) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--top
+		> :not(:empty),
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--main
+		> :not(:empty),
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--aside
+		> :not(:empty) {
 		box-sizing: border-box;
 		margin: 0;
 		padding: var(--nldesign-website-account-panel-padding, 24px);
-		border: var(--nldesign-website-account-panel-border-width, 1px) solid var(--nldesign-website-account-panel-border-color, currentcolor);
+		border: var(--nldesign-website-account-panel-border-width, 1px) solid
+			var(--nldesign-website-account-panel-border-color, currentcolor);
 		border-radius: var(--nldesign-website-account-panel-radius, 0);
 		background-color: var(--nldesign-website-account-panel-background, Canvas);
 	}
@@ -6856,9 +7439,15 @@ body:has(.pq-plain__header) .pq-site__skip {
 		padding: var(--nldesign-website-record-head-padding, 28px);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--top,
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--main,
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--top,
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--main,
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--aside {
 		display: flex;
 		flex-direction: column;
 		gap: var(--nldesign-website-record-card-gap, 20px);
@@ -6866,11 +7455,18 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 	/* An empty block takes no room between the cards, and a card's first
 	   line starts at its padding. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part > :empty {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part
+		> :empty {
 		display: none;
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part > :not(:empty) > :first-child {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part
+		> :not(:empty)
+		> :first-child {
 		margin-block-start: 0;
 	}
 
@@ -6878,27 +7474,51 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   record page is a row of full-width blocks (THE CASE PAGE above). The
 	   column gap is repeated here: the designed header's 12px gap is the more
 	   specific rule otherwise. */
-	.pq-site .pq-contribution-page.pq-contribution-page--columns:has(> .pq-record__head--titled) {
+	.pq-site
+		.pq-contribution-page.pq-contribution-page--columns:has(
+			> .pq-record__head--titled
+		) {
 		display: grid;
 		column-gap: var(--nldesign-website-record-card-gap, 20px);
 	}
 
 	@media (min-width: 64em) {
-		.pq-site .pq-contribution-page.pq-contribution-page--columns:has(> .pq-record__head--titled) {
+		.pq-site
+			.pq-contribution-page.pq-contribution-page--columns:has(
+				> .pq-record__head--titled
+			) {
 			grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 		}
 	}
 
 	/* A card's heading: 22px in the main column, 20px in the aside. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--main > * > :is(h2, h3),
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--main > * > * > :is(h2, h3) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part.pq-contribution-page__part--main
+		> *
+		> :is(h2, h3),
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part.pq-contribution-page__part--main
+		> *
+		> *
+		> :is(h2, h3) {
 		margin-block: 0;
 		font-size: var(--nldesign-website-record-card-heading-size, 22px);
 		line-height: 1.2;
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--aside > * > :is(h2, h3),
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--aside > * > * > :is(h2, h3) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part.pq-contribution-page__part--aside
+		> *
+		> :is(h2, h3),
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part.pq-contribution-page__part--aside
+		> *
+		> *
+		> :is(h2, h3) {
 		margin-block: 0;
 		font-size: var(--nldesign-website-record-aside-heading-size, 20px);
 		line-height: 1.2;
@@ -6945,7 +7565,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   "Behandeld door": 'Vraag stellen' 40px) keeps the note's own height;
 	   the account button height (48px for board kvk/PtHome) is the more
 	   specific rule outside this query. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-block-note__action .utrecht-button {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-block-note__action
+		.utrecht-button {
 		min-block-size: var(--nldesign-website-note-action-min-height, 40px);
 		padding-block: 0;
 	}
@@ -6954,24 +7577,38 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   andere organisaties nu doen") is a card on the set's aside tint, its
 	   border in the same colour, its sentence and link a 15px line. Every
 	   other aside card stays a plain card. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint.pq-block-note--tint {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--aside
+		> .pq-block-note--tint.pq-block-note--tint {
 		gap: var(--nldesign-website-note-tint-gap, 10px);
 		border-width: var(--nldesign-website-account-aside-tint-border-width, 0);
 		border-color: var(--nldesign-website-account-aside-tint, transparent);
 		background-color: var(
 			--nldesign-website-account-aside-tint,
-			var(--nldesign-color-background-subtle, color-mix(in srgb, currentColor 5%, transparent))
+			var(
+				--nldesign-color-background-subtle,
+				color-mix(in srgb, currentColor 5%, transparent)
+			)
 		);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint :is(.pq-block-note__text, .pq-block-note__lines) {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--aside
+		> .pq-block-note--tint
+		:is(.pq-block-note__text, .pq-block-note__lines) {
 		color: var(--nldesign-color-text, inherit);
 		font-size: var(--nldesign-website-note-tint-font-size, 15px);
 		font-weight: var(--nldesign-website-note-tint-font-weight, 300);
 		line-height: var(--nldesign-website-note-tint-line-height, 1.5);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint .pq-block-note__link {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		> .pq-contribution-page__part--aside
+		> .pq-block-note--tint
+		.pq-block-note__link {
 		font-size: var(--nldesign-website-note-tint-font-size, 15px);
 		font-weight: var(--nldesign-website-note-tint-link-weight, 500);
 	}
@@ -6980,34 +7617,212 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   state, title and date on one left edge 16px right of the marker, a 2px
 	   line from under the marker to the next one, green under a done step; the
 	   date 32 under the marker's top, 15/300 in the text colour. */
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-heading {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step
+		.denhaag-process-steps__step-heading {
 		font-size: var(--nldesign-website-record-step-heading-font-size, 16px);
 		font-weight: var(--nldesign-website-record-step-heading-font-weight, 500);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-header {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step
+		.denhaag-process-steps__step-header {
 		column-gap: var(--nldesign-website-record-step-gap, 16px);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-body {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step
+		.denhaag-process-steps__step-body {
 		margin-block-start: 0;
-		padding-inline-start: calc(var(--denhaag-step-marker-size, 32px) + var(--nldesign-website-record-step-gap, 16px));
+		padding-inline-start: calc(
+			var(--denhaag-step-marker-size, 32px) +
+				var(--nldesign-website-record-step-gap, 16px)
+		);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-meta--date {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step
+		.denhaag-process-steps__step-meta--date {
 		color: var(--thematiq-website-text, var(--nldesign-color-text, inherit));
 		font-weight: var(--nldesign-website-record-step-date-font-weight, 300);
 		line-height: var(--nldesign-website-record-step-date-line-height, 1.5);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step:not(:last-child)::before {
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step:not(:last-child)::before {
 		inset-block-start: var(--denhaag-step-marker-size, 32px);
-		inset-inline-start: calc((var(--denhaag-step-marker-size, 32px) - var(--nldesign-website-record-step-line-width, 2px)) / 2);
+		inset-inline-start: calc(
+			(
+					var(--denhaag-step-marker-size, 32px) -
+						var(--nldesign-website-record-step-line-width, 2px)
+				) /
+				2
+		);
 		inline-size: var(--nldesign-website-record-step-line-width, 2px);
-		background-color: var(--denhaag-step-marker-connector-not-checked-outline-color, var(--nldesign-color-border, currentcolor));
+		background-color: var(
+			--denhaag-step-marker-connector-not-checked-outline-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	}
 
-	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step:has(.denhaag-step-marker--checked):not(:last-child)::before {
-		background-color: var(--denhaag-step-marker-connector-checked-outline-color, var(--nldesign-color-primary, currentcolor));
+	.pq-site
+		.pq-contribution-page:has(> .pq-record__head--titled)
+		.pq-process-steps
+		.denhaag-process-steps__step:has(.denhaag-step-marker--checked):not(
+			:last-child
+		)::before {
+		background-color: var(
+			--denhaag-step-marker-connector-checked-outline-color,
+			var(--nldesign-color-primary, currentcolor)
+		);
+	}
+}
+
+/* The portal's eyebrow and lede around an own-area page's title (pageHeads,
+   boards conduction/PtDocuments and PtMessages). */
+.pq-account__eyebrow {
+	margin-block: 0 4px;
+	color: var(--nldesign-color-text-muted, GrayText);
+	font-size: 0.8125rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.pq-account__lede {
+	max-inline-size: 64ch;
+	margin-block: 4px 24px;
+	color: var(--nldesign-color-text-muted, CanvasText);
+	font-size: 1.0625rem;
+}
+
+/* The portal's buttons beside an own-area page's words (pageHeads `actions`,
+   board commonground/PtTickets: words left, "Storing melden" and "Ticket
+   aanmaken" right, on the lede's baseline). Without buttons the two boxes
+   draw nothing of their own, so a page without them is laid out as before. */
+.pq-account__head,
+.pq-account__head-words {
+	display: contents;
+}
+
+.pq-account__head--actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-block-end: 24px;
+}
+
+.pq-account__head--actions .pq-account__head-words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.pq-account__head--actions .pq-account__lede {
+	margin-block-end: 0;
+}
+
+/* On a designed site the content paragraph rule (0,2,0) outweighed the lede's
+   own size, so the lede read at the content size. A set may name the lede's
+   size and its distance under the title (boards conduction/PtTickets and
+   commonground/PtTickets: 15px); unset, both stay as they rendered. */
+.pq-site:has(.pq-site__header--designed) .pq-account__lede.utrecht-paragraph {
+	margin-block-start: var(--nldesign-website-page-lede-gap, 4px);
+	font-size: var(
+		--nldesign-website-page-lede-font-size,
+		var(
+			--nldesign-website-content-font-size,
+			var(--utrecht-paragraph-font-size, inherit)
+		)
+	);
+}
+
+.pq-account__head-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* A head button's icon before its words (pageHeads `icon`, board
+   conduction/PtTickets: 18px, the button's own ink). */
+.pq-account__head-actions .utrecht-button {
+	gap: var(--nldesign-website-head-action-icon-gap, 8px);
+}
+
+.pq-account__head-action-icon {
+	flex: none;
+	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
+	block-size: var(--nldesign-website-head-action-icon-size, 18px);
+	fill: currentColor;
+}
+
+/*
+ * THE PHONE HEADER'S SIGNED-IN ROW (board conduction/PtHeader at 390 px).
+ * The bell and the account menu were grid items without an area, because the
+ * tools box is display: contents. Auto-placement put the bell in the logo
+ * row's end cell and the person's hexagon under the logo, on a row of its
+ * own beside the Menu button's border. The signed-in controls now share one
+ * box in that end cell. The person's name and organisation stay for a
+ * screen reader; the phone shows the initials, as the square did.
+ */
+@media (max-width: 767px) {
+	.pq-site .pq-site__header--designed .pq-header-tools__session {
+		display: flex;
+		grid-area: account;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+		min-inline-size: 0;
+		margin-inline-end: 16px;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__session
+		.pq-header-tools__chip,
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__session
+		.pq-header-tools__signout {
+		margin-inline-end: 0;
+	}
+
+	/* Without a search button the Menu bar and its top border run across
+	   the width, instead of stopping where the empty search cell starts. */
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools:not(:has(.pq-header-tools__search))
+		.pq-header-tools__menu {
+		grid-column: 1 / -1;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__account-menu
+		:is(.pq-header-tools__who, .pq-header-tools__hint) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__account-menu
+		.pq-header-tools__chevron {
+		display: none;
 	}
 }
