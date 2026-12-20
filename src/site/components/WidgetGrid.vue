@@ -58,6 +58,7 @@
 						}">
 						<div
 							v-for="widget in piece.widgets"
+							:id="widget.id || null"
 							:key="widget.id || `${widget.gridX}-${widget.gridY}`"
 							class="pq-grid__cell"
 							:data-testid="`widget-${widget.id || widget.widgetKey}`"

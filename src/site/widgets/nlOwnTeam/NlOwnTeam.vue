@@ -129,6 +129,7 @@
 				</table>
 			</div>
 			<form
+				id="nl-own-team-invite"
 				class="pq-team__invite"
 				data-testid="nl-own-team-invite"
 				@submit.prevent="invite">

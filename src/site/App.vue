@@ -724,6 +724,7 @@ import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
+import { isJumpOnPage } from './components/mijn/links.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -2659,6 +2660,16 @@ export default {
 		 */
 		onPopState() {
 			const next = this.routeFromLocation()
+			// A fragment link (`#nl-own-team-invite`) only moves on the page:
+			// the browser scrolls, the page stays as it is.
+			if (
+				isJumpOnPage(next, {
+					route: this.route,
+					hash: window.location.hash,
+				})
+			) {
+				return
+			}
 			this.route = next
 			this.loadRoute(next)
 		},

@@ -2158,6 +2158,19 @@
 						}
 					},
 					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2170,11 +2183,41 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-03"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
+								},
+								{
+									"label": "Organisatie",
+									"href": "#mc-team-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Je account"
@@ -2183,9 +2226,9 @@
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2194,12 +2237,43 @@
 					{
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
 						}
 					}
 				]
@@ -2228,6 +2302,19 @@
 						}
 					},
 					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-en-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2240,11 +2327,41 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-en-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-en-03"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
+								},
+								{
+									"label": "Organisation",
+									"href": "#mc-team-en-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Your account"
@@ -2253,9 +2370,9 @@
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2264,12 +2381,43 @@
 					{
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
 						}
 					}
 				]
