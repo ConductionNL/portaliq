@@ -396,7 +396,7 @@
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
-					"text": "Werkt inloggen met je organisatie niet? Log dan in met je e-mailadres en wachtwoord.",
+					"text": "Voor gebruikers die een account kregen van commonground.nu of van de beheerder in hun organisatie.",
 					"button": "Inloggen",
 					"icon": "none",
 					"form": "password",
@@ -409,7 +409,7 @@
 			"signInPage": {
 				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
@@ -437,7 +437,7 @@
 					"modeLabels": {
 						"nextcloud": {
 							"title": "With your e-mail address",
-							"text": "Does logging in with your organisation not work? Then log in with your e-mail address and password.",
+							"text": "For users who got an account from commonground.nu or from the administrator in their organisation.",
 							"button": "Log in",
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@municipality.nl",
@@ -447,7 +447,7 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+						"intro": "You log in with your e-mail address and your account's password.",
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
@@ -1637,8 +1637,8 @@
 							"heading": "Inloggen",
 							"display": "card",
 							"tone": "outline",
-							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
-							"buttonLabel": "Inloggen met je organisatie",
+							"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+							"buttonLabel": "Inloggen",
 							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
 							"noteLink": {
 								"label": "Vraag er een aan",
@@ -1699,8 +1699,8 @@
 							"heading": "Log in",
 							"display": "card",
 							"tone": "outline",
-							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
-							"buttonLabel": "Log in with your organisation",
+							"intro": "You log in with your e-mail address and your account's password.",
+							"buttonLabel": "Log in",
 							"note": "Your account is protected by a second step. No environment yet?",
 							"noteLink": {
 								"label": "Ask for one",
