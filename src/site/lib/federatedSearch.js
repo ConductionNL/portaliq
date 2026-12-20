@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { DUTCH_MONTHS } from '../../shared/dutchMonths.js'
+
 /**
  * Pure helpers behind the public federated-publication search.
  *
@@ -809,22 +811,7 @@ export function formatDutchDate(value) {
 		return ''
 	}
 
-	const months = [
-		'januari',
-		'februari',
-		'maart',
-		'april',
-		'mei',
-		'juni',
-		'juli',
-		'augustus',
-		'september',
-		'oktober',
-		'november',
-		'december',
-	]
-
-	return `${parsed.getUTCDate()} ${months[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`
+	return `${parsed.getUTCDate()} ${DUTCH_MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`
 }
 
 /**

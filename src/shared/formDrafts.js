@@ -12,6 +12,7 @@
  */
 
 import { bearerHeaders as headersFor } from './bearerHeaders.js'
+import { DUTCH_MONTHS } from './dutchMonths.js'
 import { intakeUrl } from './intakeUrl.js'
 
 /**
@@ -255,19 +256,5 @@ export function dayInWords(value) {
 	if (!match) {
 		return ''
 	}
-	const months = [
-		'januari',
-		'februari',
-		'maart',
-		'april',
-		'mei',
-		'juni',
-		'juli',
-		'augustus',
-		'september',
-		'oktober',
-		'november',
-		'december',
-	]
-	return `${Number(match[3])} ${months[Number(match[2]) - 1]} ${match[1]}`
+	return `${Number(match[3])} ${DUTCH_MONTHS[Number(match[2]) - 1]} ${match[1]}`
 }
