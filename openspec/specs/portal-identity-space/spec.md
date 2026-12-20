@@ -411,11 +411,13 @@ to a portal citizen's own session and to a caller who is not signed in.
 - **GIVEN** Sanne de Vries has an active DigiD portal account
 - **WHEN** Pieter (a dossiq handler) opens her contact page
 - **THEN** portaliq answers `{allowed: true, hasAccount: true, portalName: "Mijn Zuiddrecht"}`
+- @e2e exclude covered by PortalAccountPresenceTest::testStaffSeeAnActiveAccount (phpunit)
 
 #### Scenario: A citizen asks
 
 - **WHEN** a portal citizen's own session asks about another BSN
 - **THEN** the answer is `{allowed: false}`
+- @e2e exclude covered by PortalAccountPresenceTest::testACitizenMayNotAsk (phpunit)
 
 ### Requirement: An existing account's audience wins over the sign-in route's
 
@@ -567,10 +569,12 @@ namespace it SHALL be empty. Claims of other namespaces SHALL NOT be served.
 - **GIVEN** an account with `claims.portaliq = {organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and `claims.other = {secret: "x"}`
 - **WHEN** the session is read
 - **THEN** `organisationFacts` is `{organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 #### Scenario: No company
 - **GIVEN** an account without an `organisationName` claim
 - **THEN** `organisationFacts` is empty
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 ### Requirement: An account for a register object takes the portal's business audience (REQ-PIS-OBJ-003)
 
@@ -645,10 +649,12 @@ of digits only or a key that is no language code left out. Nothing of another ac
 - **GIVEN** Esther's account with salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
 - **WHEN** her site asks for the session
 - **THEN** it answers salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: An account without one
 - **GIVEN** an account without a salutation
 - **THEN** the session answers salutation '' and salutations `{}`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: An app may leave the organisation to the portal
 

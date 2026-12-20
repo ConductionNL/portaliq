@@ -1073,6 +1073,7 @@ class SessionControllerTest extends TestCase {
 				['mevrouw Van Dam', ['en' => 'Ms Van Dam'], '2026-11-28T19:12:00+01:00'],
 			],
 			'a number and no time' => [['salutation' => '123456782', 'previousLoginAt' => 'gisteren'], ['', [], '']],
+			'an account without one' => [['displayName' => 'Esther van Dam'], ['', [], '']],
 			'no account' => [null, ['', [], '']],
 		];
 		foreach ($cases as $label => [$account, [$salutation, $salutations, $previous]]) {
