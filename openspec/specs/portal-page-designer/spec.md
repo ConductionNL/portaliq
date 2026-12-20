@@ -157,6 +157,7 @@ On a public page, in the admin designer and in the portal edit mode alike, the w
 - **GIVEN** a widget the public renderer mounts
 - **WHEN** the editor opens the widget picker
 - **THEN** its card can be chosen and placed
+- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 ### Requirement: The designer MUST be reachable from the page administration surfaces
 

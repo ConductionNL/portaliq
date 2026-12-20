@@ -4904,6 +4904,7 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 #### Scenario: A case whose team does not publish the handler
 - GIVEN a case without `assigneePublicName`
 - THEN the person note is not drawn
+- @e2e exclude covered by tests/block-note-person.spec.mjs 'a person note whose person the record does not name draws nothing' (node)
 
 #### Scenario: Another portal draws its notes without a person
 - GIVEN zuiddrecht's portal, whose notes set neither key
@@ -5094,6 +5095,7 @@ without a name SHALL draw nothing.
 - **GIVEN** a `clientRequests` column `handlerName` with render `user` (board conduction/PtTickets 'Behandelaar')
 - **WHEN** a row's handler is "Jules Bakker"
 - **THEN** the cell shows "JB" in a round mark beside "Jules Bakker"
+- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell draws the initials beside the name, hidden from assistive technology' (node)
 
 #### Scenario: Nobody handles it yet
 

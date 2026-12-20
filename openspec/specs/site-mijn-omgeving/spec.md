@@ -409,3 +409,4 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN a team entry whose `actionHref` is `javascript:alert(1)`
 - WHEN the widget draws it
 - THEN the person shows without an action
+- @e2e exclude covered by tests/own-people.spec.mjs 'an action shows only with its words and a safe address' (node)
