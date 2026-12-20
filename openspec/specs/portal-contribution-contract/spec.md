@@ -1286,6 +1286,7 @@ A contribution collection column MAY declare `valueLabels`, and so MAY an action
 - AND the schema property `reasonKind` has `enum: ["illness", "medical-appointment"]`
 - WHEN the manifest is normalised
 - THEN the select offers `{value: "illness", label: "Ziekte"}` and `{value: "medical-appointment", label: "Medical appointment"}`
+- @e2e exclude covered by tests/Unit/Contribution/ValueLabelsNormaliserTest.php::testAFieldsValueLabelsLabelItsEnumOptions (phpunit)
 
 #### Scenario: A malformed map is dropped
 - GIVEN a column declaring `valueLabels: "approved"`, or a map whose labels are not strings
