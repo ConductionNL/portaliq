@@ -73,17 +73,17 @@ class PortalSessionScopeTest extends TestCase {
 	 */
 	public function testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal(): void {
 		$asked = [];
-		$this->assertFalse($this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: 'portal-a'));
-		$this->assertTrue($this->scope(serving: null, named: 'portal-a', asked: $asked)->admits(portal: 'portal-a'));
-		$this->assertTrue($this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: '', trust: 'low'));
+		$this->assertFalse(condition: $this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-a', asked: $asked)->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: '', trust: 'low'));
 
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(fn (string $name) => ($name === 'X-Portaliq-Portal' ? 'portal-b' : ''));
-		$resolver = $this->createMock(PortalResolver::class);
-		$resolver->method('resolveForCollector')->willReturn(null);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->with('X-Portaliq-Portal')->willReturn(value: 'portal-b');
+		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver->method('resolveForCollector')->willReturn(value: null);
 		$scope = new PortalSessionScope(request: $request, portals: $resolver);
-		$this->assertFalse($scope->admits(portal: 'portal-a'));
-		$this->assertTrue($scope->admits(portal: 'portal-b'));
+		$this->assertFalse(condition: $scope->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $scope->admits(portal: 'portal-b'));
 	}//end testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal()
 
 	/**
