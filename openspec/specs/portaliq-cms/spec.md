@@ -966,6 +966,7 @@ The site header MUST name a signed-in resident by their portal account's display
 - GIVEN a portal account whose `displayName` is `999993653`, its identity number
 - WHEN the resident signs in on the site
 - THEN the session's `displayName` is empty and the account pill reads "Ingelogd"
+- @e2e exclude covered by SessionAccountFactsTest::testABsnStoredAsTheDisplayNameIsNotServed (phpunit) and tests/site-chrome.spec.mjs 'the account pill is named after its visible name, then "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"' (node)
 
 ### Requirement: The header must name the signed-in person, never their reference
 
@@ -1778,6 +1779,7 @@ organisation type SHALL say "Van de organisatie".
 - **GIVEN** a portal without an organisation type
 - **WHEN** the same message is opened
 - **THEN** it SHALL read "Van de organisatie"
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'no type reads van de organisatie' (node)
 
 ### Requirement: An editor MUST be able to manage content without the API
 
