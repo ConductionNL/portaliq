@@ -44,6 +44,7 @@ final class ClientLinkConfig {
 	 * @param string $clientField   The contact's client field.
 	 * @param string $clientSchema  The schema of a client, or '' to leave the name out.
 	 * @param string $nameField     The client's name field.
+	 * @param string $sinceField    The client's "client since" field, or '' to leave it out.
 	 */
 	public function __construct(
 		public readonly string $app,
@@ -53,6 +54,7 @@ final class ClientLinkConfig {
 		public readonly string $clientField,
 		public readonly string $clientSchema,
 		public readonly string $nameField,
+		public readonly string $sinceField = '',
 	) {
 	}//end __construct()
 
