@@ -13,11 +13,13 @@ Every portal bearer, new or rotated, SHALL expire one idle window after it was m
 - **GIVEN** a resident signed in with the default idle window
 - **WHEN** 15 minutes pass without a refresh
 - **THEN** `GET /portal/api/session` with that bearer answers 401
+- @e2e exclude covered by PortalSessionServiceTest::testAnUnattendedBearerStopsResolvingAfterTheIdleWindow and SessionControllerTest::testIndexReturns401ForAnInvalidBearer (phpunit)
 
 #### Scenario: The session reports when it ends
 - **GIVEN** a signed-in resident
 - **WHEN** the portal SPA calls `GET /portal/api/session`
 - **THEN** the answer carries `expiresAt`, `hardExpiresAt` and `idleTimeout`
+- @e2e exclude covered by SessionControllerTest::testIndexReportsExpiry (phpunit)
 
 ### Requirement: Only activity keeps a session alive (REQ-SIS-002)
 
@@ -79,6 +81,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident with no session at the broker
 - **WHEN** they follow a `silent=1` link to the portal
 - **THEN** they see the portal login screen with no error message
+- @e2e exclude covered by SessionControllerTest::testSilentLoginRequiredLandsQuietly (phpunit)
 
 #### Scenario: A refused silent attempt does not loop
 - **GIVEN** an organisation with silent sign-in on and a resident unknown to the broker
@@ -98,6 +101,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a broker whose discovery document has no `end_session_endpoint`
 - **WHEN** the resident signs out
 - **THEN** the portal session is revoked and the resident stays on the portal login screen
+- @e2e exclude covered by SessionControllerTest::testLogoutWithoutEndSessionReturnsNone (phpunit)
 
 ### Requirement: A test instance may open the idle warning on request (REQ-SIS-007)
 
