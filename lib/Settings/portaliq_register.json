@@ -3734,6 +3734,17 @@
                         ],
                         "example": "double"
                     },
+                    "signedInHeaderVariant": {
+                        "title": "Header shape when signed in",
+                        "type": "string",
+                        "description": "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.",
+                        "enum": [
+                            "double",
+                            "single",
+                            "emblem"
+                        ],
+                        "example": "double"
+                    },
                     "inboxTabs": {
                         "title": "Filter chips on the messages page",
                         "type": "boolean",
