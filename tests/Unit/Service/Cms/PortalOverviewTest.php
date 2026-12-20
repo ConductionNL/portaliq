@@ -128,6 +128,27 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsAKnownDisplay()
 
 	/**
+	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownMotif(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'],
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'stripes'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'motif' => 'hex-mesh'],
+			]
+		);
+
+		$this->assertSame(['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'], $blocks[0]);
+		$this->assertSame(['type' => 'greeting', 'display' => 'band'], $blocks[1]);
+		$this->assertArrayNotHasKey('motif', $blocks[2]);
+	}//end testGreetingKeepsAKnownMotif()
+
+	/**
 	 * A greeting keeps the line over it and that line per language; a bad language code and an empty line are left out.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview

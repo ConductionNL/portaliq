@@ -451,23 +451,75 @@
 								}}</span>
 							</button>
 						</div>
-						<!-- A search field over the rows (blockLayout `search`, board
-				     conduction/PtTickets 'Zoek in tickets'). -->
+						<!-- The search and the choice filters stand on one row, the
+						     filters after the search (board conduction/PtTickets:
+						     search, Alle apps, Prioriteit); they wrap on a phone. -->
 						<div
-							v-if="item.block.search && groupsOf(item).length === 0"
-							class="pq-contribution-page__search"
-							role="search">
-							<input
-								type="search"
-								class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-								:aria-label="item.block.search.label"
-								:placeholder="
-									item.block.search.placeholder
-									|| item.block.search.label
+							v-if="
+								(item.block.search || item.block.filters)
+								&& groupsOf(item).length === 0
+							"
+							class="pq-contribution-page__table-tools"
+							data-testid="contribution-page-table-tools">
+							<!-- A search field over the rows (blockLayout `search`, board
+					     conduction/PtTickets 'Zoek in tickets'). -->
+							<div
+								v-if="
+									item.block.search && groupsOf(item).length === 0
 								"
-								:value="searchQueries[item.index] || ''"
-								data-testid="contribution-page-search"
-								@input="searchTable(item, $event.target.value)" />
+								class="pq-contribution-page__search"
+								role="search">
+								<input
+									type="search"
+									class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+									:aria-label="item.block.search.label"
+									:placeholder="
+										item.block.search.placeholder
+										|| item.block.search.label
+									"
+									:value="searchQueries[item.index] || ''"
+									data-testid="contribution-page-search"
+									@input="
+										searchTable(item, $event.target.value)
+									" />
+							</div>
+							<!-- Choice filters over the rows (blockLayout `filters`, board
+					     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
+					     choice keeps every row, the others are the rows' own values. -->
+							<div
+								v-if="
+									item.block.filters && groupsOf(item).length === 0
+								"
+								class="pq-contribution-page__filters"
+								data-testid="contribution-page-filters">
+								<select
+									v-for="filter in item.block.filters"
+									:key="filter.field"
+									class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+									:aria-label="filter.label"
+									:value="chosenOf(item, filter.field)"
+									:data-testid="`contribution-page-filter-${filter.field}`"
+									@change="
+										chooseFilter(
+											item,
+											filter.field,
+											$event.target.value,
+										)
+									">
+									<option value="">
+										{{ filter.label }}
+									</option>
+									<option
+										v-for="choice in filterChoicesOf(
+											item,
+											filter,
+										)"
+										:key="choice.value"
+										:value="choice.value">
+										{{ choice.text }}
+									</option>
+								</select>
+							</div>
 						</div>
 						<!-- The rows as a file (blockLayout `export`, board
 				     conduction/PtTickets 'Exporteren'): what the tab, the search
@@ -483,38 +535,6 @@
 							@click="exportTable(item)">
 							{{ item.block.export.label }}
 						</button>
-						<!-- Choice filters over the rows (blockLayout `filters`, board
-				     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
-				     choice keeps every row, the others are the rows' own values. -->
-						<div
-							v-if="item.block.filters && groupsOf(item).length === 0"
-							class="pq-contribution-page__filters"
-							data-testid="contribution-page-filters">
-							<select
-								v-for="filter in item.block.filters"
-								:key="filter.field"
-								class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
-								:aria-label="filter.label"
-								:value="chosenOf(item, filter.field)"
-								:data-testid="`contribution-page-filter-${filter.field}`"
-								@change="
-									chooseFilter(
-										item,
-										filter.field,
-										$event.target.value,
-									)
-								">
-								<option value="">
-									{{ filter.label }}
-								</option>
-								<option
-									v-for="choice in filterChoicesOf(item, filter)"
-									:key="choice.value"
-									:value="choice.value">
-									{{ choice.text }}
-								</option>
-							</select>
-						</div>
 						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 						<PdfDownloadButton
 							v-if="item.collection.exportPdf === true"
@@ -3621,6 +3641,24 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__table-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--nldesign-spacing-md, 12px);
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search,
+.pq-contribution-page__table-tools > .pq-contribution-page__filters {
+	margin-block: 0;
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search {
+	flex: 1 1 240px;
+	max-inline-size: 360px;
+}
+
 .pq-contribution-page__filters {
 	display: flex;
 	flex-wrap: wrap;

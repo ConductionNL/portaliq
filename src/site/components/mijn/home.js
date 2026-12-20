@@ -277,15 +277,34 @@ function overviewItem(block, i, byApp) {
 }
 
 /**
+ * A block that names an app. Without the app's contribution it stays out,
+ * unless it wrote its own empty sentence: then its card keeps its frame and
+ * says that sentence (`absent`), as board conduction/PtHome draws "Je
+ * omgeving" and "Open tickets" before there is data (env-portal-match-1220 C).
+ *
  * @param {object} block A block that names an app.
  * @param {number} i Its place.
  * @param {object|undefined} contribution The app's contribution.
- * @return {{key: string, block: object, contribution: object}|null} The item, null without a contribution.
+ * @return {{key: string, block: object, contribution: (object|null), absent?: boolean}|null} The item, or null.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
  */
 function appOverviewItem(block, i, contribution) {
-	return contribution
-		? { key: `__overview__:${i}:${block.app}`, block, contribution }
+	const key = `__overview__:${i}:${block.app}`
+	if (contribution) {
+		return { key, block, contribution }
+	}
+	return writesEmpty(block)
+		? { key, block, contribution: null, absent: true }
 		: null
+}
+
+/**
+ * @param {object} block A block of the declared overview.
+ * @return {boolean} Whether it wrote an empty sentence in any language.
+ */
+function writesEmpty(block) {
+	const own = [block.empty, ...Object.values(block.empties || {})]
+	return own.some((text) => typeof text === 'string' && text.trim() !== '')
 }
 
 /** The blocks of the declared overview that stand above the columns unless they say otherwise. */
@@ -402,5 +421,7 @@ export function overviewLayoutOf(regions) {
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
  */
 export function ownTasksBlock(item) {
-	return item?.block?.type === 'tasks' && !item?.contribution
+	return (
+		item?.block?.type === 'tasks' && !item?.contribution && item?.absent !== true
+	)
 }

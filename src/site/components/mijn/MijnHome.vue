@@ -82,6 +82,22 @@
 									@open="openTask(task)" />
 							</ul>
 						</section>
+						<!-- A card whose app does not contribute yet keeps its
+						     frame and its own calm sentence (board
+						     conduction/PtHome, env-portal-match-1220 C). -->
+						<section
+							v-else-if="item.absent"
+							class="pq-mijn-home__page pq-mijn-home__declared"
+							:class="`pq-mijn-home__declared--${item.block.type}`"
+							:aria-labelledby="`pq-mijn-home-absent-${item.index}`"
+							data-testid="mijn-home-declared-absent">
+							<h2
+								:id="`pq-mijn-home-absent-${item.index}`"
+								class="utrecht-heading-3">
+								{{ item.block.label }}
+							</h2>
+							<EmptyState :text="absentTextOf(item)" />
+						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
 						<section
@@ -372,6 +388,7 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
+import { blockEmptyText } from '../collections/emptyState.js'
 import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
@@ -700,6 +717,17 @@ export default {
 		 */
 		widgetOf(item, i) {
 			return overviewWidgetOf(item.block, i)
+		},
+
+		/**
+		 * The sentence a card whose app does not contribute says.
+		 *
+		 * @param {{block: object}} item The resolved block.
+		 * @return {string} Its own empty sentence in the page language.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		absentTextOf(item) {
+			return blockEmptyText(item.block, this.locale)
 		},
 
 		overviewEntryOf(item) {
