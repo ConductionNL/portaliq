@@ -34,12 +34,20 @@ export const HEADER_VARIANTS = ['double', 'single', 'emblem']
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 export function headerVariantOf(site, signedIn = false) {
-	const own = String((signedIn && site && site.signedInHeaderVariant) || '')
-	if (HEADER_VARIANTS.includes(own)) {
-		return own
-	}
-	const chosen = String((site && site.headerVariant) || '')
-	return HEADER_VARIANTS.includes(chosen) ? chosen : HEADER_VARIANTS[0]
+	const own = signedIn ? knownVariant(site?.signedInHeaderVariant) : ''
+	return own || knownVariant(site?.headerVariant) || HEADER_VARIANTS[0]
+}
+
+/**
+ * The value when it names a header shape, else ''.
+ *
+ * @param {string|undefined} value The stored value.
+ * @return {string} The shape, or ''.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+ */
+function knownVariant(value) {
+	return HEADER_VARIANTS.includes(value) ? value : ''
 }
 
 /**

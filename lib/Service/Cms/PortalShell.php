@@ -102,9 +102,8 @@ class PortalShell {
 
 		return [
 			'authentication' => $this->authentication(portal: $portal),
-			'headerVariant'  => $this->headerVariant(portal: $portal),
-			// The shape while signed in, '' when it is the same (board commonground/PtTickets).
-			'signedInHeaderVariant' => $this->signedInHeaderVariant(portal: $portal),
+			// The header's shape, and its shape while signed in (board commonground/PtTickets).
+			...$this->headerVariants(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
 			// Filter chips above the messages (board zuidwaard/PtMessages).
@@ -291,6 +290,22 @@ class PortalShell {
 
 		return self::HEADER_VARIANTS[0];
 	}//end headerVariant()
+
+	/**
+	 * The header's shape and its shape while signed in ('' when it keeps one shape).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array{headerVariant: string, signedInHeaderVariant: string} Both shapes.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+	 */
+	private function headerVariants(array $portal): array {
+		return [
+			'headerVariant'         => $this->headerVariant(portal: $portal),
+			'signedInHeaderVariant' => $this->signedInHeaderVariant(portal: $portal),
+		];
+	}//end headerVariants()
 
 	/**
 	 * The header variant while someone is signed in, or '' when the portal keeps one shape.
