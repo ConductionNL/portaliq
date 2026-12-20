@@ -291,7 +291,7 @@ class ContentController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function menus(?string $portal = null, ?string $locale = null): JSONResponse {
-		return $this->forPermittedPortal(
+		return $this->forPortalOrItsPublicPart(
 			portal: $portal,
 			answer: function (array $portal) use ($locale): JSONResponse {
 				$menus = $this->reader->menus(
@@ -306,8 +306,7 @@ class ContentController extends Controller {
 				}
 
 				return $this->publicJson(payload: ['menus' => $menus], portal: $portal);
-			},
-			answersClosedPart: true
+			}
 		);
 	}//end menus()
 
@@ -326,7 +325,7 @@ class ContentController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function pages(?string $portal = null, ?string $locale = null): JSONResponse {
-		return $this->forPermittedPortal(
+		return $this->forPortalOrItsPublicPart(
 			portal: $portal,
 			answer: function (array $portal) use ($locale): JSONResponse {
 				$pages = $this->reader->pages(
@@ -344,8 +343,7 @@ class ContentController extends Controller {
 				}
 
 				return $this->publicJson(payload: ['pages' => $pages], portal: $portal);
-			},
-			answersClosedPart: true
+			}
 		);
 	}//end pages()
 
@@ -365,7 +363,7 @@ class ContentController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function page(?string $route = null, ?string $portal = null, ?string $locale = null): JSONResponse {
-		return $this->forPermittedPortal(
+		return $this->forPortalOrItsPublicPart(
 			portal: $portal,
 			answer: function (array $portal) use ($route, $locale): JSONResponse {
 				$normalised = '/'.ltrim((string)($route ?? ''), '/');
@@ -389,8 +387,7 @@ class ContentController extends Controller {
 			}
 
 			return $this->publicJson(payload: $page, portal: $portal);
-			},
-			answersClosedPart: true
+			}
 		);
 	}//end page()
 
@@ -608,18 +605,39 @@ class ContentController extends Controller {
 	 *
 	 * @param string|null                                $portal Explicit portal slug; else resolved from the request.
 	 * @param Closure(array<string, mixed>): JSONResponse $answer The answer for the resolved, permitted portal.
-	 * @param bool                                       $answersClosedPart Whether the answer itself keeps a closed portal to its public part.
 	 *
 	 * @return JSONResponse
 	 */
-	private function forPermittedPortal(?string $portal, Closure $answer, bool $answersClosedPart=false): JSONResponse {
+	private function forPermittedPortal(?string $portal, Closure $answer): JSONResponse {
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
 		if ($resolved === null) {
 			return $this->notFound();
 		}
 
-		return ($this->refuseUnlessPermitted(portal: $resolved, answersClosedPart: $answersClosedPart) ?? $answer($resolved));
+		return ($this->refuseUnlessPermitted(portal: $resolved) ?? $answer($resolved));
 	}//end forPermittedPortal()
+
+
+	/**
+	 * As forPermittedPortal(), for a read that keeps a closed portal to its public
+	 * part itself (menus, pages, page): a signed-out caller of a closed portal is
+	 * let through to that answer, every other caller is gated as before.
+	 *
+	 * @param string|null                                $portal Explicit portal slug; else resolved from the request.
+	 * @param Closure(array<string, mixed>): JSONResponse $answer The answer for the resolved, permitted portal.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	private function forPortalOrItsPublicPart(?string $portal, Closure $answer): JSONResponse {
+		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
+		if ($resolved === null) {
+			return $this->notFound();
+		}
+
+		return ($this->refuseByAuthentication(portal: $resolved) ?? $answer($resolved));
+	}//end forPortalOrItsPublicPart()
 
 
 	/**

@@ -71,8 +71,10 @@ trait PublicContentGate {
 	 * or with `public`, is readable by anyone. The block is read by
 	 * PortalAuthConfig, the one reading every way in also uses.
 	 *
-	 * @param array<string, mixed> $portal            The resolved portal.
-	 * @param bool                 $answersClosedPart Whether the read answers a closed portal's public part itself.
+	 * A closed portal refuses a caller without a session every read here; the
+	 * reads that answer its public part themselves use refuseByAuthentication().
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
 	 *
 	 * @return JSONResponse|null A refusal, or null when the read may proceed.
 	 *
@@ -80,12 +82,32 @@ trait PublicContentGate {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
-	private function refuseUnlessPermitted(array $portal, bool $answersClosedPart=false): ?JSONResponse {
+	private function refuseUnlessPermitted(array $portal): ?JSONResponse {
+		if ($this->readsClosedPortalSignedOut(portal: $portal) === true) {
+			return $this->refusal(
+				error: 'authentication_required',
+				status: Http::STATUS_UNAUTHORIZED,
+				modes: PortalAuthConfig::fromPortal(portal: $portal)->modes()
+			);
+		}
+
+		return $this->refuseByAuthentication(portal: $portal);
+	}//end refuseUnlessPermitted()
+
+	/**
+	 * The refusal the portal's declared ways in give this caller, or null: a portal
+	 * that reads publicly lets everyone in, one behind its sign-in needs a session
+	 * at its trust floor. A closed portal's own gate is refuseUnlessPermitted().
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return JSONResponse|null A refusal, or null when the read may proceed.
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 */
+	private function refuseByAuthentication(array $portal): ?JSONResponse {
 		$auth = PortalAuthConfig::fromPortal(portal: $portal);
-		// A closed portal refuses a caller without a session like a portal behind its
-		// sign-in, unless the read answers only the closed portal's public part itself.
-		$closed = ((new ClosedPortal())->isClosed(portal: $portal) === true && $answersClosedPart === false);
-		if ($auth->readsPublicly() === true && $closed === false) {
+		if ($auth->readsPublicly() === true) {
 			return null;
 		}
 
@@ -93,26 +115,20 @@ trait PublicContentGate {
 
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
-			if ($auth->readsPublicly() === true && $closed === false) {
-				return null;
-			}
-
 			// 401, not 404: the portal's presentation record already tells an
 			// anonymous caller it exists and how to sign in, and the modes are
 			// echoed so the renderer can offer that way in.
 			return $this->refusal(error: 'authentication_required', status: Http::STATUS_UNAUTHORIZED, modes: $modes);
 		}
 
-		if ($auth->readsPublicly() === false
-			&& (new SessionTrust())->trustSatisfies($subject['trust'] ?? null, $auth->minTrust()) === false
-		) {
+		if ((new SessionTrust())->trustSatisfies($subject['trust'] ?? null, $auth->minTrust()) === false) {
 			// A real session that is not assured enough. Distinct from 401:
 			// signing in again with the same means would loop.
 			return $this->refusal(error: 'insufficient_trust', status: Http::STATUS_FORBIDDEN, modes: $modes);
 		}
 
 		return null;
-	}//end refuseUnlessPermitted()
+	}//end refuseByAuthentication()
 
 	/**
 	 * Whether this caller reads a closed portal without a session, and so sees only its
