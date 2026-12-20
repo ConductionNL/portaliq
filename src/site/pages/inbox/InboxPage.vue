@@ -920,7 +920,6 @@ export default {
 			deleting: false,
 			notice: '',
 			failed: false,
-			origin: pageOrigin(),
 			activeTab: 'all',
 			markingAll: false,
 			lastUnread: null,
@@ -929,6 +928,13 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} This page's origin, to tell links into the site from others.
+		 */
+		origin() {
+			return pageOrigin()
+		},
+
 		/**
 		 * The message the route opens, or null on the list.
 		 *
