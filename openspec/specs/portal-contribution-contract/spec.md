@@ -3311,6 +3311,7 @@ A collection block with `display: rows` or `cards` MAY declare `statusLabels`, a
 - **GIVEN** a rows block whose `statusField` is a lookup's name, with `statusLabels` `{submitted: "Ingeleverd"}` and `statusTones` `{submitted: "success"}`
 - **WHEN** a row's looked-up value is `submitted`
 - **THEN** its pill reads "Ingeleverd" in the success tone
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a rows block may name the words of its status; the tone stays on the stored value' (node)
 
 ### Requirement: A contribution may declare the board displays
 A contribution MAY declare, and the server MUST keep only when well formed: on a `cases` block
