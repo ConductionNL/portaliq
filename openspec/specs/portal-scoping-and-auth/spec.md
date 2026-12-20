@@ -125,6 +125,17 @@ A session SHALL be valid only on the portal that issued it.
 - **AND** the refusal is indistinguishable from an invalid session — it does
   not reveal that the session is valid elsewhere
 
+#### Scenario: Two portals on one host do not share a session
+
+- **GIVEN** two portals served from one host that resolves to neither, told
+  apart by `?portal=<slug>`, and a browser tab holding a session minted for
+  portal A
+- **WHEN** a page of portal B reads with that session and names portal B (the
+  `X-Portaliq-Portal` header or `?portal=`)
+- **THEN** the session is not accepted
+- **AND** a request that names portal A, or names no portal, keeps the session
+  as before
+
 ### Requirement: Frame-ancestors MUST be derived per portal
 
 The portal's `Content-Security-Policy: frame-ancestors` SHALL be built from the
