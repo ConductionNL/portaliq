@@ -892,19 +892,23 @@
 						"empties": {
 							"en": "No open invoices"
 						},
-						"note": "open facturen",
+						"note": "open facturen, excl. btw",
 						"notes": {
-							"en": "open invoices"
+							"en": "open invoices, excl. VAT"
 						},
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
+							"field": "netAmount",
+							"aggregate": "sum",
+							"decimals": 0,
+							"prefix": "€ ",
 							"where": {
-								"field": "status",
+								"field": "lifecycleState",
 								"in": [
-									"open",
-									"sent",
-									"overdue"
+									"issued",
+									"overdue",
+									"disputed"
 								]
 							}
 						}
