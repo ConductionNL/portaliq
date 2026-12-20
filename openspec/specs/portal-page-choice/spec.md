@@ -102,6 +102,7 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - WHEN a business account opens /mijn on mijn-kvk
 - THEN the overview shows mijn-kvk's blocks
 - AND the same account's page on another portal shows dossiq's blocks
+- @e2e exclude covered by PageChoiceTest::testMijnKvkRestatesTheDossiqOverview (phpunit)
 
 #### Scenario: Blocks that do not resolve
 

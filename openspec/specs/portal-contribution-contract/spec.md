@@ -3545,6 +3545,7 @@ NOT be drawn. The portal never holds a value.
 - **GIVEN** the same portal
 - **WHEN** a person whose account names no company opens the overview
 - **THEN** no card "Je organisatie" is drawn
+- @e2e exclude covered by tests/organisation-card.spec.mjs 'a person who signs in for no company sees no card' (node)
 
 #### Scenario: The English page reads the organisation card
 - **WHEN** Fenna reads the overview in English
