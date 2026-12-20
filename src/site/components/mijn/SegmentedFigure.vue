@@ -14,13 +14,7 @@
 		class="pq-segments"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-segments">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && !figure" :label="tr('Loading')" />
 		<EmptyState v-else-if="!figure" :text="tr('Nothing here yet.')" />
 		<div v-else class="pq-segments__card">
@@ -60,6 +54,7 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { segmentsOf } from './displays.js'
 import { mijnTranslator } from './translator.js'
@@ -72,7 +67,7 @@ let counter = 0
 export default {
 	name: 'SegmentedFigure',
 
-	components: { EmptyState, Skeleton },
+	components: { LevelHeading, EmptyState, Skeleton },
 
 	props: {
 		/** The one row the figure reads. */

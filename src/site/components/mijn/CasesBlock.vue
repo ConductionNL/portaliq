@@ -20,9 +20,7 @@
 		<!-- With `showAll` the link to every case stands beside the heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
 		<div v-if="label && showAllLink" class="pq-cases-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<a
 				class="utrecht-link pq-cases-block__all"
 				:href="allHref"
@@ -31,13 +29,11 @@
 				>{{ allText }}</a
 			>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="label"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+			:level="level"
+			:text="label" />
 		<Skeleton
 			v-if="loading && shown.rows.length === 0"
 			:label="tr('Loading')"
@@ -87,6 +83,7 @@
 <script>
 import CaseCard from './CaseCard.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { filledLine } from '../../lib/recordHead.js'
@@ -116,7 +113,7 @@ function caseIdOf(row) {
 export default {
 	name: 'CasesBlock',
 
-	components: { CaseCard, EmptyState, LoadError, Skeleton },
+	components: { LevelHeading, CaseCard, EmptyState, LoadError, Skeleton },
 
 	props: {
 		/** The normalised block: `collection`, `open?`, `limit?`, `label?`. */

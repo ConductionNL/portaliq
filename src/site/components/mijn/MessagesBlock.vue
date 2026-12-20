@@ -17,9 +17,7 @@
 		class="pq-messages-block"
 		:aria-labelledby="headingId"
 		data-testid="mijn-messages-block">
-		<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+		<LevelHeading :id="headingId" :level="level" :text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -72,6 +70,7 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { newestMessagesFirst, writerOf } from './caseMessages.js'
@@ -84,7 +83,7 @@ import { recordBlock } from './recordBlock.js'
 export default {
 	name: 'MessagesBlock',
 
-	components: { EmptyState, LoadError, Skeleton },
+	components: { LevelHeading, EmptyState, LoadError, Skeleton },
 
 	mixins: [
 		recordBlock({

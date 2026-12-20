@@ -15,13 +15,7 @@
 		class="pq-chips"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-chips">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && entries.length === 0" :label="tr('Loading')" />
 		<EmptyState
 			v-else-if="entries.length === 0"
@@ -59,6 +53,7 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { displayBlock } from './displayBlock.js'
 import { chipRows } from './displays.js'
@@ -71,7 +66,7 @@ let counter = 0
 export default {
 	name: 'MarkChips',
 
-	components: { EmptyState, Skeleton },
+	components: { LevelHeading, EmptyState, Skeleton },
 
 	mixins: [displayBlock],
 

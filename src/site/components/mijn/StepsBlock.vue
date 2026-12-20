@@ -18,20 +18,16 @@
 		<!-- The heading, with the count line beside it when the portal
 		     gives one (steps-reached-and-count, board kvk/PtStatus). -->
 		<div v-if="heading && !highlight && countLine" class="pq-steps-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ heading }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="heading" />
 			<p class="pq-steps-block__count" data-testid="mijn-steps-count">
 				{{ countLine }}
 			</p>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="heading && !highlight"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+			:level="level"
+			:text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -82,6 +78,7 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import ProcessSteps from './ProcessSteps.vue'
 import Skeleton from './Skeleton.vue'
@@ -96,7 +93,7 @@ import { stepMoment } from './stepMoment.js'
 export default {
 	name: 'StepsBlock',
 
-	components: { EmptyState, LoadError, ProcessSteps, Skeleton },
+	components: { LevelHeading, EmptyState, LoadError, ProcessSteps, Skeleton },
 
 	mixins: [recordBlock({ kind: 'steps', fetch: 'fetchSteps', list: 'steps' })],
 

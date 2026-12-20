@@ -15,13 +15,7 @@
 		:class="{ 'pq-kpi--list': variant === 'list' }"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="kpi-block">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<p
 			v-if="caption && row && captionValue"
 			class="utrecht-paragraph pq-kpi__caption"
@@ -75,6 +69,7 @@
 </template>
 
 <script>
+import LevelHeading from '../mijn/LevelHeading.vue'
 import { countedWord, figure } from '../../../shared/recordPage.js'
 
 let counter = 0
@@ -84,6 +79,8 @@ let counter = 0
  */
 export default {
 	name: 'KpiCards',
+
+	components: { LevelHeading },
 
 	props: {
 		/**

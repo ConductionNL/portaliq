@@ -14,13 +14,7 @@
 		class="pq-bars"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-bars">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && bars.length === 0" :label="tr('Loading')" />
 		<EmptyState v-else-if="bars.length === 0" :text="tr('Nothing here yet.')" />
 		<div v-else class="pq-bars__card">
@@ -50,6 +44,7 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { displayBlock } from './displayBlock.js'
 import { barRows, textOf } from './displays.js'
@@ -62,7 +57,7 @@ let counter = 0
 export default {
 	name: 'GradeBars',
 
-	components: { EmptyState, Skeleton },
+	components: { LevelHeading, EmptyState, Skeleton },
 
 	mixins: [displayBlock],
 

@@ -17,13 +17,7 @@
 		:aria-labelledby="label ? headingId : undefined"
 		:data-collection="block.collection"
 		data-testid="mijn-tasks-block">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && entries.length === 0" :label="tr('Loading')" />
 		<LoadError
 			v-else-if="failed"
@@ -196,6 +190,7 @@
 import OkNotice from '../OkNotice.vue'
 import ActionRow from './ActionRow.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { rowIsDone } from '../../lib/blockLayout.js'
@@ -219,7 +214,14 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'TasksBlock',
 
-	components: { ActionRow, EmptyState, LoadError, OkNotice, Skeleton },
+	components: {
+		LevelHeading,
+		ActionRow,
+		EmptyState,
+		LoadError,
+		OkNotice,
+		Skeleton,
+	},
 
 	props: {
 		/** The normalised block: `collection`, `dueField?`, `titleFields?`, `limit?`, `label?`. */

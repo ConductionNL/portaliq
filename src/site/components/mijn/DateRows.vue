@@ -24,9 +24,7 @@
 		<!-- With `headLink` a link to another page stands beside the heading
 		     ("Facturen" above a project's money). -->
 		<div v-if="label && headLink" class="pq-date-rows__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ label }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="label" />
 			<a
 				class="utrecht-link pq-date-rows__head-link"
 				:href="headLink.href"
@@ -35,13 +33,11 @@
 				>{{ headLink.label }}</a
 			>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="label"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+			:level="level"
+			:text="label" />
 		<Skeleton v-if="loading && entries.length === 0" :label="tr('Loading')" />
 		<EmptyState
 			v-else-if="entries.length === 0"
@@ -197,6 +193,7 @@
 import DataBadge from './DataBadge.vue'
 import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
@@ -212,7 +209,7 @@ let counter = 0
 export default {
 	name: 'DateRows',
 
-	components: { DataBadge, DateTile, EmptyState, Skeleton },
+	components: { LevelHeading, DataBadge, DateTile, EmptyState, Skeleton },
 
 	mixins: [displayBlock],
 

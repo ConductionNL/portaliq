@@ -15,9 +15,7 @@
 		class="pq-timeline-block"
 		:aria-labelledby="headingId"
 		data-testid="mijn-timeline-block">
-		<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+		<LevelHeading :id="headingId" :level="level" :text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -37,6 +35,7 @@
 <script>
 import ContactTimeline from './ContactTimeline.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { recordBlock } from './recordBlock.js'
@@ -47,7 +46,7 @@ import { recordBlock } from './recordBlock.js'
 export default {
 	name: 'TimelineBlock',
 
-	components: { ContactTimeline, EmptyState, LoadError, Skeleton },
+	components: { LevelHeading, ContactTimeline, EmptyState, LoadError, Skeleton },
 
 	mixins: [
 		recordBlock({ kind: 'timeline', fetch: 'fetchTimeline', list: 'entries' }),

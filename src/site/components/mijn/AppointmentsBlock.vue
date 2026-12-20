@@ -19,13 +19,11 @@
 		class="pq-appointments-block"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="mijn-appointments-block">
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-if="heading"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+			:level="level"
+			:text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -73,6 +71,7 @@
 </template>
 
 <script>
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { appointmentRows } from './appointmentRows.js'
@@ -84,7 +83,7 @@ import { recordBlock } from './recordBlock.js'
 export default {
 	name: 'AppointmentsBlock',
 
-	components: { LoadError, Skeleton },
+	components: { LevelHeading, LoadError, Skeleton },
 
 	mixins: [
 		recordBlock({

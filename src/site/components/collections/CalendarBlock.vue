@@ -15,13 +15,11 @@
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="calendar-block">
 		<div class="pq-calendar__bar">
-			<component
-				:is="`h${level}`"
+			<LevelHeading
 				v-if="label"
 				:id="headingId"
-				class="utrecht-heading-3">
-				{{ label }}
-			</component>
+				:level="level"
+				:text="label" />
 			<div class="pq-calendar__views" role="group" :aria-label="t('Show as')">
 				<button
 					type="button"
@@ -177,6 +175,7 @@
 </template>
 
 <script>
+import LevelHeading from '../mijn/LevelHeading.vue'
 import {
 	dayKey,
 	itemsByMonth,
@@ -213,6 +212,8 @@ function clockTime(date, locale) {
  */
 export default {
 	name: 'CalendarBlock',
+
+	components: { LevelHeading },
 
 	props: {
 		/** The items, from calendarItems(): `{key, start, end, title, kind, allDay}`. */
