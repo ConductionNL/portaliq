@@ -242,6 +242,7 @@ write only `read`, on the bearer's own notice.
 - **WHEN** a resident reads their inbox
 - **THEN** that notice is not in it
 - e2e: `tests/e2e/portal-inbox-other-resident.spec.ts`; the per-row check is also pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears
+- @e2e exclude covered by tests/Unit/Service/PortalInboxReaderTest.php::testAnotherSubjectsPortalMessageNeverAppears (phpunit)
 
 #### Scenario: A contributed inbox still merges
 - **GIVEN** a case app that declares an inbox collection
@@ -370,6 +371,7 @@ notice path".
 - **WHEN** the created event arrives
 - **THEN** nothing is dispatched a second time
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("own message not dispatched twice")
+- @e2e exclude covered by tests/Unit/Listener/PortalRecordChangeListenerTest.php::testOwnMessageNotDispatchedTwice (phpunit)
 
 ### Requirement: A receipt names the moment in words of the portal's language
 
