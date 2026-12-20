@@ -23,12 +23,14 @@ SHALL be loaded on demand, outside the site's entry bundle.
 - **GIVEN** a dossier shared by its owner, with one public document
 - **WHEN** a visitor who is not signed in opens the link
 - **THEN** the page shows the dossier's title, its note, and the document with its link and note
+- @e2e exclude covered by tests/site-shared-dossier.spec.mjs 'the page shows the dossier, its public documents with links and notes, and no owner' (node-test)
 
 #### Scenario: The owner revoked the link
 
 - **GIVEN** a shared link the owner revoked
 - **WHEN** a visitor opens it
 - **THEN** the page says the link no longer works and asks for a new one
+- @e2e exclude covered by tests/site-shared-dossier.spec.mjs 'the page says when the dossier is empty, the link is gone, or the read failed' (node-test)
 
 ### Requirement: The page must show only what the share answers (REQ-SSD-002)
 
@@ -42,6 +44,7 @@ SHALL render as text.
 - **GIVEN** an answer with an `owner` and an item whose link is `javascript:`
 - **WHEN** the page renders it
 - **THEN** neither the owner nor the `javascript:` link appears
+- @e2e exclude covered by tests/site-shared-dossier.spec.mjs 'the page keeps the title, the note and per item a title, a safe link and a note, never the owner' (node-test), mutation-checked
 
 ### Requirement: A shared dossier shows only what is public now (REQ-RSP-015)
 

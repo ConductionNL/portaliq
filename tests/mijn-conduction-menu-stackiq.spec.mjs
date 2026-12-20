@@ -93,6 +93,11 @@ test('mijn-conduction places or leaves out every stackiq client page: no raw app
 		locale: 'nl',
 	})
 	const titles = groups.map((group) => group.title)
+	assert.deepEqual(
+		titles,
+		['Overzicht', 'Tickets', 'Documenten', 'Berichten', 'Omgeving', 'Team'],
+		'the menu holds the six groups of the layout only',
+	)
 	for (const raw of ['Stackiq', 'stackiq', 'Keepiq', 'keepiq']) {
 		assert.ok(
 			!titles.includes(raw),

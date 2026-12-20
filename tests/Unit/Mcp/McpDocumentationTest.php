@@ -158,6 +158,32 @@ class McpDocumentationTest extends TestCase {
 	}//end testTheReadmeDerivedReadTableMatchesTheRegister()
 
 	/**
+	 * Every `x-openregister-mcp` block in the register derives search and get
+	 * tools only: no verb that would derive a create, update or delete tool.
+	 *
+	 * @return void
+	 */
+	public function testTheDerivedCatalogueStaysReadOnly(): void {
+		$register = json_decode(json: (string)file_get_contents(self::root() . '/lib/Settings/portaliq_register.json'), associative: true);
+		$blocks = 0;
+		foreach ($register['components']['schemas'] as $slug => $schema) {
+			if (isset($schema['x-openregister-mcp']) === false) {
+				continue;
+			}
+
+			$blocks++;
+			$verbs = array_keys(array: $schema['x-openregister-mcp']['tools']);
+			sort(array: $verbs);
+			$this->assertNotEmpty(actual: $verbs, message: $slug . ' declares no derived tool');
+			foreach ($verbs as $verb) {
+				$this->assertContains(needle: $verb, haystack: ['search', 'get'], message: $slug . ' derives portaliq.' . strtolower(string: $slug) . '.' . $verb . ', which is not a read');
+			}
+		}
+
+		$this->assertGreaterThan(expected: 0, actual: $blocks, message: 'No derived MCP block was audited; the register moved.');
+	}//end testTheDerivedCatalogueStaysReadOnly()
+
+	/**
 	 * The CHANGELOG records the derived reads and the governed provider.
 	 *
 	 * @return void

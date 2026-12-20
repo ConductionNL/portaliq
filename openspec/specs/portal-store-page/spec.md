@@ -26,3 +26,4 @@ portaliq SHALL declare a manifest page of type `store` that renders the shared m
 - **WHEN** a client requests `GET /apps/portaliq/api/store/items`
 - **THEN** the answer SHALL come from the store controller as JSON
 - **AND** it SHALL NOT be the single-page app's HTML fallback
+- @e2e exclude covered by StoreRouteWiringTest::testStoreRoutesAreDeclaredWithTheEngineUrlVerbAndSlugBound and StoreRouteWiringTest::testStoreRoutesAreDeclaredAheadOfTheSpaCatchAll (phpunit)

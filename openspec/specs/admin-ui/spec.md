@@ -71,6 +71,7 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN `po-leerkracht-09`, a member of `instructors` and of no editor group or action grant
 - WHEN the teacher opens portaliq
 - THEN the menu shows Dashboard, News, Conversations and Documentation, and no Portals, Accounts, Invitations or Themes
+- @e2e exclude covered by tests/admin-menu-access.spec.mjs 'a teacher sees the dashboard, News, Conversations and the documentation, and no administration' (node)
 
 #### Scenario: A typed address of a hidden page
 - GIVEN the same teacher
@@ -149,8 +150,10 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e exclude covered by tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node)
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
 - WHEN Nextcloud registers the admin page
 - THEN the registered class MUST be `PortaliqAdmin`, an `IDelegatedSettings` that grants no app config key
+- @e2e exclude covered by PortaliqAdminTest::testInfoXmlRegistersTheDelegatedAdminPage, PortaliqAdminTest::testMarkerImplementsDelegatedSettings and PortaliqAdminTest::testMarkerGrantsNothingToDelegatedAdmins (phpunit)

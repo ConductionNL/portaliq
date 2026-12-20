@@ -13,6 +13,7 @@ month when `since.period` is `month`.
 - **GIVEN** a note on `clientRequests` with text `Gemeld | {reported}` and `Opgelost | {resolved}`, counting `reported` since `occurredAt` this month and `resolved` where `status` is `resolved` or `closed` since `occurredAt` this month
 - **WHEN** the page has loaded three tickets reported this month, two of them resolved or closed, and one resolved ticket from last month
 - **THEN** the note reads Gemeld 3 and Opgelost 2
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'a count takes the rows of this month that match' (node)
 
 ### Requirement: A counting note is drawn only over rows the page knows
 
@@ -25,3 +26,4 @@ malformed part SHALL be left out.
 - **GIVEN** a note with `counts` on `clientRequests`
 - **WHEN** the tickets are still loading or failed to load
 - **THEN** the note is not drawn
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'while the rows are unknown the note is not drawn; a note without counts is unchanged' (node)

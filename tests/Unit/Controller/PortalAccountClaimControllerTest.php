@@ -213,6 +213,7 @@ class PortalAccountClaimControllerTest extends TestCase {
 		$response = $controller->redeem(secret: 'secret-abc');
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'try_again'], $response->getData());
 		$this->assertStringNotContainsString('secret-abc', (string)json_encode($response->getData()));
 		$parameter = new ReflectionParameter([PortalAccountClaimController::class, 'redeem'], 'secret');
 		$this->assertCount(1, $parameter->getAttributes(\SensitiveParameter::class));
