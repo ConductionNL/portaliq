@@ -911,7 +911,6 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
-- @e2e exclude covered by PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle (phpunit)
 
 #### Scenario: An action without a label leaves the title out
 - **GIVEN** a create action declared without a `label`, or with a blank one
@@ -1051,7 +1050,6 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
 - **THEN** the resident's inbox holds the ontvangstbevestiging for that submission
 - **AND** the row reads "Bevestigd" and its `submittedAt` is unchanged
-- @e2e exclude covered by SubmissionAdminControllerTest::testAFailedRowIsRegisteredAgain (phpunit)
 
 #### Scenario: A delivered row cannot be registered twice
 - **GIVEN** a submission with `deliveryStatus` `delivered`
@@ -1065,14 +1063,12 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **GIVEN** a failed submission whose receipt write throws again
 - **WHEN** Pieter chooses "Opnieuw registreren"
 - **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
-- @e2e exclude covered by SubmissionAdminControllerTest::testAFailingRetryAnswersBadGateway (phpunit)
 
 #### Scenario: Someone outside the staff group is refused first
 - @e2e exclude covered by PHPUnit (`SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead`); 403 with no record read and no receipt written.
 - **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
 - **WHEN** they call the register-again endpoint for any id
 - **THEN** the answer is 403 and no record is read or written
-- @e2e exclude covered by SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead (phpunit)
 
 ### Requirement: An employee can start a Talk conversation about a submission
 

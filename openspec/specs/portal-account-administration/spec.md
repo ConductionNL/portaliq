@@ -118,7 +118,6 @@ Staff who may manage portal accounts SHALL be able to withdraw an account that i
 - **WHEN** a staff member opens an account that is already active
 - **THEN** no "Withdraw this account" action is offered
 @e2e tests/e2e/identity-staff-account-screens.spec.ts (node: tests/staff-account-screens.spec.mjs)
-- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'only a pending account offers withdrawal, and withdrawing needs a reason' (node)
 
 ### Requirement: Staff close an active account with a reason (REQ-ISA-012)
 
