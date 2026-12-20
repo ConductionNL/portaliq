@@ -292,13 +292,12 @@ export function startRedirect(site, route) {
  * moves as always.
  *
  * @param {object|null} site The site shell.
- * @param {boolean} bareAddress Whether the address bar names no route (no `?route=`, no page path).
- * @param {string} route The route the shell moves to.
+ * @param {{bareAddress: boolean, route: string}} move Whether the address bar names no route (no `?route=`, no page path), and the route the shell moves to.
  * @return {boolean} True to change the route on screen only.
  *
  * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
-export function keepsStartAddress(site, bareAddress, route) {
+export function keepsStartAddress(site, { bareAddress, route }) {
 	return (
 		bareAddress === true
 		&& startRedirect(site, '/') !== ''
