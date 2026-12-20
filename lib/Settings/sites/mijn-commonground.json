@@ -501,6 +501,7 @@
 			"email": "support@commonground.nu"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{
