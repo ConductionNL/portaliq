@@ -168,7 +168,10 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
-				"Wacht op uw reactie": "Waiting for your reply"
+				"Wacht op uw reactie": "Waiting for your reply",
+				"Je aanspreekpunt": "Your contact",
+				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
+				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
 			},
 			"nl": {
 				"Wacht op uw reactie": "Wacht op je reactie",
@@ -753,7 +756,11 @@
 		},
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"eyebrow": "Overzicht",
+				"eyebrows": {
+					"en": "Overview"
+				}
 			},
 			{
 				"type": "figures",
@@ -793,14 +800,14 @@
 						"empties": {
 							"en": "Not known yet"
 						},
-						"note": "gebruikers actief",
+						"note": "gebruikers",
 						"notes": {
-							"en": "active users"
+							"en": "users"
 						},
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
-							"field": "usersActive30d"
+							"field": "usersTotal"
 						}
 					},
 					{
@@ -951,7 +958,7 @@
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnMaintenance",
 					"props": {
@@ -963,7 +970,7 @@
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnApps",
 					"props": {
@@ -976,7 +983,7 @@
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnFacts",
 					"props": {
@@ -1008,6 +1015,21 @@
 								"render": "date"
 							}
 						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Je aanspreekpunt",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"note": "Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.",
+						"empty": "Je aanspreekpunt staat hier zodra we die voor je hebben gekozen."
 					}
 				}
 			}
@@ -1470,6 +1492,27 @@
 						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
 					}
 				}
+			}
+		],
+		"greetingLine": "DAWO van {organisationName}",
+		"greetingLines": {
+			"en": "DAWO of {organisationName}"
+		},
+		"greetingActions": [
+			{
+				"label": "Gebruiker uitnodigen",
+				"labels": {
+					"en": "Invite a user"
+				},
+				"route": "/gebruikers-en-groepen"
+			},
+			{
+				"label": "Ticket aanmaken",
+				"labels": {
+					"en": "Create a ticket"
+				},
+				"route": "/mijn/pipelinq/organisationRequests",
+				"primary": true
 			}
 		]
 	},
