@@ -390,7 +390,22 @@ function picked(rules, source) {
 /**
  * How a note draws and where it stands, each rule answering its fields or null.
  */
-const DISPLAY_FIELDS = [displayField, toneField, countFields, atField]
+const DISPLAY_FIELDS = [displayField, toneField, iconField, countFields, atField]
+
+/**
+ * The icon before a note's title, by its icon name (`Alert`, board
+ * conduction/PtTickets "Storing? Bel direct."); the note draws only a name
+ * it knows.
+ *
+ * @param {object} note The note.
+ * @return {{icon: string}|null} The field.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+ */
+function iconField(note) {
+	return typeof note.icon === 'string' && /^[A-Za-z][A-Za-z0-9]*$/.test(note.icon)
+		? { icon: note.icon }
+		: null
+}
 
 /**
  * How the lines draw (`rows`, `terms`, `person`).
