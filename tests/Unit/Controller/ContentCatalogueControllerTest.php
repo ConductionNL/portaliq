@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ContentCatalogueController::class)]
 #[UsesClass(PublicCatalogueQuery::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\ClosedPortal::class)]
 #[UsesClass(DerivedCatalogueFacets::class)]
 #[UsesClass(BearerSessionResolver::class)]
 #[UsesClass(\OCA\Portaliq\Service\CatalogueScope::class)]
