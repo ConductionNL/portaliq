@@ -19,10 +19,7 @@
 				<button
 					ref="opener"
 					type="button"
-					class="utrecht-button utrecht-button--primary-action"
-					:aria-expanded="String(open)"
-					:aria-controls="`pq-action-form-${resolved.id}`"
-					:data-testid="`action-open-${resolved.id}`"
+					v-bind="openerAttrs"
 					@click="open = !open">
 					{{ block.label || resolved.label || resolved.id }}
 				</button>
@@ -62,10 +59,7 @@
 				<button
 					ref="opener"
 					type="button"
-					class="utrecht-button utrecht-button--primary-action"
-					:aria-expanded="String(open)"
-					:aria-controls="`pq-action-form-${resolved.id}`"
-					:data-testid="`action-open-${resolved.id}`"
+					v-bind="openerAttrs"
 					@click="open = !open">
 					{{ block.label || resolved.label || resolved.id }}
 				</button>
@@ -263,6 +257,23 @@ export default {
 				&& (this.resolved.type === 'create'
 					|| this.resolved.type === 'update')
 			)
+		},
+
+		/**
+		 * The attributes of the button that opens the form (behind a button,
+		 * or a call to action that needs input): the same in both places.
+		 *
+		 * @return {object} The attributes.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-that-needs-input-must-open-its-form-before-it-sends
+		 */
+		openerAttrs() {
+			const id = this.resolved.id
+			return {
+				class: 'utrecht-button utrecht-button--primary-action',
+				'aria-expanded': String(this.open),
+				'aria-controls': `pq-action-form-${id}`,
+				'data-testid': `action-open-${id}`,
+			}
 		},
 
 		/**
