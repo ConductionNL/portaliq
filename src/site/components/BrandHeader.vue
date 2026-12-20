@@ -50,8 +50,7 @@
 					     commonground/PtHeader). -->
 					<OrganisationChip
 						v-if="session && headerTools.organisation"
-						:organisation="headerTools.organisation"
-						:hrefFor="hrefFor"
+						v-bind="organisationChipProps"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="headerShowsLanguages"
@@ -66,10 +65,7 @@
 					<slot v-if="session" name="account" />
 					<HeaderTools
 						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
-						@search="$emit('search', $event)"
-						@navigate="$emit('navigate', $event)"
-						@signout="$emit('signout')"
-						@toggleMenu="menuOpen = !menuOpen" />
+						v-on="headerToolsListeners" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
 					<slot v-if="$slots.beheer" name="beheer" />
@@ -230,8 +226,7 @@
 				<SiteMenu
 					v-for="menu in menus"
 					:key="menu.title"
-					:menu="menu"
-					:currentRoute="currentRoute"
+					v-bind="menuProps(menu)"
 					@navigate="$emit('navigate', $event)" />
 			</div>
 
@@ -264,12 +259,10 @@
 				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
-					<!-- The signed-in organisation, left of the languages (board
-					     commonground/PtHeader). -->
+					<!-- The signed-in organisation again, for a header without a utility line. -->
 					<OrganisationChip
 						v-if="session && headerTools.organisation"
-						:organisation="headerTools.organisation"
-						:hrefFor="hrefFor"
+						v-bind="organisationChipProps"
 						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
 						v-if="headerShowsLanguages"
@@ -288,10 +281,7 @@
 					<slot v-if="session" name="account" />
 					<HeaderTools
 						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
-						@search="$emit('search', $event)"
-						@navigate="$emit('navigate', $event)"
-						@signout="$emit('signout')"
-						@toggleMenu="menuOpen = !menuOpen" />
+						v-on="headerToolsListeners" />
 				</template>
 				<div
 					v-else-if="
@@ -379,8 +369,7 @@
 					<SiteMenu
 						v-for="menu in menus"
 						:key="menu.title"
-						:menu="menu"
-						:currentRoute="currentRoute"
+						v-bind="menuProps(menu)"
 						@navigate="$emit('navigate', $event)" />
 				</div>
 			</div>
@@ -595,6 +584,26 @@ export default {
 	},
 
 	computed: {
+		// What the signed-in organisation chip is given.
+		organisationChipProps() {
+			return {
+				organisation: this.headerTools.organisation,
+				hrefFor: this.hrefFor,
+			}
+		},
+
+		// What the header tools tell the shell.
+		headerToolsListeners() {
+			return {
+				search: (term) => this.$emit('search', term),
+				navigate: (target) => this.$emit('navigate', target),
+				signout: () => this.$emit('signout'),
+				toggleMenu: () => {
+					this.menuOpen = !this.menuOpen
+				},
+			}
+		},
+
 		/**
 		 * The signed-in line split around the resident's name, so the name stays
 		 * untranslated and "Ingelogd als" does not.
@@ -929,6 +938,16 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * What a menu is given.
+		 *
+		 * @param {object} menu The menu.
+		 * @return {object} The props of SiteMenu.
+		 */
+		menuProps(menu) {
+			return { menu, currentRoute: this.currentRoute }
+		},
+
 		/**
 		 * Opens the action: in place for a route of this site, as an ordinary
 		 * link for another site.
