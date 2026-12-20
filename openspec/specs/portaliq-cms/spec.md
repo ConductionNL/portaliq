@@ -1516,11 +1516,13 @@ A signed-in pupil who reaches nothing as a guardian MUST read the published even
 - **AND** the information evening is published for her school
 - **WHEN** she opens the event feed
 - **THEN** the evening is listed and she may answer it for herself
+- @e2e exclude covered by EventFeedReaderTest::testAPupilWithNoGuardianAudienceReadsHerOwnSchoolsEvents (phpunit)
 
 #### Scenario: Another school's event stays out
 - **GIVEN** an event published for another school
 - **WHEN** Noor opens the event feed or asks for that event
 - **THEN** it is not listed and the event read answers nothing
+- @e2e exclude covered by EventFeedReaderTest::testAPupilWithNoGuardianAudienceReadsHerOwnSchoolsEvents (phpunit)
 
 #### Scenario: Her guardians' group threads stay theirs
 - **GIVEN** Noor reads her school's events through her own audience
@@ -2435,6 +2437,7 @@ brute-force throttle, and no answer MAY be cached.
 - GIVEN planninq answers ZI-2026-0917 at postcode 2999DA
 - WHEN a visitor asks for `ZI-2026-0917` and `2999 da`
 - THEN the answer holds the project's title, facts and steps, and no documents or actions
+- @e2e exclude covered by ReferenceLookupTest::testAMatchAnswersTitleFactsAndSectionsOnly (phpunit)
 
 #### Scenario: The right number with another postcode
 - GIVEN the same project
