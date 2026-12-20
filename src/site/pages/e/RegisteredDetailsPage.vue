@@ -37,11 +37,7 @@
 				:entry="entry"
 				:session="session"
 				:portal="portal"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
+				v-bind="pageContext"
 				@navigate="navigate" />
 		</div>
 		<!-- The page title: the shell leaves its own h1 out for this page
@@ -197,11 +193,7 @@
 				:entry="entry"
 				:session="session"
 				:portal="portal"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
+				v-bind="pageContext"
 				@navigate="navigate" />
 		</section>
 
@@ -701,6 +693,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What every contribution page on this page shares: the api, the
+		 * contributions, the menu, the translator and the language.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		pageContext() {
+			return {
+				api: this.api,
+				contributions: this.contributions,
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * The page drawn from the linked record, or null: only when the server
 		 * answered with the record and the portal sets `detailsRecord`.

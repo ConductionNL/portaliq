@@ -96,11 +96,7 @@
 									&& item.index === 0
 								"
 								:withoutAsideNotes="overviewRegions.columns"
-								:api="api"
-								:contributions="contributions"
-								:nav="nav"
-								:t="t"
-								:locale="locale"
+								v-bind="pageContext"
 								@navigate="$emit('navigate', $event)" />
 						</section>
 					</template>
@@ -150,11 +146,7 @@
 						:session="session"
 						:portal="portal"
 						:homeHeading="homeGreets && entry === homeEntries[0]"
-						:api="api"
-						:contributions="contributions"
-						:nav="nav"
-						:t="t"
-						:locale="locale"
+						v-bind="pageContext"
 						@navigate="$emit('navigate', $event)" />
 				</section>
 			</template>
@@ -164,11 +156,7 @@
 					v-for="overview in caseOverviews"
 					:key="overview.key"
 					:entry="overview"
-					:api="api"
-					:contributions="contributions"
-					:nav="nav"
-					:t="t"
-					:locale="locale"
+					v-bind="pageContext"
 					@navigate="$emit('navigate', $event)" />
 				<InboxBlock
 					:block="{ type: 'inbox', limit: 2, label: tr('New messages') }"
@@ -191,11 +179,7 @@
 					:entry="entry"
 					:session="session"
 					:portal="portal"
-					:api="api"
-					:contributions="contributions"
-					:nav="nav"
-					:t="t"
-					:locale="locale"
+					v-bind="pageContext"
 					@navigate="$emit('navigate', $event)" />
 			</section>
 		</template>
@@ -412,6 +396,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What every contribution page on this page shares: the api, the
+		 * contributions, the menu, the translator and the language.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		pageContext() {
+			return {
+				api: this.api,
+				contributions: this.contributions,
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
