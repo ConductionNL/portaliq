@@ -233,14 +233,11 @@
 								>{{ card.note }}</span
 							>
 						</span>
-						<svg
+						<PathGlyph
 							v-if="card.link"
 							class="nl-catalogue__chevron"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path :d="CHEVRON" fill="currentColor" />
-						</svg>
+							:d="CHEVRON"
+							fill="currentColor" />
 					</li>
 				</ul>
 
@@ -273,6 +270,7 @@
 
 <script>
 import DateTile from '../../components/mijn/DateTile.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import CatalogueSearch from './CatalogueSearch.vue'
 import { longDate } from '../../components/mijn/dates.js'
 import { staysInSite } from '../../components/mijn/links.js'
@@ -335,7 +333,7 @@ function pageQuery(block, page) {
 export default {
 	name: 'NlCatalogue',
 
-	components: { CatalogueSearch, DateTile },
+	components: { PathGlyph, CatalogueSearch, DateTile },
 
 	inject: {
 		/**

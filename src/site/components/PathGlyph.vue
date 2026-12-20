@@ -17,7 +17,7 @@
 
 <script>
 /**
- * Shared by the chrome, the mijn blocks, the e-pages and their modals.
+ * Shared by the chrome, the mijn blocks, the e-pages, their modals and the nl* widgets.
  *
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */

@@ -66,14 +66,9 @@
 								<span class="nl-quick-tasks__label">{{
 									task.label
 								}}</span>
-								<svg
+								<PathGlyph
 									class="nl-quick-tasks__chevron"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-									focusable="false">
-									<path
-										d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
-								</svg>
+									d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 							</span>
 							<span v-if="task.text" class="nl-quick-tasks__line">{{
 								task.text
@@ -82,14 +77,10 @@
 						<span v-else class="nl-quick-tasks__label">{{
 							task.label
 						}}</span>
-						<svg
+						<PathGlyph
 							v-if="look !== 'tiles'"
 							class="nl-quick-tasks__arrow"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path d="M9 5l7 7-7 7" />
-						</svg>
+							d="M9 5l7 7-7 7" />
 					</a>
 				</li>
 			</ul>
@@ -106,6 +97,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { iconPathOf } from './iconPath.js'
 
@@ -118,6 +110,8 @@ const MAX_TASKS = 12
 
 export default {
 	name: 'NlQuickTasks',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The card's heading. */

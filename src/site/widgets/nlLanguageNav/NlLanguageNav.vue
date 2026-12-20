@@ -31,15 +31,12 @@
 					:aria-label="entry.name ? `${entry.label}, ${entry.name}` : null"
 					:class="{ 'pq-language-nav__link--icon': icon }"
 					:data-testid="`nl-language-nav-${entry.locale}`">
-					<svg
+					<PathGlyph
 						v-if="icon"
 						class="pq-language-nav__icon"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false"
-						data-testid="nl-language-nav-icon">
-						<path :d="GLOBE" fill="currentColor" />
-					</svg>
+						data-testid="nl-language-nav-icon"
+						:d="GLOBE"
+						fill="currentColor" />
 					{{ entry.label }}
 				</a>
 			</li>
@@ -48,6 +45,8 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
+
 import '@utrecht/alternate-lang-nav-css/dist/index.css'
 
 // The globe before a language (board kvk/PtHeader draws it).
@@ -56,6 +55,8 @@ const GLOBE =
 
 export default {
 	name: 'NlLanguageNav',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The portal's locales, as the shell hands them: `{locale, label, href}`, with `name` when the label is a code. */

@@ -57,6 +57,16 @@ test('each user draws the glyph, not its own one-path svg', () => {
 		'src/site/pages/e/RegisteredDetailsPage.vue': 2,
 		'src/site/pages/e/ThemePage.vue': 1,
 		'src/site/pages/inbox/InboxPage.vue': 1,
+		'src/site/widgets/nlAlert/NlAlert.vue': 1,
+		'src/site/widgets/nlButtonLink/NlButtonLink.vue': 1,
+		'src/site/widgets/nlCatalogue/CatalogueSearch.vue': 1,
+		'src/site/widgets/nlCatalogue/NlCatalogue.vue': 1,
+		'src/site/widgets/nlEventList/NlEventList.vue': 1,
+		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue': 1,
+		'src/site/widgets/nlList/NlList.vue': 1,
+		'src/site/widgets/nlProductFinder/NlProductFinder.vue': 4,
+		'src/site/widgets/nlQuickTasks/NlQuickTasks.vue': 2,
+		'src/site/widgets/nlSignIn/NlSignIn.vue': 1,
 	}
 	for (const [file, count] of Object.entries(uses)) {
 		const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8')

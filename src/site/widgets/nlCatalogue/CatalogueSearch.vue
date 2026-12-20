@@ -33,9 +33,7 @@
 				v-if="rail"
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action nl-catalogue__submit nl-catalogue__submit--icon">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path :d="magnifier" fill="currentColor" />
-				</svg>
+				<PathGlyph :d="magnifier" fill="currentColor" />
 				<span class="nl-catalogue__hidden">{{ button }}</span>
 			</button>
 			<button
@@ -49,11 +47,14 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 /**
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export default {
 	name: 'CatalogueSearch',
+
+	components: { PathGlyph },
 	props: {
 		/** The words typed so far. */
 		modelValue: { type: String, default: '' },

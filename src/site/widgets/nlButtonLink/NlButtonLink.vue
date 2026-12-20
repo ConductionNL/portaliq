@@ -23,14 +23,10 @@
 		data-testid="nl-button-link"
 		@click="open"
 		>{{ label
-		}}<svg
+		}}<PathGlyph
 			v-if="icon === 'chevron'"
 			class="nl-button-link__chevron"
-			viewBox="0 0 24 24"
-			aria-hidden="true"
-			focusable="false">
-			<path d="M9 5l7 7-7 7" />
-		</svg>
+			d="M9 5l7 7-7 7" />
 	</a>
 	<span v-else class="utrecht-paragraph" data-testid="nl-button-link-plain">{{
 		label
@@ -38,6 +34,7 @@
 </template>
 
 <script>
+import PathGlyph from '../../components/PathGlyph.vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 
 import '@utrecht/button-css/dist/index.css'
@@ -45,6 +42,8 @@ import '@utrecht/paragraph-css/dist/index.css'
 
 export default {
 	name: 'NlButtonLink',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The text on the button. */
