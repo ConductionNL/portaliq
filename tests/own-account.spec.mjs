@@ -77,6 +77,24 @@ test('Mijn Conduction puts the account card above the team on /team in both lang
 	}
 })
 
+test('Mijn Conduction heads /team with a button that jumps to the invite form', () => {
+	// Board conduction/PtTeam: 'Nodig een collega uit' beside the page title.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const team = read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue')
+	const pages = (site.pages || []).filter((page) => page.route === '/team')
+	const labels = []
+	for (const page of pages) {
+		const button = page.body.widgets.find((w) => w.widgetKey === 'nlButtonLink')
+		assert.ok(button, page.locale)
+		assert.equal(button.gridY, 0)
+		assert.equal(button.gridX + button.gridWidth, 12)
+		const id = button.props.href.replace(/^#/, '')
+		assert.match(team, new RegExp(`<form[^>]*\\sid="${id}"`))
+		labels.push(button.props.label)
+	}
+	assert.deepEqual(labels.sort(), ['Invite a colleague', 'Nodig een collega uit'])
+})
+
 test('the card adds the job and outage phone the operator keeps, read-only (REQ-COU-005)', () => {
 	const ownCard = {
 		fields: [

@@ -2154,6 +2154,19 @@
 						}
 					},
 					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2252,6 +2265,19 @@
 							"text": "Account and team",
 							"level": 1,
 							"eyebrow": "Account and team · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
 						}
 					},
 					{

@@ -6,6 +6,8 @@
 // site's own address for that route, so it works on a portal at its own
 // address and on one served through Nextcloud (`?route=/praktisch`); a click
 // on it stays in the site. `http(s):`, `mailto:` and `tel:` pass as they are.
+// A fragment (`#nl-own-team-invite`) jumps to that place on the page itself,
+// the browser's own way (board conduction/PtTeam 'Nodig een collega uit').
 // Anything else is no link at all.
 //
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
@@ -18,6 +20,9 @@ import { siteHref } from './siteHref.js'
  */
 export function authoredLink(value) {
 	const raw = String(value ?? '').trim()
+	if (/^#[A-Za-z][\w-]*$/.test(raw)) {
+		return { href: raw, route: '' }
+	}
 	if (/^\/(?!\/)/.test(raw)) {
 		// A query (`/zoeken?f.wooCategory=c1`) rides beside the route, so the
 		// page it opens reads it from the address.
