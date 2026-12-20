@@ -49,6 +49,7 @@ undeclared one. The account holder MUST NOT be able to change the list.
 - **GIVEN** the same account
 - **WHEN** its user sends `hiddenPages: []` through the self-service account update
 - **THEN** the list is unchanged
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAccountHolderCannotChangeHiddenPages (phpunit)
 
 ### Requirement: The administrator makes the portal choice on the portal's page (REQ-PGC-003)
 
@@ -78,12 +79,14 @@ action out is presentation only, not access control.
 - AND portal mijnoverheid-voorbeeld lists `dossiq:startParkeervergunningBewoners` and `dossiq:startBezoekersurenKopen` in `hiddenActions`
 - WHEN Esther van Dam opens her overview there
 - THEN "Wat kan ik regelen" offers neither action
+- @e2e exclude covered by ActionChoiceTest::testMinistryExampleSiteLeavesOutTheParkingStarts and ActionChoiceTest::testListedActionsLeaveOnlyTheirOwnApp (phpunit)
 
 #### Scenario: Another portal on the same instance still offers them
 
 - GIVEN portal zuiddrecht without `hiddenActions`
 - WHEN Sanne de Vries opens her overview there
 - THEN both parking actions are offered as before
+- @e2e exclude covered by ActionChoiceTest::testNothingListedChangesNothing (phpunit)
 
 ### Requirement: A portal may restate the blocks of a page it shows (REQ-PGC-005)
 
@@ -100,6 +103,7 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - WHEN a business account opens /mijn on mijn-kvk
 - THEN the overview shows mijn-kvk's blocks
 - AND the same account's page on another portal shows dossiq's blocks
+- @e2e exclude covered by PageChoiceTest::testMijnKvkRestatesTheDossiqOverview (phpunit)
 
 #### Scenario: Blocks that do not resolve
 
@@ -113,3 +117,4 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - GIVEN a stored entry for a page with `blocks`
 - WHEN the administrator saves a new order that names the page without `blocks`
 - THEN the stored entry keeps its `blocks`
+- @e2e exclude covered by PortalNavigationCatalogueTest::testASaveKeepsTheBlocksAPortalRestatedForASentPage (phpunit)

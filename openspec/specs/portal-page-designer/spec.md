@@ -29,6 +29,7 @@ body untouched.
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** the public content API still returns the previous body, and the
   response carries no draft in any form
+- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 #### Scenario: Publishing promotes the draft
 
@@ -36,6 +37,7 @@ body untouched.
 - **WHEN** the editor publishes it
 - **THEN** the public content API returns the draft's widgets as the page body,
   and the page no longer carries a draft
+- @e2e exclude covered by PortaliqToolProviderTest::testPublishingPromotesTheDraft (phpunit)
 
 #### Scenario: Discarding leaves the published page intact
 
@@ -55,6 +57,7 @@ the write happens rather than only in the interface that offers it.
 - **GIVEN** a user in a configured editor group
 - **WHEN** they save a page through OpenRegister's object API
 - **THEN** the write succeeds
+- @e2e exclude covered by PageEditorServiceTest::testAConfiguredEditorMayEdit (phpunit)
 
 #### Scenario: An authenticated non-editor is refused
 
@@ -62,6 +65,7 @@ the write happens rather than only in the interface that offers it.
   admin rights
 - **WHEN** they attempt to save a page through OpenRegister's object API
 - **THEN** the write is refused
+- @e2e exclude covered by PageEditorServiceTest::testAnAuthenticatedNonEditorMayNotEdit (phpunit)
 
 #### Scenario: Clearing the setting does not open the schema
 
@@ -69,12 +73,14 @@ the write happens rather than only in the interface that offers it.
 - **WHEN** an administrator clears the setting
 - **THEN** page writes are restricted to administrators, not opened to every
   authenticated user
+- @e2e exclude covered by PageEditorServiceTest::testClearingTheSettingClosesTheSchema (phpunit)
 
 #### Scenario: The read rules survive the write
 
 - **GIVEN** the `page` schema's public read rule for published pages
 - **WHEN** the editor groups are saved
 - **THEN** anonymous visitors can still read published pages
+- @e2e exclude covered by PageEditorServiceTest::testThePublicReadRuleSurvives (phpunit)
 
 ### Requirement: A CMS read MUST NOT inherit another app's OpenRegister context
 
@@ -151,6 +157,7 @@ On a public page, in the admin designer and in the portal edit mode alike, the w
 - **GIVEN** a widget the public renderer mounts
 - **WHEN** the editor opens the widget picker
 - **THEN** its card can be chosen and placed
+- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 ### Requirement: The designer MUST be reachable from the page administration surfaces
 
@@ -190,11 +197,13 @@ source.
 - **GIVEN** a page whose `body` is `{type: 'markdown', markdown: '## Over ons'}`
 - **WHEN** an editor opens it in the designer and publishes
 - **THEN** the stored `body` is still `{type: 'markdown', markdown: '## Over ons'}`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'publishing a markdown page keeps its markdown' (node)
 
 #### Scenario: A markdown page opens as markdown
 - **GIVEN** the same page
 - **WHEN** the designer loads it
 - **THEN** the editor state is `markdown`, it holds the source, and adding a widget changes nothing
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a markdown page opens as markdown and refuses grid edits' (node)
 
 ### Requirement: The admin designer and the portal edit mode MUST share one editor core (REQ-PIE-002)
 
@@ -204,11 +213,13 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **GIVEN** `src/views/PageLayoutDesigner.vue`
 - **WHEN** its source is read
 - **THEN** it creates its editor through `src/editor/index.js` and builds no body payload of its own
+- @e2e exclude covered by tests/page-editor.spec.mjs 'the designer delegates to the editor core' (node)
 
 #### Scenario: A widget added from the palette lands below the page
 - **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
 - **WHEN** an editor selects the `markdown` card and chooses "Widget toevoegen"
 - **THEN** it is placed at the first free spot, row 4, column 0, with the registry's default size, and selected
+- @e2e exclude covered by tests/page-editor.spec.mjs 'an added widget lands below everything and is selected' (node)
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
@@ -241,11 +252,13 @@ while focus is in a text field.
 - **GIVEN** a page with two widgets
 - **WHEN** the editor removes one, presses Ctrl+Z, then Ctrl+Shift+Z
 - **THEN** the widget is back after the undo and gone again after the redo
+- @e2e exclude covered by tests/page-editor.spec.mjs 'undo and redo a removal' (node)
 
 #### Scenario: The history is capped
 - **GIVEN** 60 changes in a row
 - **WHEN** the editor undoes as far as it can
 - **THEN** it undoes 50 of them
+- @e2e exclude covered by tests/page-editor.spec.mjs 'the history holds 50 steps' (node)
 
 ### Requirement: A save MUST NOT overwrite a newer save by someone else (REQ-PIE-005)
 
@@ -259,11 +272,13 @@ the page, keep the unsaved work on screen, and offer to reload.
 - **GIVEN** an editor who loaded a page at `updated` 10:00
 - **WHEN** another editor saves it at 10:05 and the first editor then saves a draft
 - **THEN** no write is sent, the editor sees that the page was changed by someone else, and the unsaved widgets stay
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a save after someone else saved is refused before the write' (node)
 
 #### Scenario: The store refuses a racing write
 - **GIVEN** a re-read that still shows 10:00
 - **WHEN** the PUT with `If-Match: 10:00` is answered 409
 - **THEN** the editor reports the same conflict
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a 409 from the store is a conflict' (node)
 
 ### Requirement: An editor MUST be able to shape a text block without knowing markdown
 
@@ -318,6 +333,7 @@ The toolbar SHALL put "Blok toevoegen" first as the primary button with a plus i
 #### Scenario: a lookup form 8 columns wide
 - **GIVEN** an `nlLookupForm` block 8 columns wide
 - **THEN** its card reads "Opzoekformulier" over "8 kolommen"
+- @e2e exclude covered by tests/page-editor-in-the-page.spec.mjs 'every NL Design System block in the example site has a name, and a card says its width' (node)
 
 #### Scenario: Blok toevoegen opens the picker
 - **GIVEN** a page open in the editor
@@ -485,6 +501,7 @@ Configuring a widget SHALL hand the kit's settings window `CnWidgetSettingsModal
 - **GIVEN** a placed `nlHeading` with id `nlHeading-1`, `gridX` 0, `gridWidth` 12 and props `{text: 'Afval', level: 2}`
 - **WHEN** the editor configures it, changes the text to "Afval scheiden" and saves the dialog
 - **THEN** the draft holds `nlHeading-1` at `gridX` 0, width 12, with props `{text: 'Afval scheiden', level: 2}`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a heading configured through the dialog changes its props and nothing else (REQ-PGW-002)' (node)
 
 #### Scenario: An older page opens unchanged
 - **GIVEN** a page whose body was saved before this change

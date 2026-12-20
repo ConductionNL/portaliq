@@ -104,6 +104,7 @@ class PortalSubmissionChecksTest extends TestCase {
 
 		$blocked = $checks->prepare([], ['slug' => 'z'], '/r', [], null, [], []);
 		$this->assertSame(400, $blocked->getStatus());
+		$this->assertSame(['errors' => ['mail' => 'verify it']], $blocked->getData(), 'the refusal names the field');
 
 		$passed = $checks->prepare([], ['slug' => 'z'], '/r', [], null, [], []);
 		$this->assertSame(['mail' => 'at'], $passed['verified']);

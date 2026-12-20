@@ -36,6 +36,7 @@ it with `{bsn}`.
 - **GIVEN** a signed-in resident
 - **WHEN** they call `GET /portal/api/identity/registered-details` with another person's BSN as a parameter
 - **THEN** the parameter is ignored and only their own record is returned
+- @e2e exclude covered by PortalRegisteredDetailsControllerTest::testASuppliedIdentifierIsIgnoredAndOnlyTheBearersOwnRecordIsRead (phpunit)
 
 #### Scenario: An account without a BSN shows why nothing is there
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN
@@ -85,8 +86,10 @@ offer "Something wrong at this address?". An unbound link SHALL NOT render.
 - **GIVEN** a portal whose `registeredDetails.correctionFormBinding` names a published form binding
 - **WHEN** a resident opens "My details"
 - **THEN** they see "Report an error in these details", and following it opens that form
+- @e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (node)
 
 #### Scenario: No binding, no link
+@e2e exclude Same reason; tests/Unit/Service/Identity/PortalRegisteredDetailsLinksTest.php::testAnUnboundOrUnpublishedFormGivesNoLink and tests/registered-details.spec.mjs cover it.
 - **GIVEN** a portal with no correction form bound
 - **WHEN** a resident opens "My details"
 - **THEN** no correction link is shown
@@ -139,14 +142,17 @@ rule under its heading, as between its notes.
 #### Scenario: A field the record does not hold
 - **WHEN** the record has no website
 - **THEN** the Contactgegevens card leaves the Website row out
+- @e2e exclude covered by tests/details-from-linked-record.spec.mjs 'a section leaves out its empty rows, and an empty section is left out' (node)
 
 #### Scenario: An account with a KvK number
 - **WHEN** an eHerkenning account with a KvK number opens My details
 - **THEN** it sees the KvK record as before
+- @e2e exclude covered by PortalRegisteredDetailsServiceTest::testAnEherkenningAccountSeesItsCompanyWithEveryBranch (phpunit)
 
 #### Scenario: A record from a magic table
 - **WHEN** the linked record's entity has no updated moment but its `@self` says `updated: 2026-12-06T09:14:00+00:00`
 - **THEN** the line above the title reads "Handelsregister · bijgewerkt vandaag, 09.14 uur" on that day
+- @e2e exclude covered by LinkedRecordTest::testWithoutItsOwnMomentTheRecordTakesTheOneItsSelfNames (phpunit) and tests/details-from-linked-record.spec.mjs 'the kvk site draws Fenna's company as board kvk/PtCompany' (node)
 
 #### Scenario: A card of notes
 - **WHEN** the side column shows "Andere registers" with three notes
@@ -188,3 +194,4 @@ with its space (`|postcode`). `columns: even` draws two equal columns.
 #### Scenario: Nothing extra for an employee
 - **WHEN** an employee looks a resident up by BSN to fill a form in
 - **THEN** the answer carries no family and no contact details
+- @e2e exclude covered by PortalRegisteredDetailsServiceTest::testAnEmployeeLooksUpABsnAndAKvkNumberDirectly (phpunit)

@@ -1829,6 +1829,33 @@ class ContributionControllerTest extends TestCase {
 	}//end testObjectNullFromReaderIs404NoOracle()
 
 	/**
+	 * A grade notice whose `visibleFrom` lies ahead is not there by its own
+	 * address either: the same 404 as an absent row. Once its moment has
+	 * passed, the same read answers it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-grade-notice-for-monday
+	 */
+	public function testANoticeBeforeItsVisibleFromMomentIsA404ByItsOwnAddress(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'cijfers', 'kind' => 'inbox', 'register' => 'learniq', 'schema' => 'grade-notice', 'scopeField' => 'subjectRef', 'visibleFromField' => 'visibleFrom', 'fields' => ['subject', 'visibleFrom']],
+			]
+		);
+
+		$future = $this->createMock(PortalObjectReader::class);
+		$future->method('readObject')->willReturn(['id' => 'n-1', 'subject' => 'Cijfer rekenen', 'visibleFrom' => '2999-01-04T08:00:00+01:00']);
+		$response = $this->controller(aggregate: $aggregate, reader: $future)->object('learniq', 'grade-notice', 'n-1');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+
+		$past = $this->createMock(PortalObjectReader::class);
+		$past->method('readObject')->willReturn(['id' => 'n-1', 'subject' => 'Cijfer rekenen', 'visibleFrom' => '2000-01-03T08:00:00+01:00']);
+		$this->assertSame(Http::STATUS_OK, $this->controller(aggregate: $aggregate, reader: $past)->object('learniq', 'grade-notice', 'n-1')->getStatus());
+	}//end testANoticeBeforeItsVisibleFromMomentIsA404ByItsOwnAddress()
+
+	/**
 	 * operate-show-per-case-type REQ-OSC-002: a case of a type the serving
 	 * portal hides answers the same 404 as a case that does not exist, and
 	 * leaves the list; a collection of another kind is untouched.

@@ -121,7 +121,7 @@ class WaitingAccountInvitationTest extends TestCase {
 	}//end testOnlyTheHashOfTheSecretIsStoredWithAWeekToUseIt()
 
 	public function testOnlyTheAppThatProvisionedAWaitingAccountMayInviteForIt(): void {
-		$this->seedWaiting();
+		$waiting = $this->seedWaiting();
 		$this->seedWaiting(['subjectRef' => 'active-1', 'status' => 'active']);
 		$this->seedWaiting(['subjectRef' => 'identity-1', 'identityType' => 'digid', 'identityRef' => 'bsn-9']);
 		$this->seedWaiting(['subjectRef' => 'no-mail-1', 'email' => '']);
@@ -133,6 +133,8 @@ class WaitingAccountInvitationTest extends TestCase {
 		$this->assertNull($service->issue(subjectRef: 'identity-1', appId: 'learniq'), 'on an identity reference');
 		$this->assertNull($service->issue(subjectRef: 'no-mail-1', appId: 'learniq'), 'no address to mail');
 		$this->assertNull($service->issue(subjectRef: 'nobody', appId: 'learniq'), 'unknown');
+		$this->assertSame('', (string)($this->rows[$waiting]['claimTokenHash'] ?? ''), 'a refused invitation stores no secret');
+		$this->assertSame('', (string)($this->rows[$waiting]['claimExpiresAt'] ?? ''), 'and no expiry');
 
 	}//end testOnlyTheAppThatProvisionedAWaitingAccountMayInviteForIt()
 
