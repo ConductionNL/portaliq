@@ -155,6 +155,26 @@
 					<h2 v-else id="pq-inbox-split-list" class="sr-only">
 						{{ tr('All messages') }}
 					</h2>
+					<label
+						v-if="splitConfig.search === true"
+						class="pq-inbox-split__search"
+						data-testid="inbox-split-search">
+						<span class="sr-only">{{ tr('Search messages') }}</span>
+						<svg
+							class="pq-inbox-split__search-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+								fill="currentColor" />
+						</svg>
+						<input
+							v-model="searchQuery"
+							type="search"
+							class="pq-inbox-split__search-field"
+							:placeholder="tr('Search messages')" />
+					</label>
 					<div
 						class="pq-inbox-split__tabs"
 						:class="{
@@ -191,7 +211,11 @@
 						<p
 							v-if="shownMessages.length === 0"
 							class="utrecht-paragraph pq-inbox-split__empty">
-							{{ tr('No messages.') }}
+							{{
+								searchQuery.trim() !== ''
+									? tr('No messages match your search.')
+									: tr('No messages.')
+							}}
 						</p>
 						<ul v-else class="pq-inbox-split__items">
 							<li
@@ -787,6 +811,7 @@ import {
 	keepTaskToOpen,
 	markedRead,
 	markedUnread,
+	messagesMatching,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
@@ -855,6 +880,7 @@ export default {
 	data() {
 		return {
 			loading: true,
+			searchQuery: '',
 			messages: [],
 			busyId: null,
 			downloadingId: null,
@@ -1119,9 +1145,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		shownMessages() {
-			return this.tabsOn
+			const onTab = this.tabsOn
 				? messagesOnTab(this.conversations, this.activeTab)
 				: this.conversations
+			return this.split && this.splitConfig?.search === true
+				? messagesMatching(onTab, this.searchQuery)
+				: onTab
 		},
 
 		/**

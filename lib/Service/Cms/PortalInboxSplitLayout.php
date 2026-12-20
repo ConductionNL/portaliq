@@ -50,7 +50,7 @@ class PortalInboxSplitLayout {
 	/**
 	 * The keys that are on only when the portal says true.
 	 */
-	private const OPT_IN = ['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply'];
+	private const OPT_IN = ['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply', 'search'];
 
 	/**
 	 * The keys that are on unless the portal says false.

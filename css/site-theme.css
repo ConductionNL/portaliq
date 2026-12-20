@@ -6552,6 +6552,38 @@ button.pq-password-signin__lost {
 	color: var(--nldesign-color-text, inherit);
 }
 
+/* The search over the conversation list (inboxSplit.search; board
+   conduction/PtMessages: a field with a magnifier above the filters). */
+.pq-inbox-split__search {
+	position: relative;
+	display: block;
+	padding: 14px 16px 10px;
+}
+
+.pq-inbox-split__search-icon {
+	position: absolute;
+	inset-block-start: 26px;
+	inset-inline-start: 28px;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.pq-inbox-split__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 40px;
+	margin: 0;
+	padding: 0 12px 0 38px;
+	border: 1px solid var(--_pq-split-border);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
 .pq-inbox-split__tabs {
 	display: flex;
 	gap: 4px;

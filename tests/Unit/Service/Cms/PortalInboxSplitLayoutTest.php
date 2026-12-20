@@ -34,7 +34,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertSame(expected: '', actual: $layout['tabStyle']);
 		$this->assertTrue(condition: $layout['tabCounts']);
 		$this->assertTrue(condition: $layout['endActions']);
-		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply'] as $key) {
+		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply', 'search'] as $key) {
 			$this->assertFalse(condition: $layout[$key], message: $key);
 		}
 	}//end testWithoutLayoutKeysNothingChanges()
@@ -59,6 +59,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 				'fromLine'           => true,
 				'bodyBubble'         => true,
 				'reply'              => true,
+				'search'             => true,
 				'tabCounts'          => false,
 				'endActions'         => 0,
 			]
@@ -76,6 +77,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertTrue(condition: $layout['fromLine']);
 		$this->assertTrue(condition: $layout['bodyBubble']);
 		$this->assertTrue(condition: $layout['reply']);
+		$this->assertTrue(condition: $layout['search']);
 		$this->assertFalse(condition: $layout['tabCounts']);
 		// Only a real false switches the end buttons off.
 		$this->assertTrue(condition: $layout['endActions']);

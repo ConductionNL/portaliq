@@ -105,6 +105,7 @@
 			"fromLine": true,
 			"bodyBubble": true,
 			"reply": true,
+			"search": true,
 			"endActions": false
 		},
 		"headerTools": {

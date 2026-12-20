@@ -1443,3 +1443,45 @@ export function detailRowsOf(message) {
 			value: row.value,
 		}))
 }
+
+/**
+ * The messages whose subject, sender, record or text holds every word of a
+ * search, ignoring case and accents (board conduction/PtMessages: "Zoek in
+ * berichten" over the conversation list). An empty search keeps them all.
+ *
+ * @param {Array<object>} messages The messages on the active tab.
+ * @param {string} query What the visitor typed.
+ * @return {Array<object>} The messages that match, in their order.
+ * @spec openspec/changes/inbox-split-search/tasks.md#t2
+ */
+export function messagesMatching(messages, query) {
+	const list = messages || []
+	const words = foldedText(query)
+		.split(/\s+/)
+		.filter((w) => w !== '')
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((message) => {
+		const haystack = foldedText(
+			[message?.subject, message?.senderRole, message?.about, message?.body]
+				.filter((part) => typeof part === 'string')
+				.join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Zoë" is found by "zoe".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return String(typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
+}
