@@ -82,11 +82,13 @@ form. Where an address investigation form is bound, the address block SHALL
 offer "Something wrong at this address?". An unbound link SHALL NOT render.
 
 #### Scenario: A bound correction form is offered
+@e2e exclude covered by tests/registered-details.spec.mjs 'a bound correction form is a link, and an unbound one is not there' (renders the link to the bound form).
 - **GIVEN** a portal whose `registeredDetails.correctionFormBinding` names a published form binding
 - **WHEN** a resident opens "My details"
 - **THEN** they see "Report an error in these details", and following it opens that form
 
 #### Scenario: No binding, no link
+@e2e exclude covered by tests/registered-details.spec.mjs 'a bound correction form is a link, and an unbound one is not there' (an unbound portal renders no link).
 - **GIVEN** a portal with no correction form bound
 - **WHEN** a resident opens "My details"
 - **THEN** no correction link is shown
@@ -113,6 +115,7 @@ When the portal names a published form for address investigations, the address b
 - **THEN** the address investigation form opens with their address filled in
 
 #### Scenario: No form configured
+@e2e exclude covered by tests/registered-details.spec.mjs 'a bound correction form is a link, and an unbound one is not there' (no investigation form, no link).
 - **WHEN** the portal names no address investigation form
 - **THEN** the address block shows no "Something wrong at this address?" link
 
