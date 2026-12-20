@@ -37,6 +37,8 @@ without a label or with an address that cannot be followed.
 
 #### Scenario: A link that cannot be followed
 
+@e2e exclude a server-side projection rule, covered by PortalSignInTextTest::testAccountHelpReachesThePage
+
 - **GIVEN** account help whose link points at `javascript:alert(1)`
 - **WHEN** the page is projected
 - **THEN** the block keeps its title and text and has no link
