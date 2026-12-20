@@ -56,6 +56,11 @@ class PortalBlockLayoutTabs {
 	private const NAME = '/^[A-Za-z][A-Za-z0-9_-]*$/';
 
 	/**
+	 * A field name, or two joined by a dot for a field of a summary.
+	 */
+	private const FIELD_PATH = '/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)?$/';
+
+	/**
 	 * A language code.
 	 */
 	private const LOCALE = '/^[a-z]{2}(-[A-Za-z]{2})?$/';
@@ -98,8 +103,48 @@ class PortalBlockLayoutTabs {
 			return [];
 		}
 
-		return ['tabs' => ['field' => $tabs['field'], 'items' => $items]];
+		return ['tabs' => array_merge(['field' => $tabs['field'], 'items' => $items], $this->clear(clear: ($tabs['clear'] ?? null)))];
 	}//end forEntry()
+
+	/**
+	 * The closing words of the counted line (`clear`): a field, or a field of
+	 * a summary (`agreement.state`), the values that flag a row, the sentence
+	 * for no flagged row and optionally the one for some (`otherwise`), each
+	 * per language. Empty without a field, values or sentence.
+	 *
+	 * @param mixed $clear The `clear` as stored.
+	 *
+	 * @return array<string, array<string, mixed>> `['clear' => ...]`, or empty.
+	 *
+	 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-the-counted-line-may-close-with-whether-every-counted-row-is-in-time
+	 */
+	private function clear(mixed $clear): array {
+		if (is_array($clear) === false) {
+			return [];
+		}
+
+		$field    = $this->text(value: ($clear['field'] ?? ''));
+		$values   = $this->values(values: ($clear['in'] ?? null));
+		$sentence = $this->text(value: ($clear['sentence'] ?? ''));
+		if (preg_match(self::FIELD_PATH, $field) !== 1 || $values === [] || $sentence === '') {
+			return [];
+		}
+
+		$out = ['field' => $field, 'in' => $values, 'sentence' => $sentence];
+		foreach (['sentences' => 'sentences', 'otherwises' => 'otherwises'] as $key) {
+			$labels = $this->labels(labels: ($clear[$key] ?? null));
+			if ($labels !== []) {
+				$out[$key] = $labels;
+			}
+		}
+
+		$otherwise = $this->text(value: ($clear['otherwise'] ?? ''));
+		if ($otherwise !== '') {
+			$out['otherwise'] = $otherwise;
+		}
+
+		return ['clear' => $out];
+	}//end clear()
 
 	/**
 	 * One tab: an id and a label, its labels per language and its values; null without an id or a label.

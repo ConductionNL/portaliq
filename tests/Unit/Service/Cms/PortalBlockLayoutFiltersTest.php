@@ -101,6 +101,30 @@ class PortalBlockLayoutFiltersTest extends TestCase {
 		);
 		$this->assertCount(expectedCount: 1, haystack: $found);
 		$this->assertSame(expected: 'clientRequests', actual: $found[0]['collection']);
-		$this->assertSame(expected: ['category', 'priority'], actual: array_column($found[0]['filters'], 'field'));
+		$this->assertSame(expected: ['category', 'priority', 'reporterName'], actual: array_column($found[0]['filters'], 'field'));
 	}//end testMijnConductionFiltersItsTicketList()
+
+	/**
+	 * A filter marked `mine: true` stays a chip; any other value of `mine` is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+	 */
+	public function testAMineFilterStaysAChip(): void {
+		$out = (new PortalBlockLayoutFilters())->forEntry(
+			entry: ['filters' => [
+				['field' => 'reporterName', 'label' => 'Gemeld door mij', 'labels' => ['en' => 'Reported by me'], 'mine' => true],
+				['field' => 'priority', 'label' => 'Prioriteit', 'mine' => 'yes'],
+			]],
+		);
+
+		$this->assertSame(
+			expected: ['filters' => [
+				['field' => 'reporterName', 'label' => 'Gemeld door mij', 'mine' => true, 'labels' => ['en' => 'Reported by me']],
+				['field' => 'priority', 'label' => 'Prioriteit'],
+			]],
+			actual: $out,
+		);
+	}//end testAMineFilterStaysAChip()
 }//end class

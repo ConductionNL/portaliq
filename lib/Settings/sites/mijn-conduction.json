@@ -1166,7 +1166,21 @@
 								"en": "All"
 							}
 						}
-					]
+					],
+					"clear": {
+						"field": "agreement.state",
+						"in": [
+							"breached"
+						],
+						"sentence": "Alles binnen de afgesproken tijd.",
+						"sentences": {
+							"en": "All within the agreed time."
+						},
+						"otherwise": "{count} over de afgesproken tijd.",
+						"otherwises": {
+							"en": "{count} past the agreed time."
+						}
+					}
 				},
 				"search": {
 					"label": "Zoek in tickets",
@@ -1209,8 +1223,23 @@
 						"labels": {
 							"en": "Priority"
 						}
+					},
+					{
+						"field": "reporterName",
+						"label": "Gemeld door mij",
+						"labels": {
+							"en": "Reported by me"
+						},
+						"mine": true
 					}
-				]
+				],
+				"paging": {
+					"size": 7,
+					"line": "{from} tot {to} van {total} tickets",
+					"lines": {
+						"en": "{from} to {to} of {total} tickets"
+					}
+				}
 			},
 			{
 				"type": "action",
