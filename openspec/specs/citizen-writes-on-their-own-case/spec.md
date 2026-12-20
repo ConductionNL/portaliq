@@ -78,6 +78,7 @@ case.
 - **WHEN** the citizen adds a document of the same name
 - **THEN** both documents exist and neither is overwritten
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenCaseControllerTest::testADocumentOfTheSameNameDoesNotOverwrite (phpunit)
 
 ### Requirement: A task is published to the citizen and its answer returns to the process (REQ-CWOC-004)
 
@@ -97,6 +98,7 @@ task SHALL NOT be answerable twice.
 - **WHEN** the citizen opens it again
 - **THEN** the answer is shown and no second answer is accepted
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by PortalTaskProxyControllerTest::testASecondAnswerIsRefusedWithASentence (phpunit)
 
 #### Scenario: A deadline is visible before it passes
 - **GIVEN** a task with a deadline
