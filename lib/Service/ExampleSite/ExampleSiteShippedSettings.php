@@ -26,13 +26,26 @@ namespace OCA\Portaliq\Service\ExampleSite;
 
 /**
  * A shipped declaration read setting by setting. A nested object is followed
- * into, so a path reads `residentMenu.onlyDeclared`; a list is one setting.
- * Only what the declaration names is ever read or written: a field the
- * shipped file does not declare is never touched.
+ * into, so a path reads `residentMenu.onlyDeclared`; a list is one setting,
+ * and so is an object keyed by free text (tokens by CSS variable, page heads
+ * by route, the texts of one language). Only what the declaration names is
+ * ever read or written: a field the shipped file does not declare is never
+ * touched. The portal's own words (`texts`) merge per language: the shipped
+ * words win and words only the stored portal has stay.
  *
  * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 final class ExampleSiteShippedSettings {
+	/**
+	 * A field name a dotted path can follow into.
+	 */
+	private const SETTING_NAME = '/^[A-Za-z][A-Za-z0-9_-]*$/';
+
+	/**
+	 * The setting whose languages merge rather than replace.
+	 */
+	private const MERGED = 'texts';
+
 	/**
 	 * Constructor.
 	 *
@@ -50,7 +63,8 @@ final class ExampleSiteShippedSettings {
 	}//end __construct()
 
 	/**
-	 * The declared settings whose stored value differs from the shipped one.
+	 * The declared settings whose stored value differs from the shipped one:
+	 * taking the shipped value would change what is stored.
 	 *
 	 * @param array<string, mixed> $stored The stored object.
 	 *
@@ -61,8 +75,10 @@ final class ExampleSiteShippedSettings {
 	public function differing(array $stored): array {
 		$paths = [];
 		foreach ($this->flattened(node: $this->shipped, prefix: '') as $path => $value) {
-			if ($this->same(left: $value, right: $this->located(row: $stored, path: $path)['value']) === false) {
-				$paths[] = (string) $path;
+			$path = (string) $path;
+			$now  = $this->located(row: $stored, path: $path)['value'];
+			if ($this->same(left: $this->takenValue(path: $path, shipped: $value, stored: $now), right: $now) === false) {
+				$paths[] = $path;
 			}
 		}
 
@@ -89,7 +105,8 @@ final class ExampleSiteShippedSettings {
 				continue;
 			}
 
-			$outcome['row']       = $this->taken(row: $outcome['row'], setting: ['path' => $path, 'value' => $shipped['value']]);
+			$value = $this->takenValue(path: $path, shipped: $shipped['value'], stored: $this->located(row: $outcome['row'], path: $path)['value']);
+			$outcome['row']       = $this->taken(row: $outcome['row'], setting: ['path' => $path, 'value' => $value]);
 			$outcome['applied'][] = $path;
 		}
 
@@ -108,7 +125,7 @@ final class ExampleSiteShippedSettings {
 		$flat = [];
 		foreach ($node as $field => $value) {
 			$path = $prefix . (string) $field;
-			if (is_array($value) === true && $value !== [] && array_is_list($value) === false) {
+			if ($this->followed(path: $path, value: $value) === true) {
 				$flat += $this->flattened(node: $value, prefix: $path . '.');
 				continue;
 			}
@@ -118,6 +135,72 @@ final class ExampleSiteShippedSettings {
 
 		return $flat;
 	}//end flattened()
+
+	/**
+	 * Every declared setting, as dotted paths in declaration order.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function paths(): array {
+		return array_map('strval', array_keys($this->flattened(node: $this->shipped, prefix: '')));
+	}//end paths()
+
+	/**
+	 * Whether a value is an object a path follows into: not a list, not empty,
+	 * keyed only by field names, and not the words of one language.
+	 *
+	 * @param string $path  The value's path.
+	 * @param mixed  $value The value.
+	 *
+	 * @return bool
+	 */
+	private function followed(string $path, mixed $value): bool {
+		if (is_array($value) === false || $value === [] || array_is_list($value) === true
+			|| str_starts_with($path, self::MERGED . '.') === true
+		) {
+			return false;
+		}
+
+		foreach (array_keys($value) as $field) {
+			if (preg_match(self::SETTING_NAME, (string) $field) !== 1) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end followed()
+
+	/**
+	 * The value a path takes: the shipped one, or for the portal's own words
+	 * the stored words with the shipped ones laid over them per language.
+	 *
+	 * @param string $path    The dotted path.
+	 * @param mixed  $shipped The shipped value.
+	 * @param mixed  $stored  The stored value.
+	 *
+	 * @return mixed
+	 */
+	private function takenValue(string $path, mixed $shipped, mixed $stored): mixed {
+		if (is_array($shipped) === false || is_array($stored) === false) {
+			return $shipped;
+		}
+
+		if ($path === self::MERGED) {
+			foreach ($shipped as $language => $words) {
+				$shipped[$language] = $this->takenValue(path: self::MERGED . '.' . $language, shipped: $words, stored: ($stored[$language] ?? null));
+			}
+
+			return array_replace($stored, $shipped);
+		}
+
+		if (str_starts_with($path, self::MERGED . '.') === true && substr_count($path, '.') === 1) {
+			return array_replace($stored, $shipped);
+		}
+
+		return $shipped;
+	}//end takenValue()
 
 	/**
 	 * The value at a dotted path, and whether the row has it.

@@ -164,7 +164,7 @@ class ExampleSiteSetup {
 			'replaced'   => ($report['replaced'] ?? []),
 			'edited'     => ($report['edited'] ?? []),
 			'unrecorded' => ($report['unrecorded'] ?? []),
-			'portal'     => ($report['portalSettings'] ?? ['differs' => [], 'applied' => [], 'skipped' => []]),
+			'portal'     => ($report['portalSettings'] ?? ['differs' => [], 'applied' => [], 'kept' => [], 'skipped' => []]),
 		];
 	}//end reloaded()
 

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSiteShippedSettings
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteInstallRun
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint
+ * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSitePortalWiring
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteStore
  * @uses   \OCA\Portaliq\Service\RowIdOf
  *
@@ -73,7 +74,89 @@ class ExampleSitePortalReloaderTest extends TestCase {
 		$this->assertSame([], $run->portalSettings['applied']);
 		$this->assertSame(['title'], $run->portalSettings['skipped']);
 		$this->assertSame(['title', 'menu.onlyDeclared'], $run->portalSettings['differs']);
+		$this->assertSame(['title', 'menu.onlyDeclared'], $run->portalSettings['kept']);
 	}//end testARefusedApplyIsReportedAsSkipped()
+
+	public function testTextsMergePerLanguageOnAReplace(): void {
+		$shipped = ['slug' => 'demo', 'texts' => ['nl' => ['Inbox' => 'Berichten', 'Back' => 'Terug']]];
+		$run     = new ExampleSiteInstallRun(site: ['portal' => $shipped], record: []);
+		$run->reload = true;
+		$run->record['installed']['portal']['demo'] = (new ExampleSiteFingerprint())->fingerprintOf(
+			written: ['slug' => 'demo', 'texts' => ['nl' => ['Inbox' => 'Postvak', 'Own' => 'Eigen'], 'en' => ['Inbox' => 'Inbox']]]
+		);
+		$stored = ['id' => 'p-1', 'slug' => 'demo', 'texts' => ['nl' => ['Inbox' => 'Postvak', 'Own' => 'Eigen'], 'en' => ['Inbox' => 'Inbox']]];
+
+		$this->reloader(accepts: true)->reloaded(run: $run, stored: $stored);
+
+		$this->assertSame(['demo'], $run->replaced['portal']);
+		$this->assertSame(
+			['nl' => ['Inbox' => 'Berichten', 'Own' => 'Eigen', 'Back' => 'Terug'], 'en' => ['Inbox' => 'Inbox']],
+			$this->writes[0]['texts']
+		);
+		$this->assertSame(['texts.nl'], $run->portalSettings['applied']);
+
+		// The merged portal matches the fingerprint written with it: nothing to do the next time.
+		$again         = new ExampleSiteInstallRun(site: ['portal' => $shipped], record: $run->record);
+		$again->reload = true;
+		$this->reloader(accepts: true)->reloaded(run: $again, stored: ['id' => 'p-1'] + $this->writes[0]);
+		$this->assertSame(['demo'], $again->replaced['portal']);
+		$this->assertSame([], $again->portalSettings['differs']);
+	}//end testTextsMergePerLanguageOnAReplace()
+
+	public function testAppliedTextsKeepTheStoredExtraWords(): void {
+		$run        = new ExampleSiteInstallRun(site: ['portal' => ['slug' => 'demo', 'title' => 'Nieuw', 'texts' => ['nl' => ['Inbox' => 'Berichten']]]], record: []);
+		$run->reload = true;
+		$run->apply  = ['texts'];
+		$stored      = ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Eigen', 'texts' => ['nl' => ['Own' => 'Eigen']]];
+
+		$this->reloader(accepts: true)->reloaded(run: $run, stored: $stored);
+
+		$this->assertSame(['nl' => ['Own' => 'Eigen', 'Inbox' => 'Berichten']], $this->writes[0]['texts']);
+		$this->assertSame('Eigen', $this->writes[0]['title']);
+		$this->assertSame(['title', 'texts.nl'], $run->portalSettings['differs']);
+		$this->assertSame(['texts'], $run->portalSettings['applied']);
+		$this->assertSame(['title'], $run->portalSettings['kept']);
+	}//end testAppliedTextsKeepTheStoredExtraWords()
+
+	public function testStoredExtraWordsAloneDoNotDiffer(): void {
+		$settings = new ExampleSiteShippedSettings(shipped: ['texts' => ['nl' => ['Inbox' => 'Berichten']]], fingerprint: new ExampleSiteFingerprint());
+
+		$this->assertSame([], $settings->differing(stored: ['texts' => ['nl' => ['Inbox' => 'Berichten', 'Own' => 'Eigen']]]));
+		$this->assertSame(['texts.nl'], $settings->differing(stored: ['texts' => ['nl' => ['Own' => 'Eigen']]]));
+	}//end testStoredExtraWordsAloneDoNotDiffer()
+
+	public function testAnObjectKeyedByFreeTextIsOneSetting(): void {
+		$settings = new ExampleSiteShippedSettings(
+			shipped: ['tokens' => ['--nl-button-radius' => '4px'], 'pageHeads' => ['/' => ['title' => 'Start']], 'menu' => ['onlyDeclared' => true]],
+			fingerprint: new ExampleSiteFingerprint()
+		);
+
+		$this->assertSame(['tokens', 'pageHeads', 'menu.onlyDeclared'], $settings->paths());
+		$this->assertSame(['tokens', 'pageHeads'], $settings->differing(stored: ['tokens' => [], 'menu' => ['onlyDeclared' => true]]));
+	}//end testAnObjectKeyedByFreeTextIsOneSetting()
+
+	public function testAFingerprintThatHeldTheWiringStillMatches(): void {
+		$shipped      = ['slug' => 'demo', 'title' => 'Nieuw', 'domains' => ['a.example']];
+		$run          = new ExampleSiteInstallRun(site: ['portal' => $shipped], record: []);
+		$run->reload  = true;
+		$run->record['installed']['portal']['demo'] = (new ExampleSiteFingerprint())->fingerprintOf(written: ['slug' => 'demo', 'title' => 'Oud', 'domains' => ['a.example']]);
+
+		$this->reloader(accepts: true)->reloaded(run: $run, stored: ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Oud', 'domains' => ['a.example']]);
+
+		$this->assertSame(['demo'], $run->replaced['portal']);
+		$this->assertSame('Nieuw', $this->writes[0]['title']);
+		$this->assertSame(['fields' => ['slug', 'title']], array_intersect_key($run->record['installed']['portal']['demo'], ['fields' => true]));
+	}//end testAFingerprintThatHeldTheWiringStillMatches()
+
+	public function testARefusedReplaceKeepsWhatDiffers(): void {
+		$run = $this->installRun(reload: true);
+		$run->record['installed']['portal']['demo'] = (new ExampleSiteFingerprint())->fingerprintOf(written: ['slug' => 'demo', 'title' => 'Oud', 'menu' => null]);
+
+		$this->reloader(accepts: false)->reloaded(run: $run, stored: ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Oud']);
+
+		$this->assertSame([], $run->portalSettings['applied']);
+		$this->assertSame(['title', 'menu.onlyDeclared'], $run->portalSettings['kept']);
+	}//end testARefusedReplaceKeepsWhatDiffers()
 
 	public function testANestedSettingIsTakenIntoAStoredValueThatIsNoObject(): void {
 		$settings = new ExampleSiteShippedSettings(shipped: ['menu' => ['onlyDeclared' => true], 'domains' => ['a']], fingerprint: new ExampleSiteFingerprint());

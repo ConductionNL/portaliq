@@ -86,13 +86,15 @@ final class ExampleSiteInstallRun {
 	public array $apply = [];
 
 	/**
-	 * What a reload found on a kept portal: the declared settings that
-	 * `differs` from the shipped ones, those it `applied` and those it
-	 * `skipped` (not declared, or the write failed).
+	 * What a reload did with the portal's settings: the declared settings
+	 * whose stored value `differs` from the shipped one before the reload,
+	 * those it `applied`, those still different because the stored value was
+	 * `kept`, and the `apply` paths it `skipped` (not declared, instance
+	 * wiring, or the write failed).
 	 *
-	 * @var array{differs: array<int, string>, applied: array<int, string>, skipped: array<int, string>}
+	 * @var array{differs: array<int, string>, applied: array<int, string>, kept: array<int, string>, skipped: array<int, string>}
 	 */
-	public array $portalSettings = ['differs' => [], 'applied' => [], 'skipped' => []];
+	public array $portalSettings = ['differs' => [], 'applied' => [], 'kept' => [], 'skipped' => []];
 
 	/**
 	 * Constructor.
