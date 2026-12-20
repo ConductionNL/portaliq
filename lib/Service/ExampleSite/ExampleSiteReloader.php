@@ -61,7 +61,7 @@ class ExampleSiteReloader {
 	public function begin(ExampleSiteInstallRun $run, ?ExampleSiteReloadMode $mode): ExampleSiteInstallRun {
 		$run->reload            = ($mode !== null);
 		$run->replaceUnrecorded = ($mode?->replacesUnrecorded === true);
-		$run->apply             = array_values(array_unique($mode?->apply ?? []));
+		$run->apply             = array_values(array_unique($mode->apply ?? []));
 
 		return $run;
 	}//end begin()
