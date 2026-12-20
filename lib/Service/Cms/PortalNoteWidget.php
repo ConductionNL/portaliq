@@ -113,9 +113,11 @@ class PortalNoteWidget {
 	}//end project()
 
 	/**
-	 * The props that are plain values under a plain name, or a list of plain
-	 * entries (board commonground/PtInvoices "Je contract": the facts an
-	 * nlOwnFacts names, `{field, label, labels?, render?}`); the rest is dropped.
+	 * The props that are plain values under a plain name, a map of plain
+	 * values and words (board conduction/PtHome: an nlOwnApps `link`), or a
+	 * list of plain entries (board commonground/PtInvoices "Je contract": the
+	 * facts an nlOwnFacts names, `{field, label, labels?, render?}`); the rest
+	 * is dropped.
 	 *
 	 * @param mixed $given The widget's `props`.
 	 *
@@ -138,6 +140,16 @@ class PortalNoteWidget {
 				$entries = $this->entries(given: $value);
 				if ($entries !== []) {
 					$props[$name] = $entries;
+				}
+
+				continue;
+			}
+
+			// A map prop (`link: {label, labels, href}`, `lede: {nl, en}`): its plain values and words.
+			if (is_array($value) === true) {
+				$map = $this->entry(entry: $value);
+				if ($map !== []) {
+					$props[$name] = $map;
 				}
 
 				continue;
