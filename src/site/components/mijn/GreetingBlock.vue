@@ -16,6 +16,47 @@
 		class="pq-greeting"
 		:class="{ 'pq-greeting--band': block.display === 'band' }"
 		data-testid="mijn-greeting">
+		<!-- The band's pattern at its end edge (board conduction/PtHome: the
+		     hexagon raster, Conduction only, chosen by the portal's
+		     `motif`). Decoration, so hidden from assistive technology. -->
+		<svg
+			v-if="hexMesh"
+			class="pq-greeting__motif"
+			aria-hidden="true"
+			focusable="false"
+			viewBox="0 0 640 220"
+			preserveAspectRatio="xMaxYMid slice"
+			data-testid="mijn-greeting-motif">
+			<defs>
+				<pattern
+					:id="motifId"
+					x="0"
+					y="-10"
+					width="55.43"
+					height="96"
+					patternUnits="userSpaceOnUse">
+					<g class="pq-greeting__motif-lines">
+						<polygon
+							points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16" />
+						<polygon
+							points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16" />
+						<polygon
+							points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32" />
+						<polygon
+							points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80" />
+						<polygon
+							points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80" />
+					</g>
+				</pattern>
+			</defs>
+			<rect width="640" height="220" :fill="`url(#${motifId})`" />
+			<polygon
+				class="pq-greeting__motif-cell"
+				points="500,54 555.43,86 555.43,150 500,182 444.57,150 444.57,86" />
+			<polygon
+				class="pq-greeting__motif-cell"
+				points="583.14,102 610.86,118 610.86,150 583.14,166 555.43,150 555.43,118" />
+		</svg>
 		<div class="pq-greeting__text">
 			<p
 				v-if="today"
@@ -198,6 +239,26 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * Whether the band draws the hexagon raster: a band whose portal
+		 * chose `motif: hex-mesh` (Conduction only, board conduction/PtHome).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		hexMesh() {
+			return this.block?.display === 'band' && this.block?.motif === 'hex-mesh'
+		},
+
+		/**
+		 * The pattern's id, one per mounted band so two never collide.
+		 *
+		 * @return {string}
+		 */
+		motifId() {
+			return `pq-greeting-mesh-${this.$.uid}`
+		},
+
 		/**
 		 * @return {Function} The translator.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
@@ -582,6 +643,50 @@ h1.pq-greeting__title {
 			) -100vmax
 	);
 	color: var(--pq-greeting-band-ink);
+}
+
+/* The band's pattern (motif hex-mesh): 640 wide at the viewport's end
+   edge, from the band's clipped top down into the overlap, behind the
+   words. Its lines and cells take the band's deeper tone; a set may name
+   it (account-greeting-band-motif-color). */
+.pq-greeting--band:has(.pq-greeting__motif) {
+	isolation: isolate;
+}
+
+.pq-greeting__motif {
+	--pq-greeting-motif-color: var(
+		--nldesign-website-account-greeting-band-motif-color,
+		color-mix(in srgb, var(--pq-greeting-band-ground) 75%, CanvasText)
+	);
+	position: absolute;
+	z-index: -1;
+	inset-block-start: calc(
+		-1 * var(--nldesign-website-account-padding-block-start, 0px)
+	);
+	/* At the band's end edge, out into the bleed by as much as a set names
+	   (account-greeting-band-motif-bleed); the band's clip keeps it inside
+	   the viewport, and no viewport width counts the scrollbar. */
+	inset-inline-end: calc(
+		-1 * var(--nldesign-website-account-greeting-band-motif-bleed, 0px)
+	);
+	inline-size: 640px;
+	max-inline-size: 100%;
+	/* An svg is a replaced element: two block insets do not stretch it. */
+	block-size: calc(
+		100% + var(--nldesign-website-account-padding-block-start, 0px) +
+			var(--nldesign-website-account-greeting-band-overlap, 0px)
+	);
+	pointer-events: none;
+}
+
+.pq-greeting__motif-lines {
+	fill: none;
+	stroke: var(--pq-greeting-motif-color);
+	stroke-width: 1.5;
+}
+
+.pq-greeting__motif-cell {
+	fill: var(--pq-greeting-motif-color);
 }
 
 .pq-greeting--band .pq-greeting__title {

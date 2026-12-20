@@ -122,6 +122,7 @@
 			"--nldesign-website-account-greeting-band-padding-block-start": "6px",
 			"--nldesign-website-account-greeting-band-padding-block-end": "35px",
 			"--nldesign-website-account-greeting-band-overlap": "65px",
+			"--nldesign-website-account-greeting-band-motif-color": "#1b3a75",
 			"--nldesign-website-account-greeting-font-size": "36px",
 			"--nldesign-website-account-greeting-letter-spacing": "-0.02em",
 			"--conduction-logo-header-block-size": "36px",
@@ -810,6 +811,7 @@
 			{
 				"type": "greeting",
 				"display": "band",
+				"motif": "hex-mesh",
 				"eyebrow": "{organisationName} · klant sinds {clientSince}",
 				"eyebrows": {
 					"en": "{organisationName} · client since {clientSince}"

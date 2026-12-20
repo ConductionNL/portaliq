@@ -95,6 +95,27 @@ test('a source needs a collection, and each collection is read once', () => {
 	])
 })
 
+test('a block of an app that does not contribute keeps its card when it wrote an empty sentence', async () => {
+	const { declaredOverviewOf, ownTasksBlock } = await import('../src/site/components/mijn/home.js')
+	const items = declaredOverviewOf([
+		{ type: 'detail', app: 'stackiq', collection: 'clientEnvironments', label: 'Je omgeving', empty: 'Je omgeving staat hier zodra we die voor je hebben ingericht.' },
+		{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', empties: { en: 'You have no open tickets.' } },
+		{ type: 'collection', app: 'stackiq', collection: 'clientMaintenance', empty: '   ' },
+		{ type: 'tasks', app: 'pipelinq', empty: 'Niets te doen.' },
+	], [])
+	assert.deepEqual(items.map((item) => [item.block.type, item.contribution, item.absent]), [
+		['detail', null, true],
+		['collection', null, true],
+		['tasks', null, true],
+	])
+	// An app's absent task block is not the portal's own task list.
+	assert.equal(ownTasksBlock(items[2]), false)
+	// With the contribution the block draws as before, not as an absent card.
+	const live = declaredOverviewOf([{ type: 'detail', app: 'stackiq', empty: 'x' }], [{ app: 'stackiq' }])
+	assert.equal(live[0].absent, undefined)
+	assert.equal(live[0].contribution.app, 'stackiq')
+})
+
 test('a declared overview keeps its order and drops an app that does not contribute', async () => {
 	const { declaredOverviewOf } = await import('../src/site/components/mijn/home.js')
 	const contributions = [{ app: 'pipelinq' }, { app: 'stackiq' }]
