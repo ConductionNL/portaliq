@@ -2215,6 +2215,10 @@
 									"label": "Organisatie"
 								},
 								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
 									"field": "address",
 									"label": "Adres"
 								},
@@ -2310,6 +2314,10 @@
 								{
 									"field": "name",
 									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
 								},
 								{
 									"field": "address",
