@@ -562,6 +562,12 @@ export default {
 			}
 		},
 
+		/**
+		 * The portal's own overview, each block headed in the page language.
+		 *
+		 * @return {Array<object>|null} The blocks, or null.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
 		declaredOverview() {
 			return declaredOverviewOf(
 				overviewIn(this.portal?.overview, this.locale),

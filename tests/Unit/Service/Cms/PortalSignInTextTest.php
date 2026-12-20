@@ -158,6 +158,36 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * A panel keeps its eyebrow and text when written (board conduction/PtSignIn).
+	 *
+	 * @return void
+	 */
+	public function testPanelKeepsItsEyebrowAndText(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'panel' => [
+						'eyebrow' => 'Mijn Conduction',
+						'title'   => 'Je omgeving op één plek.',
+						'text'    => 'Het portaal voor klanten.',
+						'items'   => [],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(
+			expected: ['title' => 'Je omgeving op één plek.', 'items' => [], 'eyebrow' => 'Mijn Conduction', 'text' => 'Het portaal voor klanten.'],
+			actual: $page['panel']
+		);
+		$this->assertSame(
+			expected: [],
+			actual: $this->text->project(['signInPage' => ['panel' => ['eyebrow' => 'Alleen een regel']]])
+		);
+	}//end testPanelKeepsItsEyebrowAndText()
+
+
+	/**
 	 * A language's translation is written over the site's own text, part by part, and projected the same way.
 	 *
 	 * @return void
