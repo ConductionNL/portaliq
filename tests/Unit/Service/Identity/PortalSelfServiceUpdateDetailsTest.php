@@ -52,6 +52,28 @@ class PortalSelfServiceUpdateDetailsTest extends TestCase {
 	}//end testRefusedCallsWriteNothing()
 
 	/**
+	 * A guardian's message language that is not a language tag is refused,
+	 * and the account keeps the language it had.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-a-guardian-chooses-the-language-messages-are-shown-in
+	 */
+	public function testAMessageLanguageThatIsNotALanguageIsRefused(): void {
+		$this->seedAccount();
+		$service = $this->service();
+		$this->assertSame(['updated' => true, 'confirmationToken' => ''], $service->updateDetails(subjectRef: 'subject-1', messageLanguage: 'ar'));
+		$this->writes = [];
+
+		$this->assertNull($service->updateDetails(subjectRef: 'subject-1', messageLanguage: 'Arabic please'));
+
+		$this->assertSame([], $this->writes);
+		$this->assertSame('ar', $this->account()['messageLanguage']);
+		$this->assertSame('ar', $service->messageLanguage(subjectRef: 'subject-1'));
+
+	}//end testAMessageLanguageThatIsNotALanguageIsRefused()
+
+	/**
 	 * A name, a channel and a language land at once, with no secret.
 	 *
 	 * @return void

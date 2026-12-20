@@ -20,6 +20,7 @@ The contribution contract SHALL accept an `onCase` key on a create action, with 
 - **WHEN** portaliq normalises the contribution
 - **THEN** the action is kept without `onCase`
 - **AND** the case page offers no button for it
+- @e2e exclude covered by OnCaseConfigNormaliserTest::testAnUnknownCrossRefDropsTheKeyAndKeepsTheAction and CaseActionsResolverTest::testAContributionWithoutOnCaseListsNothing (phpunit)
 
 ### Requirement: The case page offers the actions the server lists (REQ-COC-002)
 
@@ -29,6 +30,7 @@ The citizen case response SHALL carry `caseActions`: every create action of the 
 - **GIVEN** a case of the resident whose `decisionSentAt` is 2 October 2026 and today is 20 October 2026
 - **WHEN** the resident opens the case page
 - **THEN** the group "Meer acties voor deze zaak" shows "Bezwaar maken" and "Klacht indienen"
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'with onCase declared, Bezwaar maken and Klacht indienen are in the case screen group, not on the overview' (node)
 
 #### Scenario: A case app that declares nothing shows nothing
 - **GIVEN** a contribution with no `onCase` on any action
@@ -48,6 +50,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a resident who opened the case page on the last day of the window and submits after midnight
 - **WHEN** the create request arrives
 - **THEN** the server answers 409 `case_action_closed` and no bezwaar is stored
+- @e2e exclude covered by ContributionControllerOnCaseTest::testAClosedWindowAnswers409 (phpunit)
 
 #### Scenario: No decision date yet
 - **GIVEN** a running case with no `decisionSentAt`
@@ -61,6 +64,7 @@ leave the action out of the case's `caseActions`, so the case page shows neither
 The create route MUST still refuse a submission of that action with 409 `case_action_closed`.
 
 #### Scenario: A running case without a decision
+@e2e exclude PHPUnit CaseActionsResolverTest; checked live on the Zuiddrecht example site
 - GIVEN case 2026-0082, in behandeling, with no `decisionSentAt`
 - WHEN Sanne opens the case page
 - THEN neither "Bezwaar maken" nor "De termijn voor bezwaar is voorbij" is shown
@@ -73,11 +77,13 @@ The form opened from the case page SHALL NOT show the cross-reference field. A c
 - **GIVEN** a resident on case 2026-0082 who presses "Bezwaar maken"
 - **WHEN** they write their grounds and submit
 - **THEN** the stored bezwaar's `againstCaseId` is the id of case 2026-0082
+- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: A forged body is overwritten
 - **GIVEN** a create request with `onCase` naming the resident's own case and a body whose `againstCaseId` names another person's case
 - **WHEN** the request arrives
 - **THEN** the stored bezwaar names the resident's own case
+- @e2e exclude covered by ContributionControllerOnCaseTest::testTheCaseIsFilledInOverAForgedBody (phpunit)
 
 #### Scenario: Someone else's case is refused
 - **GIVEN** a create request with `onCase` naming a case the resident cannot read

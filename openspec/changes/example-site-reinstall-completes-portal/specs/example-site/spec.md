@@ -17,3 +17,4 @@ install SHALL NOT be changed.
 - **GIVEN** a portal `zuiddrecht` that the site did not install
 - **WHEN** an administrator installs `zuiddrecht`
 - **THEN** that portal is not changed
+- @e2e exclude covered by ExampleSiteInstallerTest::testAPortalThatWasThereBeforeIsKept (phpunit)

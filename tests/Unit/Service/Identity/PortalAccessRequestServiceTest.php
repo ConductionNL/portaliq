@@ -195,6 +195,10 @@ class PortalAccessRequestServiceTest extends TestCase {
 		$this->assertSame(2, $ranks[$refused['uuid']]);
 		$this->assertSame(2, $ranks[$decided['uuid']]);
 
+		$states = array_column($this->storedRows('portalAccessRequest'), 'state', 'uuid');
+		$this->assertSame('pending', $states[$open['uuid']]);
+		$this->assertSame('granted', $states[$granted['uuid']]);
+
 	}//end testEveryStateWriteCarriesItsRank()
 
 	/**

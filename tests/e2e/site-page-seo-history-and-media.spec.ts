@@ -184,6 +184,7 @@ test.describe('site-page-seo-history-and-media', () => {
 		expect(live).not.toContain('Monday')
 	})
 
+	// @e2e site-page-seo-history-and-media::a-draft-item-stays-private
 	test('a draft library item stays private, and a used image is not deleted', async ({
 		request,
 	}) => {

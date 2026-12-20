@@ -79,6 +79,7 @@ show only what the contribution declares visible to the reporter.
 - **GIVEN** a note the contribution does not declare visible to the reporter
 - **WHEN** the reporter opens the thread
 - **THEN** the note is not shown
+- @e2e exclude covered by ReportWithoutAnAccountTest::testAnInternalNoteNeverReachesTheReporter (phpunit)
 
 #### Scenario: The reporter sees where the case stands, as the app declares it
 - **GIVEN** an app whose contribution lists the report's case type in `reportCaseTypes` and names a `reportThreadFacts` method
@@ -123,6 +124,7 @@ request SHALL reveal nothing.
 - **GIVEN** an instance administrator without the custodian role
 - **WHEN** they try to reveal
 - **THEN** it is refused and nothing is shown
+- @e2e exclude covered by ReportWithoutAnAccountTest::testAnAdministratorWhoIsNotTheCustodianRevealsNothing (phpunit)
 
 #### Scenario: A request without a motivation is refused
 - **GIVEN** a reveal request carrying no motivation
@@ -134,6 +136,7 @@ request SHALL reveal nothing.
 - **GIVEN** a motivated request the custodian refuses
 - **WHEN** the refusal is made
 - **THEN** the request and its refusal are on the record and nothing was revealed
+- @e2e exclude covered by ReportWithoutAnAccountTest::testARefusalIsRecordedAndRevealsNothing (phpunit)
 
 ### Requirement: The reporter sees where the statutory terms stand (REQ-RWA-006)
 
@@ -211,3 +214,4 @@ report is still checked against the case type's own declaration.
 - **GIVEN** a contribution whose `reportCaseTypes` holds an entry without an id
 - **WHEN** the anonymous contributions answer is built
 - **THEN** that entry is left out, and a list with nothing well-formed leaves out the key
+- @e2e exclude covered by ReportCaseTypesNormaliserTest::testAttachDropsTheKeyWhenNothingIsKept (phpunit)
