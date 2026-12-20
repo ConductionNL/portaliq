@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Auth;
 
 use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Service\RequestedPortal;
 use OCP\IRequest;
 use Throwable;
 
@@ -78,10 +79,7 @@ class PortalSessionScope {
 			return true;
 		}
 
-		$named = $this->request->getParam('portal');
-		if (is_string($named) === false) {
-			$named = null;
-		}
+		$named = (new RequestedPortal())->slug(request: $this->request);
 
 		try {
 			$serving = $this->portals->resolveForCollector(request: $this->request, portalSlug: $named);
@@ -90,7 +88,7 @@ class PortalSessionScope {
 		}
 
 		if ($serving === null) {
-			return true;
+			return $portal === '' || $named === null || $named === $portal;
 		}
 
 		if ($portal !== '' && ($serving['slug'] ?? null) !== $portal) {

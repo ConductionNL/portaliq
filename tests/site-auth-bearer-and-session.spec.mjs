@@ -174,6 +174,18 @@ test('the session is the edge\'s answer only when it says authenticated', async 
 	assert.equal(await fetchSession('/a'), null, 'a broken link answers no session')
 })
 
+test('a session read names the portal the page names, so the server can refuse another portal\'s bearer', async () => {
+	const conduction = boundToken('mijn-conduction')
+	browser({ session: storage({ [TOKEN_KEY]: conduction }) }).location.search = '?portal=mijn-conduction'
+	const calls = answering(() => response(200, { authenticated: true }))
+	await fetchSession('/portal/api')
+	assert.deepEqual(calls[0].init.headers, { Accept: 'application/json', Authorization: `Bearer ${conduction}`, 'X-Portaliq-Portal': 'mijn-conduction' })
+	browser({ session: storage({ [TOKEN_KEY]: conduction }) }).location.search = '?portal=mijn-commonground'
+	const anonymous = answering(() => response(200, { authenticated: false }))
+	await fetchSession('/portal/api')
+	assert.deepEqual(anonymous[0].init.headers, { Accept: 'application/json' }, 'no bearer, nothing to name')
+})
+
 test('a rotation keeps the new bearer, and a refusal changes nothing', async () => {
 	const win = browser({ session: storage({ [TOKEN_KEY]: 'tab' }) })
 	const calls = answering(() => response(200, { token: 'rotated', expiresAt: 9 }))

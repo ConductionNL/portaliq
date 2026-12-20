@@ -317,8 +317,10 @@ export async function fetchSession(authBase) {
 }
 
 /**
- * The headers of a session read, with this tab's bearer when it has one.
+ * The headers of a session read, with this tab's bearer when it has one,
+ * and the portal the page names when it names one.
  *
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  * @return {object} The headers.
  */
 function sessionHeaders() {
@@ -326,6 +328,12 @@ function sessionHeaders() {
 	const headers = { Accept: 'application/json' }
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
+		// Two portals served from one host are told apart only by the page's
+		// `?portal=`: name it, so the server refuses another portal's bearer.
+		const portal = pagePortal()
+		if (portal !== '') {
+			headers['X-Portaliq-Portal'] = portal
+		}
 	}
 	return headers
 }
