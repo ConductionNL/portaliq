@@ -20,9 +20,8 @@
 </template>
 
 <script>
-import { runtimeConfig } from '../../lib/contentApi.js'
-import { addressOfRoute } from '../../lib/siteAddress.js'
-import { linkAddress, linkedParts } from './linkedText.js'
+import { formLinkAddress } from '../../lib/siteLink.js'
+import { linkedParts } from './linkedText.js'
 
 /**
  * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
@@ -56,13 +55,7 @@ export default {
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
 		 */
 		addressOf(href) {
-			return linkAddress(href, (route) =>
-				addressOfRoute(
-					route,
-					globalThis.location?.href ?? '',
-					runtimeConfig(),
-				).toString(),
-			)
+			return formLinkAddress(href)
 		},
 	},
 }

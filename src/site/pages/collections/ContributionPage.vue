@@ -155,14 +155,11 @@
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
-			<SlotHost
+			<RowActionStep
 				v-if="pending && pending.fromHead && headRecordCollection"
 				:key="pendingKey"
-				name="rowAction"
-				:dialog="pending.dialog"
-				:action="pending.action"
+				:pending="pending"
 				:collection="headRecordCollection"
-				:row="pending.row"
 				:api="api"
 				:t="tr"
 				:locale="lang"
@@ -227,23 +224,12 @@
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
 				<template v-if="part.place === 'aside'">
-					<BlockNote
-						v-for="(note, n) in asideNotesOnTop"
-						:key="`aside-note-top-${n}`"
-						:note="withOpenableAction(note)"
-						aside
-						:level="sectionLevel"
-						:actions="openableActions"
+					<AsideNoteList
+						:notes="asideNotesOnTop.map(withOpenableAction)"
+						keyPrefix="aside-note-top"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction">
-						<GridFreeWidget
-							v-for="widget in note.widgets || []"
-							:key="widget.id"
-							:widget="widget"
-							:portal="String((portal && portal.slug) || '')"
-							:mijn="mijnContext"
-							:locale="locale" />
-					</BlockNote>
+						@action="openFromAction" />
 				</template>
 				<template v-for="item in part.items" :key="item.index">
 					<RichTextBlock
@@ -384,18 +370,10 @@
 							:locale="lang"
 							v-bind="rowsProps(item)" />
 						<!-- A dated row's action takes the same step as the table's. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:row="pending.row"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</template>
@@ -534,46 +512,16 @@
 								{{ group.label || tr('Other') }}
 							</h3>
 							<CollectionTable
-								:collection="tableCollectionOf(item)"
+								v-bind="tableBinding(item)"
 								:objects="group.rows"
-								:loading="loadedOf(item.collection).loading"
-								:selectable="true"
-								:selectedRow="selectedOf(item.collection)"
-								:rowActions="item.tableActions"
-								:offers="offers"
-								:busyRow="busyRow"
-								:labelledby="groupHeadingId(item, group)"
-								:t="tr"
-								:locale="lang"
-								:rowsLayout="listLayoutOf(item)"
-								:cellLine="cellLineOf(item)"
-								:tiles="item.block.display === 'tiles'"
-								@select="select(item.collection, $event)"
-								@rowAction="
-									(action, row) => onRowAction(item, action, row)
-								" />
+								:labelledby="groupHeadingId(item, group)" />
 						</template>
 						<CollectionTable
 							v-if="groupsOf(item).length === 0"
-							:collection="tableCollectionOf(item)"
+							v-bind="tableBinding(item)"
 							:objects="tableWindow(item).rows"
 							:leadRows="rowsOf(item)"
-							:loading="loadedOf(item.collection).loading"
-							:selectable="true"
-							:selectedRow="selectedOf(item.collection)"
-							:rowActions="item.tableActions"
-							:offers="offers"
-							:busyRow="busyRow"
-							:labelledby="labelOf(item)"
-							:t="tr"
-							:locale="lang"
-							:rowsLayout="listLayoutOf(item)"
-							:cellLine="cellLineOf(item)"
-							:tiles="item.block.display === 'tiles'"
-							@select="select(item.collection, $event)"
-							@rowAction="
-								(action, row) => onRowAction(item, action, row)
-							" />
+							:labelledby="labelOf(item)" />
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
 				     (site-mijn-omgeving-components REQ-SMO-021). -->
@@ -602,18 +550,10 @@
 						</p>
 						<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:row="pending.row"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</div>
@@ -647,14 +587,11 @@
 								(action, row) => onRowAction(item, action, row)
 							" />
 						<!-- The card's edit link opens the same form a table row's does. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
+							:pending="pending"
 							:collection="item.collection"
-							:row="pending.row"
 							:api="api"
 							:t="tr"
 							:locale="lang"
@@ -992,23 +929,12 @@
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
 				<template v-if="part.place === 'aside'">
-					<BlockNote
-						v-for="(note, n) in asideNotesUnder"
-						:key="`aside-note-${n}`"
-						:note="withOpenableAction(note)"
-						aside
-						:level="sectionLevel"
-						:actions="openableActions"
+					<AsideNoteList
+						:notes="asideNotesUnder.map(withOpenableAction)"
+						keyPrefix="aside-note"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction">
-						<GridFreeWidget
-							v-for="widget in note.widgets || []"
-							:key="widget.id"
-							:widget="widget"
-							:portal="String((portal && portal.slug) || '')"
-							:mijn="mijnContext"
-							:locale="locale" />
-					</BlockNote>
+						@action="openFromAction" />
 				</template>
 			</div>
 		</PartsFrame>
@@ -1038,6 +964,7 @@ import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
+import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import { asksInput } from '../../../shared/actionInput.js'
@@ -1099,6 +1026,7 @@ import {
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
+import { mijnContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
@@ -1209,6 +1137,7 @@ export default {
 		PartsFrame,
 		// On demand: only a grid with a widget that names no block loads it.
 		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
+		AsideNoteList: defineAsyncComponent(() => import('./AsideNoteList.vue')),
 		CalendarBlock,
 		CollectionTable,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
@@ -1222,6 +1151,7 @@ export default {
 		NewsBlock,
 		RichTextBlock,
 		SlotHost,
+		RowActionStep,
 		// Each loads with its action rows and Den Haag CSS only when a page
 		// holds one (site-mijn-omgeving-components design D1).
 		TasksBlock: defineAsyncComponent(mijnBlocks.tasks),
@@ -1333,6 +1263,21 @@ export default {
 
 	computed: {
 		/**
+		 * What the notes lists of the aside share.
+		 *
+		 * @return {object} The props of AsideNoteList, bar notes and key prefix.
+		 */
+		asideListProps() {
+			return {
+				level: this.sectionLevel,
+				actions: this.openableActions,
+				portal: String((this.portal && this.portal.slug) || ''),
+				mijn: this.mijnContext,
+				locale: this.locale,
+			}
+		},
+
+		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
 		 * the live widgets of a grid cell or a side note read their rows from it.
@@ -1341,17 +1286,7 @@ export default {
 		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
 		 */
 		mijnContext() {
-			if (!this.session || !this.api) {
-				return null
-			}
-			const all = this.contributions
-			return {
-				api: this.api,
-				contributions: Array.isArray(all) ? all : all?.contributions || [],
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
-			}
+			return mijnContextOf(this)
 		},
 
 		/**
@@ -2551,6 +2486,21 @@ export default {
 		},
 
 		/**
+		 * Focus a record-head button once the page has redrawn.
+		 *
+		 * @param {string} key The button's key.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		focusHeadButton(key) {
+			this.$nextTick(() => {
+				const ref = this.$refs[`headButton-${key}`]
+				const button = Array.isArray(ref) ? ref[0] : ref
+				button?.focus?.()
+			})
+		},
+
+		/**
 		 * A head button's step closed: focus goes back to its button.
 		 *
 		 * @return {void}
@@ -2562,11 +2512,7 @@ export default {
 			if (!key) {
 				return
 			}
-			this.$nextTick(() => {
-				const ref = this.$refs[`headButton-${key}`]
-				const button = Array.isArray(ref) ? ref[0] : ref
-				button?.focus?.()
-			})
+			this.focusHeadButton(key)
 		},
 
 		/**
@@ -2656,11 +2602,7 @@ export default {
 			if (!key) {
 				return
 			}
-			this.$nextTick(() => {
-				const ref = this.$refs[`headButton-${key}`]
-				const button = Array.isArray(ref) ? ref[0] : ref
-				button?.focus?.()
-			})
+			this.focusHeadButton(key)
 		},
 
 		/**
@@ -3215,6 +3157,35 @@ export default {
 		},
 
 		/**
+		 * What every table of a collection block gets, grouped or not: the
+		 * collection, its loading state and selection, the row actions, the
+		 * translator, how the rows draw, and what a select or a row action
+		 * does. The rows and the heading that names them differ per table.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} The props and listeners.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		tableBinding(item) {
+			return {
+				collection: this.tableCollectionOf(item),
+				loading: this.loadedOf(item.collection).loading,
+				selectable: true,
+				selectedRow: this.selectedOf(item.collection),
+				rowActions: item.tableActions,
+				offers: this.offers,
+				busyRow: this.busyRow,
+				t: this.tr,
+				locale: this.lang,
+				rowsLayout: this.listLayoutOf(item),
+				cellLine: this.cellLineOf(item),
+				tiles: item.block.display === 'tiles',
+				onSelect: (row) => this.select(item.collection, row),
+				onRowAction: (action, row) => this.onRowAction(item, action, row),
+			}
+		},
+
+		/**
 		 * The row actions a dated-rows block draws on its rows, with where a
 		 * click goes, and on a record page's list the row that opens its
 		 * record; nothing for bars and chips.
@@ -3454,6 +3425,23 @@ export default {
 			forgetOpenTarget(sessionStore())
 			this.target = null
 			this.$emit('recordOpened', target)
+		},
+
+		/**
+		 * What the row-action dialog under a block is given.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props of RowActionStep, bar its key.
+		 */
+		rowActionStepProps(item) {
+			return {
+				pending: this.pending,
+				viewAction: item.viewAction,
+				collection: item.collection,
+				api: this.api,
+				t: this.tr,
+				locale: this.lang,
+			}
 		},
 
 		/**

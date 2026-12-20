@@ -50,6 +50,8 @@
 </template>
 
 <script>
+import { nativeDialog } from '../nativeDialog.js'
+
 import '@utrecht/alert-dialog-css/dist/index.css'
 import '@utrecht/button-css/dist/index.css'
 import '@utrecht/heading-3-css/dist/index.css'
@@ -58,17 +60,11 @@ import '@utrecht/paragraph-css/dist/index.css'
 export default {
 	name: 'NlDialog',
 
+	mixins: [nativeDialog],
+
 	props: {
-		/** The text on the button that opens it. */
-		buttonLabel: { type: String, default: '' },
-		/** The heading inside. */
-		heading: { type: String, default: '' },
-		/** The text inside. */
-		text: { type: String, default: '' },
 		/** `dialog`, `modal` or `alert`. */
 		variant: { type: String, default: 'dialog' },
-		/** The text on the close button. */
-		closeLabel: { type: String, default: 'Sluiten' },
 	},
 
 	computed: {
@@ -109,34 +105,7 @@ export default {
 				dialog.showModal?.()
 			}
 
-			this.$nextTick(() => {
-				this.$refs.closeButton?.focus?.()
-			})
-		},
-
-		/**
-		 * Close it from the button.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		hide() {
-			this.$refs.dialog?.close?.()
-		},
-
-		/**
-		 * Whichever way it was dismissed, including the Escape the browser
-		 * handles itself, focus returns to the button that opened it: a
-		 * keyboard user ends up where they were rather than at the top of the
-		 * page.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 */
-		onClose() {
-			this.$refs.openButton?.focus?.()
+			this.focusWayOut()
 		},
 	},
 }

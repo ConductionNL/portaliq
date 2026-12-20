@@ -22,9 +22,7 @@
 		<div
 			v-if="block.upload === true && api && isCase"
 			class="pq-documents-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ heading }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="heading" />
 			<label
 				class="utrecht-button utrecht-button--secondary-action pq-documents-block__upload"
 				:class="{ 'utrecht-button--disabled': uploading }">
@@ -38,9 +36,7 @@
 			</label>
 		</div>
 		<div v-else class="pq-documents-block__title">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ heading }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="heading" />
 			<span
 				v-if="block.subtitle"
 				class="pq-documents-block__subtitle"
@@ -165,6 +161,7 @@
 import { defineAsyncComponent } from 'vue'
 import EmptyState from './EmptyState.vue'
 import FileItem from './FileItem.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { documentTermsApi } from '../../../shared/documentTermsApi.js'
@@ -185,6 +182,7 @@ export default {
 	name: 'DocumentsBlock',
 
 	components: {
+		LevelHeading,
 		DocumentsExtras: defineAsyncComponent(() => import('./DocumentsExtras.vue')),
 		EmptyState,
 		FileItem,

@@ -320,3 +320,20 @@ test('the publication page links each document to its page', async () => {
 		/href="\/document\/p-1\/4711"[^>]*data-testid="publication-document-page"/,
 	)
 })
+
+test('a document keeps itself in a dossier as one file of its publication', async () => {
+	const component = await loadSfc(
+		'src/site/components/PublicationDetailBlock.vue',
+		{
+			'../../shared/i18n/index.js':
+				'export function createTranslator() { return (key) => key }\n',
+		},
+	)
+	assert.deepEqual(
+		component.methods.documentSave.call(
+			{ subjectId: 'p-1' },
+			{ id: '4711', title: 'besluit.pdf' },
+		),
+		{ publication: 'p-1', attachment: '4711', subject: 'besluit.pdf' },
+	)
+})

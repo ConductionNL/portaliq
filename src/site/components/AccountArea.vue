@@ -224,15 +224,11 @@
 							<!-- The button's icon (pageHeads `icon`, board
 							     conduction/PtTickets): decorative, the words
 							     carry the meaning. -->
-							<svg
+							<PathGlyph
 								v-if="headIconPath(button)"
 								class="pq-account__head-action-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false"
-								data-testid="site-account-head-action-icon">
-								<path :d="headIconPath(button)" />
-							</svg>
+								data-testid="site-account-head-action-icon"
+								:d="headIconPath(button)" />
 							{{ button.label }}
 						</button>
 					</div>
@@ -270,6 +266,7 @@
 <script>
 import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
+import PathGlyph from './PathGlyph.vue'
 import ResidentMenu from './ResidentMenu.vue'
 import WaysIn from './WaysIn.vue'
 import { navKeyFor, OPEN_STORAGE_KEY } from '../../shared/openRecord.js'
@@ -314,6 +311,7 @@ export default {
 	name: 'AccountArea',
 
 	components: {
+		PathGlyph,
 		PageHelp: defineAsyncComponent(() => import('./PageHelp.vue')),
 		// Loaded only while the resident acts for someone else.
 		ActingForBar: defineAsyncComponent(() => import('./mijn/ActingForBar.vue')),

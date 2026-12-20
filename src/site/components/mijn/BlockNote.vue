@@ -32,15 +32,11 @@
 			}">
 			<!-- An optional icon before the title, by its Material Design
 			     Icons name; decorative, the title carries the meaning. -->
-			<svg
+			<PathGlyph
 				v-if="iconPath"
 				class="pq-block-note__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false"
-				data-testid="mijn-block-note-icon">
-				<path :d="iconPath" />
-			</svg>
+				data-testid="mijn-block-note-icon"
+				:d="iconPath" />
 			{{ note.title }}
 		</component>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
@@ -120,25 +116,11 @@
 			v-else-if="note.lines && note.lines.length > 1"
 			class="pq-block-note__lines">
 			<li v-for="(parts, i) in lineRows" :key="i">
-				<template v-for="(part, p) in parts" :key="p">
-					<a
-						v-if="part.route"
-						class="utrecht-link"
-						:href="hrefOf(part.route)"
-						data-testid="mijn-block-note-inline-link"
-						@click="goTo($event, part.route)"
-						>{{ part.text }}</a
-					>
-					<button
-						v-else-if="part.action && offers(part.action)"
-						type="button"
-						class="pq-block-note__inline-action"
-						data-testid="mijn-block-note-inline-action"
-						@click="$emit('action', part.action)">
-						{{ part.text }}
-					</button>
-					<template v-else>{{ part.text }}</template>
-				</template>
+				<NoteInlineParts
+					:parts="parts"
+					:actions="actions"
+					@navigate="$emit('navigate', $event)"
+					@action="$emit('action', $event)" />
 			</li>
 		</ul>
 		<p
@@ -160,25 +142,11 @@
 				</template>
 			</template>
 			<template v-else-if="textParts">
-				<template v-for="(part, p) in textParts" :key="p">
-					<a
-						v-if="part.route"
-						class="utrecht-link"
-						:href="hrefOf(part.route)"
-						data-testid="mijn-block-note-inline-link"
-						@click="goTo($event, part.route)"
-						>{{ part.text }}</a
-					>
-					<button
-						v-else-if="part.action && offers(part.action)"
-						type="button"
-						class="pq-block-note__inline-action"
-						data-testid="mijn-block-note-inline-action"
-						@click="$emit('action', part.action)">
-						{{ part.text }}
-					</button>
-					<template v-else>{{ part.text }}</template>
-				</template>
+				<NoteInlineParts
+					:parts="textParts"
+					:actions="actions"
+					@navigate="$emit('navigate', $event)"
+					@action="$emit('action', $event)" />
 			</template>
 			<template v-else>{{ note.text }}</template>
 		</p>
@@ -214,7 +182,10 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
+import NoteInlineParts from './NoteInlineParts.vue'
 import icons from '../../lib/menuIcons.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { lineParts } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
 
@@ -223,6 +194,8 @@ import { siteHref } from './siteHref.js'
  */
 export default {
 	name: 'BlockNote',
+
+	components: { PathGlyph, NoteInlineParts },
 
 	props: {
 		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */
@@ -272,50 +245,15 @@ export default {
 
 	methods: {
 		/**
-		 * @param {string} route An in-site route.
-		 * @return {string} Its address.
-		 */
-		hrefOf(route) {
-			return siteHref(route)
-		},
-
-		/**
-		 * Whether the page can open this call to action now.
-		 *
-		 * @param {string} action The action.
-		 * @return {boolean}
-		 */
-		offers(action) {
-			return this.actions.includes(action)
-		},
-
-		/**
-		 * A plain click on a line's link stays in the site.
-		 *
-		 * @param {MouseEvent} event The click.
-		 * @param {string} route The route.
-		 * @return {void}
-		 */
-		goTo(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
-			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
-		},
-
-		/**
 		 * A plain click on the link stays in the site.
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
 		 */
 		go(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.note.route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.note.route)
 		},
 	},
 }
@@ -402,28 +340,6 @@ export default {
 				color-mix(in srgb, currentColor 12%, transparent)
 			)
 		);
-}
-
-.pq-block-note__inline-action {
-	padding: 0;
-	margin: 0;
-	border: 0;
-	background: none;
-	font: inherit;
-	color: var(--utrecht-link-color, LinkText);
-	text-decoration: var(--utrecht-link-text-decoration, underline);
-	cursor: pointer;
-}
-
-.pq-block-note__inline-action:hover {
-	color: var(--utrecht-link-hover-color, var(--utrecht-link-color, LinkText));
-}
-
-.pq-block-note__inline-action:focus-visible {
-	outline: var(--utrecht-focus-outline-width, 2px)
-		var(--utrecht-focus-outline-style, solid)
-		var(--utrecht-focus-outline-color, currentColor);
-	outline-offset: 2px;
 }
 
 .pq-block-note__lines {

@@ -118,9 +118,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!-- The warning before an inactivity sign-out (signin-session-idle-warning-and-sso T06). -->
@@ -234,9 +232,7 @@
 					data-testid="site-region-hero"
 					:widgets="regions.hero"
 					v-bind="gridContext"
-					@navigate="go"
-					@search="goSearch"
-					@subject="onSubject" />
+					v-on="gridListeners" />
 
 				<!--
 					THE SIDE MENU (site-navigation-block). When the side region
@@ -256,9 +252,7 @@
 						<WidgetGrid
 							:widgets="regions.aside"
 							v-bind="gridContext"
-							@navigate="go"
-							@search="goSearch"
-							@subject="onSubject" />
+							v-on="gridListeners" />
 					</aside>
 					<div class="pq-site__content">
 						<!-- A signed link opens its one act before any page (REQ-GST-002). -->
@@ -532,9 +526,7 @@
 								:widgets="regions.main"
 								v-bind="gridContext"
 								:rowBands="pageRowBands"
-								@navigate="go"
-								@search="goSearch"
-								@subject="onSubject" />
+								v-on="gridListeners" />
 
 							<div v-else class="container">
 								<MarkdownBlock
@@ -564,9 +556,7 @@
 					<WidgetGrid
 						:widgets="regions.aside"
 						v-bind="gridContext"
-						@navigate="go"
-						@search="goSearch"
-						@subject="onSubject" />
+						v-on="gridListeners" />
 				</aside>
 
 				<!--
@@ -618,9 +608,7 @@
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
-				@navigate="go"
-				@search="goSearch"
-				@subject="onSubject" />
+				v-on="gridListeners" />
 		</template>
 
 		<!--
@@ -1332,6 +1320,15 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
+		// What every widget grid tells the shell.
+		gridListeners() {
+			return {
+				navigate: this.go,
+				search: this.goSearch,
+				subject: this.onSubject,
+			}
+		},
+
 		gridContext() {
 			return {
 				glossary: this.glossary,

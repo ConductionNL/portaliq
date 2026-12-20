@@ -14,13 +14,7 @@
 		class="pq-calendar-tiles"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-calendar-tiles">
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			:id="headingId"
-			class="utrecht-heading-3">
-			{{ label }}
-		</component>
+		<LevelHeading v-if="label" :id="headingId" :level="level" :text="label" />
 		<Skeleton v-if="loading && upcoming.length === 0" :label="tr('Loading')" />
 		<EmptyState
 			v-else-if="upcoming.length === 0"
@@ -48,6 +42,7 @@
 <script>
 import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import Skeleton from './Skeleton.vue'
 import { upcomingItems } from '../../../shared/recordPage.js'
 import { mijnTranslator } from './translator.js'
@@ -63,7 +58,7 @@ const MAX_TILES = 8
 export default {
 	name: 'CalendarTiles',
 
-	components: { DateTile, EmptyState, Skeleton },
+	components: { LevelHeading, DateTile, EmptyState, Skeleton },
 
 	props: {
 		/** The items, from calendarItems(). */

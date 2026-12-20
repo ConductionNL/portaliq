@@ -26,6 +26,7 @@ import {
 	moveMenuItem,
 	movePagePayload,
 	newPagePayload,
+	portalObjectsOver,
 	removeMenuItem,
 	renameMenuItem,
 	renamePagePayload,
@@ -161,6 +162,31 @@ test('the portal objects client lists, creates, deletes and saves with the versi
 
 	await api.remove('page', 'team')
 	assert.deepEqual(calls.at(-1), ['delete', '/or/portaliq/page/team'])
+})
+
+test('the panels reach the portal objects at the instance root through the axios-like client', async () => {
+	const calls = []
+	const http = {
+		get: async (url, config) => {
+			calls.push(['get', url, config?.params])
+			return { data: { results: [] } }
+		},
+		post: async (url, payload) => {
+			calls.push(['post', url, payload])
+			return { data: { ...payload, '@self': { id: 'n' } } }
+		},
+		put: async () => ({}),
+		delete: async (url) => calls.push(['delete', url]),
+	}
+	const api = portalObjectsOver(http, (path) => `/root${path}`)
+	await api.list('menu', 'p')
+	await api.create('page', { title: 'x' })
+	await api.remove('page', 'a b')
+	assert.deepEqual(calls, [
+		['get', '/root/apps/openregister/api/objects/portaliq/menu', { portal: 'p', _limit: 500 }],
+		['post', '/root/apps/openregister/api/objects/portaliq/page', { title: 'x' }],
+		['delete', '/root/apps/openregister/api/objects/portaliq/page/a%20b'],
+	])
 })
 
 // REQ-PIE-011 ---------------------------------------------------------------

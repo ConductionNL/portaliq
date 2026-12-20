@@ -26,6 +26,7 @@ import {
 	heatClickParams,
 	mayPersist,
 	mayRecord,
+	onHistoryChange,
 	optedOut,
 	PATH_ATTRIBUTE,
 	pickVariant,
@@ -527,7 +528,7 @@ export function boot(win) {
 			}
 		})
 		win.addEventListener('popstate', () => pageView())
-		patchHistory()
+		onHistoryChange(win, pageView)
 	}
 
 	/**
@@ -558,30 +559,6 @@ export function boot(win) {
 		if (term !== '') {
 			record('search', { searchTerm: term })
 		}
-	}
-
-	/**
-	 * Route pushState and replaceState through a page view, for a client
-	 * side router that never fires popstate on its own navigation.
-	 *
-	 * @return {void}
-	 */
-	function patchHistory() {
-		const history = win.history
-		if (!history) {
-			return
-		}
-		;['pushState', 'replaceState'].forEach((method) => {
-			const original = history[method]
-			if (typeof original !== 'function') {
-				return
-			}
-			history[method] = function () {
-				const result = original.apply(this, arguments)
-				win.setTimeout(pageView, 0)
-				return result
-			}
-		})
 	}
 
 	/**

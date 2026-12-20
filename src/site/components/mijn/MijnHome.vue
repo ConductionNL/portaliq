@@ -60,27 +60,7 @@
 									|| tr('What you still have to do')
 								}}
 							</h2>
-							<Skeleton
-								v-if="tasks === null && !tasksFailed"
-								:label="tr('Loading')"
-								:rows="2" />
-							<LoadError
-								v-else-if="tasksFailed"
-								:text="tr('Your tasks could not be loaded.')"
-								:retryLabel="tr('Try again')"
-								@retry="loadTasks" />
-							<EmptyState
-								v-else-if="tasks.length === 0"
-								:text="tr('You have nothing to do right now.')" />
-							<ul v-else class="pq-mijn-home__list">
-								<ActionRow
-									v-for="task in tasks"
-									:key="task.uuid"
-									:title="task.displayTitle || task.title || ''"
-									:route="tasksRoute"
-									:badges="badgesOf(task)"
-									@open="openTask(task)" />
-							</ul>
+							<HomeTaskList v-bind="taskList" />
 						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
@@ -109,11 +89,7 @@
 									&& item.index === 0
 								"
 								:withoutAsideNotes="overviewRegions.columns"
-								:api="api"
-								:contributions="contributions"
-								:nav="nav"
-								:t="t"
-								:locale="locale"
+								v-bind="pageContext"
 								@navigate="$emit('navigate', $event)" />
 						</section>
 					</template>
@@ -138,27 +114,7 @@
 				<h2 id="pq-mijn-home-tasks" class="utrecht-heading-3">
 					{{ tr('What you still have to do') }}
 				</h2>
-				<Skeleton
-					v-if="tasks === null && !tasksFailed"
-					:label="tr('Loading')"
-					:rows="2" />
-				<LoadError
-					v-else-if="tasksFailed"
-					:text="tr('Your tasks could not be loaded.')"
-					:retryLabel="tr('Try again')"
-					@retry="loadTasks" />
-				<EmptyState
-					v-else-if="tasks.length === 0"
-					:text="tr('You have nothing to do right now.')" />
-				<ul v-else class="pq-mijn-home__list">
-					<ActionRow
-						v-for="task in tasks"
-						:key="task.uuid"
-						:title="task.displayTitle || task.title || ''"
-						:route="tasksRoute"
-						:badges="badgesOf(task)"
-						@open="openTask(task)" />
-				</ul>
+				<HomeTaskList v-bind="taskList" />
 			</section>
 
 			<template v-if="homeEntries.length > 0">
@@ -176,11 +132,7 @@
 						:session="session"
 						:portal="portal"
 						:homeHeading="homeGreets && entry === homeEntries[0]"
-						:api="api"
-						:contributions="contributions"
-						:nav="nav"
-						:t="t"
-						:locale="locale"
+						v-bind="pageContext"
 						@navigate="$emit('navigate', $event)" />
 				</section>
 			</template>
@@ -190,11 +142,7 @@
 					v-for="overview in caseOverviews"
 					:key="overview.key"
 					:entry="overview"
-					:api="api"
-					:contributions="contributions"
-					:nav="nav"
-					:t="t"
-					:locale="locale"
+					v-bind="pageContext"
 					@navigate="$emit('navigate', $event)" />
 				<InboxBlock
 					:block="{ type: 'inbox', limit: 2, label: tr('New messages') }"
@@ -217,11 +165,7 @@
 					:entry="entry"
 					:session="session"
 					:portal="portal"
-					:api="api"
-					:contributions="contributions"
-					:nav="nav"
-					:t="t"
-					:locale="locale"
+					v-bind="pageContext"
 					@navigate="$emit('navigate', $event)" />
 			</section>
 		</template>
@@ -359,14 +303,12 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import ActionRow from './ActionRow.vue'
 import BlockNote from './BlockNote.vue'
 import DescriptionList from './DescriptionList.vue'
-import EmptyState from './EmptyState.vue'
 import FiguresBlock from './FiguresBlock.vue'
+import HomeTaskList from './HomeTaskList.vue'
 import InboxBlock from './InboxBlock.vue'
-import LoadError from './LoadError.vue'
-import Skeleton from './Skeleton.vue'
+import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	keepTaskToOpen,
 	sessionStore,
@@ -385,6 +327,7 @@ import {
 	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
+import { mijnContextOf, pageContextOf } from './mijnContext.js'
 import { deadlineBadge } from './rows.js'
 import { siteHref } from './siteHref.js'
 import { mijnTranslator } from './translator.js'
@@ -396,22 +339,19 @@ export default {
 	name: 'MijnHome',
 
 	components: {
-		ActionRow,
 		BlockNote,
 		DescriptionList,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
 		),
 
-		EmptyState,
 		FiguresBlock,
+		HomeTaskList,
 		GridFreeWidget: defineAsyncComponent(
 			() => import('../../pages/collections/GridFreeWidget.vue'),
 		),
 
 		InboxBlock,
-		LoadError,
-		Skeleton,
 	},
 
 	props: {
@@ -444,6 +384,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What every contribution page on this page shares: the api, the
+		 * contributions, the menu, the translator and the language.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		pageContext() {
+			return pageContextOf(this)
+		},
+
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
@@ -533,13 +484,6 @@ export default {
 		},
 
 		/**
-		 * The portal's own overview, its blocks resolved against the apps
-		 * that contribute, or null when the portal declares none.
-		 *
-		 * @return {Array<object>|null}
-		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
-		 */
-		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
 		 * a widget block of the overview reads its own rows from it.
@@ -548,19 +492,36 @@ export default {
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
 		 */
 		mijnContext() {
-			if (!this.session || !this.api) {
-				return null
-			}
-			const all = this.contributions
+			return mijnContextOf(this)
+		},
+
+		/**
+		 * What both places that draw the open tasks hand HomeTaskList: the
+		 * rows, the failed read, the tasks page, the badges, the translator,
+		 * and what a retry or a click on a row does.
+		 *
+		 * @return {object} The props and listeners.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		taskList() {
 			return {
-				api: this.api,
-				contributions: Array.isArray(all) ? all : all?.contributions || [],
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
+				tasks: this.tasks,
+				failed: this.tasksFailed,
+				route: this.tasksRoute,
+				badgesOf: this.badgesOf,
+				t: this.tr,
+				onRetry: this.loadTasks,
+				onOpen: this.openTask,
 			}
 		},
 
+		/**
+		 * The portal's own overview, its blocks resolved against the apps
+		 * that contribute, or null when the portal declares none.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
 		declaredOverview() {
 			return declaredOverviewOf(
 				this.portal?.overview,
@@ -779,11 +740,9 @@ export default {
 		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
 		 */
 		go(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 
 		/**

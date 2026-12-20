@@ -18,20 +18,16 @@
 		<!-- The heading, with the count line beside it when the portal
 		     gives one (steps-reached-and-count, board kvk/PtStatus). -->
 		<div v-if="heading && !highlight && countLine" class="pq-steps-block__head">
-			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
-				{{ heading }}
-			</component>
+			<LevelHeading :id="headingId" :level="level" :text="heading" />
 			<p class="pq-steps-block__count" data-testid="mijn-steps-count">
 				{{ countLine }}
 			</p>
 		</div>
-		<component
-			:is="`h${level}`"
+		<LevelHeading
 			v-else-if="heading && !highlight"
 			:id="headingId"
-			class="utrecht-heading-3">
-			{{ heading }}
-		</component>
+			:level="level"
+			:text="heading" />
 		<Skeleton
 			v-if="answer === null && !failed"
 			:label="tr('Loading')"
@@ -82,18 +78,14 @@
 
 <script>
 import EmptyState from './EmptyState.vue'
+import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import ProcessSteps from './ProcessSteps.vue'
 import Skeleton from './Skeleton.vue'
 import { stepsCount, stepsShown } from '../../lib/blockLayout.js'
-import {
-	loadRecordAnswer,
-	recordIdOf,
-	recordRevisionOf,
-	refreshRecordAnswer,
-} from './recordAnswer.js'
+import { recordRevisionOf, refreshRecordAnswer } from './recordAnswer.js'
+import { recordBlock } from './recordBlock.js'
 import { stepMoment } from './stepMoment.js'
-import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
@@ -101,27 +93,13 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'StepsBlock',
 
-	components: { EmptyState, LoadError, ProcessSteps, Skeleton },
+	components: { LevelHeading, EmptyState, LoadError, ProcessSteps, Skeleton },
+
+	mixins: [recordBlock({ kind: 'steps', fetch: 'fetchSteps', list: 'steps' })],
 
 	props: {
-		/** The normalised block: `collection`, `label?`. */
-		block: { type: Object, required: true },
-		/** The collection, with its `steps` declaration. */
-		collection: { type: Object, default: null },
-		/** The open record (the case). */
-		record: { type: Object, default: null },
-		/** The shared portal api (`fetchSteps`). */
-		api: { type: Object, default: null },
-		/** The heading level. */
-		level: { type: Number, default: 2 },
-		/** The site translator. */
-		t: { type: Function, default: null },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
 		/** Today; a test passes a fixed day. */
 		today: { type: Date, default: null },
-		/** An answer to start from, for a test. */
-		initialAnswer: { type: Object, default: null },
 		/** Where the highlight's button goes: the route of the block's page. */
 		route: { type: String, default: '' },
 		/** The case's button at the current step, `{label, run}`, from the case block on the same page. */
@@ -130,27 +108,7 @@ export default {
 
 	emits: ['navigate'],
 
-	data() {
-		return { answer: this.initialAnswer, failed: false }
-	},
-
 	computed: {
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		tr() {
-			return mijnTranslator(this.t, this.locale)
-		},
-
-		/**
-		 * @return {string} The open case's id, or ''.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		recordId() {
-			return recordIdOf(this.record)
-		},
-
 		/**
 		 * @return {string} The open case's revision; it changes when the
 		 *   page reads the case again and the handler has moved it.
@@ -158,27 +116,6 @@ export default {
 		 */
 		recordRevision() {
 			return recordRevisionOf(this.record)
-		},
-
-		/**
-		 * @return {string} The block's label, else the provider's.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		heading() {
-			return (
-				this.block?.label
-				|| this.answer?.label
-				|| this.collection?.steps?.label
-				|| ''
-			)
-		},
-
-		/**
-		 * @return {string} The heading's id.
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		headingId() {
-			return `pq-steps-${String(this.block?.collection || '').replace(/[^A-Za-z0-9_-]/g, '')}`
 		},
 
 		/**
@@ -259,16 +196,6 @@ export default {
 
 	watch: {
 		/**
-		 * Another case opened: read its steps.
-		 *
-		 * @return {void}
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		recordId() {
-			this.load()
-		},
-
-		/**
 		 * The same case, saved again (the page follows it): read its steps
 		 * again in place, without a loading state.
 		 *
@@ -291,31 +218,12 @@ export default {
 	},
 
 	/**
-	 * Read the open case's steps on arrival.
+	 * Remember the case the steps are for; the shared part reads them.
 	 *
 	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
 	 */
 	created() {
 		this.revisedId = this.recordId
-		if (this.answer === null) {
-			this.load()
-		}
-	},
-
-	methods: {
-		/**
-		 * Read the steps; a read that fails says so, it is not "no steps".
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
-		 */
-		load() {
-			return loadRecordAnswer(this, {
-				api: this.api,
-				fetch: 'fetchSteps',
-				list: 'steps',
-			})
-		},
 	},
 }
 </script>

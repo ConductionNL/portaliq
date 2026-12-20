@@ -9,6 +9,7 @@
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-the-step-that-matters-now-as-a-highlight
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { toDate } from './dates.js'
 import { MIJN_LANGUAGES } from './languages.js'
 
 /**
@@ -19,12 +20,8 @@ import { MIJN_LANGUAGES } from './languages.js'
  * @return {string} The words.
  */
 export function stepMoment(value, locale = 'nl') {
-	const text = String(value ?? '').trim()
-	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
-	const date = day
-		? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))
-		: new Date(text)
-	if (text === '' || Number.isNaN(date.getTime())) {
+	const date = toDate(value)
+	if (!date) {
 		return ''
 	}
 	const language = textLanguage(locale, MIJN_LANGUAGES)
@@ -33,7 +30,7 @@ export function stepMoment(value, locale = 'nl') {
 		day: 'numeric',
 		month: 'long',
 	}).format(date)
-	const timed = !day && (date.getHours() !== 0 || date.getMinutes() !== 0)
+	const timed = date.getHours() !== 0 || date.getMinutes() !== 0
 	if (!timed) {
 		return words
 	}

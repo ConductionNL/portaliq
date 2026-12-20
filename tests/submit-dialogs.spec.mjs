@@ -40,7 +40,7 @@ function instance(component, answer, props = {}) {
 	for (const [name, fn] of Object.entries(component.methods)) {
 		vm[name] = fn.bind(vm)
 	}
-	for (const [name, def] of Object.entries(component.computed || {})) {
+	for (const [name, def] of Object.entries(computedOf(component))) {
 		Object.defineProperty(vm, name, {
 			get: (typeof def === 'function' ? def : def.get).bind(vm),
 			set: def.set ? def.set.bind(vm) : undefined,
@@ -49,13 +49,18 @@ function instance(component, answer, props = {}) {
 	return vm
 }
 
+/** The computed properties of a component, with those its mixins bring. */
+function computedOf(component) {
+	return Object.assign({}, ...(component.mixins || []).map(computedOf), component.computed)
+}
+
 test('InviteDialog: state, audience, payload, success and refusal', async () => {
 	const component = await sfcScriptOptions('src/dialogs/InviteDialog.vue')
 	assert.equal(component.name, 'InviteDialog')
 	assert.deepEqual(component.emits, ['close'])
 	assert.deepEqual(Object.keys(component.props), ['look', 'submit'])
 	assert.equal(component.props.submit.required, true)
-	assert.deepEqual(Object.keys(component.computed).sort(), ['audience', 'audiences'])
+	assert.deepEqual(Object.keys(computedOf(component)).sort(), ['audience', 'audiences'])
 
 	const ok = instance(component, { ok: true, message: 'Sent.' })
 	assert.deepEqual(
@@ -83,7 +88,7 @@ test('IssueAccountDialog: state, payload with the identity type, success and ref
 	assert.equal(component.name, 'IssueAccountDialog')
 	assert.deepEqual(component.emits, ['close'])
 	assert.deepEqual(Object.keys(component.props), ['look', 'submit'])
-	assert.deepEqual(Object.keys(component.computed).sort(), ['audience', 'audiences', 'identityTypes'])
+	assert.deepEqual(Object.keys(computedOf(component)).sort(), ['audience', 'audiences', 'identityTypes'])
 
 	const ok = instance(component, { ok: true, message: 'Issued.' })
 	assert.deepEqual(ok.fields, {

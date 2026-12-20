@@ -47,19 +47,10 @@
 				</label>
 			</fieldset>
 
-			<button
-				type="submit"
-				class="utrecht-button utrecht-button--primary-action"
-				:disabled="busy"
-				data-testid="save-search-submit">
-				Bewaren
-			</button>
-			<button
-				type="button"
-				class="utrecht-button utrecht-button--subtle"
-				@click="open = false">
-				Annuleren
-			</button>
+			<SaveFormButtons
+				:busy="busy"
+				submitTestid="save-search-submit"
+				@cancel="open = false" />
 		</form>
 
 		<p
@@ -72,6 +63,7 @@
 </template>
 
 <script>
+import SaveFormButtons from './SaveFormButtons.vue'
 import { RESIDENT_ACTION_DEFAULTS, saveSearchBody } from '../lib/residentActions.js'
 import { offersSave, postSave, SAVE_FAILED } from '../lib/residentSave.js'
 import { residentManifest } from '../lib/residentSession.js'
@@ -86,6 +78,8 @@ import { residentManifest } from '../lib/residentSession.js'
  */
 export default {
 	name: 'SaveSearch',
+
+	components: { SaveFormButtons },
 
 	props: {
 		/** The search as the C2 query object. */

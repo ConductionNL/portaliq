@@ -15,13 +15,11 @@
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="news-block">
 		<div class="pq-news-block__head">
-			<component
-				:is="`h${level}`"
+			<LevelHeading
 				v-if="label"
 				:id="headingId"
-				class="utrecht-heading-3">
-				{{ label }}
-			</component>
+				:level="level"
+				:text="label" />
 			<button
 				v-if="items.length > 0"
 				type="button"
@@ -67,6 +65,7 @@
 
 <script>
 import DataBadge from '../mijn/DataBadge.vue'
+import LevelHeading from '../mijn/LevelHeading.vue'
 import { newestNewsFirst, newsForRecord } from '../../../shared/recordPage.js'
 import { withStrings } from '../../pages/inbox/translate.js'
 import { hasTranslatedTitle } from '../../pages/inbox/translation.js'
@@ -96,7 +95,7 @@ function titleOf(item) {
 export default {
 	name: 'NewsBlock',
 
-	components: { DataBadge },
+	components: { LevelHeading, DataBadge },
 
 	props: {
 		/** The shared portal api (`fetchNewsFeed`). */

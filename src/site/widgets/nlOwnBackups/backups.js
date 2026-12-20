@@ -10,16 +10,11 @@
 // of the environment row (`nlOwnFacts`). The rows come from the shell's
 // subject-scoped read only (REQ-CES-001).
 
-/**
- * A stored date-time as epoch milliseconds, or -Infinity.
- *
- * @param {unknown} value The value.
- * @return {number} The time.
- */
-function timeOf(value) {
-	const time = typeof value === 'string' ? new Date(value).getTime() : Number.NaN
-	return Number.isNaN(time) ? -Infinity : time
-}
+import {
+	ofEnvironment,
+	timeOrEarliest,
+	wantedEnvironment,
+} from '../ownEnvironment.js'
 
 /**
  * The runs of one environment, newest first: the environment the route
@@ -35,14 +30,11 @@ export function backupRuns(rows, routeParam) {
 	if (!Array.isArray(rows)) {
 		return []
 	}
-	const wanted =
-		String(routeParam || '') !== ''
-			? String(routeParam)
-			: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted = wantedEnvironment(rows, routeParam)
 	return rows
 		.filter((row) => row && typeof row === 'object')
-		.filter((row) => wanted === '' || String(row.environment ?? '') === wanted)
-		.sort((a, b) => timeOf(b.startedAt) - timeOf(a.startedAt))
+		.filter((row) => ofEnvironment(row, wanted))
+		.sort((a, b) => timeOrEarliest(b.startedAt) - timeOrEarliest(a.startedAt))
 }
 
 /** The units of a size, each a thousand of the one before. */

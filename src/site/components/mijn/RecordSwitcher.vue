@@ -42,25 +42,7 @@
 </template>
 
 <script>
-/**
- * The initials of a name: the first letter of its first and last word.
- *
- * @param {string} title The name.
- * @return {string} One or two capitals.
- */
-function initialsOf(title) {
-	const words = String(title || '')
-		.trim()
-		.split(/\s+/)
-		.filter(Boolean)
-	if (words.length === 0) {
-		return ''
-	}
-	const first = words[0][0] || ''
-	const last = words.length > 1 ? words[words.length - 1][0] || '' : ''
-	return `${first}${last}`.toUpperCase()
-}
-
+import { initialsOf } from '../../../shared/initials.js'
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
  */

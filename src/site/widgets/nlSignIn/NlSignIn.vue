@@ -39,9 +39,7 @@
 				v-for="(point, index) in pointList"
 				:key="index"
 				class="nl-signin-card__point">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path d="M5 12.5l4.5 4.5L19 7" />
-				</svg>
+				<PathGlyph d="M5 12.5l4.5 4.5L19 7" />
 				<span>{{ point }}</span>
 			</li>
 		</ul>
@@ -160,6 +158,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { textLanguage } from '../../../shared/readingLanguage.js'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { interpolate } from '../../pages/inbox/translate.js'
@@ -175,6 +174,7 @@ export default {
 	name: 'NlSignIn',
 
 	components: {
+		PathGlyph,
 		EmailLinkForm: defineAsyncComponent(
 			() => import('../../components/EmailLinkForm.vue'),
 		),

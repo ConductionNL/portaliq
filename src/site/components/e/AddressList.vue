@@ -22,13 +22,9 @@
 				:aria-controls="formId"
 				:data-testid="`address-open-${kind}`"
 				@click="toggle">
-				<svg
+				<PathGlyph
 					class="pq-button-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
-				</svg>
+					d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
 				{{ email ? t('Add e-mail address') : t('Add phone number') }}
 			</button>
 		</div>
@@ -108,12 +104,13 @@
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import PathGlyph from '../PathGlyph.vue'
 import { phoneDisplay } from '../../lib/phoneDisplay.js'
 
 export default {
 	name: 'AddressList',
 
-	components: { NoTranslate },
+	components: { PathGlyph, NoTranslate },
 
 	props: {
 		/** `email` or `phone`. */

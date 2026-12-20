@@ -539,3 +539,16 @@ test('a page whose rows are still loading says so in a status region', async () 
 	})
 	assert.match(html, /role="status"[^>]*>\s*Laden…/)
 })
+
+test('the site takes a plain left click and leaves a modified one to the browser', async () => {
+	const { takePlainClick } = await import('../src/site/lib/plainClick.js')
+	let prevented = 0
+	const click = (extra) => ({ button: 0, preventDefault: () => (prevented += 1), ...extra })
+	assert.equal(takePlainClick(click({})), true)
+	assert.equal(prevented, 1)
+	for (const extra of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
+		assert.equal(takePlainClick(click(extra)), false, JSON.stringify(extra))
+	}
+	assert.equal(prevented, 1, 'a modified click is never prevented')
+	assert.equal(takePlainClick(undefined), true, 'a call without an event still navigates')
+})
