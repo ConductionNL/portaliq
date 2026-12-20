@@ -168,10 +168,44 @@
 			"--nldesign-website-nav-padding-block": "27px",
 			"--nldesign-website-account-padding-block-start": "32px",
 			"--nldesign-website-nav-margin-inline-start": "29px",
-			"--nldesign-website-nav-margin-inline-end": "auto"
+			"--nldesign-website-nav-margin-inline-end": "auto",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#b6c2dd",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#b6c2dd",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#b6c2dd",
+			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-padding-block": "20px",
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-tab-count-background": "#dce3f0",
+			"--nldesign-website-tab-count-color": "#152d5c",
+			"--nldesign-website-tab-count-font-size": "12px",
+			"--nldesign-website-tab-count-font-weight": "700"
 		},
 		"texts": {
 			"en": {
+				"Ook bereikbaar op": "Also reachable at",
+				"Testomgeving": "Test environment",
+				"Nextcloud-editie": "Nextcloud edition",
+				"Opslag in gebruik": "Storage in use",
+				"Actief (30 dagen)": "Active (30 days)",
+				"Vandaag actief": "Active today",
+				"Inlogdienst": "Identity provider",
+				"Groepensynchronisatie": "Group synchronisation",
+				"Tweede stap": "Second step",
+				"Bewaartermijn back-ups": "Back-up retention",
+				"Locatie back-ups": "Back-up location",
+				"Back-ups versleuteld": "Back-ups encrypted",
+				"Hersteltijd (uren)": "Restore time (hours)",
+				"Laatste melding": "Last report",
+				"Bron van de melding": "Report source",
 				"Adres": "Address",
 				"Pakket": "Package",
 				"Nextcloud-versie": "Nextcloud version",
@@ -500,7 +534,8 @@
 			"contactSchema": "contact",
 			"emailField": "email",
 			"clientField": "client",
-			"clientSchema": "client"
+			"clientSchema": "client",
+			"sinceField": "customerSince"
 		},
 		"help": {
 			"intro": "Hulp nodig?",
@@ -766,7 +801,10 @@
 			{
 				"type": "greeting",
 				"display": "band",
-				"eyebrow": "{organisationName}"
+				"eyebrow": "{organisationName} · klant sinds {clientSince}",
+				"eyebrows": {
+					"en": "{organisationName} · client since {clientSince}"
+				}
 			},
 			{
 				"type": "figures",

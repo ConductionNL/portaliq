@@ -166,8 +166,8 @@ class PortalSignInText {
 	}//end modeLabels()
 
 	/**
-	 * The text around the sign-in cards: the page's title and intro, a
-	 * notice under the cards, a line for staff with its link, and a side
+	 * The text around the sign-in cards: the page's eyebrow, title and
+	 * intro, a notice under the cards, a line for staff with its link, and a side
 	 * panel of points. Plain text; a link only when it can be followed.
 	 *
 	 * @param mixed $page The authored block.
@@ -181,7 +181,7 @@ class PortalSignInText {
 			return [];
 		}
 
-		$kept = $this->words->texts(source: $page, keys: ['title', 'intro']);
+		$kept = $this->words->texts(source: $page, keys: ['eyebrow', 'title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
 

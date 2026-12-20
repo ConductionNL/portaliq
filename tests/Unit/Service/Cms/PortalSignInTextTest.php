@@ -108,6 +108,20 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * The page keeps an eyebrow over its title as plain text; a blank one is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSignInPageEyebrow(): void {
+		$page = $this->text->project(['signInPage' => ['eyebrow' => ' platform.commonground.nu ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertSame('platform.commonground.nu', $page['eyebrow']);
+
+		$blank = $this->text->project(['signInPage' => ['eyebrow' => '  ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertArrayNotHasKey('eyebrow', $blank);
+	}//end testSignInPageEyebrow()
+
+
+	/**
 	 * A staff link to a protocol-relative, script or unlabelled address is dropped.
 	 *
 	 * @return void

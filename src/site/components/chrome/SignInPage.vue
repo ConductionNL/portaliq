@@ -26,6 +26,14 @@
 		}"
 		data-testid="site-signin-page">
 		<div class="pq-signin__main">
+			<!-- A small label over the title, inside the form card
+			     (board commonground/PtSignIn .g-eyebrow): only when the portal writes one. -->
+			<p
+				v-if="page.eyebrow"
+				class="pq-signin__eyebrow"
+				data-testid="site-signin-eyebrow">
+				{{ page.eyebrow }}
+			</p>
 			<h1
 				class="utrecht-heading-1 pq-signin__title"
 				data-testid="site-signin-title">

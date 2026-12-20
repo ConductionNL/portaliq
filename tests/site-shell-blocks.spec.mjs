@@ -129,6 +129,11 @@ test('a single-bar header lists each link once, and an unknown variant renders d
 
 	assert.equal(headerVariantOf({ headerVariant: 'x' }), 'double')
 	assert.equal(headerVariantOf({}), 'double')
+	// Board commonground/PtTickets: signed in, the own-area menu gets its own bar.
+	const portal = { headerVariant: 'single', signedInHeaderVariant: 'double' }
+	assert.equal(headerVariantOf(portal), 'single')
+	assert.equal(headerVariantOf(portal, true), 'double')
+	assert.equal(headerVariantOf({ headerVariant: 'single', signedInHeaderVariant: 'x' }, true), 'single')
 	const unknown = await renderSfc('src/site/components/BrandHeader.vue', {
 		variant: headerVariantOf({ headerVariant: 'x' }),
 		menus: headerMenusOf(MENUS),

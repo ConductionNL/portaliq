@@ -1865,6 +1865,28 @@ body:has(.pq-site) {
 	opacity: 0.9;
 }
 
+/* The label over the sign-in title, inside the form card (board
+ * commonground/PtSignIn .g-eyebrow: small capitals, spaced, in the set's
+ * eyebrow face and colour). Only a portal that writes `signInPage.eyebrow`
+ * draws it, so no other sign-in page changes. */
+.pq-signin__eyebrow {
+	margin: 0 0 4px;
+	font-family: var(
+		--nldesign-website-eyebrow-font-family,
+		'IBM Plex Mono',
+		monospace
+	);
+	font-size: var(--nldesign-website-eyebrow-font-size, 0.75rem);
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	line-height: 1.3;
+	text-transform: uppercase;
+	color: var(
+		--nldesign-website-eyebrow-color,
+		var(--nldesign-color-link, inherit)
+	);
+}
+
 .pq-signin__panel-hex {
 	display: inline-block;
 	flex: none;
@@ -3166,8 +3188,56 @@ body:has(.pq-site) {
 			--nldesign-website-footer-cta-padding-block,
 			var(--utrecht-button-padding-block-end)
 		);
-	padding-inline: 18px;
+	padding-inline: var(--nldesign-website-footer-cta-padding-inline, 18px);
+	font-size: var(
+		--nldesign-website-footer-cta-font-size,
+		var(--_utrecht-button-font-size, inherit)
+	);
 	font-weight: var(--nldesign-website-footer-cta-font-weight, 600);
+	/* A set may fill the button (board commonground/PtFooter: the set's
+	   yellow with a 1px yellow edge and a navy label, 700); unset it keeps
+	   the outline in the footer's text colour. */
+	border-width: var(--nldesign-website-footer-cta-border-width, 2px);
+	border-color: var(--nldesign-website-footer-cta-border-color, currentcolor);
+	background-color: var(--nldesign-website-footer-cta-background, transparent);
+	color: var(
+		--nldesign-website-footer-cta-color,
+		var(--tilburg-footer-color, inherit)
+	);
+}
+
+.pq-site
+	.ac-footer
+	.pq-footer__band--designed
+	.pq-footer__cta.utrecht-button-link:hover {
+	border-color: var(--nldesign-website-footer-cta-hover-background, currentcolor);
+	background-color: var(
+		--nldesign-website-footer-cta-hover-background,
+		var(--tilburg-footer-color, currentcolor)
+	);
+	color: var(
+		--nldesign-website-footer-cta-hover-color,
+		var(--tilburg-footer-background-color, inherit)
+	);
+}
+
+.pq-site
+	.ac-footer
+	.pq-footer__band--designed
+	.pq-footer__cta.utrecht-button-link:not(:hover) {
+	/* A set may fill the button (board commonground/PtFooter: a yellow
+	   button with a 1px yellow edge and navy text); unset it keeps the
+	   outlined button in the footer's text colour. */
+	border-width: var(--nldesign-website-footer-cta-border-width, 2px);
+	border-color: var(--nldesign-website-footer-cta-border-color, currentcolor);
+	background-color: var(
+		--nldesign-website-footer-cta-background-color,
+		var(--nldesign-website-footer-cta-background, transparent)
+	);
+	color: var(
+		--nldesign-website-footer-cta-color,
+		var(--tilburg-footer-color, inherit)
+	);
 }
 
 .pq-site:has(.pq-site__header--designed)

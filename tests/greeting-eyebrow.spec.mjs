@@ -92,7 +92,16 @@ test('the projector keeps the eyebrow on a greeting block', () => {
 
 test('mijn-conduction names the client over the greeting, in the board look', () => {
 	const portal = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-	assert.equal(portal.overview[0].eyebrow, '{organisationName}')
+	assert.equal(
+		portal.overview[0].eyebrow,
+		'{organisationName} · klant sinds {clientSince}',
+	)
+	assert.equal(
+		portal.overview[0].eyebrows.en,
+		'{organisationName} · client since {clientSince}',
+	)
+	// The line reads the claim clientLink stamps from pipelinq's customerSince.
+	assert.equal(portal.clientLink.sinceField, 'customerSince')
 	assert.equal(
 		portal.tokens['--nldesign-website-account-greeting-eyebrow-font-size'],
 		'11px',

@@ -10,7 +10,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
-import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
+import { fieldValueLabels, formatCell, valueLabel } from '../collections/cells.js'
 import { fullDay, isToday, weekdayDay } from './dates.js'
 import { MIJN_LANGUAGES } from './languages.js'
 
@@ -25,13 +25,14 @@ const TONES = ['neutral', 'success', 'warning', 'error']
  * @param {string} field The field.
  * @param {object} [collection] The collection, for its value labels.
  * @return {string} The text.
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
  */
 export function textOf(row, field, collection) {
 	if (!field) {
 		return ''
 	}
 	const value = row?.[field]
-	const word = valueLabel(value, fieldConfigOf(collection, field).valueLabels)
+	const word = valueLabel(value, fieldValueLabels(collection, field))
 	return word !== undefined ? word : plainText(value)
 }
 
@@ -59,8 +60,7 @@ function isPlainNumber(value, { locale, field, collection }) {
 		Boolean(locale)
 		&& typeof value === 'number'
 		&& Number.isFinite(value)
-		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
-			=== undefined
+		&& valueLabel(value, fieldValueLabels(collection, field)) === undefined
 	)
 }
 

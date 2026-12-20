@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 /**
  * The signed-in resident's actions on the public site: keep a publication in
  * a dossier, save a search (woo-journey-entry-points, contract C7).
@@ -228,6 +229,7 @@ function headersFor(token) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 
 	return headers
 }
@@ -273,6 +275,7 @@ export async function postAction(request, fetchImpl = fetch) {
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export async function fetchAnswer(url, init, fetchImpl = fetch) {
+	withPagePortal(init.headers)
 	try {
 		const response = await fetchImpl(url, init)
 		const answer = await response.json().catch(() => ({}))

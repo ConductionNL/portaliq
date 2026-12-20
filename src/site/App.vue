@@ -651,6 +651,7 @@ import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
+import { withPagePortal } from '../shared/pagePortal.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -2103,7 +2104,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		headerVariant() {
-			return headerVariantOf(this.site)
+			return headerVariantOf(this.site, this.session !== null)
 		},
 
 		/**
@@ -3184,10 +3185,10 @@ export default {
 						// only this tab forgets — a sign-out that leaves a live
 						// token behind is the one failure mode that matters here.
 						headers: token
-							? {
+							? withPagePortal({
 									Accept: 'application/json',
 									Authorization: `Bearer ${token}`,
-								}
+								})
 							: {},
 					},
 				)
@@ -4072,6 +4073,19 @@ body.layout-base {
 	overflow: auto;
 }
 
+/*
+ * The vendored nlds-app.css clears every secondary action's ground
+ * (`:not(:hover, :focus-visible) { background-color: #0000 !important }`).
+ * On a tinted page ground the board draws it on white (conduction/PtTickets
+ * "Exporteren"), so a set may give it a ground; unset it stays clear.
+ */
+.pq-site .utrecht-button--secondary-action:not(:hover, :focus-visible) {
+	background-color: var(
+		--nldesign-website-secondary-action-background,
+		transparent
+	) !important;
+}
+
 body.layout-base #content.app-public {
 	position: static;
 	display: block;
@@ -4252,7 +4266,19 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, var(--utrecht-document-background-color, Canvas));
+	/*
+	 * The portal's own page ground (`--nldesign-color-page-background`, the
+	 * same token body.layout-base reads) comes before the document ground:
+	 * the site body never carries layout-base, so without it a set's ground
+	 * (mijn-conduction #eef2f8, board conduction/PtTickets) never showed.
+	 */
+	background: var(
+		--pq-bg-color,
+		var(
+			--nldesign-color-page-background,
+			var(--utrecht-document-background-color, Canvas)
+		)
+	);
 	min-height: 100vh;
 
 	/*
