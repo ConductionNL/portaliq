@@ -141,6 +141,7 @@ reason. The Traffic page's Export button downloads what the page shows.
 - **WHEN** an admin requests the CSV export for a portal and a range
 - **THEN** the response is `text/csv` with the column header and one row per day that has a record in the range
 - **AND** an anonymous request is refused
+- @e2e exclude covered by tests/Unit/Controller/TrafficReportControllerTest.php::testACsvExportIsADownloadWithTheHeaderAndARow and ::testTheExportStaysAdminOnly (phpunit)
 
 ### Requirement: A server-side caller MUST hold the portal's token
 
