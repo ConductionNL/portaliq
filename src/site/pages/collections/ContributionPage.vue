@@ -657,6 +657,7 @@
 							:collection="item.collection"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
+							:emptyText="blockEmptyTextOf(item)"
 							:api="api"
 							:proposeAction="item.proposeAction"
 							:editAction="item.editAction || null"
@@ -2845,6 +2846,17 @@ export default {
 				recordRef: String(this.recordId),
 				staffRef: String(this.activeRecord?.[block.messageTo] ?? ''),
 			})
+		},
+
+		/**
+		 * What a block wrote for no rows, in the page language; '' when none.
+		 *
+		 * @param {object} item The block.
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		blockEmptyTextOf(item) {
+			return blockEmptyText(item.block, this.locale)
 		},
 
 		/**

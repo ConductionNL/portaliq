@@ -4,8 +4,17 @@
   -->
 
 <template>
+	<!-- A block that wrote its own sentence for no row says that, calmly
+	     (env-portal-match-1220 C, board conduction/PtHome 'Je omgeving');
+	     the bare prompt is only for a card that waits for a chosen row. -->
 	<p
-		v-if="!row && !quietWhenEmpty"
+		v-if="!row && emptyText"
+		class="utrecht-paragraph pq-detail__empty pq-detail__empty--own"
+		data-testid="detail-card-empty">
+		{{ emptyText }}
+	</p>
+	<p
+		v-else-if="!row && !quietWhenEmpty"
 		class="utrecht-paragraph pq-detail__empty"
 		data-testid="detail-card-empty">
 		<em>{{ t('Select an item.') }}</em>
@@ -414,6 +423,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing while no row is selected: the table above already invites a choice. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** What the block says when it has no row, in the page language; '' keeps the prompt. */
+		emptyText: { type: String, default: '' },
 		/** The portal api. */
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */

@@ -358,6 +358,31 @@ test('a detail card under the table of its own collection waits quietly for a ro
 	assert.doesNotMatch(waits, /detail-card-empty|Select an item|pq-detail/)
 })
 
+test('a detail block that wrote its own empty sentence says it, never the bare prompt', async () => {
+	// env-portal-match-1220 C: mijn-conduction's 'Je omgeving' read "Kies een
+	// item." in its frame on an overview with no environment yet.
+	const card = 'src/site/components/collections/DetailCard.vue'
+	const collection = { id: 'clientEnvironments', columns: [{ field: 'name' }] }
+	const own = await renderSfc(card, {
+		collection,
+		t,
+		emptyText: 'Je omgeving staat hier zodra we die voor je hebben ingericht.',
+	})
+	assert.match(own, /data-testid="detail-card-empty"/)
+	assert.match(own, /Je omgeving staat hier zodra we die voor je hebben ingericht\./)
+	assert.doesNotMatch(own, /Select an item|<em>/)
+	// Its own sentence wins over the quiet wait too: the block asked for it.
+	const quiet = await renderSfc(card, { collection, t, quietWhenEmpty: true, emptyText: 'Nog niets.' })
+	assert.match(quiet, /Nog niets\./)
+
+	const page = readFileSync(
+		join(ROOT, 'src', 'site', 'pages', 'collections', 'ContributionPage.vue'),
+		'utf8',
+	)
+	assert.match(page, /<DetailCard[\s\S]*?:emptyText="blockEmptyTextOf\(item\)"/)
+	assert.match(page, /blockEmptyTextOf\(item\) \{\s*return blockEmptyText\(item\.block, this\.locale\)/)
+})
+
 test('only update and endpoint row actions reach the row buttons, never propose-change', () => {
 	const withActions = {
 		collections: [
