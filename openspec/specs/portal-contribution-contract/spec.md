@@ -1135,6 +1135,7 @@ When a `create` action declares `scopeClaim`, the writer MUST stamp the action's
 - GIVEN a subject whose portal account lacks the declared claim
 - WHEN they submit the create action
 - THEN the answer is 403 and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testAClaimScopedCreateWithoutTheClaimIsRefused (phpunit)
 
 ### Requirement: A collection MAY group its rows by a declared field
 
@@ -1155,6 +1156,7 @@ A contribution collection MAY declare `groupByField`, the row field whose value 
 - GIVEN a collection projecting `fields: ['value']` that declares `groupByField: 'learnerRef'`
 - WHEN the manifest is normalised
 - THEN `groupByField` is dropped
+- @e2e exclude covered by PortalManifestNormaliserTest::testAGroupByFieldIsKeptOnlyWhenItNamesAProjectedField (phpunit)
 
 ### Requirement: A page MAY be the record page of a collection
 
@@ -1256,6 +1258,7 @@ A collection column MAY declare `"render": "user"`, meaning its value is a Nextc
 - GIVEN a `render: "user"` value that names no user on the instance
 - WHEN the row is answered
 - THEN the value is `''`
+- @e2e exclude covered by PortalUserDisplayNamesTest::testValuesBecomeNamesAndNothingElseLeaks (phpunit)
 
 ### Requirement: A column and a form field may declare how their values read
 
@@ -1310,6 +1313,7 @@ A create MUST be matched to the subject's `create` action by the id the client s
 - GIVEN exactly one create action on a schema
 - WHEN a create arrives without an action id
 - THEN it is written through that action
+- @e2e exclude covered by ContributionControllerTest::testCreateWithoutAnIdAndOneActionStillWorks (phpunit)
 
 ### Requirement: An anonymous create writes through the form it names
 
@@ -1337,16 +1341,19 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag", other: "dagen"}` and a row whose figure is 1
 - WHEN the guardian opens the child's record page
 - THEN the card says "1 dag"
+- @e2e exclude covered by tests/record-page.spec.mjs 'a kpi card says "1 dag" and "1 minuut", and "5 dagen" beside it' (node)
 
 #### Scenario: Any other figure reads plural
 - GIVEN the same card and a figure of 0, 5 or none
 - WHEN the card renders
 - THEN it says "dagen"
+- @e2e exclude covered by tests/record-page.spec.mjs 'a unit reads singular for one and plural for every other figure' (node)
 
 #### Scenario: Half a pair is dropped
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
+- @e2e exclude covered by RecordPageNormaliserTest::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
