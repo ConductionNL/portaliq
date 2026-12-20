@@ -276,7 +276,8 @@ class PortalOverviewFigures {
 	}//end aggregate()
 
 	/**
-	 * A number fold's `prefix` and `suffix`, each only when it is a text.
+	 * A number fold's `prefix` and `suffix`, each only when it is a text,
+	 * with the spacing as authored ('€ ' keeps its space before the number).
 	 *
 	 * @param array<mixed> $source The figure's `source`.
 	 *
@@ -287,9 +288,9 @@ class PortalOverviewFigures {
 	private function affixes(array $source): array {
 		$out = [];
 		foreach (['prefix', 'suffix'] as $key) {
-			$text = $this->text(value: ($source[$key] ?? ''));
-			if ($text !== '') {
-				$out[$key] = mb_substr($text, 0, self::SUFFIX_LENGTH);
+			$value = ($source[$key] ?? '');
+			if ($this->text(value: $value) !== '') {
+				$out[$key] = mb_substr((string)$value, 0, self::SUFFIX_LENGTH);
 			}
 		}
 
