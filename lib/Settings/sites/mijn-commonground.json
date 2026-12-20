@@ -100,7 +100,18 @@
 			"--nldesign-website-masthead-height": "72px",
 			"--nldesign-website-nav-font-size": "14px",
 			"--nldesign-website-nav-padding-block": "18px 17px",
-			"--nldesign-website-account-padding-block-start": "32px"
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-footer-cta-background": "#f6ad00",
+			"--nldesign-website-footer-cta-border-color": "#f6ad00",
+			"--nldesign-website-footer-cta-border-width": "1px",
+			"--nldesign-website-footer-cta-color": "#143462",
+			"--nldesign-website-footer-cta-font-size": "15px",
+			"--nldesign-website-footer-cta-font-weight": "700",
+			"--nldesign-website-footer-cta-min-height": "44px",
+			"--nldesign-website-footer-cta-padding-block": "0px",
+			"--nldesign-website-footer-cta-padding-inline": "20px",
+			"--nldesign-website-footer-cta-hover-background": "#ffc200",
+			"--nldesign-website-footer-cta-hover-color": "#143462"
 		},
 		"texts": {
 			"en": {

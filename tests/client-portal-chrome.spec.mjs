@@ -176,3 +176,19 @@ test('mijn-conduction starts in its own area', async () => {
 	assert.equal(startRedirect({ startsInOwnArea: 'yes' }, '/'), '')
 	assert.equal(startRedirect(null, '/'), '')
 })
+
+// Board commonground/PtFooter fills the footer's call to action (yellow, a
+// navy label, 700, 44px high); the designed footer reads that from the set's
+// tokens and, unset, keeps the outline in the footer's text colour.
+test('the designed footer button reads its fill from tokens, and mijn-commonground fills it', () => {
+	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
+	for (const name of ['background', 'border-color', 'border-width', 'color', 'font-size', 'padding-inline', 'hover-background', 'hover-color']) {
+		assert.match(css, new RegExp(`var\\(\\s*--nldesign-website-footer-cta-${name},`), `the footer button does not read --nldesign-website-footer-cta-${name}`)
+	}
+	assert.match(css, /--nldesign-website-footer-cta-background, transparent\)/)
+	const tokens = read('lib/Settings/sites/mijn-commonground.json').portal.tokens
+	assert.equal(tokens['--nldesign-website-footer-cta-background'], '#f6ad00')
+	assert.equal(tokens['--nldesign-website-footer-cta-color'], '#143462')
+	assert.equal(tokens['--nldesign-website-footer-cta-font-weight'], '700')
+	assert.equal(tokens['--nldesign-website-footer-cta-min-height'], '44px')
+})
