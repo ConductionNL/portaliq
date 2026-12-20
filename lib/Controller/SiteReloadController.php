@@ -89,7 +89,8 @@ class SiteReloadController extends Controller {
 
 		$paths = $this->settingPaths(apply: $apply);
 		if ($paths === null) {
-			return new JSONResponse(data: ['success' => false, 'message' => 'apply is a list of setting paths such as closed or residentMenu.onlyDeclared.'], statusCode: Http::STATUS_BAD_REQUEST);
+			$message = 'apply is a list of setting paths such as closed or residentMenu.onlyDeclared.';
+			return new JSONResponse(data: ['success' => false, 'message' => $message], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: $unrecorded === 'replace', apply: $paths);

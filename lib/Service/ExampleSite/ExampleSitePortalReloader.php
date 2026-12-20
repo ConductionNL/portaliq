@@ -96,12 +96,7 @@ class ExampleSitePortalReloader {
 			return true;
 		}
 
-		if (is_array($recorded) === true) {
-			$run->edited[self::SCHEMA][] = $run->slug;
-		} else {
-			$run->unrecorded[self::SCHEMA][] = $run->slug;
-		}
-
+		$this->named(run: $run, recorded: is_array($recorded));
 		$this->keep(run: $run, stored: $stored, id: $id);
 
 		return true;
@@ -125,6 +120,23 @@ class ExampleSitePortalReloader {
 
 		return $this->fingerprint->matches(stored: $stored, fingerprint: $recorded);
 	}//end replaceable()
+
+	/**
+	 * Name a kept portal: edited when it has a fingerprint, unrecorded when not.
+	 *
+	 * @param ExampleSiteInstallRun $run      The run.
+	 * @param bool                  $recorded Whether it has a fingerprint.
+	 *
+	 * @return void
+	 */
+	private function named(ExampleSiteInstallRun $run, bool $recorded): void {
+		if ($recorded === true) {
+			$run->edited[self::SCHEMA][] = $run->slug;
+			return;
+		}
+
+		$run->unrecorded[self::SCHEMA][] = $run->slug;
+	}//end named()
 
 	/**
 	 * Write the shipped settings over an untouched portal.
