@@ -2462,6 +2462,7 @@ Ruben decided on 3 October 2026: "Let an action name its required fields". A cre
 - GIVEN an action whose `requiredFields` names `status`, a key of its `defaults`, and its `subjectField`
 - WHEN the contribution is normalised
 - THEN neither is kept in `requiredFields` and neither carries `required`
+- @e2e exclude covered by tests/Unit/Contribution/RequiredFieldsNormaliserTest.php::testOnlyTheActionsOwnAskedFieldsCanBeRequired (phpunit)
 
 #### Scenario: A malformed list is dropped whole
 - GIVEN an action whose `requiredFields` is the text `"onderwerp"` instead of a list
@@ -2600,11 +2601,13 @@ words; it MUST NOT show the raw key.
 - GIVEN the same collection with `fieldConfigs.courseName.label` "Onderwerp"
 - WHEN the manifest is normalised
 - THEN the label stays "Onderwerp"
+- @e2e exclude covered by tests/Unit/Contribution/CollectionSchemaLabelsTest.php::testTheAppsLabelWins (phpunit)
 
 #### Scenario: No schema to read
 - GIVEN a collection whose schema cannot be read
 - WHEN the manifest is normalised
 - THEN its `fieldConfigs` are unchanged
+- @e2e exclude covered by tests/Unit/Contribution/CollectionSchemaLabelsTest.php::testNoReaderChangesNothing (phpunit)
 
 ### Requirement: A field without a declared column must read its value labels
 
