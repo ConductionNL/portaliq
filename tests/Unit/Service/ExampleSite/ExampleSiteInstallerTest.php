@@ -489,6 +489,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
 		$this->assertSame(52, $report['types']['page']['created']);
 		$this->assertSame('Onze home', $this->rows['page']['mine-home']['title']);
+		$this->assertSame(['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'], $this->rows['portal']['mine']);
 
 		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 		$this->assertSame('kept-not-ours', $removed['portal']);
@@ -740,8 +741,62 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertTrue($this->rows['portal'][$id]['closed']);
 		$this->assertSame(['zuiddrecht'], $report['replaced']['portal']);
 		$this->assertArrayNotHasKey('portal', $report['edited']);
-		$this->assertSame([], $report['portalSettings']['differs']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['differs']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['applied']);
+		$this->assertSame([], $report['portalSettings']['kept']);
 	}//end testAnUntouchedPortalTakesTheShippedSettings()
+
+	/**
+	 * A reload never writes the portal's instance wiring, and wiring the instance set is no edit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+	 */
+	public function testAReloadNeverWritesTheInstanceWiring(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['domains']                   = ['gemeente.example'];
+		$this->rows['portal'][$id]['organisation']              = 'org-van-de-instantie';
+		$this->rows['portal'][$id]['authentication']['modes']   = ['public'];
+		$this->rows['portal'][$id]['authentication']['minTrust'] = 'substantial';
+
+		$site['portal']['domains']                                   = ['nieuw.example'];
+		$site['portal']['clientLink']                                = 'https://nieuw.example';
+		$site['portal']['authentication']['modes']                   = ['public', 'digid'];
+		$site['portal']['authentication']['secondStepTrust']         = 'substantial';
+		$site['portal']['authentication']['signInPage']              = ['title' => 'Inloggen bij Zuiddrecht'];
+		$site['portal']['closed']                                    = true;
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame(['zuiddrecht'], $report['replaced']['portal']);
+		$this->assertTrue($portal['closed']);
+		$this->assertSame('Inloggen bij Zuiddrecht', $portal['authentication']['signInPage']['title']);
+		$this->assertSame(['gemeente.example'], $portal['domains']);
+		$this->assertSame('org-van-de-instantie', $portal['organisation']);
+		$this->assertArrayNotHasKey('clientLink', $portal);
+		$this->assertSame(['public'], $portal['authentication']['modes']);
+		$this->assertSame('substantial', $portal['authentication']['minTrust']);
+		$this->assertArrayNotHasKey('secondStepTrust', $portal['authentication']);
+		$this->assertNotContains('domains', $report['portalSettings']['applied']);
+
+		// Applying wiring by name is skipped; applying the whole authentication takes only its presentation.
+		$this->rows['portal'][$id]['title'] = 'Onze gemeente';
+		$site['portal']['authentication']['modeLabels']['digid']['title'] = 'Met DigiD';
+		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: false, apply: ['domains', 'authentication.modes', 'organisation', 'authentication']);
+		$report = $this->installer()->install(site: $site, mode: $mode);
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame(['zuiddrecht'], $report['edited']['portal']);
+		$this->assertSame(['authentication'], $report['portalSettings']['applied']);
+		$this->assertSame(['domains', 'authentication.modes', 'organisation'], $report['portalSettings']['skipped']);
+		$this->assertSame('Met DigiD', $portal['authentication']['modeLabels']['digid']['title']);
+		$this->assertSame(['public'], $portal['authentication']['modes']);
+		$this->assertSame(['gemeente.example'], $portal['domains']);
+		$this->assertSame('Onze gemeente', $portal['title']);
+	}//end testAReloadNeverWritesTheInstanceWiring()
 
 	/**
 	 * An edited portal is kept whole and the answer names where it differs from the shipped file.
@@ -795,7 +850,8 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertSame('alleen hier', $portal['ownNote']);
 		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['applied']);
 		$this->assertSame(['ownNote', 'nergens.iets'], $report['portalSettings']['skipped']);
-		$this->assertSame(['title'], $report['portalSettings']['differs']);
+		$this->assertSame(['title', 'headerSearch.label', 'closed'], $report['portalSettings']['differs']);
+		$this->assertSame(['title'], $report['portalSettings']['kept']);
 	}//end testTheApplyListTakesOnlyTheNamedSettings()
 
 	/**

@@ -170,18 +170,21 @@ contract; the auth and sanitisation branches are unit-testable.
 - WHEN `GET /api/preferences/{key}` is called
 - THEN the system MUST return `{ "value": "<stored value>" }`
 - AND an unset key MUST return `{ "value": null }` rather than an error
+- @e2e exclude covered by PreferencesControllerTest::testGetPreferenceReadsTheNamespacedKeyAndReturnsTheValue and PreferencesControllerTest::testGetPreferenceReportsNullWhenUnset (phpunit)
 
 #### Scenario: Anonymous caller
 
 - GIVEN no user session
 - WHEN `GET /api/preferences/{key}` is called
 - THEN the system MUST return HTTP 401 with a generic message (per ADR-005)
+- @e2e exclude covered by PreferencesControllerTest::testGetPreferenceRefusesAnonymousWithoutReadingConfig (phpunit)
 
 #### Scenario: Key fails sanitisation
 
 - GIVEN a key that is empty after sanitisation
 - WHEN `GET /api/preferences/{key}` is called
 - THEN the system MUST return HTTP 400 and MUST NOT read any config value
+- @e2e exclude covered by PreferencesControllerTest::testGetPreferenceRejectsAKeyThatSanitisesToEmpty (phpunit)
 
 ### Requirement: Write a per-user preference (REQ-CFG-006)
 
@@ -200,6 +203,7 @@ invariant observable through the API and through no page in this app.
 - WHEN `PUT /api/preferences/{key}` is called with a non-empty value
 - THEN the system MUST persist it against that user's UID and this app only
 - AND the response MUST echo `{ "value": "<stored value>" }`
+- @e2e exclude covered by PreferencesControllerTest::testSetPreferenceStoresTheNamespacedKey (phpunit)
 
 #### Scenario: User clears a preference
 
@@ -207,9 +211,11 @@ invariant observable through the API and through no page in this app.
 - WHEN `PUT /api/preferences/{key}` is called with an empty value
 - THEN the system MUST delete the stored value
 - AND a subsequent read MUST return `{ "value": null }`
+- @e2e exclude covered by PreferencesControllerTest::testSetPreferenceWithAnEmptyValueDeletesInsteadOfStoring and PreferencesControllerTest::testGetPreferenceReportsNullWhenUnset (phpunit)
 
 #### Scenario: Anonymous caller cannot write a preference
 
 - GIVEN no user session
 - WHEN `PUT /api/preferences/{key}` is called
 - THEN the system MUST return HTTP 401 and MUST NOT write any config value
+- @e2e exclude covered by PreferencesControllerTest::testSetPreferenceRefusesAnonymousWithoutWriting (phpunit)

@@ -176,6 +176,24 @@ class PortalAccountLookupTest extends TestCase {
 
 	}//end testPendingByVerifiedEmailReachesOnlyAPendingIdentitylessVerifiedRow()
 
+	/**
+	 * A claimable pending account on another address is not hers, even when
+	 * the store hands it back: the confirmed address must be the account's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function testPendingByVerifiedEmailSkipsAnAccountOnAnotherAddress(): void {
+		$this->rows = [
+			['email' => 'other@example.org', 'organisation' => 'acme', 'status' => 'pending', 'verifiedEmail' => true, 'identityRef' => '', 'id' => 'not-hers'],
+		];
+		$lookup = new PortalAccountLookup(reader: $this->reader());
+
+		$this->assertNull($lookup->pendingByVerifiedEmail(email: 'ann@example.org', organisation: 'acme'));
+
+	}//end testPendingByVerifiedEmailSkipsAnAccountOnAnotherAddress()
+
 	public function testPendingByVerifiedEmailAsksNothingWithoutEmailOrOrganisation(): void {
 		$lookup = new PortalAccountLookup(reader: $this->reader());
 

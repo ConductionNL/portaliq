@@ -13,6 +13,7 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 - **GIVEN** a case app whose documents method returns a decision letter and an information letter for a case
 - **WHEN** the resident opens that case in the portal
 - **THEN** the case screen lists both, and no other file from the case folder
+- @e2e exclude covered by CitizenCaseDocumentsTest::testProviderDocumentsListDecisionsNewestFirstThenOthersThenUploads (phpunit)
 
 #### Scenario: A file reference never reaches the browser
 - **GIVEN** a published document stored in an OpenRegister object folder
@@ -25,19 +26,23 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 `GET /portal/api/citizen/cases/{register}/{schema}/{id}/documents/{documentId}` SHALL prove the case is the resident's, SHALL look `documentId` up in the documents method's answer for that case, and SHALL stream that entry's file. A foreign case and an id the method did not return SHALL both get the same 404. Every download SHALL be audited.
 
 #### Scenario: A resident downloads a published document
+@e2e exclude covered by tests/Unit/Controller/CitizenCaseControllerTest.php::testStreamsAPublishedDocument (phpunit)
 - **GIVEN** a resident whose case lists an information letter
 - **WHEN** they press it on the case screen
 - **THEN** the file downloads and the portal audit trail records a download
+- @e2e exclude covered by CitizenCaseDocumentsTest::testAListedReleasedFileStreamsAndIsAudited (phpunit)
 
 #### Scenario: Another resident's document stays closed
 - **GIVEN** a document published on someone else's case
 - **WHEN** a resident requests it through their own session
 - **THEN** the portal answers 404, as for a document that does not exist
+- @e2e exclude covered by CitizenCaseControllerTest::testForeignCaseIs404 (phpunit)
 
 #### Scenario: A guessed id is refused
 - **GIVEN** a resident's own case
 - **WHEN** they request a document id the case app did not return for that case
 - **THEN** the portal answers 404
+- @e2e exclude covered by CitizenCaseControllerTest::testUnlistedIdIs404 (phpunit)
 
 ### Requirement: The decision is shown first (REQ-CDC-003)
 

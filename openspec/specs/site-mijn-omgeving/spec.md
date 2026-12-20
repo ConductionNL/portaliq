@@ -28,11 +28,13 @@ A case card MUST be one link whose name is the case title. It MUST show the case
 - GIVEN a case "Woo-verzoek bomenkap Lindelaan", status "In behandeling", reference "2026-0003", step 2 of 4, answer by 30 October, the resident's turn
 - WHEN the card renders, as in `DossiqOverview.dc.html`
 - THEN it reads "In behandeling", "Zaak 2026-0003", "Stap 2 van 4", "Antwoord uiterlijk 30 oktober" and "Wacht op u"
+- @e2e exclude covered by tests/mijn-cases.spec.mjs 'a running Woo request reads its status, reference, step, answer date and whose turn' (node)
 
 #### Scenario: A case without progress data
 - GIVEN a `cases` collection without `steps`, `dueField` or `turnField`
 - WHEN its cards render
 - THEN each shows title, status and reference, and no empty progress bar
+- @e2e exclude covered by tests/mijn-cases.spec.mjs 'a case without progress data shows title, status and reference, and no empty bar' (node)
 
 ### Requirement: Process steps MUST say where a case stands, in order (REQ-SMO-003)
 
@@ -56,6 +58,7 @@ A task or message row MUST be a list item with one link that names the row. A de
 - GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
 - WHEN she opens her overview in French (or German)
 - THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'the mijn words read French and German with the same keys' (node)
 
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
@@ -65,6 +68,7 @@ The documents block MUST list each document as a link that downloads it, with it
 - GIVEN the documents provider returns "Ontvangstbevestiging", from the municipality, 2 October 2026, PDF, 84 kB
 - WHEN the documents block renders
 - THEN the row reads "Ontvangstbevestiging" and "Van de gemeente, 2 oktober 2026. PDF, 84 kB"
+- @e2e exclude covered by tests/mijn-documents.spec.mjs 'the receipt reads who sent it, when, its type and its size' (node)
 
 ### Requirement: The resident menu MUST show icons and counts in groups (REQ-SMO-006)
 
@@ -90,6 +94,7 @@ The resident menu MUST render each page's declared `icon` before its label, deco
 - GIVEN a resident with no tasks, cases or messages
 - WHEN they open `/mijn`
 - THEN the page shows the greeting and an empty state that says there is nothing to do
+- @e2e exclude covered by tests/mijn-home.spec.mjs 'a portal with nothing to do shows the greeting and says so' (node)
 
 ### Requirement: The resident MUST see and switch for whom they act (REQ-SMO-008)
 
@@ -116,6 +121,7 @@ While a block loads, it MUST show a skeleton of its own shape, hidden from assis
 - GIVEN an inbox block with no messages
 - WHEN it renders
 - THEN it reads "U heeft nog geen berichten." and shows no empty list
+- @e2e exclude covered by tests/mijn-components.spec.mjs 'no messages yet reads as a sentence; a failed read says so and is not empty' (node)
 
 ### Requirement: Opening a record MUST land on its record page with that record chosen (REQ-SMO-010)
 
@@ -126,6 +132,7 @@ When a link opens a record of a collection (a notice, a message, a task, a case 
 - AND a message links to case 2026-0003
 - WHEN the resident follows the link
 - THEN the case page opens with case 2026-0003 chosen
+- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'a message about a case opens the case page with that case chosen' (node)
 
 ### Requirement: This month keeps this week's past days
 
@@ -134,6 +141,7 @@ days of the current week stay in view, and MUST mark today's tile with `aria-cur
 Without that range the tiles MUST start at today.
 
 #### Scenario: A Thursday visitor
+@e2e exclude Rendered in node: tests/site-look/month-keeps-this-week.spec.mjs
 - GIVEN items on Thursday 1, Monday 5, Wednesday 7, Thursday 8 and Friday 9 October, and today Thursday 8 October
 - WHEN "Deze maand" renders with `range: month`
 - THEN it shows 5, 7, 8 and 9 October, with 8 October marked as today
@@ -156,6 +164,7 @@ step's name and its day (and time), its description, and a button that opens the
 belongs to the same contribution. When every step is done it MUST draw no card.
 
 #### Scenario: The next assessment
+@e2e exclude Rendered in node: tests/site-look/steps-highlight.spec.mjs; PHPUnit PortalBlockResolverTest
 - GIVEN the current step "Tussenbeoordeling" on 13 October 2026 at 10:00 with a description
 - WHEN the placement page renders the highlight
 - THEN the card reads "Volgende stap", "Tussenbeoordeling op dinsdag 13 oktober, 10.00 uur", the description and a button "Zelfbeoordeling afmaken"
@@ -216,6 +225,7 @@ steps MUST stay the process-steps list.
 - GIVEN the current step "Tussenbeoordeling" on 1 December with the visit's narrative as its description
 - WHEN the steps block with `display: "bars"` renders
 - THEN "1 december" stands under its bar and the narrative does not
+- @e2e exclude covered by tests/site-look/steps-as-bars.spec.mjs 'as bars: the current step with a day shows the day, its story is the next-step card' (node)
 
 ### Requirement: The documents block groups rows and adds the school's own papers
 
@@ -402,6 +412,7 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN a team entry whose `actionHref` is `javascript:alert(1)`
 - WHEN the widget draws it
 - THEN the person shows without an action
+- @e2e exclude covered by tests/own-people.spec.mjs 'an action shows only with its words and a safe address' (node)
 
 #### Scenario: a record that names nobody yet keeps its card
 - GIVEN a signed-in contact whose client record has no `portalTeam` entries yet

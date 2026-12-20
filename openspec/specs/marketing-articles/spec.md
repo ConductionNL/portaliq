@@ -14,6 +14,7 @@ portaliq SHALL keep marketing articles in an `article` schema in the `portaliq` 
 - **WHEN** an editor creates an article with a title and a body
 - **THEN** the article SHALL be stored with status `draft`, the author set to the editor and `publishedAt` empty
 - **AND** a slug SHALL be derived from the title when none was given
+- @e2e exclude covered by ArticleServiceTest::testAnArticleIsCreatedAsADraftByTheSignedInAuthor (phpunit)
 
 #### Scenario: A second article cannot claim a slug already in use
 

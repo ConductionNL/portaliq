@@ -2216,6 +2216,36 @@ body:has(.pq-site) {
 }
 
 /*
+ * On a full-bleed sign-in the foot row stands on the hex ground under the
+ * form card, centred on the card's column (7fr / 5fr, 64px sides, 40px gap),
+ * without a band of its own; the card keeps room for it below, so the row
+ * never lands under the card or as a separate strip (board conduction/PtSignIn).
+ */
+@media (min-width: 1024px) {
+	.pq-site--full-page-signin
+		.pq-signin--split.pq-signin--full-bleed
+		.pq-signin__main {
+		margin-block: 56px 88px;
+	}
+
+	.pq-site--full-page-signin:has(.pq-signin--full-bleed) .pq-site__signin-foot {
+		inset-inline-end: 64px;
+		inline-size: calc((100% - 168px) * 5 / 12);
+		background-color: transparent;
+	}
+
+	/* The panel's marks end on the foot row's line, not on the page edge. */
+	.pq-site--full-page-signin .pq-signin--full-bleed .pq-signin__panel {
+		padding-block-end: 24px;
+	}
+}
+
+/* The hex wave's cells never push the page past the sign-in. */
+.pq-site--full-page-signin .pq-signin--full-bleed {
+	overflow: clip;
+}
+
+/*
  * THE RESIDENT MENU AS THE SCHOOL DESIGNS DRAW IT
  * (resident-menu-badges-and-cards, G-05, G-06).
  *

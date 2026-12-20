@@ -28,6 +28,7 @@ beside the snippet.
 - **THEN** the frame renders a message and no form
 - **AND** the admin surface states that the form is not embeddable yet
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
+- @e2e exclude covered by PortalEmbedGuardTest::testAFormWithNoAllowedOriginsServesNobody (phpunit)
 
 ### Requirement: The origin list is the boundary, and it fails closed (REQ-EIF-002)
 
@@ -40,6 +41,7 @@ schema is read, and SHALL render a plain message rather than a form.
 - **GIVEN** a form allowing `https://www.gemeente.nl` only
 - **WHEN** a page on another origin frames it
 - **THEN** the frame renders a message and no form field is present
+- @e2e exclude covered by PortalEmbedControllerTest::testADisallowedOriginIsRefusedBeforeTheFormIsRead (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: The refusal reads no schema
@@ -61,12 +63,14 @@ submission to arrive.
 - **WHEN** a visitor submits it
 - **THEN** a case is created through the contribution contract
 - **AND** the submission records the origin it came from
+- @e2e exclude covered by PortalEmbedControllerTest::testASubmissionRecordsTheOriginItCameFrom (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: Validation is the schema's, not the frame's
 - **GIVEN** a form whose schema requires a postcode
 - **WHEN** a visitor submits without one
 - **THEN** the submission is refused with the schema's message and no case is created
+- @e2e exclude covered by PortalEmbedControllerTest::testValidationIsTheSchemasNotTheFrames (phpunit)
 
 #### Scenario: A burst from one origin is throttled
 - **GIVEN** an embedded form under a burst of submissions from one origin
@@ -89,9 +93,11 @@ authenticating inside the frame.
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: An identified intake redirects rather than logs in
+@e2e exclude covered by tests/Unit/Controller/PortalEmbedControllerTest.php::testAnIdentifiedIntakeLinksToThePortalRatherThanLoggingIn (phpunit)
 - **GIVEN** a form whose portal requires an identified submission
 - **WHEN** a visitor opens the embed
 - **THEN** the frame offers a link to the portal's own page and renders no login field
+- @e2e exclude covered by PortalEmbedControllerTest::testAnIdentifiedIntakeLinksToThePortalRatherThanLoggingIn (phpunit)
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 ### Requirement: Nothing in the frame carries a session (REQ-EIF-005)

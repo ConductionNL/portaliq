@@ -1803,6 +1803,8 @@ class CitizenCaseControllerTest extends TestCase {
 		$amend = $this->controller(caseType: $caseType, fields: ['omschrijving' => 'een bedrijfspand'], collections: $closing)
 			->amend('zaken', 'zaak', self::CASE_ID);
 		$this->assertSame(Http::STATUS_CONFLICT, $amend->getStatus());
+		$this->assertSame('amendment-window-closed', $amend->getData()['error']);
+		$this->assertSame('This case is not open for changes from the portal.', $amend->getData()['message']);
 		$this->assertSame([], $this->writes);
 	}//end testACaseItsCollectionMarksClosedHasEnded()
 

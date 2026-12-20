@@ -64,6 +64,9 @@ class PortalThemeControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame('contrast', $response->getData()['error']);
+		// The failing tokens come back with the refusal, so the widget can
+		// name them before "Use it anyway".
+		$this->assertSame([['token' => '--x']], $response->getData()['verdict']['findings']);
 	}//end testARefusedSetIs422WithTheReason()
 
 	public function testTheConfirmationIsPassedOn(): void {
