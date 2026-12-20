@@ -51,8 +51,8 @@ function stringOr(value) {
 	return typeof value === 'string' ? value : ''
 }
 
-/** How a field figure folds its rows: average a number, or the next date. */
-const AGGREGATES = ['mean', 'soonest']
+/** How a field figure folds its rows: average or add up a number, or the next date. */
+const AGGREGATES = ['mean', 'sum', 'soonest']
 
 /** How a field figure writes its number: `bytes` as kB, MB, GB or TB. */
 const FORMATS = ['bytes']
@@ -81,6 +81,7 @@ export function sourceOf(source) {
 		field,
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
+		prefix: textOf(source.prefix),
 		suffix: textOf(source.suffix),
 		format: formatOf(source, field),
 		where: whereOf(source.where),
@@ -233,6 +234,28 @@ function meanOf(source, { rows, locale }) {
 	const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length
 	return (
 		meanText(mean, { decimals: source.decimals ?? 0, locale })
+		+ (source.suffix || '')
+	)
+}
+
+/**
+ * The total of a number field over the rows, in the page language with the
+ * source's decimals, prefix and suffix ("€ 4.840"), or null without numbers,
+ * so no open invoice shows the calm empty value rather than a zero.
+ *
+ * @param {object} source The figure's source.
+ * @param {{rows: Array<object>, locale: string}} reading The rows and the page language.
+ * @return {string|null} The value.
+ */
+function sumOf(source, { rows, locale }) {
+	const numbers = numbersIn(rows, source.field)
+	if (numbers.length === 0) {
+		return null
+	}
+	const total = numbers.reduce((sum, value) => sum + value, 0)
+	return (
+		(source.prefix || '')
+		+ meanText(total, { decimals: source.decimals ?? 0, locale })
 		+ (source.suffix || '')
 	)
 }
@@ -442,9 +465,12 @@ function isReadable(source, read) {
  * @return {string|null} The mean or the soonest date, null when there is none.
  */
 function foldedValue(source, { rows, locale, now }) {
-	return source.aggregate === 'mean'
-		? meanOf(source, { rows, locale })
-		: soonestOf(source, { rows, locale, now })
+	if (source.aggregate === 'soonest') {
+		return soonestOf(source, { rows, locale, now })
+	}
+	return source.aggregate === 'sum'
+		? sumOf(source, { rows, locale })
+		: meanOf(source, { rows, locale })
 }
 
 /**

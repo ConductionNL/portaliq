@@ -236,6 +236,23 @@ test('a mean figure averages a number field over the matching rows, in the page 
 	assert.equal(figureValueOf(figure, [{ uptimePercent: null }], false, 'nl').known, false)
 })
 
+test('a sum figure adds up a number field over the matching rows, with its prefix', () => {
+	const [figure] = figuresIn([{
+		label: 'Facturen',
+		empty: 'Geen open facturen',
+		source: { app: 'shillinq', collection: 'salesInvoices', field: 'netAmount', aggregate: 'sum', prefix: '€ ', where: { field: 'lifecycleState', in: ['issued', 'overdue', 'disputed'] } },
+	}], 'nl')
+	const invoices = [
+		{ lifecycleState: 'paid', netAmount: 4840 },
+		{ lifecycleState: 'issued', netAmount: 4840 },
+		{ lifecycleState: 'overdue', netAmount: '1210.5' },
+		{ lifecycleState: 'issued', netAmount: null },
+	]
+	assert.deepEqual(figureValueOf(figure, invoices.slice(0, 2), false, 'nl'), { value: '€ 4.840', known: true })
+	assert.equal(figureValueOf(figure, invoices, false, 'en').value, '€ 6,051')
+	assert.deepEqual(figureValueOf(figure, [invoices[0]], false, 'nl'), { value: 'Geen open facturen', known: false })
+})
+
 test('a soonest figure shows the earliest date still to come, among the matching rows', () => {
 	const [figure] = figuresIn([{
 		label: 'Volgende update',
@@ -258,7 +275,8 @@ test('a soonest figure shows the earliest date still to come, among the matching
 
 test('an aggregate only stands beside a field, and an unknown one is dropped', () => {
 	assert.equal(sourceOf({ collection: 'c', aggregate: 'mean' }).aggregate, '')
-	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'total' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, 'sum')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
 })
