@@ -272,6 +272,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -1008,6 +1019,15 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "slug",
+                                    "title"
+                                ],
+                                "hash": "f847a75b14b6052dc00105a940d0f4674f6a7a8a"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -1738,6 +1758,15 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "slug",
+                                    "theme"
+                                ],
+                                "hash": "3cc297f28190fa4e174c6a0dbdeb08039b5c8e1a"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -4488,6 +4517,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -5176,6 +5216,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -5871,6 +5922,17 @@
                     "form": [],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "menu": {
                             "1 Hoofd": {
                                 "fields": [
@@ -6567,6 +6629,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -7177,6 +7250,17 @@
                     "form": [],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "menu": {
                             "1 Hoofd": {
                                 "fields": [
@@ -7755,6 +7839,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [
@@ -8350,6 +8445,17 @@
                     ],
                     "sharedBlock": [],
                     "installed": {
+                        "portal": {
+                            "demo": {
+                                "fields": [
+                                    "headerSearch",
+                                    "slug",
+                                    "theme",
+                                    "title"
+                                ],
+                                "hash": "f863582d70caa824651f265d4ec7be5a5e6413e6"
+                            }
+                        },
                         "form": {
                             "aanmelden": {
                                 "fields": [

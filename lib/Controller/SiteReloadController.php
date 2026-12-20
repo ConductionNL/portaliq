@@ -7,6 +7,8 @@
  * needs no shell on the instance to bring a newer definition in.
  *
  *   POST /api/sites/{portal}/reload   reload; objects staff edited are kept
+ *                                     body `{"apply": ["closed", ...]}` takes the
+ *                                     named portal settings from the shipped file
  *
  * @category Controller
  * @package  OCA\Portaliq\Controller
@@ -41,6 +43,16 @@ use OCP\IRequest;
  */
 class SiteReloadController extends Controller {
 	/**
+	 * The answer to a request whose `unrecorded` or `apply` is not understood.
+	 */
+	private const REFUSED = 'unrecorded is keep or replace; apply is a list of setting paths such as closed or residentMenu.onlyDeclared.';
+
+	/**
+	 * A setting path: names of letters, digits, `_` and `-`, joined by dots.
+	 */
+	private const SETTING_PATH = '/^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$/';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest         $request The request.
@@ -64,10 +76,17 @@ class SiteReloadController extends Controller {
 	 * and listed under `unrecorded`, until the request says `unrecorded=replace`
 	 * after the administrator saw that list.
 	 *
+	 * A kept portal object is answered under `portal.differs` with the declared
+	 * settings whose stored value differs from the shipped one; the settings
+	 * named in `apply` (dotted paths such as `residentMenu.onlyDeclared`) take
+	 * the shipped value and are answered under `portal.applied`.
+	 *
+	 * The body's `apply` is read from the request (see modeOf).
+	 *
 	 * @param string $portal     The portal's slug.
 	 * @param string $unrecorded `keep` (default) or `replace`.
 	 *
-	 * @return JSONResponse `{ success, status, site, replaced, edited, unrecorded }`.
+	 * @return JSONResponse `{ success, status, site, replaced, edited, unrecorded, portal }`.
 	 *
 	 * @auth admin-only The same right that installs a site in the setup wizard.
 	 *
@@ -75,11 +94,11 @@ class SiteReloadController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(PortaliqAdmin::class)]
 	public function reload(string $portal, string $unrecorded='keep'): JSONResponse {
-		if (in_array($unrecorded, ['keep', 'replace'], true) === false) {
-			return new JSONResponse(data: ['success' => false, 'message' => 'unrecorded is keep or replace.'], statusCode: Http::STATUS_BAD_REQUEST);
+		$mode = $this->modeOf(unrecorded: $unrecorded);
+		if ($mode === null) {
+			return new JSONResponse(data: ['success' => false, 'message' => self::REFUSED], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: $unrecorded === 'replace');
 		$report = $this->sites->reload(portal: $portal, mode: $mode);
 		if ($report['status'] === ExampleSiteSetup::UNKNOWN) {
 			return new JSONResponse(data: ['success' => false, 'message' => 'No shipped site defines this portal.'], statusCode: Http::STATUS_NOT_FOUND);
@@ -91,4 +110,57 @@ class SiteReloadController extends Controller {
 
 		return new JSONResponse(data: ['success' => $report['ok']] + $report);
 	}//end reload()
+
+	/**
+	 * The reload the request asks for; null when `unrecorded` or `apply` is not understood.
+	 *
+	 * @param string $unrecorded `keep` or `replace`.
+	 *
+	 * @return ExampleSiteReloadMode|null
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	private function modeOf(string $unrecorded): ?ExampleSiteReloadMode {
+		$paths = $this->settingPaths(apply: $this->request->getParam('apply', []));
+		if ($paths === null || in_array($unrecorded, ['keep', 'replace'], true) === false) {
+			return null;
+		}
+
+		return new ExampleSiteReloadMode(replacesUnrecorded: $unrecorded === 'replace', apply: $paths);
+	}//end modeOf()
+
+	/**
+	 * The `apply` list as setting paths; null when it is not a list of paths.
+	 *
+	 * @param mixed $apply The request value.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	private function settingPaths(mixed $apply): ?array {
+		if (is_array($apply) === false || array_is_list($apply) === false) {
+			return null;
+		}
+
+		$paths = array_filter($apply, [$this, 'isSettingPath']);
+		if (count($paths) !== count($apply)) {
+			return null;
+		}
+
+		return array_values(array_unique($paths));
+	}//end settingPaths()
+
+	/**
+	 * Whether a value is one setting path, such as `residentMenu.onlyDeclared`.
+	 *
+	 * @param mixed $path The value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	private function isSettingPath(mixed $path): bool {
+		return is_string($path) === true && preg_match(self::SETTING_PATH, $path) === 1;
+	}//end isSettingPath()
 }//end class

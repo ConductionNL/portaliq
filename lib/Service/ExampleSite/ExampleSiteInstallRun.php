@@ -78,6 +78,23 @@ final class ExampleSiteInstallRun {
 	public array $unrecorded = [];
 
 	/**
+	 * The portal settings, as dotted paths, a reload takes from the shipped
+	 * declaration although the stored portal was edited or is unrecorded.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $apply = [];
+
+	/**
+	 * What a reload found on a kept portal: the declared settings that
+	 * `differs` from the shipped ones, those it `applied` and those it
+	 * `skipped` (not declared, or the write failed).
+	 *
+	 * @var array{differs: array<int, string>, applied: array<int, string>, skipped: array<int, string>}
+	 */
+	public array $portalSettings = ['differs' => [], 'applied' => [], 'skipped' => []];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $site   The declaration; its pages change once the forms are installed.
