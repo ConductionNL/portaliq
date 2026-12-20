@@ -130,6 +130,7 @@ test.describe('partner-tasks-in-the-portal', () => {
 		expect(body.subjectRef).toBeTruthy()
 
 		// The partner's own surface: their task, and not the resident's.
+		// @e2e partner-tasks-in-the-portal::a-partner-sees-its-own-tasks-and-nothing-else
 		const partnerToken = await bearerFor(
 			request,
 			body.subjectRef as string,
