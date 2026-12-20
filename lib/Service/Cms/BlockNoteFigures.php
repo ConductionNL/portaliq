@@ -87,6 +87,7 @@ final class BlockNoteFigures {
 			'since'   => $this->countSince(...),
 			'average' => $this->countAverage(...),
 			'mean'    => $this->countMean(...),
+			'within'  => $this->countWithin(...),
 		];
 
 		$one = [];
@@ -168,6 +169,29 @@ final class BlockNoteFigures {
 
 		return ['from' => $part['from'], 'to' => $part['to']];
 	}//end countAverage()
+
+	/**
+	 * A count's `within` part: `{from, to, minutes}`, or null when malformed
+	 * (board conduction/PtTickets "Je afspraken": the share answered in time).
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 *
+	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 */
+	private function countWithin(mixed $part): ?array {
+		if (is_array($part) === false
+			|| $this->isFieldValue(value: ($part['from'] ?? null)) === false
+			|| $this->isFieldValue(value: ($part['to'] ?? null)) === false
+			|| is_int(($part['minutes'] ?? null)) === false
+			|| $part['minutes'] < 1
+		) {
+			return null;
+		}
+
+		return ['from' => $part['from'], 'to' => $part['to'], 'minutes' => $part['minutes']];
+	}//end countWithin()
 
 	/**
 	 * A count's `mean` part: `{field}`, or null when malformed.

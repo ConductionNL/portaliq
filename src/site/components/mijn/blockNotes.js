@@ -1394,18 +1394,42 @@ function withLineShape(out, { display, lines }) {
 }
 
 /**
- * A row of a `rows` note: the head, the words beside it and, after a second
- * ` | `, a short line under both (board conduction/PtTickets "Je afspraken":
- * "Eerste reactie", "< 4 uur", "Gemiddeld 1u 40 deze maand").
+ * A row of a `rows` note: the head, the words beside it, after a second
+ * ` | ` a short line under both and, after a third, the row's meter (board
+ * conduction/PtTickets "Je afspraken": "Eerste reactie", "< 4 uur",
+ * "Gemiddeld 1u 40 deze maand", "{onTime}").
  *
  * @param {string} line A line, possibly with ` | `.
- * @return {{head: string, sub: string, note?: string}} The words before the first ` | `, between it and the next, and after that.
+ * @return {{head: string, sub: string, note?: string, meter?: string}} The parts of the line.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
  */
 function splitLine(line) {
-	const [head, sub = '', ...rest] = line.split(' | ')
-	const note = rest.join(' | ').trim()
-	return { head: head.trim(), sub: sub.trim(), ...(note ? { note } : {}) }
+	const [head, sub = '', note = '', ...rest] = line.split(' | ')
+	const meter = rest.join(' | ').trim()
+	return {
+		head: head.trim(),
+		sub: sub.trim(),
+		...(note.trim() ? { note: note.trim() } : {}),
+		...(meter ? { meter } : {}),
+	}
+}
+
+/**
+ * A row meter's percentage: its filled words when they read as one whole
+ * or decimal percentage from 0 to 100 ("92%", "99,9%"), else null, so a
+ * meter it cannot vouch for ('–', no data) draws no bar.
+ *
+ * @param {string|undefined} meter The row's filled meter words.
+ * @return {number|null} The percentage, or null.
+ * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ */
+export function meterPercent(meter) {
+	const match = /^(\d{1,3}(?:[.,]\d+)?)\s*%$/.exec(String(meter ?? '').trim())
+	if (!match) {
+		return null
+	}
+	const value = Number(match[1].replace(',', '.'))
+	return value >= 0 && value <= 100 ? value : null
 }
 
 /**
@@ -1515,6 +1539,14 @@ const COUNT_PARTS = {
 			? { from: average.from, to: average.to }
 			: null,
 	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+	within: (within) =>
+		within
+		&& isField(within.from)
+		&& isField(within.to)
+		&& Number.isInteger(within.minutes)
+		&& within.minutes >= 1
+			? { from: within.from, to: within.to, minutes: within.minutes }
+			: null,
 }
 
 /**
@@ -1618,6 +1650,34 @@ export function averageMinutes(rows, average, count, today) {
 }
 
 /**
+ * The share of a count's rows done in time: of the rows that hold both
+ * `within.from` and `within.to` (`to` not before `from`), the whole
+ * percentage whose `to` came at most `within.minutes` after `from`; null when
+ * no row holds both (board conduction/PtTickets "Je afspraken").
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{from: string, to: string, minutes: number}} within The two moments and the limit.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @return {number|null} The percentage 0 to 100, or null.
+ * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+ */
+export function withinShare(rows, within, count, today) {
+	const spans = rowsOf(rows, { count, today })
+		.map(
+			(row) =>
+				Date.parse(String(row?.[within.to] ?? ''))
+				- Date.parse(String(row?.[within.from] ?? '')),
+		)
+		.filter((span) => Number.isFinite(span) && span >= 0)
+	if (spans.length === 0) {
+		return null
+	}
+	const inTime = spans.filter((span) => span <= within.minutes * 60000).length
+	return Math.round((inTime / spans.length) * 100)
+}
+
+/**
  * Minutes as the board writes a reply time: "1u 40" (nl), "1h 40", "35 min"
  * under an hour, "2d 3u" from a day; '–' when nothing was measured.
  *
@@ -1700,6 +1760,10 @@ export function meanText(rows, mean, count, today, locale = '') {
  * @return {string} The text.
  */
 function countValue(count, rows, today, locale) {
+	if (count.within) {
+		const share = withinShare(rows, count.within, count, today)
+		return share === null ? '–' : `${share}%`
+	}
 	if (count.mean) {
 		return meanText(rows, count.mean, count, today, locale)
 	}
