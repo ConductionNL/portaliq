@@ -180,9 +180,7 @@ import {
 	heroNotice,
 	heroPopularLinks,
 } from '../lib/blockProps.js'
-import { runtimeConfig } from '../lib/contentApi.js'
-import { linkAddress } from '../lib/shellData.js'
-import { addressOfRoute } from '../lib/siteAddress.js'
+import { blockLinkAddress } from '../lib/siteLink.js'
 import { loaders } from '../widgets/loaders.js'
 
 /**
@@ -477,16 +475,7 @@ export default {
 		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-block-link-to-a-site-page-carries-the-sites-own-address
 		 */
 		addressFor(href) {
-			if (typeof window === 'undefined') {
-				return href
-			}
-			return linkAddress(href, (route) =>
-				addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString(),
-			)
+			return blockLinkAddress(href)
 		},
 
 		/**

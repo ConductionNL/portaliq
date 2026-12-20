@@ -865,7 +865,8 @@ import {
 	myCasesAddress,
 	overviewAddress,
 } from '../lib/myCasesAddress.js'
-import { addressOfRoute, routeOfLocation } from '../lib/siteAddress.js'
+import { routeOfLocation } from '../lib/siteAddress.js'
+import { formLinkAddress } from '../lib/siteLink.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
@@ -894,7 +895,7 @@ import { inLanguage } from './forms/formLanguage.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
-import { asideCards, linkAddress, statementsHere } from './forms/linkedText.js'
+import { asideCards, statementsHere } from './forms/linkedText.js'
 import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
@@ -1700,13 +1701,7 @@ export default {
 			) {
 				out.back = {
 					label: String(back.label).trim(),
-					href: linkAddress(String(back.href), (route) =>
-						addressOfRoute(
-							route,
-							globalThis.location?.href ?? '',
-							runtimeConfig(),
-						).toString(),
-					),
+					href: formLinkAddress(String(back.href)),
 				}
 			}
 			return out

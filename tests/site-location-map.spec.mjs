@@ -97,7 +97,11 @@ test('a place link to a site route takes the site address', () => {
 	const source = read('src/site/widgets/nlLocationMap/NlLocationMap.vue')
 	assert.match(source, /:href="addressFor\(link\.href\)"/)
 	assert.doesNotMatch(source, /:href="link\.href"/)
-	assert.match(source, /linkAddress\(href, \(route\) =>\s*addressOfRoute\(/)
+	assert.match(source, /return blockLinkAddress\(href\)/)
+	assert.match(
+		read('src/site/lib/siteLink.js'),
+		/linkAddress\(href, \(route\) => addressFrom\(route, window\.location\.href\)\)/,
+	)
 })
 
 // T04: the gaps the live check found next to LocationsMap.
