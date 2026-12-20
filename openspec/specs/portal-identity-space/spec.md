@@ -210,6 +210,7 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a signed-in guardian on "My account"
 - **WHEN** she types a wrong code, an expired one, or one that was used
 - **THEN** she reads one sentence, that the code is not right or no longer valid
+- @e2e exclude covered by WaitingAccountInvitationTest::testAWrongCodeCountsAndFiveLockTheAccount and WaitingAccountInvitationTest::testACodeWorksOnceAndExpiresLikeALink and PortalAccountClaimControllerTest::testEveryDeadSecretGetsTheSameAnswer (phpunit) and tests/claim-invitation.spec.mjs 'a typed code has its own sentences, and shares the lock and trust sentences' (node)
 
 #### Scenario: A new link ends the code
 - **GIVEN** a `pending` account with a code
