@@ -19,6 +19,16 @@
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen en contract",
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"actions": [
+					{
+						"route": "/bestellen",
+						"label": "Pakket wijzigen",
+						"labels": {
+							"en": "Change package"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices and contract",
