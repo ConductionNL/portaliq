@@ -86,6 +86,7 @@
 
 <script>
 import { fetchSharedDossier } from '../lib/sharedDossier.js'
+import { publicAnswerPage } from './publicAnswerPage.js'
 
 /**
  * The public page behind a shared dossier link (hydra `woo-citizen-journey`
@@ -98,26 +99,14 @@ import { fetchSharedDossier } from '../lib/sharedDossier.js'
 export default {
 	name: 'SharedDossierPage',
 
+	mixins: [publicAnswerPage],
+
 	props: {
 		/** The share token from the route, or '' for a malformed one. */
 		token: { type: String, default: '' },
-		/** The translator. */
-		t: { type: Function, required: true },
-		/** `fetch`, or a stand-in in a test. */
-		fetchImpl: { type: Function, default: null },
-		/** The Nextcloud instance root opencatalogi is reached under. */
-		instanceRoot: { type: String, default: '/index.php' },
-		/** The answer to start from, for a server render or a test. */
-		initialAnswer: { type: Object, default: null },
 	},
 
 	emits: ['loaded'],
-
-	data() {
-		return {
-			answer: this.initialAnswer,
-		}
-	},
 
 	computed: {
 		/**
@@ -145,18 +134,6 @@ export default {
 		},
 	},
 
-	/**
-	 * Read the dossier unless an answer was handed in.
-	 *
-	 * @return {void}
-	 * @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
-	 */
-	mounted() {
-		if (this.answer === null) {
-			this.load()
-		}
-	},
-
 	methods: {
 		/**
 		 * Read the shared dossier and tell the shell its title.
@@ -169,7 +146,7 @@ export default {
 			const token = this.token
 			const answer = await fetchSharedDossier(
 				token,
-				this.fetchImpl || ((url, init) => window.fetch(url, init)),
+				this.fetcher(),
 				this.instanceRoot,
 			)
 			if (token !== this.token) {
