@@ -111,7 +111,8 @@
 			"--nldesign-website-footer-cta-padding-block": "0px",
 			"--nldesign-website-footer-cta-padding-inline": "20px",
 			"--nldesign-website-footer-cta-hover-background": "#ffc200",
-			"--nldesign-website-footer-cta-hover-color": "#143462"
+			"--nldesign-website-footer-cta-hover-color": "#143462",
+			"--nldesign-website-footer-padding-block-start": "48px"
 		},
 		"texts": {
 			"en": {

@@ -191,4 +191,6 @@ test('the designed footer button reads its fill from tokens, and mijn-commongrou
 	assert.equal(tokens['--nldesign-website-footer-cta-color'], '#143462')
 	assert.equal(tokens['--nldesign-website-footer-cta-font-weight'], '700')
 	assert.equal(tokens['--nldesign-website-footer-cta-min-height'], '44px')
+	// The column titles stand 52px under the footer's top (a 4px seam, then 48px), as on the board.
+	assert.equal(tokens['--nldesign-website-footer-padding-block-start'], '48px')
 })
