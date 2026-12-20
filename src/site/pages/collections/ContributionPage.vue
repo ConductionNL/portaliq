@@ -1626,9 +1626,21 @@ export default {
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
-		/** Whether the page draws a side column. */
+		/**
+		 * Whether the page draws a side column: only beside a main part. A page
+		 * that holds nothing but its aside (an overview block placed in the
+		 * overview's own side column, board conduction/PtHome) is one column,
+		 * else its content sat in a third of the block beside an empty two
+		 * thirds.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
 		hasAside() {
-			return this.parts.some((part) => part.place === 'aside')
+			return (
+				this.parts.some((part) => part.place === 'aside')
+				&& this.parts.some((part) => part.place === 'main')
+			)
 		},
 
 		/**
@@ -3665,8 +3677,14 @@ export default {
 	min-width: 24px;
 	padding: 0 8px;
 	border-radius: 999px;
-	background: var(--utrecht-color-grey-90, #eef0f3);
-	font-size: 13px;
+	/* A set may tint the count (board conduction/PtTickets: primary light). */
+	background: var(
+		--nldesign-website-tab-count-background,
+		var(--utrecht-color-grey-90, #eef0f3)
+	);
+	color: var(--nldesign-website-tab-count-color, inherit);
+	font-size: var(--nldesign-website-tab-count-font-size, 13px);
+	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
 	line-height: 22px;
 	text-align: center;
 }

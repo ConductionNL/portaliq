@@ -1029,6 +1029,24 @@ export default {
 	min-width: 0;
 }
 
+/*
+ * On a tinted page ground the board draws every overview block in the two
+ * columns as a card (conduction/PtHome: Je omgeving, Open tickets, Volgende
+ * stap, Berichten, Je team). A set gives the card its ground, border, radius
+ * and padding; unset, the blocks stand on the page as before. The block is
+ * the surface, so a table inside it does not draw a card of its own.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared {
+	--nldesign-website-collection-table-border-width: 0px;
+	--nldesign-website-collection-table-padding-inline: 0px;
+	padding-block: var(--nldesign-website-overview-card-padding-block, 0);
+	padding-inline: var(--nldesign-website-overview-card-padding-inline, 0);
+	border: var(--nldesign-website-overview-card-border-width, 0) solid
+		var(--nldesign-website-overview-card-border-color, transparent);
+	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
+	background: var(--nldesign-website-overview-card-background, transparent);
+}
+
 .pq-mijn-home__note {
 	margin-block: var(--utrecht-space-block-sm, 0.5rem) 0;
 	color: var(--utrecht-document-subtle-color, inherit);

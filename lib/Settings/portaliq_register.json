@@ -6185,7 +6185,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
@@ -6193,7 +6193,8 @@
                             "emailField": {"type": "string", "description": "The contact field holding the e-mail address.", "title": "Email field"},
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
-                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"}
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
                         },
                         "example": {
                             "app": "pipelinq",

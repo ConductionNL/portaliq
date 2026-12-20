@@ -104,7 +104,22 @@
 			"--nldesign-website-account-figure-border-color": "#e3e3e3",
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-padding-block": "24px",
-			"--nldesign-website-account-figure-padding-inline": "24px"
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#e3e3e3",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-padding-block": "20px",
+			"--nldesign-website-overview-card-padding-inline": "24px"
 		},
 		"texts": {
 			"en": {
