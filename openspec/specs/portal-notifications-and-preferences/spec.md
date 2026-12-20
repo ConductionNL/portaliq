@@ -162,6 +162,7 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the bookings rule with a Dutch message for `acknowledged` reading "De leerkracht heeft uw gesprekstijd bevestigd: {startsAt|datetime}, met {teacherName}."
 - **WHEN** the teacher acknowledges the booking for 13 October 2026 at 18:00 with J. de Vries, on a portal whose language is Dutch
 - **THEN** the message body reads "De leerkracht heeft uw gesprekstijd bevestigd: 13-10-2026 18:00, met J. de Vries."
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold (phpunit)
 
 #### Scenario: A decline carries the teacher's note
 - **GIVEN** a message for `declined` with `{declineNote}`
