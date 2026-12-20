@@ -82,17 +82,17 @@ export function resetAddress(href) {
  */
 export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
 	try {
-		const response = await fetchImpl(url, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ portal, email }),
-		})
+		const body = JSON.stringify({ portal, email })
+		const response = await fetchImpl(url, { ...JSON_POST, body })
 		return response.ok
 	} catch {
 		return false
 	}
 }
+
+/** The request a JSON post to this app sends, without its body. */
+const JSON_POST = Object.freeze({
+	method: 'POST',
+	credentials: 'same-origin',
+	headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+})
