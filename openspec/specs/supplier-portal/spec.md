@@ -512,6 +512,7 @@ the ID token's `iss` to equal the configured `issuer`. A `discoveryUrl` that is 
 - **GIVEN** a `digid` provider with `issuer` `http://localhost:8180/realms/demo` and `discoveryUrl` `http://keycloak:8080/realms/demo/.well-known/openid-configuration`
 - **WHEN** a login starts
 - **THEN** portaliq fetches the discovery document from the `keycloak:8080` address, sends the browser to the authorization endpoint that document announces, and accepts only an ID token whose `iss` is `http://localhost:8180/realms/demo`
+- @e2e exclude covered by OidcClientServiceTest::testDiscoverFetchesFromTheDiscoveryUrlWhenGiven and OidcClientServiceTest::testWrongIssuerIsRejected (phpunit)
 
 #### Scenario: A malformed discovery address is ignored
 
