@@ -4657,6 +4657,10 @@ OC.L10N.register(
         "Replace objects without a record?": "Onderdelen zonder vastlegging vervangen?",
         "Replace": "Vervangen",
         "Keep them": "Laten staan",
+        "Take the shipped portal settings?": "Instellingen van het ontwerp overnemen?",
+        "These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.": "Deze instellingen van het portaal wijken af van het ontwerp: {settings}. Overnemen overschrijft wat hier is ingesteld.",
+        "Take shipped settings": "Instellingen overnemen",
+        "Keep mine": "Mijn instellingen houden",
         "Design loaded again: {replaced} replaced, {edited} kept because they were changed.": "Ontwerp opnieuw geladen: {replaced} vervangen, {edited} laten staan omdat ze zijn aangepast.",
         "Only an administrator may load the shipped design again.": "Alleen een beheerder kan het meegeleverde ontwerp opnieuw laden.",
         "This portal has no shipped design.": "Dit portaal heeft geen meegeleverd ontwerp.",
@@ -4716,7 +4720,8 @@ OC.L10N.register(
         "Where the link goes: a path on this site or a full address.": "Waar de link heen gaat: een pad op deze site of een volledig adres.",
         "Who gives a visitor an account.": "Wie een bezoeker een account geeft.",
         "Wordmark": "Woordmerk",
-        "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed laat de grond van het vlak de hele inlogpagina vullen, met de woorden laag links, de formulierkaart rechts op de grond en het lichte logo van de set linksboven. Leeg houdt het vlak als de helft van de pagina."
+        "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed laat de grond van het vlak de hele inlogpagina vullen, met de woorden laag links, de formulierkaart rechts op de grond en het lichte logo van de set linksboven. Leeg houdt het vlak als de helft van de pagina.",
+        "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").": "Toont welk deel van de getelde rijen met beide momenten `to` hoogstens `minutes` na `from` had, als heel percentage (\"92%\"), '–' als geen rij beide heeft. Een `rows`-notitie tekent het vierde deel van een regel dat als percentage leest als balk (board conduction/PtTickets \"Je afspraken\")."
     },
     "nplurals=2; plural=(n != 1);"
 )

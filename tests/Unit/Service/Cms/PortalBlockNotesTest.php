@@ -644,4 +644,36 @@ class PortalBlockNotesTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
 	}//end testANoteKeepsItsWellFormedCounts()
+
+	/**
+	 * A `within` count keeps its two moments and a positive whole number of
+	 * minutes; one without minutes or with zero is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 */
+	public function testANoteKeepsAWellFormedWithinCount(): void {
+		$notes = (new PortalBlockNotes())->project(
+			[
+				[
+					'collection' => 'clientRequests',
+					'display'    => 'rows',
+					'title'      => 'Je afspraken',
+					'text'       => 'Eerste reactie | < 4 uur | Gemiddeld deze maand | {onTime}',
+					'counts'     => [
+						'onTime'    => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 240]],
+						'noLimit'   => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt']],
+						'zeroLimit' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 0]],
+						'textLimit' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => '240']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['onTime' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 240]]],
+			actual: $notes[0]['counts']
+		);
+	}//end testANoteKeepsAWellFormedWithinCount()
 }//end class

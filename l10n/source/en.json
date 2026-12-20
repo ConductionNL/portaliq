@@ -4573,6 +4573,10 @@
         "Replace objects without a record?": "Replace objects without a record?",
         "Replace": "Replace",
         "Keep them": "Keep them",
+        "Take the shipped portal settings?": "Take the shipped portal settings?",
+        "These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.": "These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.",
+        "Take shipped settings": "Take shipped settings",
+        "Keep mine": "Keep mine",
         "Design loaded again: {replaced} replaced, {edited} kept because they were changed.": "Design loaded again: {replaced} replaced, {edited} kept because they were changed.",
         "Only an administrator may load the shipped design again.": "Only an administrator may load the shipped design again.",
         "This portal has no shipped design.": "This portal has no shipped design.",
@@ -4635,7 +4639,8 @@
         "Where the link goes: a path on this site or a full address.": "Where the link goes: a path on this site or a full address.",
         "Who gives a visitor an account.": "Who gives a visitor an account.",
         "Wordmark": "Wordmark",
-        "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."
+        "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.",
+        "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").": "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\")."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
