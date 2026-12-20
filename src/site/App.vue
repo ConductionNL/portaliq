@@ -673,6 +673,7 @@ import {
 import {
 	accountCrumbs,
 	accountRedirect,
+	keepsStartAddress,
 	loggedInAs,
 	pillLabel,
 	startRedirect,
@@ -746,6 +747,7 @@ import { authenticationIn } from './lib/signInText.js'
 import {
 	addressAfterMove,
 	addressOfRoute,
+	namesNoRoute,
 	routeOfLocation,
 	splitRoute,
 } from './lib/siteAddress.js'
@@ -3007,6 +3009,17 @@ export default {
 		 */
 		replaceRoute(route) {
 			this.route = route
+			// A portal without a public start keeps its bare address: `/`
+			// shows the sign-in, and the overview after it, without `?route=`.
+			if (
+				keepsStartAddress(this.site, {
+					bareAddress: namesNoRoute(window.location, runtimeConfig()),
+					route,
+				})
+			) {
+				this.applyDocumentTitle()
+				return
+			}
 			const url = addressAfterMove(
 				route,
 				window.location.href,

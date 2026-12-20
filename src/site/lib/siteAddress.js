@@ -138,6 +138,27 @@ export function routeOfLocation(location, config) {
 }
 
 /**
+ * Whether a browser location names no route of its own: no `?route=` and no
+ * page path, the bare address of the site. A host's landing page does not
+ * count: it is what the bare address opens, not something the address names.
+ *
+ * @param {{pathname: string, search: string}} location The browser location.
+ * @param {object} config The runtime config.
+ * @return {boolean} True on the bare address.
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ */
+export function namesNoRoute(location, config) {
+	if (explicitRoute(location.search)) {
+		return false
+	}
+	const addressing = addressingOf(config, location.pathname)
+	return (
+		routeOfPath(addressing.root ? location.pathname : addressing.longRest)
+		=== '/'
+	)
+}
+
+/**
  * @param {string} search The query string of the location.
  * @return {string} The route `?route=` names, with a leading slash, or ''.
  */
