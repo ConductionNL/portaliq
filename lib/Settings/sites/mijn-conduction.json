@@ -180,10 +180,10 @@
 			"--nldesign-website-nav-margin-inline-end": "auto",
 			"--nldesign-website-secondary-action-background": "#ffffff",
 			"--nldesign-website-collection-table-background": "#ffffff",
-			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-width": "0",
 			"--nldesign-website-collection-table-border-color": "#b6c2dd",
 			"--nldesign-website-collection-table-border-radius": "6px",
-			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-padding-inline": "0",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
 			"--nldesign-website-account-panel-border-color": "#b6c2dd",
@@ -196,7 +196,15 @@
 			"--nldesign-website-tab-count-background": "#dce3f0",
 			"--nldesign-website-tab-count-color": "#152d5c",
 			"--nldesign-website-tab-count-font-size": "12px",
-			"--nldesign-website-tab-count-font-weight": "700"
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-note-row-columns": "1fr auto",
+			"--nldesign-website-note-row-sub-justify": "end",
+			"--nldesign-website-note-row-sub-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-collection-card-background": "#ffffff",
+			"--nldesign-website-collection-card-border-width": "1px",
+			"--nldesign-website-collection-card-border-color": "#b6c2dd",
+			"--nldesign-website-collection-card-border-radius": "6px",
+			"--nldesign-website-collection-card-padding": "16px"
 		},
 		"texts": {
 			"en": {
@@ -1239,7 +1247,8 @@
 					"lines": {
 						"en": "{from} to {to} of {total} tickets"
 					}
-				}
+				},
+				"heading": false
 			},
 			{
 				"type": "action",

@@ -465,134 +465,163 @@
 								}}</span>
 							</button>
 						</div>
-						<!-- The search and the choice filters stand on one row, the
+						<!-- The filters, the table and its pages share one card when
+						     the set frames it (board conduction/PtTickets); the tabs
+						     stand over it on the page ground. -->
+						<div class="pq-contribution-page__table-card">
+							<!-- The search and the choice filters stand on one row, the
 						     filters after the search (board conduction/PtTickets:
 						     search, Alle apps, Prioriteit); they wrap on a phone. -->
-						<div
-							v-if="
-								(item.block.search || item.block.filters)
-								&& groupsOf(item).length === 0
-							"
-							class="pq-contribution-page__table-tools"
-							data-testid="contribution-page-table-tools">
-							<!-- A search field over the rows (blockLayout `search`, board
-					     conduction/PtTickets 'Zoek in tickets'). -->
 							<div
 								v-if="
-									item.block.search && groupsOf(item).length === 0
+									(item.block.search || item.block.filters)
+									&& groupsOf(item).length === 0
 								"
-								class="pq-contribution-page__search"
-								role="search">
-								<input
-									type="search"
-									class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-									:aria-label="item.block.search.label"
-									:placeholder="
-										item.block.search.placeholder
-										|| item.block.search.label
+								class="pq-contribution-page__table-tools"
+								data-testid="contribution-page-table-tools">
+								<!-- A search field over the rows (blockLayout `search`, board
+					     conduction/PtTickets 'Zoek in tickets'). -->
+								<div
+									v-if="
+										item.block.search
+										&& groupsOf(item).length === 0
 									"
-									:value="searchQueries[item.index] || ''"
-									data-testid="contribution-page-search"
-									@input="
-										searchTable(item, $event.target.value)
-									" />
-							</div>
-							<!-- Choice filters over the rows (blockLayout `filters`, board
+									class="pq-contribution-page__search"
+									role="search">
+									<input
+										type="search"
+										class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+										:aria-label="item.block.search.label"
+										:placeholder="
+											item.block.search.placeholder
+											|| item.block.search.label
+										"
+										:value="searchQueries[item.index] || ''"
+										data-testid="contribution-page-search"
+										@input="
+											searchTable(item, $event.target.value)
+										" />
+								</div>
+								<!-- Choice filters over the rows (blockLayout `filters`, board
 					     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
 					     choice keeps every row, the others are the rows' own values. -->
-							<div
-								v-if="
-									item.block.filters && groupsOf(item).length === 0
-								"
-								class="pq-contribution-page__filters"
-								data-testid="contribution-page-filters">
-								<select
-									v-for="filter in choiceFiltersOf(item)"
-									:key="filter.field"
-									class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
-									:aria-label="filter.label"
-									:value="chosenOf(item, filter.field)"
-									:data-testid="`contribution-page-filter-${filter.field}`"
-									@change="
-										chooseFilter(
-											item,
-											filter.field,
-											$event.target.value,
-										)
-									">
-									<option value="">
-										{{ filter.label }}
-									</option>
-									<option
-										v-for="choice in filterChoicesOf(
-											item,
-											filter,
-										)"
-										:key="choice.value"
-										:value="choice.value">
-										{{ choice.text }}
-									</option>
-								</select>
-								<!-- A chip that keeps the signed-in person's own rows
-								     (`mine`, board conduction/PtTickets "Gemeld door mij"). -->
-								<button
-									v-for="filter in mineFiltersOf(item)"
-									:key="filter.field"
-									type="button"
-									class="pq-contribution-page__chip"
-									:aria-pressed="
-										chosenOf(item, filter.field) !== ''
-											? 'true'
-											: 'false'
+								<div
+									v-if="
+										item.block.filters
+										&& groupsOf(item).length === 0
 									"
-									:data-testid="`contribution-page-chip-${filter.field}`"
-									@click="pressMine(item, filter.field)">
-									{{ filter.label }}
-								</button>
+									class="pq-contribution-page__filters"
+									data-testid="contribution-page-filters">
+									<select
+										v-for="filter in choiceFiltersOf(item)"
+										:key="filter.field"
+										class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+										:aria-label="filter.label"
+										:value="chosenOf(item, filter.field)"
+										:data-testid="`contribution-page-filter-${filter.field}`"
+										@change="
+											chooseFilter(
+												item,
+												filter.field,
+												$event.target.value,
+											)
+										">
+										<option value="">
+											{{ filter.label }}
+										</option>
+										<option
+											v-for="choice in filterChoicesOf(
+												item,
+												filter,
+											)"
+											:key="choice.value"
+											:value="choice.value">
+											{{ choice.text }}
+										</option>
+									</select>
+									<!-- A chip that keeps the signed-in person's own rows
+								     (`mine`, board conduction/PtTickets "Gemeld door mij"). -->
+									<button
+										v-for="filter in mineFiltersOf(item)"
+										:key="filter.field"
+										type="button"
+										class="pq-contribution-page__chip"
+										:aria-pressed="
+											chosenOf(item, filter.field) !== ''
+												? 'true'
+												: 'false'
+										"
+										:data-testid="`contribution-page-chip-${filter.field}`"
+										@click="pressMine(item, filter.field)">
+										{{ filter.label }}
+									</button>
+								</div>
 							</div>
-						</div>
-						<!-- The rows as a file (blockLayout `export`, board
+							<!-- The rows as a file (blockLayout `export`, board
 				     conduction/PtTickets 'Exporteren'): what the tab, the search
 				     and the filters keep, every row of it. -->
-						<button
-							v-if="
-								exportOverTable(item, headActions)
-								&& groupsOf(item).length === 0
-							"
-							type="button"
-							class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
-							data-testid="contribution-page-export"
-							@click="exportTable(item)">
-							{{ item.block.export.label }}
-						</button>
-						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
-						<PdfDownloadButton
-							v-if="item.collection.exportPdf === true"
-							:collection="item.collection"
-							:api="api"
-							:locale="lang" />
-						<!-- A collection that declares groupByField shows one table per
+							<button
+								v-if="
+									exportOverTable(item, headActions)
+									&& groupsOf(item).length === 0
+								"
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
+								data-testid="contribution-page-export"
+								@click="exportTable(item)">
+								{{ item.block.export.label }}
+							</button>
+							<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
+							<PdfDownloadButton
+								v-if="item.collection.exportPdf === true"
+								:collection="item.collection"
+								:api="api"
+								:locale="lang" />
+							<!-- A collection that declares groupByField shows one table per
 				     child, each named by its own heading
 				     (collection-group-by-field). -->
-						<template
-							v-for="group in groupsOf(item)"
-							:key="group.value || '_rest'">
-							<h3
-								:id="groupHeadingId(item, group)"
-								class="utrecht-heading-4 pq-contribution-page__group"
-								data-testid="contribution-page-group">
-								{{ group.label || tr('Other') }}
-							</h3>
+							<template
+								v-for="group in groupsOf(item)"
+								:key="group.value || '_rest'">
+								<h3
+									:id="groupHeadingId(item, group)"
+									class="utrecht-heading-4 pq-contribution-page__group"
+									data-testid="contribution-page-group">
+									{{ group.label || tr('Other') }}
+								</h3>
+								<CollectionTable
+									:collection="tableCollectionOf(item)"
+									:objects="group.rows"
+									:loading="loadedOf(item.collection).loading"
+									:selectable="true"
+									:selectedRow="selectedOf(item.collection)"
+									:rowActions="item.tableActions"
+									:offers="offers"
+									:busyRow="busyRow"
+									:labelledby="groupHeadingId(item, group)"
+									:t="tr"
+									:locale="lang"
+									:rowsLayout="listLayoutOf(item)"
+									:cellLine="cellLineOf(item)"
+									:tiles="item.block.display === 'tiles'"
+									@select="select(item.collection, $event)"
+									@rowAction="
+										(action, row) =>
+											onRowAction(item, action, row)
+									" />
+							</template>
 							<CollectionTable
+								v-if="groupsOf(item).length === 0"
 								:collection="tableCollectionOf(item)"
-								:objects="group.rows"
+								:objects="tableWindow(item).rows"
+								:leadRows="rowsOf(item)"
 								:loading="loadedOf(item.collection).loading"
 								:selectable="true"
 								:selectedRow="selectedOf(item.collection)"
 								:rowActions="item.tableActions"
 								:offers="offers"
 								:busyRow="busyRow"
-								:labelledby="groupHeadingId(item, group)"
+								:labelledby="labelOf(item)"
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
@@ -602,37 +631,18 @@
 								@rowAction="
 									(action, row) => onRowAction(item, action, row)
 								" />
-						</template>
-						<CollectionTable
-							v-if="groupsOf(item).length === 0"
-							:collection="tableCollectionOf(item)"
-							:objects="tableWindow(item).rows"
-							:leadRows="rowsOf(item)"
-							:loading="loadedOf(item.collection).loading"
-							:selectable="true"
-							:selectedRow="selectedOf(item.collection)"
-							:rowActions="item.tableActions"
-							:offers="offers"
-							:busyRow="busyRow"
-							:labelledby="labelOf(item)"
-							:t="tr"
-							:locale="lang"
-							:rowsLayout="listLayoutOf(item)"
-							:cellLine="cellLineOf(item)"
-							:tiles="item.block.display === 'tiles'"
-							@select="select(item.collection, $event)"
-							@rowAction="
-								(action, row) => onRowAction(item, action, row)
-							" />
-						<!-- The table's pages (`paging`, board conduction/PtTickets
+							<!-- The table's pages (`paging`, board conduction/PtTickets
 						     "1 tot 7 van 44 tickets"). -->
-						<TablePager
-							v-if="item.block.paging && groupsOf(item).length === 0"
-							:page="tableWindow(item).page"
-							:pages="tableWindow(item).pages"
-							:line="tableWindow(item).line"
-							:t="tr"
-							@page="choosePage(item, $event)" />
+							<TablePager
+								v-if="
+									item.block.paging && groupsOf(item).length === 0
+								"
+								:page="tableWindow(item).page"
+								:pages="tableWindow(item).pages"
+								:line="tableWindow(item).line"
+								:t="tr"
+								@page="choosePage(item, $event)" />
+						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
 				     (site-mijn-omgeving-components REQ-SMO-021). -->
@@ -3310,9 +3320,12 @@ export default {
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
-			// Nor when it repeats the app's own name of a page the portal renamed.
+			// Nor when the portal leaves it out (blockLayout `heading: false`,
+			// board conduction/PtTickets: the tabs stand under the page title),
+			// nor when it repeats the app's own name of a page the portal renamed.
 			return (
-				label !== ''
+				item.block.heading !== false
+				&& label !== ''
 				&& label !== (this.entry && this.entry.label)
 				&& label !== (this.entry && this.entry.appLabel)
 			)
@@ -3975,6 +3988,16 @@ export default {
 
 .pq-contribution-page__collection {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* The card around the filters, the table and its pages: no frame unless
+   the set draws one (board conduction/PtTickets). */
+.pq-contribution-page__table-card {
+	padding: var(--nldesign-website-collection-card-padding, 0);
+	border: var(--nldesign-website-collection-card-border-width, 0) solid
+		var(--nldesign-website-collection-card-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-card-border-radius, 0);
+	background: var(--nldesign-website-collection-card-background, transparent);
 }
 
 .pq-record__head {

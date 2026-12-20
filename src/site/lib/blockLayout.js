@@ -249,6 +249,7 @@ function applyCommon({ changed, block, entry, locale }) {
 	// to-do card under the greeting with none): only a boolean false.
 	if (entry.heading === false) {
 		changed.label = ''
+		changed.heading = false
 	}
 	// One line under each item, filled from its record by the block.
 	const line = labelIn(entry, { locale, one: 'line' })

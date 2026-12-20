@@ -202,3 +202,49 @@ test('the tickets page draws the chip and the pager; mijn-conduction asks for bo
 		),
 	)
 })
+
+test('the tickets table stands in a card the set frames, without its own heading', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /class="pq-contribution-page__table-card"/)
+	assert.match(page, /--nldesign-website-collection-card-border-width, 0/)
+	assert.match(page, /item\.block\.heading !== false/)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const table = site.portal.blockLayout.find(
+		(entry) =>
+			entry.type === 'collection' && entry.collection === 'clientRequests',
+	)
+	assert.equal(table.heading, false)
+	assert.equal(
+		site.portal.tokens['--nldesign-website-collection-card-background'],
+		'#ffffff',
+	)
+})
+
+test('a rows note may put each head and its term on one line, by tokens', () => {
+	const note = read('src/site/components/mijn/BlockNote.vue')
+	assert.match(
+		note,
+		/grid-template-columns: var\(--nldesign-website-note-row-columns, 1fr\)/,
+	)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	assert.equal(
+		site.portal.tokens['--nldesign-website-note-row-columns'],
+		'1fr auto',
+	)
+})
+
+test('a layout entry without its heading marks the block so', async () => {
+	const { withBlockLayout } = await import('../src/site/lib/blockLayout.js')
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const laid = withBlockLayout(
+		{
+			id: 'organisationRequests',
+			blocks: [{ type: 'collection', collection: 'clientRequests' }],
+		},
+		site.portal.blockLayout,
+		'pipelinq',
+		'nl',
+	)
+	assert.equal(laid.blocks[0].heading, false)
+	assert.equal(laid.blocks[0].label, '')
+})
