@@ -51,6 +51,13 @@ export function requestTokenFromPage(html) {
 		.replace(/&amp;/g, '&')
 }
 
+/** The request a JSON post to this app sends, without its body. */
+const JSON_POST = Object.freeze({
+	method: 'POST',
+	credentials: 'same-origin',
+	headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+})
+
 /**
  * Where the portal's own reset posts ("Vergeten?"), found from the account
  * route: the same auth edge, `identity/password-reset`, and the portal the
@@ -89,10 +96,3 @@ export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
 		return false
 	}
 }
-
-/** The request a JSON post to this app sends, without its body. */
-const JSON_POST = Object.freeze({
-	method: 'POST',
-	credentials: 'same-origin',
-	headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-})
