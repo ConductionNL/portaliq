@@ -350,12 +350,12 @@ class PortalSignInText {
 	}//end withPanel()
 
 	/**
-	 * The side panel: a title and the points that have a title. Null when
-	 * it says nothing.
+	 * The side panel: a title, the points that have a title and, when
+	 * written, its eyebrow and text. Null without title and points.
 	 *
 	 * @param mixed $panel The authored panel.
 	 *
-	 * @return array{title: string, items: list<array<string, string>>}|null The panel.
+	 * @return array{title: string, items: list<array<string, string>>, eyebrow?: string, text?: string}|null The panel.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -377,7 +377,18 @@ class PortalSignInText {
 			return null;
 		}
 
-		return ['title' => $title, 'items' => $items];
+		// The line over the title and the sentence under it (board
+		// conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
+		// each only when written, so a panel without them reads as before.
+		$out = ['title' => $title, 'items' => $items];
+		foreach (['eyebrow', 'text'] as $key) {
+			$value = $this->words->text(value: ($panel[$key] ?? ''));
+			if ($value !== '') {
+				$out[$key] = $value;
+			}
+		}
+
+		return $out;
 	}//end panel()
 
 }//end class
