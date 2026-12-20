@@ -767,7 +767,10 @@
 			{
 				"type": "greeting",
 				"display": "band",
-				"eyebrow": "{organisationName}"
+				"eyebrow": "{organisationName} · klant sinds {clientSince}",
+				"eyebrows": {
+					"en": "{organisationName} · client since {clientSince}"
+				}
 			},
 			{
 				"type": "figures",
