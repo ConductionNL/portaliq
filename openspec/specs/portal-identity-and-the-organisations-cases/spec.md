@@ -222,6 +222,7 @@ mandate is active, and SHALL record it on every write made under it.
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
 
 #### Scenario: The write records the mandate
+@e2e exclude covered by CitizenWriteRecorderTest::testAWriteForAnEntityBelowTheMandateRecordsBoth (phpunit)
 - **GIVEN** an identity acting under one of two mandates
 - **WHEN** they write on a case
 - **THEN** the write records the mandate it was made under

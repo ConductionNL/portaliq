@@ -3272,12 +3272,14 @@ A create action MAY declare `namedResident: {bsnField, subjectField, nameField?,
 A collection block with `display: rows` MUST write a number in a row's status and sub line the way the page's language writes numbers: a decimal comma on a Dutch page, a decimal point on an English one. A value label declared for the field MUST still win over the number, text MUST stay as it is, and without a page language the number MUST stay as stored.
 
 #### Scenario: A grade on a Dutch page
+@e2e exclude Node: tests/site-school-displays.spec.mjs (a dated row writes a number in the page language: a grade reads 6,9 on a Dutch page)
 - **GIVEN** a rows block with `statusField: value` over grades
 - **AND** a grade row with value 6.9
 - **WHEN** the page renders in Dutch
 - **THEN** the row's status reads "6,9"
 
 #### Scenario: The same grade on an English page
+@e2e exclude Node: tests/site-school-displays.spec.mjs (a dated row writes a number in the page language, 6.9 on an English page)
 - **GIVEN** the same row
 - **WHEN** the page renders in English
 - **THEN** the row's status reads "6.9"

@@ -318,6 +318,7 @@ it. In a list line it SHALL keep the line's title. Every other address SHALL sta
 - @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an answered question reads without its link and its lead-in' (node)
 
 #### Scenario: An address that leads elsewhere
+@e2e exclude Node: tests/inbox-open-link.spec.mjs (an address that leads somewhere else than "Open" stays, word for word)
 - **GIVEN** a notice whose address leads to another record or route than its "Open" button
 - **WHEN** the resident opens the inbox
 - **THEN** the body shows the address as written
