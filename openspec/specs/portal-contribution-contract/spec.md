@@ -5074,12 +5074,14 @@ render SHALL apply on the detail card of a row.
 - **GIVEN** a `clientRequests` column `agreement` with render `meter`
 - **WHEN** a row's agreement is `{progress: 55, paused: true}`
 - **THEN** the cell draws a bar filled to 55% and reads "55%, gepauzeerd" in Dutch
+- @e2e exclude covered by tests/meter-cell-scenarios.spec.mjs 'a paused agreement fills the cell bar to its progress and reads its words' (node)
 
 #### Scenario: No agreement
 
 - **GIVEN** the same column
 - **WHEN** a row's agreement is `{}`
 - **THEN** the cell is empty and the detail card leaves the field out
+- @e2e exclude covered by tests/meter-cell-scenarios.spec.mjs 'an empty agreement leaves the cell empty and the card without the field' (node)
 
 ### Requirement: A user column may show the person's initials beside the name
 
@@ -5211,6 +5213,7 @@ number. A malformed `mean` SHALL leave the count out.
 - **GIVEN** the same note and no rated ticket this month
 - **WHEN** the ticket list opens
 - **THEN** the note reads "Tevredenheid" over "–"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'a mean count reads the mean of this month's numbers with one decimal, in the page language' (node)
 
 ### Requirement: A side-column note may show the mean time between two moments of its rows
 
@@ -5233,12 +5236,14 @@ count out.
 - **GIVEN** the same note and no ticket of this month with a first answer
 - **WHEN** the ticket list opens
 - **THEN** the note reads "Reactietijd" over "–", never "0"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'a note fills an average count as a duration' (node)
 
 #### Scenario: A longer wait reads in days
 
 - **GIVEN** the same note and a mean of 50 hours
 - **WHEN** the ticket list opens in Dutch
 - **THEN** the note reads "2d 2u"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs 'the average reads as the board writes it, in the page language' (node)
 
 ### Requirement: A collection may show when a record last changed
 
