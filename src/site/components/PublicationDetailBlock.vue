@@ -262,18 +262,11 @@
 							}}<span class="sr-only">{{ ` ${document.title}` }}</span>
 						</a>
 						<PublicationDocumentLinks
-							:document="document"
-							:locale="locale"
-							:page="documentPage(document)"
-							:href="
-								documentPage(document) ? documentHref(document) : ''
-							"
+							v-bind="documentLinks(document)"
 							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
-							:publication="subjectId"
-							:attachment="document.id"
-							:subject="document.title" />
+							v-bind="documentSave(document)" />
 					</li>
 				</ul>
 				<ul v-else class="pq-detail__document-list">
@@ -300,18 +293,11 @@
 							}})
 						</span>
 						<PublicationDocumentLinks
-							:document="document"
-							:locale="locale"
-							:page="documentPage(document)"
-							:href="
-								documentPage(document) ? documentHref(document) : ''
-							"
+							v-bind="documentLinks(document)"
 							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
-							:publication="subjectId"
-							:attachment="document.id"
-							:subject="document.title" />
+							v-bind="documentSave(document)" />
 					</li>
 				</ul>
 			</section>
@@ -956,6 +942,40 @@ export default {
 		 */
 		documentPage(document) {
 			return documentPageRoute(this.subjectId, (document || {}).id)
+		},
+
+		/**
+		 * The props of a document's own links: its page, in-site and as an href.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {{document: object, locale: string, page: string, href: string}} The props.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		documentLinks(document) {
+			const page = this.documentPage(document)
+			return {
+				document,
+				locale: this.locale,
+				page,
+				href: page ? this.documentHref(document) : '',
+			}
+		},
+
+		/**
+		 * The props of a document's save button: the publication, the file and its name.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {{publication: string, attachment: string, subject: string}} The props.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-resident-must-be-able-to-keep-a-publication-or-one-document-in-a-dossier-req-wje-002
+		 */
+		documentSave(document) {
+			return {
+				publication: this.subjectId,
+				attachment: document.id,
+				subject: document.title,
+			}
 		},
 
 		/**
