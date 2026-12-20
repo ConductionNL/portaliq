@@ -61,6 +61,15 @@ test('the client portals lay their pages on the boards\' ground', () => {
 		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.tokens['--nldesign-color-page-background'], colour, site)
 	}
 })
+// Board commonground/PtStart: the figure cards are flat (no shadow), 24px in on
+// every side and edged #e3e3e3; the portal default draws a shadow and 16/20.
+test('mijn-commonground draws its figure cards as board PtStart', () => {
+	const tokens = read('lib/Settings/sites/mijn-commonground.json').portal.tokens
+	assert.equal(tokens['--nldesign-website-account-figure-box-shadow'], 'none')
+	assert.equal(tokens['--nldesign-website-account-figure-padding-block'], '24px')
+	assert.equal(tokens['--nldesign-website-account-figure-padding-inline'], '24px')
+	assert.equal(tokens['--nldesign-website-account-figure-border-color'], '#e3e3e3')
+})
 // Board conduction/PtTickets (and commonground/PtTickets): the ticket list is
 // the first thing on the page and the new-ticket form comes after it, worded
 // with "je". pipelinq contributes intro text, the form, then the list, in the

@@ -100,7 +100,11 @@
 			"--nldesign-website-masthead-height": "72px",
 			"--nldesign-website-nav-font-size": "14px",
 			"--nldesign-website-nav-padding-block": "18px 17px",
-			"--nldesign-website-account-padding-block-start": "32px"
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-account-figure-border-color": "#e3e3e3",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-padding-block": "24px",
+			"--nldesign-website-account-figure-padding-inline": "24px"
 		},
 		"texts": {
 			"en": {
