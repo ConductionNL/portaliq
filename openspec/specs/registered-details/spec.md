@@ -36,6 +36,7 @@ it with `{bsn}`.
 - **GIVEN** a signed-in resident
 - **WHEN** they call `GET /portal/api/identity/registered-details` with another person's BSN as a parameter
 - **THEN** the parameter is ignored and only their own record is returned
+- @e2e exclude covered by PortalRegisteredDetailsControllerTest::testASuppliedIdentifierIsIgnoredAndOnlyTheBearersOwnRecordIsRead (phpunit)
 
 #### Scenario: An account without a BSN shows why nothing is there
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN
@@ -145,6 +146,7 @@ rule under its heading, as between its notes.
 #### Scenario: An account with a KvK number
 - **WHEN** an eHerkenning account with a KvK number opens My details
 - **THEN** it sees the KvK record as before
+- @e2e exclude covered by PortalRegisteredDetailsServiceTest::testAnEherkenningAccountSeesItsCompanyWithEveryBranch (phpunit)
 
 #### Scenario: A record from a magic table
 - **WHEN** the linked record's entity has no updated moment but its `@self` says `updated: 2026-12-06T09:14:00+00:00`
@@ -190,3 +192,4 @@ with its space (`|postcode`). `columns: even` draws two equal columns.
 #### Scenario: Nothing extra for an employee
 - **WHEN** an employee looks a resident up by BSN to fill a form in
 - **THEN** the answer carries no family and no contact details
+- @e2e exclude covered by PortalRegisteredDetailsServiceTest::testAnEmployeeLooksUpABsnAndAKvkNumberDirectly (phpunit)
