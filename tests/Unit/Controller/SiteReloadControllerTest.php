@@ -51,6 +51,23 @@ class SiteReloadControllerTest extends TestCase {
 		$this->assertNull($this->mode);
 	}//end testAnUnknownChoiceIsRefused()
 
+	public function testTheApplyListReachesTheReload(): void {
+		$response = $this->controller()->reload(portal: 'mijn-conduction', apply: ['closed', 'residentMenu.onlyDeclared', 'closed']);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['closed', 'residentMenu.onlyDeclared'], $this->mode->apply);
+	}//end testTheApplyListReachesTheReload()
+
+	public function testAnApplyListThatIsNoListOfPathsIsRefused(): void {
+		foreach (['closed', ['closed' => true], ['../closed'], [1]] as $apply) {
+			$this->mode = null;
+			$response   = $this->controller()->reload(portal: 'mijn-conduction', apply: $apply);
+
+			$this->assertSame(400, $response->getStatus());
+			$this->assertNull($this->mode);
+		}
+	}//end testAnApplyListThatIsNoListOfPathsIsRefused()
+
 	public function testAPortalNoShippedSiteDefinesIsNotFound(): void {
 		$response = $this->controller()->reload(portal: 'elders');
 

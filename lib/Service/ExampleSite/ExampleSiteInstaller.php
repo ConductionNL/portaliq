@@ -63,6 +63,13 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	private readonly ExampleSiteReloader $reloader;
 
 	/**
+	 * What a reload does with the portal object itself.
+	 *
+	 * @var ExampleSitePortalReloader
+	 */
+	private readonly ExampleSitePortalReloader $portalReloader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSiteStore    $store  Writes rows.
@@ -86,7 +93,9 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly PortalNameSetting $name,
 		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
-		$this->reloader = new ExampleSiteReloader(store: $store, fingerprint: new ExampleSiteFingerprint());
+		$fingerprint          = new ExampleSiteFingerprint();
+		$this->reloader       = new ExampleSiteReloader(store: $store, fingerprint: $fingerprint);
+		$this->portalReloader = new ExampleSitePortalReloader(store: $store, fingerprint: $fingerprint, paths: new ExampleSiteSettingPaths());
 	}//end __construct()
 
 	/**
@@ -176,7 +185,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$counts = ['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 0];
 		$stored = $this->rows->portal(slug: $run->slug);
 		if ($stored !== null) {
-			$this->completePortal(run: $run, stored: $stored);
+			// A reload brings the shipped settings to an untouched portal and
+			// names what differs on a kept one (example-site-reload-portal-settings).
+			if ($this->portalReloader->reloaded(run: $run, stored: $stored) === false) {
+				$this->completePortal(run: $run, stored: $stored);
+			}
+
 			return $counts;
 		}
 
@@ -186,6 +200,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$counts['created'] = 1;
 			$run->record['portal']    = $id;
 			$run->created['portal'][] = $run->slug;
+			$this->portalReloader->created(run: $run);
 		}
 
 		return $counts;

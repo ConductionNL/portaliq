@@ -4,7 +4,10 @@
  * Posts to SiteReloadController. Objects nobody changed take the shipped
  * definition and objects staff edited are kept. A portal installed before
  * the install kept fingerprints answers with `unrecorded` objects: those are
- * replaced only after the administrator confirms.
+ * replaced only after the administrator confirms. A kept portal object answers
+ * under `portal.differs` with its settings that differ from the shipped file;
+ * after the administrator confirms, those settings take the shipped value
+ * (`apply`, example-site-reload-portal-settings).
  *
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
@@ -59,6 +62,20 @@ export function reloadCounts(answer) {
 }
 
 /**
+ * The portal settings a reload kept although the shipped file differs.
+ *
+ * @param {object} answer The route's answer.
+ * @return {string[]} Dotted setting paths, such as `residentMenu.onlyDeclared`.
+ * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+ */
+export function differingSettings(answer) {
+	const differs = answer?.portal?.differs
+	return Array.isArray(differs)
+		? differs.filter((path) => typeof path === 'string' && path !== '')
+		: []
+}
+
+/**
  * The error text per answer status.
  */
 const RELOAD_FAILURES = {
@@ -89,6 +106,7 @@ export function reloadFailure(error) {
  * @param {(url: string, body: object) => Promise<object>} deps.post HTTP POST.
  * @param {(path: string) => string} deps.generateUrl Nextcloud URL generator.
  * @param {(count: number) => Promise<boolean>} deps.confirmUnrecorded Asks whether objects with no record may be replaced.
+ * @param {(paths: string[]) => Promise<boolean>} [deps.confirmPortalSettings] Asks whether the portal's differing settings take the shipped value.
  * @param {(text: string) => void} deps.notify Success toast.
  * @param {(text: string) => void} deps.notifyError Error toast.
  * @param {(text: string, vars?: object) => string} deps.translate Translator.
@@ -97,11 +115,11 @@ export function reloadFailure(error) {
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
 export function createSiteReloadHandlers(deps) {
-	const send = async (slug, unrecorded) =>
+	const send = async (slug, unrecorded, body = {}) =>
 		(
 			await deps.post(
 				deps.generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded,
-				{},
+				body,
 			)
 		)?.data ?? {}
 
@@ -111,13 +129,28 @@ export function createSiteReloadHandlers(deps) {
 		return true
 	}
 
+	// A kept portal's differing settings take the shipped value once the administrator confirms.
+	const settingsOf = async (slug, choice, answer) => {
+		const paths = differingSettings(answer)
+		const confirmed =
+			paths.length > 0
+			&& typeof deps.confirmPortalSettings === 'function'
+			&& (await deps.confirmPortalSettings(paths)) === true
+		return confirmed ? send(slug, choice, { apply: paths }) : answer
+	}
+
 	// Reload, and replace the unrecorded objects too once the administrator confirms.
 	const reloadOf = async (slug) => {
 		const answer = await send(slug, 'keep')
 		const unrecorded = countOf(answer.unrecorded)
 		const confirmed =
 			unrecorded > 0 && (await deps.confirmUnrecorded(unrecorded)) === true
-		return confirmed ? send(slug, 'replace') : answer
+		const choice = confirmed ? 'replace' : 'keep'
+		return settingsOf(
+			slug,
+			choice,
+			confirmed ? await send(slug, choice) : answer,
+		)
 	}
 
 	return {

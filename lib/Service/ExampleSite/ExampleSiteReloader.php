@@ -61,6 +61,7 @@ class ExampleSiteReloader {
 	public function begin(ExampleSiteInstallRun $run, ?ExampleSiteReloadMode $mode): ExampleSiteInstallRun {
 		$run->reload            = ($mode !== null);
 		$run->replaceUnrecorded = ($mode?->replacesUnrecorded === true);
+		$run->apply             = array_values(array_unique($mode?->apply ?? []));
 
 		return $run;
 	}//end begin()
@@ -129,7 +130,12 @@ class ExampleSiteReloader {
 			return $report;
 		}
 
-		return $report + ['replaced' => $run->replaced, 'edited' => $run->edited, 'unrecorded' => $run->unrecorded];
+		return $report + [
+			'replaced'       => $run->replaced,
+			'edited'         => $run->edited,
+			'unrecorded'     => $run->unrecorded,
+			'portalSettings' => $run->portalSettings,
+		];
 	}//end reported()
 
 	/**

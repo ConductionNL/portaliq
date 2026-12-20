@@ -108,3 +108,54 @@ test('counts add up the keys of every schema', () => {
 	assert.equal(countOf([]), 0)
 	assert.equal(countOf(undefined), 0)
 })
+
+test('a kept portal names its differing settings and takes them only after the administrator confirms', async () => {
+	const kept = { replaced: {}, edited: { portal: ['mijn-conduction'] }, unrecorded: {}, portal: { differs: ['closed', 'residentMenu.onlyDeclared'], applied: [], skipped: [] } }
+	const applied = { ...kept, portal: { differs: [], applied: ['closed', 'residentMenu.onlyDeclared'], skipped: [] } }
+	const bodies = []
+	const asked = []
+	const handlers = createSiteReloadHandlers({
+		post: async (url, body) => {
+			bodies.push({ url, body })
+			return { data: bodies.length === 1 ? kept : applied }
+		},
+		generateUrl: (path) => path,
+		confirmUnrecorded: async () => false,
+		confirmPortalSettings: async (paths) => {
+			asked.push(paths)
+			return true
+		},
+		notify: () => {},
+		notifyError: () => {},
+		translate: (text) => text,
+		reload: () => {},
+	})
+
+	assert.equal(await handlers.reloadPortalDesign({ item: { slug: 'mijn-conduction' } }), true)
+	assert.deepEqual(asked, [['closed', 'residentMenu.onlyDeclared']])
+	assert.equal(bodies.length, 2)
+	assert.deepEqual(bodies[0].body, {})
+	assert.deepEqual(bodies[1].body, { apply: ['closed', 'residentMenu.onlyDeclared'] })
+	assert.match(bodies[1].url, /unrecorded=keep$/)
+})
+
+test('a refused settings confirmation applies nothing', async () => {
+	const kept = { portal: { differs: ['closed'] } }
+	const bodies = []
+	const handlers = createSiteReloadHandlers({
+		post: async (url, body) => {
+			bodies.push(body)
+			return { data: kept }
+		},
+		generateUrl: (path) => path,
+		confirmUnrecorded: async () => false,
+		confirmPortalSettings: async () => false,
+		notify: () => {},
+		notifyError: () => {},
+		translate: (text) => text,
+		reload: () => {},
+	})
+
+	await handlers.reloadPortalDesign({ item: { slug: 'mijn-conduction' } })
+	assert.equal(bodies.length, 1)
+})
