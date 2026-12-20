@@ -37,6 +37,13 @@
 					:key="column.key"
 					:class="column.class"
 					:data-testid="`mijn-home-overview-${column.key}`">
+					<!-- The ask for an e-mail address (AccountArea's prompt slot)
+					     opens the main column, under the greeting band and the
+					     figures; board conduction/PtHome draws nothing above the
+					     band. In one flow it opens the flow. -->
+					<slot
+						v-if="column.key === 'main' || column.key === 'flow-items'"
+						name="prompt" />
 					<template v-for="item in column.items" :key="item.key">
 						<FiguresBlock
 							v-if="item.block.type === 'figures'"
@@ -138,6 +145,8 @@
 		</template>
 
 		<template v-else>
+			<!-- Without a declared overview the prompt stands above the heading. -->
+			<slot name="prompt" />
 			<h1
 				v-if="!homeGreets"
 				id="site-account-title"

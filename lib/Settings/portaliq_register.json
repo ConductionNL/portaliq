@@ -4437,6 +4437,22 @@
                                                         "type": "string"
                                                     }
                                                 }
+                                            },
+                                            "within": {
+                                                "type": "object",
+                                                "description": "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").",
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    },
+                                                    "to": {
+                                                        "type": "string"
+                                                    },
+                                                    "minutes": {
+                                                        "type": "integer",
+                                                        "minimum": 1
+                                                    }
+                                                }
                                             }
                                         }
                                     },
