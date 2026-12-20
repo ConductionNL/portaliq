@@ -1,5 +1,6 @@
 {
     "translations": {
+        "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none.": "Een klein label boven de kop, in de inlogkaart, zoals platform.commonground.nu. Leeg toont er geen.",
         "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage).": "De sleutel van de openbare live sitewidget die het blok toont, `nl` en een hoofdletter (nlOwnUsage).",
         "The plain props the widget gets, such as app, collection and extendHref.": "De eenvoudige props die de widget krijgt, zoals app, collection en extendHref.",
         "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.": "Een widgetblok: de openbare live sitewidget die het toont (`widgetKey`, `nl` en een hoofdletter) met zijn eenvoudige `props` (Opslag en gebruikers op het overzicht toont nlOwnUsage). De widget leest via zijn eigen leesactie, beperkt tot de ingelogde persoon.",
