@@ -69,6 +69,11 @@ export default {
 		Breadcrumb: 'Kruimelpad',
 		'Open a name to see everything about it.':
 			'Open een naam om alles daarover te zien.',
+		Pages: "Pagina's",
+		'Page {page}': 'Pagina {page}',
+		'Go to page {page}': 'Ga naar pagina {page}',
+		'Previous page': 'Vorige pagina',
+		'Next page': 'Volgende pagina',
 	},
 	en: {
 		'We still need documents from you. Send them before {due}, and we will decide by {legal}.':
@@ -128,5 +133,10 @@ export default {
 		Breadcrumb: 'Breadcrumb',
 		'Open a name to see everything about it.':
 			'Open a name to see everything about it.',
+		Pages: 'Pages',
+		'Page {page}': 'Page {page}',
+		'Go to page {page}': 'Go to page {page}',
+		'Previous page': 'Previous page',
+		'Next page': 'Next page',
 	},
 }

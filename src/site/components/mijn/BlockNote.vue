@@ -519,7 +519,22 @@ export default {
 
 .pq-block-note__rows li {
 	display: grid;
-	gap: 0.125rem;
+	grid-template-columns: var(--nldesign-website-note-row-columns, 1fr);
+	align-items: baseline;
+	gap: 0.125rem 0.5rem;
+}
+
+/* With two columns (board conduction/PtTickets "Je afspraken") the head and
+   its term share a line, the term at the end; the bar and the line under
+   them span the row. */
+.pq-block-note__rows li > span:not(.pq-block-note__row-meter) {
+	justify-self: var(--nldesign-website-note-row-sub-justify, start);
+	font-family: var(--nldesign-website-note-row-sub-font-family, inherit);
+}
+
+.pq-block-note__rows li > .pq-block-note__row-meter,
+.pq-block-note__rows li > .pq-block-note__row-note {
+	grid-column: 1 / -1;
 }
 
 /* A row's meter: a thin track with the share done in time (board
