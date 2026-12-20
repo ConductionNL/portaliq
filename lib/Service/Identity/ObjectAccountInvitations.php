@@ -126,4 +126,25 @@ class ObjectAccountInvitations {
 
 		return 'sent';
 	}//end resendTo()
+
+	/**
+	 * Mail a fresh set-password link to a holder of this portal who asked
+	 * for one from the portal's own sign-in page ("Vergeten?"). An invited
+	 * and an active holder both get it: the platform's set-password form is
+	 * the reset. Anyone else gets nothing.
+	 *
+	 * @param array<string, mixed> $portal The portal the holder signs in to.
+	 * @param IUser                $user   The Nextcloud user.
+	 *
+	 * @return bool True when the mail left.
+	 *
+	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 */
+	public function resetFor(array $portal, IUser $user): bool {
+		if ($this->stateOf(portal: $portal, user: $user) === 'none') {
+			return false;
+		}
+
+		return $this->invitation->send(user: $user, portal: $portal);
+	}//end resetFor()
 }//end class

@@ -5597,6 +5597,23 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-size: 15px;
 }
 
+/* "Vergeten?" as a button that opens the portal's own reset. */
+button.pq-password-signin__lost {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+.pq-password-signin--reset {
+	margin-block-start: 16px;
+}
+
+.pq-password-signin__note {
+	margin: 0;
+}
+
 .pq-password-signin__error {
 	margin: 0;
 	color: var(--nldesign-color-error, CanvasText);

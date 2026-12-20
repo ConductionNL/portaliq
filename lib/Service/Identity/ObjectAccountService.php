@@ -228,6 +228,27 @@ class ObjectAccountService {
 	}//end resend()
 
 	/**
+	 * Mail a fresh set-password link to the holder of an address on a portal,
+	 * from the portal's own "Vergeten?" form. Says nothing about whether the
+	 * address has an account: the controller answers the same either way.
+	 *
+	 * @param string $portal The portal slug.
+	 * @param string $email  The address as typed.
+	 *
+	 * @return bool True when a mail left.
+	 *
+	 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+	 */
+	public function reset(string $portal, string $email): bool {
+		$holder = $this->holderOn(portal: $portal, email: $email);
+		if ($holder === null) {
+			return false;
+		}
+
+		return $this->invitations->resetFor(portal: $holder['portal'], user: $holder['user']);
+	}//end reset()
+
+	/**
 	 * The published portal and the Nextcloud user of an address, or null when
 	 * either is missing.
 	 *
