@@ -68,24 +68,14 @@
 			:wholeDayWords="translate('the whole day')"
 			:otherDayLabel="translate('Another day')"
 			:hint="translate('For example 1 3 2026')"
-			:required="required"
-			:invalid="error !== ''"
-			:disabled="config.disabled === true"
-			:dayLabel="translate('Day')"
-			:monthLabel="translate('Month')"
-			:yearLabel="translate('Year')"
+			v-bind="dateGroupProps"
 			@update:modelValue="(value) => $emit('update:modelValue', value)"
 			@update:endValue="(value) => $emit('update:endValue', value)" />
 		<DateInputGroup
 			v-else-if="input === 'date'"
 			:id="id"
 			:modelValue="modelValue"
-			:required="required"
-			:invalid="error !== ''"
-			:disabled="config.disabled === true"
-			:dayLabel="translate('Day')"
-			:monthLabel="translate('Month')"
-			:yearLabel="translate('Year')"
+			v-bind="dateGroupProps"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<CountStepper
 			v-else-if="config.widget === 'count' && input !== 'select'"
@@ -155,12 +145,7 @@
 			:class="{ 'utrecht-textarea--invalid': error !== '' }"
 			:rows="rows"
 			:value="modelValue"
-			:placeholder="config.placeholder || undefined"
-			:disabled="config.disabled === true"
-			:aria-required="ariaRequired"
-			:aria-invalid="error !== '' ? 'true' : undefined"
-			:aria-labelledby="`${id}-label`"
-			:aria-describedby="describedBy"
+			v-bind="textControlAttrs"
 			@input="$emit('update:modelValue', $event.target.value)" />
 		<input
 			v-else
@@ -169,12 +154,7 @@
 			class="utrecht-textbox utrecht-textbox--html-input"
 			:class="{ 'utrecht-textbox--invalid': error !== '' }"
 			:value="modelValue"
-			:placeholder="config.placeholder || undefined"
-			:disabled="config.disabled === true"
-			:aria-required="ariaRequired"
-			:aria-invalid="error !== '' ? 'true' : undefined"
-			:aria-labelledby="`${id}-label`"
-			:aria-describedby="describedBy"
+			v-bind="textControlAttrs"
 			@input="$emit('update:modelValue', $event.target.value)" />
 	</FieldShell>
 </template>
@@ -249,6 +229,30 @@ export default {
 	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
+		// What a day input and a date range share.
+		dateGroupProps() {
+			return {
+				required: this.required,
+				invalid: this.error !== '',
+				disabled: this.config.disabled === true,
+				dayLabel: this.translate('Day'),
+				monthLabel: this.translate('Month'),
+				yearLabel: this.translate('Year'),
+			}
+		},
+
+		// What a textarea and a text input share.
+		textControlAttrs() {
+			return {
+				placeholder: this.config.placeholder || undefined,
+				disabled: this.config.disabled === true,
+				'aria-required': this.ariaRequired,
+				'aria-invalid': this.error !== '' ? 'true' : undefined,
+				'aria-labelledby': `${this.id}-label`,
+				'aria-describedby': this.describedBy,
+			}
+		},
+
 		/**
 		 * Whether the field is one tick: `widget: 'tick'`, answered true when
 		 * ticked and left empty otherwise, so a required tick must be ticked.
