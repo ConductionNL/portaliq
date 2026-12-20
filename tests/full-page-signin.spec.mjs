@@ -101,8 +101,14 @@ test('an open portal, a session or a public page keep the chrome', () => {
 })
 
 test('the header, hero and footer regions stay out of a full-page sign-in', () => {
-	assert.match(app, /v-for="block in fullPageSignIn \? \[\] : regions\.header"/)
-	assert.match(app, /v-for="block in fullPageSignIn \? \[\] : regions\.footer"/)
+	assert.match(
+		app,
+		/v-for="block in fullPageSignIn(?: \|\| closedBootHold)? \? \[\] : regions\.header"/,
+	)
+	assert.match(
+		app,
+		/v-for="block in fullPageSignIn(?: \|\| closedBootHold)? \? \[\] : regions\.footer"/,
+	)
 	assert.match(app, /!guestLink\s+&& !fullPageSignIn\s+&& !loading/)
 	assert.match(app, /'pq-site--full-page-signin': fullPageSignIn/)
 })
@@ -182,4 +188,114 @@ test('mijn-conduction names the hex wave, mijn-commonground does not', () => {
 		).portal.authentication.signInPage.panel
 	assert.equal(read('mijn-conduction').motif, 'hex-wave')
 	assert.equal(read('mijn-commonground').motif, undefined)
+})
+
+// ---------------------------------------------------------------------------
+// A closed portal paints once (closed-portal A5): no site chrome, no loading
+// line and no sign-in flash before the final layout, and no reads that only
+// answer 401 for a signed-out visitor.
+// ---------------------------------------------------------------------------
+
+/**
+ * A computed that reads `runtimeConfig()`, callable with a stand-in config.
+ *
+ * @param {string} name The computed's name.
+ * @return {Function} `(shell, config) => answer`.
+ */
+function computedWithConfig(name) {
+	const start = app.indexOf(`\t\t${name}() {\n`)
+	assert.ok(start > 0, `${name} is a computed in App.vue`)
+	const open = app.indexOf('{', start)
+	const end = app.indexOf('\n\t\t},\n', open)
+	const body = new Function('runtimeConfig', app.slice(open + 1, end))
+	return (shell, config) => body.call(shell, () => config)
+}
+
+const closedPortal = computedWithConfig('closedPortal')
+const closedBootHold = computedOf('closedBootHold')
+
+/**
+ * closedBootHold over a stand-in shell.
+ *
+ * @param {object} state The shell's data.
+ * @param {object} config The inlined page config.
+ * @return {boolean} The answer.
+ */
+function holds(state, config) {
+	const shell = { ...state }
+	shell.closedPortal = closedPortal(shell, config)
+	return closedBootHold.call(shell)
+}
+
+test('the page config closes the portal before the site record is read', () => {
+	assert.equal(closedPortal({ site: {} }, { closed: true }), true)
+	assert.equal(closedPortal({ site: { closed: true } }, {}), true)
+	assert.equal(closedPortal({ site: {} }, {}), false)
+	assert.equal(closedPortal({ site: { closed: 'yes' } }, { closed: 1 }), false)
+})
+
+test('a closed portal holds its first paint until the boot settles', () => {
+	assert.equal(holds({ site: {}, bootSettled: false }, { closed: true }), true)
+	assert.equal(holds({ site: {}, bootSettled: true }, { closed: true }), false)
+	// An open portal never holds: its chrome is its first paint.
+	assert.equal(holds({ site: {}, bootSettled: false }, {}), false)
+})
+
+test('while it holds, the shell draws no header, footer or loading line', () => {
+	assert.match(app, /'pq-site--closed-wait': closedBootHold/)
+	assert.match(app, /:aria-busy="closedBootHold \? 'true' : null"/)
+	assert.match(
+		app,
+		/v-for="block in fullPageSignIn \|\| closedBootHold \? \[\] : regions\.header"/,
+	)
+	assert.match(
+		app,
+		/v-for="block in fullPageSignIn \|\| closedBootHold \? \[\] : regions\.footer"/,
+	)
+	assert.match(css, /\.pq-site--closed-wait > \* \{\s*visibility: hidden;/)
+	// The boot settles in a finally, so a failed read never leaves it blank.
+	assert.match(
+		app,
+		/try \{\s*await this\.loadSite\(\)[\s\S]*?await signInReady\s*\} finally \{\s*this\.bootSettled = true\s*\}/,
+	)
+})
+
+test('the session is asked first, beside the portal read', () => {
+	const loadSite = app.slice(
+		app.indexOf('\t\tasync loadSite() {'),
+		app.indexOf('\t\t},\n', app.indexOf('\t\tasync loadSite() {')),
+	)
+	assert.ok(
+		loadSite.indexOf('this.sessionRead = fetchSession(')
+			< loadSite.indexOf('await this.loadPortal()'),
+		'the session read starts before the portal read is awaited',
+	)
+	assert.match(app, /await \(this\.sessionRead\s*\?\? fetchSession\(/)
+})
+
+test('a signed-out visitor of a closed portal causes no 401 reads', () => {
+	// The glossary waits for a session on a closed portal.
+	assert.match(
+		app,
+		/this\.closedPortal\s*\? \[\]\s*: this\.unlessSignInNeeded\(\s*fetchGlossary/,
+	)
+	// The contributions are read only after the session, and only with one.
+	assert.match(
+		app,
+		/if \(this\.closedPortal\) \{[\s\S]*?await this\.readSession\(\)\s*await this\.catchUpSignedIn\(\)/,
+	)
+	assert.match(
+		app,
+		/async catchUpSignedIn\(\) \{\s*if \(!this\.session\) \{\s*this\.skippedSignedOut = true\s*return/,
+	)
+	// The editing context is never asked without a session on a closed portal.
+	assert.match(
+		app,
+		/async refreshEditingContext\(\) \{[\s\S]*?if \(this\.closedPortal && !this\.session\) \{\s*return/,
+	)
+	// A session that arrives later reads what was skipped.
+	assert.match(
+		app,
+		/if \(this\.skippedSignedOut\) \{\s*await this\.catchUpSignedIn\(\)/,
+	)
 })
