@@ -36,6 +36,7 @@ no form. The page SHALL be loaded on demand, outside the site's entry bundle.
 - **GIVEN** an invitation answered once, on a survey that does not allow reopening
 - **WHEN** the visitor opens the link again
 - **THEN** the page says the survey was already answered from this link, and shows no form
+- @e2e exclude covered by tests/site-survey-answer.spec.mjs 'the page says when the link is unknown, expired, already used, or the read failed' (node)
 
 ### Requirement: The page must show only the survey and its questions (REQ-SSA-002)
 

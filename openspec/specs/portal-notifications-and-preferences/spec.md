@@ -120,6 +120,7 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
+- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -140,6 +141,7 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **WHEN** the teacher moves the booking from `booked` to `acknowledged`
 - **THEN** Fatima's inbox holds one new message about the booking, and the rule's key is dispatched for her account only
 - **AND** an account holding the same value under another app's claim, and a withdrawn account, are not told
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold (phpunit)
 
 #### Scenario: Another family's guardian is not told
 - **GIVEN** an account holding the claim value on the record that the collection's scoped read refuses
@@ -161,11 +163,13 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the bookings rule with a Dutch message for `acknowledged` reading "De leerkracht heeft uw gesprekstijd bevestigd: {startsAt|datetime}, met {teacherName}."
 - **WHEN** the teacher acknowledges the booking for 13 October 2026 at 18:00 with J. de Vries, on a portal whose language is Dutch
 - **THEN** the message body reads "De leerkracht heeft uw gesprekstijd bevestigd: 13-10-2026 18:00, met J. de Vries."
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold (phpunit)
 
 #### Scenario: A decline carries the teacher's note
 - **GIVEN** a message for `declined` with `{declineNote}`
 - **WHEN** the teacher declines with the note "Ik ben ziek"
 - **THEN** the message body contains "Ik ben ziek"
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testADeclineCarriesTheTeachersNote (phpunit)
 
 #### Scenario: A value without words is not reported
 - **GIVEN** the same rule, with no message for `cancelled`
@@ -187,11 +191,13 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
+- @e2e exclude covered by tests/inbox-delete.spec.mjs 'one deleted message reads singular' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
+- @e2e exclude covered by tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
@@ -208,6 +214,7 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN an app's inbox collection without `deletable: true`
 - WHEN a parent sends a delete for one of its messages
 - THEN the answer is 403 and the page offers no delete for it
+- @e2e exclude covered by ContributionControllerTest::testDeleteMessageFromAnAppsInboxNeedsItsConsent and PortalInboxReaderTest::testEachRowSaysWhetherTheResidentMayDeleteIt (phpunit)
 
 ### Requirement: Portaliq's own notices reach the resident's inbox (REQ-NAP-009)
 
@@ -237,6 +244,7 @@ write only `read`, on the bearer's own notice.
 - **WHEN** a resident reads their inbox
 - **THEN** that notice is not in it
 - e2e: `tests/e2e/portal-inbox-other-resident.spec.ts`; the per-row check is also pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears
+- @e2e exclude covered by tests/Unit/Service/PortalInboxReaderTest.php::testAnotherSubjectsPortalMessageNeverAppears (phpunit)
 
 #### Scenario: A contributed inbox still merges
 - **GIVEN** a case app that declares an inbox collection
@@ -252,6 +260,7 @@ The submission receipt (`SubmissionReceiptService`), the notification e-mail and
 - GIVEN the organisation's portal lists `en` as its first locale
 - WHEN a resident sends a form
 - THEN the receipt's subject reads "Confirmation of receipt, reference WMEBV-..." and carries no Dutch line
+- @e2e exclude covered by SubmissionReceiptServiceTest::testTheReceiptIsInThePortalsLanguageOnly (phpunit)
 
 #### Scenario: The notification mail of a portal with no locale
 - GIVEN the organisation's portal names no locale
@@ -307,8 +316,10 @@ it. In a list line it SHALL keep the line's title. Every other address SHALL sta
 - **AND** its record link is that question, which a page of the resident shows
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Er is een antwoord op uw vraag "X"." and has "Openen"
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an answered question reads without its link and its lead-in' (node)
 
 #### Scenario: An address that leads elsewhere
+@e2e exclude Node: tests/inbox-open-link.spec.mjs (an address that leads somewhere else than "Open" stays, word for word)
 - **GIVEN** a notice whose address leads to another record or route than its "Open" button
 - **WHEN** the resident opens the inbox
 - **THEN** the body shows the address as written
@@ -331,6 +342,8 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
+- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs 'only an http(s) address on this origin under the site becomes a named link' (node)
+- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -355,6 +368,7 @@ notice path".
 - **GIVEN** opencatalogi does not declare `pipelinq.question.answered`
 - **WHEN** a `portalMessage` with that key is written
 - **THEN** the dispatch is asked for app `pipelinq` only, so opencatalogi's contribution never sends it
+- @e2e exclude covered by PortalRecordChangeListenerTest::testAppFromTheRuleKey (phpunit)
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("app from the rule key")
 
 #### Scenario: portaliq's own message
@@ -362,6 +376,7 @@ notice path".
 - **WHEN** the created event arrives
 - **THEN** nothing is dispatched a second time
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("own message not dispatched twice")
+- @e2e exclude covered by tests/Unit/Listener/PortalRecordChangeListenerTest.php::testOwnMessageNotDispatchedTwice (phpunit)
 
 ### Requirement: A receipt names the moment in words of the portal's language
 
@@ -382,11 +397,13 @@ An inbox collection MAY name a sender role field, an about field with an optiona
 - **GIVEN** learniq projects sender role "Praktijkopleider, Bakker Techniek BV", about "Uren week 40" and action `{label: Uren aanpassen, href: /mijn/bpv-uren/2026-09-29}`
 - **WHEN** Milan opens the notice
 - **THEN** he reads the role line, "Over: Uren week 40", and the button "Uren aanpassen" that opens that day
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'Petra's question shows the role, the about line and the action button' (node)
 
 #### Scenario: An address outside the portal
 - **GIVEN** an action whose address is `https://example.org/pay`
 - **WHEN** the notice is opened
 - **THEN** no button is shown
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'an action outside the portal draws no button' (node)
 
 ### Requirement: The inbox may be filtered by tabs and marked read at once
 
@@ -466,6 +483,7 @@ There SHALL be no SMS choice while no SMS transport exists.
 - **GIVEN** no contribution on the portal declares a news rule
 - **WHEN** a resident opens the notification settings
 - **THEN** the settings show "Wijzigingen in uw zaken" and "Nieuwe berichten" only
+- @e2e exclude covered by tests/notification-settings-rows.spec.mjs 'a portal where no app sends news shows the two default rows only' (node)
 
 ### Requirement: A portal may show its messages as a list beside the open message
 
@@ -480,6 +498,7 @@ was.
 #### Scenario: Fenna opens her Berichten
 - **WHEN** Fenna has six messages, two unread, and the kvk site sets `inboxSplit` with the intro "Je hebt {count} berichten, {unread} zijn nieuw."
 - **THEN** the line reads "Je hebt 6 berichten, 2 zijn nieuw.", the tabs read Alle 6 and Nieuw 2, and "Bevestiging van je inschrijving", the newest unread, is open beside the list
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the line under the heading takes the counts' (node)
 
 #### Scenario: Fenna chooses another message
 - **WHEN** Fenna chooses "We hebben nog een document nodig voor Marktplein 4"
@@ -503,6 +522,7 @@ SHALL be dropped. Without the key the note SHALL be drawn as before.
 - GIVEN a portal declares `"/><script>` as `detailNoteIconPath`
 - WHEN the shell is projected
 - THEN `detailNoteIconPath` is empty and the note has no mark
+- @e2e exclude covered by PortalShellTest::testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue (phpunit)
 
 ### Requirement: A message may carry what it is about, its own facts and a note on its files
 A portaliq message MAY carry `about`, `details` (label and value) and `fileNote`. The split inbox SHALL

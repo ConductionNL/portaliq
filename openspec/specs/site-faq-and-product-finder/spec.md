@@ -29,6 +29,7 @@ A `productFinder` block SHALL show one question at a time with its position, the
 #### Scenario: Changing an earlier answer
 - **WHEN** she picks the chip of question 1 and changes her answer
 - **THEN** the remaining products are computed again from all current answers
+- @e2e exclude covered by tests/product-finder.spec.mjs 'changing an earlier answer computes everything again from all current answers' (node)
 
 ### Requirement: The finder keeps no answers (REQ-FPF-003)
 

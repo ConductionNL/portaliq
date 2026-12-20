@@ -34,6 +34,7 @@ Every mandate portaliq writes MUST store `onBehalfOf` as `kvk:` followed by 8 di
 - GIVEN staff grant an access request for company 87654321
 - WHEN the mandate is written
 - THEN its `onBehalfOf` is `kvk:87654321`
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit)
 
 ### Requirement: The represented party MUST see who may act for it (REQ-SMR-002)
 
@@ -84,6 +85,7 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN the invitation form with end date 1 January 2026
 - WHEN the party sends it on 2 October 2026
 - THEN no invitation is sent and the form names the end date
+- @e2e exclude covered by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused (phpunit)
 
 ### Requirement: Either side MUST be able to end a mandate (REQ-SMR-004)
 

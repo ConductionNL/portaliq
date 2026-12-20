@@ -19,6 +19,7 @@ declaration.
 - **GIVEN** a contribution declaring a guest action `withdraw` with `minTrust: substantial`
 - **WHEN** the manifest is normalised
 - **THEN** no guest action `withdraw` exists and its link opens the "This link cannot be used." page
+- @e2e exclude covered by GuestActionConfigNormaliserGoldenTest::testEveryGuestActionIsAsRecorded and GuestActionRegistryTest::testAGuestActionAboveLowTrustIsNotFound (phpunit)
 
 ### Requirement: A signed link opens a page for its one act, without an account (REQ-GST-002)
 

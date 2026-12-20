@@ -41,6 +41,7 @@ segment's records.
 
 - **WHEN** a segment carries a condition on a dimension this app does not know
 - **THEN** the segment is left out of the resolved configuration and no record is written for it
+- @e2e exclude covered by TrafficSegmentsTest::testAnUnusableSegmentIsRefusedAtConfigurationTime (phpunit)
 
 ### Requirement: A roll-up portal MUST sum its members and never count its own
 
@@ -87,6 +88,7 @@ never sent twice for one period.
 
 - **WHEN** a portal declares a daily report to a Nextcloud user and the job runs twice
 - **THEN** the user has exactly one notification for that report and period
+- @e2e exclude covered by tests/Unit/Service/TrafficReportServiceTest.php::testADailyReportIsSentOncePerDayWithThePeriodsNumbers (phpunit)
 
 #### Scenario: The mail carries the period's numbers against the period before
 
@@ -114,6 +116,7 @@ app's Notifier.
 
 - **WHEN** an `above` alert on page views is declared with a threshold the day has passed and the job runs twice
 - **THEN** the user has exactly one notification for that alert and period
+- @e2e exclude covered by tests/Unit/Service/TrafficReportServiceTest.php::testAnAboveAlertFiresOncePerDay (phpunit)
 
 #### Scenario: Below and change judge the last complete period
 
@@ -140,6 +143,7 @@ reason. The Traffic page's Export button downloads what the page shows.
 - **WHEN** an admin requests the CSV export for a portal and a range
 - **THEN** the response is `text/csv` with the column header and one row per day that has a record in the range
 - **AND** an anonymous request is refused
+- @e2e exclude covered by tests/Unit/Controller/TrafficReportControllerTest.php::testACsvExportIsADownloadWithTheHeaderAndARow and ::testTheExportStaysAdminOnly (phpunit)
 
 ### Requirement: A server-side caller MUST hold the portal's token
 
@@ -226,6 +230,7 @@ enabled.
 - **WHEN** a client posts an event whose name the portal has not enabled
 - **THEN** the collector rejects the batch entry with a reason
 - **AND** the rejection is counted in a metric, so a misconfigured client is visible rather than merely ineffective
+- @e2e exclude covered by tests/Unit/Service/TrafficIngestServiceTest.php::testAMixedBatchIsCountedPerReason (phpunit)
 
 #### Scenario: An unlisted dimension is stripped
 @e2e exclude covered by TrafficEventValidatorTest::testAnUnlistedDimensionIsStrippedNotFatal; a stripped key leaves nothing on a page to assert
@@ -272,6 +277,7 @@ refused from HTTP, whatever the portal enabled.
 - **WHEN** a client posts an `email_open` event over HTTP
 - **THEN** the event is refused with the reason `event-server-side-only`
 - **AND** the same event from a server-side caller is stored
+- @e2e exclude covered by tests/Unit/Service/TrafficEventValidatorTest.php::testMailEventsAreServerSideOnly (phpunit)
 
 ### Requirement: The client timestamp MUST be clamped to the server clock
 
@@ -308,11 +314,13 @@ reach the portal, the same posture as the portal itself.
 #### Scenario: An oversized or malformed batch
 - **WHEN** a batch exceeds the size limit or fails validation
 - **THEN** it is refused whole, with a reason, and nothing partial is stored
+- @e2e exclude covered by tests/Unit/Controller/TrafficControllerTest.php::testAnOversizedBatchIsRefusedWhole and ::testAMalformedBatchIsRefusedWholeWithNothingStored (phpunit)
 
 #### Scenario: An accepted batch answers without a body or a cookie
 - **WHEN** a valid batch is posted anonymously
 - **THEN** the response is 204 with no body and no Set-Cookie header
 - **AND** a refused event inside it is counted under its reason on `/api/metrics`
+- @e2e exclude covered by TrafficControllerTest::testAValidBatchIsAcceptedWithNoBodyAndNoCookie and TrafficMetricsTest::testCountsAccumulatePerReason (phpunit)
 
 #### Scenario: A pixel counts one event
 - **WHEN** a page that cannot run scripts requests `/api/traffic/pixel.gif` with a portal, an event name and a location
@@ -331,6 +339,7 @@ and a served one run the same bytes.
 #### Scenario: An anonymous request for the client
 - **WHEN** a visitor's browser requests `/api/traffic-client.js` with no session
 - **THEN** it receives the script as `application/javascript`, cacheable for an hour
+- @e2e exclude covered by tests/Unit/Controller/TrafficControllerTest.php::testTheClientIsServedWithAnEtagAndAnswers304OnAMatch and ::testEveryRoutedMethodCarriesTheFullPublicPosture (phpunit)
 
 #### Scenario: The served site loads the client
 - **WHEN** a portal with measurement enabled is rendered by the built-in renderer
@@ -349,6 +358,7 @@ another origin can post a `text/plain` batch as a simple request.
 - **WHEN** a page on another origin posts to the collector
 - **THEN** the response carries `Access-Control-Allow-Origin` for that origin and `Vary: Origin`
 - **AND** never `Access-Control-Allow-Credentials`
+- @e2e exclude covered by PublicApiCorsMiddlewareTest::testAPublicTrafficOrContentResponseReflectsTheOriginWithoutCredentials (phpunit)
 
 ### Requirement: The content contract MUST carry the resolved measurement configuration
 
@@ -374,6 +384,7 @@ objects through OpenRegister's object API rather than a bespoke endpoint.
 #### Scenario: The job runs twice
 - **WHEN** the aggregation job runs twice over the same raw events
 - **THEN** the day's counts are the same after the second run as after the first
+- @e2e exclude covered by tests/Unit/Service/TrafficAggregationServiceTest.php::testRunningTwiceGivesTheSameNumbersAndOneObjectPerDay (phpunit)
 
 #### Scenario: A rollup exists after the job
 - **WHEN** events were accepted for a portal and the job has run

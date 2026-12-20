@@ -490,11 +490,14 @@ test('a rows block may name the words of its status; the tone stays on the store
 		statusLabels: { open: 'Open', submitted: 'Ingeleverd', late: 'Te laat ingeleverd' },
 		statusTones: { open: 'warning', submitted: 'success', late: 'error' },
 	}
-	const [open, late, other] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }], block)
+	const [open, late, other, submitted] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }, { handIn: 'submitted' }], block)
 	assert.equal(open.status, 'Open')
 	assert.equal(open.tone, 'warning')
 	assert.equal(late.status, 'Te laat ingeleverd')
 	assert.equal(late.tone, 'error')
+	// A looked-up hand-in value: its own words in the success tone.
+	assert.equal(submitted.status, 'Ingeleverd')
+	assert.equal(submitted.tone, 'success')
 	// A value without words reads as stored, as before.
 	assert.equal(other.status, 'returned')
 	assert.equal(other.tone, 'neutral')
