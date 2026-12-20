@@ -640,7 +640,7 @@
                             "moreLabel": "Al het nieuws",
                             "moreHref": "/nieuwsoverzicht",
                             "articleRoute": "/nieuws",
-                            "leadPlaceholder": "[foto: fietspad Lindelaan]"
+                            "leadPlaceholder": "Foto: fietspad Lindelaan"
                         }
                     },
                     {
@@ -3101,7 +3101,7 @@
                                 },
                                 {
                                     "term": "Onderzocht door",
-                                    "description": "[naam onderzoeksbureau]"
+                                    "description": "Voorbeeldbureau toegankelijkheid"
                                 },
                                 {
                                     "term": "Datum verklaring",

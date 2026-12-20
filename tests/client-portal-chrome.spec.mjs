@@ -97,8 +97,13 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		for (const locale of ['nl', 'en']) {
 			const aside = asideNotesFor(notes, where, locale)
 			// mijn-conduction adds 'Deze maand' (aside-note-counts); mijn-commonground adds
-			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note.
-			assert.equal(aside.length, site === 'mijn-commonground' ? 4 : 3)
+			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note,
+			// and reports an outage from the page head instead of an outage card (the board draws none).
+			assert.equal(aside.length, 3)
+			assert.equal(
+				aside.some((note) => note.action === 'createRequest' && /Storing|Outage/.test(note.title)),
+				site === 'mijn-conduction',
+			)
 			assert.equal(aside[0].display, 'rows')
 			assert.ok(aside[0].lines.length >= 2)
 			for (const line of aside[0].lines) {

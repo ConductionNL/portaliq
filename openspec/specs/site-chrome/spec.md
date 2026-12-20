@@ -360,3 +360,57 @@ the same in every language. Any other value, or none, MUST keep the column foote
 - GIVEN a portal with `footer.layout` `stack`
 - WHEN the content API serves the footer
 - THEN it carries no `layout`, and the site draws the column footer
+
+### Requirement: A designed header names the signed-in organisation
+
+A portal whose `headerTools.organisation` is a route MUST draw, while a session that names an
+organisation is signed in, a chip left of the languages with a building, the organisation's name
+and a chevron (board commonground/PtHeader). The chip MUST open that route, and its accessible name
+MUST start with the visible name. Without a route, without a session or without an organisation
+name, the header MUST draw no chip.
+
+#### Scenario: A client of Mijn commonground.nu sees its organisation
+
+- GIVEN the portal mijn-commonground with `headerTools.organisation` `/mijn/details`
+- AND a session whose organisation name is "Gemeente Voorbeeld"
+- WHEN the client opens any signed-in page
+- THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
+- AND the chip opens /mijn/details
+
+#### Scenario: Signed out, there is no chip
+
+- GIVEN the same portal
+- WHEN a visitor opens the sign-in page
+- THEN the header shows no organisation chip
+
+### Requirement: A portal may list its languages in the account menu
+
+A portal whose `headerTools.languagesInMenu` is true and whose `headerTools.accountMenu` is on MUST,
+for a signed-in person, leave the language switch out of the header and list each language the
+page is not in as a link in the account menu, named in its own language and marked with its
+`lang`. A signed-out visitor MUST keep the switch in the header. Board conduction/PtHeader draws
+no language switch beside the bell and the person.
+
+#### Scenario: Mijn Conduction keeps English in the person's menu
+
+- GIVEN the portal mijn-conduction in Dutch and English with languagesInMenu and the account menu
+- WHEN Fatima, signed in, opens a page in Dutch
+- THEN the header draws no language switch
+- AND the account menu lists "English" before signing out
+- AND the sign-in page still draws the switch in the header
+- @e2e exclude needs a signed-in portal session; measured by compdiff (workspace-demo conduction-PtTickets), pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
+### Requirement: A portal may add its own entries to the account menu
+
+A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per
+language) MUST show each entry with a route and a word in the account menu, before the own area and
+signing out, in the page's language. An entry without a route or a word MUST be left out. A section
+the menu carries this way MAY be left out of the resident menu with `residentMenu.leaveOut`; its
+route stays.
+
+#### Scenario: Mijn commonground.nu keeps "Je gegevens" in the person's menu
+
+- GIVEN the portal mijn-commonground with menu entries Je gegevens (/mijn/details) and Je account (/mijn/account), and details and account left out of the resident menu
+- WHEN a client opens the account menu
+- THEN it lists "Je gegevens" and "Je account" before signing out
+- AND the tab row carries no "Je gegevens" tab

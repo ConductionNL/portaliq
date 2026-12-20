@@ -49,6 +49,26 @@
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Support · {organisationName}",
 				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
+				"actions": [
+					{
+						"action": "export",
+						"label": "Exporteren",
+						"labels": {
+							"en": "Export"
+						},
+						"tone": "secondary",
+						"icon": "Upload"
+					},
+					{
+						"action": "createRequest",
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Support · {organisationName}",
@@ -90,14 +110,65 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"languagesInMenu": true,
 			"notifications": "/mijn/inbox"
 		},
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
+			"--nldesign-website-account-greeting-band-background": "#21468b",
+			"--nldesign-website-account-greeting-band-color": "#ffffff",
+			"--nldesign-website-account-greeting-band-muted-color": "#dce3f0",
+			"--nldesign-website-account-greeting-band-padding-block-start": "6px",
+			"--nldesign-website-account-greeting-band-padding-block-end": "35px",
+			"--nldesign-website-account-greeting-band-overlap": "65px",
+			"--nldesign-website-account-greeting-font-size": "36px",
+			"--nldesign-website-account-greeting-letter-spacing": "-0.02em",
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
-			"--pq-heading-eyebrow-mark-color": "#f36c21"
+			"--pq-heading-eyebrow-mark-color": "#f36c21",
+			"--nldesign-website-account-greeting-eyebrow-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "11px",
+			"--nldesign-website-account-greeting-eyebrow-font-weight": "500",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.08em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
+			"--nldesign-website-account-greeting-eyebrow-gap": "8px",
+			"--nldesign-website-account-greeting-eyebrow-line-height": "19px",
+			"--nldesign-website-account-greeting-eyebrow-mark-width": "10px",
+			"--nldesign-website-account-greeting-eyebrow-mark-height": "12px",
+			"--nldesign-website-account-greeting-eyebrow-mark-color": "#f36c21",
+			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
+			"--nldesign-website-account-figures-gap": "20px",
+			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-border-radius": "10px",
+			"--nldesign-website-account-figure-row-gap": "8px",
+			"--nldesign-website-account-figure-label-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-figure-label-font-size": "11px",
+			"--nldesign-website-account-figure-label-font-weight": "500",
+			"--nldesign-website-account-figure-label-letter-spacing": "0.08em",
+			"--nldesign-website-account-figure-label-text-transform": "uppercase",
+			"--nldesign-website-account-figure-value-font-size": "32px",
+			"--nldesign-website-account-figure-value-letter-spacing": "-0.02em",
+			"--nldesign-website-account-figure-value-line-height": "1.1",
+			"--nldesign-website-account-figure-value-color": "#0a172f",
+			"--nldesign-website-account-figure-state-background": "transparent",
+			"--nldesign-website-account-figure-state-padding": "0",
+			"--nldesign-website-account-figure-state-font-size": "13px",
+			"--nldesign-website-detail-card-padding": "24px",
+			"--nldesign-website-detail-card-border-width": "1px",
+			"--nldesign-website-detail-card-border-color": "#b6c2dd",
+			"--nldesign-website-detail-card-border-radius": "10px",
+			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-account-figure-padding-block": "20px",
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "15px",
+			"--nldesign-website-nav-padding-inline": "13px",
+			"--nldesign-website-nav-padding-block": "27px",
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-nav-margin-inline-start": "29px",
+			"--nldesign-website-nav-margin-inline-end": "auto"
 		},
 		"texts": {
 			"en": {
@@ -686,12 +757,16 @@
 				"route": "/mijn/pipelinq/organisationRequests",
 				"labels": {
 					"en": "New ticket"
-				}
+				},
+				"primary": true,
+				"icon": "Plus"
 			}
 		],
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"display": "band",
+				"eyebrow": "{organisationName}"
 			},
 			{
 				"type": "figures",
@@ -990,6 +1065,10 @@
 					"label": "Zoek in tickets",
 					"labels": {
 						"en": "Search tickets"
+					},
+					"placeholder": "Zoek op nummer, onderwerp of app",
+					"placeholders": {
+						"en": "Search by number, subject or app"
 					}
 				},
 				"export": {
@@ -1270,6 +1349,8 @@
 					"label": "Meld een storing"
 				},
 				"action": "createRequest",
+				"tone": "inverse",
+				"icon": "Alert",
 				"translations": {
 					"en": {
 						"title": "Outage? Call right away.",

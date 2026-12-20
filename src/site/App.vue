@@ -2035,11 +2035,15 @@ export default {
 		 * (boards conduction/PtHeader, commonground/PtHeader).
 		 *
 		 * @return {{accountMenu: boolean, actions: Array}} The header's signed-in tools.
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		headerTools() {
 			return headerToolsOf(this.site?.headerTools, {
 				t: this.t,
 				unread: this.unreadCount,
+				locale: this.locale,
+				session: this.session,
 			})
 		},
 

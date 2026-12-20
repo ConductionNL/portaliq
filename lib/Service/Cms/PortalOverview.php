@@ -65,6 +65,7 @@ class PortalOverview {
 	 * The displays a block may take, per block type.
 	 */
 	public const DISPLAYS = [
+		'greeting'   => ['plain', 'band'],
 		'figures'    => ['row', 'overEdge'],
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
@@ -157,6 +158,8 @@ class PortalOverview {
 		return match ($one['type']) {
 			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
 			'figures' => $this->figures->onBlock(one: $one, block: $block),
+			// The line over the greeting, instead of today's date (board conduction/PtHome).
+			'greeting' => [...$one, ...$this->figures->wording(entry: $block, field: 'eyebrow')],
 			default   => $one,
 		};
 	}//end block()

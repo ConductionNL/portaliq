@@ -46,8 +46,15 @@
 						data-testid="site-signin-failed">
 						{{ signinFailedMessage }}
 					</p>
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:otherOnly="otherLanguagesOnly"
@@ -69,6 +76,9 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:languageLinks="menuLanguageLinks"
+						:menuItems="headerTools.menuItems || []"
+						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
 						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
@@ -210,7 +220,7 @@
 							>{{ eyebrowText }}</span
 						>
 						<span class="logo-text" data-testid="site-title">
-							{{ title || '…' }}
+							{{ mastheadText }}
 						</span>
 						<span
 							v-if="subtitleText"
@@ -253,19 +263,34 @@
 				     one way to the own area, the person chip, loaded on demand. -->
 				<!-- The block's one action, outlined, at the end of the masthead
 				     (header-utility-bar), such as a company's "Offerte aanvragen". -->
+				<!-- An action to another site (`href`) is a plain link; one in
+				     the site navigates in place. `appearance: primary` fills it
+				     (board commonground/PtHeader: "Omgeving aanvragen"). -->
 				<a
 					v-if="actionLink"
-					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-site__header-action"
+					class="utrecht-button-link utrecht-button-link--html-a pq-site__header-action"
+					:class="
+						actionLink.primary
+							? 'utrecht-button-link--primary-action'
+							: 'utrecht-button-link--secondary-action'
+					"
 					:href="actionLink.href"
 					data-testid="site-header-action"
-					@click.prevent="$emit('navigate', actionLink.route)">
+					@click="onAction">
 					{{ actionLink.label }}
 				</a>
 				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:current="languages.current || ''"
@@ -291,6 +316,9 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:languageLinks="menuLanguageLinks"
+						:menuItems="headerTools.menuItems || []"
+						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
 						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
@@ -436,6 +464,7 @@ import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
 import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
+import { brandActionLink } from './chrome/brandAction.js'
 
 // The action's button-link classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -463,6 +492,10 @@ export default {
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).
 		HeaderTools: defineAsyncComponent(() => import('./chrome/HeaderTools.vue')),
+		// Only a portal that names headerTools.organisation draws it.
+		OrganisationChip: defineAsyncComponent(
+			() => import('./chrome/OrganisationChip.vue'),
+		),
 	},
 
 	props: {
@@ -532,8 +565,11 @@ export default {
 		 */
 		utilityLine: { type: [String, Object], default: '' },
 		/**
-		 * The masthead's one outlined action: `{label, route}`, the label as
-		 * text or per language; without both, none (header-utility-bar).
+		 * The masthead's one action: `{label, route}` in this site or
+		 * `{label, href}` to another site over https, the label as text or per
+		 * language, `appearance: 'primary'` to fill it, `signedOutOnly` to draw
+		 * it for visitors only; without a label and a place, none
+		 * (header-utility-bar).
 		 */
 		action: { type: Object, default: null },
 		/**
@@ -552,7 +588,9 @@ export default {
 		 * from the portal's name, as text or per language ({nl, en}): the
 		 * wordmark "MijnOverheid" over "voorbeeld" for the portal
 		 * "MijnOverheid (voorbeeld)". Empty shows the portal's name. Board
-		 * rijkshuisstijl/PtHeader.
+		 * rijkshuisstijl/PtHeader. The lockup's name over its subtitle uses
+		 * it too: "commonground.nu" over "DAWO, zelf gehost" for the portal
+		 * "Mijn commonground.nu" (board commonground/PtHeader).
 		 */
 		mastheadName: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
@@ -732,6 +770,44 @@ export default {
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
+		/**
+		 * Whether the account menu lists the other languages instead of the
+		 * header (headerTools.languagesInMenu, board conduction/PtHeader: no
+		 * language switch beside the bell). Only for a signed-in person with the
+		 * account menu; signed out the header keeps the switch.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		languagesInMenu() {
+			return Boolean(
+				this.session
+				&& this.headerTools.accountMenu
+				&& this.headerTools.languagesInMenu === true,
+			)
+		},
+
+		/**
+		 * Whether the header draws the language switch: two or more languages,
+		 * unless the account menu lists them.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerShowsLanguages() {
+			return this.languageEntries.length > 1 && !this.languagesInMenu
+		},
+
+		/**
+		 * The other languages as account menu links, when the menu lists them.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		menuLanguageLinks() {
+			return this.languagesInMenu ? this.otherLanguages : []
+		},
+
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {
 				return this.languageEntries
@@ -785,7 +861,8 @@ export default {
 		},
 
 		/**
-		 * The emblem masthead's name in the page's language: the authored
+		 * The masthead's name in the page's language (emblem, or a name over
+		 * a subtitle or eyebrow): the authored
 		 * `mastheadName`, else the portal's name.
 		 *
 		 * @return {string}
@@ -836,15 +913,29 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		actionLink() {
-			const route =
-				typeof this.action?.route === 'string'
-					? this.action.route.trim()
-					: ''
-			const label = inLanguage(this.action?.label, this.languages?.current)
-			if (!route.startsWith('/') || route.startsWith('//') || label === '') {
-				return null
+			return brandActionLink(this.action, {
+				locale: this.languages?.current,
+				session: this.session,
+				hrefFor: (route) => this.hrefFor(route),
+			})
+		},
+	},
+
+	methods: {
+		/**
+		 * Opens the action: in place for a route of this site, as an ordinary
+		 * link for another site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		onAction(event) {
+			if (this.actionLink?.route) {
+				event.preventDefault()
+				this.$emit('navigate', this.actionLink.route)
 			}
-			return { route, href: this.hrefFor(route), label }
 		},
 	},
 }

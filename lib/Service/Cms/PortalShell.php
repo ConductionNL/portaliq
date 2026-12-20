@@ -607,15 +607,57 @@ class PortalShell {
 		}
 
 		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
-		foreach (['notifications', 'help'] as $kind) {
+		foreach (['notifications', 'help', 'organisation'] as $kind) {
 			$route = ($tools[$kind] ?? null);
 			if (is_string($route) === true && str_starts_with($route, '/') === true) {
 				$out[$kind] = $route;
 			}
 		}
 
-		return $out;
+		return array_merge($out, self::headerMenuTools(tools: $tools));
 	}//end headerTools()
+
+	/**
+	 * What the account menu and the signed-out header add: the menu's own entries, the other
+	 * languages in the menu (only with the menu itself) and the signed-out word. The site checks
+	 * each entry and word; here only their shape passes.
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, mixed> The declared tools, none when nothing is declared.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-add-its-own-entries-to-the-account-menu
+	 */
+	private static function headerMenuTools(array $tools): array {
+		$out = [];
+		if (is_array($tools['menuItems'] ?? null) === true) {
+			$out['menuItems'] = array_values(array_filter($tools['menuItems'], 'is_array'));
+		}
+
+		if (is_scalar($tools['signIn'] ?? null) === true || is_array($tools['signIn'] ?? null) === true) {
+			$out['signIn'] = $tools['signIn'];
+		}
+
+		return array_merge($out, self::languagesInMenu(tools: $tools));
+	}//end headerMenuTools()
+
+	/**
+	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 */
+	private static function languagesInMenu(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['languagesInMenu' => true];
+	}//end languagesInMenu()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other

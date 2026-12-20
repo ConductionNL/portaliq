@@ -670,6 +670,11 @@ test('a search field takes its words in the page language, or is left out', () =
 	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
 	assert.equal(searchIn({ label: '' }, 'nl'), null)
 	assert.equal(searchIn(true, 'nl'), null)
+	// The hint inside the field may be worded apart from the label (board commonground/PtTickets).
+	const worded = { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp', placeholders: { en: 'Search by number or subject' } }
+	assert.deepEqual(searchIn(worded, 'nl'), { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp' })
+	assert.deepEqual(searchIn({ ...worded, labels: { en: 'Find a ticket' } }, 'en'), { label: 'Find a ticket', placeholder: 'Search by number or subject' })
+	assert.equal(searchIn({ label: '', placeholder: 'Zoek' }, 'nl'), null, 'a placeholder alone does not make a search field')
 	const page = withBlockLayout(
 		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
 		[
@@ -801,4 +806,24 @@ test('a table exports as CSV with its labels, its words and quoted fields', () =
 	assert.equal(csvFileName('Je tickets'), 'Je tickets.csv')
 	assert.equal(csvFileName('a/b: c?'), 'a b c.csv')
 	assert.equal(csvFileName(''), 'export.csv')
+})
+
+test('the page head may carry Exporteren: it exports the first exporting table, which then draws no button', async () => {
+	const { EXPORT_ACTION, exportableTable, exportOverTable } = await import('../src/site/lib/tableExport.js')
+	const table = { kind: 'table', block: { export: { label: 'Exporteren' } } }
+	const plain = { kind: 'table', block: {} }
+	const parts = [{ items: [{ kind: 'cta', block: { action: 'createRequest' } }, plain] }, { items: [table] }]
+	assert.equal(EXPORT_ACTION, 'export')
+	assert.equal(exportableTable(parts), table)
+	assert.equal(exportableTable([{ items: [plain] }]), null)
+	assert.equal(exportableTable(undefined), null)
+	assert.equal(exportOverTable(table, []), true)
+	assert.equal(exportOverTable(table, ['createRequest']), true)
+	assert.equal(exportOverTable(table, ['export', 'createRequest']), false)
+	assert.equal(exportOverTable(plain, []), false)
+	// Mijn Conduction's Tickets head: Exporteren before Nieuw ticket (board conduction/PtTickets).
+	const head = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.pageHeads['pipelinq:organisationRequests']
+	assert.deepEqual(head.actions.map((one) => one.action), ['export', 'createRequest'])
+	assert.equal(head.actions[0].label, 'Exporteren')
+	assert.equal(head.actions[0].tone, 'secondary')
 })

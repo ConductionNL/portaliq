@@ -320,6 +320,35 @@ class PortalShellTest extends TestCase {
 	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
 
 	/**
+	 * The account menu's entries, the organisation chip, the signed-out word and the languages in
+	 * the menu reach the site; languagesInMenu only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(
+			portal: [
+				'headerTools' => [
+					'accountMenu'     => true,
+					'languagesInMenu' => true,
+					'organisation'    => '/mijn/details',
+					'signIn'          => ['nl' => 'Inloggen', 'en' => 'Log in'],
+					'menuItems'       => [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']], 'kapot'],
+				],
+			]
+		)['headerTools'];
+		$this->assertTrue(condition: $tools['languagesInMenu']);
+		$this->assertSame(expected: '/mijn/details', actual: $tools['organisation']);
+		$this->assertSame(expected: ['nl' => 'Inloggen', 'en' => 'Log in'], actual: $tools['signIn']);
+		$this->assertSame(expected: [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']]], actual: $tools['menuItems']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['languagesInMenu' => true, 'organisation' => 'https://example.org']])['headerTools'];
+		$this->assertSame(expected: ['accountMenu' => false], actual: $noMenu);
+	}//end testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void
@@ -347,6 +376,91 @@ class PortalShellTest extends TestCase {
 			)['pageHeads']
 		);
 	}//end testThePageHeadsKeepOnlyTrimmedWordsPerPage()
+
+	/**
+	 * A page head keeps its buttons beside the title: action and words
+	 * trimmed, a known tone only, and no button without an action or words
+	 * (board commonground/PtTickets "Storing melden", "Ticket aanmaken").
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepTheirButtonsBesideTheTitle(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'eyebrow' => 'Tickets',
+					'actions' => [
+						['action' => 'createRequest', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage'], 'tone' => 'danger'],
+						['action' => 'createRequest', 'label' => 'Ticket aanmaken'],
+					],
+				],
+				'only-buttons'                  => [
+					'actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'pipelinq:organisationRequests' => [
+							'eyebrow' => 'Tickets',
+							'actions' => [
+								['action' => ' createRequest ', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage', 'de' => ' '], 'tone' => 'danger'],
+								['action' => 'createRequest', 'label' => 'Ticket aanmaken', 'tone' => 'loud', 'extra' => 'x'],
+								['action' => '', 'label' => 'No action'],
+								['action' => 'createRequest'],
+								'not a button',
+							],
+						],
+						'only-buttons'                  => ['actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']]],
+						'no-buttons'                    => ['actions' => 'not a list'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepTheirButtonsBesideTheTitle()
+
+	/**
+	 * A head button keeps an icon that is a Material Design Icons name, and
+	 * drops anything else (board conduction/PtTickets: Exporteren, Nieuw ticket).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+	 *
+	 * @return void
+	 */
+	public function testAPageHeadButtonKeepsAnIconName(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'tickets' => [
+					'actions' => [
+						['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+						['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+						['action' => 'a', 'label' => 'A'],
+						['action' => 'b', 'label' => 'B'],
+					],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'tickets' => [
+							'actions' => [
+								['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+								['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+								['action' => 'a', 'label' => 'A', 'icon' => '<svg onload=x>'],
+								['action' => 'b', 'label' => 'B', 'icon' => ['Plus']],
+							],
+						],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testAPageHeadButtonKeepsAnIconName()
 
 	/**
 	 * The own area keeps its trail unless the portal says false.
