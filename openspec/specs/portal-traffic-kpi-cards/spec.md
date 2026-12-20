@@ -67,6 +67,7 @@ The Traffic page SHALL show page views, sessions, visitors and engaged sessions 
 
 - WHEN the summary is requested with `days=12`
 - THEN the response is 400 with `invalid-period`
+- @e2e exclude covered by TrafficReportControllerTest::testABadSummaryRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The Traffic page MUST show what was measured, and say when it was not
 

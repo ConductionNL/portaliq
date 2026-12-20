@@ -212,6 +212,55 @@ class PortalSignInTextTest extends TestCase {
 	}//end testTranslatedStaffLineKeepsTheSitesLink()
 
 	/**
+	 * A translation naming only a card title and a staff-line label keeps the
+	 * site's own intro, card button and staff link in that language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-a-part-left-out
+	 */
+	public function testATranslationThatLeavesPartsOutKeepsTheSitesOwn(): void {
+		$public = $this->text->project(
+			auth: [
+				'modeLabels'   => ['digid' => ['title' => 'Met DigiD', 'button' => 'Inloggen met DigiD']],
+				'signInPage'   => [
+					'title'     => 'Inloggen',
+					'intro'     => 'Log in met DigiD.',
+					'staffLink' => ['label' => 'Medewerkers', 'href' => '/login'],
+				],
+				'translations' => [
+					'en' => [
+						'modeLabels' => ['digid' => ['title' => 'With DigiD']],
+						'signInPage' => ['staffLink' => ['label' => 'Staff']],
+					],
+				],
+			]
+		);
+
+		$english = $public['translations']['en'];
+		$this->assertSame(expected: ['title' => 'With DigiD', 'button' => 'Inloggen met DigiD'], actual: $english['modeLabels']['digid']);
+		$this->assertSame(expected: 'Log in met DigiD.', actual: $english['signInPage']['intro']);
+		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $english['signInPage']['staffLink']);
+	}//end testATranslationThatLeavesPartsOutKeepsTheSitesOwn()
+
+	/**
+	 * A card for `public`, which is no way in, and a card for a mode with no
+	 * text are not served.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#scenario-the-content-api-drops-what-cannot-be-offered
+	 */
+	public function testACardForPublicOrWithoutTextIsNotServed(): void {
+		$public = $this->text->project(
+			auth: ['modeLabels' => ['public' => ['title' => 'Openbaar', 'button' => 'Verder'], 'digid' => ['title' => ' ', 'text' => '', 'button' => ''], 'eidas' => ['title' => 'Met eIDAS']]]
+		);
+
+		$this->assertSame(expected: ['eidas'], actual: array_keys(array: $public['modeLabels']));
+		$this->assertSame(expected: [], actual: $this->text->project(auth: ['modeLabels' => ['public' => ['title' => 'Openbaar'], 'digid' => ['title' => '']]]));
+	}//end testACardForPublicOrWithoutTextIsNotServed()
+
+	/**
 	 * The page's ground, the card of ways not offered and the blocks beside
 	 * the cards reach the page; an unknown ground, an unlabelled button and
 	 * a link that cannot be followed do not.

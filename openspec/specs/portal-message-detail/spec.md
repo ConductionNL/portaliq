@@ -28,21 +28,25 @@ Each message in the inbox list MUST link to its own page at `/mijn/<inbox page>/
 - GIVEN a message addressed to Henk
 - WHEN Sanne's session asks for its id
 - THEN the answer is 404, the same as for an id that does not exist, and no row is read without Sanne's scope
+- @e2e exclude covered by ContributionControllerTest::testMessageOfAnotherResidentIs404 (phpunit)
 
 #### Scenario: A collection outside the resident's contributions
 - GIVEN a register and schema that are no inbox collection in Sanne's contributions
 - WHEN her session asks for a message there
 - THEN the answer is 404 and nothing is read
+- @e2e exclude covered by ContributionControllerTest::testMessageOutsideOwnContributionsIs404 (phpunit)
 
 #### Scenario: Too low a trust level
 - GIVEN an inbox collection with `minTrust: substantial` and a session at `low`
 - WHEN that session asks for one of its messages
 - THEN the answer is 403 and nothing is read
+- @e2e exclude covered by ContributionControllerTest::testMessageBelowMinTrustIs403 (phpunit)
 
 #### Scenario: No session
 - GIVEN no portal session
 - WHEN the endpoint is called
 - THEN the answer is 401
+- @e2e exclude covered by ContributionControllerTest::testMessageAnswers401WithoutSession (phpunit)
 
 #### Scenario: The page says nothing about whose message it was
 - GIVEN the endpoint answered 404

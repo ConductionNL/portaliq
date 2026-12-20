@@ -32,6 +32,7 @@ An `email` field with `verify: true` SHALL send a six-digit code to the address,
 #### Scenario: An unverified address
 - **WHEN** a submission arrives with a verified field whose address never received a matching code
 - **THEN** the server refuses it and names the field
+- @e2e exclude covered by PortalEmailVerificationTest::testOnlyVerifyFieldsNeedAProof and PortalSubmissionChecksTest::testEmailVerification (phpunit)
 
 ### Requirement: A form can require a second person to co-sign (REQ-RIF-003)
 
@@ -57,6 +58,7 @@ not found.
 #### Scenario: Co-signing your own request
 - **WHEN** the submitter opens the co-sign link and signs in with the same DigiD
 - **THEN** the portal refuses the co-signature
+- @e2e exclude covered by PortalCosignControllerTest::testEachRefusalHasItsStatus (phpunit)
 
 #### Scenario: A wrong code
 - **WHEN** somebody signs in with DigiD and opens the co-sign page of Sanne's case with a code that is not the one mailed to Henk
@@ -69,6 +71,7 @@ not found.
 #### Scenario: A destination that cannot keep the co-signer
 - **WHEN** Sanne submits a form that needs co-signing whose destination does not declare `intakeObligations`
 - **THEN** the portal refuses the submit as unavailable and no case and no held request exist
+- @e2e exclude covered by PortalIntakeControllerTest::testACoSignedFormTheCaseCannotTakeIsRefusedAndNotDelivered (phpunit)
 
 ### Requirement: A resident can sign in with Yivi and share only what the form asks (REQ-RIF-004)
 
@@ -93,6 +96,7 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 #### Scenario: Not in the desk group
 - **WHEN** a Nextcloud user outside the desk group tries "Inloggen met werkaccount"
 - **THEN** the portal refuses staff mode
+- @e2e exclude covered by DeskSessionControllerTest::testAUserOutsideTheDeskGroupIsRefused (phpunit)
 
 ### Requirement: A request form may ask for a file
 
@@ -108,6 +112,7 @@ server MUST refuse a value that is not such a list, more than five files, a file
 review MUST name the files.
 
 #### Scenario: "Plattegrond van het feest" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-file-field.spec.mjs; server in PHPUnit PortalFieldChecksTest::testAFileAnswerIsCheckedAndStoredInOneShape
 - GIVEN the published form "Buurtfeest aanvragen" with the file field "Plattegrond van het feest"
 - WHEN Sanne chooses plattegrond.pdf and sends the request
 - THEN the review lists "plattegrond.pdf" and the submission holds the file as a data address
@@ -116,6 +121,7 @@ review MUST name the files.
 - GIVEN the same field, which takes one file
 - WHEN Sanne drops two photos on the dashed zone
 - THEN the first is chosen as if she had picked it with "Kies een bestand", and the inbox reply's file button, which declares no zone, is unchanged
+- @e2e exclude covered by tests/intake-file-field.spec.mjs 'a file dropped on the zone is chosen; one only when the field takes one' (node)
 
 ### Requirement: A request form may ask for a place
 
@@ -126,11 +132,13 @@ size, or null. The map MUST be drawn without a map service. The server MUST chec
 those two keys; the review MUST name the address.
 
 #### Scenario: "Waar is het buurtfeest?" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
 - GIVEN the published form "Buurtfeest aanvragen" with the location field "Waar is het buurtfeest?" and the portal's address lookup on
 - WHEN Sanne searches "2801 AB 12", drags the marker to the corner of the street and sends the request
 - THEN "Gekozen plek" and the review show the address the lookup found, and the submission holds it with the marker's point
 
 #### Scenario: A place described in words
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
 - GIVEN the same field
 - WHEN Sanne types "Speelveld achter de school", which is no postcode and house number
 - THEN the text is kept as the place, with or without a marker

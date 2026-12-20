@@ -317,6 +317,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		}
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::one-mandate-covers-the-group
 	test('one mandate covers the group, and each case names the entity it belongs to', async ({
 		request,
 	}) => {
@@ -362,6 +363,8 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(entities).toContain(subTwo)
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::a-flat-mandate-stays-flat
+	// @e2e portal-visibility-and-the-party-tree::a-case-type-that-refuses-the-tree-stays-with-its-own-entity
 	test('a flat mandate stays flat, and a case type that refuses the tree stays with its entity', async ({
 		request,
 	}) => {
@@ -398,6 +401,7 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		expect(wideRefs).not.toContain(`MELDING-${stamp}`)
 	})
 
+	// @e2e portal-visibility-and-the-party-tree::a-subsidiary-sold-today-is-gone-today
 	test('a subsidiary sold today is gone today, and one acquired today is there', async ({
 		request,
 	}) => {

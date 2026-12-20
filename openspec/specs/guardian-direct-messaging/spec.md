@@ -172,6 +172,7 @@ On the messages page, a message the resident sent MUST show "Gelezen door {name}
 - GIVEN Fatima started a thread about Vera's enrolment with Meester Daan and wrote twice after his reply
 - WHEN Meester Daan calls `GET /api/staff/messages/threads`
 - THEN the thread lists with `residentName` "Fatima El-Amrani", `recordLabel` "Vera, Groep 7", `summary.unread` 2, `summary.lastFromMe` false and `summary.lastBody` the start of her newest message
+- @e2e exclude covered by MessageStaffControllerTest::testTheStaffThreadListNamesTheResidentTheRecordAndWhatIsUnread (phpunit)
 
 #### Scenario: A thread of another teacher is not listed
 - GIVEN Juf Esra is the only staff party to a thread about Sami
@@ -192,6 +193,7 @@ Portaliq's Nextcloud app MUST have a page `RecordConversations` (route `/convers
 - GIVEN threads about Vera, Lotte and Sem
 - WHEN Meester Daan chooses "Vera El-Amrani, Groep 7" in the record choice
 - THEN only the threads with that `recordRef` are listed and the filter counts follow
+- @e2e exclude covered by tests/record-conversations.spec.mjs 'choosing one record lists only its threads' and 'the list is newest first and every filter counts within the record choice and the search' (node)
 
 #### Scenario: Nothing yet
 - GIVEN `GET /api/staff/messages/threads` answers an empty list

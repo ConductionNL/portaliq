@@ -34,6 +34,7 @@ An app MAY implement `getPublicIndex(string $portal): array`. Portaliq MUST hold
 - GIVEN a portal whose sign-in modes are only `digid`
 - WHEN a visitor without a session asks its catalogue
 - THEN the answer is 401
+- @e2e exclude covered by PublicCatalogueTest::testTheEndpointAnswersAVisitorOfAPublicPortalAndRefusesOneThatIsNot (phpunit)
 
 ### Requirement: A catalogue may filter by kind and by audience
 

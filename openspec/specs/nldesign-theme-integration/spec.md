@@ -15,6 +15,7 @@ token sets. An id absent from the catalogue MUST resolve to nothing.
 - **WHEN** a portal declares a `theme` no installed token set provides
 - **THEN** the portal renders with no token layer
 - **AND** it MUST NOT fall back to another token set
+- @e2e exclude covered by PortalThemeResolverTest::testAnUnknownThemeResolvesToNullRatherThanADefault (phpunit)
 
 A portal wearing another municipality's colours looks correct in every
 screenshot and is wrong in the only way that matters.
@@ -84,11 +85,13 @@ app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
 - **GIVEN** the theme app's `dark_variants` switch is off
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
+- @e2e exclude covered by PortalThemeResolverTest::testTheDarkVariantFollowsTheThemeAppSwitch (phpunit)
 
 #### Scenario: An older theme app whose variant applies on body alone
 - **GIVEN** an installed theme app whose dark variant has no `:root` scope
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
+- @e2e exclude covered by PortalThemeResolverTest::testABodyScopedDarkVariantIsNotLinked (phpunit)
 
 ### Requirement: An adopted theme MUST be contrast-checked against the surfaces the portal paints
 
@@ -170,6 +173,7 @@ is made, edited, shared and checked in one place.
 - **GIVEN** a custom set and no reachable `CustomTokenSetValidator`
 - **WHEN** a portal would link the set
 - **THEN** nothing is linked and the House style widget lists the set with the reason
+- @e2e exclude covered by PortalCustomThemeSetsTest::testWithoutTheValidatorNothingIsLinked (phpunit)
 
 ### Requirement: A contrast verdict MUST say when nothing was measured
 
@@ -210,6 +214,7 @@ per-portal choices (case types), and its route names the portal. The earlier
 - **GIVEN** a set whose text token fails AA on the page or footer surface
 - **WHEN** the administrator saves it
 - **THEN** the save is refused with the failing tokens and their ratios, and "Use it anyway" saves it
+- @e2e exclude covered by PortalThemeControllerTest::testARefusedSetIs422WithTheReason and PortalThemeControllerTest::testTheConfirmationIsPassedOn (phpunit)
 
 #### Scenario: An anonymous caller asks for the catalogue
 
@@ -219,6 +224,7 @@ per-portal choices (case types), and its route names the portal. The earlier
 
 The catalogue includes admin-uploaded custom sets. thematiq's own
 `CatalogController` is deliberately not public for that reason (09e6ffe).
+- @e2e exclude covered by PortalThemeControllerTest::testBothRoutesAreOpenToThePortalsOwnAdministratorsOnly and PortalThemeControllerTest::testAPortalTheCallerMayNotAdministerIs404AndNothingIsSaved (phpunit)
 
 ### Requirement: A link in a sentence MUST stay inline
 

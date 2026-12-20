@@ -12,8 +12,10 @@ signed in no entry is added.
 - GIVEN a member of the staff group
 - WHEN they open any Nextcloud page
 - THEN the app menu shows Portaliq, linking to the dashboard
+- @e2e exclude covered by StaffNavigationTest::testAStaffMemberSeesTheEntry (phpunit)
 
 #### Scenario: A colleague who is not staff sees no entry
 - GIVEN `noor`, signed in, no administrator, not in the staff group, no editor group or action grant
 - WHEN she opens any Nextcloud page
 - THEN the app menu and the top bar show no Portaliq entry
+- @e2e exclude covered by StaffNavigationTest::testAUserWhoIsNotStaffSeesNoEntry (phpunit)

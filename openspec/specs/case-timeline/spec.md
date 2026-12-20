@@ -29,11 +29,13 @@ collection without an accepted provider SHALL have no timeline.
 - **GIVEN** dossiq's case collection declares `timeline: {label: "Wat er is gebeurd", provider: "caseTimeline"}`
 - **WHEN** portaliq reads the contribution
 - **THEN** the collection keeps the timeline and its label
+- @e2e exclude covered by PortalManifestNormaliserTest::testATimelineIsKeptOnlyWhenItNamesAProviderMethod (phpunit)
 
 #### Scenario: A manifest cannot make portaliq call the contract
 - **GIVEN** a collection declaring `timeline: {provider: "getContribution"}`
 - **WHEN** a resident asks for the timeline of one of its records
 - **THEN** the answer is 404 `not_found` and no provider method is called
+- @e2e exclude covered by PortalTimelineControllerTest::testACollectionThatDeclaresNoTimelineHasNone (phpunit)
 
 ### Requirement: Only the resident's own record has a timeline (REQ-CTL-002)
 
@@ -49,10 +51,12 @@ SHALL answer 403, and a record outside the subject's scope SHALL answer 404.
 - **GIVEN** a signed-in resident and a case whose scope field names someone else
 - **WHEN** they request that case's timeline
 - **THEN** the answer is 404 and the provider is not called
+- @e2e exclude covered by PortalTimelineControllerTest::testAForeignOrAbsentCaseIsOne404AndTheProviderIsNeverAsked (phpunit)
 
 #### Scenario: No session
 - **WHEN** a request without a bearer asks for a timeline
 - **THEN** the answer is 401 with `authenticated: false`
+- @e2e exclude covered by PortalTimelineControllerTest::testNoSessionAnswersThatItIsNotSignedIn (phpunit)
 
 ### Requirement: The app's answer is passed on as it came (REQ-CTL-003)
 
@@ -66,11 +70,13 @@ callable, the call throws or the answer is not a list, the endpoint SHALL answer
 - **GIVEN** dossiq's `caseTimeline` returns two entries for a case
 - **WHEN** the resident's case is read
 - **THEN** the answer carries both entries under the declared label
+- @e2e exclude covered by PortalTimelineControllerTest::testTwoEntriesComeBackAsTheAppAnsweredThem (phpunit)
 
 #### Scenario: The case app fails
 - **GIVEN** the provider method throws
 - **WHEN** the timeline is requested
 - **THEN** the answer is 502 `timeline_unavailable`
+- @e2e exclude covered by PortalTimelineControllerTest::testATimelineThatCouldNotBeReadIsA502NotAnEmptyHistory (phpunit)
 
 ### Requirement: The resident reads the history newest first (REQ-CTL-004)
 
@@ -87,8 +93,10 @@ block a failed read SHALL show "What happened could not be loaded." with a
 - **GIVEN** a timeline with an entry of 1 October and one of 3 October
 - **WHEN** the resident opens the case
 - **THEN** the 3 October entry is shown above the 1 October entry
+- @e2e exclude covered by tests/case-timeline.spec.mjs 'site: the entries render under the declared label, newest first, none dropped' (node)
 
 #### Scenario: Nothing yet
 - **GIVEN** the provider returns an empty list
 - **WHEN** the resident opens the case
 - **THEN** they read "Nothing has happened yet."
+- @e2e exclude covered by tests/case-timeline.spec.mjs 'site: a case with no history says so, and one still loading says that' (node)

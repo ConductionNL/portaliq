@@ -51,6 +51,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
 - @e2e tests/e2e/demo-data-setup-step.spec.ts
+- @e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit)
 
 ### Requirement: An administrator walks through the setup wizard (REQ-RSP-012)
 

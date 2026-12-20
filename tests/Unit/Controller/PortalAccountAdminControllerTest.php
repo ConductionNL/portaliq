@@ -321,10 +321,11 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 * @param array<string, string> $resent What the service answers.
 	 * @param bool $mailed Whether the mail leaves.
 	 * @param int $resends How often the service may be asked.
+	 * @param int|null $mails How often the mailer may be asked; null leaves it free.
 	 *
 	 * @return PortalAccountAdminController
 	 */
-	private function resending(bool $allowed, array $resent, bool $mailed = true, int $resends = 1): PortalAccountAdminController {
+	private function resending(bool $allowed, array $resent, bool $mailed = true, int $resends = 1, ?int $mails = null): PortalAccountAdminController {
 		$actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
 		if ($allowed === false) {
 			$actionAuth->method('requireAction')->willThrowException(exception: new OCSForbiddenException(message: 'nope'));
@@ -335,7 +336,11 @@ class PortalAccountAdminControllerTest extends TestCase {
 		$invitations = $this->createMock(originalClassName: PortalInvitationService::class);
 		$invitations->expects($this->exactly(count: $resends))->method('resend')->willReturn(value: $resent);
 		$mailer = $this->createMock(originalClassName: PortalIdentityMailer::class);
-		$mailer->method('send')->willReturn(value: $mailed);
+		if ($mails !== null) {
+			$mailer->expects($this->exactly(count: $mails))->method('send')->willReturn(value: $mailed);
+		} else {
+			$mailer->method('send')->willReturn(value: $mailed);
+		}
 
 		return new PortalAccountAdminController(
 			request: $this->createMock(originalClassName: IRequest::class),
@@ -374,7 +379,7 @@ class PortalAccountAdminControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-send-an-invitation-again-req-isa-011
 	 */
 	public function testAResendThatCannotBeDoneSaysWhy(): void {
-		$accepted = $this->resending(allowed: true, resent: ['error' => 'already_accepted'])->resendInvitation(id: 'inv-1', organisation: 'gemeente-x');
+		$accepted = $this->resending(allowed: true, resent: ['error' => 'already_accepted'], mails: 0)->resendInvitation(id: 'inv-1', organisation: 'gemeente-x');
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $accepted->getStatus());
 		$this->assertSame(expected: ['error' => 'already_accepted'], actual: $accepted->getData());
 

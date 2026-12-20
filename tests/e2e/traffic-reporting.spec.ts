@@ -302,6 +302,7 @@ test.describe('traffic reporting: segments, roll-ups, reports, alerts, export, s
 	})
 
 	// @e2e portal-traffic-reporting::the-export-returns-csv-with-the-header-and-one-row-per-day
+	// @e2e portal-traffic-reporting::export-of-a-filtered-page
 	test('the export returns CSV with the header and one row per day, and refuses an anonymous caller', async ({
 		request,
 		playwright,
