@@ -5,13 +5,14 @@
 
 /**
  * The words of a collection table's foot line (blockLayout `foot`, board
- * commonground/PtInvoices): the sentence with `{count}` (the rows the table
- * shows) and `{all}` (every row it loaded) filled, and the total of the
- * sum field over the shown rows as an amount in euros. A part without words
+ * commonground/PtInvoices "7 van 10 facturen", "Totaal: € 12.920,00"): the
+ * sentence with `{count}` (the rows the table shows, after its limit) and
+ * `{all}` (the rows it holds for its tab, search and filters) filled, and the
+ * total of the sum field over those held rows as an amount in euros. A part without words
  * or without a number to add is empty, so the line never shows a guess.
  *
  * @param {{sentence: string, sumLabel: string, sumField: string}|null} foot The block's foot (footIn).
- * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The shown rows, every loaded row and the page language.
+ * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The rows shown, the rows held and the page language.
  * @return {{sentence: string, sumLabel: string, total: string}} The parts of the line: the sentence, the total's label and the total.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
@@ -20,13 +21,13 @@ export function footLine(foot, { shown, all, locale }) {
 		return { sentence: '', sumLabel: '', total: '' }
 	}
 	const showing = Array.isArray(shown) ? shown : []
-	const loaded = Array.isArray(all) ? all : []
+	const held = Array.isArray(all) ? all : []
 	const sentence = String(foot.sentence || '')
 		.split('{count}')
 		.join(String(showing.length))
 		.split('{all}')
-		.join(String(loaded.length))
-	const total = totalOf(foot, { rows: showing, locale })
+		.join(String(held.length))
+	const total = totalOf(foot, { rows: held, locale })
 	return {
 		sentence,
 		sumLabel: total === '' ? '' : String(foot.sumLabel || ''),

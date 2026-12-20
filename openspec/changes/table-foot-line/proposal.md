@@ -12,11 +12,11 @@ row.
 
 - A collection table (`blockLayout[]` of type `collection`) MAY carry `foot`:
   `sentence` (per language in `sentences`) with `{count}` for the rows the
-  table shows (after its tab, search and filters) and `{all}` for every row it
-  loaded, and `sumField`, a field of the rows whose values add up to an amount
+  table shows (after its limit) and `{all}` for the rows its tab, search and
+  filters hold, and `sumField`, a field of the rows whose values add up to an amount
   in euros, after `sumLabel` (per language in `sumLabels`).
 - The site writes the line under the table: the sentence on the left, the
-  total on the right. A total without one shown row carrying a number is left
+  total of the held rows on the right. A total without one held row carrying a number is left
   out, never written as € 0,00.
 - `PortalBlockLayoutFoot` keeps `foot` in a fixed shape; the register schema
   documents it.

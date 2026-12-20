@@ -2996,7 +2996,8 @@ export default {
 		},
 
 		/**
-		 * The foot line under a table: its sentence and its total.
+		 * The foot line under a table: its sentence and its total, counting
+		 * the rows it shows against the rows its tab, search and filters hold.
 		 *
 		 * @param {object} item The table block.
 		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
@@ -3004,8 +3005,8 @@ export default {
 		 */
 		footOf(item) {
 			return footLine(item.block.foot, {
-				shown: this.tableRowsChosen(item),
-				all: this.rowsOf(item),
+				shown: this.tableWindow(item).rows,
+				all: this.tableRowsChosen(item),
 				locale: this.lang,
 			})
 		},

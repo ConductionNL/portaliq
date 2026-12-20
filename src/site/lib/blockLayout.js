@@ -1153,7 +1153,8 @@ export function searchIn(raw, locale) {
  * A collection table's foot line from a layout entry's `foot` (board
  * commonground/PtInvoices "7 van 10 facturen · Totaal: € 12.920,00"):
  * `sentence` in the page language, with `{count}` for the rows the table
- * shows and `{all}` for every row it loaded, and, when the entry names a
+ * shows (after its limit) and `{all}` for the rows its tab, search and
+ * filters hold, and, when the entry names a
  * `sumField`, `sumLabel` with the field whose values add up to the total.
  * Null when the entry names neither words nor a sum.
  *

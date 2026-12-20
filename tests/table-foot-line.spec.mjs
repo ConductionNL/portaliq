@@ -51,7 +51,7 @@ test('footIn asks for nothing without words and without a usable sum field', () 
 	})
 })
 
-test('footLine fills the counts and adds up the shown rows in cents', () => {
+test('footLine fills the counts and adds up every held row in cents', () => {
 	const line = footLine(footIn(raw, 'nl'), {
 		shown: all.slice(0, 3),
 		all,
@@ -59,13 +59,19 @@ test('footLine fills the counts and adds up the shown rows in cents', () => {
 	})
 	assert.equal(line.sentence, '3 van 4 facturen')
 	assert.equal(line.sumLabel, 'Totaal')
-	assert.equal(line.total.replace(/\s/g, ' '), '€ 12.920,30')
+	assert.equal(line.total.replace(/\s/g, ' '), '€ 12.925,30')
 })
 
-test('footLine leaves the total out when no shown row carries a number', () => {
+test('footLine leaves the total out when no held row carries a number', () => {
+	const empty = [
+		{ grossAmount: null },
+		{ grossAmount: '' },
+		{},
+		{ grossAmount: 'x' },
+	]
 	const line = footLine(footIn(raw, 'nl'), {
-		shown: [{ grossAmount: null }, { grossAmount: '' }, {}],
-		all,
+		shown: empty.slice(0, 3),
+		all: empty,
 		locale: 'nl',
 	})
 	assert.equal(line.sentence, '3 van 4 facturen')
@@ -85,6 +91,7 @@ test('the contribution page writes the foot under a table and mijn-commonground 
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="contribution-page-foot"/)
 	assert.match(page, /footLine\(item\.block\.foot,/)
+	assert.match(page, /shown: this\.tableWindow\(item\)\.rows/)
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	const entry = site.portal.blockLayout.find(
 		(one) =>
