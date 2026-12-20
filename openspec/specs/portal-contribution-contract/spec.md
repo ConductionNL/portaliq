@@ -1682,6 +1682,7 @@ The block resolver MUST accept the block types `tasks`, `inbox`, `cases`, `steps
 - @e2e exclude covered by tests/mijn-lists.spec.mjs 'today only, this month, and no range' (node)
 
 #### Scenario: A placeholder name is not a block
+@e2e exclude covered by tests/Unit/Contribution/PortalBlockResolverTest.php::testAPlaceholderNameIsDropped (phpunit)
 - GIVEN a page declares a block of type `caseCards`
 - WHEN the contribution is normalised
 - THEN the block is dropped
@@ -2673,6 +2674,7 @@ A create action, or an endpoint action with `fields`, MAY declare `answerSummary
 - @e2e exclude covered by tests/action-summary-sentence.spec.mjs 'a date answer reads as a day in words, and a phrase still wins' (node)
 
 #### Scenario: The old object shape under summary
+@e2e exclude covered by tests/Unit/Contribution/ActionConfigNormaliserTest.php::testTheOldObjectSummaryMovesToAnswerSummary (phpunit)
 - GIVEN an app that still declares the sentence object under `summary`
 - WHEN the contribution is normalised, or a stored contribution is upgraded
 - THEN the action carries the sentence under `answerSummary` and no object under `summary`
@@ -3108,6 +3110,7 @@ A create or endpoint action MAY declare `summary` (a string of 1 to 200 characte
 - AND the endpoint answer carries no field names or app endpoints
 
 #### Scenario: An unknown audience is dropped
+@e2e exclude covered by tests/Unit/Contribution/ActionConfigNormaliserTest.php::testUnknownAudiencesAreDropped (phpunit)
 - GIVEN an action declares `audiences: ["citizen", "alien"]` and the provider knows `citizen` only
 - WHEN the contribution is normalised
 - THEN the action's `audiences` is `["citizen"]`

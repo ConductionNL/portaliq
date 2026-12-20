@@ -100,6 +100,7 @@ A member of a page editor group who is not an instance administrator SHALL be ab
 - @e2e exclude Authorization guard; pinned by AdminOnlyPostureTest, PortalSigninControllerTest and PageEditorServiceTest
 
 #### Scenario: An action grant gives no page rights
+@e2e exclude covered by tests/Unit/Service/PageEditorServiceTest.php::testAnActionGrantMakesNoPageEditor (phpunit)
 - **GIVEN** a group "Service desk" granted `portal.provision` and not listed as an editor group
 - **WHEN** a member of it saves a page
 - **THEN** the save is refused and the page is unchanged

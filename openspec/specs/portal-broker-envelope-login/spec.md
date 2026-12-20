@@ -51,6 +51,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - @e2e exclude covered by BrokerLoginTest::testCallbackRefusesANon200Exchange and BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 #### Scenario: A refused exchange ends the login
+@e2e exclude covered by tests/Unit/Service/Signin/BrokerLoginTest.php::testALostBrokerOrAnUnreachableExchangeEndsTheLogin (phpunit)
 - **GIVEN** a valid state row
 - **WHEN** integriq's exchange answers 401
 - **THEN** no account is created, no session is minted, and the failure message is shown
