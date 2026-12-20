@@ -68,6 +68,14 @@ export default {
 	gap: 0.5rem 1rem;
 }
 
+/* The summary badge may carry a sentence ("Niet te controleren: Werkplek,
+   Inloggen, Mail, Testomgeving."): in a side note it wraps inside the
+   note instead of running out of it (commonground/PtStart). */
+.pq-health__summary :deep(.pq-data-badge) {
+	max-inline-size: 100%;
+	white-space: normal;
+}
+
 .pq-health__muted {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-size: 0.875rem;
