@@ -127,17 +127,7 @@
 									>{{ actionLine(entry) }}</span
 								>
 							</span>
-							<svg
-								class="pq-theme__chevron"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									d="M9 6l6 6-6 6"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2" />
-							</svg>
+							<StrokeChevron class="pq-theme__chevron" />
 						</component>
 						<template v-else>
 							<strong class="pq-theme__name">{{
@@ -337,6 +327,7 @@
 import { defineAsyncComponent } from 'vue'
 import ActionRow from '../../components/mijn/ActionRow.vue'
 import DataBadge from '../../components/mijn/DataBadge.vue'
+import StrokeChevron from '../../components/mijn/StrokeChevron.vue'
 import ProductUpdateForm from './ProductUpdateForm.vue'
 import {
 	isThemeProductsRoute,
@@ -382,6 +373,7 @@ export default {
 		ActionRow,
 		DataBadge,
 		ProductUpdateForm,
+		StrokeChevron,
 		// The endpoint row action's own dialog (a form, a confirm, a signing),
 		// as a collection table opens it; loaded only when pressed.
 		RowActionDialog: defineAsyncComponent(
