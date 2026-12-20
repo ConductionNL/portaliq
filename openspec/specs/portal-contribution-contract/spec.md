@@ -4896,6 +4896,7 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 - WHEN Fenna opens the case
 - THEN the side column shows a tile "SV", "Sanne Verhoeven", the sentence and a "Vraag stellen" button
 - AND the button opens the question form the head's "Vraag stellen" opens
+- @e2e exclude covered by tests/block-note-person.spec.mjs 'Mijn KVK shows who handles the case as a person with a question button' and 'a person note draws the person, the sentence and the button' (node)
 
 #### Scenario: A case whose team does not publish the handler
 - GIVEN a case without `assigneePublicName`

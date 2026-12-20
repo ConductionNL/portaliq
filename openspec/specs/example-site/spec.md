@@ -193,6 +193,7 @@ Inloggen board, and the page's heading, introduction and notice.
 - GIVEN the installed site
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page reads "Inloggen op Mijn Zuiddrecht" with the cards "Als inwoner" and "Namens een bedrijf"
+- @e2e exclude covered by tests/example-site.spec.mjs 'the Zuiddrecht site offers its three ways in as the Inloggen board shows' (node)
 
 ### Requirement: Portaliq ships a citizen portal example site for the ministry example (REQ-EXS-MO-001)
 
