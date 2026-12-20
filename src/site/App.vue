@@ -38,7 +38,7 @@
 	-->
 	<div
 		class="pq-site ac-app-container"
-		:class="themeClass"
+		:class="[themeClass, { 'pq-site--full-page-signin': fullPageSignIn }]"
 		data-testid="site-root">
 		<!--
 			NO SKIP LINK HERE — it is emitted by `templates/site.php`, ahead of
@@ -57,7 +57,9 @@
 			hard-code; a portal or page can replace it or leave it empty. The
 			shell owns the data, the block owns the markup (REQ-PTB-004).
 		-->
-		<template v-for="block in regions.header" :key="block.id || block.widgetKey">
+		<template
+			v-for="block in fullPageSignIn ? [] : regions.header"
+			:key="block.id || block.widgetKey">
 			<BrandHeader
 				v-if="block.widgetKey === 'brandHeader'"
 				v-bind="authoredProps(block)"
@@ -225,6 +227,7 @@
 				<WidgetGrid
 					v-if="
 						!guestLink
+						&& !fullPageSignIn
 						&& !loading
 						&& !error
 						&& page
@@ -602,7 +605,57 @@
 
 		<!-- THE FOOTER REGION. Its default is one `footerColumns` block
 		     (REQ-PTB-005); a portal or page can replace it or leave it empty. -->
-		<template v-for="block in regions.footer" :key="block.id || block.widgetKey">
+		<!-- A closed portal's sign-in is the whole page: its languages and
+		     legal links stand in one short row inside it (closed-portal T06). -->
+		<div
+			v-if="
+				fullPageSignIn && (signInLanguages.length > 1 || legalLinks.length)
+			"
+			class="pq-site__signin-foot"
+			data-testid="site-signin-foot">
+			<nav
+				v-if="signInLanguages.length > 1"
+				:aria-label="t('Language')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="entry in signInLanguages" :key="entry.locale">
+						<a
+							class="utrecht-link"
+							:href="entry.href"
+							:hreflang="entry.locale"
+							:lang="entry.locale"
+							:aria-current="
+								entry.locale === languages.current
+									? 'true'
+									: undefined
+							"
+							data-testid="site-signin-foot-language">
+							{{ entry.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				v-if="legalLinks.length"
+				:aria-label="t('Legal links')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="item in legalLinks" :key="item.href">
+						<a
+							class="utrecht-link"
+							:href="hrefForRoute(item.href)"
+							data-testid="site-signin-foot-legal"
+							@click="onSignInFootLink($event, item.href)">
+							{{ item.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+
+		<template
+			v-for="block in fullPageSignIn ? [] : regions.footer"
+			:key="block.id || block.widgetKey">
 			<FooterColumns
 				v-if="block.widgetKey === 'footerColumns'"
 				v-bind="authoredProps(block)"
@@ -1103,6 +1156,71 @@ export default {
 		 */
 		themeClass() {
 			return this.site.theme ? `${this.site.theme}-theme` : ''
+		},
+
+		/**
+		 * Whether a closed portal's sign-in is the whole page: signed out, on
+		 * the screen where the signed-in area shows its way in, with no one-off
+		 * screen (a guest link, a mailed way in, the sent-link page) or the
+		 * editor in its place. The header, hero and footer regions then stay
+		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 *
+		 * @return {boolean} True when the sign-in fills the page.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		fullPageSignIn() {
+			return (
+				this.site.closed === true
+				&& this.signedOutOnSignIn
+				&& !this.signInReplaced
+			)
+		},
+
+		/**
+		 * Whether the visitor is known to be signed out and stands where the
+		 * signed-in area shows its way in.
+		 *
+		 * @return {boolean} True on the sign-in screen, signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signedOutOnSignIn() {
+			return (
+				this.sessionKnown
+				&& !this.session
+				&& Boolean(this.accountRoute || this.signInNeeded)
+			)
+		},
+
+		/**
+		 * Whether a one-off screen (a guest link, a mailed way in, the sent-link
+		 * page) or the editor stands in the sign-in's place.
+		 *
+		 * @return {boolean} True when the sign-in is not on screen.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInReplaced() {
+			return Boolean(
+				this.guestLink
+				|| this.wayInLink
+				|| this.linkSentShown
+				|| this.editMode,
+			)
+		},
+
+		/**
+		 * The portal's languages for the row inside a full-page sign-in.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLanguages() {
+			return Array.isArray(this.languages.locales)
+				? this.languages.locales
+				: []
 		},
 
 		/**
@@ -4007,6 +4125,22 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
 		 */
+		/**
+		 * Follow a legal link in the full-page sign-in's row inside the site.
+		 *
+		 * @param {Event} event The click.
+		 * @param {string} link The route.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		onSignInFootLink(event, link) {
+			if (!String(link || '').startsWith('/')) {
+				return
+			}
+			event.preventDefault()
+			this.go(link)
+		},
+
 		go(link) {
 			if (!link || !link.startsWith('/')) {
 				return

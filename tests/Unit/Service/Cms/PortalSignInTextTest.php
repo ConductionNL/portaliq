@@ -188,8 +188,8 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
-	 * The split layout, the panel's accent tone, its badges and its foot line
-	 * reach the page (board conduction/PtSignIn); anything else is dropped.
+	 * The split layout, the panel's accent tone, its badges, its foot line and
+	 * its hex-wave motif reach the page (board conduction/PtSignIn); anything else is dropped.
 	 *
 	 * @return void
 	 */
@@ -203,6 +203,7 @@ class PortalSignInTextTest extends TestCase {
 						'tone'      => 'accent',
 						'badges'    => ['ISO 27001', ' ', 'NEN 7510', 42, ['x']],
 						'poweredBy' => 'Mogelijk gemaakt door Conduction',
+						'motif'     => 'hex-wave',
 					],
 				],
 			]
@@ -216,12 +217,13 @@ class PortalSignInTextTest extends TestCase {
 				'tone'      => 'accent',
 				'badges'    => ['ISO 27001', 'NEN 7510'],
 				'poweredBy' => 'Mogelijk gemaakt door Conduction',
+				'motif'     => 'hex-wave',
 			],
 			actual: $page['panel']
 		);
 
 		$other = $this->text->project(
-			['signInPage' => ['layout' => 'grid', 'panel' => ['title' => 'Paneel', 'tone' => 'loud', 'badges' => 'ISO']]]
+			['signInPage' => ['layout' => 'grid', 'panel' => ['title' => 'Paneel', 'tone' => 'loud', 'badges' => 'ISO', 'motif' => 'stars']]]
 		)['signInPage'];
 		$this->assertArrayNotHasKey(key: 'layout', array: $other);
 		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
