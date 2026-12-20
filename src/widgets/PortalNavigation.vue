@@ -108,18 +108,13 @@
 				</ol>
 			</section>
 
-			<NcNoteCard v-if="notice" type="success">
-				{{ notice }}
-			</NcNoteCard>
-
-			<NcButton
-				v-if="items.length > 0"
-				variant="primary"
-				:disabled="saving || !dirty"
-				data-testid="portal-navigation-save"
-				@click="save">
-				{{ t('portaliq', 'Save') }}
-			</NcButton>
+			<SaveChoiceFooter
+				:notice="notice"
+				:empty="items.length === 0"
+				:saving="saving"
+				:dirty="dirty"
+				testid="portal-navigation-save"
+				@save="save" />
 		</template>
 	</div>
 </template>
@@ -133,6 +128,7 @@ import {
 } from '@nextcloud/vue'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
+import SaveChoiceFooter from './SaveChoiceFooter.vue'
 import {
 	copyAudiences,
 	movePage,
@@ -145,6 +141,7 @@ export default {
 	name: 'PortalNavigation',
 
 	components: {
+		SaveChoiceFooter,
 		ArrowDown,
 		ArrowUp,
 		NcButton,
