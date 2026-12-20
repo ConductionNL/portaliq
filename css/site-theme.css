@@ -5619,6 +5619,57 @@ button.pq-password-signin__lost {
 	color: var(--nldesign-color-error, CanvasText);
 }
 
+/* On the split sign-in page "Vergeten?" stands beside the password's label
+ * and the button fills the card (boards conduction/PtSignIn,
+ * commonground/PtSignIn). The password field and the button row give their
+ * children to the form's grid, so the link takes the label's row, column 2. */
+.pq-signin--split .pq-password-signin:not(.pq-password-signin--reset) {
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 16px;
+	max-inline-size: none;
+}
+
+.pq-signin--split
+	.pq-password-signin:not(.pq-password-signin--reset)
+	> :not(.pq-password-signin__row) {
+	grid-column: 1 / -1;
+}
+
+.pq-signin--split .pq-password-signin__field:has(input[type='password']),
+.pq-signin--split
+	.pq-password-signin:not(.pq-password-signin--reset)
+	.pq-password-signin__row {
+	display: contents;
+}
+
+.pq-signin--split
+	.pq-password-signin__field:has(input[type='password'])
+	> .pq-password-signin__label {
+	grid-column: 1;
+	margin-block-end: -8px;
+}
+
+.pq-signin--split
+	.pq-password-signin__field:has(input[type='password'])
+	> .pq-password-signin__input,
+.pq-signin--split
+	.pq-password-signin:not(.pq-password-signin--reset)
+	.pq-password-signin__button {
+	grid-column: 1 / -1;
+	inline-size: 100%;
+}
+
+.pq-signin--split
+	.pq-password-signin:not(.pq-password-signin--reset)
+	.pq-password-signin__lost {
+	grid-row: 2;
+	grid-column: 2;
+	align-self: end;
+	margin-block-end: -8px;
+	font-size: 14px;
+	line-height: 20px;
+}
+
 /* Ways in shown but not offered here. */
 .pq-signin__unavailable {
 	margin-block-end: var(--nldesign-website-grid-gap, 32px);
