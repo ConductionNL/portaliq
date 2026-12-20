@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.223.0"
+        "version": "0.225.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.223.0",
+                "version": "0.225.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.106.0",
+                "version": "0.108.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4169,6 +4169,18 @@
                                     "description": "A path in the site, starting with one slash.",
                                     "example": "/woo-verzoek-indienen"
                                 },
+                                "icon": {
+                                    "title": "Icon",
+                                    "description": "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.",
+                                    "type": "string",
+                                    "pattern": "^[A-Z][A-Za-z0-9]{0,63}$"
+                                },
+                                "primary": {
+                                    "title": "Primary",
+                                    "description": "Whether this button is the main action, drawn filled. Without it on any button the first one is the main action.",
+                                    "type": "boolean",
+                                    "default": false
+                                },
                                 "labels": {
                                     "title": "Labels",
                                     "description": "Labels for the greeting actions of the portal.",
@@ -4772,6 +4784,8 @@
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
+                                "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
+                                "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
@@ -6171,7 +6185,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
@@ -6179,7 +6193,8 @@
                             "emailField": {"type": "string", "description": "The contact field holding the e-mail address.", "title": "Email field"},
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
-                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"}
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
                         },
                         "example": {
                             "app": "pipelinq",
