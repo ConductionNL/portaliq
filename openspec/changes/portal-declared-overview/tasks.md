@@ -39,4 +39,6 @@
       `format: bytes` writes its number as kB, MB, GB or TB ("1,84 TB").
 - [x] 5.8 A `widget` block mounts a public live site widget on the overview; mijn-commonground
       places nlOwnUsage as "Opslag en gebruikers" (board commonground/PtStart).
+- [ ] 5.9 An app block on the overview keeps a `headLink` (server side done); the site draws it
+      beside the block's heading for every display, not only rows (still open).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

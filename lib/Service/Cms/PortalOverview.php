@@ -257,8 +257,28 @@ class PortalOverview {
 			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
+			// The link beside the heading ("Alle tickets", board commonground/PtStart).
+			...$this->headLinkOf(block: $block, type: $type),
 		];
 	}//end keysOf()
+
+	/**
+	 * An app block's link beside its heading, as PortalOverviewHeadLink holds it.
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, array<string, mixed>> `['headLink' => link]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-an-app-block-on-the-overview-may-link-to-another-page-beside-its-heading
+	 */
+	private function headLinkOf(array $block, string $type): array {
+		if (in_array($type, self::APP_BLOCKS, true) === false) {
+			return [];
+		}
+
+		return (new PortalOverviewHeadLink(figures: $this->figures))->keys(block: $block);
+	}//end headLinkOf()
 
 	/**
 	 * What only a `collection` block carries besides its options: how its

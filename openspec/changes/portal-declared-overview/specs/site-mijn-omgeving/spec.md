@@ -255,3 +255,27 @@ block without a public widget key MUST stay out of the overview, on the server a
 - **WHEN** the portal's overview is projected
 - **THEN** the block is left out
 - @e2e exclude covered by PortalOverviewTest::testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps (phpunit)
+
+### Requirement: An app block on the overview may link to another page beside its heading
+
+An app block on the declared overview (`collection`, `detail`, `tasks`, `inbox`) MAY declare a
+`headLink`: its words (`label`, with `labels` per language), the id of the page it opens (`page`)
+and, for a page of another app, that app (`app`), so the board's head links ("Alle tickets" beside
+"Open tickets", board commonground/PtStart) are configuration on any app block, not only on a rows
+block of a contributed page. The projected overview MUST keep a well-formed `headLink` and MUST
+drop one without words or without a well-formed page id. The site MUST draw the link only when the
+visitor is offered that page.
+
+#### Scenario: "Alle tickets" beside the open tickets
+
+- **GIVEN** the overview declares a `collection` block over pipelinq `clientRequests` with `headLink` `{label: "Alle tickets", labels: {en: "All tickets"}, page: "tickets"}`
+- **WHEN** the portal's overview is projected
+- **THEN** the block keeps `headLink` with its words in both languages and page `tickets`
+- @e2e exclude covered by PortalOverviewHeadLinkTest (phpunit); the site side follows in the same change
+
+#### Scenario: A head link without words or page
+
+- **GIVEN** an overview block whose `headLink` has no `label`, or a `page` that is not an id
+- **WHEN** the portal's overview is projected
+- **THEN** the block carries no `headLink`
+- @e2e exclude covered by PortalOverviewHeadLinkTest (phpunit)
