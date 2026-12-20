@@ -56,3 +56,17 @@ test('an overview block words its empty state per language', () => {
 	assert.equal(blockEmptyText({}, 'nl'), '')
 	assert.equal(blockEmptyText(null, 'en'), '')
 })
+
+test('every data block on the client portals overview writes its own empty sentence, Dutch and English', () => {
+	for (const slug of ['mijn-conduction', 'mijn-commonground']) {
+		const site = JSON.parse(readFileSync(new URL(`../lib/Settings/sites/${slug}.json`, import.meta.url), 'utf8'))
+		for (const block of site.portal.overview) {
+			if (typeof block.collection !== 'string' || block.collection === '') {
+				continue
+			}
+			const name = `${slug} ${block.app}/${block.collection}`
+			assert.ok(typeof block.empty === 'string' && block.empty.trim() !== '', `${name} has no empty sentence`)
+			assert.ok(typeof block.empties?.en === 'string' && block.empties.en.trim() !== '', `${name} has no English empty sentence`)
+		}
+	}
+})
