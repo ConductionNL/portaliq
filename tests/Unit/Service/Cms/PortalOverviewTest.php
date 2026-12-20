@@ -460,7 +460,7 @@ class PortalOverviewTest extends TestCase {
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'widget', 'collection', 'widget', 'widget', 'widget'],
+				['greeting', 'figures', 'collection', 'widget', 'collection', 'widget', 'widget', 'widget', 'widget'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];
@@ -479,6 +479,41 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+
+	/**
+	 * Board commonground/PtStart: health, usage and open tickets in the main column; the next
+	 * update, the apps, the contract and the contact person in the side column.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+	 *
+	 * @return void
+	 */
+	public function testMijnCommongroundPlacesItsCardsInTwoColumns(): void {
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+		$blocks = (new PortalOverview())->project(overview: $raw);
+
+		$places = [];
+		foreach ($blocks as $block) {
+			$name     = ($block['widget']['widgetKey'] ?? ($block['collection'] ?? $block['type']));
+			$places[] = $name.'@'.($block['place'] ?? '');
+		}
+
+		$this->assertSame(
+			expected: [
+				'greeting@',
+				'figures@top',
+				'clientEnvironmentChecks@main',
+				'nlOwnUsage@main',
+				'clientRequests@main',
+				'nlOwnMaintenance@aside',
+				'nlOwnApps@aside',
+				'nlOwnFacts@aside',
+				'nlOwnPeople@aside',
+			],
+			actual: $places
+		);
+	}//end testMijnCommongroundPlacesItsCardsInTwoColumns()
 	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
 	 *
