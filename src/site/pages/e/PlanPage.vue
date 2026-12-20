@@ -79,19 +79,12 @@
 					maxlength="200"
 					:aria-label="words.planTitle"
 					data-testid="plan-title-input" />
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--primary-action"
-					data-testid="plan-title-save"
-					@click="saveField('title')">
-					{{ words.save }}
-				</button>
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--secondary-action"
-					@click="editing = ''">
-					{{ words.cancel }}
-				</button>
+				<SaveCancel
+					:saveLabel="words.save"
+					:cancelLabel="words.cancel"
+					saveTestid="plan-title-save"
+					@save="saveField('title')"
+					@cancel="editing = ''" />
 			</div>
 			<p
 				v-if="notice !== ''"
@@ -132,19 +125,12 @@
 								class="utrecht-textarea"
 								:aria-label="words.goal"
 								data-testid="plan-goal-input" />
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--primary-action"
-								data-testid="plan-goal-save"
-								@click="saveField('goal')">
-								{{ words.save }}
-							</button>
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--secondary-action"
-								@click="editing = ''">
-								{{ words.cancel }}
-							</button>
+							<SaveCancel
+								:saveLabel="words.save"
+								:cancelLabel="words.cancel"
+								saveTestid="plan-goal-save"
+								@save="saveField('goal')"
+								@cancel="editing = ''" />
 						</template>
 						<template v-else>
 							<p class="utrecht-paragraph" data-testid="plan-goal">
@@ -283,19 +269,12 @@
 								class="utrecht-textarea"
 								:aria-label="words.notes"
 								data-testid="plan-note-input" />
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--primary-action"
-								data-testid="plan-note-save"
-								@click="saveField('note')">
-								{{ words.save }}
-							</button>
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--secondary-action"
-								@click="editing = ''">
-								{{ words.cancel }}
-							</button>
+							<SaveCancel
+								:saveLabel="words.save"
+								:cancelLabel="words.cancel"
+								saveTestid="plan-note-save"
+								@save="saveField('note')"
+								@cancel="editing = ''" />
 						</template>
 						<template v-else>
 							<div v-if="plan.note.text" class="pq-plan__note">
@@ -628,6 +607,7 @@
 </template>
 
 <script>
+import SaveCancel from '../../components/e/SaveCancel.vue'
 import ActionEditModal from '../../modals/e/ActionEditModal.vue'
 import ContactMessageModal from '../../modals/e/ContactMessageModal.vue'
 import { plansApi } from '../../../shared/areaApi.js'
@@ -661,7 +641,7 @@ const FILE_ICON =
 export default {
 	name: 'PlanPage',
 
-	components: { ActionEditModal, ContactMessageModal },
+	components: { ActionEditModal, ContactMessageModal, SaveCancel },
 
 	props: {
 		/** The plan to show. */
