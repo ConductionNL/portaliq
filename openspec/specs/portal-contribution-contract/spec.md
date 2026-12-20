@@ -2572,6 +2572,7 @@ For a create action with `draft`, the site MUST offer "Opslaan en later verderga
 - GIVEN Sanne's draft now holds every required answer
 - WHEN she sends the action
 - THEN the same object leaves `draft` and gets its case number, and no second object is created
+- @e2e exclude covered by tests/Unit/Controller/ContributionControllerDraftSendTest.php::testALiveDraftIsSentAndNoSecondObjectIsWritten (phpunit)
 
 ### Requirement: A create or endpoint action MAY word its own confirmation (REQ-SMF-022)
 
@@ -3106,6 +3107,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN `contacts: {provider: messageContactsFor, recordLink: "/apps/learniq/#/enrolments/{id}"}`
 - WHEN Fatima starts a thread about enrolment `e-412`
 - THEN the thread stores `recordUrl` "/apps/learniq/#/enrolments/e-412"
+- @e2e exclude covered by tests/Unit/Service/Messaging/InAppMessagingLeafTest.php::testAContactThreadStoresTheRecordUrl (phpunit)
 
 #### Scenario: A link outside this instance is dropped
 - GIVEN `contacts: {provider: messageContactsFor, recordLink: "https://example.org/{id}"}`
