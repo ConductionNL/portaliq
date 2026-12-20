@@ -151,6 +151,7 @@ rule under its heading, as between its notes.
 #### Scenario: A record from a magic table
 - **WHEN** the linked record's entity has no updated moment but its `@self` says `updated: 2026-12-06T09:14:00+00:00`
 - **THEN** the line above the title reads "Handelsregister · bijgewerkt vandaag, 09.14 uur" on that day
+- @e2e exclude covered by LinkedRecordTest::testWithoutItsOwnMomentTheRecordTakesTheOneItsSelfNames (phpunit) and tests/details-from-linked-record.spec.mjs 'the kvk site draws Fenna's company as board kvk/PtCompany' (node)
 
 #### Scenario: A card of notes
 - **WHEN** the side column shows "Andere registers" with three notes
