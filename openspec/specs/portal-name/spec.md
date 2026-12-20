@@ -31,3 +31,4 @@ SHALL leave a name already set.
 - **GIVEN** `portalName` is "Loket Zuiddrecht"
 - **WHEN** the example site is installed
 - **THEN** `portalName` stays "Loket Zuiddrecht"
+- @e2e exclude covered by ExampleSiteInstallerTest::testTheInstallNamesThePortalOnlyWhenNoneIsSet (phpunit)

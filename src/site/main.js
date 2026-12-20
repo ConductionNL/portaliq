@@ -16,7 +16,6 @@
 
 import { createApp } from 'vue'
 import App from './App.vue'
-import { loadMarkdownRenderer } from './components/MarkdownBlock.vue'
 import { registerPortalPaymentSteps } from './journey/registerPaymentSteps.js'
 import { authBaseFrom } from './lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from './lib/contentApi.js'
@@ -86,10 +85,10 @@ const element = document.getElementById(MOUNT_ID)
 if (element) {
 	const config = runtimeConfig()
 	// The markdown renderer is its own chunk (portal-theme-blocks-and-
-	// contributed-pages task 1). Asked for now, it arrives beside the page's
-	// content request rather than after it; a failure is retried by the
-	// first markdown block that renders.
-	loadMarkdownRenderer().catch(() => {})
+	// contributed-pages task 1), asked for by the first markdown block that
+	// renders, not at boot: a page without markdown never downloads it, which
+	// keeps a first visit inside the site's first-load budget (coordinator
+	// decision 19 Dec 2026, PERF-HANDOFF S18).
 	// The `payment` step of an intake journey goes through the portal's own
 	// forward, never to the provider from the browser (leges-step-in-the-
 	// portal-journey, decision 7 Dec 2026 option (b)).

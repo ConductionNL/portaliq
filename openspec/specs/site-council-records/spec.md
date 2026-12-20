@@ -13,6 +13,7 @@ When decidiq is installed, the example site's meetings page MUST hold a public r
 - GIVEN decidiq published the agenda of the council meeting where the Lindelaan lighting was decided
 - WHEN a resident opens "Vergaderingen en stukken"
 - THEN she sees the meeting listed, can search for it with "Zoek een vergadering", and opening it shows the agenda
+- @e2e exclude covered by tests/public-records.spec.mjs 'a page names what its search field searches for (site-council-pages-read-decidiq)' (node)
 
 #### Scenario: A site without decidiq
 - GIVEN an instance without decidiq

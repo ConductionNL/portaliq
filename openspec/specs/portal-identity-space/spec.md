@@ -122,11 +122,13 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
 - **WHEN** the confirmation link is followed in that session
 - **THEN** the address is confirmed and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheJoinNeedsTheHoldersOwnSessionAtSubstantialTrust (phpunit)
 
 #### Scenario: Another address joins nothing
 - **GIVEN** a signed-in account and a `pending` account on a different address
 - **WHEN** the person confirms her own address
 - **THEN** her address is confirmed and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAConfirmationJoinsOnlyAVerifiedEmailOnlyWaitingAccountInTheSameOrganisation and PortalAccountLookupTest::testPendingByVerifiedEmailSkipsAnAccountOnAnotherAddress (phpunit)
 
 #### Scenario: The address matches whatever its case
 - **GIVEN** a `pending` account for `ouder@example.org`
@@ -168,6 +170,7 @@ The join a sign-in with a verified address runs (REQ-PIS-005, portal-invitation-
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1` and a `pending` account with `guardian-2` on her verified address
 - **WHEN** she signs in with that address
 - **THEN** her account keeps `guardian-1` only and the pending account stays `pending`
+- @e2e exclude covered by WaitingAccountJoinTest::testASignInWithAConflictingClaimJoinsNothing (phpunit)
 
 ### Requirement: A waiting account's invitation can be a code for a paper letter (REQ-PIS-009)
 
@@ -201,16 +204,19 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a signed-in account that typed five wrong codes inside an hour
 - **WHEN** it types the right code, from any session
 - **THEN** the answer is `429` and the pending account stays `pending`
+- @e2e exclude covered by WaitingAccountInvitationTest::testFiveWrongSecretsLockTheAccountEvenForTheRightOne and PortalAccountClaimControllerTest::testALockedCallerIsToldToWait (phpunit)
 
 #### Scenario: A wrong, an expired and a used code read the same
 - **GIVEN** a signed-in guardian on "My account"
 - **WHEN** she types a wrong code, an expired one, or one that was used
 - **THEN** she reads one sentence, that the code is not right or no longer valid
+- @e2e exclude covered by WaitingAccountInvitationTest::testAWrongCodeCountsAndFiveLockTheAccount and WaitingAccountInvitationTest::testACodeWorksOnceAndExpiresLikeALink and PortalAccountClaimControllerTest::testEveryDeadSecretGetsTheSameAnswer (phpunit) and tests/claim-invitation.spec.mjs 'a typed code has its own sentences, and shares the lock and trust sentences' (node)
 
 #### Scenario: A new link ends the code
 - **GIVEN** a `pending` account with a code
 - **WHEN** the app asks for a mailed invitation for it
 - **THEN** the code no longer works and the link does
+- @e2e exclude covered by WaitingAccountInvitationTest::testThereIsOneLiveSecretALinkEndsACodeAndACodeEndsALink (phpunit)
 
 ### Requirement: The invitation fields are readable by administrators only (REQ-PIS-011)
 
@@ -220,6 +226,7 @@ The `portalAccount` fields `claimTokenHash`, `claimCodeHash`, `claimExpiresAt`, 
 - **GIVEN** a `portalAccount` with an invitation code and attempt count
 - **WHEN** a signed-in Nextcloud user outside the `admin` group reads it through the OpenRegister API
 - **THEN** the answer has none of the five `claim*` fields
+- @e2e exclude covered by PortaliqRegisterConfigTest::testTheInvitationClaimFieldsAreAdministratorsOnly (phpunit)
 
 ### Requirement: An app has Portaliq mail the invitation of a waiting account (REQ-PIS-007)
 
@@ -235,11 +242,13 @@ Portaliq SHALL handle `PortalAccountInvitationRequestedEvent` by minting a one-t
 - **GIVEN** a `pending` account learniq provisioned
 - **WHEN** another app dispatches the event for it
 - **THEN** nothing is stored, nothing is mailed and the event answers `refused`
+- @e2e exclude covered by PortalAccountInvitationListenerTest::testAnAccountThatMayNotBeInvitedIsRefusedAndNothingIsMailed and WaitingAccountInvitationTest::testOnlyTheAppThatProvisionedAWaitingAccountMayInviteForIt (phpunit)
 
 #### Scenario: The secret never reaches the app
 - **GIVEN** an invitation that was mailed
 - **WHEN** the app reads the event's answer
 - **THEN** it reads the result and the expiry, and no accessor returns the secret
+- @e2e exclude covered by PortalAccountInvitationListenerTest::testTheSecretIsMailedToTheWaitingAccountsAddressAndNeverAnswered (phpunit)
 
 ### Requirement: A signed-in person redeems an invitation and the waiting account joins theirs (REQ-PIS-008)
 
@@ -256,6 +265,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** an invitation that was redeemed
 - **WHEN** anyone offers the same secret again
 - **THEN** the answer is the refusal every dead secret gets, and no account changes
+- @e2e exclude covered by PortalAccountActivationServiceTest::testTheLinkWorksOnce (phpunit)
 
 #### Scenario: Wrong, expired and used cannot be told apart
 - **GIVEN** a signed-in session at trust level substantial
@@ -305,6 +315,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a redeem that fails below the controller
 - **WHEN** the failure is handled
 - **THEN** the answer is `503 try_again`, the log names the exception class only, and the secret parameter is marked sensitive
+- @e2e exclude covered by PortalAccountClaimControllerTest::testAFailureIsLoggedWithoutTheSecret (phpunit)
 
 #### Scenario: The site keeps the invitation through the sign-in
 - **GIVEN** a visitor who opens the invitation link without a session
@@ -334,11 +345,13 @@ When a sign-in matches an account on `(identityType, identityRef, organisation)`
 - **AND** a `pending` account on a different, verified address
 - **WHEN** she signs in and the broker reports that other address
 - **THEN** her own address stays as it is and the claims still arrive
+- @e2e exclude covered by WaitingAccountJoinTest::testAnAddressOfHerOwnIsKeptAndTheClaimsArrive (phpunit)
 
 #### Scenario: An address nobody verified joins nothing
 - **GIVEN** a signed-in account and a `pending` account whose address was not verified
 - **WHEN** a sign-in reports that address as verified
 - **THEN** both accounts stay as they were
+- @e2e exclude covered by WaitingAccountJoinTest::testAnAddressNobodyVerifiedJoinsNothing (phpunit)
 
 #### Scenario: A claim already held is kept
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1`
@@ -373,6 +386,7 @@ When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an
 - **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`
 - **WHEN** an unbound account redeems a link for a `participant` invitation and for a `parent` invitation
 - **THEN** the first organisation lets only `parent` through, the second only `participant`, and `supplier` is never let through
+- @e2e exclude covered by WaitingAccountInvitationTest::testTheAudiencesAnUnboundAccountMayTakeOnAreTheOrganisations (phpunit)
 
 #### Scenario: The invited address hears that its invitation was accepted
 - **GIVEN** an audience move on 9 October 2026
@@ -397,11 +411,13 @@ to a portal citizen's own session and to a caller who is not signed in.
 - **GIVEN** Sanne de Vries has an active DigiD portal account
 - **WHEN** Pieter (a dossiq handler) opens her contact page
 - **THEN** portaliq answers `{allowed: true, hasAccount: true, portalName: "Mijn Zuiddrecht"}`
+- @e2e exclude covered by PortalAccountPresenceTest::testStaffSeeAnActiveAccount (phpunit)
 
 #### Scenario: A citizen asks
 
 - **WHEN** a portal citizen's own session asks about another BSN
 - **THEN** the answer is `{allowed: false}`
+- @e2e exclude covered by PortalAccountPresenceTest::testACitizenMayNotAsk (phpunit)
 
 ### Requirement: An existing account's audience wins over the sign-in route's
 
@@ -458,16 +474,19 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - GIVEN that account exists
 - WHEN the same event is dispatched again
 - THEN nothing is written and the same subjectRef is answered
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testASecondCallWritesNothing (phpunit)
 
 #### Scenario: Somebody else's account
 - GIVEN an account with subjectRef `training-deelnemer-151` in organisation `gemeente-x`, or a waiting account in `academie` for the same address under a minted subjectRef
 - WHEN the event is dispatched
 - THEN it is refused as `conflict` and no account changes
+- @e2e exclude covered by PortalContactAddressServiceTest::testSomebodyElsesAccountIsNeverTouched (phpunit)
 
 #### Scenario: A portal without the mode
 - GIVEN a portal that offers only `digid`
 - WHEN the event names it
 - THEN it is refused as `mode_not_offered`
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testTheUserAndThePortalAreChecked (phpunit)
 
 ### Requirement: A portal written earlier in the same request is read fresh before a refusal
 
@@ -477,6 +496,7 @@ The published-portal list is memoised for the request, and an occ command is one
 - GIVEN the memoised list was read before the portal existed
 - WHEN an app asks for an account on that portal in the same request
 - THEN the portal is read fresh and the account is provisioned
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testAPortalWrittenEarlierInTheRequestIsReadFresh (phpunit)
 
 ### Requirement: A clerk may create an account for a register object (REQ-PIS-OBJ-001)
 
@@ -500,19 +520,23 @@ after, or limited to, any one register.
 - **GIVEN** a Nextcloud user `fenna@example.org`
 - **WHEN** the clerk creates an account for an object with that address
 - **THEN** no password is set or returned and the user's name and address are unchanged
+- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword and ObjectAccountControllerTest::testAnExistingAccountNamesNoPassword (phpunit)
 
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
+- @e2e exclude covered by ObjectAccountServiceTest::testAnUnreadableObjectWritesNothing and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
+- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
 - **THEN** the answer is 403 `forbidden` and nothing is read or written
+- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
 
@@ -532,6 +556,7 @@ that names no portal shows nothing new.
 - **GIVEN** `object_account_portal` is `mijn-kvk`, a published portal offering `nextcloud`
 - **WHEN** the clerk posts an object and an address without `portal`
 - **THEN** the account is made for `mijn-kvk`
+- @e2e exclude covered by ObjectAccountServiceTest::testTheConfiguredPortalMustBePublished (phpunit)
 
 ### Requirement: The session serves the company's claims (REQ-PIS-GL-001)
 
@@ -544,10 +569,12 @@ namespace it SHALL be empty. Claims of other namespaces SHALL NOT be served.
 - **GIVEN** an account with `claims.portaliq = {organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and `claims.other = {secret: "x"}`
 - **WHEN** the session is read
 - **THEN** `organisationFacts` is `{organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 #### Scenario: No company
 - **GIVEN** an account without an `organisationName` claim
 - **THEN** `organisationFacts` is empty
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 ### Requirement: An account for a register object takes the portal's business audience (REQ-PIS-OBJ-003)
 
@@ -559,16 +586,19 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal `mijn-kvk` whose `authentication.registration.businessAudience` is `business`
 - **WHEN** a clerk creates an account for an organisation object on it without naming an audience
 - **THEN** the account's audience is `business`
+- @e2e exclude covered by ObjectAccountServiceTest::testThePortalsBusinessAudienceIsTheDefault (phpunit)
 
 #### Scenario: The portal names none
 - **GIVEN** a portal without `authentication.registration.businessAudience`
 - **WHEN** a clerk creates an account without naming an audience
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by ObjectAccountServiceTest::testANewAccountCreatesTheUserAndWritesTheClaims (phpunit)
 
 #### Scenario: The ask names an audience
 - **GIVEN** a portal whose business audience is `business`
 - **WHEN** the ask names `audience: "supplier"`
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by ObjectAccountServiceTest::testTheAskedAudienceWins (phpunit)
 
 ### Requirement: An object account's claims can be composed (REQ-PIS-OBJ-004)
 
@@ -582,11 +612,13 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Groenwerk Van Dijk & Zn. VOF with address Polderweg 5, 8021 PD Zwolle, activity 81301 Hoveniers and officers Gerrit van Dijk and Mila van Dijk as Vennoot
 - **WHEN** a clerk creates its account with `address` `{address.streetName} {address.houseNumber}, {address.postcode} {address.place}`, `activity` `{activityCodes.0.code} {activityCodes.0.description}` and `partners` `{ path: officers.*.name, where: { role: Vennoot } }`
 - **THEN** the account claims "Polderweg 5, 8021 PD Zwolle", "81301 Hoveniers" and "Gerrit van Dijk, Mila van Dijk"
+- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testTheBoardsRowsAreComposed (phpunit)
 
 #### Scenario: A sole trader has no partners
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
 - **WHEN** its account is created with the same fields
 - **THEN** it claims no partners
+- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testWhatIsMissingLeavesNoClaim (phpunit)
 
 ### Requirement: A login keeps the time of the sign-in before it
 
@@ -600,11 +632,13 @@ is none or it is no time. A failed stamp never blocks the sign-in.
 - **WHEN** she signs in today
 - **THEN** her account's `lastLoginAt` is now and its `previousLoginAt` is 28 November 2026 19:12
 - **AND** the session answers `previousLoginAt` 28 November 2026 19:12
+- @e2e exclude covered by PortalAccountServiceTest::testASignInKeepsTheTimeOfTheSignInBeforeIt and SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: The first sign-in
 - **GIVEN** an account that never signed in
 - **WHEN** the person signs in
 - **THEN** only `lastLoginAt` is written and the session answers `previousLoginAt` ''
+- @e2e exclude covered by PortalAccountServiceTest::testASignInKeepsTheTimeOfTheSignInBeforeIt and SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: The session serves the person's salutation
 
@@ -617,10 +651,12 @@ of digits only or a key that is no language code left out. Nothing of another ac
 - **GIVEN** Esther's account with salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
 - **WHEN** her site asks for the session
 - **THEN** it answers salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: An account without one
 - **GIVEN** an account without a salutation
 - **THEN** the session answers salutation '' and salutations `{}`
+- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: An app may leave the organisation to the portal
 
@@ -642,3 +678,4 @@ MUST be handled as before.
 - GIVEN no published portal with slug `elders`, and a published portal bound to no organisation
 - WHEN an app dispatches the event naming either portal and no organisation
 - THEN it is refused as `unknown_portal` and `no_organisation` respectively, and nothing is written
+- @e2e exclude covered by NextcloudAccountProvisionerTest::testWithoutAnOrganisationAnUnboundPortalIsRefused (phpunit)
