@@ -155,13 +155,19 @@ export default {
 
 .pq-figures--over-edge {
 	margin-block-start: calc(-1 * var(--pq-figures-overlap, 2.5rem));
-	padding-inline: var(--utrecht-space-inline-lg, 1.5rem);
+	padding-inline: var(
+		--nldesign-website-account-figures-over-edge-padding-inline,
+		var(--utrecht-space-inline-lg, 1.5rem)
+	);
 }
 
 .pq-figures__row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	gap: var(--utrecht-space-column-md, 1rem);
+	gap: var(
+		--nldesign-website-account-figures-gap,
+		var(--utrecht-space-column-md, 1rem)
+	);
 	margin: 0;
 }
 
@@ -169,14 +175,33 @@ export default {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-content: start;
-	gap: var(--utrecht-space-row-2xs, 0.25rem) var(--utrecht-space-column-sm, 0.5rem);
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1.25rem);
+	gap: var(
+			--nldesign-website-account-figure-row-gap,
+			var(--utrecht-space-row-2xs, 0.25rem)
+		)
+		var(--utrecht-space-column-sm, 0.5rem);
+	padding: var(
+			--nldesign-website-account-figure-padding-block,
+			var(--utrecht-space-block-md, 1rem)
+		)
+		var(
+			--nldesign-website-account-figure-padding-inline,
+			var(--utrecht-space-inline-md, 1.25rem)
+		);
 	background: var(--utrecht-document-background-color, #fff);
 	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-90, #e5e7eb);
-	border-radius: var(--utrecht-border-radius-md, 0.5rem);
-	box-shadow: var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%));
+		var(
+			--nldesign-website-account-figure-border-color,
+			var(--utrecht-color-grey-90, #e5e7eb)
+		);
+	border-radius: var(
+		--nldesign-website-account-figure-border-radius,
+		var(--utrecht-border-radius-md, 0.5rem)
+	);
+	box-shadow: var(
+		--nldesign-website-account-figure-box-shadow,
+		var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%))
+	);
 }
 
 .pq-figures__label {
@@ -184,15 +209,38 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
-	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+	font-family: var(--nldesign-website-account-figure-label-font-family, inherit);
+	font-size: var(
+		--nldesign-website-account-figure-label-font-size,
+		var(--utrecht-typography-scale-sm, 0.875rem)
+	);
+	font-weight: var(--nldesign-website-account-figure-label-font-weight, inherit);
+	letter-spacing: var(
+		--nldesign-website-account-figure-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-figure-label-text-transform,
+		none
+	);
 }
 
 .pq-figures__value {
 	margin: 0;
-	color: var(--utrecht-document-color, #111827);
-	font-size: var(--utrecht-typography-scale-2xl, 1.75rem);
+	color: var(
+		--nldesign-website-account-figure-value-color,
+		var(--utrecht-document-color, #111827)
+	);
+	font-size: var(
+		--nldesign-website-account-figure-value-font-size,
+		var(--utrecht-typography-scale-2xl, 1.75rem)
+	);
 	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
-	line-height: 1.15;
+	letter-spacing: var(
+		--nldesign-website-account-figure-value-letter-spacing,
+		normal
+	);
+	line-height: var(--nldesign-website-account-figure-value-line-height, 1.15);
 }
 
 .pq-figures__figure--empty .pq-figures__value {
@@ -223,11 +271,17 @@ export default {
 	align-self: start;
 	gap: 6px;
 	margin: 0;
-	padding: 2px 10px 2px 8px;
+	padding: var(--nldesign-website-account-figure-state-padding, 2px 10px 2px 8px);
 	border-radius: 999px;
-	background: var(--nldesign-color-background-subtle, #eef2f8);
+	background: var(
+		--nldesign-website-account-figure-state-background,
+		var(--nldesign-color-background-subtle, #eef2f8)
+	);
 	color: var(--nldesign-color-text, var(--utrecht-document-color, #152d5c));
-	font-size: var(--utrecht-typography-scale-xs, 0.75rem);
+	font-size: var(
+		--nldesign-website-account-figure-state-font-size,
+		var(--utrecht-typography-scale-xs, 0.75rem)
+	);
 	font-weight: 600;
 	white-space: nowrap;
 }

@@ -4680,7 +4680,10 @@ OC.L10N.register(
         "Whether this button is the main action, drawn filled. Without it on any button the first one is the main action.": "Of deze knop de hoofdactie is, gevuld getekend. Staat dit bij geen enkele knop aan, dan is de eerste knop de hoofdactie.",
         "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.": "De naam van een Material Design Icons-pictogram dat voor het label staat, zoals Plus. Leeg toont geen pictogram.",
         "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.": "Het klantveld met het jaar of de datum waarop de klant klant werd, geleverd als de claim clientSince. Optioneel.",
-        "Client since field": "Veld klant sinds"
+        "Client since field": "Veld klant sinds",
+        "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.": "Een begroetingsblok: de korte regel boven de begroeting in plaats van de datum van vandaag, met tussen accolades wat het ingelogde account zegt, zoals de regel onder de begroeting die neemt (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). Een regel waarvan een waarde ontbreekt, wordt niet getoond en de datum blijft staan. De vorige inlog gaat voor, als het portaal die noemt.",
+        "Line over the greeting per language": "Regel boven de begroeting per taal",
+        "A greeting block: that line in another language of the site, by language code, with the same braces.": "Een begroetingsblok: die regel in een andere taal van de site, per taalcode, met dezelfde accolades."
     },
     "nplurals=2; plural=(n != 1);"
 )
