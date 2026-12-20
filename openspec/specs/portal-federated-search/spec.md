@@ -845,6 +845,7 @@ OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anon
 - **AND** a resident signed in at level substantial
 - **WHEN** the resident opens a publication for readers at level substantial
 - **THEN** the publication is shown, read with the portal's key and `X-Reader-Assurance: substantial`
+- @e2e exclude covered by SignedInPublicationReadTest::testASubstantialResidentIsServedWithTheKeyAndTheLevel (phpunit)
 
 #### Scenario: A visitor without a session is asked to log in
 - **GIVEN** a page whose publication block is marked `signIn`
