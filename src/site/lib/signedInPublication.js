@@ -10,6 +10,8 @@
 //
 // @spec openspec/specs/portal-federated-search/spec.md#requirement-a-signed-in-reader-opens-a-publication-for-signed-in-readers-req-psr-003
 
+import { withPagePortal } from '../../shared/pagePortal.js'
+
 /**
  * The trusted-read route, next to the content API: `.../api/content` becomes
  * `.../api/site/publications/<id>/signed-in`.
@@ -17,13 +19,6 @@
  * @param {string} apiBase The content API base.
  * @param {string} id The publication id.
  * @return {string} The route.
- */
-
-import { withPagePortal } from '../../shared/pagePortal.js'
-/**
- *
- * @param apiBase
- * @param id
  */
 export function signedInUrlFrom(apiBase, id) {
 	return (

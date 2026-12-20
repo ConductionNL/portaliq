@@ -29,12 +29,6 @@ export {
  * @param {Uint8Array} bytes The digest.
  * @return {number}
  */
-
-import { withPagePortal } from '../../shared/pagePortal.js'
-/**
- *
- * @param bytes
- */
 export function leadingZeroBits(bytes) {
 	let bits = 0
 	for (const byte of bytes) {
@@ -230,11 +224,7 @@ function poster(fetchImpl) {
 	return (url, body) => postJson(fetchImpl, { url, body })
 }
 
-/**
- * The browser's fetch, looked up when called so a spec can replace it.
- *
- * @param {...any} args
- */
+/** The browser's fetch, looked up when called so a spec can replace it. */
 const browserFetch = (...args) => fetch(...args)
 
 /** The headers of a request that asks for JSON. */
@@ -385,10 +375,10 @@ export function waysInApi(authBase, portal, fetchImpl = browserFetch) {
 				const response = await fetchImpl(
 					`${authBase}/identity/reference-case`,
 					{
-						headers: withPagePortal({
+						headers: {
 							Accept: 'application/json',
 							Authorization: `Bearer ${bearer}`,
-						}),
+						},
 					},
 				)
 				return response.ok ? await response.json() : null

@@ -259,11 +259,10 @@ export async function submitAction({ apiBase, appId, action, payload, token }) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
-	withPagePortal(headers)
 
 	const response = await fetch(url, {
 		method: 'POST',
-		headers,
+		headers: withPagePortal(headers),
 		body: JSON.stringify(payload || {}),
 	})
 

@@ -88,7 +88,7 @@ class PortalSessionScope {
 		}
 
 		if ($serving === null) {
-			return $portal === '' || $named === null || $named === $portal;
+			return $this->admitsUnserved(portal: $portal, named: $named);
 		}
 
 		if ($portal !== '' && ($serving['slug'] ?? null) !== $portal) {
@@ -97,6 +97,22 @@ class PortalSessionScope {
 
 		return $this->meetsFloor(serving: $serving, trust: $trust);
 	}//end admits()
+
+	/**
+	 * Whether a session may be used on a request no portal serves by host:
+	 * always, unless it is bound and the request names another portal (two
+	 * portals on one host, told apart by the name).
+	 *
+	 * @param string      $portal The slug the session is bound to; '' for none.
+	 * @param string|null $named  The portal the request names, or null.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+	 */
+	private function admitsUnserved(string $portal, ?string $named): bool {
+		return $portal === '' || $named === null || $named === $portal;
+	}//end admitsUnserved()
 
 	/**
 	 * Whether the trust level meets the serving portal's declared floor.
