@@ -593,6 +593,7 @@ import {
 	detailsLeadsAndRest,
 	detailsSectionsOf,
 } from '../../components/mijn/home.js'
+import { pageContextOf } from '../../components/mijn/mijnContext.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
@@ -674,13 +675,7 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
 		pageContext() {
-			return {
-				api: this.api,
-				contributions: this.contributions,
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
-			}
+			return pageContextOf(this)
 		},
 
 		/**

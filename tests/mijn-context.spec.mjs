@@ -10,7 +10,10 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mijnContextOf } from '../src/site/components/mijn/mijnContext.js'
+import {
+	mijnContextOf,
+	pageContextOf,
+} from '../src/site/components/mijn/mijnContext.js'
 
 const t = (key) => key
 const api = { fetchSteps: () => null }
@@ -68,4 +71,24 @@ test('signed out, or without the portal api, a widget reads nothing', () => {
 		}),
 		null,
 	)
+})
+
+test('a contribution page inside another page gets the api, the contributions as answered, the menu, translator and language', () => {
+	const answer = { contributions: [{ app: 'dossiq' }] }
+	const page = {
+		session: null,
+		api,
+		contributions: answer,
+		nav,
+		t,
+		locale: 'en',
+		other: 1,
+	}
+	assert.deepEqual(pageContextOf(page), {
+		api,
+		contributions: answer,
+		nav,
+		t,
+		locale: 'en',
+	})
 })

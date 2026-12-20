@@ -327,7 +327,7 @@ import {
 	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
-import { mijnContextOf } from './mijnContext.js'
+import { mijnContextOf, pageContextOf } from './mijnContext.js'
 import { deadlineBadge } from './rows.js'
 import { siteHref } from './siteHref.js'
 import { mijnTranslator } from './translator.js'
@@ -392,13 +392,7 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
 		pageContext() {
-			return {
-				api: this.api,
-				contributions: this.contributions,
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
-			}
+			return pageContextOf(this)
 		},
 
 		/**

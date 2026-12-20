@@ -10,6 +10,25 @@
  */
 
 /**
+ * What every contribution page drawn inside another page shares: the api,
+ * the contributions as the server answered them, the menu, the translator
+ * and the language.
+ *
+ * @param {object} page The page: `api`, `contributions`, `nav`, `t`, `locale`.
+ * @return {{api: object, contributions: object, nav: Array<object>, t: Function, locale: string}} The context.
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+ */
+export function pageContextOf(page) {
+	return {
+		api: page.api,
+		contributions: page.contributions,
+		nav: page.nav,
+		t: page.t,
+		locale: page.locale,
+	}
+}
+
+/**
  * @param {object} page The page: `session`, `api`, `contributions` (the
  *   server's answer, or its list), `nav`, `t` and `locale`.
  * @return {object|null} The context.
@@ -20,10 +39,7 @@ export function mijnContextOf(page) {
 	}
 	const all = page.contributions
 	return {
-		api: page.api,
+		...pageContextOf(page),
 		contributions: Array.isArray(all) ? all : all?.contributions || [],
-		nav: page.nav,
-		t: page.t,
-		locale: page.locale,
 	}
 }
