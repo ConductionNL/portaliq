@@ -377,18 +377,27 @@ class PortalSignInText {
 			return null;
 		}
 
-		// The line over the title and the sentence under it (board
-		// conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
-		// each only when written, so a panel without them reads as before.
-		$out = ['title' => $title, 'items' => $items];
-		foreach (['eyebrow', 'text'] as $key) {
-			$value = $this->words->text(value: ($panel[$key] ?? ''));
-			if ($value !== '') {
-				$out[$key] = $value;
-			}
-		}
-
-		return $out;
+		return ['title' => $title, 'items' => $items, ...$this->panelWords(panel: $panel)];
 	}//end panel()
+
+	/**
+	 * The line over the panel's title and the sentence under it (board
+	 * conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
+	 * each only when written, so a panel without them reads as before.
+	 *
+	 * @param array<array-key, mixed> $panel The authored panel.
+	 *
+	 * @return array<string, string> `eyebrow` and `text`, each only when set.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
+	 */
+	private function panelWords(array $panel): array {
+		$words = [
+			'eyebrow' => $this->words->text(value: ($panel['eyebrow'] ?? '')),
+			'text'    => $this->words->text(value: ($panel['text'] ?? '')),
+		];
+
+		return array_filter(array: $words, callback: static fn (string $value): bool => $value !== '');
+	}//end panelWords()
 
 }//end class
