@@ -102,7 +102,8 @@ class PortalShell {
 
 		return [
 			'authentication' => $this->authentication(portal: $portal),
-			'headerVariant'  => $this->headerVariant(portal: $portal),
+			// The header's shape, and its shape while signed in (board commonground/PtTickets).
+			...$this->headerVariants(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
 			// Filter chips above the messages (board zuidwaard/PtMessages).
@@ -289,6 +290,43 @@ class PortalShell {
 
 		return self::HEADER_VARIANTS[0];
 	}//end headerVariant()
+
+	/**
+	 * The header's shape and its shape while signed in ('' when it keeps one shape).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array{headerVariant: string, signedInHeaderVariant: string} Both shapes.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+	 */
+	private function headerVariants(array $portal): array {
+		return [
+			'headerVariant'         => $this->headerVariant(portal: $portal),
+			'signedInHeaderVariant' => $this->signedInHeaderVariant(portal: $portal),
+		];
+	}//end headerVariants()
+
+	/**
+	 * The header variant while someone is signed in, or '' when the portal keeps one shape.
+	 *
+	 * Board commonground/PtHeader draws a visitor's header on one row, while the signed-in
+	 * boards (commonground/PtTickets) put the own-area menu in a bar under the name.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `double`, `single`, `emblem` or ''.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+	 */
+	private function signedInHeaderVariant(array $portal): string {
+		$chosen = $portal['signedInHeaderVariant'] ?? null;
+		if (is_string($chosen) === true && in_array($chosen, self::HEADER_VARIANTS, true) === true) {
+			return $chosen;
+		}
+
+		return '';
+	}//end signedInHeaderVariant()
 
 	/**
 	 * How the header names the portal's languages: the portal's choice when it is known, else `names`.
@@ -607,15 +645,57 @@ class PortalShell {
 		}
 
 		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
-		foreach (['notifications', 'help'] as $kind) {
+		foreach (['notifications', 'help', 'organisation'] as $kind) {
 			$route = ($tools[$kind] ?? null);
 			if (is_string($route) === true && str_starts_with($route, '/') === true) {
 				$out[$kind] = $route;
 			}
 		}
 
-		return $out;
+		return array_merge($out, self::headerMenuTools(tools: $tools));
 	}//end headerTools()
+
+	/**
+	 * What the account menu and the signed-out header add: the menu's own entries, the other
+	 * languages in the menu (only with the menu itself) and the signed-out word. The site checks
+	 * each entry and word; here only their shape passes.
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, mixed> The declared tools, none when nothing is declared.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-add-its-own-entries-to-the-account-menu
+	 */
+	private static function headerMenuTools(array $tools): array {
+		$out = [];
+		if (is_array($tools['menuItems'] ?? null) === true) {
+			$out['menuItems'] = array_values(array_filter($tools['menuItems'], 'is_array'));
+		}
+
+		if (is_scalar($tools['signIn'] ?? null) === true || is_array($tools['signIn'] ?? null) === true) {
+			$out['signIn'] = $tools['signIn'];
+		}
+
+		return array_merge($out, self::languagesInMenu(tools: $tools));
+	}//end headerMenuTools()
+
+	/**
+	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 */
+	private static function languagesInMenu(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['languagesInMenu' => true];
+	}//end languagesInMenu()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
@@ -624,15 +704,19 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal object.
 	 *
-	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool}
+	 * A closed portal starts in its own area too: it has no public start at all.
+	 *
+	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool, closed: bool}
 	 *
 	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private static function ownAreaFlags(array $portal): array {
 		return [
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
-			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true),
+			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true || ($portal['closed'] ?? false) === true),
+			'closed'            => (($portal['closed'] ?? false) === true),
 		];
 	}//end ownAreaFlags()
 

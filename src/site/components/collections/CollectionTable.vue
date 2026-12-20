@@ -11,14 +11,20 @@
 		data-testid="collection-table-loading">
 		{{ t('Loading…') }}
 	</p>
-	<p
+	<div
 		v-else-if="rows.length === 0"
-		class="utrecht-paragraph pq-collection-table__empty"
+		class="pq-collection-table__empty"
 		data-testid="collection-table-empty">
-		<em>{{
-			collection.kind === 'inbox' ? t('No messages.') : t('No items.')
-		}}</em>
-	</p>
+		<p class="utrecht-paragraph">{{ empty.text }}</p>
+		<p v-if="empty.action" class="utrecht-paragraph">
+			<a
+				class="utrecht-link"
+				:href="empty.action.href"
+				data-testid="collection-table-empty-action">
+				{{ empty.action.label }}
+			</a>
+		</p>
+	</div>
 	<div v-else class="pq-collection-table__scroll">
 		<!-- The sentence the collection declares above its rows (board zuidwaard/PtInvoices). -->
 		<p
@@ -168,6 +174,23 @@
 							:class="`pq-collection-table__badge--${badge(row, column)}`">
 							{{ cellText(row, column) }}
 						</span>
+						<!-- A person's name with its initials (render `user`, board
+						     conduction/PtTickets 'Behandelaar'). The mark is decorative. -->
+						<span
+							v-else-if="
+								column.render === 'user'
+								&& cellText(row, column) !== ''
+							"
+							class="pq-collection-table__person"
+							data-testid="collection-table-person">
+							<span
+								v-if="initialsOf(row, column.field) !== ''"
+								class="pq-collection-table__initials"
+								aria-hidden="true"
+								>{{ initialsOf(row, column.field) }}</span
+							>
+							{{ cellText(row, column) }}
+						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
 							:value="fieldValue(row, column.field)"
@@ -255,6 +278,7 @@ import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import {
 	amountOf,
+	initialsOf as nameInitials,
 	statusText,
 	subtitleOf,
 	titled,
@@ -269,6 +293,7 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { emptyState } from './emptyState.js'
 import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
 
@@ -297,6 +322,8 @@ export default {
 		collection: { type: Object, required: true },
 		/** Its rows. */
 		objects: { type: Array, default: () => [] },
+		/** The rows the lead counts, before tabs, search and paging; the rows on screen without it. */
+		leadRows: { type: Array, default: null },
 		/** Whether the rows are still loading. */
 		loading: { type: Boolean, default: false },
 		/** Whether a row can be opened; the table emits `select` then. */
@@ -338,6 +365,16 @@ export default {
 
 	computed: {
 		/**
+		 * What the table says without rows: the collection's own sentence and action, else a calm default.
+		 *
+		 * @return {{text: string, action: ({label: string, href: string}|null)}}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		empty() {
+			return emptyState(this.collection, this.t)
+		},
+
+		/**
 		 * The rows as list entries: title (else the first column's text), the
 		 * line under it, the amount and the status in words with its tone.
 		 *
@@ -375,13 +412,14 @@ export default {
 		},
 
 		/**
-		 * The collection's sentence above the rows on screen, or ''.
+		 * The collection's sentence about its rows (`leadRows`, else the rows
+		 * on screen), or ''.
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 		 */
 		lead() {
-			return collectionLead(this.collection, this.objects, {
+			return collectionLead(this.collection, this.leadRows ?? this.objects, {
 				locale: this.locale,
 				t: this.t,
 			})
@@ -470,6 +508,18 @@ export default {
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
+		},
+
+		/**
+		 * The initials of the name in a `user` cell: "JB" for Jules Bakker.
+		 *
+		 * @param {object} row The row.
+		 * @param {string} field The field that holds the name.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-user-column-may-show-the-persons-initials-beside-the-name
+		 */
+		initialsOf(row, field) {
+			return nameInitials(row, field)
 		},
 
 		/**
@@ -710,6 +760,19 @@ export default {
 .pq-collection-table__scroll {
 	overflow-x: auto;
 	container: pq-collection-table / inline-size;
+	/*
+	 * On a tinted page ground the board draws the table as a card
+	 * (conduction/PtTickets): a set gives it ground, border and radius.
+	 * Unset, the table sits on the page as before.
+	 */
+	border: var(--nldesign-website-collection-table-border-width, 0) solid
+		var(--nldesign-website-collection-table-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-table-border-radius, 0);
+	background: var(--nldesign-website-collection-table-background, transparent);
+}
+
+.pq-collection-table__scroll > .pq-collection-table__lead {
+	padding-inline: var(--nldesign-website-collection-table-padding-inline, 0);
 }
 
 .pq-collection-table {
@@ -732,6 +795,32 @@ export default {
 		var(--nldesign-color-primary-light, Highlight)
 	);
 	color: var(--utrecht-table-row-selected-color, inherit);
+}
+
+.pq-collection-table__person {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.pq-collection-table__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, transparent)
+	);
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--utrecht-document-color, CanvasText)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
 }
 
 .pq-collection-table__select {

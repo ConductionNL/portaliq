@@ -141,6 +141,9 @@ class PortalResidentMenuTest extends TestCase {
 		$this->assertSame(expected: ['inHeader' => true], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => true]]));
 		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => false]]));
 		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => 'yes']]));
+		// The declared groups as the whole menu, only as `true` (env-portal-match-1220).
+		$this->assertSame(expected: ['onlyDeclared' => true], actual: $menu->project(portal: ['residentMenu' => ['onlyDeclared' => true]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['onlyDeclared' => 1]]));
 	}//end testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue()
 
 	/**

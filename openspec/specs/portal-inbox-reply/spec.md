@@ -13,11 +13,13 @@ A `kind: inbox` collection MAY declare `reply` naming one of the same contributi
 - **GIVEN** a case app whose inbox collection declares its reply action
 - **WHEN** a resident opens their inbox
 - **THEN** each message from that collection shows a "Reageren" button (board MessageDetail)
+- @e2e exclude covered by PortalInboxReaderTest::testOnlyAMessageWithAReplyDeclarationCarriesIt (phpunit)
 
 #### Scenario: A receipt cannot be answered
 - **GIVEN** a receipt message in portaliq's own inbox collection, which declares no reply
 - **WHEN** the resident opens their inbox
 - **THEN** the receipt shows no "Reageren" button
+- @e2e exclude covered by InboxReplyTest::testCollectionWithoutReplyIs404 and PortalInboxReaderTest::testOnlyAMessageWithAReplyDeclarationCarriesIt (phpunit)
 
 ### Requirement: The reply is built on the server from the resident's own message (REQ-IRA-002)
 
@@ -27,16 +29,19 @@ A `kind: inbox` collection MAY declare `reply` naming one of the same contributi
 - **GIVEN** a handler's message about case Z/2026/09128 in a resident's inbox
 - **WHEN** the resident replies to it
 - **THEN** the case app holds a new message from the resident linked to case Z/2026/09128
+- @e2e exclude covered by InboxReplyTest::testReplyCarriesTheCaseFromTheMessage (phpunit)
 
 #### Scenario: A tampered case reference is overwritten
 - **GIVEN** a reply request whose body names another case
 - **WHEN** the server builds the reply
 - **THEN** the reply carries the case of the original message
+- @e2e exclude covered by InboxReplyTest::testClientCaseIdIsOverwritten (phpunit)
 
 #### Scenario: Someone else's message cannot be answered
 - **GIVEN** a message addressed to another resident
 - **WHEN** a resident posts a reply to its id
 - **THEN** the portal answers 404 and nothing is written
+- @e2e exclude covered by InboxReplyTest::testForeignMessageIs404 (phpunit)
 
 ### Requirement: Files go with the reply (REQ-IRA-003)
 
@@ -79,6 +84,7 @@ A `kind: inbox` collection MAY name `formAction`, the id of one of the same cont
 - **GIVEN** an inbox collection whose `formAction` names an update action, or an action of no contribution
 - **WHEN** the manifest is normalised
 - **THEN** the collection carries no `formAction` and its messages show no form
+- @e2e exclude covered by InboxFormActionNormaliserTest::testDropsAnythingElse (phpunit)
 
 ### Requirement: A time may be asked as radio cards under its day
 

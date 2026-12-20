@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.219.0"
+        "version": "0.225.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.219.0",
+                "version": "0.225.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.102.0",
+                "version": "0.108.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3734,6 +3734,17 @@
                         ],
                         "example": "double"
                     },
+                    "signedInHeaderVariant": {
+                        "title": "Header shape when signed in",
+                        "type": "string",
+                        "description": "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.",
+                        "enum": [
+                            "double",
+                            "single",
+                            "emblem"
+                        ],
+                        "example": "double"
+                    },
                     "inboxTabs": {
                         "title": "Filter chips on the messages page",
                         "type": "boolean",
@@ -3850,20 +3861,39 @@
                         "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
+                            "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
-                            "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."}
+                            "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},
+                            "signIn": { "type": "object", "title": "Sign-in word", "description": "The signed-out way in as a plain link with this word, per language ({nl: Inloggen, en: Log in}); without it a visitor sees the filled account button." },
+                            "menuItems": { "type": "array", "title": "Account menu entries", "description": "Entries the account menu lists before the own area and signing out, each a route with its word per language ([{route: /mijn/details, label: {nl: Je gegevens, en: Your details}}], board commonground/PtHeader).", "items": { "type": "object", "properties": { "route": { "type": "string", "title": "Route", "description": "Route the entry opens, such as /mijn/details." }, "label": { "type": "object", "title": "Label", "description": "The entry's word per language, such as {nl: Je gegevens, en: Your details}." } } } },
+                            "organisation": { "type": "string", "title": "Organisation chip", "description": "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip." }
                         }
                     },
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
                                 "eyebrow": { "type": "string" },
                                 "lede": { "type": "string" },
-                                "translations": { "type": "object" }
+                                "translations": { "type": "object" },
+                                "actions": {
+                                    "title": "Buttons beside the title",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "action": { "type": "string" },
+                                            "label": { "type": "string" },
+                                            "labels": { "type": "object" },
+                                            "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },
+                                            "icon": { "type": "string", "maxLength": 64, "pattern": "^[A-Z][A-Za-z0-9]{0,63}$" }
+                                        }
+                                    }
+                                }
                             }
                         }
                     },
@@ -3872,6 +3902,12 @@
                         "type": "boolean",
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
                         "default": true
+                    },
+                    "closed": {
+                        "title": "Closed portal",
+                        "type": "boolean",
+                        "description": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+                        "default": false
                     },
                     "startsInOwnArea": {
                         "title": "Start in the own area",
@@ -4150,6 +4186,18 @@
                                     "description": "A path in the site, starting with one slash.",
                                     "example": "/woo-verzoek-indienen"
                                 },
+                                "icon": {
+                                    "title": "Icon",
+                                    "description": "A Material Design Icons name drawn before the label, such as Plus. Empty draws none.",
+                                    "type": "string",
+                                    "pattern": "^[A-Z][A-Za-z0-9]{0,63}$"
+                                },
+                                "primary": {
+                                    "title": "Primary",
+                                    "description": "Whether this button is the main action, drawn filled. Without it on any button the first one is the main action.",
+                                    "type": "boolean",
+                                    "default": false
+                                },
                                 "labels": {
                                     "title": "Labels",
                                     "description": "Labels for the greeting actions of the portal.",
@@ -4308,10 +4356,19 @@
                                     "type": "string",
                                     "enum": [
                                         "plain",
-                                        "tint"
+                                        "tint",
+                                        "inverse"
                                     ],
-                                    "description": "How a side-column note stands among record cards: `plain` (the default, a card like the blocks beside it), or `tint`, a card on the set's tint with a border in the same colour (board kvk/PtStatus \"Wat andere organisaties nu doen\").",
+                                    "description": "How a side-column note stands among record cards: `plain` (the default, a card like the blocks beside it), `tint`, a card on the set's tint with a border in the same colour (board kvk/PtStatus \"Wat andere organisaties nu doen\"), or `inverse`, a card on the set's primary colour with its button in the accent (board conduction/PtTickets \"Storing? Bel direct.\").",
                                     "example": "tint"
+                                },
+                                "icon": {
+                                    "title": "Icon",
+                                    "type": "string",
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Z][A-Za-z0-9]{0,63}$",
+                                    "description": "A Material Design Icons name drawn before a side-column note's title; on an `inverse` note it stands as a tile above the title (board conduction/PtTickets: the alert sign over \"Storing? Bel direct.\"). A name the portal does not know draws nothing.",
+                                    "example": "Alert"
                                 },
                                 "at": {
                                     "title": "At",
@@ -4744,6 +4801,11 @@
                                 "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
                                 "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
                                 "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
+                                "empty": {"type": "string", "maxLength": 300, "title": "Sentence without rows", "description": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.", "example": "Je hebt geen open tickets."},
+                                "empties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Sentences without rows per language", "description": "The sentence without rows per page language, keyed by language code.", "example": {"en": "You have no open tickets."}},
+                                "eyebrow": {"type": "string", "maxLength": 120, "title": "Line over the greeting", "description": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.", "example": "{organisationName}"},
+                                "eyebrows": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}, "title": "Line over the greeting per language", "description": "A greeting block: that line in another language of the site, by language code, with the same braces."},
+                                "motif": {"type": "string", "enum": ["hex-mesh"], "title": "Pattern on the greeting band", "description": "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain."},
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
@@ -5008,10 +5070,21 @@
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
-                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` is its placeholder, per language in `labels`. It filters the table's rows on their own words; the tabs keep counting every row.",
+                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` names it, per language in `labels`, and is its placeholder unless `placeholder` (per language in `placeholders`) words the hint apart. It filters the table's rows on their own words; the tabs keep counting every row.",
                                     "properties": {
                                         "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the search of the portal."},
-                                        "labels": {"type": "object", "title": "Labels", "description": "Labels for the search of the portal."}
+                                        "labels": {"type": "object", "title": "Labels", "description": "Labels for the search of the portal."},
+                                        "placeholder": {
+                                         "type": "string",
+                                         "maxLength": 80,
+                                         "title": "Placeholder",
+                                         "description": "The hint inside the search field, when the board words it apart from the label (board commonground/PtTickets 'Zoek op nummer of onderwerp'); without it the label is the hint."
+                                        },
+                                        "placeholders": {
+                                         "type": "object",
+                                         "title": "Placeholders",
+                                         "description": "The placeholder per language, keyed by language code."
+                                        }
                                     }
                                 },
                                 "tabs": {
@@ -5031,7 +5104,9 @@
                                                     "id": {"type": "string", "maxLength": 80, "title": "Id", "description": "Id for the items of the portal."},
                                                     "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
-                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."}
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
+                                                    "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
+                                                    "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."}
                                                 }
                                             }
                                         }
@@ -6067,6 +6142,12 @@
                                     }
                                 }
                             },
+                            "onlyDeclared": {
+                                "title": "Only the declared groups",
+                                "type": "boolean",
+                                "description": "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.",
+                                "default": false
+                            },
                             "inHeader": {
                                 "title": "Menu in the header bar",
                                 "type": "boolean",
@@ -6132,7 +6213,7 @@
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",
-                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation`, `organisationName` and `clientSince` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
                         "properties": {
                             "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
                             "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
@@ -6140,7 +6221,8 @@
                             "emailField": {"type": "string", "description": "The contact field holding the e-mail address.", "title": "Email field"},
                             "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
                             "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
-                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"}
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"},
+                            "sinceField": {"type": "string", "description": "The client field holding the year or date the client became a client, served as the clientSince claim. Optional.", "title": "Client since field"}
                         },
                         "example": {
                             "app": "pipelinq",
@@ -6400,6 +6482,11 @@
                                 "type": "object",
                                 "description": "The text around the sign-in cards. Every part is optional.",
                                 "properties": {
+                                    "eyebrow": {
+                                        "title": "Eyebrow",
+                                        "type": "string",
+                                        "description": "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none."
+                                    },
                                     "title": {
                                         "title": "Heading",
                                         "type": "string",
@@ -6533,6 +6620,7 @@
                                             "tone": {"title": "Tone", "type": "string", "description": "The panel's colour: accent draws it on the set's accent ground. Empty keeps the primary ground."},
                                             "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
                                             "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
+                                            "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",
@@ -8236,11 +8324,12 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page.",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
-                                                "primary-light"
+                                                "primary-light",
+                                                "split"
                                             ]
                                         }
                                     },
@@ -8450,11 +8539,12 @@
                                             "minimum": 1
                                         },
                                         "tone": {
-                                            "description": "Tone for the bands of the page.",
+                                            "description": "Tone for the bands of the page: primary-light (the set's light tint) or split (the window's left half on --nldesign-website-band-split-start, its right half on --nldesign-website-band-split-end).",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
-                                                "primary-light"
+                                                "primary-light",
+                                                "split"
                                             ]
                                         }
                                     },

@@ -57,6 +57,40 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	})
 }
 
+// Board commonground/PtHeader: a building, the client's name and a chevron
+// left of NL/EN, opening the organisation's details.
+test('a signed-in organisation becomes a chip on the declared route', () => {
+	const tools = headerToolsOf({ organisation: '/mijn/details' }, { session: { organisationName: ' Gemeente Voorbeeld ' } })
+	assert.deepEqual(tools.organisation, {
+		route: '/mijn/details',
+		name: 'Gemeente Voorbeeld',
+		label: 'Gemeente Voorbeeld, your organisation',
+	})
+})
+
+test('no route, no session or no organisation name draws no chip', () => {
+	const session = { organisationName: 'Gemeente Voorbeeld' }
+	assert.equal(headerToolsOf({}, { session }).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: 'https://example.org' }, { session }).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: '/mijn/details' }, {}).organisation, undefined)
+	assert.equal(headerToolsOf({ organisation: '/mijn/details' }, { session: { displayName: 'An' } }).organisation, undefined)
+})
+
+test('mijn-commonground opens its details from the organisation chip', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	const tools = headerToolsOf(portal.headerTools, { session: { organisationName: 'Gemeente Voorbeeld' } })
+	assert.equal(tools.organisation.route, '/mijn/details')
+})
+
+test('the chip sits left of the languages in both designed header rows', () => {
+	const vue = read('src/site/components/BrandHeader.vue')
+	const chips = [...vue.matchAll(/<OrganisationChip[\s\S]*?\/>\s*<NlLanguageNav/g)]
+	assert.equal(chips.length, 2)
+	const chip = read('src/site/components/chrome/OrganisationChip.vue')
+	assert.match(chip, /:aria-label="organisation.label"/)
+	assert.match(chip, /data-testid="site-header-organisation"/)
+})
+
 // At 390 px the person's hexagon dropped under the logo: the tools box is
 // display: contents on a phone, so the bell and the account menu were grid
 // items without an area. They now share one box in the logo row's end cell.
@@ -72,4 +106,85 @@ test('on a phone the bell and the account menu share the logo row', () => {
 	assert.match(css, /\.pq-header-tools__session \{\s*display: contents;/)
 	const phone = css.slice(css.indexOf("THE PHONE HEADER'S SIGNED-IN ROW"))
 	assert.match(phone, /\.pq-header-tools__session \{[^}]*grid-area: account;/)
+})
+
+// Board commonground/PtHeader: signed out, the way in is the plain word
+// "Inloggen", so "Omgeving aanvragen" stays the one filled button.
+test('a portal may name the signed-out way in, per language', () => {
+	const tools = headerToolsOf({ signIn: { nl: 'Inloggen', en: 'Log in' } }, { locale: 'en' })
+	assert.equal(tools.signIn, 'Log in')
+	assert.equal(headerToolsOf({ signIn: { nl: 'Inloggen' } }, { locale: 'en' }).signIn, 'Inloggen')
+	assert.equal('signIn' in headerToolsOf({ signIn: ' ' }, {}), false)
+	const vue = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(vue, /v-else-if="accountLabel"[^>]*:class="\s*signIn\s*\? 'pq-header-tools__sign-in'/)
+	assert.match(read('css/site-theme.css'), /\.pq-header-tools__sign-in \{[^}]*background: none;/)
+	assert.match(vue, /<svg\s+v-if="!signIn"/)
+	assert.match(vue, /\{\{ signIn \|\| accountLabel \}\}/)
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal(header.match(/:signIn="headerTools\.signIn \|\| ''"/g).length, 2)
+	assert.match(read('src/site/App.vue'), /unread: this\.unreadCount,\s*locale: this\.locale,/)
+})
+
+test('mijn-commonground signs in with the word Inloggen', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(portal.headerTools, { locale: 'nl' }).signIn, 'Inloggen')
+	assert.equal(headerToolsOf(portal.headerTools, { locale: 'en' }).signIn, 'Log in')
+})
+
+// Board commonground/PtHeader: "Je gegevens" sits in the person's menu, not as a tab.
+test('the account menu lists the portal entries in the page language', () => {
+	const tools = headerToolsOf(
+		{ accountMenu: true, menuItems: [{ route: '/mijn/details', label: { nl: 'Je gegevens', en: 'Your details' } }, { route: 'x', label: 'Kapot' }, { route: '/mijn/account' }] },
+		{ locale: 'en' },
+	)
+	assert.deepEqual(tools.menuItems, [{ route: '/mijn/details', label: 'Your details' }])
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).menuItems, undefined)
+})
+
+test('mijn-commonground moves its details from the tabs into the account menu', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	const tools = headerToolsOf(portal.headerTools, { locale: 'nl' })
+	assert.deepEqual(tools.menuItems.map((i) => [i.route, i.label]), [['/mijn/details', 'Je gegevens'], ['/mijn/account', 'Je account']])
+	assert.ok(portal.residentMenu.leaveOut.includes('details'))
+	assert.ok(portal.residentMenu.leaveOut.includes('account'))
+	assert.ok(!portal.residentMenu.groups.some((g) => g.title === 'Je gegevens'))
+	const vue = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
+})
+
+// Board conduction/PtHeader: no language switch beside the bell; signed in,
+// the account menu lists the other language instead.
+test('languagesInMenu only holds with the account menu', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, languagesInMenu: true }, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf({ languagesInMenu: true }, {}).languagesInMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, languagesInMenu: 'yes' }, {}).languagesInMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
+})
+
+test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
+})
+
+test('signed in with languagesInMenu, the header leaves the switch out and the menu lists the links', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal((header.match(/v-if="headerShowsLanguages"/g) || []).length, 2)
+	assert.doesNotMatch(header, /v-if="languageEntries\.length > 1"\s*class="pq-site__header-languages"/)
+	assert.match(header, /languagesInMenu\(\) \{[\s\S]*?this\.session\s*&&\s*this\.headerTools\.accountMenu\s*&&\s*this\.headerTools\.languagesInMenu === true/)
+	assert.equal((header.match(/:languageLinks="menuLanguageLinks"/g) || []).length, 2)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /v-for="link in languageLinks"[\s\S]*role="menuitem"[\s\S]*:hreflang="link\.locale"[\s\S]*:lang="link\.locale"/)
+	assert.ok(tools.indexOf('v-for="link in languageLinks"') < tools.indexOf('data-testid="site-signout"'))
+})
+
+test('a set may hang the menu after the logo on a wide header (board conduction/PtHeader)', () => {
+	const css = read('css/site-theme.css')
+	assert.match(
+		css,
+		/@media \(min-width: 1024px\) \{\s*\.pq-site \.pq-site__header--designed \.pq-site__header-nav \{\s*margin-inline-start: var\(--nldesign-website-nav-margin-inline-start, 0\);\s*margin-inline-end: var\(--nldesign-website-nav-margin-inline-end, 0\);/,
+	)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
+	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
 })

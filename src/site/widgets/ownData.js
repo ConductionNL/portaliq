@@ -18,6 +18,8 @@
 // Imports only plain modules, so tests/mijn-widgets.spec.mjs runs it in node.
 
 import { authoredLink } from '../components/mijn/links.js'
+import { sitePath } from '../components/mijn/siteHref.js'
+import { wayLinkHref } from '../lib/wayLink.js'
 
 /**
  * The shell's data for a Mijn omgeving widget, or null when signed out.
@@ -245,7 +247,7 @@ export function signInWays(routes) {
 	return (Array.isArray(routes) ? routes : []).filter(isWay).map((route) => ({
 		id: String(route.key || route.mode || route.label),
 		label: route.label.trim(),
-		href: route.href,
+		href: wayLinkHref(route, sitePath('/mijn')),
 	}))
 }
 

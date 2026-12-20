@@ -5,7 +5,18 @@
 // (`pageHeads`): an eyebrow above the h1 and a lede under it, as the client
 // portal boards draw every page (conduction/PtDocuments "Je contract, de SLA,
 // de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.").
+// A head may also carry buttons beside the title (`actions`, board
+// commonground/PtTickets "Storing melden" and "Ticket aanmaken"), each opening
+// a call to action of the page by its name.
 // The app's page stays generic. Plain functions without Vue, so node tests them.
+
+import icons from './menuIcons.js'
+
+/** The looks a head button may take; anything else is the secondary look. */
+export const HEAD_ACTION_TONES = ['primary', 'secondary', 'danger']
+
+/** A head button's icon: a Material Design Icons name, as a note's icon. */
+const HEAD_ACTION_ICON = /^[A-Z][A-Za-z0-9]{0,63}$/
 
 /**
  * The portal's head for a page: keyed by the entry's special section
@@ -15,7 +26,8 @@
  * @param {object|null} heads The portal's `pageHeads`.
  * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
  * @param {string} locale The page language.
- * @return {{eyebrow: string, lede: string}|null} The words, or null when the portal gives none.
+ * @return {{eyebrow: string, lede: string, actions?: Array<{action: string, label: string, tone: string, icon?: string}>}|null}
+ *   The words (and buttons, only when there are any), or null when the portal gives none.
  */
 export function pageHeadFor(heads, entry, locale) {
 	const head = headOf(heads, entry)
@@ -25,7 +37,44 @@ export function pageHeadFor(heads, entry, locale) {
 	const own = ownWords(head, locale)
 	const pick = (key) => String(own[key] || head[key] || '').trim()
 	const words = { eyebrow: pick('eyebrow'), lede: pick('lede') }
-	return words.eyebrow || words.lede ? words : null
+	const actions = headActions(head.actions, locale)
+	if (actions.length > 0) {
+		words.actions = actions
+	}
+	return words.eyebrow || words.lede || actions.length > 0 ? words : null
+}
+
+/**
+ * The head's buttons in the page language: each names the call to action it
+ * opens (`action`) and its words (`label`, `labels[locale]` wins); a button
+ * without either is left out. The look is `tone`, else secondary.
+ *
+ * @param {unknown} actions The head's `actions`.
+ * @param {string} locale The page language.
+ * @return {Array<{action: string, label: string, tone: string, icon?: string}>} The buttons.
+ */
+export function headActions(actions, locale) {
+	if (!Array.isArray(actions)) {
+		return []
+	}
+	const lang = String(locale || '')
+	return actions
+		.filter(isObject)
+		.map((one) => {
+			const labels = isObject(one.labels) ? one.labels : {}
+			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
+			return {
+				action: String(one.action || '').trim(),
+				label: String(label || '').trim(),
+				tone: HEAD_ACTION_TONES.includes(one.tone) ? one.tone : 'secondary',
+				// A Material Design Icons name drawn before the words (board
+				// conduction/PtTickets: the arrow, the plus); none without one.
+				...(HEAD_ACTION_ICON.test(String(one.icon || ''))
+					? { icon: String(one.icon) }
+					: {}),
+			}
+		})
+		.filter((one) => one.action !== '' && one.label !== '')
 }
 
 /**
@@ -66,4 +115,17 @@ function ownWords(head, locale) {
 	const all = isObject(head.translations) ? head.translations : {}
 	const lang = String(locale || '')
 	return all[lang] || all[lang.split('-')[0]] || {}
+}
+
+/**
+ * The SVG path of a head button's icon: empty when the button names none or
+ * one the portal does not draw.
+ *
+ * @param {{icon?: string}|null} button The head button.
+ * @return {string} The path data (24 by 24 viewBox).
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+ */
+export function headIconPath(button) {
+	const name = String(button?.icon || '')
+	return Object.hasOwn(icons, name) ? icons[name] : ''
 }

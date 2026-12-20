@@ -23,6 +23,7 @@ page summary and the search title to the page title.
 - **GIVEN** a published page whose "Keep this page out of search engines" switch is on
 - **WHEN** a crawler requests it
 - **THEN** the served HTML carries `noindex`
+- @e2e exclude covered by SiteHeadTest::testAPageKeptOutOfSearchEnginesIsNoindex (phpunit)
 
 ### Requirement: The server renders the head from what the public may read (REQ-SPH-002)
 

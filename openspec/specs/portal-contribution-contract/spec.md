@@ -1296,12 +1296,14 @@ A create MUST be matched to the subject's `create` action by the id the client s
 - GIVEN a create naming an id the subject has no create action for on that register and schema
 - WHEN it is submitted
 - THEN the answer is 403 and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testCreateNamingAnUnknownActionIsRefused (phpunit)
 
 #### Scenario: Two actions and no id is refused, not guessed
 
 - GIVEN two create actions on one schema
 - WHEN a create arrives without an action id
 - THEN the answer is 400 `action_required` and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testCreateWithoutAnIdBetweenTwoActionsIsRefusedNotGuessed (phpunit)
 
 #### Scenario: One action and no id keeps working
 
@@ -1405,6 +1407,7 @@ forwards `{ itemId }` with the proven dossier id. A `removeAction` without
 - **WHEN** the manifest is normalised
 - **THEN** `removeAction` is dropped and the list still renders
 - test: PHPUnit `tests/Unit/Contribution/ItemListConfigNormaliserTest.php` ("remove action without itemId")
+- @e2e exclude covered by ItemListConfigNormaliserTest::testRemoveActionWithoutItemId (phpunit)
 
 ### Requirement: A link in an action's answer MUST be shown to the resident (REQ-MYD-004)
 
@@ -1449,11 +1452,13 @@ A contribution page MAY declare `group`: a short label in the reader's language,
 - GIVEN pipelinq's page `vragen` declares `group: "Vragen en contact"`
 - WHEN the manifest is normalised
 - THEN the page carries `group: "Vragen en contact"`
+- @e2e exclude covered by PortalPageGroupTest::testAPageKeepsItsGroup (phpunit)
 
 #### Scenario: A malformed group is dropped
 - GIVEN a page declaring `group` as an empty string, a number, a list or a string over 80 characters
 - WHEN the manifest is normalised
 - THEN the page has no `group` and keeps its id, label and blocks
+- @e2e exclude covered by PortalPageGroupTest::testAMalformedGroupIsDropped (phpunit)
 
 ### Requirement: A collection may say how the values of any of its fields read
 
@@ -1479,6 +1484,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
 - WHEN the manifest is normalised
 - THEN those entries are dropped, and the key goes when nothing is left
+- @e2e exclude covered by CollectionFieldConfigNormaliserTest::testMalformedConfigsAreDropped (phpunit)
 
 #### Scenario: An empty label leaves the field without one
 - GIVEN dossiq's permit collection declares `fieldConfigs.adres: {label: ""}` and `metaFields` names `adres`
@@ -1519,12 +1525,26 @@ in the side column of one page.
 
 ### Requirement: A collection may lead its table with a sentence
 
-A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row the table shows matches the `where` (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row of the block matches the `where` (counted before the table's tabs, search and paging, so the sentence stays the same in every tab) (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+
+A lead MAY also declare `none`, a text of at most 1000 characters without places, which the site MUST show when the block has rows and none matches. A lead's `where` MAY be a list of at most three conditions that MUST all hold, and a condition's `field` MAY name `field.key`, a key of a projected object field; the normaliser MUST drop the lead when any condition does not hold.
+
+A collection MAY instead declare `lead` as a list of such objects. The normaliser MUST keep the well-formed entries in order, at most four, and MUST drop the key when none is left. The site MUST show the sentence of each entry that has something to say, in order and separated by a space, and nothing when none has.
 
 #### Scenario: Mijn Zuidwaard's invoice list says what is open
 - GIVEN shillinq's salesInvoices declares a lead over the invoices whose `lifecycleState` is issued, overdue or disputed, "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}."
 - WHEN Wilma Brands opens Facturen with her paid down payment and her one open thermostat invoice of € 185
 - THEN above the list she reads "Eén factuur staat open: € 185,00, factuur VF-2026-0318, te betalen voor <its due date>.", as board zuidwaard/PtInvoices opens the page
+
+#### Scenario: Mijn Conduction's ticket list counts what is open and what waits
+- GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
+- WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
+- THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+
+#### Scenario: Every open ticket is within its agreed time
+- GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
+- WHEN no open ticket of the organisation has breached its agreed term
+- THEN the sentence ends with "Alles binnen de afgesproken tijd."
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -1641,6 +1661,7 @@ A `cases` collection MAY declare `steps: { label?, provider }`, naming a provide
 - GIVEN `turnField: waitingOn` and `waitingOn` is not in the collection's `fields`
 - WHEN the manifest is normalised
 - THEN the collection has no `turnField`
+- @e2e exclude covered by CollectionConfigNormaliserTest::testATurnFieldMustBeProjected (phpunit)
 
 ### Requirement: A via join MAY grant only through live join rows (REQ-SMO-023)
 
@@ -1657,6 +1678,7 @@ A `via` declaration MAY carry `when: { field, in: [scalars] }` and `validUntilFi
 - AND the share expired on 1 October 2026
 - WHEN the assessor opens the entries on 2 October 2026
 - THEN no entry of that share is listed
+- @e2e exclude covered by PortalObjectReaderTest::testAnExpiredJoinRowGrantsNothing (phpunit)
 
 #### Scenario: A malformed filter fails closed
 - GIVEN a `via` with `when: { field: status }` and no `in`
@@ -1826,6 +1848,7 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - GIVEN a declared filter that names the collection's scope field with another learner's reference
 - WHEN the guardian reads the collection
 - THEN only the guardian's own child's rows are returned
+- @e2e exclude covered by PortalObjectReaderViaQueryTest::testADeclaredFilterOnTheScopeFieldCannotWidenTheVia (phpunit)
 
 #### Scenario: A report card under review is not readable by id
 
@@ -1967,11 +1990,13 @@ A contribution collection MAY declare `intro`, a plain text shown above the coll
 - GIVEN a collection declares `intro: '<b>Let op</b>'`
 - WHEN the portal shows the collection
 - THEN the resident reads `<b>Let op</b>` as text
+- @e2e exclude covered by CollectionIntroKeyTest::testAnIntroIsKeptAsTypedWithoutInterpretingMarkup (phpunit)
 
 #### Scenario: An empty or non-text intro is dropped
 - GIVEN a collection declares `intro: '  '` or `intro: 42`
 - WHEN the manifest is normalised
 - THEN `intro` is dropped
+- @e2e exclude covered by CollectionIntroKeyTest::testAnEmptyOrNonTextIntroIsDropped (phpunit)
 
 ### Requirement: A create action may say where each answer lands
 
@@ -2329,6 +2354,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN a step whose `fields` include `iban` and the action has no field `iban`
 - WHEN the contribution is normalised
 - THEN that step is dropped and its other fields go to the last step
+- @e2e exclude covered by PortalFormBindingResolverTest::testAStepNamingAnUnknownFieldIsDropped (phpunit)
 
 #### Scenario: A review step carries no fields
 - GIVEN an action whose last step "Controleren en versturen" declares `review: true`
@@ -2340,6 +2366,7 @@ The contribution contract MUST accept on a create action and on an endpoint acti
 - GIVEN an action whose `fields` hold `toelichting` and whose steps do not name it
 - WHEN the contribution is normalised
 - THEN `toelichting` is placed in a last step of its own
+- @e2e exclude covered by PortalFormBindingResolverTest::testLooseFieldsGetALastStep (phpunit)
 
 #### Scenario: The Woo endpoint action runs in steps
 - GIVEN dossiq's `startWooVerzoek` is an endpoint action posting to `/api/portal/woo-verzoek` and declares the four steps
@@ -2726,12 +2753,14 @@ action from resolving as a row action.
 - **WHEN** the contribution is normalised
 - **THEN** the action keeps `rowWhen: {field: lifecycle, in: [booked]}` and a warning names `before`
 - test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops an unknown operator and keeps the rest")
+- @e2e exclude covered by RowWhenNormaliserTest::testDropsAnUnknownOperatorAndKeepsTheRest (phpunit)
 
 #### Scenario: A malformed condition on an update action is dropped
 - **GIVEN** `rowWhen: {field: lifecycle, in: []}` on an update action
 - **WHEN** the aggregate is built
 - **THEN** the action has no `rowWhen` and a warning is logged with the app
 - test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops a malformed condition on an update action") and `tests/Unit/Contribution/PortalContributionRegistryTest.php` ("a malformed row condition is dropped from the aggregate")
+- @e2e exclude covered by RowWhenNormaliserTest::testDropsAMalformedConditionOnAnUpdateAction (phpunit)
 
 ### Requirement: A grouped collection MAY order its groups by its rows
 
@@ -2752,6 +2781,7 @@ A contribution collection that keeps `groupByField` MAY declare `groupOrder`. Wi
 - GIVEN a collection that declares `groupOrder: 'rows'` and no `groupByField`
 - WHEN the manifest is normalised
 - THEN `groupOrder` is dropped
+- @e2e exclude covered by CollectionGroupOrderKeyTest::testAnUnknownOrderOrOneWithoutAGroupFieldIsDropped (phpunit)
 
 ### Requirement: An endpoint action MAY keep its draft on a declared schema
 
@@ -2838,6 +2868,7 @@ A contribution MAY declare `publicRecords`, each entry with an `id`, a `label`, 
 - GIVEN an entry with `recordProvider: getContribution`
 - WHEN the manifest is normalised
 - THEN the entry is dropped
+- @e2e exclude covered by PublicRecordsNormaliserTest::testAContractMethodIsNeverAProvider (phpunit)
 
 #### Scenario: An id outside the list
 - GIVEN the list answer does not hold person id X
@@ -2984,6 +3015,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN `contacts: {provider: getContribution}`
 - WHEN the manifest is normalised
 - THEN the collection has no `contacts`
+- @e2e exclude covered by PublicRecordsNormaliserTest::testAContractMethodIsNeverAProvider (phpunit)
 
 #### Scenario: A school links the staff view of an enrolment
 - GIVEN `contacts: {provider: messageContactsFor, recordLink: "/apps/learniq/#/enrolments/{id}"}`
@@ -3272,6 +3304,7 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - GIVEN a `rows` block whose `subtitleField` the collection does not project
 - WHEN the manifest is normalised
 - THEN `subtitleField` is dropped and the rows draw without a sub line
+- @e2e exclude covered by CardStatusKeysEdgesTest::testAFieldTheCollectionDoesNotProjectDropsTheStatus (phpunit)
 
 #### Scenario: A mark below the pass mark
 - GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7
@@ -3910,6 +3943,7 @@ A create action MAY declare `partyField`, a plain property name. When it does, t
 - **GIVEN** the same action
 - **WHEN** the client sends its own `portalParty` "kvk:99999999"
 - **THEN** the stored value is the session's party
+- @e2e exclude covered by SessionPartyFieldTest::testTheClientCannotChooseTheParty (phpunit)
 
 ### Requirement: A create action may write no receipt
 
@@ -3944,6 +3978,7 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** a create action that declares no `partyField`
 - **WHEN** a resident files under a mandate
 - **THEN** the create is written as the resident's own
+- @e2e exclude covered by MandatedFilingTest::testAnActionWithoutAPartyFieldIgnoresTheMandate (phpunit)
 
 #### Scenario: An intermediary files a case for the company it represents
 - **GIVEN** a resident holds an active mandate on behalf of KVK 12345678 without case-type limits
@@ -3954,11 +3989,13 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **GIVEN** the mandate covers case type "bezwaar" only
 - **WHEN** they file a case whose action's case type is "klacht" under it
 - **THEN** the create is refused with 403 and nothing is written
+- @e2e exclude covered by MandatedFilingTest::testAMandateForObjectionsDoesNotFileAComplaint (phpunit)
 
 #### Scenario: A mandate the session does not hold is refused
 - **GIVEN** a mandate id the session does not hold
 - **WHEN** a create names it
 - **THEN** the create is refused with 403
+- @e2e exclude covered by MandatedFilingTest::testAMandateTheSessionDoesNotHoldIsRefused (phpunit)
 
 ### Requirement: A record reads in the reader's language
 
@@ -4156,7 +4193,15 @@ Pressing it MUST download a CSV file named after the table, holding every row th
 and the filters keep (not only the first rows the table shows), in the table's order, with a header line
 of the table's column labels and each cell in the words the table writes it. The file starts with a byte
 order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
-holds, so it never shows a field the collection does not project.
+holds, so it never shows a field the collection does not project. A page head MAY name the action
+`export` among its `actions` (pageHeads): its button MUST download the page's first exporting table
+the same way, and that table MUST then draw no export button of its own, so the page offers it once.
+
+#### Scenario: board conduction/PtTickets, Exporteren beside the title
+- **GIVEN** Mijn Conduction's pageHeads for `pipelinq:organisationRequests` carry `{action: export, label: Exporteren}` before "Nieuw ticket"
+- **WHEN** Fatima opens Tickets
+- **THEN** "Exporteren" stands beside "Nieuw ticket" over the title and not over the table
+- **AND** pressing it downloads "Je tickets.csv" as the table's own button would
 
 #### Scenario: board conduction/PtTickets, Exporteren
 - **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
@@ -4164,6 +4209,20 @@ holds, so it never shows a field the collection does not project.
 - **WHEN** she presses "Exporteren"
 - **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
 - **AND** a priority reads in the words the table shows, not its stored value
+
+### Requirement: A page head button may carry an icon
+
+A button of `pageHeads` `actions` MAY name an `icon`, a Material Design Icons name (a capital, then
+letters and digits, at most 64). The shell MUST keep only such a name and drop any other value. The
+site MUST draw the icon the portal knows by that name before the button's words, decorative (hidden
+from assistive technology, the words carry the meaning), in the button's own ink, and draw nothing
+for a name it does not know.
+
+#### Scenario: board conduction/PtTickets, the arrow and the plus
+- **GIVEN** Mijn Conduction's Tickets head carries Exporteren with `icon: Upload` and Nieuw ticket with `icon: Plus`
+- **WHEN** Fatima opens Tickets
+- **THEN** Exporteren shows the arrow and Nieuw ticket the plus before their words
+- **AND** a screen reader announces only "Exporteren" and "Nieuw ticket"
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
@@ -4846,6 +4905,27 @@ render SHALL apply on the detail card of a row.
 - **GIVEN** the same column
 - **WHEN** a row's agreement is `{}`
 - **THEN** the cell is empty and the detail card leaves the field out
+
+### Requirement: A user column may show the person's initials beside the name
+
+A collection column MAY declare `render: user`, a field that holds a person's
+name. The table SHALL draw the initials of that name in a round mark before the
+name: the first letter of its first and of its last word ("JB" for Jules
+Bakker), of the first name when the field holds a list. The mark is decorative
+and hidden from assistive technology; the name stays as the cell's text. A cell
+without a name SHALL draw nothing.
+
+#### Scenario: Who handles a ticket
+
+- **GIVEN** a `clientRequests` column `handlerName` with render `user` (board conduction/PtTickets 'Behandelaar')
+- **WHEN** a row's handler is "Jules Bakker"
+- **THEN** the cell shows "JB" in a round mark beside "Jules Bakker"
+
+#### Scenario: Nobody handles it yet
+
+- **GIVEN** the same column
+- **WHEN** a row has no handler
+- **THEN** the cell is empty
 
 ### Requirement: A field config may read a moment as a date
 

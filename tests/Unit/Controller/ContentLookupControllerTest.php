@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Controller\ContentLookupController
  * @uses   \OCA\Portaliq\Controller\PublicContentGate
  * @uses   \OCA\Portaliq\Auth\PortalAuthConfig
+ * @uses   \OCA\Portaliq\Service\Cms\ClosedPortal
  *
  * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
  */

@@ -26,6 +26,14 @@
 		}"
 		data-testid="site-signin-page">
 		<div class="pq-signin__main">
+			<!-- A small label over the title, inside the form card
+			     (board commonground/PtSignIn .g-eyebrow): only when the portal writes one. -->
+			<p
+				v-if="page.eyebrow"
+				class="pq-signin__eyebrow"
+				data-testid="site-signin-eyebrow">
+				{{ page.eyebrow }}
+			</p>
 			<h1
 				class="utrecht-heading-1 pq-signin__title"
 				data-testid="site-signin-title">
@@ -86,6 +94,8 @@
 						:lostPasswordLabel="
 							way.card.lostPasswordLabel || lostPasswordLabel
 						"
+						:resetButtonLabel="way.card.resetButtonLabel || undefined"
+						:resetSentLabel="way.card.resetSentLabel || undefined"
 						:failedLabel="failedLabel" />
 					<!-- The e-mail link is a form on its card (sign-in-with-an-email-link). -->
 					<EmailLinkForm
@@ -269,8 +279,12 @@
 		     (boards conduction/PtSignIn, commonground/PtSignIn). -->
 		<aside
 			v-else-if="panel"
+			ref="panelHost"
 			class="pq-signin__panel"
-			:class="panel.tone ? 'pq-signin__panel--' + panel.tone : ''"
+			:class="[
+				panel.tone ? 'pq-signin__panel--' + panel.tone : '',
+				{ 'pq-signin__panel--hex-wave': waveWanted },
+			]"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
 			<p
@@ -336,6 +350,26 @@ import icons from '../../lib/menuIcons.js'
 import '@utrecht/button-link-css/dist/index.css'
 
 /**
+ * Load nextcloud-vue's framework-free hex wave and its stylesheet, in one
+ * chunk of their own, so no other sign-in pays for them.
+ *
+ * @return {Promise<Function>} mountHexWave.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+ */
+async function loadHexWave() {
+	const [{ mountHexWave }] = await Promise.all([
+		import(
+			/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/utils/hexWave.js'
+		),
+		import(
+			/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/css/hex-wave.css'
+		),
+	])
+	return mountHexWave
+}
+
+/**
  * The sign-in page of a portal that writes its cards (`authentication.modeLabels`)
  * or its page text (`authentication.signInPage`). Strings come in as props.
  *
@@ -385,6 +419,8 @@ export default {
 
 	data() {
 		return {
+			// The mounted hex wave's handle, or null.
+			wave: null,
 			icons,
 			// Material Design Icons (Apache 2.0): information-outline, check.
 			INFO: 'M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z',
@@ -395,6 +431,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the split panel carries the beating hex grid (board
+		 * conduction/SignInAnimated): only when the portal writes
+		 * `panel.motif: "hex-wave"`, so only the set that draws hexes gets them.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		waveWanted() {
+			return this.split && this.panel?.motif === 'hex-wave'
+		},
+
 		/**
 		 * @return {Array<object>} The blocks beside the cards.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
@@ -452,7 +501,81 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * Draw or drop the wave when the panel starts or stops asking for it.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		waveWanted() {
+			this.$nextTick(() => this.syncWave())
+		},
+	},
+
+	mounted() {
+		this.syncWave()
+	},
+
+	/**
+	 * Take the wave away with the page.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+	 */
+	beforeUnmount() {
+		this.dropWave()
+	},
+
 	methods: {
+		/**
+		 * Draw the hex wave into the panel, or take it away. The grid is
+		 * nextcloud-vue's framework-free mountHexWave with its stylesheet, the
+		 * same source thematiq's Nextcloud login draws (change
+		 * login-hex-wave), loaded on demand so no other sign-in pays for it.
+		 * Its own stylesheet shows the still grid under prefers-reduced-motion.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		async syncWave() {
+			if (!this.waveWanted) {
+				this.dropWave()
+				return
+			}
+			if (this.wave || !this.$refs.panelHost) {
+				return
+			}
+			this.mountWave(await loadHexWave())
+		},
+
+		/**
+		 * Mount the wave in the panel, unless the panel went or already has one.
+		 *
+		 * @param {Function} mountHexWave nextcloud-vue's mountHexWave.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		mountWave(mountHexWave) {
+			const host = this.$refs.panelHost
+			if (!host || this.wave || !this.waveWanted) {
+				return
+			}
+			this.wave = mountHexWave(host, { originX: '18%', originY: '16%' })
+		},
+
+		/**
+		 * Take the wave away, when there is one.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		dropWave() {
+			this.wave?.destroy()
+			this.wave = null
+		},
+
 		/**
 		 * Whether the account way in asks for its fields in the page.
 		 *

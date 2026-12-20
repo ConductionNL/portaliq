@@ -41,6 +41,7 @@ Every participant SHALL be able to change the goal, add and edit the plan's acti
 #### Scenario: Mark uploads a new budget plan
 - **WHEN** Mark uploads a new Budgetplan.pdf on 6 October
 - **THEN** the plan lists "Versie 2, nieuwste" by Mark and keeps "Versie 1" under "Eerdere versies (1)"
+- @e2e exclude covered by PortalPlanServiceTest::testMarkUploadsANewBudgetPlan (phpunit)
 
 #### Scenario: A participant cannot remove the owner
 - **WHEN** Mark tries to remove Sanne from the plan

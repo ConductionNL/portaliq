@@ -15,6 +15,7 @@
  */
 
 import { loadState } from '@nextcloud/initial-state'
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { adoptSessionToken } from './authApi.js'
 
 /**
@@ -157,6 +158,7 @@ function contentInit(options) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 
 	const init = { headers }
 	if (options.fresh === true) {

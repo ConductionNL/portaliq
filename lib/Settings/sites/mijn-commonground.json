@@ -9,8 +9,11 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "commonground",
+		"headerVariant": "single",
+		"signedInHeaderVariant": "double",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
 			"shillinq:salesInvoices": {
@@ -26,6 +29,24 @@
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Tickets",
 				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"actions": [
+					{
+						"action": "createRequest",
+						"label": "Storing melden",
+						"labels": {
+							"en": "Report an outage"
+						},
+						"tone": "danger"
+					},
+					{
+						"action": "createRequest",
+						"label": "Ticket aanmaken",
+						"labels": {
+							"en": "Create a ticket"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Tickets",
@@ -46,7 +67,28 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"notifications": "/mijn/inbox"
+			"notifications": "/mijn/inbox",
+			"organisation": "/mijn/details",
+			"menuItems": [
+				{
+					"route": "/mijn/details",
+					"label": {
+						"nl": "Je gegevens",
+						"en": "Your details"
+					}
+				},
+				{
+					"route": "/mijn/account",
+					"label": {
+						"nl": "Je account",
+						"en": "Your account"
+					}
+				}
+			],
+			"signIn": {
+				"nl": "Inloggen",
+				"en": "Log in"
+			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
@@ -54,10 +96,62 @@
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
 			"--nldesign-website-header-band": "light",
-			"--nldesign-website-header-link-color": "#006b99"
+			"--nldesign-website-header-link-color": "#006b99",
+			"--nldesign-website-band-split-start": "#f6ad00",
+			"--nldesign-website-band-split-end": "#00a1e5",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "14px",
+			"--nldesign-website-nav-padding-block": "18px 17px",
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-account-figure-border-color": "#e3e3e3",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-padding-block": "24px",
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-footer-cta-background": "#f6ad00",
+			"--nldesign-website-footer-cta-border-color": "#f6ad00",
+			"--nldesign-website-footer-cta-border-width": "1px",
+			"--nldesign-website-footer-cta-color": "#143462",
+			"--nldesign-website-footer-cta-font-size": "15px",
+			"--nldesign-website-footer-cta-font-weight": "700",
+			"--nldesign-website-footer-cta-min-height": "44px",
+			"--nldesign-website-footer-cta-padding-block": "0px",
+			"--nldesign-website-footer-cta-padding-inline": "20px",
+			"--nldesign-website-footer-cta-hover-background": "#ffc200",
+			"--nldesign-website-footer-cta-hover-color": "#143462",
+			"--nldesign-website-footer-padding-block-start": "48px",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#e3e3e3",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-padding-block": "20px",
+			"--nldesign-website-overview-card-padding-inline": "24px"
 		},
 		"texts": {
 			"en": {
+				"Ook bereikbaar op": "Also reachable at",
+				"Testomgeving": "Test environment",
+				"Nextcloud-editie": "Nextcloud edition",
+				"Opslag in gebruik": "Storage in use",
+				"Actief (30 dagen)": "Active (30 days)",
+				"Vandaag actief": "Active today",
+				"Inlogdienst": "Identity provider",
+				"Groepensynchronisatie": "Group synchronisation",
+				"Tweede stap": "Second step",
+				"Bewaartermijn back-ups": "Back-up retention",
+				"Locatie back-ups": "Back-up location",
+				"Back-ups versleuteld": "Back-ups encrypted",
+				"Hersteltijd (uren)": "Restore time (hours)",
+				"Laatste melding": "Last report",
+				"Bron van de melding": "Report source",
 				"Adres": "Address",
 				"Pakket": "Package",
 				"Nextcloud-versie": "Nextcloud version",
@@ -267,7 +361,23 @@
 					"id": "brand-header",
 					"widgetKey": "brandHeader",
 					"props": {
-						"lockup": true
+						"lockup": true,
+						"lockupWithoutRule": true,
+						"stripePlacement": "top",
+						"mastheadName": "commonground.nu",
+						"subtitle": {
+							"nl": "DAWO, zelf gehost",
+							"en": "DAWO, self-hosted"
+						},
+						"action": {
+							"label": {
+								"nl": "Omgeving aanvragen",
+								"en": "Request an environment"
+							},
+							"href": "https://commonground.nu/aanvragen",
+							"appearance": "primary",
+							"signedOutOnly": true
+						}
 					}
 				}
 			]
@@ -287,19 +397,22 @@
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
-					"text": "Werkt inloggen met je organisatie niet? Log dan in met je e-mailadres en wachtwoord.",
+					"text": "Voor gebruikers die een account kregen van commonground.nu of van de beheerder in hun organisatie.",
 					"button": "Inloggen",
 					"icon": "none",
 					"form": "password",
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@gemeente.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Wachtwoord vergeten?"
+					"lostPasswordLabel": "Wachtwoord vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
+				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
@@ -327,17 +440,19 @@
 					"modeLabels": {
 						"nextcloud": {
 							"title": "With your e-mail address",
-							"text": "Does logging in with your organisation not work? Then log in with your e-mail address and password.",
+							"text": "For users who got an account from commonground.nu or from the administrator in their organisation.",
 							"button": "Log in",
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@municipality.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot your password?"
+							"lostPasswordLabel": "Forgot your password?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+						"intro": "You log in with your e-mail address and your account's password.",
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
@@ -386,6 +501,7 @@
 			"email": "support@commonground.nu"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{
@@ -470,16 +586,6 @@
 							"link": "/bestellen"
 						}
 					]
-				},
-				{
-					"title": "Je gegevens",
-					"titles": {
-						"en": "Your details"
-					},
-					"items": [
-						"details",
-						"account"
-					]
 				}
 			],
 			"labels": {
@@ -522,6 +628,10 @@
 				}
 			},
 			"leaveOut": [
+				"inbox",
+				"messages",
+				"details",
+				"account",
 				"cases",
 				"tasks",
 				"access",
@@ -744,6 +854,10 @@
 				"labels": {
 					"en": "Health of your environment"
 				},
+				"empty": "De gezondheid van je omgeving staat hier zodra we die voor je meten.",
+				"empties": {
+					"en": "The health of your environment shows here as soon as we measure it for you."
+				},
 				"display": "tiles",
 				"place": "main",
 				"rows": {
@@ -778,6 +892,10 @@
 				"label": "Open tickets",
 				"labels": {
 					"en": "Open tickets"
+				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
 				},
 				"display": "list",
 				"place": "main",
@@ -926,6 +1044,10 @@
 					"label": "Zoek een ticket",
 					"labels": {
 						"en": "Find a ticket"
+					},
+					"placeholder": "Zoek op nummer of onderwerp",
+					"placeholders": {
+						"en": "Search by number or subject"
 					}
 				}
 			},
@@ -1201,25 +1323,6 @@
 					"en": {
 						"title": "Response times",
 						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
-					}
-				}
-			},
-			{
-				"app": "pipelinq",
-				"collection": "clientRequests",
-				"type": "collection",
-				"place": "aside",
-				"title": "Storing?",
-				"text": "Een storing meld je dag en nacht met een ticket. Die krijgt meteen iemand.",
-				"link": {
-					"label": "Storing melden"
-				},
-				"action": "createRequest",
-				"translations": {
-					"en": {
-						"title": "Outage?",
-						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
-						"label": "Report an outage"
 					}
 				}
 			},
@@ -1510,59 +1613,30 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"Zie in één oogopslag of alles werkt.",
 								"Nodig collega's uit en beheer groepen.",
 								"Zet apps aan, volg updates, open een ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{
@@ -1573,14 +1647,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Inloggen",
 							"display": "card",
 							"tone": "outline",
-							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres. Je account is beveiligd met een tweede stap.",
+							"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 							"buttonLabel": "Inloggen",
-							"note": "Nog geen omgeving? Vraag er een aan.",
+							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
 							"noteLink": {
-								"label": "Omgeving aanvragen",
+								"label": "Vraag er een aan",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}
@@ -1600,59 +1675,30 @@
 					{
 						"from": 0,
 						"to": 4,
-						"tone": "primary-light"
+						"tone": "split"
 					}
 				],
 				"widgets": [
 					{
-						"id": "mcg-start-01-heading",
-						"widgetKey": "nlHeading",
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 7,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"text": "Mijn commonground.nu",
-							"level": 1
-						}
-					},
-					{
-						"id": "mcg-start-02-lead",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
-							"lead": true
-						}
-					},
-					{
-						"id": "mcg-start-03-points",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"display": "checks",
 							"items": [
 								"See at a glance whether everything works.",
 								"Invite colleagues and manage groups.",
 								"Turn apps on, follow updates, open a ticket."
-							]
-						}
-					},
-					{
-						"id": "mcg-start-04-powered",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "powered by Conduction"
+							],
+							"badge": "powered by Conduction"
 						}
 					},
 					{
@@ -1663,14 +1709,15 @@
 						"gridWidth": 5,
 						"gridHeight": 4,
 						"props": {
+							"eyebrow": "platform.commonground.nu",
 							"heading": "Log in",
 							"display": "card",
 							"tone": "outline",
-							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address. Your account is protected by a second step.",
+							"intro": "You log in with your e-mail address and your account's password.",
 							"buttonLabel": "Log in",
-							"note": "No environment yet? Ask for one.",
+							"note": "Your account is protected by a second step. No environment yet?",
 							"noteLink": {
-								"label": "Ask for an environment",
+								"label": "Ask for one",
 								"href": "https://commonground.nu/aanvragen"
 							}
 						}

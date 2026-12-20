@@ -108,6 +108,20 @@ class PortalSignInTextTest extends TestCase {
 
 
 	/**
+	 * The page keeps an eyebrow over its title as plain text; a blank one is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSignInPageEyebrow(): void {
+		$page = $this->text->project(['signInPage' => ['eyebrow' => ' platform.commonground.nu ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertSame('platform.commonground.nu', $page['eyebrow']);
+
+		$blank = $this->text->project(['signInPage' => ['eyebrow' => '  ', 'title' => 'Inloggen']])['signInPage'];
+		$this->assertArrayNotHasKey('eyebrow', $blank);
+	}//end testSignInPageEyebrow()
+
+
+	/**
 	 * A staff link to a protocol-relative, script or unlabelled address is dropped.
 	 *
 	 * @return void
@@ -141,6 +155,79 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(['title' => '', 'items' => [['title' => 'Snel', 'text' => 'In 1 minuut', 'icon' => 'clock']]], $page['panel']);
 		$this->assertSame([], $this->text->project(['signInPage' => ['panel' => ['items' => [['text' => 'x']]]]]));
 	}//end testPanelKeepsTitledItems()
+
+
+	/**
+	 * A panel keeps its eyebrow and text when written (board conduction/PtSignIn).
+	 *
+	 * @return void
+	 */
+	public function testPanelKeepsItsEyebrowAndText(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'panel' => [
+						'eyebrow' => 'Mijn Conduction',
+						'title'   => 'Je omgeving op één plek.',
+						'text'    => 'Het portaal voor klanten.',
+						'items'   => [],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(
+			expected: ['title' => 'Je omgeving op één plek.', 'items' => [], 'eyebrow' => 'Mijn Conduction', 'text' => 'Het portaal voor klanten.'],
+			actual: $page['panel']
+		);
+		$this->assertSame(
+			expected: [],
+			actual: $this->text->project(['signInPage' => ['panel' => ['eyebrow' => 'Alleen een regel']]])
+		);
+	}//end testPanelKeepsItsEyebrowAndText()
+
+
+	/**
+	 * The split layout, the panel's accent tone, its badges, its foot line and
+	 * its hex-wave motif reach the page (board conduction/PtSignIn); anything else is dropped.
+	 *
+	 * @return void
+	 */
+	public function testSplitLayoutAndPanelFootReachThePage(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'layout' => 'split',
+					'panel'  => [
+						'title'     => 'Je omgeving op één plek.',
+						'tone'      => 'accent',
+						'badges'    => ['ISO 27001', ' ', 'NEN 7510', 42, ['x']],
+						'poweredBy' => 'Mogelijk gemaakt door Conduction',
+						'motif'     => 'hex-wave',
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(expected: 'split', actual: $page['layout']);
+		$this->assertSame(
+			expected: [
+				'title'     => 'Je omgeving op één plek.',
+				'items'     => [],
+				'tone'      => 'accent',
+				'badges'    => ['ISO 27001', 'NEN 7510'],
+				'poweredBy' => 'Mogelijk gemaakt door Conduction',
+				'motif'     => 'hex-wave',
+			],
+			actual: $page['panel']
+		);
+
+		$other = $this->text->project(
+			['signInPage' => ['layout' => 'grid', 'panel' => ['title' => 'Paneel', 'tone' => 'loud', 'badges' => 'ISO', 'motif' => 'stars']]]
+		)['signInPage'];
+		$this->assertArrayNotHasKey(key: 'layout', array: $other);
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
+	}//end testSplitLayoutAndPanelFootReachThePage()
 
 
 	/**
@@ -259,6 +346,8 @@ class PortalSignInTextTest extends TestCase {
 						'userPlaceholder'   => 'naam@voorbeeld.nl',
 						'passwordLabel'     => 'Wachtwoord',
 						'lostPasswordLabel' => 'Wachtwoord vergeten?',
+						'resetButtonLabel'  => 'Stuur een link',
+						'resetSentLabel'    => 'Kijk in je mail.',
 						'icon'              => 'none',
 						'password'          => 'never',
 					],
@@ -276,6 +365,8 @@ class PortalSignInTextTest extends TestCase {
 				'userPlaceholder'   => 'naam@voorbeeld.nl',
 				'passwordLabel'     => 'Wachtwoord',
 				'lostPasswordLabel' => 'Wachtwoord vergeten?',
+				'resetButtonLabel'  => 'Stuur een link',
+				'resetSentLabel'    => 'Kijk in je mail.',
 			],
 			actual: $public['modeLabels']['nextcloud']
 		);

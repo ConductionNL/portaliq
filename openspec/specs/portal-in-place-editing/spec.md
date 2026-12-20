@@ -140,6 +140,7 @@ cacheable response, and SHALL keep answering an anonymous visitor with one.
 - **WHEN** a visitor reads a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: public, max-age=300, must-revalidate`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadByAnonymousVisitorStaysCacheable")
+- @e2e exclude covered by ContentControllerTest::testAPageReadByAnonymousVisitorStaysCacheable (phpunit)
 
 ### Requirement: The portal editor speaks the editor's Nextcloud language
 

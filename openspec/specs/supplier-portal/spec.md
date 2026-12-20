@@ -680,6 +680,7 @@ A `kind: inbox` collection MAY declare `messageFields`, a map from the inbox's f
 - **AND** a message with `content`, `sentAt` and no `readByRecipientAt`
 - **WHEN** the resident reads their inbox
 - **THEN** the row carries `body` and `receivedAt` from those fields, sorts by that date, and is unread
+- @e2e exclude covered by PortalInboxReaderTest::testDeclaredMessageFieldsFillTheInboxRow and ::testMappedRowsSortByTheirOwnDate (phpunit)
 
 #### Scenario: A message names its record's title beside its number
 - **GIVEN** an inbox collection declaring `aboutField: caseReference` and `aboutTitleField: caseTitle`
@@ -691,6 +692,7 @@ A `kind: inbox` collection MAY declare `messageFields`, a map from the inbox's f
 - **GIVEN** a collection declaring `messageFields` with a value that is not a plain field name
 - **WHEN** portaliq normalises the contribution
 - **THEN** that entry is gone, and a collection that is not an inbox loses the whole key
+- @e2e exclude covered by InboxMessageFieldsTest::testDropsAMalformedEntry and ::testDropsItOnANonInboxCollection (phpunit)
 
 ### Requirement: Mark-read writes the collection's own read field (REQ-IMF-002)
 
@@ -700,6 +702,7 @@ When an inbox collection names `readAt`, mark-read SHALL write the current time 
 - **GIVEN** an inbox collection naming `readAt: readByRecipientAt`
 - **WHEN** the resident marks one of their messages read
 - **THEN** only `readByRecipientAt` is written, with the current time, and the message reads as read on the next load
+- @e2e exclude covered by ContributionControllerTest::testMarkReadWritesTheDeclaredReadAtField, InboxMessageFieldsTest::testReadPayloadWritesTheNamedField and PortalInboxReaderTest::testReadAtMarksARowRead (phpunit)
 
 ### Requirement: Portaliq MUST authenticate suppliers via a separate bearer auth domain
 
@@ -732,6 +735,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   invalid
 - **WHEN** the middleware evaluates it
 - **THEN** the request is rejected with 401 and no data is returned
+- @e2e exclude covered by PortalAuthMiddlewareTest::testProtectedControllerWithoutSessionFailsClosed and PortalSessionServiceTest::testAMalformedOrForgedBearerResolvesToNoSubject (phpunit)
 
 #### Scenario: The portal never mints or validates sessions without its own secret
 
@@ -741,6 +745,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** the operation fails closed — no session is minted, no bearer is
   accepted — rather than silently signing with Nextcloud's shared instance
   secret
+- @e2e exclude covered by PortalSessionServiceTest::testNoDedicatedSecretRefusesIssuanceAndResolution (phpunit)
 
 #### Scenario: Logout revokes the session server-side
 
@@ -759,6 +764,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   revoked and subsequently rejected by `resolveFromBearer()`, however many
   session rows the Organisation holds
 - **AND** each revocation is audited as `admin-revoke` naming the admin
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllForOrganisationRevokesEveryActiveSession and ::testRevokeAllIsAuditedAsAnAdminRevocationNamingTheAdmin (phpunit)
 
 #### Scenario: A revoke-all that cannot finish says so
 
@@ -766,6 +772,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **WHEN** the admin triggers "revoke all sessions"
 - **THEN** the answer is an error (503) with the number revoked so far, and
   the admin screen shows that not every session was revoked
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllReportsAnUnreachableStoreAsIncomplete (phpunit)
 
 ### Requirement: The public site MUST render its own words through a locale-aware translation layer
 
@@ -802,6 +809,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **GIVEN** a subject whose aggregated contributions do not declare an action with that `{appId}` and `{actionId}`
 - **WHEN** they call `POST /portal/api/actions/{appId}/{actionId}` for that pair anyway
 - **THEN** the request is rejected with 403 and nothing is forwarded
+- @e2e exclude covered by ContributionControllerTest::testActionOutsideManifestIs403WithoutOutboundCall (phpunit)
 
 #### Scenario: The domain app is unreachable or refuses the forward
 
@@ -809,6 +817,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **WHEN** Portaliq forwards the invocation
 - **THEN** the caller receives a `502` with `{error: "forward_failed"}` and no transport detail
 - **AND** a non-2xx answer of a reachable app is relayed with its own status, so the site can show it
+- @e2e exclude covered by ContributionControllerTest::testActionTransportFailureIs502ForwardFailed (phpunit)
 
 ### Requirement: The test sign-in opens only on its own switch
 
@@ -879,6 +888,7 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **WHEN** Sanne submits it
 - **THEN** the `portalSubmission` record has `actionId` "meldingOpenbareRuimte" and `actionTitle` "Melding openbare ruimte"
 - **AND** the Submissions list reads "Melding openbare ruimte"
+- @e2e exclude covered by ContributionControllerTest::testSuccessfulCreatePassesTheActionsLabelAsItsTitle and SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle (phpunit)
 
 #### Scenario: An endpoint action's label is recorded
 - **GIVEN** a `type: create` endpoint action with `label` "Grof afval laten ophalen"
@@ -894,11 +904,13 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **GIVEN** a create action declared without a `label`, or with a blank one
 - **WHEN** it is submitted
 - **THEN** the proof-log record has no `actionTitle` key and the list shows the action id
+- @e2e exclude covered by SubmissionReceiptServiceTest::testABlankTitleIsNotWritten (phpunit)
 
 #### Scenario: The fallback record keeps the title
 - **GIVEN** a submission whose full proof-log write fails
 - **WHEN** the minimal fallback record is written
 - **THEN** it carries `deliveryStatus` "failed" and the same `actionTitle`
+- @e2e exclude covered by SubmissionReceiptServiceTest::testTheFallbackRecordKeepsTheTitle (phpunit)
 
 #### Scenario: Earlier submissions are not rewritten
 - **GIVEN** a `portalSubmission` record written before this change, without `actionTitle`
@@ -957,6 +969,7 @@ A `portalMessage` MAY carry `readReceiptRequested` (boolean, default false), `re
 - **GIVEN** an app that writes a `portalMessage` with `readReceiptRequested: true` and `sendingRef: "brief-groep-5b-2026-10-07"`
 - **WHEN** the resident opens their inbox
 - **THEN** the message is listed with both values unchanged
+- @e2e exclude covered by PortalInboxReaderTest::testReceiptFieldsReachTheInboxRow (phpunit)
 
 #### Scenario: The resident cannot withdraw the request
 - **GIVEN** a message with `readReceiptRequested: true`
@@ -978,6 +991,7 @@ Mark-read on a message with `readReceiptRequested: true` and no `readAt` SHALL w
 - **GIVEN** a message without a receipt request
 - **WHEN** the resident marks it read
 - **THEN** `read` is true and `readAt` stays empty
+- @e2e exclude covered by InboxMessageFieldsTest::testNoRequestWritesNoMoment (phpunit)
 
 ### Requirement: The resident sees that a receipt was asked (REQ-IRR-003)
 

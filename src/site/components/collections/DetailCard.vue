@@ -906,6 +906,17 @@ export default {
 </script>
 
 <style scoped>
+/* A card-layout detail on its own surface (boards conduction/PtHome 'Je
+   omgeving', a white card with a cobalt-200 border on the grey ground).
+   Every look is a set token; unset, the card draws flat as before. */
+.pq-detail--card {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
 /* Board kvk/PtStatus 'Al je gegevens': 15, weight 500, not underlined (a
    link standing alone at the end of the heading, not inside running text).
    Only a portal that sets blockLayout `link` draws it; a theme may override. */

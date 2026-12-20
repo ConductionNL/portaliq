@@ -155,7 +155,20 @@ class PortalSignInText {
 			// `form: password` draws the account's fields in the page (portal-sign-in-in-page).
 			$texts = $this->words->texts(
 				source: $card,
-				keys: ['title', 'text', 'button', 'hint', 'icon', 'form', 'userLabel', 'userPlaceholder', 'passwordLabel', 'lostPasswordLabel']
+				keys: [
+					'title',
+					'text',
+					'button',
+					'hint',
+					'icon',
+					'form',
+					'userLabel',
+					'userPlaceholder',
+					'passwordLabel',
+					'lostPasswordLabel',
+					'resetButtonLabel',
+					'resetSentLabel',
+				]
 			);
 			if ($texts !== []) {
 				$kept[$mode] = $texts;
@@ -166,8 +179,8 @@ class PortalSignInText {
 	}//end modeLabels()
 
 	/**
-	 * The text around the sign-in cards: the page's title and intro, a
-	 * notice under the cards, a line for staff with its link, and a side
+	 * The text around the sign-in cards: the page's eyebrow, title and
+	 * intro, a notice under the cards, a line for staff with its link, and a side
 	 * panel of points. Plain text; a link only when it can be followed.
 	 *
 	 * @param mixed $page The authored block.
@@ -181,7 +194,7 @@ class PortalSignInText {
 			return [];
 		}
 
-		$kept = $this->words->texts(source: $page, keys: ['title', 'intro']);
+		$kept = $this->words->texts(source: $page, keys: ['eyebrow', 'title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
 
@@ -199,7 +212,7 @@ class PortalSignInText {
 	}//end signInPage()
 
 	/**
-	 * The parts with the page's ground, when it is one the page knows.
+	 * The parts with the page's layout and ground, when they are ones the page knows.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
 	 * @param array<array-key, mixed> $page The authored block.
@@ -209,6 +222,10 @@ class PortalSignInText {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withGround(array $kept, array $page): array {
+		// `layout: split` sets the side panel as the brand half of the page
+		// (boards conduction/PtSignIn, commonground/PtSignIn).
+		$kept = [...$kept, ...array_filter(array: ['layout' => $this->words->oneOf(value: ($page['layout'] ?? ''), allowed: 'split')])];
+
 		// `breadcrumb: false`: the page stands without a trail.
 		if (($page['breadcrumb'] ?? null) === false) {
 			$kept['breadcrumb'] = false;
@@ -337,12 +354,12 @@ class PortalSignInText {
 	}//end withPanel()
 
 	/**
-	 * The side panel: a title and the points that have a title. Null when
-	 * it says nothing.
+	 * The side panel: a title, the points that have a title and, when
+	 * written, its eyebrow and text. Null without title and points.
 	 *
 	 * @param mixed $panel The authored panel.
 	 *
-	 * @return array{title: string, items: list<array<string, string>>}|null The panel.
+	 * @return array{title: string, items: list<array<string, string>>, eyebrow?: string, text?: string}|null The panel.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -364,7 +381,34 @@ class PortalSignInText {
 			return null;
 		}
 
-		return ['title' => $title, 'items' => $items];
+		return ['title' => $title, 'items' => $items, ...$this->panelWords(panel: $panel)];
 	}//end panel()
+
+	/**
+	 * The line over the panel's title and the sentence under it (board
+	 * conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
+	 * each only when written, so a panel without them reads as before; with
+	 * its tone (only `accent`), the marks at its foot ("ISO 27001 · NEN 7510
+	 * · Gehost in Nederland"), its powered-by line and its motif (only
+	 * `hex-wave`: the beating hex grid of board conduction/SignInAnimated).
+	 *
+	 * @param array<array-key, mixed> $panel The authored panel.
+	 *
+	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges`, `poweredBy` and `motif`, each only when set.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
+	 */
+	private function panelWords(array $panel): array {
+		$words = [
+			'eyebrow'   => $this->words->text(value: ($panel['eyebrow'] ?? '')),
+			'text'      => $this->words->text(value: ($panel['text'] ?? '')),
+			'tone'      => $this->words->oneOf(value: ($panel['tone'] ?? ''), allowed: 'accent'),
+			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
+			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
+			'motif'     => $this->words->oneOf(value: ($panel['motif'] ?? ''), allowed: 'hex-wave'),
+		];
+
+		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);
+	}//end panelWords()
 
 }//end class

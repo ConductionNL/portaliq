@@ -8,6 +8,7 @@
 //
 // @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { adoptSessionToken } from './authApi.js'
 import { resolveApiBase } from './contentApi.js'
 
@@ -22,6 +23,7 @@ function requestHeaders() {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 	return headers
 }
 

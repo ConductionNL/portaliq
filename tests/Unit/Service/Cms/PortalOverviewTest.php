@@ -102,6 +102,87 @@ class PortalOverviewTest extends TestCase {
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
 
 	/**
+	 * A greeting keeps a known display (the band of board conduction/PtHome); an unknown one is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band'],
+				['type' => 'greeting', 'display' => 'hero'],
+				['type' => 'greeting', 'display' => 'overEdge'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'greeting', 'display' => 'band'],
+				['type' => 'greeting'],
+				['type' => 'greeting'],
+			],
+			$blocks
+		);
+	}//end testGreetingKeepsAKnownDisplay()
+
+	/**
+	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownMotif(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'],
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'stripes'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'motif' => 'hex-mesh'],
+			]
+		);
+
+		$this->assertSame(['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'], $blocks[0]);
+		$this->assertSame(['type' => 'greeting', 'display' => 'band'], $blocks[1]);
+		$this->assertArrayNotHasKey('motif', $blocks[2]);
+	}//end testGreetingKeepsAKnownMotif()
+
+	/**
+	 * A greeting keeps the line over it and that line per language; a bad language code and an empty line are left out.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsTheLineOverIt(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'     => 'greeting',
+					'display'  => 'band',
+					'eyebrow'  => ' {organisationName} · klant sinds {clientSince} ',
+					'eyebrows' => ['en' => '{organisationName} · client since {clientSince}', 'english' => 'x', 'de' => ''],
+				],
+				['type' => 'greeting', 'eyebrow' => ['not', 'a', 'text']],
+			]
+		);
+
+		$this->assertSame(
+			[
+				[
+					'type'     => 'greeting',
+					'display'  => 'band',
+					'eyebrow'  => '{organisationName} · klant sinds {clientSince}',
+					'eyebrows' => ['en' => '{organisationName} · client since {clientSince}'],
+				],
+				['type' => 'greeting'],
+			],
+			$blocks
+		);
+	}//end testGreetingKeepsTheLineOverIt()
+
+	/**
 	 * A field figure keeps a known aggregate; decimals and suffix go with mean only.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
@@ -432,4 +513,20 @@ class PortalOverviewTest extends TestCase {
 			actual: $blocks
 		);
 	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
+
+	/**
+	 * A block keeps the sentence it says without rows, per language.
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+	 *
+	 * @return void
+	 */
+	public function testABlockKeepsItsEmptySentence(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'empty' => ' Je hebt geen open tickets. ', 'empties' => ['en' => 'You have no open tickets.']]]
+		);
+
+		$this->assertSame('Je hebt geen open tickets.', $blocks[0]['empty']);
+		$this->assertSame(['en' => 'You have no open tickets.'], $blocks[0]['empties']);
+	}//end testABlockKeepsItsEmptySentence()
 }//end class

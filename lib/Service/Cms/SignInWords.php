@@ -131,4 +131,46 @@ final class SignInWords {
 
 		return ($source[$key] ?? null);
 	}//end part()
+
+	/**
+	 * The one value a field may take, when the authored value is it; else
+	 * empty, so an unknown layout or tone leaves the page as it was.
+	 *
+	 * @param mixed  $value   The authored value.
+	 * @param string $allowed The value the field knows.
+	 *
+	 * @return string The allowed value, or ''.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
+	 */
+	public function oneOf(mixed $value, string $allowed): string {
+		if ($this->text(value: $value) !== $allowed) {
+			return '';
+		}
+
+		return $allowed;
+	}//end oneOf()
+
+	/**
+	 * The trimmed strings of an authored list that say something; nothing
+	 * when it is not a list.
+	 *
+	 * @param mixed $source The authored list.
+	 *
+	 * @return list<string> The strings.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
+	 */
+	public function strings(mixed $source): array {
+		if (is_array($source) === false) {
+			return [];
+		}
+
+		$strings = array_map(
+			callback: fn (string $value): string => $this->text(value: $value),
+			array: array_filter(array: $source, callback: 'is_string')
+		);
+
+		return array_values(array_filter(array: $strings, callback: static fn (string $value): bool => $value !== ''));
+	}//end strings()
 }//end class

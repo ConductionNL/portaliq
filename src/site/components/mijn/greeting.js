@@ -229,18 +229,24 @@ export function greetingLineFor(template, session) {
 /**
  * @param {object} action One of the portal's `greetingActions`.
  * @param {string} lang The page language.
- * @return {{label: string, route: string}} The action's label in the language, and its route.
+ * @return {{label: string, route: string, icon?: string}} The action's label in the language, its route and its icon.
  */
 function actionIn(action, lang) {
 	const label = languagePicker(lang)(action?.labels, action?.label)
-	return { label, route: String(action?.route || '').trim() }
+	const icon = typeof action?.icon === 'string' ? action.icon : ''
+	return {
+		label,
+		route: String(action?.route || '').trim(),
+		...(icon ? { icon } : {}),
+	}
 }
 
 /**
  * The buttons a portal places beside the greeting, in the page language:
- * `[{label, route, primary}]`, at most two, the first the primary one. A
- * label in `labels[locale]` (or its language, `en` for `en-GB`) wins over
- * `label`; an entry without a label or an in-site route is left out.
+ * `[{label, route, primary, icon?}]`, at most two; the one marked `primary` is
+ * the main one, else the first. A label in `labels[locale]` (or its
+ * language, `en` for `en-GB`) wins over `label`; an entry without a label or
+ * an in-site route is left out.
  *
  * @param {Array<object>|null} actions The portal's `greetingActions`.
  * @param {string} locale The page language.
@@ -252,11 +258,32 @@ export function greetingActionsFor(actions, locale) {
 		return []
 	}
 	const lang = String(locale || '')
-	return actions
-		.map((action) => actionIn(action, lang))
-		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
-		.slice(0, 2)
-		.map((action, index) => ({ ...action, primary: index === 0 }))
+	const shown = actions.filter((action) => isShownAction(action, lang)).slice(0, 2)
+	// The button the portal marks primary is the main one; unmarked, the first.
+	const main = Math.max(
+		0,
+		shown.findIndex((action) => action.primary === true),
+	)
+	return shown.map((action, index) => ({
+		...actionIn(action, lang),
+		primary: index === main,
+	}))
+}
+
+/**
+ * Whether a greeting button can stand: an object with a label in the page
+ * language and an in-site route.
+ *
+ * @param {*} action One entry of `greetingActions`.
+ * @param {string} lang The page language.
+ * @return {boolean} True when it draws.
+ */
+function isShownAction(action, lang) {
+	if (!action || typeof action !== 'object') {
+		return false
+	}
+	const { label, route } = actionIn(action, lang)
+	return label !== '' && /^\/(?!\/)\S*$/.test(route)
 }
 
 /**

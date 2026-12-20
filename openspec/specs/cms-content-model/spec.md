@@ -53,6 +53,7 @@ levels SHALL be rejected.
 - **GIVEN** a menu item whose sub-item declares its own sub-items
 - **WHEN** it is written
 - **THEN** the write is rejected
+- @e2e exclude covered by CmsContentModelTest::testThreeLevelNestingIsRejected (phpunit)
 
 ### Requirement: A page body MUST be a widget grid or markdown
 
@@ -78,6 +79,7 @@ restated. A `markdown` body SHALL hold markdown source as text.
 - **GIVEN** a page whose body declares `type: "html"`
 - **WHEN** it is written
 - **THEN** the write is rejected naming the accepted values
+- @e2e exclude covered by CmsContentModelTest::testAnUnknownBodyTypeIsRejected (phpunit)
 
 ### Requirement: The register MUST declare a glossary term
 

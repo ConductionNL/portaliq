@@ -51,18 +51,41 @@ class PortalBlockLayoutSearch {
 			return [];
 		}
 
-		$words = new PortalBlockLayoutTabs();
-		$label = $words->text(value: ($search['label'] ?? ''));
-		if ($label === '') {
+		$label = $this->part(search: $search, text: 'label');
+		if ($label === []) {
 			return [];
 		}
 
-		$out    = ['label' => $label];
-		$labels = $words->labels(labels: ($search['labels'] ?? null));
-		if ($labels !== []) {
-			$out['labels'] = $labels;
+		// The hint inside the field, which a board may word apart from the label.
+		$hint = $this->part(search: $search, text: 'placeholder');
+
+		return [$key => array_merge($label, $hint)];
+	}//end forEntry()
+
+	/**
+	 * One wording of the field: its text and the per-language texts, or nothing without text.
+	 *
+	 * @param array<string, mixed> $search The stored search (or export) part.
+	 * @param string               $text   The key of the text, such as `label`; its per-language texts sit under the plural, `labels`.
+	 *
+	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function part(array $search, string $text): array {
+		$words  = new PortalBlockLayoutTabs();
+		$plural = $text.'s';
+		$value  = $words->text(value: ($search[$text] ?? ''));
+		if ($value === '') {
+			return [];
 		}
 
-		return [$key => $out];
-	}//end forEntry()
+		$out    = [$text => $value];
+		$labels = $words->labels(labels: ($search[$plural] ?? null));
+		if ($labels !== []) {
+			$out[$plural] = $labels;
+		}
+
+		return $out;
+	}//end part()
 }//end class

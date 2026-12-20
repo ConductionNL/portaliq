@@ -101,3 +101,36 @@ test('mijn-conduction places the team in the overview aside', () => {
 	assert.equal(block.widget.props.field, 'portalTeam')
 	assert.equal(block.widget.props.label, 'Je team bij Conduction')
 })
+
+test('the card keeps its heading and line, with a calm sentence, while the record names nobody', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	// The heading sits outside the people check, so an empty record never
+	// leaves a blank card (board conduction/PtHome, empty states).
+	assert.match(vue, /<template v-else-if="!loading">\s*<h2 v-if="label"/)
+	assert.match(vue, /<ul v-if="people\.length > 0" class="pq-people">/)
+	assert.match(
+		vue,
+		/v-else-if="empty\.trim\(\)"[\s\S]*data-testid="nl-own-people-empty"/,
+	)
+	assert.match(vue, /empty: \{ type: String, default: '' \}/)
+})
+
+test('the heading, the line and the empty sentence go through the page translator', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	assert.match(vue, /\{\{ tr\(label\) \}\}/)
+	assert.match(vue, /\{\{ tr\(note\.trim\(\)\) \}\}/)
+	assert.match(vue, /\{\{ tr\(empty\.trim\(\)\) \}\}/)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const props = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	).widget.props
+	assert.ok(props.empty, 'mijn-conduction words the empty team')
+	const english = site.portal.texts.en
+	for (const words of [props.label, props.note, props.empty]) {
+		assert.equal(typeof english[words], 'string', `"${words}" has English words`)
+		assert.ok(
+			words.length <= 80,
+			'a plain widget prop keeps at most 80 characters',
+		)
+	}
+})

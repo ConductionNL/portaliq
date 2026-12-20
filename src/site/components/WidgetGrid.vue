@@ -108,10 +108,12 @@ import {
 	ownBand,
 	runsFor,
 } from '../lib/gridPlacement.js'
+import { wayLinkHref } from '../lib/wayLink.js'
 import {
 	SIGNED_IN_WIDGETS,
 	loaders as siteWidgetLoaders,
 } from '../widgets/loaders.js'
+import { sitePath } from './mijn/siteHref.js'
 
 /**
  * LOADED ON DEMAND, and that is a budget decision rather than a style one.
@@ -176,7 +178,7 @@ function waysIn(routes) {
 	return routes.map((r) => ({
 		id: r.key || r.mode,
 		label: r.label,
-		href: r.href,
+		href: wayLinkHref(r, sitePath('/mijn')),
 		// The kind, where the id does not say it (a demo way's id names its resident).
 		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
 		// What a card that lists the ways itself draws (board
@@ -1087,6 +1089,35 @@ export default {
 	background: var(--nldesign-color-primary-light, #e8edf6);
 	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
 	clip-path: inset(0 -100vmax);
+}
+
+/* Two halves (board commonground/PtSignIn): the ground is a layer as wide as
+   the window behind the run, its left half one tone and its right half the
+   other, split at the middle of the window. */
+.pq-row-band--split {
+	position: relative;
+	isolation: isolate;
+	clip-path: inset(0 -100vmax);
+}
+
+.pq-row-band--split::before {
+	content: '';
+	position: absolute;
+	inset: 0 -100vmax;
+	z-index: -1;
+	background: linear-gradient(
+		90deg,
+		var(
+				--nldesign-website-band-split-start,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%,
+		var(
+				--nldesign-website-band-split-end,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%
+	);
 }
 
 .pq-grid {

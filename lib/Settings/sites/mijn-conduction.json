@@ -9,6 +9,7 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "conduction-new",
 		"headerVariant": "single",
@@ -48,11 +49,29 @@
 			},
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Support · {organisationName}",
-				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
+				"actions": [
+					{
+						"action": "export",
+						"label": "Exporteren",
+						"labels": {
+							"en": "Export"
+						},
+						"tone": "secondary",
+						"icon": "Upload"
+					},
+					{
+						"action": "createRequest",
+						"label": "Nieuw ticket",
+						"labels": {
+							"en": "New ticket"
+						},
+						"tone": "primary",
+						"icon": "Plus"
+					}
+				],
 				"translations": {
 					"en": {
-						"eyebrow": "Support · {organisationName}",
-						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
+						"eyebrow": "Support · {organisationName}"
 					}
 				}
 			},
@@ -90,17 +109,115 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"languagesInMenu": true,
 			"notifications": "/mijn/inbox"
 		},
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
+			"--nldesign-website-account-greeting-band-background": "#21468b",
+			"--nldesign-website-account-greeting-band-color": "#ffffff",
+			"--nldesign-website-account-greeting-band-muted-color": "#dce3f0",
+			"--nldesign-website-account-greeting-band-padding-block-start": "6px",
+			"--nldesign-website-account-greeting-band-padding-block-end": "35px",
+			"--nldesign-website-account-greeting-band-overlap": "65px",
+			"--nldesign-website-account-greeting-band-motif-color": "#1b3a75",
+			"--nldesign-website-account-greeting-font-size": "36px",
+			"--nldesign-website-account-greeting-letter-spacing": "-0.02em",
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
-			"--pq-heading-eyebrow-mark-color": "#f36c21"
+			"--pq-heading-eyebrow-mark-color": "#f36c21",
+			"--nldesign-website-account-greeting-eyebrow-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "11px",
+			"--nldesign-website-account-greeting-eyebrow-font-weight": "500",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.08em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
+			"--nldesign-website-account-greeting-eyebrow-gap": "8px",
+			"--nldesign-website-account-greeting-eyebrow-line-height": "19px",
+			"--nldesign-website-account-greeting-eyebrow-mark-width": "10px",
+			"--nldesign-website-account-greeting-eyebrow-mark-height": "12px",
+			"--nldesign-website-account-greeting-eyebrow-mark-color": "#f36c21",
+			"--nldesign-website-account-figures-over-edge-padding-inline": "0px",
+			"--nldesign-website-account-figures-gap": "20px",
+			"--nldesign-website-account-figure-border-color": "#b6c2dd",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-border-radius": "10px",
+			"--nldesign-website-account-figure-row-gap": "8px",
+			"--nldesign-website-account-figure-label-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-aside-terms-columns": "2",
+			"--nldesign-website-account-aside-terms-gap": "16px",
+			"--nldesign-website-account-aside-terms-rule-width": "3px",
+			"--nldesign-website-account-aside-terms-rule-gap": "12px",
+			"--nldesign-website-account-aside-terms-label-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-aside-terms-label-font-size": "10px",
+			"--nldesign-website-account-aside-terms-label-letter-spacing": "0.08em",
+			"--nldesign-website-account-aside-terms-label-text-transform": "uppercase",
+			"--nldesign-website-account-aside-terms-value-font-size": "22px",
+			"--nldesign-website-account-figure-label-font-size": "11px",
+			"--nldesign-website-account-figure-label-font-weight": "500",
+			"--nldesign-website-account-figure-label-letter-spacing": "0.08em",
+			"--nldesign-website-account-figure-label-text-transform": "uppercase",
+			"--nldesign-website-account-figure-value-font-size": "32px",
+			"--nldesign-website-account-figure-value-letter-spacing": "-0.02em",
+			"--nldesign-website-account-figure-value-line-height": "1.1",
+			"--nldesign-website-account-figure-value-color": "#0a172f",
+			"--nldesign-website-account-figure-state-background": "transparent",
+			"--nldesign-website-account-figure-state-padding": "0",
+			"--nldesign-website-account-figure-state-font-size": "13px",
+			"--nldesign-website-detail-card-padding": "24px",
+			"--nldesign-website-detail-card-border-width": "1px",
+			"--nldesign-website-detail-card-border-color": "#b6c2dd",
+			"--nldesign-website-detail-card-border-radius": "10px",
+			"--nldesign-website-detail-card-background": "#ffffff",
+			"--nldesign-website-account-figure-padding-block": "20px",
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "15px",
+			"--nldesign-website-nav-padding-inline": "13px",
+			"--nldesign-website-nav-padding-block": "27px",
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-nav-margin-inline-start": "29px",
+			"--nldesign-website-nav-margin-inline-end": "auto",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#b6c2dd",
+			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-panel-border-color": "#b6c2dd",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#b6c2dd",
+			"--nldesign-website-overview-card-border-radius": "6px",
+			"--nldesign-website-overview-card-padding-block": "20px",
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-tab-count-background": "#dce3f0",
+			"--nldesign-website-tab-count-color": "#152d5c",
+			"--nldesign-website-tab-count-font-size": "12px",
+			"--nldesign-website-tab-count-font-weight": "700"
 		},
 		"texts": {
 			"en": {
+				"Je team bij Conduction": "Your team at Conduction",
+				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
+				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
+				"Ook bereikbaar op": "Also reachable at",
+				"Testomgeving": "Test environment",
+				"Nextcloud-editie": "Nextcloud edition",
+				"Opslag in gebruik": "Storage in use",
+				"Actief (30 dagen)": "Active (30 days)",
+				"Vandaag actief": "Active today",
+				"Inlogdienst": "Identity provider",
+				"Groepensynchronisatie": "Group synchronisation",
+				"Tweede stap": "Second step",
+				"Bewaartermijn back-ups": "Back-up retention",
+				"Locatie back-ups": "Back-up location",
+				"Back-ups versleuteld": "Back-ups encrypted",
+				"Hersteltijd (uren)": "Restore time (hours)",
+				"Laatste melding": "Last report",
+				"Bron van de melding": "Report source",
 				"Adres": "Address",
 				"Pakket": "Package",
 				"Nextcloud-versie": "Nextcloud version",
@@ -339,12 +456,14 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?"
+					"lostPasswordLabel": "Vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
 				"title": "Inloggen op Mijn Conduction",
-				"intro": "Gebruik het account van je organisatie of je e-mailadres.",
+				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -371,7 +490,8 @@
 						"ISO 27001",
 						"NEN 7510",
 						"Gehost in Nederland"
-					]
+					],
+					"motif": "hex-wave"
 				}
 			},
 			"translations": {
@@ -384,12 +504,14 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?"
+							"lostPasswordLabel": "Forgot it?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
 						"title": "Log in to Mijn Conduction",
-						"intro": "Use your organisation's account or your e-mail address.",
+						"intro": "You log in with your e-mail address and your account's password.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -416,7 +538,8 @@
 								"ISO 27001",
 								"NEN 7510",
 								"Hosted in the Netherlands"
-							]
+							],
+							"motif": "hex-wave"
 						}
 					}
 				}
@@ -429,7 +552,8 @@
 			"contactSchema": "contact",
 			"emailField": "email",
 			"clientField": "client",
-			"clientSchema": "client"
+			"clientSchema": "client",
+			"sinceField": "customerSince"
 		},
 		"help": {
 			"intro": "Hulp nodig?",
@@ -438,6 +562,7 @@
 			"email": "info@conduction.nl"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{
@@ -686,12 +811,20 @@
 				"route": "/mijn/pipelinq/organisationRequests",
 				"labels": {
 					"en": "New ticket"
-				}
+				},
+				"primary": true,
+				"icon": "Plus"
 			}
 		],
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"display": "band",
+				"motif": "hex-mesh",
+				"eyebrow": "{organisationName} · klant sinds {clientSince}",
+				"eyebrows": {
+					"en": "{organisationName} · client since {clientSince}"
+				}
 			},
 			{
 				"type": "figures",
@@ -821,6 +954,10 @@
 				"labels": {
 					"en": "Your environment"
 				},
+				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+				"empties": {
+					"en": "Your environment shows here as soon as we have set it up for you."
+				},
 				"display": "pairs",
 				"place": "main",
 				"opensRow": {
@@ -848,6 +985,10 @@
 				"labels": {
 					"en": "Open tickets"
 				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
+				},
 				"display": "table",
 				"place": "main",
 				"limit": 5,
@@ -874,6 +1015,10 @@
 				"label": "Volgende stap",
 				"labels": {
 					"en": "Next step"
+				},
+				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
+				"empties": {
+					"en": "No maintenance is planned. As soon as something comes up, you see it here."
 				},
 				"display": "list",
 				"place": "aside",
@@ -907,7 +1052,8 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
-						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7."
+						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
 					}
 				}
 			}
@@ -950,6 +1096,10 @@
 							"labels": {
 								"en": "Open"
 							},
+							"sentence": "{count} open.",
+							"sentences": {
+								"en": "{count} open."
+							},
 							"in": [
 								"new",
 								"open",
@@ -961,6 +1111,10 @@
 							"label": "Wacht op jou",
 							"labels": {
 								"en": "Waiting for you"
+							},
+							"sentence": "{count} wacht op je antwoord.",
+							"sentences": {
+								"en": "{count} waiting for your answer."
 							},
 							"in": [
 								"awaiting_customer"
@@ -990,6 +1144,10 @@
 					"label": "Zoek in tickets",
 					"labels": {
 						"en": "Search tickets"
+					},
+					"placeholder": "Zoek op nummer, onderwerp of app",
+					"placeholders": {
+						"en": "Search by number, subject or app"
 					}
 				},
 				"export": {
@@ -1277,6 +1435,8 @@
 					"label": "Meld een storing"
 				},
 				"action": "createRequest",
+				"tone": "inverse",
+				"icon": "Alert",
 				"translations": {
 					"en": {
 						"title": "Outage? Call right away.",
