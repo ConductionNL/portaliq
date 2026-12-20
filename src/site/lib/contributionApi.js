@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { withPagePortal } from '../../shared/pagePortal.js'
+
 /**
  * Routing to, and posting from, a contributed page.
  *
@@ -257,6 +259,7 @@ export async function submitAction({ apiBase, appId, action, payload, token }) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 
 	const response = await fetch(url, {
 		method: 'POST',

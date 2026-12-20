@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 /**
  * The signed-in resident's actions on the public site: keep a publication in
  * a dossier, save a search (woo-journey-entry-points, contract C7).
@@ -228,6 +229,7 @@ function headersFor(token) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 
 	return headers
 }

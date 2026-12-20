@@ -651,6 +651,7 @@ import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
+import { withPagePortal } from '../shared/pagePortal.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -3184,10 +3185,10 @@ export default {
 						// only this tab forgets — a sign-out that leaves a live
 						// token behind is the one failure mode that matters here.
 						headers: token
-							? {
+							? withPagePortal({
 									Accept: 'application/json',
 									Authorization: `Bearer ${token}`,
-								}
+								})
 							: {},
 					},
 				)

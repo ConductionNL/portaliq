@@ -18,6 +18,13 @@
  * @param {string} id The publication id.
  * @return {string} The route.
  */
+
+import { withPagePortal } from '../../shared/pagePortal.js'
+/**
+ *
+ * @param apiBase
+ * @param id
+ */
 export function signedInUrlFrom(apiBase, id) {
 	return (
 		String(apiBase || '').replace(/\/api\/content\/?$/, '')
@@ -65,10 +72,10 @@ export async function readForSignedInReader(
 
 	try {
 		const response = await fetchImpl(signedInUrlFrom(apiBase, id), {
-			headers: {
+			headers: withPagePortal({
 				Accept: 'application/json',
 				Authorization: `Bearer ${token}`,
-			},
+			}),
 		})
 		if (response.ok !== true) {
 			return null

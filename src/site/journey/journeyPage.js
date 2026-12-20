@@ -12,6 +12,8 @@
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
+import { withPagePortal } from '../../shared/pagePortal.js'
+
 /** A journey id the proxy accepts: a uuid or a slug, one path segment. */
 const JOURNEY_ID = /^[A-Za-z0-9_.:-]{1,128}$/
 
@@ -170,10 +172,10 @@ async function fetchJourney({ authBase, journeyId, token }, fetchImpl) {
 		return await fetchImpl(
 			`${String(authBase || '').replace(/\/$/, '')}/journeys/${encodeURIComponent(journeyId)}`,
 			{
-				headers: {
+				headers: withPagePortal({
 					Accept: 'application/json',
 					Authorization: `Bearer ${token}`,
-				},
+				}),
 			},
 		)
 	} catch {

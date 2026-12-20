@@ -13,6 +13,7 @@
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { feeAmount } from '../components/forms/payment.js'
 import { fetchAnswer } from '../lib/residentActions.js'
 
@@ -189,6 +190,7 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
 	if (input.token) {
 		headers.Authorization = `Bearer ${input.token}`
 	}
+	withPagePortal(headers)
 	return fetchAnswer(
 		url,
 		{ method: 'POST', headers, body: JSON.stringify(body) },
