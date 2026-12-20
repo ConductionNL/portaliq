@@ -146,3 +146,25 @@ test('the full-bleed layout has its rules in the site stylesheet', () => {
 	)
 	assert.match(css, /\.pq-signin__account-help \{/)
 })
+
+test('on a full-bleed sign-in the foot row sits under the card column, on the ground', () => {
+	const css = readFileSync(
+		new URL('../css/site-theme.css', import.meta.url),
+		'utf8',
+	)
+	const at = css.indexOf(
+		'.pq-site--full-page-signin:has(.pq-signin--full-bleed) .pq-site__signin-foot {\n\t\tinset-inline-end',
+	)
+	assert.ok(at > 0, 'the full-bleed foot rule exists')
+	const rule = css.slice(at, css.indexOf('}', at))
+	assert.match(rule, /background-color: transparent/)
+	assert.match(rule, /inline-size: calc\(\(100% - 168px\) \* 5 \/ 12\)/)
+	assert.match(
+		css,
+		/\.pq-signin--split\.pq-signin--full-bleed\s+\.pq-signin__main \{\s+margin-block: 56px 88px;/,
+	)
+	assert.match(
+		css,
+		/\.pq-site--full-page-signin \.pq-signin--full-bleed \{\s+overflow: clip;/,
+	)
+})
