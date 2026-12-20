@@ -4763,7 +4763,11 @@
         "Client since field": "Veld klant sinds",
         "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.": "Een begroetingsblok: de korte regel boven de begroeting in plaats van de datum van vandaag, met tussen accolades wat het ingelogde account zegt, zoals de regel onder de begroeting die neemt (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). Een regel waarvan een waarde ontbreekt, wordt niet getoond en de datum blijft staan. De vorige inlog gaat voor, als het portaal die noemt.",
         "Line over the greeting per language": "Regel boven de begroeting per taal",
-        "A greeting block: that line in another language of the site, by language code, with the same braces.": "Een begroetingsblok: die regel in een andere taal van de site, per taalcode, met dezelfde accolades."
+        "A greeting block: that line in another language of the site, by language code, with the same braces.": "Een begroetingsblok: die regel in een andere taal van de site, per taalcode, met dezelfde accolades.",
+        "Sentence without rows": "Zin zonder rijen",
+        "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.": "Een collectie- of detailblok: de rustige zin die het toont als het geen rijen heeft, in plaats van de standaardzin. De kaart blijft staan.",
+        "Sentences without rows per language": "Zinnen zonder rijen per taal",
+        "The sentence without rows per page language, keyed by language code.": "De zin zonder rijen per paginataal, op taalcode."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

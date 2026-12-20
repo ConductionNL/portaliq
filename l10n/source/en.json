@@ -4605,7 +4605,11 @@
         "Client since field": "Client since field",
         "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.": "A greeting block: the short line over the greeting instead of today's date, with what the signed-in account says in braces, as the line under the greeting takes them (Gemeente Zuiddrecht · klant sinds 2024 is {organisationName} · klant sinds {clientSince}). A line with a value missing is not shown and the date stands. The previous sign-in, when the portal names it, goes first.",
         "Line over the greeting per language": "Line over the greeting per language",
-        "A greeting block: that line in another language of the site, by language code, with the same braces.": "A greeting block: that line in another language of the site, by language code, with the same braces."
+        "A greeting block: that line in another language of the site, by language code, with the same braces.": "A greeting block: that line in another language of the site, by language code, with the same braces.",
+        "Sentence without rows": "Sentence without rows",
+        "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.",
+        "Sentences without rows per language": "Sentences without rows per language",
+        "The sentence without rows per page language, keyed by language code.": "The sentence without rows per page language, keyed by language code."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
