@@ -101,15 +101,21 @@ test('an authored fragment jumps on the page itself and never leaves the site', 
 })
 
 test('a fragment step in the history keeps the page, a route step loads it', () => {
-	assert.equal(isJumpOnPage('/team', '/team', '#mc-team-account'), true)
-	assert.equal(isJumpOnPage('/team', '/team', ''), false)
-	assert.equal(isJumpOnPage('/team', '/team', '#'), false)
-	assert.equal(isJumpOnPage('/mijn', '/team', '#mc-team-account'), false)
+	assert.equal(
+		isJumpOnPage('/team', { route: '/team', hash: '#mc-team-account' }),
+		true,
+	)
+	assert.equal(isJumpOnPage('/team', { route: '/team', hash: '' }), false)
+	assert.equal(isJumpOnPage('/team', { route: '/team', hash: '#' }), false)
+	assert.equal(
+		isJumpOnPage('/mijn', { route: '/team', hash: '#mc-team-account' }),
+		false,
+	)
 
 	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
 	assert.match(
 		app,
-		/onPopState\(\) \{\s*const next = this\.routeFromLocation\(\)[\s\S]*?isJumpOnPage\(next, this\.route, window\.location\.hash\)[\s\S]*?return/,
+		/onPopState\(\) \{\s*const next = this\.routeFromLocation\(\)[\s\S]*?isJumpOnPage\(next, \{\s*route: this\.route,\s*hash: window\.location\.hash,?\s*\}\)[\s\S]*?return/,
 	)
 	// A grid cell carries its placement id, so a fragment can name it.
 	const grid = readFileSync(

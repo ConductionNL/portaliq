@@ -2557,7 +2557,12 @@ export default {
 			const next = this.routeFromLocation()
 			// A fragment link (`#nl-own-team-invite`) only moves on the page:
 			// the browser scrolls, the page stays as it is.
-			if (isJumpOnPage(next, this.route, window.location.hash)) {
+			if (
+				isJumpOnPage(next, {
+					route: this.route,
+					hash: window.location.hash,
+				})
+			) {
 				return
 			}
 			this.route = next
