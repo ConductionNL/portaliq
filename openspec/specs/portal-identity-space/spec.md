@@ -122,6 +122,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
 - **WHEN** the confirmation link is followed in that session
 - **THEN** the address is confirmed and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheJoinNeedsTheHoldersOwnSessionAtSubstantialTrust (phpunit)
 
 #### Scenario: Another address joins nothing
 - **GIVEN** a signed-in account and a `pending` account on a different address
