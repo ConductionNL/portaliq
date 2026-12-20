@@ -88,6 +88,7 @@ never sent twice for one period.
 
 - **WHEN** a portal declares a daily report to a Nextcloud user and the job runs twice
 - **THEN** the user has exactly one notification for that report and period
+- @e2e exclude covered by tests/Unit/Service/TrafficReportServiceTest.php::testADailyReportIsSentOncePerDayWithThePeriodsNumbers (phpunit)
 
 #### Scenario: The mail carries the period's numbers against the period before
 
@@ -115,6 +116,7 @@ app's Notifier.
 
 - **WHEN** an `above` alert on page views is declared with a threshold the day has passed and the job runs twice
 - **THEN** the user has exactly one notification for that alert and period
+- @e2e exclude covered by tests/Unit/Service/TrafficReportServiceTest.php::testAnAboveAlertFiresOncePerDay (phpunit)
 
 #### Scenario: Below and change judge the last complete period
 
