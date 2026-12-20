@@ -106,9 +106,9 @@ export function createPortalObjects({ get, post, put, del, url }) {
  */
 export function portalObjectsOver(http, toUrl) {
 	return createPortalObjects({
-		get: (url, config) => http.get(url, config),
-		post: (url, payload) => http.post(url, payload),
-		put: (url, payload, config) => http.put(url, payload, config),
+		get: (...args) => http.get(...args),
+		post: (...args) => http.post(...args),
+		put: (...args) => http.put(...args),
 		del: (url) => http.delete(url),
 		url: (schema, id) =>
 			toUrl(
