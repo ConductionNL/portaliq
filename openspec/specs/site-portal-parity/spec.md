@@ -590,6 +590,7 @@ the manifest's `start_url` SHALL point at `/site` with the same portal.
 - **WHEN** the browser reads the linked manifest
 - **THEN** `start_url` is `/apps/portaliq/site?portal=wilgenboom`
 - test: PHPUnit `PortalManifestControllerTest`
+- @e2e exclude covered by tests/Unit/Controller/PortalManifestControllerTest.php::testStartUrlAndScopePointAtTheSite (phpunit)
 
 ### Requirement: The service worker MUST cache the site shell (REQ-SRP-045)
 
@@ -647,6 +648,7 @@ same query string. A tenant named by `?org=` SHALL resolve to the same portal on
 - **WHEN** it requests `/apps/portaliq/portal?portal=wilgenboom`
 - **THEN** the answer is 302 with `Location` ending `/apps/portaliq/site?portal=wilgenboom`
 - test: PHPUnit `PortalPageControllerTest`
+- @e2e exclude covered by tests/Unit/Controller/PortalPageControllerTest.php::testPortalRedirectsToTheSiteKeepingTheQueryString (phpunit)
 
 ### Requirement: The server MUST link to the site directly (REQ-SRP-049)
 
