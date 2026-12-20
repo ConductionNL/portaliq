@@ -896,6 +896,7 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **THEN** the proof-log record carries `actionTitle` "Grof afval laten ophalen"
 
 #### Scenario: A completed task is recorded by the task's title
+- @e2e exclude covered by PHPUnit (`PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle`); the proof-log record carries actionId task.complete and the task's displayed title.
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
