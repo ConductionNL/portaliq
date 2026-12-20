@@ -73,6 +73,14 @@ class PortalOverview {
 	];
 
 	/**
+	 * The patterns a block may draw, by block type: the hexagon raster on a
+	 * greeting band (board conduction/PtHome; Conduction only, set per portal).
+	 */
+	public const MOTIFS = [
+		'greeting' => ['hex-mesh'],
+	];
+
+	/**
 	 * The highest `limit` a block may give.
 	 */
 	public const MAX_LIMIT = 50;
@@ -208,6 +216,11 @@ class PortalOverview {
 		$display = ($block['display'] ?? '');
 		if (in_array($display, (self::DISPLAYS[$type] ?? []), true) === true) {
 			$out['display'] = $display;
+		}
+
+		$motif = ($block['motif'] ?? '');
+		if (in_array($motif, (self::MOTIFS[$type] ?? []), true) === true) {
+			$out['motif'] = $motif;
 		}
 
 		$place = ($block['place'] ?? '');

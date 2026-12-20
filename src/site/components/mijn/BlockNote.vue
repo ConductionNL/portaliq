@@ -373,14 +373,44 @@ export default {
 	font-weight: 600;
 }
 
+/* Terms stand in one column unless a set names more (board
+   conduction/PtTickets "Deze maand": two by two, each figure behind a rule
+   in the primary colour, its label small mono capitals). Every look is a
+   token (account-aside-terms-*); unset, the plain list as before. */
 .pq-block-note__terms {
 	display: grid;
-	gap: 0.75rem;
+	grid-template-columns: repeat(
+		var(--nldesign-website-account-aside-terms-columns, 1),
+		minmax(0, 1fr)
+	);
+	gap: var(--nldesign-website-account-aside-terms-gap, 0.75rem);
 	margin: 0;
 }
 
+.pq-block-note__term {
+	padding-inline-start: var(--nldesign-website-account-aside-terms-rule-gap, 0);
+	border-inline-start: var(--nldesign-website-account-aside-terms-rule-width, 0)
+		solid
+		var(
+			--nldesign-website-account-aside-terms-rule-color,
+			var(--nldesign-color-primary, currentColor)
+		);
+}
+
 .pq-block-note__term dt {
-	font-size: 0.875rem;
+	font-family: var(
+		--nldesign-website-account-aside-terms-label-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-aside-terms-label-font-size, 0.875rem);
+	letter-spacing: var(
+		--nldesign-website-account-aside-terms-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-aside-terms-label-text-transform,
+		none
+	);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
@@ -389,6 +419,7 @@ export default {
 
 .pq-block-note__term dd {
 	margin: 0;
+	font-size: var(--nldesign-website-account-aside-terms-value-font-size, inherit);
 	font-weight: 600;
 }
 
