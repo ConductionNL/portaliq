@@ -344,6 +344,30 @@ class BrokerLoginTest extends TestCase {
 
 
 	/**
+	 * A provider the organisation explicitly routes to `oidc` is not started
+	 * on the broker route, even when that organisation also has a complete
+	 * broker configured for another provider: nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-broker-start-binds-the-login-to-one-organisation-and-one-provider-req-bel-002
+	 */
+	public function testAnExplicitlyOidcRoutedProviderIsNotStartedBesideACompleteBroker(): void {
+		$routed = $this->routed();
+		$routed['loginRoutes'] = ['digid' => 'broker', 'eherkenning' => 'oidc'];
+		$login = $this->login($routed);
+
+		$this->assertNull($login->start(org: 'gemeente-x', provider: 'eherkenning', returnTo: '/p', callbackUrl: 'https://p/cb'));
+		$this->assertSame([], $this->rows);
+
+		// The same organisation's broker-routed provider still starts, so
+		// the refusal above is the route, not a missing broker.
+		$this->assertNotNull($login->start(org: 'gemeente-x', provider: 'digid', returnTo: '/p', callbackUrl: 'https://p/cb'));
+		$this->assertCount(1, $this->rows);
+	}//end testAnExplicitlyOidcRoutedProviderIsNotStartedBesideACompleteBroker()
+
+
+	/**
 	 * T07: the envelope becomes an ordinary session with integriq's trust, and
 	 * the account is keyed on the provider and the envelope's subject.
 	 *

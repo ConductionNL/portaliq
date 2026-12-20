@@ -37,6 +37,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** an organisation whose eHerkenning provider is routed to `oidc`
 - **WHEN** a request opens `/portal/api/session/broker/start?provider=eherkenning`
 - **THEN** no state row is written and the browser lands on the login screen with the failure message
+- @e2e exclude covered by BrokerLoginTest::testAnExplicitlyOidcRoutedProviderIsNotStartedBesideACompleteBroker and BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 ### Requirement: The callback redeems the code once, over the authenticated exchange (REQ-BEL-003)
 
