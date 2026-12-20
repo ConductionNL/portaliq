@@ -50,19 +50,10 @@
 					data-testid="save-to-dossier-title" />
 			</template>
 
-			<button
-				type="submit"
-				class="utrecht-button utrecht-button--primary-action"
-				:disabled="busy"
-				data-testid="save-to-dossier-submit">
-				Bewaren
-			</button>
-			<button
-				type="button"
-				class="utrecht-button utrecht-button--subtle"
-				@click="open = false">
-				Annuleren
-			</button>
+			<SaveFormButtons
+				:busy="busy"
+				submitTestid="save-to-dossier-submit"
+				@cancel="open = false" />
 		</form>
 
 		<p
@@ -75,6 +66,7 @@
 </template>
 
 <script>
+import SaveFormButtons from './SaveFormButtons.vue'
 import {
 	addToCollectionBody,
 	dossierCollectionOf,
@@ -102,6 +94,8 @@ let counter = 0
  */
 export default {
 	name: 'SaveToDossier',
+
+	components: { SaveFormButtons },
 
 	props: {
 		/** The publication id. */
