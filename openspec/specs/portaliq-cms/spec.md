@@ -1229,6 +1229,7 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - GIVEN a placement whose authored props name a locale the portal does not have
 - WHEN the grid hands the switch its props
 - THEN the switch offers only the portal's locales
+- @e2e exclude covered by tests/language-nav.spec.mjs 'languageNavProps keeps the authored label and takes the languages from the portal only' (node)
 
 #### Scenario: the chosen language reaches the content
 - GIVEN a visitor opened the site with `?lang=en`
@@ -3306,6 +3307,7 @@ Without these props the bar SHALL show only for a block that names a line, as be
 - **GIVEN** the `mijn-kvk` header block with `languageIcon: true`
 - **WHEN** a visitor opens a Dutch page
 - **THEN** "English" in the grey bar has a globe before it, and a screen reader reads only "English"
+- @e2e exclude covered by tests/language-nav.spec.mjs 'with icon the switch puts a hidden globe before each language, without it none' (node)
 
 ### Requirement: The brand stripe may run along the top of the header
 
