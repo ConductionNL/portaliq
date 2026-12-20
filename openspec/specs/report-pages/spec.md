@@ -48,6 +48,7 @@ unknown code SHALL get the same message.
 - **WHEN** they enter a code that opens no report
 - **THEN** the page says "We could not open a report with this code." and nothing else
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'the follow-up opens with the code, says the same for a wrong code, and answers on the thread' and 'a refused filing gives no code, and a code that opens nothing reads as null' (node)
 
 ### Requirement: Report pages stay out of visitor statistics (REQ-IRP-003)
 
