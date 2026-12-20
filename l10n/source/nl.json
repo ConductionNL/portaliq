@@ -2060,6 +2060,8 @@
         "Shows from": "Zichtbaar vanaf",
         "Shows until": "Zichtbaar tot",
         "Header shape": "Vorm van de kop",
+        "Header shape when signed in": "Vorm van de kop na inloggen",
+        "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.": "De vorm van de kop zolang een klant of inwoner is ingelogd, als die afwijkt van die voor een bezoeker: `double` zet het menu in een balk onder de portaalnaam, zoals het eigen deel van een klantportaal dat onder een kop van één rij voor bezoekers tekent. Leeg houdt dezelfde vorm voor iedereen.",
         "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.": "Hoe de kop is opgebouwd. `double` zet het menu in een balk onder de portaalnaam. `single` zet de naam, het menu en inloggen op één balk. Leeg of onbekend betekent `double`.",
         "Register page": "Registratiepagina",
         "Where a visitor without an account goes to make one. When empty, the header shows no register button.": "Waar een bezoeker zonder account er een aanmaakt. Is dit leeg, dan toont de kop geen registratieknop.",

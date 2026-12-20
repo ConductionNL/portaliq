@@ -12,6 +12,7 @@
 		"kind": "site",
 		"theme": "commonground",
 		"headerVariant": "single",
+		"signedInHeaderVariant": "double",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
 			"shillinq:salesInvoices": {

@@ -227,6 +227,15 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('single', $shell->headerVariant(portal: ['headerVariant' => 'single']));
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
+	public function testTheSignedInHeaderVariantIsKnownOrEmpty(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame('', $shell->signedInHeaderVariant(portal: []));
+		$this->assertSame('', $shell->signedInHeaderVariant(portal: ['signedInHeaderVariant' => 'x']));
+		$this->assertSame('double', $shell->signedInHeaderVariant(portal: ['signedInHeaderVariant' => 'double']));
+		$this->assertSame('double', $shell->project(portal: ['headerVariant' => 'single', 'signedInHeaderVariant' => 'double'])['signedInHeaderVariant']);
+	}//end testTheSignedInHeaderVariantIsKnownOrEmpty()
+
 	/**
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 	 *

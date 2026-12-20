@@ -209,6 +209,8 @@ OC.L10N.register(
         "Shows from": "Shows from",
         "Shows until": "Shows until",
         "Header shape": "Header shape",
+        "Header shape when signed in": "Header shape when signed in",
+        "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.": "The header's shape while a client or resident is signed in, when it differs from the visitor's: `double` puts the menu in a bar under the portal name, as a client portal's own area draws it under a one-row visitor header. Empty keeps the header shape for everyone.",
         "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.",
         "Register page": "Register page",
         "Where a visitor without an account goes to make one. When empty, the header shows no register button.": "Where a visitor without an account goes to make one. When empty, the header shows no register button.",

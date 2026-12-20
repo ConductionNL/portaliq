@@ -23,14 +23,21 @@ import { hrefForLocale } from './languageNav.js'
 export const HEADER_VARIANTS = ['double', 'single', 'emblem']
 
 /**
- * The header variant to render: the portal's choice, or `double`.
+ * The header variant to render: the portal's choice, or `double`. While someone
+ * is signed in, the portal's `signedInHeaderVariant` wins when it names one
+ * (board commonground/PtTickets: the own-area menu in a bar under the name).
  *
  * @param {object} site The public site record.
+ * @param {boolean} signedIn Whether a client or resident is signed in.
  * @return {string} `double`, `single` or `emblem`.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
-export function headerVariantOf(site) {
+export function headerVariantOf(site, signedIn = false) {
+	const own = String((signedIn && site && site.signedInHeaderVariant) || '')
+	if (HEADER_VARIANTS.includes(own)) {
+		return own
+	}
 	const chosen = String((site && site.headerVariant) || '')
 	return HEADER_VARIANTS.includes(chosen) ? chosen : HEADER_VARIANTS[0]
 }
