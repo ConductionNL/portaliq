@@ -2512,6 +2512,14 @@ export default {
 		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
 	},
 
+	/**
+	 * Boot the shell: the landing, the kept links, the site and the route. A
+	 * closed portal holds its first paint until all of it has settled.
+	 *
+	 * @return {Promise<void>} Resolves when booted.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -2720,6 +2728,8 @@ export default {
 		 * visitor's language; a portal behind its sign-in still names itself.
 		 *
 		 * @return {Promise<Array>} The site, the menus and the glossary.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		readPortal() {
 			return Promise.all([
