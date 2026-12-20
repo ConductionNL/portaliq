@@ -392,15 +392,12 @@ class PortalSignInText {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
 	private function panelWords(array $panel): array {
-		$out = [];
-		foreach (['eyebrow', 'text'] as $key) {
-			$value = $this->words->text(value: ($panel[$key] ?? ''));
-			if ($value !== '') {
-				$out[$key] = $value;
-			}
-		}
+		$words = [
+			'eyebrow' => $this->words->text(value: ($panel['eyebrow'] ?? '')),
+			'text'    => $this->words->text(value: ($panel['text'] ?? '')),
+		];
 
-		return $out;
+		return array_filter(array: $words, callback: static fn (string $value): bool => $value !== '');
 	}//end panelWords()
 
 }//end class
