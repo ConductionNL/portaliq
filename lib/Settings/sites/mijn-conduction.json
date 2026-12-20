@@ -222,7 +222,14 @@
 			"--nldesign-website-table-badge-in-progress-color": "#21468b",
 			"--nldesign-website-table-badge-awaiting-customer-color": "#e35205",
 			"--nldesign-website-table-badge-resolved-color": "#2e7d32",
-			"--nldesign-website-table-badge-closed-color": "#2e7d32"
+			"--nldesign-website-table-badge-closed-color": "#2e7d32",
+			"--nldesign-website-own-apps-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-own-apps-mark-size": "34px",
+			"--nldesign-website-own-apps-mark-block-size": "38px",
+			"--nldesign-website-own-apps-mark-border-radius": "0",
+			"--nldesign-website-own-apps-mark-background-color": "#21468b",
+			"--nldesign-website-own-apps-mark-color": "#ffffff",
+			"--nldesign-website-own-apps-lede-font-family": "IBM Plex Mono, monospace"
 		},
 		"texts": {
 			"en": {
@@ -1001,35 +1008,33 @@
 				]
 			},
 			{
-				"type": "detail",
-				"app": "stackiq",
-				"collection": "clientEnvironments",
-				"label": "Je omgeving",
-				"labels": {
-					"en": "Your environment"
-				},
-				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
-				"empties": {
-					"en": "Your environment shows here as soon as we have set it up for you."
-				},
-				"display": "pairs",
+				"type": "widget",
 				"place": "main",
-				"opensRow": {
-					"field": "status",
-					"in": [
-						"active",
-						"suspended"
-					]
-				},
-				"omit": [
-					"kind",
-					"hostingParty",
-					"hostingLocation",
-					"supportTier",
-					"certificateValidUntil",
-					"backupSchedule",
-					"clientSince"
-				]
+				"widget": {
+					"widgetKey": "nlOwnApps",
+					"props": {
+						"label": "Je omgeving",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"appsField": "apps",
+						"display": "card",
+						"lede": {
+							"nl": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} gebruikers",
+							"en": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} users"
+						},
+						"link": {
+							"label": "Alles over je omgeving",
+							"labels": {
+								"en": "All about your environment"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+							"en": "Your environment shows here as soon as we have set it up for you."
+						}
+					}
+				}
 			},
 			{
 				"type": "collection",
