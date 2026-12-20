@@ -41,6 +41,7 @@ import LinkFormDialog from './dialogs/LinkFormDialog.vue'
 import MailTemplateDialog from './dialogs/MailTemplateDialog.vue'
 import NewPortalDialog from './dialogs/NewPortalDialog.vue'
 import NewsItemDialog from './dialogs/NewsItemDialog.vue'
+import PortalSettingsDialog from './dialogs/PortalSettingsDialog.vue'
 import ProvisionUserDialog from './dialogs/ProvisionUserDialog.vue'
 import RefuseAccessRequestDialog from './dialogs/RefuseAccessRequestDialog.vue'
 import RevealDecisionDialog from './dialogs/RevealDecisionDialog.vue'
@@ -271,8 +272,9 @@ const submissionHandlers = createSubmissionHandlers({
 })
 /**
  * `Ontwerp opnieuw laden` on a portal's detail page (example-site-reload):
- * loads the shipped site definition again, keeps what staff changed, and asks
- * before replacing objects installed before the install kept a record of them.
+ * loads the shipped site definition again, keeps what staff changed, asks
+ * before replacing objects installed before the install kept a record of them,
+ * and lets the administrator tick the portal fields that take the shipped value.
  */
 const siteReloadHandlers = createSiteReloadHandlers({
 	post: (url, body) => axios.post(url, body),
@@ -289,17 +291,8 @@ const siteReloadHandlers = createSiteReloadHandlers({
 			labelConfirm: t('portaliq', 'Replace'),
 			labelReject: t('portaliq', 'Keep them'),
 		}),
-	confirmPortalSettings: (paths) =>
-		showConfirmation({
-			name: t('portaliq', 'Take the shipped portal settings?'),
-			text: t(
-				'portaliq',
-				'These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.',
-				{ settings: paths.join(', ') },
-			),
-			labelConfirm: t('portaliq', 'Take shipped settings'),
-			labelReject: t('portaliq', 'Keep mine'),
-		}),
+	choosePortalSettings: (fields) =>
+		spawnLookDialog(PortalSettingsDialog, { fields }),
 	reload: () => window.location.reload(),
 	translate: (text, vars) => t('portaliq', text, vars),
 	notifyError: showError,

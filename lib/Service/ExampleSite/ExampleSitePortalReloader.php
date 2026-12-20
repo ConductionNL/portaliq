@@ -29,7 +29,10 @@ namespace OCA\Portaliq\Service\ExampleSite;
  * last wrote takes the shipped settings. A portal staff edited, or one with
  * no fingerprint, is kept whole; the answer names, per declared setting,
  * where the stored value differs from the shipped one, and takes the shipped
- * value only for the settings the administrator named in `apply`.
+ * value only for the settings the administrator named in `apply`. The
+ * portal's instance wiring (ExampleSitePortalWiring) is never written, and
+ * the fingerprint leaves it out, so wiring the instance set for itself does
+ * not count as an edit.
  *
  * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
@@ -42,8 +45,9 @@ class ExampleSitePortalReloader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSiteStore       $store       Writes rows.
-	 * @param ExampleSiteFingerprint $fingerprint Tells an unchanged object from an edited one.
+	 * @param ExampleSiteStore        $store       Writes rows.
+	 * @param ExampleSiteFingerprint  $fingerprint Tells an unchanged object from an edited one.
+	 * @param ExampleSitePortalWiring $wiring      The fields a reload never writes.
 	 *
 	 * @return void
 	 *
@@ -52,6 +56,7 @@ class ExampleSitePortalReloader {
 	public function __construct(
 		private readonly ExampleSiteStore $store,
 		private readonly ExampleSiteFingerprint $fingerprint,
+		private readonly ExampleSitePortalWiring $wiring=new ExampleSitePortalWiring(),
 	) {
 	}//end __construct()
 
@@ -68,7 +73,7 @@ class ExampleSitePortalReloader {
 	public function created(ExampleSiteInstallRun $run, string $id): void {
 		$run->record['portal']       = $id;
 		$run->created[self::SCHEMA][] = $run->slug;
-		$this->fingerprinted(run: $run);
+		$this->fingerprinted(run: $run, written: $run->site['portal']);
 	}//end created()
 
 	/**
@@ -162,7 +167,8 @@ class ExampleSitePortalReloader {
 	/**
 	 * Whether the portal may take the shipped settings whole: it still matches
 	 * its fingerprint, or it has none and the administrator confirmed that
-	 * unrecorded objects are replaced (`unrecorded=replace`).
+	 * unrecorded objects are replaced (`unrecorded=replace`). A fingerprint
+	 * kept before the wiring was left out of it still matches the whole row.
 	 *
 	 * @param ExampleSiteInstallRun $run    The run.
 	 * @param array<string, mixed>  $stored The stored portal.
@@ -175,7 +181,8 @@ class ExampleSitePortalReloader {
 			return $run->replaceUnrecorded;
 		}
 
-		return $this->fingerprint->matches(stored: $stored, fingerprint: $recorded);
+		return $this->fingerprint->matches(stored: $this->wiring->without(portal: $stored), fingerprint: $recorded) === true
+			|| $this->fingerprint->matches(stored: $stored, fingerprint: $recorded) === true;
 	}//end replaceable()
 
 	/**
@@ -203,26 +210,32 @@ class ExampleSitePortalReloader {
 	 * @return void
 	 */
 	private function replace(ExampleSiteInstallRun $run, array $stored): void {
-		$row = array_merge($stored, $run->site['portal']);
+		$settings = $this->settingsOf(run: $run);
+		$differs  = $settings->differing(stored: $stored);
+		$row      = $this->wiring->restored(row: $settings->applied(stored: $stored, paths: $settings->paths())['row'], stored: $stored);
 		if ($this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $row) === false) {
+			$run->portalSettings = ['differs' => $differs, 'applied' => [], 'kept' => $differs, 'skipped' => []];
 			return;
 		}
 
 		$run->replaced[self::SCHEMA][] = $run->slug;
-		$this->fingerprinted(run: $run);
+		$run->portalSettings           = ['differs' => $differs, 'applied' => $differs, 'kept' => [], 'skipped' => []];
+		$this->fingerprinted(run: $run, written: $row);
 	}//end replace()
 
 	/**
 	 * Keep an edited or unrecorded portal; name what differs and take the named settings.
 	 *
-	 * @param ExampleSiteInstallRun $run    The run; its `portalSettings` takes differs, applied and skipped.
+	 * @param ExampleSiteInstallRun $run    The run; its `portalSettings` takes differs, applied, kept and skipped.
 	 * @param array<string, mixed>  $stored The stored portal.
 	 *
 	 * @return void
 	 */
 	private function keep(ExampleSiteInstallRun $run, array $stored): void {
-		$settings = new ExampleSiteShippedSettings(shipped: $run->site['portal'], fingerprint: $this->fingerprint);
+		$settings = $this->settingsOf(run: $run);
+		$differs  = $settings->differing(stored: $stored);
 		$outcome  = $settings->applied(stored: $stored, paths: $run->apply);
+		$outcome['row'] = $this->wiring->restored(row: $outcome['row'], stored: $stored);
 		if ($outcome['applied'] !== []
 			&& $this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $outcome['row']) === false
 		) {
@@ -230,20 +243,34 @@ class ExampleSitePortalReloader {
 		}
 
 		$run->portalSettings = [
-			'differs' => $settings->differing(stored: $outcome['row']),
+			'differs' => $differs,
 			'applied' => $outcome['applied'],
+			'kept'    => $settings->differing(stored: $outcome['row']),
 			'skipped' => $outcome['skipped'],
 		];
 	}//end keep()
 
 	/**
-	 * Keep the fingerprint of the shipped portal as just written.
+	 * The shipped portal settings a reload may write: the declaration without its wiring.
 	 *
-	 * @param ExampleSiteInstallRun $run The run; its record takes the fingerprint.
+	 * @param ExampleSiteInstallRun $run The run.
+	 *
+	 * @return ExampleSiteShippedSettings
+	 */
+	private function settingsOf(ExampleSiteInstallRun $run): ExampleSiteShippedSettings {
+		return new ExampleSiteShippedSettings(shipped: $this->wiring->without(portal: $run->site['portal']), fingerprint: $this->fingerprint);
+	}//end settingsOf()
+
+	/**
+	 * Keep the fingerprint of the declared portal fields as just written, without the wiring.
+	 *
+	 * @param ExampleSiteInstallRun $run     The run; its record takes the fingerprint.
+	 * @param array<string, mixed>  $written The portal as written.
 	 *
 	 * @return void
 	 */
-	private function fingerprinted(ExampleSiteInstallRun $run): void {
-		$run->record['installed'][self::SCHEMA][$run->slug] = $this->fingerprint->fingerprintOf(written: $run->site['portal']);
+	private function fingerprinted(ExampleSiteInstallRun $run, array $written): void {
+		$declared = array_intersect_key($this->wiring->without(portal: $written), $run->site['portal']);
+		$run->record['installed'][self::SCHEMA][$run->slug] = $this->fingerprint->fingerprintOf(written: $declared);
 	}//end fingerprinted()
 }//end class

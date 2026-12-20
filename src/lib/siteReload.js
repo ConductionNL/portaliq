@@ -5,9 +5,10 @@
  * definition and objects staff edited are kept. A portal installed before
  * the install kept fingerprints answers with `unrecorded` objects: those are
  * replaced only after the administrator confirms. A kept portal object answers
- * under `portal.differs` with its settings that differ from the shipped file;
- * after the administrator confirms, those settings take the shipped value
- * (`apply`, example-site-reload-portal-settings).
+ * under `portal.kept` with its settings that still differ from the shipped
+ * file; the administrator ticks the fields to take from the shipped file and
+ * those settings take the shipped value (`apply`,
+ * example-site-reload-portal-settings).
  *
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
@@ -62,17 +63,50 @@ export function reloadCounts(answer) {
 }
 
 /**
- * The portal settings a reload kept although the shipped file differs.
+ * The portal settings a reload kept although the shipped file differs:
+ * `portal.kept`, or `portal.differs` from a server that does not answer `kept`.
  *
  * @param {object} answer The route's answer.
  * @return {string[]} Dotted setting paths, such as `residentMenu.onlyDeclared`.
  * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
  */
 export function differingSettings(answer) {
-	const differs = answer?.portal?.differs
-	return Array.isArray(differs)
-		? differs.filter((path) => typeof path === 'string' && path !== '')
+	const kept = answer?.portal?.kept ?? answer?.portal?.differs
+	return Array.isArray(kept)
+		? kept.filter((path) => typeof path === 'string' && path !== '')
 		: []
+}
+
+/**
+ * Differing setting paths grouped by the portal field they belong to, the
+ * way the administrator chooses them: one checkbox per field.
+ *
+ * @param {string[]} paths Dotted setting paths.
+ * @return {{field: string, paths: string[]}[]} The fields in the order they first appear.
+ * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+ */
+export function settingFields(paths) {
+	const fields = new Map()
+	for (const path of paths) {
+		const field = path.split('.')[0]
+		fields.set(field, [...(fields.get(field) ?? []), path])
+	}
+	return [...fields].map(([field, fieldPaths]) => ({ field, paths: fieldPaths }))
+}
+
+/**
+ * The setting paths of the chosen fields.
+ *
+ * @param {string[]} paths Dotted setting paths.
+ * @param {unknown} chosen The fields the administrator ticked.
+ * @return {string[]} The paths to send as `apply`.
+ * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-the-administrator-chooses-per-field-which-shipped-settings-to-take
+ */
+export function chosenSettings(paths, chosen) {
+	if (!Array.isArray(chosen)) {
+		return []
+	}
+	return paths.filter((path) => chosen.includes(path.split('.')[0]))
 }
 
 /**
@@ -106,7 +140,7 @@ export function reloadFailure(error) {
  * @param {(url: string, body: object) => Promise<object>} deps.post HTTP POST.
  * @param {(path: string) => string} deps.generateUrl Nextcloud URL generator.
  * @param {(count: number) => Promise<boolean>} deps.confirmUnrecorded Asks whether objects with no record may be replaced.
- * @param {(paths: string[]) => Promise<boolean>} [deps.confirmPortalSettings] Asks whether the portal's differing settings take the shipped value.
+ * @param {(fields: {field: string, paths: string[]}[]) => Promise<string[]|null>} [deps.choosePortalSettings] Asks which differing fields take the shipped value; resolves with the ticked fields.
  * @param {(text: string) => void} deps.notify Success toast.
  * @param {(text: string) => void} deps.notifyError Error toast.
  * @param {(text: string, vars?: object) => string} deps.translate Translator.
@@ -132,14 +166,17 @@ export function createSiteReloadHandlers(deps) {
 		return true
 	}
 
-	// A kept portal's differing settings take the shipped value once the administrator confirms.
+	// A kept portal's differing settings take the shipped value for the fields the administrator ticks.
 	const settingsOf = async (request, answer) => {
 		const paths = differingSettings(answer)
-		const confirmed =
-			paths.length > 0
-			&& typeof deps.confirmPortalSettings === 'function'
-			&& (await deps.confirmPortalSettings(paths)) === true
-		return confirmed ? send({ ...request, apply: paths }) : answer
+		if (paths.length === 0 || typeof deps.choosePortalSettings !== 'function') {
+			return answer
+		}
+		const apply = chosenSettings(
+			paths,
+			await deps.choosePortalSettings(settingFields(paths)),
+		)
+		return apply.length > 0 ? send({ ...request, apply }) : answer
 	}
 
 	// Reload, and replace the unrecorded objects too once the administrator confirms.
