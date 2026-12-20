@@ -4479,6 +4479,7 @@ A cases block MAY declare `display: "tile"`. Each case then draws as a square ca
 - GIVEN a cases block with `display` "cards"
 - WHEN the portal is projected
 - THEN the block keeps no display and draws the folder card
+- @e2e exclude covered by tests/Unit/Contribution/BoardKeysTest.php::testACasesBlockKeepsItsBoardKeys (phpunit)
 
 ### Requirement: The organisation button's label may take the set's colour
 The greeting's organisation button MUST read `--nldesign-website-account-greeting-organisation-color` for its label, falling back to the inherited colour.
