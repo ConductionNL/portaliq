@@ -1218,6 +1218,12 @@
 				"collection": "salesInvoices",
 				"app": "shillinq",
 				"page": "salesInvoices",
+				"columns": [
+					"invoiceNumber",
+					"invoiceDate",
+					"grossAmount",
+					"lifecycleState"
+				],
 				"foot": {
 					"sentence": "{count} van {all} facturen",
 					"sentences": {
