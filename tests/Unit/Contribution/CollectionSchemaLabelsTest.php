@@ -145,7 +145,13 @@ class CollectionSchemaLabelsTest extends TestCase {
 		$this->assertArrayNotHasKey('fieldConfigs', $out['collections'][0]);
 
 		$configs = ['courseName' => ['valueLabels' => ['V' => 'Voldoende']]];
-		$out     = (new PortalManifestNormaliser($reader))->normalise(['collections' => [$collection + ['fieldConfigs' => $configs]], 'actions' => []]);
-		$this->assertSame($configs, $out['collections'][0]['fieldConfigs'], 'a schema that cannot be read leaves declared fieldConfigs as they were');
+		$out     = (new PortalManifestNormaliser($reader))->normalise(
+			['collections' => [$collection + ['fieldConfigs' => $configs]], 'actions' => []]
+		);
+		$this->assertSame(
+			expected: $configs,
+			actual: $out['collections'][0]['fieldConfigs'],
+			message: 'a schema that cannot be read leaves declared fieldConfigs as they were'
+		);
 	}//end testNoReaderChangesNothing()
 }//end class
