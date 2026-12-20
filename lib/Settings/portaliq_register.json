@@ -6465,6 +6465,11 @@
                                 "type": "object",
                                 "description": "The text around the sign-in cards. Every part is optional.",
                                 "properties": {
+                                    "eyebrow": {
+                                        "title": "Eyebrow",
+                                        "type": "string",
+                                        "description": "A small label over the heading, inside the sign-in card, such as platform.commonground.nu. Empty shows none."
+                                    },
                                     "title": {
                                         "title": "Heading",
                                         "type": "string",

@@ -403,6 +403,7 @@
 				}
 			},
 			"signInPage": {
+				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
 				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
 				"layout": "split",

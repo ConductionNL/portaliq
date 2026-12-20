@@ -120,6 +120,12 @@ the plain list of buttons.
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page shows "Welkom" and one button per way in, as before
 
+#### Scenario: An eyebrow over the heading
+- GIVEN a portal whose `signInPage` writes `eyebrow` "platform.commonground.nu"
+- WHEN a visitor opens `/mijn` signed out
+- THEN the label shows over the heading, inside the sign-in card, in the set's eyebrow face and colour
+- AND a portal that writes no eyebrow shows no label
+
 #### Scenario: The content API drops what cannot be offered
 - GIVEN cards for `public` and for a mode with no text
 - WHEN `/api/content/site` is read
