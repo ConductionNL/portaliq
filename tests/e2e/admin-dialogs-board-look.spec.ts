@@ -256,6 +256,7 @@ test.describe('the media picker of the page layout designer', () => {
 		)
 	})
 
+	// @e2e admin-dialogs-board-look::the-editor-picks-a-hero-image-from-the-cards
 	test('the editor picks a hero image from the cards; a file offers only the text reference', async ({
 		page,
 	}) => {

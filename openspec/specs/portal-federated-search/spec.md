@@ -14,11 +14,13 @@ The worded part at the top of the site's publication page MUST show the title, t
 - WHEN a visitor opens its page on the site
 - THEN the page shows the summary, "Publicatiedatum", "Informatiecategorie: Woo-verzoeken en -besluiten" and the theme's name
 - AND no Plooi or retention label, no `infocat014` and no theme or organisation id appears
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the page shows date, category and named themes only, never internal fields' (node) and tests/publication-documents.spec.mjs 'the publication page renders the summary and the visitor rows, no internal field' (node)
 
 #### Scenario: The category filter names its categories
 - GIVEN the search answers with category buckets `infocat014` and `infocat016`
 - WHEN the filter column renders
 - THEN the checkboxes read "Woo-verzoeken en -besluiten" and "Beschikkingen"
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a Woo category reads as its name, in the site language' (node)
 
 ### Requirement: The publication page MUST show a published table's saved views (REQ-DSV-003)
 
@@ -35,6 +37,7 @@ back; a table view SHALL be a table from the start, without the toggle.
 - **WHEN** the reader presses the bar view's toggle
 - **THEN** it shows the same data as a table, one row per group with its value,
   and the toggle reads pressed; pressing it again shows the chart
+- @e2e exclude covered by tests/dataset-views.spec.mjs 'a reader switches a bar chart to a table: one row per group with its value' (node)
 
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 
@@ -62,6 +65,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - WHEN a visitor reads its page in Dutch
 - THEN the "Alle gegevens" table labels the rows "Titel", "Samenvatting" and "Publicatiedatum" instead of "Title", "Summary" and "Publication date"
 - AND the organisation row reads "Gemeente Zuiddrecht" and the themes row the themes' names instead of their ids
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the All details labels are the schema titles in the reader\'s language and related objects show their names' (node)
 
 #### Scenario: The table spans the full grid below the article and the aside
 - GIVEN the Zuiddrecht publication page, whose article has an aside beside it
@@ -72,6 +76,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - GIVEN a publication whose `depublicationDate` is empty
 - WHEN a visitor opens its page
 - THEN the "All details" table has no row for `@self`, `id` or the depublication date
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the All details table lists every stored property except metadata and empty values' (node)
 
 ### Requirement: The save actions MUST show only to a signed-in resident who is offered them (REQ-WJE-001)
 
@@ -88,20 +93,21 @@ signed in".
 - **WHEN** they search and open a publication
 - **THEN** neither "Bewaar deze zoekopdracht" nor "Bewaar in mijn dossier" shows
 - test: `tests/woo-entry-points.spec.mjs` ("anonymous sees no save action")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("anonymous sees no save action") (node, named by this scenario)
 
 #### Scenario: A portal without opencatalogi's actions
 - **GIVEN** a signed-in resident whose manifest has no opencatalogi `addToDossier` action
 - **WHEN** they open a publication
 - **THEN** "Bewaar in mijn dossier" does not show
 - test: `tests/woo-entry-points.spec.mjs` ("offered actions")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'offered actions' (node): without opencatalogi's addToDossier the save action is not offered
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("offered actions") (node, named by this scenario)
 
 #### Scenario: Page configuration cannot switch the buttons on
 - **GIVEN** a page placement whose authored props set `signedIn: true`
 - **WHEN** an anonymous visitor opens the page
 - **THEN** the block receives `signedIn: false`
 - test: `tests/woo-entry-points.spec.mjs` ("host props win")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'host props win' (node): the host's signedIn overrides the authored props
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("host props win") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to keep a publication or one document in a dossier (REQ-WJE-002)
 
@@ -120,14 +126,14 @@ unless shared" (the portal half).
 - **WHEN** they choose "Bewaar in mijn dossier", pick "Nieuw dossier" and name it "Fietspad Oost"
 - **THEN** the action receives `{ title: "Fietspad Oost", publication: <id>, attachment: null }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'add to collection body' (node): the action body for a new and for an existing dossier
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("add to collection body") (node, named by this scenario)
 
 #### Scenario: A resident keeps one document in an existing dossier
 - **GIVEN** a signed-in resident with the dossier "Fietspad Oost"
 - **WHEN** they keep the document "besluit.pdf" in it
 - **THEN** the action receives `{ collection: <dossier id>, publication: <id>, attachment: <file id> }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'add to collection body' (node): the action body for a new and for an existing dossier
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("add to collection body") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to save the current search (REQ-WJE-003)
 
@@ -144,6 +150,7 @@ resident could have found".
 - **WHEN** they choose "Bewaar deze zoekopdracht", name it "Fietspaden" and keep "Dagelijks"
 - **THEN** the action receives `{ title: "Fietspaden", frequency: "daily", query: { text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: [], periodFrom: "", periodTo: "" }, catalog: "" } }`
 - test: `tests/woo-entry-points.spec.mjs` ("save search body")
+- @e2e exclude covered by tests/save-buttons-steps.spec.mjs 'saving a search posts the trimmed name, frequency and query and says what happens next' (node)
 
 ### Requirement: The search block MUST filter on information category and organisation (REQ-WSD-001)
 
@@ -161,12 +168,14 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("facets per field") (node, named by this scenario)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
 - **WHEN** a visitor opens it
 - **THEN** "parkeren" is selected in the first facet field
 - test: `tests/federated-search.spec.mjs` ("old _facets parameter")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("old _facets parameter") (node, named by this scenario)
 
 ### Requirement: The search block MUST filter on a publication period (REQ-WSD-002)
 
@@ -180,12 +189,14 @@ SHALL NOT be sent.
 - **WHEN** they set "Van" to 2026-01-01 and "Tot" to 2026-12-31
 - **THEN** the request carries `publicationDate[gte]=2026-01-01` and `publicationDate[lte]=2026-12-31T23:59:59Z`
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 #### Scenario: A typed date that is not a date
 - **GIVEN** a page address with `periodFrom=gisteren`
 - **WHEN** the block builds its request
 - **THEN** no `publicationDate[gte]` is sent
 - test: `tests/federated-search.spec.mjs` ("period range")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 ### Requirement: Every filter MUST survive a shared link (REQ-WSD-003)
 
@@ -197,6 +208,7 @@ the page address, so a link opens the same search.
 - **WHEN** another visitor opens the page address
 - **THEN** they see the same text, the same ticked category and the same from date
 - test: `tests/federated-search.spec.mjs` ("address round trip")
+- @e2e exclude covered by tests/federated-search.spec.mjs ("address round trip") (node, named by this scenario)
 
 ### Requirement: The block MUST describe its search as the saved-search query (REQ-WSD-004)
 
@@ -211,6 +223,7 @@ notify only about publications the resident could have found".
 - **WHEN** the block describes its search
 - **THEN** it returns `{ text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: ["org-1"], periodFrom: "", periodTo: "" }, catalog: "" }`
 - test: `tests/federated-search.spec.mjs` ("search query object")
+- @e2e exclude covered by tests/federated-search-reads-and-pages.spec.mjs 'the saved-search query names C2 filters from either field name' (node)
 
 ### Requirement: The publication page MUST list and offer every document for download (REQ-WSD-005)
 
@@ -227,13 +240,14 @@ public, searchable publication".
 - **WHEN** a resident opens its page
 - **THEN** the section "Documenten" lists both with a download link, and "besluit.pdf" shows "PDF" and "120 kB"
 - test: `tests/publication-documents.spec.mjs` ("documents from the envelope")
+- @e2e exclude covered by tests/publication-documents.spec.mjs ("documents from the envelope") (node, named by this scenario)
 
 #### Scenario: A file with an unsafe link
 - **GIVEN** an attachment whose `downloadUrl` is `javascript:alert(1)`
 - **WHEN** the page renders
 - **THEN** the row shows the name without a link
 - test: `tests/publication-documents.spec.mjs` ("unsafe link")
-- @e2e exclude covered by tests/publication-documents.spec.mjs 'unsafe link' (node): a javascript: or protocol-relative downloadUrl gives no href
+- @e2e exclude covered by tests/publication-documents.spec.mjs ("unsafe link") (node, named by this scenario)
 
 ### Requirement: A link with q opens the search for that term (REQ-SRQ-001)
 
@@ -292,10 +306,12 @@ After at least three typed characters and 250 ms without typing, the search bloc
 #### Scenario: Two characters
 - **WHEN** a visitor types "fi"
 - **THEN** no suggestion list opens
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'two characters ask nothing and show no list' (node)
 
 #### Scenario: The search source is down
 - **WHEN** the suggestion request fails
 - **THEN** no list and no error show, and pressing Zoeken still runs the search
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'a failing or refused request shows no list and no error' and the keyboard test's 'nothing picked: Enter runs the search' (node)
 
 ### Requirement: The suggestion list works by keyboard and screen reader (REQ-SST-002)
 
@@ -304,10 +320,12 @@ The search input SHALL be a combobox controlling a listbox. Arrow keys SHALL mov
 #### Scenario: Keyboard only
 - **WHEN** a keyboard user types "fietspad", presses arrow down twice and Enter
 - **THEN** the second suggestion's publication opens
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the list: keyboard only opens the second suggestion, Escape keeps the text' (node, mounts SearchSuggestions.vue)
 
 #### Scenario: Screen reader
 - **WHEN** the list opens with three suggestions
 - **THEN** the live region announces "3 suggesties"
+- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the words: bold typed part, kind route, announcement, url' (node; announcement(3) is '3 suggesties')
 
 ### Requirement: Every result from another catalogue MUST name that catalogue (REQ-SNF-001)
 
@@ -457,6 +475,7 @@ subject is unknown or not public, the route SHALL render the site's not-found pa
 - **GIVEN** no subject with slug `bestaat-niet`
 - **WHEN** a visitor opens `/onderwerp/bestaat-niet`
 - **THEN** the site's not-found page SHALL render with status 404
+- @e2e exclude covered by tests/subject-landing.spec.mjs 'an unknown subject renders not found' (node)
 
 ### Requirement: The home page features subjects from the register (REQ-HTL-003)
 
@@ -565,11 +584,13 @@ nothing, never a state the portal computed itself.
 - **GIVEN** a publication whose comment period is `open` until 2026-11-16 with a zienswijze form
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL say "Reageren kan tot en met 16 november 2026" and link the form
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'the publication page offers view, metadata, download alles and the reaction period' (node)
 
 #### Scenario: Closed, no form
 - **GIVEN** a period reported `closed`, ended 2026-11-16
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL say "De reactietermijn is verlopen op 16 november 2026" and show no form link
+- @e2e exclude covered by tests/publication-detail.spec.mjs 'closed links no form' (node)
 
 ### Requirement: Error reports are opt-in and need a named owner (REQ-PER-001)
 
@@ -582,11 +603,13 @@ melden" and the report route SHALL answer 404.
 - **GIVEN** a new portal
 - **WHEN** a visitor opens a publication
 - **THEN** no "Fout melden" SHALL be offered, and a POST to the report route SHALL answer 404
+- @e2e exclude covered by ContentControllerTest::testTheSiteRecordSaysWhichPublicationFeaturesAreOn and PublicationReportControllerTest::testOffAnswers404 (phpunit)
 
 #### Scenario: No owner, no switch
 - **GIVEN** an administrator with no owner set
 - **WHEN** they switch error reports on
 - **THEN** the save SHALL be refused, naming the missing owner
+- @e2e exclude covered by PortalReportOwnerCheckTest::testErrorReportsNeedAnOwner (phpunit)
 
 ### Requirement: A report reaches the named owner (REQ-PER-002)
 
@@ -604,16 +627,19 @@ only and SHALL be erased 30 days after the report is closed.
 - **GIVEN** error reports on with owner group "woo-redactie"
 - **WHEN** an anonymous visitor reports "Bijlage 2 is de conceptversie" on a public publication
 - **THEN** a `publicationErrorReport` SHALL exist with status `new`, and each member of "woo-redactie" SHALL have a notification linking to it
+- @e2e exclude covered by PublicationReportControllerTest::testAReportReachesTheOwnerGroup (phpunit)
 
 #### Scenario: A flood is throttled
 - **GIVEN** error reports on
 - **WHEN** one address posts 20 reports in a minute
 - **THEN** the route SHALL refuse beyond its rate limit and SHALL store none of the refused ones
+- @e2e exclude covered by PublicationReportControllerTest::testTheRouteIsRateLimited (phpunit; AnonRateLimit 5 per 60 s refuses before the controller stores)
 
 #### Scenario: A report on a draft is refused
 - **GIVEN** a draft publication
 - **WHEN** a report names it
 - **THEN** the route SHALL answer 404 and store nothing
+- @e2e exclude covered by PublicationReportControllerTest::testADraftIsRefusedAndNothingStored (phpunit)
 
 ### Requirement: Withheld notices are opt-in (REQ-PER-003)
 
@@ -625,6 +651,7 @@ withheld documents.
 - **GIVEN** `showWithheldNotices` false and a withdrawn publication
 - **WHEN** a visitor opens its link
 - **THEN** the not-found page SHALL render and no reason or date SHALL be shown
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'a 410 with notices off shows not found' (node)
 
 ### Requirement: A withdrawn link says it was withdrawn, and why (REQ-PER-004)
 
@@ -637,6 +664,7 @@ record.
 - **GIVEN** `showWithheldNotices` true and a publication withdrawn on 2026-10-01 with public reason "Gepubliceerd in strijd met de AVG" and no title
 - **WHEN** a visitor opens its link
 - **THEN** the page SHALL answer 410 and say "Deze publicatie is ingetrokken op 1 oktober 2026" with that reason, and no title
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'a 410 with notices on shows the withdrawal' (node)
 
 ### Requirement: A publication lists what was held back, with the ground (REQ-PER-005)
 
@@ -648,6 +676,7 @@ and label of each ground. It SHALL show only what the read carries.
 - **GIVEN** `showWithheldNotices` true and a publication read carrying two withheld documents, one on 5.1.2.e and one on 5.2.1
 - **WHEN** a visitor opens it
 - **THEN** the page SHALL list both with "5.1.2.e" and "5.2.1" and their labels
+- @e2e exclude covered by tests/publication-withdrawal.spec.mjs 'two withheld documents list their grounds' (node)
 
 ### Requirement: A search with a term can be sorted by relevance (REQ-SSR-001)
 
@@ -700,6 +729,7 @@ order. A search without a term SHALL NOT send it.
 - **GIVEN** a public publication titled "Parkeervergunning bewoners"
 - **WHEN** a visitor searches "parkeervergunnig" in the default order
 - **THEN** the request SHALL carry `_fuzzy=true` and the publication SHALL be among the results
+- @e2e exclude covered by AnonymousPublicationSearchTest::testATermIsSearchedFuzzilyAndAnonymously (phpunit)
 
 ### Requirement: A search that finds little offers a checked correction (REQ-SSR-005)
 
@@ -719,11 +749,13 @@ rate limited.
 - **GIVEN** public publications whose summaries contain "hondenbelasting", and none containing "hondenbelasing"
 - **WHEN** a visitor searches "hondenbelasing" and gets 0 results
 - **THEN** the block SHALL offer "Bedoelde u: hondenbelasting?" and following it SHALL show results
+- @e2e exclude covered by SpellingSuggesterTest::testASummaryWordGetsASuggestion (phpunit)
 
 #### Scenario: No suggestion that finds nothing
 - **GIVEN** a term whose closest correction also returns 0 results
 - **WHEN** the suggest route is asked
 - **THEN** it SHALL answer `suggestion` null and the block SHALL offer nothing
+- @e2e exclude covered by SpellingSuggesterTest::testNoSuggestionThatFindsNothing (phpunit) and tests/federated-search.spec.mjs suggestionText('') is '' (node)
 
 #### Scenario: Nothing non-public reaches the word list
 - **GIVEN** a draft publication titled "Reorganisatie geheim"
@@ -798,11 +830,13 @@ Portaliq SHALL NOT create a portal when it is installed. Its demo portal step SH
 - **GIVEN** nobody set `demo_portal`
 - **WHEN** Portaliq is installed or repaired
 - **THEN** no portal, page or menu is written
+- @e2e exclude covered by InitializeDemoPortalTest::testAFreshInstallCreatesNoPortal (phpunit)
 
 #### Scenario: The evaluation stack asks for it
 - **GIVEN** `demo_portal=yes` and no portals
 - **WHEN** Portaliq is enabled
 - **THEN** the 'Open Catalogi' portal with slug `demo` is provisioned once
+- @e2e exclude covered by InitializeDemoPortalTest::testSeedsThePortalAndItsPagesOnAFreshInstance and ::testPagesReferenceThePortalBySlug (phpunit; slug demo)
 
 ### Requirement: A signed-in reader opens a publication for signed-in readers (REQ-PSR-003)
 
@@ -813,8 +847,10 @@ OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anon
 - **AND** a resident signed in at level substantial
 - **WHEN** the resident opens a publication for readers at level substantial
 - **THEN** the publication is shown, read with the portal's key and `X-Reader-Assurance: substantial`
+- @e2e exclude covered by SignedInPublicationReadTest::testASubstantialResidentIsServedWithTheKeyAndTheLevel (phpunit)
 
 #### Scenario: A visitor without a session is asked to log in
 - **GIVEN** a page whose publication block is marked `signIn`
 - **WHEN** a visitor without a session opens a link to a sign-in publication
 - **THEN** the page says "Log in to read this publication" with a link to log in, not "Publication not found"
+- @e2e exclude covered by tests/signed-in-publication.spec.mjs 'the block shows the prompt and has its words in every language' (node)

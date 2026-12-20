@@ -27,6 +27,7 @@ cannot enter through it and cannot tell the two refusals apart by status.
 - **GIVEN** a portal whose `authentication.modes` is `["oidc"]`
 - **WHEN** a signed-in Nextcloud user opens `/portal/api/session/nextcloud?portal=<slug>`
 - **THEN** the answer is 404 `mode_not_offered` and no portal session is issued
+- @e2e exclude covered by SessionControllerTest::testNextcloudSignInRefusesAPortalThatDoesNotOfferTheMode (phpunit)
 
 #### Scenario: The button follows the declaration
 - **GIVEN** a portal whose `authentication.modes` includes `nextcloud`
@@ -80,6 +81,7 @@ password. When no session can be issued it SHALL answer 503 `not_configured`.
 - **GIVEN** a resident whose e-mail address a waiting account in the portal's organisation already holds under another subjectRef
 - **WHEN** they sign in through the Nextcloud way in
 - **THEN** the answer is 403 `no_portal_account` and nothing is written
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testAnAddressAnotherAccountHoldsIsNotTakenOver (phpunit)
 
 #### Scenario: The session's trust stays low
 - **GIVEN** an active portal account for the Nextcloud user
@@ -96,6 +98,7 @@ URL fragment (`#token=`), so it is never sent to a server or written to a log.
 - **GIVEN** an active portal account and a portal declaring `nextcloud`
 - **WHEN** the user completes the Nextcloud way in without `returnTo`
 - **THEN** the browser lands on `/apps/portaliq/site?portal=<slug>#token=<bearer>`
+- @e2e exclude covered by SessionControllerTest::testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite (phpunit)
 
 ### Requirement: The sign-in page leads to Nextcloud's own registration (REQ-NCL-005)
 
@@ -117,6 +120,7 @@ Portaliq SHALL NOT receive, store or check a password.
 - **THEN** the account route's card shows "Account aanmaken" leading to the registration app's form
 
 #### Scenario: On a demo
+@e2e exclude Node: tests/nextcloud-registration-link.spec.mjs
 - **GIVEN** the same portal with the one-click demo switched on
 - **WHEN** the sign-in routes are built
 - **THEN** the account route still carries the registration address and leads to the account sign-in, and the demo cards follow it
@@ -125,11 +129,13 @@ Portaliq SHALL NOT receive, store or check a password.
 - **GIVEN** the registration app is disabled, or puts new users in `none` or another group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and no link is drawn
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testTheDoorStaysShutWhenItWouldLeadNowhere (phpunit)
 
 #### Scenario: An e-mail link portal
 - **GIVEN** a portal whose modes are `["email-link"]` and that names a resident group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and the sign-in page shows no "Account aanmaken"
+- @e2e exclude covered by tests/nextcloud-registration-link.spec.mjs 'an e-mail link portal never draws the link, whatever the config says' (node)
 
 ### Requirement: A resident who opens the workplace is sent back to their portal (REQ-NCL-006)
 
@@ -140,6 +146,7 @@ the route name and the portal's slug. An administrator, and every user outside
 all resident groups, SHALL get the app page as before.
 
 #### Scenario: Back from activation
+@e2e exclude PHPUnit through the real controller: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php; the live hop from the registration app needs the tenant's `defaultapp` setting
 - **GIVEN** the resident `sanne` in group `inwoners` of portal `gemeente`
 - **WHEN** she opens portaliq's app page
 - **THEN** she is redirected to `/portal/api/session/nextcloud?portal=gemeente`
@@ -148,6 +155,7 @@ all resident groups, SHALL get the app page as before.
 - **GIVEN** a clerk outside every resident group, or an administrator who is also in `inwoners`
 - **WHEN** they open portaliq's app page
 - **THEN** the app page renders
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testStaffAndAdministratorsKeepTheApp (phpunit)
 
 ### Requirement: A resident's Nextcloud start page is the portal (REQ-NCL-007)
 
@@ -172,11 +180,13 @@ NOT stop the membership change.
 - **GIVEN** a user added to a group no portal names, an administrator added to `inwoners`, and a resident who chose `files` as start page
 - **WHEN** the memberships are added
 - **THEN** no preference is written or changed
+- @e2e exclude covered by ResidentLandingListenerTest::testAnotherGroupAnAdministratorOrAnOwnChoiceIsLeftAlone (phpunit)
 
 #### Scenario: Leaving the resident group
 - **GIVEN** `sanne` starts on `portaliq` and `linda` chose `files`
 - **WHEN** both leave `inwoners`
 - **THEN** `sanne`'s preference is gone and `linda`'s is still `files`
+- @e2e exclude covered by ResidentLandingListenerTest::testLeavingTheResidentGroupTakesOnlyOurStartPageBack (phpunit)
 
 ### Requirement: A portal may name a business group with its own audience (REQ-NCL-008)
 
@@ -204,11 +214,13 @@ name the group: it is configuration.
 - **GIVEN** `karin` is in `ondernemers`, which a published portal names as its business group
 - **WHEN** `karin` opens portaliq's app page
 - **THEN** she is sent to that portal's account route
+- @e2e exclude covered by NextcloudAccountRegistrationTest::testABusinessContactOnTheWorkplaceIsSentBackToTheirPortal (phpunit)
 
 #### Scenario: Joining and leaving the business group
 - **GIVEN** portal `zuiddrecht` offers `nextcloud` and names `ondernemers` as its business group
 - **WHEN** `karin` is added to `ondernemers`, and later removed
 - **THEN** her `core`/`defaultapp` is `portaliq`, and after the removal it is gone unless she is still in a group a portal names
+- @e2e exclude covered by ResidentLandingListenerTest::testABusinessContactStartsOnPortaliqAndLeavesItWithTheGroup and ResidentLandingListenerTest::testABusinessContactInBothGroupsKeepsPortaliqAfterLeavingOne (phpunit)
 
 #### Scenario: The business group opens no registration link
 - **GIVEN** the registration app puts new users in `ondernemers`, the portal's business group

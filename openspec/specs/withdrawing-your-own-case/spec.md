@@ -20,6 +20,7 @@ NOT render an action that fails.
 - **WHEN** the applicant opens it in the portal
 - **THEN** the withdraw action is offered
 - e2e: `tests/e2e/withdrawing-your-own-case-from-the-portal.spec.ts`
+- @e2e exclude covered by CitizenWithdrawalResolutionTest::testACaseTypeThatAllowsItOffersTheAction (phpunit)
 
 #### Scenario: A case type that does not allow it offers nothing
 - **GIVEN** a case type declaring no withdrawal
@@ -32,6 +33,7 @@ NOT render an action that fails.
 - **WHEN** the applicant opens it
 - **THEN** the action is absent and the reason is shown
 - e2e: `tests/e2e/withdrawing-your-own-case-from-the-portal.spec.ts`
+- @e2e exclude covered by CitizenWithdrawalResolutionTest::testAClosedWindowSaysWhy (phpunit)
 
 ### Requirement: Only the applicant, or an identity mandated for them, may withdraw (REQ-WOC-002)
 

@@ -22,6 +22,7 @@ Without the key the menu MUST be built as before.
 - AND stackiq contributing six client pages, two of which the layout places under Omgeving
 - WHEN Fatima opens her own area
 - THEN the menu holds those six groups only, and no item named "Stackiq"
+- @e2e exclude covered by tests/mijn-conduction-menu-stackiq.spec.mjs 'mijn-conduction places or leaves out every stackiq client page: no raw app tab' (node)
 
 #### Scenario: Nothing declared
 - GIVEN a portal without `residentMenu.leaveOut`

@@ -92,6 +92,7 @@ runtime configuration. A hard-coded default SHALL NOT be served.
 - **THEN** the theme is not reported as resolved and the page renders with its
   own defaults, never in another portal's brand (as decided in
   `portaliq-cms`, "A portal's theme MUST change what a visitor sees")
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testAnUnresolvableThemeIsNotReportedAsResolved (phpunit)
 
 ### Requirement: Each portal MUST declare its authentication, failing closed
 
@@ -119,6 +120,7 @@ configuration SHALL fail closed to `public` read-only.
 - **GIVEN** a portal declaring `minTrust: substantial`
 - **WHEN** a session below that level is presented
 - **THEN** the protected surface is refused
+- @e2e exclude covered by ContentControllerTest::testASessionBelowTheTrustFloorIsRefusedAsForbidden (phpunit)
 
 ### Requirement: A session MUST be scoped to the portal that minted it
 
@@ -153,6 +155,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** a portal declaring no permitted embedders
 - **WHEN** its page is served
 - **THEN** `frame-ancestors` permits none
+- @e2e exclude covered by PortalPageControllerTest::testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin and PortalRuntimeConfigResolverTest::testAMalformedFrameAncestorsListFailsClosed (phpunit)
 
 #### Scenario: A declared embedder is permitted, and only that one
 
@@ -165,6 +168,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** any served portal response
 - **WHEN** its headers are inspected
 - **THEN** `frame-ancestors` is never `*`
+- @e2e exclude covered by PortalPageControllerTest::testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin and PortalEmbedControllerTest::testTheFrameAncestorsComeFromThisFormsOwnList (phpunit)
 
 ### Requirement: A contribution MUST target a portal without changing the contract
 

@@ -245,6 +245,16 @@ class ContributionControllerMandateTest extends TestCase {
 
 		$this->assertSame(200, $controller->create('dossiq', 'case')->getStatus());
 		$this->assertSame('subject:intermediary', $this->stored[0]['data']['portalParty']);
+
+		// Without a mandate parameter at all, the same person files as themselves.
+		$this->stored = [];
+		$plain        = $this->controller(
+			params: ['actionId' => 'createBezwaar', 'title' => 'Bezwaar'],
+			action: $this->bezwaar(),
+			writer: $this->writer()
+		);
+		$this->assertSame(200, $plain->create('dossiq', 'case')->getStatus());
+		$this->assertSame('subject:intermediary', $this->stored[0]['data']['portalParty']);
 	}//end testYourselfFilesAsThePerson()
 
 	private function controller(
