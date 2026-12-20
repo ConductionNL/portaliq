@@ -35,7 +35,26 @@ function computedOf(name) {
 	return new Function(app.slice(open + 1, end))
 }
 
-const fullPageSignIn = computedOf('fullPageSignIn')
+const computed = {
+	fullPageSignIn: computedOf('fullPageSignIn'),
+	signedOutOnSignIn: computedOf('signedOutOnSignIn'),
+	signInReplaced: computedOf('signInReplaced'),
+}
+
+/**
+ * fullPageSignIn over a stand-in shell, with the computeds it reads.
+ *
+ * @param {object} state The shell's data.
+ * @return {boolean} The answer.
+ */
+const fullPageSignIn = {
+	call(state) {
+		const shell = { ...state }
+		shell.signedOutOnSignIn = computed.signedOutOnSignIn.call(shell)
+		shell.signInReplaced = computed.signInReplaced.call(shell)
+		return computed.fullPageSignIn.call(shell)
+	},
+}
 
 const signedOutClosed = {
 	site: { closed: true },
@@ -149,6 +168,7 @@ test("the wave is nextcloud-vue's mountHexWave, loaded on demand", () => {
 	assert.match(signIn, /'@conduction\/nextcloud-vue\/src\/css\/hex-wave\.css'/)
 	assert.match(signIn, /mountHexWave\(host,/)
 	assert.match(signIn, /this\.wave\?\.destroy\(\)/)
+	assert.match(signIn, /beforeUnmount\(\) \{\s+this\.dropWave\(\)/)
 	assert.match(
 		css,
 		/\.pq-signin--split \.pq-signin__panel--hex-wave \{[^}]*position: relative;/,

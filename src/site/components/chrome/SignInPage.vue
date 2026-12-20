@@ -350,6 +350,26 @@ import icons from '../../lib/menuIcons.js'
 import '@utrecht/button-link-css/dist/index.css'
 
 /**
+ * Load nextcloud-vue's framework-free hex wave and its stylesheet, in one
+ * chunk of their own, so no other sign-in pays for them.
+ *
+ * @return {Promise<Function>} mountHexWave.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+ */
+async function loadHexWave() {
+	const [{ mountHexWave }] = await Promise.all([
+		import(
+			/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/utils/hexWave.js'
+		),
+		import(
+			/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/css/hex-wave.css'
+		),
+	])
+	return mountHexWave
+}
+
+/**
  * The sign-in page of a portal that writes its cards (`authentication.modeLabels`)
  * or its page text (`authentication.signInPage`). Strings come in as props.
  *
@@ -482,6 +502,11 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Draw or drop the wave when the panel starts or stops asking for it.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
 		waveWanted() {
 			this.$nextTick(() => this.syncWave())
 		},
@@ -491,9 +516,13 @@ export default {
 		this.syncWave()
 	},
 
+	/**
+	 * Take the wave away with the page.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+	 */
 	beforeUnmount() {
-		this.wave?.destroy()
-		this.wave = null
+		this.dropWave()
 	},
 
 	methods: {
@@ -510,26 +539,41 @@ export default {
 		 */
 		async syncWave() {
 			if (!this.waveWanted) {
-				this.wave?.destroy()
-				this.wave = null
+				this.dropWave()
 				return
 			}
 			if (this.wave || !this.$refs.panelHost) {
 				return
 			}
-			const [{ mountHexWave }] = await Promise.all([
-				import(
-					/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/utils/hexWave.js'
-				),
-				import(
-					/* webpackChunkName: "hex-wave" */ '@conduction/nextcloud-vue/src/css/hex-wave.css'
-				),
-			])
+			this.mountWave(await loadHexWave())
+		},
+
+		/**
+		 * Mount the wave in the panel, unless the panel went or already has one.
+		 *
+		 * @param {Function} mountHexWave nextcloud-vue's mountHexWave.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		mountWave(mountHexWave) {
 			const host = this.$refs.panelHost
 			if (!host || this.wave || !this.waveWanted) {
 				return
 			}
 			this.wave = mountHexWave(host, { originX: '18%', originY: '16%' })
+		},
+
+		/**
+		 * Take the wave away, when there is one.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
+		 */
+		dropWave() {
+			this.wave?.destroy()
+			this.wave = null
 		},
 
 		/**

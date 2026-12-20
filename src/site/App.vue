@@ -1171,14 +1171,42 @@ export default {
 		 */
 		fullPageSignIn() {
 			return (
-				this.site?.closed === true
-				&& this.sessionKnown
+				this.site.closed === true
+				&& this.signedOutOnSignIn
+				&& !this.signInReplaced
+			)
+		},
+
+		/**
+		 * Whether the visitor is known to be signed out and stands where the
+		 * signed-in area shows its way in.
+		 *
+		 * @return {boolean} True on the sign-in screen, signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signedOutOnSignIn() {
+			return (
+				this.sessionKnown
 				&& !this.session
-				&& !this.guestLink
-				&& !this.wayInLink
-				&& !this.linkSentShown
-				&& !this.editMode
 				&& Boolean(this.accountRoute || this.signInNeeded)
+			)
+		},
+
+		/**
+		 * Whether a one-off screen (a guest link, a mailed way in, the sent-link
+		 * page) or the editor stands in the sign-in's place.
+		 *
+		 * @return {boolean} True when the sign-in is not on screen.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInReplaced() {
+			return Boolean(
+				this.guestLink
+				|| this.wayInLink
+				|| this.linkSentShown
+				|| this.editMode,
 			)
 		},
 
