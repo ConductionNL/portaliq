@@ -64,6 +64,7 @@ class PortalInboxSplitLayout {
 	private const LOOKS = [
 		'tabStyle'   => ['pills'],
 		'itemAvatar' => ['round', 'hex'],
+		'itemHead'   => ['sender'],
 	];
 
 	/**
@@ -71,7 +72,8 @@ class PortalInboxSplitLayout {
 	 *
 	 * @param array<array-key, mixed> $split The portal's `inboxSplit`.
 	 *
-	 * @return array<string, mixed> `listTitle(s)`, `listUnread(s)`, `tabs`, `tabNames`, `tabNamesByLanguage`, `tabStyle`, `itemAvatar` and the switches.
+	 * @return array<string, mixed> `listTitle(s)`, `listUnread(s)`, `tabs`, `tabNames`, `tabNamesByLanguage`,
+	 *                               `tabStyle`, `itemAvatar`, `itemHead` and the switches.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-filter-by-record-and-answer-in-the-open-message
 	 */
@@ -108,7 +110,7 @@ class PortalInboxSplitLayout {
 	}//end project()
 
 	/**
-	 * The keys that take a named look (`tabStyle`, `itemAvatar`): the look
+	 * The keys that take a named look (`tabStyle`, `itemAvatar`, `itemHead`): the look
 	 * when the portal names a known one, else ''.
 	 *
 	 * @param array<array-key, mixed> $split The portal's `inboxSplit`.

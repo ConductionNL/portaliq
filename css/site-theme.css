@@ -6756,6 +6756,32 @@ button.pq-password-signin__lost {
 	line-height: 1.35;
 }
 
+/* The head line of a listed conversation (inboxSplit.itemHead; board
+   conduction/PtMessages): sender left, when it came in right. */
+.pq-inbox-split__item-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__item-sender {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pq-inbox-split__item-moment {
+	flex: none;
+	color: var(--_pq-split-muted);
+	font-size: 13px;
+	font-weight: 300;
+	white-space: nowrap;
+}
+
 .pq-inbox-split__item--unread .pq-inbox-split__item-title {
 	font-weight: 700;
 }

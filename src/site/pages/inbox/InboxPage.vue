@@ -250,6 +250,21 @@
 										>{{ avatarOf(message) }}</span
 									>
 									<span class="pq-inbox-split__item-text">
+										<!-- Sender left, moment right, the subject under it
+										     (inboxSplit.itemHead, board conduction/PtMessages). -->
+										<span
+											v-if="headOf(message)"
+											class="pq-inbox-split__item-head"
+											data-testid="inbox-split-item-head">
+											<span
+												class="pq-inbox-split__item-sender"
+												>{{ headOf(message).sender }}</span
+											>
+											<span
+												class="pq-inbox-split__item-moment"
+												>{{ headOf(message).moment }}</span
+											>
+										</span>
 										<span class="pq-inbox-split__item-title">
 											{{ message.subject || ''
 											}}<span
@@ -838,6 +853,7 @@ import {
 	inboxTabs,
 	keepRecordToOpen,
 	keepTaskToOpen,
+	listHead,
 	markedRead,
 	markedUnread,
 	messagesMatching,
@@ -1393,13 +1409,34 @@ export default {
 		},
 
 		/**
+		 * The head line of a listed message when the portal draws one
+		 * (inboxSplit.itemHead "sender"): its sender and when it came in.
+		 *
+		 * @param {object} message The message.
+		 * @return {{sender: string, moment: string}|null} The head, or null.
+		 * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+		 */
+		headOf(message) {
+			return listHead(
+				this.splitConfig?.itemHead,
+				message,
+				this.listMoment(message?.receivedAt),
+			)
+		},
+
+		/**
 		 * The grey line under a listed message: its record and when it came in.
+		 * With a head line (inboxSplit.itemHead) the sender and moment stand
+		 * there, so this line keeps only the record.
 		 *
 		 * @param {object} message The message.
 		 * @return {string} The line.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
+			if (this.headOf(message) !== null) {
+				return typeof message.about === 'string' ? message.about : ''
+			}
 			const sender =
 				this.splitConfig?.itemSender === true ? message.senderRole : ''
 			return [sender, message.about, this.listMoment(message.receivedAt)]

@@ -107,6 +107,7 @@
 			"reply": true,
 			"search": true,
 			"itemAvatar": "hex",
+			"itemHead": "sender",
 			"endActions": false
 		},
 		"headerTools": {

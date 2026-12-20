@@ -1507,3 +1507,30 @@ export function senderInitials(sender) {
 	const last = words.length > 1 ? words[words.length - 1][0] : ''
 	return (words[0][0] + last).toUpperCase()
 }
+
+/**
+ * The head line a listed conversation starts with when the portal asks for
+ * one (inboxSplit.itemHead "sender", board conduction/PtMessages): the
+ * sender on the left and when it came in on the right, the subject under it.
+ * Null for any other itemHead, or when there is neither a sender nor a moment.
+ *
+ * @param {unknown} itemHead The portal's inboxSplit.itemHead.
+ * @param {object} message The message.
+ * @param {string} moment When it came in, already written for the list.
+ * @return {{sender: string, moment: string}|null} The head, or null.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listHead(itemHead, message, moment) {
+	if (itemHead !== 'sender') {
+		return null
+	}
+	const named = [message?.senderRole, message?._source?.label].find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
+	const sender = named ? named.trim() : ''
+	const when = typeof moment === 'string' ? moment : ''
+	if (sender === '' && when === '') {
+		return null
+	}
+	return { sender, moment: when }
+}

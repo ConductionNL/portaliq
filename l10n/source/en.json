@@ -4632,7 +4632,9 @@
         "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").": "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").",
         "Item avatar": "Item avatar",
         "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.": "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.",
-        "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten)."
+        "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).",
+        "Item head": "Item head",
+        "sender: a listed conversation starts with a line holding its sender on the left and when it came in on the right, the subject under it; the grey line then keeps only the record. Empty keeps the subject first.": "sender: a listed conversation starts with a line holding its sender on the left and when it came in on the right, the subject under it; the grey line then keeps only the record. Empty keeps the subject first."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
