@@ -37,6 +37,7 @@ use OCA\Portaliq\Service\PublicCatalogueQuery;
  * the way in, and whether the answer may be cached.
  *
  * @covers \OCA\Portaliq\Controller\ContentNewsController
+ * @uses   \OCA\Portaliq\Service\Cms\ClosedPortal
  * @covers \OCA\Portaliq\Controller\ContentCatalogueController
  * @covers \OCA\Portaliq\Controller\PublicContentGate
  * @covers \OCA\Portaliq\Controller\BearerCachedJson
