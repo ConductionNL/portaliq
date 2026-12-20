@@ -1180,6 +1180,7 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - GIVEN a page declaring `record: {collection: 'unknown'}`
 - WHEN the manifest is normalised
 - THEN the page has no `record` key
+- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php::testARecordIsKeptOnlyWhenItsCollectionResolves (phpunit)
 
 ### Requirement: A block on a record page MAY narrow its rows to the open record
 
@@ -1350,6 +1351,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag", other: "dagen"}` and a row whose figure is 1
 - WHEN the guardian opens the child's record page
 - THEN the card says "1 dag"
+- @e2e exclude covered by tests/record-page.spec.mjs 'a kpi card says "1 dag" and "1 minuut", and "5 dagen" beside it' (node)
 
 #### Scenario: Any other figure reads plural
 - GIVEN the same card and a figure of 0, 5 or none
@@ -1361,6 +1363,7 @@ A `kpi` card's `unit`, and the `label` of each of its `details`, MUST be either 
 - GIVEN a card with `unit: {one: "dag"}`
 - WHEN the contribution is normalised
 - THEN the card keeps no unit
+- @e2e exclude covered by tests/Unit/Contribution/RecordPageNormaliserTest.php::testAKpiUnitMayNameItsSingularAndPlural (phpunit)
 
 ### Requirement: A collection MUST be able to declare an item list read from its app (REQ-MYD-001)
 
@@ -1458,11 +1461,13 @@ A contributed page MAY declare `badge` with a `collection` and an optional `labe
 - GIVEN a page "Oudergesprekken" with `badge: {collection: "parentConferenceTasks", label: "{count} om te doen"}` and that collection in the same contribution
 - WHEN the contribution is normalised
 - THEN the page keeps `badge` with that collection and label
+- @e2e exclude covered by tests/Unit/Contribution/PageMenuKeysTest.php::testABadgeNamesACollectionOfTheContribution (phpunit)
 
 #### Scenario: A badge on another app's rows
 - GIVEN a page whose `badge.collection` is not a collection of its contribution
 - WHEN the contribution is normalised
 - THEN the page carries no badge
+- @e2e exclude covered by tests/Unit/Contribution/PageMenuKeysTest.php::testABadgeNamesACollectionOfTheContribution (phpunit)
 
 ### Requirement: A contributed page may name the menu group it belongs to
 
@@ -1633,6 +1638,7 @@ The page resolver MUST keep these page keys and drop malformed ones: `group` (a 
 - GIVEN a page with `record: { collection: parentChildren }` and `perRecord: parentGrades`
 - WHEN the contribution is normalised
 - THEN the page has no `perRecord`
+- @e2e exclude covered by tests/Unit/Contribution/PageMenuKeysTest.php::testPerRecordNeedsItsRecordCollection (phpunit)
 
 ### Requirement: A contributed page MAY use the tasks, inbox, cases, steps, documents and timeline blocks (REQ-SMO-021)
 
