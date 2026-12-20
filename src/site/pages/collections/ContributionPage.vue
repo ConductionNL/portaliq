@@ -155,14 +155,11 @@
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
-			<SlotHost
+			<RowActionStep
 				v-if="pending && pending.fromHead && headRecordCollection"
 				:key="pendingKey"
-				name="rowAction"
-				:dialog="pending.dialog"
-				:action="pending.action"
+				:pending="pending"
 				:collection="headRecordCollection"
-				:row="pending.row"
 				:api="api"
 				:t="tr"
 				:locale="lang"
@@ -384,15 +381,12 @@
 							:locale="lang"
 							v-bind="rowsProps(item)" />
 						<!-- A dated row's action takes the same step as the table's. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
+							:pending="pending"
 							:viewAction="item.viewAction"
 							:collection="item.collection"
-							:row="pending.row"
 							:api="api"
 							:t="tr"
 							:locale="lang"
@@ -602,15 +596,12 @@
 						</p>
 						<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
+							:pending="pending"
 							:viewAction="item.viewAction"
 							:collection="item.collection"
-							:row="pending.row"
 							:api="api"
 							:t="tr"
 							:locale="lang"
@@ -647,14 +638,11 @@
 								(action, row) => onRowAction(item, action, row)
 							" />
 						<!-- The card's edit link opens the same form a table row's does. -->
-						<SlotHost
+						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							name="rowAction"
-							:dialog="pending.dialog"
-							:action="pending.action"
+							:pending="pending"
 							:collection="item.collection"
-							:row="pending.row"
 							:api="api"
 							:t="tr"
 							:locale="lang"
@@ -1038,6 +1026,7 @@ import DetailCard from '../../components/collections/DetailCard.vue'
 import KpiCards from '../../components/collections/KpiCards.vue'
 import NewsBlock from '../../components/collections/NewsBlock.vue'
 import RichTextBlock from '../../components/collections/RichTextBlock.vue'
+import RowActionStep from '../../components/collections/RowActionStep.vue'
 import SlotHost from '../../components/collections/SlotHost.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import { asksInput } from '../../../shared/actionInput.js'
@@ -1222,6 +1211,7 @@ export default {
 		NewsBlock,
 		RichTextBlock,
 		SlotHost,
+		RowActionStep,
 		// Each loads with its action rows and Den Haag CSS only when a page
 		// holds one (site-mijn-omgeving-components design D1).
 		TasksBlock: defineAsyncComponent(mijnBlocks.tasks),
