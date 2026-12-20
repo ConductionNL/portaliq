@@ -462,8 +462,9 @@
 				}
 			},
 			"signInPage": {
-				"title": "Inloggen op Mijn Conduction",
-				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+				"eyebrow": "Inloggen",
+				"title": "Log in op Mijn Conduction",
+				"intro": "Voor klanten van Conduction. Log in met je e-mailadres.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -472,17 +473,17 @@
 					"items": [
 						{
 							"title": "Zie wat er draait.",
-							"text": "Apps, versies, updates en uptime van je omgeving.",
+							"text": "Apps, versies en uptime van je omgeving.",
 							"icon": "ViewDashboardOutline"
 						},
 						{
 							"title": "Vraag hulp.",
-							"text": "Een ticket met een afspraak over de reactietijd, altijd zichtbaar.",
+							"text": "Elk ticket met een afspraak over de reactietijd.",
 							"icon": "MessageTextOutline"
 						},
 						{
 							"title": "Alles op papier.",
-							"text": "Contract, SLA, verwerkersovereenkomst en facturen in één map.",
+							"text": "Contract, SLA en facturen in één map.",
 							"icon": "FileDocumentOutline"
 						}
 					],
@@ -491,7 +492,18 @@
 						"NEN 7510",
 						"Gehost in Nederland"
 					],
-					"motif": "hex-wave"
+					"motif": "hex-wave",
+					"layout": "fullBleed",
+					"wordmark": "Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Is je organisatie klant? Dan zet de beheerder van je organisatie je erbij, op de pagina Team. Of vraag het ons, dan regelen wij het.",
+					"link": {
+						"text": "Nog geen klant?",
+						"label": "Neem contact met ons op",
+						"href": "https://www.conduction.nl/contact/"
+					}
 				}
 			},
 			"translations": {
@@ -510,8 +522,9 @@
 						}
 					},
 					"signInPage": {
-						"title": "Log in to Mijn Conduction",
-						"intro": "You log in with your e-mail address and your account's password.",
+						"eyebrow": "Sign in",
+						"title": "Sign in to Mijn Conduction",
+						"intro": "For Conduction clients. Sign in with your email address.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -520,17 +533,17 @@
 							"items": [
 								{
 									"title": "See what runs.",
-									"text": "Apps, versions, updates and uptime of your environment.",
+									"text": "Apps, versions and uptime of your environment.",
 									"icon": "ViewDashboardOutline"
 								},
 								{
 									"title": "Ask for help.",
-									"text": "A ticket with an agreed response time, always in view.",
+									"text": "Every ticket with an agreed response time.",
 									"icon": "MessageTextOutline"
 								},
 								{
 									"title": "Everything on paper.",
-									"text": "Contract, SLA, data processing agreement and invoices in one folder.",
+									"text": "Contract, SLA and invoices in one folder.",
 									"icon": "FileDocumentOutline"
 								}
 							],
@@ -539,7 +552,18 @@
 								"NEN 7510",
 								"Hosted in the Netherlands"
 							],
-							"motif": "hex-wave"
+							"motif": "hex-wave",
+							"layout": "fullBleed",
+							"wordmark": "Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Is your organisation a client? Then your organisation's administrator adds you on the Team page. Or ask us and we'll set it up.",
+							"link": {
+								"text": "Not a client yet?",
+								"label": "Get in touch",
+								"href": "https://www.conduction.nl/contact/"
+							}
 						}
 					}
 				}
