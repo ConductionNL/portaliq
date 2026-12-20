@@ -24,14 +24,17 @@ A field with `format` set to `bsn`, `iban`, `nl-licence-plate`, `phone-nl`, `pho
 #### Scenario: A wrong IBAN
 - **WHEN** the resident enters NL91 ABNA 0417 1643 01
 - **THEN** the field shows "Dit IBAN klopt niet. Controleer de cijfers."
+- @e2e exclude covered by tests/dutch-formats.spec.mjs 'the form stops on a wrong IBAN and says what the board says' (node)
 
 #### Scenario: A BSN that fails the elfproef
 - **WHEN** a submission sends BSN 123456780
 - **THEN** the server refuses it and names the field
+- @e2e exclude covered by PortalFormValidatorTest::testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes (phpunit)
 
 #### Scenario: A plate with dashes
 - **WHEN** the resident enters gz-482-k
 - **THEN** the submission stores GZ482K
+- @e2e exclude covered by PortalFormValidatorTest::testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes (phpunit)
 
 ### Requirement: Choices can come from a central reference list (REQ-DIF-003)
 
