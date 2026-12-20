@@ -229,6 +229,50 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other['panel']);
 	}//end testSplitLayoutAndPanelFootReachThePage()
 
+	/**
+	 * The full-bleed panel layout and its wordmark reach the page (board
+	 * conduction/PtSignIn); another layout is dropped.
+	 *
+	 * @return void
+	 */
+	public function testFullBleedPanelReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'layout' => ' fullBleed ', 'wordmark' => ' Conduction ']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'fullBleed', actual: $panel['layout']);
+		$this->assertSame(expected: 'Conduction', actual: $panel['wordmark']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'layout' => 'grid', 'wordmark' => ['x']]]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testFullBleedPanelReachesThePage()
+
+	/**
+	 * The block on how to get an account reaches the page with its link; a
+	 * link that cannot be followed is dropped, and a block without a title
+	 * is left out.
+	 *
+	 * @return void
+	 */
+	public function testAccountHelpReachesThePage(): void {
+		$help = [
+			'title' => 'Nog geen account?',
+			'text'  => 'De beheerder van je organisatie zet je erbij.',
+			'link'  => ['text' => 'Nog geen klant?', 'label' => 'Neem contact met ons op', 'href' => 'https://www.conduction.nl/contact/'],
+		];
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $help]])['signInPage'];
+		$this->assertSame(expected: $help, actual: $page['accountHelp']);
+
+		$unsafe = $help;
+		$unsafe['link']['href'] = 'javascript:alert(1)';
+		$page = $this->text->project(['signInPage' => ['accountHelp' => $unsafe]])['signInPage'];
+		$this->assertSame(expected: ['title' => $help['title'], 'text' => $help['text']], actual: $page['accountHelp']);
+
+		$untitled = $this->text->project(['signInPage' => ['title' => 'Inloggen', 'accountHelp' => ['text' => 'Alleen tekst.']]])['signInPage'];
+		$this->assertArrayNotHasKey(key: 'accountHelp', array: $untitled);
+	}//end testAccountHelpReachesThePage()
+
 
 	/**
 	 * A language's translation is written over the site's own text, part by part, and projected the same way.

@@ -6609,6 +6609,16 @@
                                             "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the staff link of the portal."}, "label": {"type": "string", "title": "Label", "description": "Label for the staff link of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the staff link of the portal."}}, "title": "Staff link"}
                                         }
                                     },
+                                    "accountHelp": {
+                                        "title": "How to get an account",
+                                        "type": "object",
+                                        "description": "A block under the sign-in form for a visitor without an account: a title such as Nog geen account?, a text on who adds you, and a line with one link, such as the contact page.",
+                                        "properties": {
+                                            "title": {"title": "Heading", "type": "string", "description": "The heading of the block. Without it the block does not show."},
+                                            "text": {"title": "Text", "type": "string", "description": "Who gives a visitor an account."},
+                                            "link": {"title": "Link", "type": "object", "description": "A line with one link under the text.", "properties": {"text": {"title": "Text before the link", "type": "string", "description": "The words before the link, such as Nog geen klant?"}, "label": {"title": "Link label", "type": "string", "description": "The words of the link."}, "href": {"title": "Link address", "type": "string", "description": "Where the link goes: a path on this site or a full address."}}}
+                                        }
+                                    },
                                     "layout": {"title": "Layout", "type": "string", "description": "split draws the side panel beside the sign-in cards on a wide screen, as the client portals' boards do. Empty keeps the cards alone."},
                                     "panel": {
                                         "title": "Side panel",
@@ -6621,6 +6631,8 @@
                                             "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
                                             "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
                                             "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
+                                            "layout": {"title": "Panel layout", "type": "string", "enum": ["fullBleed"], "description": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."},
+                                            "wordmark": {"title": "Wordmark", "type": "string", "description": "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",

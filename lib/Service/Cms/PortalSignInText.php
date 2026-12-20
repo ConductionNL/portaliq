@@ -36,11 +36,13 @@ class PortalSignInText {
 	 *
 	 * @param PortalSignInOverlay $overlay  Writes a language's text over the site's own.
 	 * @param PortalLinkSentText  $linkSent The page after a sign-in link is asked for.
+	 * @param PortalAccountHelpText $accountHelp The block on how to get an account.
 	 * @param SignInWords         $words    Keeps the authored texts, links and buttons in shape.
 	 */
 	public function __construct(
 		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
 		private readonly PortalLinkSentText $linkSent=new PortalLinkSentText(),
+		private readonly PortalAccountHelpText $accountHelp=new PortalAccountHelpText(),
 		private readonly SignInWords $words=new SignInWords(),
 	) {
 	}//end __construct()
@@ -197,6 +199,9 @@ class PortalSignInText {
 		$kept = $this->words->texts(source: $page, keys: ['eyebrow', 'title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
+		// How to get an account (board conduction/PtSignIn), only when it has a title.
+		$help = $this->accountHelp->project(source: $this->words->part(source: $page, key: 'accountHelp'));
+		$kept = [...$kept, ...array_filter(array: ['accountHelp' => $help])];
 
 		$kept = $this->withPanel(kept: $kept, page: $page);
 		$kept = $this->withGround(kept: $kept, page: $page);
@@ -406,6 +411,9 @@ class PortalSignInText {
 			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
 			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
 			'motif'     => $this->words->oneOf(value: ($panel['motif'] ?? ''), allowed: 'hex-wave'),
+			// `fullBleed`: the panel's ground fills the page (board conduction/PtSignIn).
+			'layout'    => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'layout'), allowed: 'fullBleed'),
+			'wordmark'  => $this->words->text(value: $this->words->part(source: $panel, key: 'wordmark')),
 		];
 
 		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);

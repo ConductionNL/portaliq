@@ -4779,7 +4779,21 @@
         "Only the declared groups": "Alleen de opgegeven groepen",
         "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.": "Of de groepen die hier staan het hele menu van de eigen omgeving zijn: een bijgedragen pagina die ze niet plaatsen valt weg, in plaats van in een groep onder de eigen naam van de app te staan. Uit zet elke pagina die de groepen niet plaatsen erachter.",
         "Pattern on the greeting band": "Patroon op de begroetingsband",
-        "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain.": "Een begroetingsblok als band: het patroon aan de eindrand van de band. hex-mesh is het zeshoekraster van Conduction (bord conduction/PtHome), in de diepere tint van de band; zonder patroon is de band effen."
+        "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain.": "Een begroetingsblok als band: het patroon aan de eindrand van de band. hex-mesh is het zeshoekraster van Conduction (bord conduction/PtHome), in de diepere tint van de band; zonder patroon is de band effen.",
+        "A block under the sign-in form for a visitor without an account: a title such as Nog geen account?, a text on who adds you, and a line with one link, such as the contact page.": "Een blok onder het inlogformulier voor een bezoeker zonder account: een titel zoals Nog geen account?, een tekst over wie je toevoegt, en een regel met één link, zoals de contactpagina.",
+        "A line with one link under the text.": "Een regel met één link onder de tekst.",
+        "How to get an account": "Hoe je een account krijgt",
+        "Link label": "Tekst van de link",
+        "Panel layout": "Opbouw van het vlak",
+        "Text before the link": "Tekst voor de link",
+        "The heading of the block. Without it the block does not show.": "De titel van het blok. Zonder titel staat het blok er niet.",
+        "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout.": "De naam die het lichte logo linksboven leest, voor schermlezers, zoals Conduction. Alleen bij de opbouw fullBleed.",
+        "The words before the link, such as Nog geen klant?": "De woorden voor de link, zoals Nog geen klant?",
+        "The words of the link.": "De woorden van de link.",
+        "Where the link goes: a path on this site or a full address.": "Waar de link heen gaat: een pad op deze site of een volledig adres.",
+        "Who gives a visitor an account.": "Wie een bezoeker een account geeft.",
+        "Wordmark": "Woordmerk",
+        "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed laat de grond van het vlak de hele inlogpagina vullen, met de woorden laag links, de formulierkaart rechts op de grond en het lichte logo van de set linksboven. Leeg houdt het vlak als de helft van de pagina."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
