@@ -78,11 +78,13 @@ When a request for the bare address of the instance (`/`, `/index.php` or `/inde
 - GIVEN a verified domain whose `landingRoute` is `//evil.example`
 - WHEN a visitor opens its bare address
 - THEN the answer is 302 to the long address of the site's home
+- @e2e exclude covered by HostRootRedirectBootTest::testADomainWithALandingPageLeadsThere and SiteAddressingTest::testALandingRouteThatIsNotAPlainPathIsDropped (phpunit)
 
 #### Scenario: A domain that declares root serving without the proxy rule
 - GIVEN a verified domain with `servedAtRoot: true`
 - WHEN its bare address reaches Nextcloud
 - THEN the answer is 302 to the long address, never to `/`
+- @e2e exclude covered by HostRootRedirectBootTest::testTheBareAddressOfAPortalHostLeadsToTheSite (phpunit)
 
 ### Requirement: Any other host must keep Nextcloud's own root (REQ-HRR-002)
 
@@ -213,6 +215,7 @@ A sign-in's `returnTo` MUST be accepted as a short address when the request host
 - GIVEN a host whose domain does not declare `servedAtRoot`
 - WHEN a sign-in arrives with `returnTo=/mijn/inbox`
 - THEN that address is refused and the sign-in returns to the portal
+- @e2e exclude covered by SiteReturnAddressTest::testAShortAddressIsRefusedElsewhere (phpunit)
 
 #### Scenario: A Nextcloud path is not a short address
 - GIVEN the domain `www.gemeente.example` declares `servedAtRoot: true`
