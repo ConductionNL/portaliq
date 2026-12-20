@@ -1014,6 +1014,10 @@
 				"labels": {
 					"en": "Next step"
 				},
+				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
+				"empties": {
+					"en": "No maintenance is planned. As soon as something comes up, you see it here."
+				},
 				"display": "list",
 				"place": "aside",
 				"limit": 1,
