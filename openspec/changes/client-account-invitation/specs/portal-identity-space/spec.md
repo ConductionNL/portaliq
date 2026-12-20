@@ -24,6 +24,7 @@ its answer SHALL NOT carry a password.
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
+- @e2e exclude covered by ObjectAccountServiceTest::testAnUnreadableObjectWritesNothing and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode

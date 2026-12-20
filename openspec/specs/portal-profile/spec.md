@@ -77,6 +77,7 @@ organisation and the channel.
 - **GIVEN** a resident whose contact channel is portal only
 - **WHEN** they choose post on "My account"
 - **THEN** the account records post and one `PortalContactDetailsChangedEvent` is dispatched naming post
+- @e2e exclude covered by PortalContactAddressServiceTest::testChoosingPostIsRecordedAndAnnouncedOnce (phpunit)
 
 ### Requirement: You are asked for an e-mail address when there is none (REQ-IPP-005)
 

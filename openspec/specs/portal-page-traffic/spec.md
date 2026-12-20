@@ -92,6 +92,7 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 
 - WHEN the page endpoint is asked for a route that does not start with a slash
 - THEN the response is 400 with `invalid-route`
+- @e2e exclude covered by TrafficPageControllerTest::testABadRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The page detail MUST open with four traffic KPI cards
 

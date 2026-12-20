@@ -729,6 +729,7 @@ order. A search without a term SHALL NOT send it.
 - **GIVEN** a public publication titled "Parkeervergunning bewoners"
 - **WHEN** a visitor searches "parkeervergunnig" in the default order
 - **THEN** the request SHALL carry `_fuzzy=true` and the publication SHALL be among the results
+- @e2e exclude covered by AnonymousPublicationSearchTest::testATermIsSearchedFuzzilyAndAnonymously (phpunit)
 
 ### Requirement: A search that finds little offers a checked correction (REQ-SSR-005)
 
