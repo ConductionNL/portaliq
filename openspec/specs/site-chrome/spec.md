@@ -439,3 +439,4 @@ route stays.
 - WHEN a client opens the account menu
 - THEN it lists "Je gegevens" and "Je account" before signing out
 - AND the tab row carries no "Je gegevens" tab
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'mijn-commonground moves its details from the tabs into the account menu' (node)
