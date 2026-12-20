@@ -11,3 +11,6 @@
 - [x] 6. The table counts its documents in the line under the heading (`{count}`), and an empty
   table says the site's sentence with an action to ask for a document through a ticket (REQ-CDO-003,
   board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+- [x] 7. A source may name an `amount` field (euros, own column only when a row has one); the
+  documents page gets the 'Facturen' card with the three latest invoices (shillinq `grossAmount`)
+  above 'Alle documenten' (REQ-CDO-004, board conduction/PtDocuments).

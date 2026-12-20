@@ -14,6 +14,7 @@ import {
 	authoredSources,
 	countedLede,
 	emptyState,
+	hasAmounts,
 	recordCount,
 	recordRows,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
@@ -153,7 +154,8 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 	assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
 	for (const page of pages) {
 		const list = page.body.widgets.find(
-			(widget) => widget.widgetKey === 'nlOwnRecordList',
+			(widget) =>
+				widget.widgetKey === 'nlOwnRecordList' && widget.id.endsWith('-all'),
 		)
 		assert.ok(list, `${page.locale} places the table`)
 		assert.deepEqual(
@@ -286,9 +288,7 @@ test('the documents page counts its documents and offers a ticket when it is emp
 	)
 	const tables = site.pages
 		.filter((page) => page.route === '/documenten')
-		.map((page) =>
-			page.body.widgets.find((w) => w.widgetKey === 'nlOwnRecordList'),
-		)
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
 	assert.equal(tables.length, 2)
 	for (const table of tables) {
 		assert.match(table.props.lede, /\{count\}/)
@@ -296,6 +296,63 @@ test('the documents page counts its documents and offers a ticket when it is emp
 		assert.equal(
 			table.props.emptyAction.href,
 			'/mijn/pipelinq/organisationRequests',
+		)
+	}
+})
+
+test('an invoice row carries its amount in euros; the column shows only when a row has one (REQ-CDO-004)', () => {
+	const sources = authoredSources(
+		[
+			{
+				...SOURCES[1],
+				href: '/mijn/shillinq/salesInvoices',
+				amount: 'grossAmount',
+			},
+		],
+		'nl',
+	)
+	const store = {
+		'shillinq:salesInvoices': [
+			{
+				id: 'i1',
+				invoiceNumber: '2026-118',
+				invoiceDate: '2026-12-01',
+				grossAmount: 4840,
+			},
+			{ id: 'i2', invoiceNumber: '2026-107', invoiceDate: '2026-11-01' },
+		],
+	}
+	const rows = recordRows(sources, store, 'nl')
+	assert.match(rows[0].amount, /4\.840/)
+	assert.match(rows[0].amount, /€/)
+	assert.equal(rows[1].amount, '', 'no amount, no text')
+	assert.equal(hasAmounts(rows), true)
+	const contracts = recordRows(authoredSources(SOURCES, 'nl'), STORE, 'nl')
+	assert.equal(
+		hasAmounts(contracts),
+		false,
+		'a source without an amount field draws no column',
+	)
+	assert.equal(hasAmounts(null), false)
+})
+
+test('the documents page shows the three latest invoices with their amount above the table, nl and en (REQ-CDO-004)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const cards = site.pages
+		.filter((page) => page.route === '/documenten')
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-invoices')))
+	assert.equal(cards.length, 2)
+	for (const card of cards) {
+		assert.equal(card.widgetKey, 'nlOwnRecordList')
+		assert.equal(card.props.limit, 3)
+		assert.deepEqual(
+			card.props.sources.map((source) => [source.collection, source.amount]),
+			[['salesInvoices', 'grossAmount']],
 		)
 	}
 })

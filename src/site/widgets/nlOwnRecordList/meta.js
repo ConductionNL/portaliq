@@ -55,7 +55,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, title, meta, date, status, statuses, href)',
+			label: 'Bronnen (app, collection, folder, title, meta, amount, date, status, statuses, href)',
 		},
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],

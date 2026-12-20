@@ -50,3 +50,17 @@ names (ask for a document through a ticket), never a bare 'Geen items.'. Board: 
 - GIVEN Gemeente Zuiddrecht has no contract and no invoice yet
 - WHEN Fatima opens Documenten
 - THEN the card says that her contracts and invoices appear here, offers 'Vraag een document aan' and shows no count
+
+### Requirement: The documents page shows the latest invoices with their amount (REQ-CDO-004)
+
+A source of the own-record list MAY name an amount field; its rows MUST then show the amount in
+euros in an amount column, and a table none of whose rows has an amount MUST NOT draw that column.
+The documents page MUST show a 'Facturen' card above 'Alle documenten' with the client's three
+latest invoices, each with its amount and status, under the payment term line. Board:
+conduction/PtDocuments ('Facturen').
+
+#### Scenario: The latest invoices with their amount
+@e2e exclude render check in the conduction demo first; the unit specs cover the amount and the card
+- GIVEN Gemeente Zuiddrecht has invoices 2026-118 of EUR 4.840 (open) and 2026-107 (paid)
+- WHEN Fatima opens Documenten
+- THEN the 'Facturen' card lists 2026-118 first with EUR 4.840,00 and its status, then 2026-107

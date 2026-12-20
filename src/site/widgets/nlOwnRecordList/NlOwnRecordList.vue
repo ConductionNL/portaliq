@@ -38,6 +38,12 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Date') }}
 						</th>
+						<th
+							v-if="withAmounts"
+							scope="col"
+							class="utrecht-table__header-cell">
+							{{ tr('Amount') }}
+						</th>
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
@@ -71,6 +77,11 @@
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.date }}
+						</td>
+						<td
+							v-if="withAmounts"
+							class="utrecht-table__cell utrecht-table__cell--numeric-column">
+							{{ row.amount }}
 						</td>
 						<td class="utrecht-table__cell">
 							{{ row.status }}
@@ -113,6 +124,7 @@ import {
 	authoredSources,
 	countedLede,
 	emptyState,
+	hasAmounts,
 	recordCount,
 	recordRows,
 } from './records.js'
@@ -192,6 +204,14 @@ export default {
 				this.pageLocale,
 				this.limit,
 			)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws an amount column.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+		 */
+		withAmounts() {
+			return hasAmounts(this.rows)
 		},
 
 		/**

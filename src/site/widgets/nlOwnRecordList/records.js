@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -79,6 +79,7 @@ export function authoredSources(sources, locale = '') {
 			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			meta: fieldIn(entry.meta),
+			amount: fieldIn(entry.amount),
 			date: fieldIn(entry.date),
 			status: fieldIn(entry.status),
 			statuses: statusLabels(entry.statuses, language),
@@ -233,14 +234,55 @@ function recordEntry(source, key, row, index, locale) {
 	return {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
-		meta: metaOf(source, row),
-		folder: source.folder,
+		...rowLines(source, row, locale),
 		date: dateText(dateValue, locale),
 		time: timeOf(dateValue),
-		status: source.statuses[statusOf(source, row)] || '',
 		href: source.href,
 		route: source.route,
 	}
+}
+
+/**
+ * The row's lines beside its title: note, folder, amount and status.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language, for the amount.
+ * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ */
+function rowLines(source, row, locale) {
+	return {
+		meta: metaOf(source, row),
+		folder: source.folder,
+		amount: amountOf(source, row, locale),
+		status: source.statuses[statusOf(source, row)] || '',
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's amount in euros, '' when the source has no amount field or the row no amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+function amountOf(source, row, locale) {
+	const value = source.amount ? row[source.amount] : ''
+	return value === '' || value === null || value === undefined
+		? ''
+		: renderedFact(value, 'currency', locale)
+}
+
+/**
+ * Whether any row has an amount, so the table only draws that column when
+ * it says something.
+ *
+ * @param {Array<{amount: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has an amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function hasAmounts(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.amount !== '')
 }
 
 /**

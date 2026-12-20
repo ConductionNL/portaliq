@@ -51,6 +51,7 @@ export default {
 		Document: 'Document',
 		Folder: 'Map',
 		Date: 'Datum',
+		Amount: 'Bedrag',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
@@ -322,6 +323,7 @@ export default {
 		Document: 'Document',
 		Folder: 'Folder',
 		Date: 'Date',
+		Amount: 'Amount',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
@@ -585,6 +587,7 @@ export default {
 		Document: 'Document',
 		Folder: 'Dossier',
 		Date: 'Date',
+		Amount: 'Montant',
 		Status: 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
@@ -855,6 +858,7 @@ export default {
 		Document: 'Dokument',
 		Folder: 'Ordner',
 		Date: 'Datum',
+		Amount: 'Betrag',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',
