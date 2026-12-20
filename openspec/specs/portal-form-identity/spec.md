@@ -32,6 +32,7 @@ An `email` field with `verify: true` SHALL send a six-digit code to the address,
 #### Scenario: An unverified address
 - **WHEN** a submission arrives with a verified field whose address never received a matching code
 - **THEN** the server refuses it and names the field
+- @e2e exclude covered by PortalEmailVerificationTest::testOnlyVerifyFieldsNeedAProof and PortalSubmissionChecksTest::testEmailVerification (phpunit)
 
 ### Requirement: A form can require a second person to co-sign (REQ-RIF-003)
 
