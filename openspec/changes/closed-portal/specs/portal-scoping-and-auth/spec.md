@@ -50,3 +50,21 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **GIVEN** a portal without `closed`
 - **WHEN** a signed-out visitor opens `/mijn`
 - **THEN** the sign-in page stands between the site header and the site footer as before
+
+### Requirement: The Conduction sign-in panel may carry the hex wave
+A split sign-in panel MAY name `motif: "hex-wave"`. The site SHALL then draw the beating hex grid of
+board conduction/SignInAnimated behind the panel's words, with nextcloud-vue's `mountHexWave` and
+its stylesheet (the same source thematiq's Nextcloud login uses, change login-hex-wave), loaded on
+demand. Under `prefers-reduced-motion: reduce` the grid SHALL stand still. Any other motif value is
+dropped by the server, and a panel without the motif SHALL draw no grid, so only a set that draws
+hexes gets them; mijn-conduction names it, mijn-commonground does not.
+
+#### Scenario: the Conduction panel beats
+- **GIVEN** the portal `mijn-conduction`, whose sign-in panel names `motif: "hex-wave"`
+- **WHEN** a signed-out visitor opens the portal
+- **THEN** the panel holds an `aria-hidden` hex grid behind its words, animated unless the visitor asked for reduced motion
+
+#### Scenario: the commonground panel keeps its own look
+- **GIVEN** the portal `mijn-commonground`, whose panel names no motif
+- **WHEN** a signed-out visitor opens the portal
+- **THEN** the panel holds no hex grid

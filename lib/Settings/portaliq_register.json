@@ -6617,6 +6617,7 @@
                                             "tone": {"title": "Tone", "type": "string", "description": "The panel's colour: accent draws it on the set's accent ground. Empty keeps the primary ground."},
                                             "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
                                             "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
+                                            "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",

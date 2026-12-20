@@ -116,3 +116,50 @@ test('both client portals are closed with a split sign-in', () => {
 		assert.equal(site.portal.authentication.signInPage.layout, 'split', slug)
 	}
 })
+
+const signIn = readFileSync(
+	join(ROOT, 'src/site/components/chrome/SignInPage.vue'),
+	'utf8',
+)
+
+test('only a split panel that names the hex-wave motif beats', () => {
+	const start = signIn.indexOf('\t\twaveWanted() {\n')
+	assert.ok(start > 0)
+	const open = signIn.indexOf('{', start)
+	const waveWanted = new Function(
+		signIn.slice(open + 1, signIn.indexOf('\n\t\t},\n', open)),
+	)
+	assert.equal(
+		waveWanted.call({ split: true, panel: { motif: 'hex-wave' } }),
+		true,
+	)
+	assert.equal(
+		waveWanted.call({ split: false, panel: { motif: 'hex-wave' } }),
+		false,
+	)
+	assert.equal(waveWanted.call({ split: true, panel: {} }), false)
+	assert.equal(waveWanted.call({ split: true, panel: null }), false)
+})
+
+test("the wave is nextcloud-vue's mountHexWave, loaded on demand", () => {
+	assert.match(
+		signIn,
+		/import\(\s*\/\* webpackChunkName: "hex-wave" \*\/ '@conduction\/nextcloud-vue\/src\/utils\/hexWave\.js'/,
+	)
+	assert.match(signIn, /'@conduction\/nextcloud-vue\/src\/css\/hex-wave\.css'/)
+	assert.match(signIn, /mountHexWave\(host,/)
+	assert.match(signIn, /this\.wave\?\.destroy\(\)/)
+	assert.match(
+		css,
+		/\.pq-signin--split \.pq-signin__panel--hex-wave \{[^}]*position: relative;/,
+	)
+})
+
+test('mijn-conduction names the hex wave, mijn-commonground does not', () => {
+	const read = (slug) =>
+		JSON.parse(
+			readFileSync(join(ROOT, `lib/Settings/sites/${slug}.json`), 'utf8'),
+		).portal.authentication.signInPage.panel
+	assert.equal(read('mijn-conduction').motif, 'hex-wave')
+	assert.equal(read('mijn-commonground').motif, undefined)
+})

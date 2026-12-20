@@ -1827,6 +1827,15 @@ body:has(.pq-site) {
 	);
 }
 
+/* The beating hex grid behind the panel's words (panel.motif "hex-wave",
+ * board conduction/SignInAnimated). nextcloud-vue's hex-wave.css draws it
+ * at z-index -1 inside the panel, which isolates itself; the set's
+ * --cn-hex-wave-* tokens colour it. */
+.pq-signin--split .pq-signin__panel--hex-wave {
+	position: relative;
+	overflow: hidden;
+}
+
 .pq-signin--split .pq-signin__panel--accent {
 	background-color: var(
 		--nldesign-website-signin-panel-accent-background,
