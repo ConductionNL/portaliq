@@ -128,6 +128,7 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a signed-in account and a `pending` account on a different address
 - **WHEN** the person confirms her own address
 - **THEN** her address is confirmed and the pending account stays `pending`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testAConfirmationJoinsOnlyAVerifiedEmailOnlyWaitingAccountInTheSameOrganisation and PortalAccountLookupTest::testPendingByVerifiedEmailSkipsAnAccountOnAnotherAddress (phpunit)
 
 #### Scenario: The address matches whatever its case
 - **GIVEN** a `pending` account for `ouder@example.org`
