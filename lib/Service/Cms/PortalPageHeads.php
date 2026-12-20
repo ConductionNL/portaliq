@@ -157,11 +157,17 @@ class PortalPageHeads {
 
 		$action = $this->trimmed(value: ($one['action'] ?? null));
 		$label  = $this->trimmed(value: ($one['label'] ?? null));
-		if ($action === '' || $label === '') {
+		$route  = $this->headRoute(route: ($one['route'] ?? null));
+		if (($action === '' && $route === '') || $label === '') {
 			return null;
 		}
 
+		// A call to action wins; a button without one opens a page of the site.
 		$button = ['action' => $action, 'label' => $label];
+		if ($action === '') {
+			$button = ['route' => $route, 'label' => $label];
+		}
+
 		$labels = $this->headLabels(given: ($one['labels'] ?? null));
 		if ($labels !== []) {
 			$button['labels'] = $labels;
@@ -173,6 +179,27 @@ class PortalPageHeads {
 
 		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
 	}//end headAction()
+
+	/**
+	 * A head button's `route`: a path of the site (one slash first, no
+	 * scheme, no spaces, at most 200 characters), as board
+	 * commonground/PtInvoices's "Pakket wijzigen" opens the order page;
+	 * anything else is empty.
+	 *
+	 * @param mixed $route The route as stored.
+	 *
+	 * @return string The route, or empty.
+	 *
+	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 */
+	private function headRoute(mixed $route): string {
+		$route = $this->trimmed(value: $route);
+		if (preg_match('#^/(?!/)[^\s:]{0,199}$#', $route) === 1) {
+			return $route;
+		}
+
+		return '';
+	}//end headRoute()
 
 	/**
 	 * A head button's `icon`: a Material Design Icons name drawn before the
