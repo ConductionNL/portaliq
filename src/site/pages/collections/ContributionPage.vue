@@ -657,7 +657,7 @@
 							:collection="item.collection"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
-							:emptyText="blockEmptyTextOf(item)"
+							:emptyText="detailEmptyText(item)"
 							:api="api"
 							:proposeAction="item.proposeAction"
 							:editAction="item.editAction || null"
@@ -2849,13 +2849,14 @@ export default {
 		},
 
 		/**
-		 * What a block wrote for no rows, in the page language; '' when none.
+		 * The sentence a detail block wrote for no record, in the page
+		 * language, or '' (board conduction/PtHome 'Je omgeving').
 		 *
-		 * @param {object} item The block.
+		 * @param {object} item The detail block.
 		 * @return {string} The sentence, or ''.
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
-		blockEmptyTextOf(item) {
+		detailEmptyText(item) {
 			return blockEmptyText(item.block, this.locale)
 		},
 

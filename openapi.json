@@ -9218,7 +9218,7 @@
             "post": {
                 "operationId": "site-reload-reload",
                 "summary": "Load a portal's shipped site definition again",
-                "description": "Objects nobody changed since the install take the new definition; objects staff edited are kept and listed under `edited`. Objects installed before fingerprints were kept are listed under `unrecorded` and kept, unless `unrecorded` is `replace`. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "description": "Objects nobody changed since the install take the new definition; objects staff edited are kept and listed under `edited`. Objects installed before fingerprints were kept are listed under `unrecorded` and kept, unless `unrecorded` is `replace`. A kept portal object answers under `portal.differs` with its declared settings (dotted paths) that differ from the shipped file; the settings named in the body's `apply` take the shipped value (`portal.applied`), undeclared ones are skipped (`portal.skipped`). Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
                     "setup"
                 ],
@@ -9248,6 +9248,25 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "apply": {
+                                        "type": "array",
+                                        "description": "Portal settings, as dotted paths such as `closed` or `residentMenu.onlyDeclared`, that take the shipped value although the stored portal is kept.",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "The site was loaded again.",
@@ -9263,7 +9282,7 @@
                         }
                     },
                     "400": {
-                        "description": "`unrecorded` is neither keep nor replace.",
+                        "description": "`unrecorded` is neither keep nor replace, or `apply` is not a list of setting paths.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"

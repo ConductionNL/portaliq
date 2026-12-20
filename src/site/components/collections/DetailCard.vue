@@ -4,15 +4,27 @@
   -->
 
 <template>
-	<!-- A block that wrote its own sentence for no row says that, calmly
-	     (env-portal-match-1220 C, board conduction/PtHome 'Je omgeving');
-	     the bare prompt is only for a card that waits for a chosen row. -->
-	<p
-		v-if="!row && emptyText"
-		class="utrecht-paragraph pq-detail__empty pq-detail__empty--own"
+	<!-- A block that wrote its own empty sentence keeps its card frame and
+	     heading and says that sentence (board conduction/PtHome 'Je
+	     omgeving', env-portal-match-1220 C); never "Select an item." on an
+	     overview that has no list to choose from. -->
+	<div
+		v-if="!row && !quietWhenEmpty && emptyText"
+		class="pq-detail pq-detail--empty"
+		:class="`pq-detail--${layout}`"
 		data-testid="detail-card-empty">
-		{{ emptyText }}
-	</p>
+		<div v-if="label" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+		</div>
+		<p class="utrecht-paragraph pq-detail__empty">
+			{{ emptyText }}
+		</p>
+	</div>
 	<p
 		v-else-if="!row && !quietWhenEmpty"
 		class="utrecht-paragraph pq-detail__empty"
@@ -423,7 +435,7 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing while no row is selected: the table above already invites a choice. */
 		quietWhenEmpty: { type: Boolean, default: false },
-		/** What the block says when it has no row, in the page language; '' keeps the prompt. */
+		/** The block's own sentence for no record (blockLayout `empty`/`empties`), or '': then the card asks to select an item. */
 		emptyText: { type: String, default: '' },
 		/** The portal api. */
 		api: { type: Object, default: null },

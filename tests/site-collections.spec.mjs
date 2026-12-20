@@ -356,6 +356,21 @@ test('a detail card under the table of its own collection waits quietly for a ro
 	assert.match(asks, /Select an item\./)
 	const waits = await renderSfc(card, { collection, t, quietWhenEmpty: true })
 	assert.doesNotMatch(waits, /detail-card-empty|Select an item|pq-detail/)
+
+	// A block that wrote its own empty sentence keeps its frame and heading and
+	// says that sentence, never "Select an item." (board conduction/PtHome).
+	const own = await renderSfc(card, {
+		collection,
+		t,
+		label: 'Je omgeving',
+		emptyText: 'Je omgeving staat hier zodra we die voor je hebben ingericht.',
+	})
+	assert.match(own, /data-testid="detail-card-empty"/)
+	assert.match(own, /pq-detail--empty/)
+	assert.match(own, /Je omgeving<\/h2>/)
+	assert.match(own, /Je omgeving staat hier zodra/)
+	assert.doesNotMatch(own, /Select an item/)
+	assert.match(page, /:emptyText="detailEmptyText\(item\)"/)
 })
 
 test('a detail block that wrote its own empty sentence says it, never the bare prompt', async () => {

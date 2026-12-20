@@ -4657,6 +4657,10 @@ OC.L10N.register(
         "Replace objects without a record?": "Onderdelen zonder vastlegging vervangen?",
         "Replace": "Vervangen",
         "Keep them": "Laten staan",
+        "Take the shipped portal settings?": "Instellingen van het ontwerp overnemen?",
+        "These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.": "Deze instellingen van het portaal wijken af van het ontwerp: {settings}. Overnemen overschrijft wat hier is ingesteld.",
+        "Take shipped settings": "Instellingen overnemen",
+        "Keep mine": "Mijn instellingen houden",
         "Design loaded again: {replaced} replaced, {edited} kept because they were changed.": "Ontwerp opnieuw geladen: {replaced} vervangen, {edited} laten staan omdat ze zijn aangepast.",
         "Only an administrator may load the shipped design again.": "Alleen een beheerder kan het meegeleverde ontwerp opnieuw laden.",
         "This portal has no shipped design.": "Dit portaal heeft geen meegeleverd ontwerp.",
@@ -4702,7 +4706,8 @@ OC.L10N.register(
         "Only the declared groups": "Alleen de opgegeven groepen",
         "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.": "Of de groepen die hier staan het hele menu van de eigen omgeving zijn: een bijgedragen pagina die ze niet plaatsen valt weg, in plaats van in een groep onder de eigen naam van de app te staan. Uit zet elke pagina die de groepen niet plaatsen erachter.",
         "Pattern on the greeting band": "Patroon op de begroetingsband",
-        "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain.": "Een begroetingsblok als band: het patroon aan de eindrand van de band. hex-mesh is het zeshoekraster van Conduction (bord conduction/PtHome), in de diepere tint van de band; zonder patroon is de band effen."
+        "A greeting block shown as a band: the pattern drawn at the band's end edge. hex-mesh is the Conduction hexagon raster (board conduction/PtHome), in the band's deeper tone; without it the band is plain.": "Een begroetingsblok als band: het patroon aan de eindrand van de band. hex-mesh is het zeshoekraster van Conduction (bord conduction/PtHome), in de diepere tint van de band; zonder patroon is de band effen.",
+        "Shows the share of the counted rows that hold both moments where `to` came at most `minutes` after `from`, as a whole percentage (\"92%\"), '–' when no row holds both. A `rows` note draws a line's fourth part that reads as a percentage as a bar (board conduction/PtTickets \"Je afspraken\").": "Toont welk deel van de getelde rijen met beide momenten `to` hoogstens `minutes` na `from` had, als heel percentage (\"92%\"), '–' als geen rij beide heeft. Een `rows`-notitie tekent het vierde deel van een regel dat als percentage leest als balk (board conduction/PtTickets \"Je afspraken\")."
     },
     "nplurals=2; plural=(n != 1);"
 )

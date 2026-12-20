@@ -721,6 +721,112 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed()
 
 	/**
+	 * A portal nobody changed takes the shipped settings on a reload.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnUntouchedPortalTakesTheShippedSettings(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$site['portal']['closed']                = true;
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Zoek op de site', $this->rows['portal'][$id]['headerSearch']['label']);
+		$this->assertTrue($this->rows['portal'][$id]['closed']);
+		$this->assertSame(['zuiddrecht'], $report['replaced']['portal']);
+		$this->assertArrayNotHasKey('portal', $report['edited']);
+		$this->assertSame([], $report['portalSettings']['differs']);
+	}//end testAnUntouchedPortalTakesTheShippedSettings()
+
+	/**
+	 * An edited portal is kept whole and the answer names where it differs from the shipped file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnEditedPortalIsKeptAndItsDifferencesNamed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title']   = 'Onze gemeente';
+		$this->rows['portal'][$id]['ownNote'] = 'alleen hier';
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Onze gemeente', $this->rows['portal'][$id]['title']);
+		$this->assertSame('Zoeken op de website', $this->rows['portal'][$id]['headerSearch']['label']);
+		$this->assertSame(['zuiddrecht'], $report['edited']['portal']);
+		$this->assertArrayNotHasKey('portal', $report['replaced']);
+		$this->assertSame(['title', 'headerSearch.label'], $report['portalSettings']['differs']);
+		$this->assertSame([], $report['portalSettings']['applied']);
+	}//end testAnEditedPortalIsKeptAndItsDifferencesNamed()
+
+	/**
+	 * The apply list takes only the named settings from the shipped file; undeclared ones are skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testTheApplyListTakesOnlyTheNamedSettings(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title']   = 'Onze gemeente';
+		$this->rows['portal'][$id]['ownNote'] = 'alleen hier';
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$site['portal']['closed']                = true;
+		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: false, apply: ['headerSearch.label', 'closed', 'ownNote', 'nergens.iets']);
+		$report = $this->installer()->install(site: $site, mode: $mode);
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame('Zoek op de site', $portal['headerSearch']['label']);
+		$this->assertSame('Zoeken', $portal['headerSearch']['placeholder']);
+		$this->assertTrue($portal['closed']);
+		$this->assertSame('Onze gemeente', $portal['title']);
+		$this->assertSame('alleen hier', $portal['ownNote']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['applied']);
+		$this->assertSame(['ownNote', 'nergens.iets'], $report['portalSettings']['skipped']);
+		$this->assertSame(['title'], $report['portalSettings']['differs']);
+	}//end testTheApplyListTakesOnlyTheNamedSettings()
+
+	/**
+	 * A portal installed before fingerprints is kept and named, unless the reload replaces unrecorded objects.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnUnrecordedPortalIsKeptUntilConfirmed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		foreach ($this->config as $key => $value) {
+			$record = json_decode($value, true);
+			unset($record['installed']);
+			$this->config[$key] = (string) json_encode($record);
+		}
+
+		$id = (string) array_key_first($this->rows['portal']);
+		$site['portal']['closed'] = true;
+		$kept = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertArrayNotHasKey('closed', $this->rows['portal'][$id]);
+		$this->assertSame(['zuiddrecht'], $kept['unrecorded']['portal']);
+		$this->assertSame(['closed'], $kept['portalSettings']['differs']);
+
+		$replaced = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::replacingUnrecorded());
+		$this->assertTrue($this->rows['portal'][$id]['closed']);
+		$this->assertSame(['zuiddrecht'], $replaced['replaced']['portal']);
+	}//end testAnUnrecordedPortalIsKeptUntilConfirmed()
+
+	/**
 	 * A plain install never overwrites an object that is already there.
 	 *
 	 * @return void

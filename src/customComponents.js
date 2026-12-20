@@ -289,6 +289,17 @@ const siteReloadHandlers = createSiteReloadHandlers({
 			labelConfirm: t('portaliq', 'Replace'),
 			labelReject: t('portaliq', 'Keep them'),
 		}),
+	confirmPortalSettings: (paths) =>
+		showConfirmation({
+			name: t('portaliq', 'Take the shipped portal settings?'),
+			text: t(
+				'portaliq',
+				'These portal settings differ from the shipped design: {settings}. Taking the shipped value overwrites what was set here.',
+				{ settings: paths.join(', ') },
+			),
+			labelConfirm: t('portaliq', 'Take shipped settings'),
+			labelReject: t('portaliq', 'Keep mine'),
+		}),
 	reload: () => window.location.reload(),
 	translate: (text, vars) => t('portaliq', text, vars),
 	notifyError: showError,
