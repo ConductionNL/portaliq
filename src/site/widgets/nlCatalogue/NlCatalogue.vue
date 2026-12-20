@@ -19,32 +19,15 @@
 			{{ intro }}
 		</p>
 
-		<form
+		<CatalogueSearch
 			v-if="showSearch && !railSearch"
-			class="nl-catalogue__search"
-			role="search"
-			data-testid="nl-catalogue-search"
-			@submit.prevent="search">
-			<label
-				class="utrecht-form-label"
-				:class="{ 'nl-catalogue__hidden': labelHidden }"
-				:for="`${uid}-q`">
-				{{ searchLabel || w('searchIn') }}
-			</label>
-			<span class="nl-catalogue__search-row">
-				<input
-					:id="`${uid}-q`"
-					v-model="draft"
-					class="utrecht-textbox nl-catalogue__input"
-					type="search"
-					:placeholder="placeholder" />
-				<button
-					type="submit"
-					class="utrecht-button utrecht-button--primary-action nl-catalogue__submit">
-					{{ w('search') }}
-				</button>
-			</span>
-		</form>
+			v-model="draft"
+			:fieldId="`${uid}-q`"
+			:label="searchLabel || w('searchIn')"
+			:labelHidden="labelHidden"
+			:placeholder="placeholder"
+			:button="w('search')"
+			@search="search" />
 
 		<div
 			class="nl-catalogue__body"
@@ -56,40 +39,17 @@
 				:aria-label="hasFacets ? undefined : searchLabel || w('searchIn')">
 				<!-- THE SEARCH IN THE RAIL (board Cursusaanbod): the field and
 				     a button with only the magnifier, above the facets. -->
-				<form
+				<CatalogueSearch
 					v-if="showSearch && railSearch"
-					class="nl-catalogue__search nl-catalogue__search--rail"
-					role="search"
-					data-testid="nl-catalogue-search"
-					@submit.prevent="search">
-					<label
-						class="utrecht-form-label"
-						:class="{ 'nl-catalogue__hidden': labelHidden }"
-						:for="`${uid}-q`">
-						{{ searchLabel || w('searchIn') }}
-					</label>
-					<span class="nl-catalogue__search-row">
-						<input
-							:id="`${uid}-q`"
-							v-model="draft"
-							class="utrecht-textbox nl-catalogue__input"
-							type="search"
-							:placeholder="placeholder" />
-						<button
-							type="submit"
-							class="utrecht-button utrecht-button--primary-action nl-catalogue__submit nl-catalogue__submit--icon">
-							<svg
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path :d="MAGNIFIER" fill="currentColor" />
-							</svg>
-							<span class="nl-catalogue__hidden">{{
-								w('search')
-							}}</span>
-						</button>
-					</span>
-				</form>
+					v-model="draft"
+					rail
+					:fieldId="`${uid}-q`"
+					:label="searchLabel || w('searchIn')"
+					:labelHidden="labelHidden"
+					:placeholder="placeholder"
+					:button="w('search')"
+					:magnifier="MAGNIFIER"
+					@search="search" />
 				<h3
 					v-if="hasFacets && !railSearch"
 					:id="`${uid}-filters`"
@@ -313,6 +273,7 @@
 
 <script>
 import DateTile from '../../components/mijn/DateTile.vue'
+import CatalogueSearch from './CatalogueSearch.vue'
 import { longDate } from '../../components/mijn/dates.js'
 import { staysInSite } from '../../components/mijn/links.js'
 import { fetchCatalogue } from '../../lib/publicCatalogue.js'
@@ -374,7 +335,7 @@ function pageQuery(block, page) {
 export default {
 	name: 'NlCatalogue',
 
-	components: { DateTile },
+	components: { CatalogueSearch, DateTile },
 
 	inject: {
 		/**
@@ -659,60 +620,9 @@ export default {
 	max-inline-size: 48rem;
 }
 
-.nl-catalogue__search {
-	display: grid;
-	gap: 0.375rem;
-	max-inline-size: 33rem;
-	margin-block: 1.5rem;
-}
-
-.nl-catalogue__search--rail {
-	margin-block: 0 1.5rem;
-}
-
-.nl-catalogue__search-row {
-	display: flex;
-}
-
-/* THE FIELD AND ITS BUTTON AS ONE (boards Zoeken): the field's strong edge,
-   the button against it at the same height. */
-.nl-catalogue__input.utrecht-textbox {
-	flex: 1;
-	min-inline-size: 0;
-	max-inline-size: none;
-	block-size: 3rem;
-	padding-inline: 0.875rem;
-	border: 2px solid
-		var(--nldesign-color-border-dark, var(--utrecht-document-color, CanvasText));
-	border-start-end-radius: 0;
-	border-end-end-radius: 0;
-	font-size: 1.0625rem;
-}
-
-.nl-catalogue__submit.utrecht-button {
-	flex: none;
-	block-size: 3rem;
-	min-block-size: 3rem;
-	padding-block: 0;
-	padding-inline: 1.375rem;
-	border-start-start-radius: 0;
-	border-end-start-radius: 0;
-	font-weight: 600;
-}
-
-.nl-catalogue__submit--icon.utrecht-button {
-	inline-size: 3rem;
-	padding-inline: 0;
-	justify-content: center;
-}
-
-.nl-catalogue__submit--icon svg {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
-}
-
-/* A label for screen readers only. */
-.nl-catalogue__hidden {
+/* A label for screen readers only, here and in the search field. */
+.nl-catalogue__hidden,
+:deep(.nl-catalogue__hidden) {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
