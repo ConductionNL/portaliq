@@ -227,11 +227,7 @@
 					<AsideNoteList
 						:notes="asideNotesOnTop.map(withOpenableAction)"
 						keyPrefix="aside-note-top"
-						:level="sectionLevel"
-						:actions="openableActions"
-						:portal="String((portal && portal.slug) || '')"
-						:mijn="mijnContext"
-						:locale="locale"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction" />
 				</template>
@@ -377,12 +373,7 @@
 						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							:pending="pending"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</template>
@@ -562,12 +553,7 @@
 						<RowActionStep
 							v-if="pendingHere(item)"
 							:key="pendingKey"
-							:pending="pending"
-							:viewAction="item.viewAction"
-							:collection="item.collection"
-							:api="api"
-							:t="tr"
-							:locale="lang"
+							v-bind="rowActionStepProps(item)"
 							@done="afterWrite(item.collection)"
 							@close="pending = null" />
 					</div>
@@ -946,11 +932,7 @@
 					<AsideNoteList
 						:notes="asideNotesUnder.map(withOpenableAction)"
 						keyPrefix="aside-note"
-						:level="sectionLevel"
-						:actions="openableActions"
-						:portal="String((portal && portal.slug) || '')"
-						:mijn="mijnContext"
-						:locale="locale"
+						v-bind="asideListProps"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction" />
 				</template>
@@ -1280,6 +1262,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What the notes lists of the aside share.
+		 *
+		 * @return {object} The props of AsideNoteList, bar notes and key prefix.
+		 */
+		asideListProps() {
+			return {
+				level: this.sectionLevel,
+				actions: this.openableActions,
+				portal: String((this.portal && this.portal.slug) || ''),
+				mijn: this.mijnContext,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
@@ -3428,6 +3425,23 @@ export default {
 			forgetOpenTarget(sessionStore())
 			this.target = null
 			this.$emit('recordOpened', target)
+		},
+
+		/**
+		 * What the row-action dialog under a block is given.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object} The props of RowActionStep, bar its key.
+		 */
+		rowActionStepProps(item) {
+			return {
+				pending: this.pending,
+				viewAction: item.viewAction,
+				collection: item.collection,
+				api: this.api,
+				t: this.tr,
+				locale: this.lang,
+			}
 		},
 
 		/**

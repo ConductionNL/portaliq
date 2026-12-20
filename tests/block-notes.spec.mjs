@@ -462,7 +462,7 @@ test('a line\'s action opens what the case screen offers, also without its withd
 	assert.match(note, /\$emit\('action', part\.action\)/)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /@offers="caseOffers = \$event"/)
-	assert.match(page, /:actions="openableActions"/)
+	assert.match(page, /actions: this\.openableActions/)
 	assert.match(page, /this\.caseOffers\?\.\[action\]/)
 	const screen = read('src/site/components/e/CitizenCase.vue')
 	// The confirmation hangs on what may be withdrawn, not on the drawn button.
@@ -551,7 +551,13 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
+	// One list of its own, and the two aside lists through their shared props.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 1)
+	assert.equal((page.match(/v-bind="asideListProps"/g) || []).length, 2)
+	assert.match(page, /mijn: this\.mijnContext/)
+	// The row-action dialog under a block takes one set of props, whichever block it sits under.
+	assert.equal((page.match(/v-bind="rowActionStepProps\(item\)"/g) || []).length, 2)
+	assert.match(page, /rowActionStepProps\(item\) \{\n\t\t\treturn \{\n\t\t\t\tpending: this\.pending,\n\t\t\t\tviewAction: item\.viewAction,/)
 	assert.match(page, /mijnContext\(\) \{\n\t\t\treturn mijnContextOf\(this\)/)
 	const free = read('src/site/pages/collections/GridFreeWidget.vue')
 	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)
