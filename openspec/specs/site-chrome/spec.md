@@ -146,6 +146,7 @@ site's own.
 - GIVEN MijnOverheid (voorbeeld) with an `en` translation of its DigiD card and page text
 - WHEN a visitor opens `/mijn` signed out with the page in English
 - THEN the page reads "Log in to MijnOverheid (example)" and the button "Log in with DigiD"
+- @e2e exclude covered by tests/sign-in-page-languages.spec.mjs 'an English page reads the English cards and page text' and 'the DigiD route takes the English button' (node)
 
 #### Scenario: A part left out
 - GIVEN a translation with only a card title and a staff-line label
