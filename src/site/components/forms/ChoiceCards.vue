@@ -5,25 +5,19 @@
 
 <template>
 	<div class="pq-choice-cards" data-testid="choice-cards">
-		<label
+		<ChoiceCard
 			v-for="(option, index) in split.cards"
+			:id="index === 0 ? id : `${id}-${index}`"
 			:key="String(option.value)"
-			class="pq-choice-card"
-			:class="{ 'pq-choice-card--checked': isChecked(option) }">
-			<input
-				:id="index === 0 ? id : `${id}-${index}`"
-				:aria-labelledby="`${id}-${index}-text`"
-				class="utrecht-radio-button utrecht-radio-button--html-input"
-				:class="{ 'utrecht-radio-button--invalid': invalid }"
-				type="radio"
-				:name="id"
-				:value="String(option.value)"
-				:checked="isChecked(option)"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
-				:data-testid="`${id}-choice-${option.value}`"
-				@change="choose(option)" />
+			:name="id"
+			:checked="isChecked(option)"
+			:required="required"
+			:invalid="invalid"
+			:disabled="disabled"
+			:aria-labelledby="`${id}-${index}-text`"
+			:value="String(option.value)"
+			:data-testid="`${id}-choice-${option.value}`"
+			@change="choose(option)">
 			<span :id="`${id}-${index}-text`" class="pq-choice-card__text">
 				<span class="pq-choice-card__label">
 					{{ option.label }}
@@ -40,31 +34,25 @@
 					>{{ option.description }}</span
 				>
 			</span>
-		</label>
-		<label
+		</ChoiceCard>
+		<ChoiceCard
 			v-if="hasOther"
-			class="pq-choice-card"
-			:class="{ 'pq-choice-card--checked': otherOpen }">
-			<input
-				:id="split.cards.length === 0 ? id : `${id}-other`"
-				:aria-labelledby="`${id}-other-text`"
-				class="utrecht-radio-button utrecht-radio-button--html-input"
-				:class="{ 'utrecht-radio-button--invalid': invalid }"
-				type="radio"
-				:name="id"
-				value=""
-				:checked="otherOpen"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
-				:aria-controls="`${id}-rest`"
-				:aria-expanded="otherOpen ? 'true' : 'false'"
-				:data-testid="`${id}-choice-other`"
-				@change="openOther" />
+			:id="split.cards.length === 0 ? id : `${id}-other`"
+			:name="id"
+			:checked="otherOpen"
+			:required="required"
+			:invalid="invalid"
+			:disabled="disabled"
+			:aria-labelledby="`${id}-other-text`"
+			value=""
+			:aria-controls="`${id}-rest`"
+			:aria-expanded="otherOpen ? 'true' : 'false'"
+			:data-testid="`${id}-choice-other`"
+			@change="openOther">
 			<span :id="`${id}-other-text`" class="pq-choice-card__label">{{
 				otherLabel
 			}}</span>
-		</label>
+		</ChoiceCard>
 		<div v-if="hasOther && otherOpen" class="pq-choice-cards__rest">
 			<label :for="`${id}-rest`" class="utrecht-form-label">
 				{{ otherLabel }}
@@ -92,6 +80,7 @@
 </template>
 
 <script>
+import ChoiceCard from './ChoiceCard.vue'
 import { choiceSplit } from './fields.js'
 
 import '@utrecht/radio-button-css/dist/index.css'
@@ -110,6 +99,8 @@ import '@utrecht/select-css/dist/index.css'
  */
 export default {
 	name: 'ChoiceCards',
+
+	components: { ChoiceCard },
 
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */
