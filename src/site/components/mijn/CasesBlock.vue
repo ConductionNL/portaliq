@@ -86,6 +86,7 @@ import EmptyState from './EmptyState.vue'
 import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
@@ -335,7 +336,7 @@ export default {
 				return
 			}
 			const wanted = this.shown.rows
-				.map((row) => String(row.id || row.uuid || row['@self']?.id || ''))
+				.map(caseIdOf)
 				.filter((id) => id && !(id in this.steps))
 			await Promise.all(
 				wanted.map(async (id) => {
@@ -372,11 +373,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		openAll(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.allRoute)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.allRoute)
 		},
 	},
 }

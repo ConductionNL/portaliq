@@ -111,6 +111,7 @@
 </template>
 
 <script>
+import { takePlainClick } from '../../lib/plainClick.js'
 import { iconPathOf } from '../../widgets/nlQuickTasks/iconPath.js'
 import { siteHref } from './siteHref.js'
 
@@ -188,11 +189,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		open(event, tile) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('open', tile)
 			}
-			event?.preventDefault?.()
-			this.$emit('open', tile)
 		},
 	},
 }

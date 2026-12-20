@@ -26,6 +26,7 @@
 </template>
 
 <script>
+import { takePlainClick } from '../../lib/plainClick.js'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -75,11 +76,9 @@ export default {
 		 * @return {void}
 		 */
 		goTo(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 	},
 }

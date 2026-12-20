@@ -188,6 +188,7 @@
 <script>
 import NoteInlineParts from './NoteInlineParts.vue'
 import icons from '../../lib/menuIcons.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { lineParts } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
 
@@ -253,11 +254,9 @@ export default {
 		 * @return {void}
 		 */
 		go(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.note.route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.note.route)
 		},
 	},
 }

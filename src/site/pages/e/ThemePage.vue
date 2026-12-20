@@ -346,6 +346,7 @@ import {
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { keepTaskToOpen, sessionStore } from '../inbox/inbox.js'
 import { dayInYear, longDate, readerLocale } from './format.js'
 import {
@@ -791,11 +792,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		openRoute(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.navigate(route)
 			}
-			event?.preventDefault?.()
-			this.navigate(route)
 		},
 
 		/**

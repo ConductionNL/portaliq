@@ -180,6 +180,7 @@ import LevelHeading from './LevelHeading.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
@@ -469,11 +470,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		openRow(event, entry) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.open(entry)
 			}
-			event?.preventDefault?.()
-			this.open(entry)
 		},
 
 		/**
@@ -546,11 +545,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		openAll(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', INBOX_ROUTE)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', INBOX_ROUTE)
 		},
 	},
 }

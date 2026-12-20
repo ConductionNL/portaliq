@@ -322,6 +322,7 @@ import DescriptionList from './DescriptionList.vue'
 import FiguresBlock from './FiguresBlock.vue'
 import HomeTaskList from './HomeTaskList.vue'
 import InboxBlock from './InboxBlock.vue'
+import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	keepTaskToOpen,
 	sessionStore,
@@ -748,11 +749,9 @@ export default {
 		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
 		 */
 		go(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 
 		/**

@@ -140,6 +140,7 @@ import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	dateLineOf,
 	firstNameOf,
@@ -331,11 +332,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		open(event) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', this.cta.route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', this.cta.route)
 		},
 
 		/**
@@ -347,11 +346,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		go(event, route) {
-			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
-				return
+			if (takePlainClick(event)) {
+				this.$emit('navigate', route)
 			}
-			event?.preventDefault?.()
-			this.$emit('navigate', route)
 		},
 	},
 }
