@@ -549,6 +549,11 @@ h1.pq-greeting__title {
 	--utrecht-button-secondary-action-color: var(--pq-greeting-band-ink);
 	--utrecht-button-secondary-action-border-color: var(--pq-greeting-band-ink);
 	--utrecht-button-secondary-action-background-color: transparent;
+	/* The site paints an outlined button with the set's own secondary
+	   ground (App.vue, !important), white for conduction: on the band the
+	   outlined "Vraag een app aan" then drew white on white. On the band
+	   it stays outlined in the band's ink (board conduction/PtHome). */
+	--nldesign-website-secondary-action-background: transparent;
 	--utrecht-button-primary-action-background-color: var(
 		--nldesign-website-account-greeting-band-action-background,
 		var(--nldesign-color-accent, CanvasText)
@@ -589,6 +594,11 @@ h1.pq-greeting__title {
 		var(--utrecht-heading-1-font-size, inherit)
 	);
 	letter-spacing: var(--nldesign-website-account-greeting-letter-spacing, normal);
+}
+
+/* The band's buttons are links; they carry no underline (board conduction/PtHome). */
+.pq-greeting--band .pq-greeting__actions .utrecht-button {
+	text-decoration-line: none;
 }
 
 .pq-greeting--band .pq-greeting__date,
