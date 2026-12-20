@@ -248,6 +248,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **THEN** `questions` is empty
 
 #### Scenario: A refused answer says so
+@e2e exclude Node: tests/citizen-case-question.spec.mjs (site: a refused answer says the question was dealt with and reads the case again)
 - **GIVEN** a question the handler closed a moment ago
 - **WHEN** the resident sends an answer
 - **THEN** the page says "Deze vraag is al afgehandeld." and reloads the case
