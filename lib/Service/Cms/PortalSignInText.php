@@ -198,10 +198,7 @@ class PortalSignInText {
 
 		$kept = $this->words->texts(source: $page, keys: ['eyebrow', 'title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
-		$kept = $this->withStaffLink(kept: $kept, page: $page);
-		// How to get an account (board conduction/PtSignIn), only when it has a title.
-		$help = $this->accountHelp->project(source: $this->words->part(source: $page, key: 'accountHelp'));
-		$kept = [...$kept, ...array_filter(array: ['accountHelp' => $help])];
+		$kept = $this->accountHelp->onto(kept: $this->withStaffLink(kept: $kept, page: $page), page: $page);
 
 		$kept = $this->withPanel(kept: $kept, page: $page);
 		$kept = $this->withGround(kept: $kept, page: $page);

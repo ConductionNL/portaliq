@@ -43,6 +43,21 @@ class PortalAccountHelpText {
 	}//end __construct()
 
 	/**
+	 * The page's parts with the block under `accountHelp`, when it has a title.
+	 *
+	 * @param array<string, mixed> $kept The parts so far.
+	 * @param mixed                $page The authored `signInPage`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-sign-in-may-say-how-to-get-an-account
+	 */
+	public function onto(array $kept, mixed $page): array {
+		$help = $this->project(source: $this->words->part(source: $page, key: 'accountHelp'));
+		return [...$kept, ...array_filter(array: ['accountHelp' => $help])];
+	}//end onto()
+
+	/**
 	 * The block, or null when it has no title.
 	 *
 	 * @param mixed $source The authored `accountHelp`.
