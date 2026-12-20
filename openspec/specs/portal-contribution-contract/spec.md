@@ -1018,6 +1018,7 @@ row that does not match, read after the scope check.
 - GIVEN `pay` with `rowWhen: {field: state, in: [issued, partially-paid, overdue]}`
 - WHEN the guardian's list holds one `issued` and one `paid` contribution, and the guardian posts to the row-scoped forward for the paid one
 - THEN only the issued row shows the button, and the forward answers 409 with no request to shillinq
+- @e2e exclude covered by PortalRowActionControllerTest::testARowOutsideRowWhenIs409WithoutForwarding (phpunit) and tests/row-action-offers-redirects-and-links.spec.mjs 'a row action is offered on every row without conditions, else only where they hold' (node)
 
 ### Requirement: A collection MUST be able to name a notice field
 
