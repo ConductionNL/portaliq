@@ -1454,6 +1454,7 @@ another origin SHALL NOT be shown.
 - **WHEN** the resident runs it
 - **THEN** the link shows in the read-only field, and a link on another origin such as `http://evil.example/x` does not
 - test: `tests/my-dossiers.spec.mjs` ("answer link on the site's own origin")
+- @e2e exclude covered by tests/my-dossiers.spec.mjs 'answer link on the site's own origin' (node)
 
 ### Requirement: A page may show a count in its menu entry
 
