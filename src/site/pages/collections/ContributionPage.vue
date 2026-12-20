@@ -422,6 +422,20 @@
 							data-testid="contribution-page-collection-intro">
 							{{ introOf(item.collection) }}
 						</p>
+						<!-- The tabs' counted line over them (blockLayout tabs
+						     `sentence`, board conduction/PtTickets "3 open. 1 wacht
+						     op je antwoord."). -->
+						<p
+							v-if="
+								item.block.tabs
+								&& groupsOf(item).length === 0
+								&& tabsLineOf(item) !== ''
+							"
+							class="utrecht-paragraph pq-contribution-page__tabs-line"
+							aria-live="polite"
+							data-testid="contribution-page-tabs-line">
+							{{ tabsLineOf(item) }}
+						</p>
 						<!-- Tabs over one field of the rows, each with its count
 				     (blockLayout `tabs`, board conduction/PtTickets). -->
 						<div
@@ -1135,6 +1149,7 @@ import {
 	rowsMatching,
 	rowsWhere,
 	tabCounts,
+	tabsLine,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -2947,6 +2962,17 @@ export default {
 		},
 
 		/**
+		 * The counted line a table's tabs write over themselves, or ''.
+		 *
+		 * @param {object} item The table block.
+		 * @return {string}
+		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+		 */
+		tabsLineOf(item) {
+			return tabsLine(this.tabsOf(item))
+		},
+
+		/**
 		 * The id of the tab a table shows.
 		 *
 		 * @param {object} item The table block.
@@ -3712,6 +3738,12 @@ export default {
 .pq-contribution-page__tab:focus-visible {
 	outline: 2px solid var(--utrecht-focus-outline-color, currentcolor);
 	outline-offset: 2px;
+}
+
+.pq-contribution-page__tabs-line {
+	margin: var(--nldesign-website-tabs-line-margin, 0 0 16px);
+	color: var(--nldesign-website-tabs-line-color, inherit);
+	font-size: var(--nldesign-website-tabs-line-font-size, inherit);
 }
 
 .pq-contribution-page__tab-count {

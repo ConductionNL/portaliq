@@ -124,8 +124,36 @@ class PortalBlockLayoutTabs {
 			$out['in'] = $values;
 		}
 
-		return $out;
+		return array_merge($out, $this->sentence(item: $item));
 	}//end tab()
+
+	/**
+	 * A tab's part of the counted line over the tabs (`sentence`, `{count}` its rows) and its words per language.
+	 *
+	 * @param mixed $item The tab as stored.
+	 *
+	 * @return array<string, mixed> `sentence` and `sentences` when given, else empty.
+	 *
+	 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+	 */
+	private function sentence(mixed $item): array {
+		$sentence = '';
+		if (is_array($item) === true) {
+			$sentence = $this->text(value: ($item['sentence'] ?? ''));
+		}
+
+		if ($sentence === '' || is_array($item) === false) {
+			return [];
+		}
+
+		return array_filter(
+			[
+				'sentence'  => $sentence,
+				'sentences' => $this->labels(labels: ($item['sentences'] ?? null)),
+			],
+			static fn (mixed $value): bool => $value !== []
+		);
+	}//end sentence()
 
 	/**
 	 * A tab's id and label, or null when either is missing or not well formed.

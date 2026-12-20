@@ -5104,7 +5104,9 @@
                                                     "id": {"type": "string", "maxLength": 80, "title": "Id", "description": "Id for the items of the portal."},
                                                     "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
-                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."}
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
+                                                    "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
+                                                    "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."}
                                                 }
                                             }
                                         }

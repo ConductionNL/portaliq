@@ -34,8 +34,8 @@ class PortalBlockLayoutTabsTest extends TestCase {
 					'tabs'       => [
 						'field' => 'status',
 						'items' => [
-							['id' => 'open', 'label' => ' Open ', 'labels' => ['en' => 'Open', 'english' => 'x'], 'in' => ['new', 'open', '', ['x']]],
-							['id' => 'all', 'label' => 'Alles'],
+							['id' => 'open', 'label' => ' Open ', 'labels' => ['en' => 'Open', 'english' => 'x'], 'in' => ['new', 'open', '', ['x']], 'sentence' => ' {count} open. ', 'sentences' => ['en' => '{count} open.', 'english' => 'x']],
+							['id' => 'all', 'label' => 'Alles', 'sentence' => ' ', 'sentences' => ['en' => 'All']],
 							['id' => 'all', 'label' => 'Twice'],
 							['label' => 'No id'],
 							['id' => 'empty', 'label' => ''],
@@ -55,7 +55,7 @@ class PortalBlockLayoutTabsTest extends TestCase {
 				'tabs'       => [
 					'field' => 'status',
 					'items' => [
-						['id' => 'open', 'label' => 'Open', 'labels' => ['en' => 'Open'], 'in' => ['new', 'open']],
+						['id' => 'open', 'label' => 'Open', 'labels' => ['en' => 'Open'], 'in' => ['new', 'open'], 'sentence' => '{count} open.', 'sentences' => ['en' => '{count} open.']],
 						['id' => 'all', 'label' => 'Alles'],
 					],
 				],
