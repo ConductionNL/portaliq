@@ -60,14 +60,7 @@
 									|| tr('What you still have to do')
 								}}
 							</h2>
-							<HomeTaskList
-								:tasks="tasks"
-								:failed="tasksFailed"
-								:route="tasksRoute"
-								:badgesOf="badgesOf"
-								:t="tr"
-								@retry="loadTasks"
-								@open="openTask" />
+							<HomeTaskList v-bind="taskList" />
 						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
@@ -121,14 +114,7 @@
 				<h2 id="pq-mijn-home-tasks" class="utrecht-heading-3">
 					{{ tr('What you still have to do') }}
 				</h2>
-				<HomeTaskList
-					:tasks="tasks"
-					:failed="tasksFailed"
-					:route="tasksRoute"
-					:badgesOf="badgesOf"
-					:t="tr"
-					@retry="loadTasks"
-					@open="openTask" />
+				<HomeTaskList v-bind="taskList" />
 			</section>
 
 			<template v-if="homeEntries.length > 0">
@@ -341,6 +327,7 @@ import {
 	overviewWidgetOf,
 	ownTasksBlock,
 } from './home.js'
+import { mijnContextOf } from './mijnContext.js'
 import { deadlineBadge } from './rows.js'
 import { siteHref } from './siteHref.js'
 import { mijnTranslator } from './translator.js'
@@ -503,13 +490,6 @@ export default {
 		},
 
 		/**
-		 * The portal's own overview, its blocks resolved against the apps
-		 * that contribute, or null when the portal declares none.
-		 *
-		 * @return {Array<object>|null}
-		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
-		 */
-		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
 		 * a widget block of the overview reads its own rows from it.
@@ -518,19 +498,36 @@ export default {
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
 		 */
 		mijnContext() {
-			if (!this.session || !this.api) {
-				return null
-			}
-			const all = this.contributions
+			return mijnContextOf(this)
+		},
+
+		/**
+		 * What both places that draw the open tasks hand HomeTaskList: the
+		 * rows, the failed read, the tasks page, the badges, the translator,
+		 * and what a retry or a click on a row does.
+		 *
+		 * @return {object} The props and listeners.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		taskList() {
 			return {
-				api: this.api,
-				contributions: Array.isArray(all) ? all : all?.contributions || [],
-				nav: this.nav,
-				t: this.t,
-				locale: this.locale,
+				tasks: this.tasks,
+				failed: this.tasksFailed,
+				route: this.tasksRoute,
+				badgesOf: this.badgesOf,
+				t: this.tr,
+				onRetry: this.loadTasks,
+				onOpen: this.openTask,
 			}
 		},
 
+		/**
+		 * The portal's own overview, its blocks resolved against the apps
+		 * that contribute, or null when the portal declares none.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
 		declaredOverview() {
 			return declaredOverviewOf(
 				this.portal?.overview,

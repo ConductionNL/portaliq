@@ -522,3 +522,27 @@ test('the overview hands each contribution page its shared context', async () =>
 	assert.match(html, /data-testid="page-stub" data-entry="overview" data-api="yes" data-contributions="yes" data-nav="\d+" data-t="T:Loading" data-locale="en" data-session="yes"/)
 	assert.doesNotMatch(html, /data-nav="0"/)
 })
+
+test('the task list gets the failed read and goes back to the home for a retry or an open row', async () => {
+	const props = {
+		session: { displayName: 'Sanne de Vries' },
+		nav: [],
+		contributions: { contributions: [] },
+		api: {},
+		locale: 'nl',
+	}
+	const failed = await renderComponent(
+		inState(MijnHome, { tasks: [], tasksFailed: true }),
+		props,
+	)
+	assert.doesNotMatch(
+		failed,
+		/U hoeft nu niets te doen\./,
+		'a failed read is not "nothing to do"',
+	)
+
+	const home = instance(MijnHome, props)
+	const list = home.taskList
+	assert.equal(list.onRetry, home.loadTasks, 'a retry reads the tasks again')
+	assert.equal(list.onOpen, home.openTask, 'a row opens through the home')
+})

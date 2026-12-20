@@ -552,7 +552,7 @@ test('the side column hands the note its widget', () => {
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
-	assert.match(page, /mijnContext\(\) \{\n\t\t\tif \(!this\.session \|\| !this\.api\) \{\n\t\t\t\treturn null/)
+	assert.match(page, /mijnContext\(\) \{\n\t\t\treturn mijnContextOf\(this\)/)
 	const free = read('src/site/pages/collections/GridFreeWidget.vue')
 	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)
 })
