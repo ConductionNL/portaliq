@@ -123,6 +123,7 @@ absent/empty state rather than silently disappearing.
 - GIVEN a schema with an adopted leaf and its `linkedTypes` declaration
 - WHEN a staff member opens the object's detail sidebar
 - THEN the same integration is offered there as on the page body
+- @e2e exclude covered by tests/leaf-integrations.spec.mjs 'the schema behind an integration widget declares the same leaf' (node-test)
 
 #### Scenario: A missing app is visible, not invisible
 
@@ -157,6 +158,7 @@ icon it names SHALL be registered in `src/icons.js`.
 - WHEN the register is imported
 - THEN the schema's `version` MUST be higher than the stored one, because the importer compares only `properties`, `required`, `authorization` and the `x-openregister` annotations
 - AND without the bump the declaration is skipped in silence and never reaches the instance
+- @e2e exclude covered by tests/leaf-integrations.spec.mjs 'a schema that declares a leaf had its version bumped to carry it' (node-test)
 
 ## Non-Functional Requirements
 
