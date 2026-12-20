@@ -521,46 +521,16 @@
 								{{ group.label || tr('Other') }}
 							</h3>
 							<CollectionTable
-								:collection="tableCollectionOf(item)"
+								v-bind="tableBinding(item)"
 								:objects="group.rows"
-								:loading="loadedOf(item.collection).loading"
-								:selectable="true"
-								:selectedRow="selectedOf(item.collection)"
-								:rowActions="item.tableActions"
-								:offers="offers"
-								:busyRow="busyRow"
-								:labelledby="groupHeadingId(item, group)"
-								:t="tr"
-								:locale="lang"
-								:rowsLayout="listLayoutOf(item)"
-								:cellLine="cellLineOf(item)"
-								:tiles="item.block.display === 'tiles'"
-								@select="select(item.collection, $event)"
-								@rowAction="
-									(action, row) => onRowAction(item, action, row)
-								" />
+								:labelledby="groupHeadingId(item, group)" />
 						</template>
 						<CollectionTable
 							v-if="groupsOf(item).length === 0"
-							:collection="tableCollectionOf(item)"
+							v-bind="tableBinding(item)"
 							:objects="tableWindow(item).rows"
 							:leadRows="rowsOf(item)"
-							:loading="loadedOf(item.collection).loading"
-							:selectable="true"
-							:selectedRow="selectedOf(item.collection)"
-							:rowActions="item.tableActions"
-							:offers="offers"
-							:busyRow="busyRow"
-							:labelledby="labelOf(item)"
-							:t="tr"
-							:locale="lang"
-							:rowsLayout="listLayoutOf(item)"
-							:cellLine="cellLineOf(item)"
-							:tiles="item.block.display === 'tiles'"
-							@select="select(item.collection, $event)"
-							@rowAction="
-								(action, row) => onRowAction(item, action, row)
-							" />
+							:labelledby="labelOf(item)" />
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
 				     (site-mijn-omgeving-components REQ-SMO-021). -->
@@ -3187,6 +3157,35 @@ export default {
 
 		offers(action, row) {
 			return offersRowAction(action, row)
+		},
+
+		/**
+		 * What every table of a collection block gets, grouped or not: the
+		 * collection, its loading state and selection, the row actions, the
+		 * translator, how the rows draw, and what a select or a row action
+		 * does. The rows and the heading that names them differ per table.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} The props and listeners.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		tableBinding(item) {
+			return {
+				collection: this.tableCollectionOf(item),
+				loading: this.loadedOf(item.collection).loading,
+				selectable: true,
+				selectedRow: this.selectedOf(item.collection),
+				rowActions: item.tableActions,
+				offers: this.offers,
+				busyRow: this.busyRow,
+				t: this.tr,
+				locale: this.lang,
+				rowsLayout: this.listLayoutOf(item),
+				cellLine: this.cellLineOf(item),
+				tiles: item.block.display === 'tiles',
+				onSelect: (row) => this.select(item.collection, row),
+				onRowAction: (action, row) => this.onRowAction(item, action, row),
+			}
 		},
 
 		/**
