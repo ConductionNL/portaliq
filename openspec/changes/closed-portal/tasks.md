@@ -5,3 +5,4 @@
 - [x] T03 `PortalShell` projects `closed`; the register schema documents it; the site opens the own area at `/` on a closed portal.
 - [x] T04 mijn-conduction and mijn-commonground set `closed: true`.
 - [ ] T05 Render signed out (`/`, a client route, `/toegankelijkheid`, the reset path) on both portals after the release.
+- [x] T06 The site shows a closed portal's signed-out sign-in as the whole page: no header, hero or footer region, the split filling the viewport, and a row in the page with the languages and the legal links.

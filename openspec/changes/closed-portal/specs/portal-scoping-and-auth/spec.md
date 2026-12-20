@@ -31,3 +31,22 @@ only by the site.
 - **GIVEN** the same portal and a caller with a portal session
 - **WHEN** they read the menus and the page at `/`
 - **THEN** every menu and the page are served as on an open portal
+
+### Requirement: A closed portal's sign-in fills the page
+On a closed portal (`closed: true`) the site SHALL show its sign-in page to a signed-out visitor as
+the whole page: without the header region, the hero region and the footer region, so no site
+header, menu, breadcrumb or footer stands around it, and the sign-in fills the viewport edge to
+edge. The portal's languages and its legal links (the accessibility statement and the links of the
+footer's legal strip) SHALL stay reachable from a short row inside the page. Signed in, on a legal
+page, and on an open portal the site SHALL keep its header and footer as before.
+
+#### Scenario: the sign-in of a closed portal has no site chrome
+- **GIVEN** the portal `mijn-conduction` with `closed: true` and a split sign-in page
+- **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
+- **THEN** the page holds no site header and no site footer, the brand panel and the form together span the full width and at least the full height of the viewport
+- **AND** a row in the page links the other language and the accessibility statement
+
+#### Scenario: an open portal keeps its chrome on the sign-in
+- **GIVEN** a portal without `closed`
+- **WHEN** a signed-out visitor opens `/mijn`
+- **THEN** the sign-in page stands between the site header and the site footer as before
