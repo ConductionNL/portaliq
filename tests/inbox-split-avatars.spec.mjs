@@ -38,9 +38,16 @@ test('the inbox draws the badge only for a round or hex itemAvatar, decorative',
 		page,
 		/class="pq-inbox-split__avatar"[\s\S]{0,200}aria-hidden="true"/,
 	)
+	// The open conversation carries the same badge beside its text.
+	assert.match(page, /data-testid="inbox-split-open-avatar"/)
 	const css = read('../css/site-theme.css')
 	assert.match(css, /\.pq-inbox-split__avatar--hex \{\s*clip-path: polygon/)
 	assert.match(css, /\.pq-inbox-split__avatar--round \{\s*border-radius: 50%/)
+	// A read conversation's badge is pale; an unread one keeps the primary colour.
+	assert.match(
+		css,
+		/\.pq-inbox-split__item:not\(\.pq-inbox-split__item--unread\)\s*\.pq-inbox-split__avatar \{/,
+	)
 })
 
 test('mijn-conduction draws hexagons and the schema names the looks', () => {

@@ -14,7 +14,8 @@ The split inbox listed the subject and a grey line only
 - With it, each listed conversation starts with a badge in the portal's
   primary colour holding the sender's initials (first letter of the first and
   the last word). The badge is decorative (`aria-hidden`); the row's words
-  still name the sender. A conversation without a sender draws no badge.
+  still name the sender. The open conversation shows the same badge beside
+  its text, and a read conversation's badge in the list is pale. A conversation without a sender draws no badge.
 - The hexagon is the Conduction motif, so it is a per-portal choice:
   mijn-conduction sets `hex`; other portals keep no badge or pick `round`.
 

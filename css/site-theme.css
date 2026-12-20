@@ -6721,6 +6721,21 @@ button.pq-password-signin__lost {
 	line-height: 1;
 }
 
+/* The open message's text beside its sender's badge. */
+.pq-inbox-split__said--avatar {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+}
+
+/* A read conversation's badge is pale; only unread ones stand out (board
+   conduction/PtMessages: NV and CS cobalt, the read rows grey). */
+.pq-inbox-split__item:not(.pq-inbox-split__item--unread) .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+}
+
 .pq-inbox-split__avatar--round {
 	border-radius: 50%;
 }

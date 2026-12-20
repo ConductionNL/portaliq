@@ -6,8 +6,9 @@ A portal's `inboxSplit` MAY set `itemAvatar` to `round` or `hex`; any other
 value MUST draw nothing. With it, each listed conversation that has a sender
 MUST start with a decorative badge (hidden from assistive technology) holding
 the sender's initials: the first letter of the first word and of the last
-word, in capitals, punctuation left out. A conversation without a sender MUST
-draw no badge.
+word, in capitals, punctuation left out; the badge of an unread conversation stands in the
+portal's primary colour and that of a read one is pale. The open conversation MUST show the same badge beside its text. A conversation without a sender
+MUST draw no badge.
 
 #### Scenario: The list shows the sender's initials in a hexagon
 
@@ -15,6 +16,7 @@ draw no badge.
 - **WHEN** a conversation from "Noor de Vries" is listed
 - **THEN** it starts with a hexagonal badge reading "NV"
 - **AND** a conversation from "Conduction support" reads "CS"
+- **AND** the open conversation shows the same badge beside its text
 
 #### Scenario: Without the option no badge is drawn
 

@@ -385,17 +385,33 @@
 						</template>
 					</dl>
 					<div
-						class="pq-inbox-split__body"
+						class="pq-inbox-split__said"
 						:class="{
-							'pq-inbox-split__body--bubble':
-								splitConfig.bodyBubble === true,
+							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
 						}">
-						<p
-							v-for="(paragraph, p) in paragraphs(chosen)"
-							:key="p"
-							class="utrecht-paragraph pq-inbox-split__paragraph">
-							{{ paragraph }}
-						</p>
+						<!-- The sender's initials beside the text (board
+						     conduction/PtMessages: a hex avatar per bubble). -->
+						<span
+							v-if="avatarOf(chosen) !== ''"
+							class="pq-inbox-split__avatar"
+							:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+							aria-hidden="true"
+							data-testid="inbox-split-open-avatar"
+							>{{ avatarOf(chosen) }}</span
+						>
+						<div
+							class="pq-inbox-split__body"
+							:class="{
+								'pq-inbox-split__body--bubble':
+									splitConfig.bodyBubble === true,
+							}">
+							<p
+								v-for="(paragraph, p) in paragraphs(chosen)"
+								:key="p"
+								class="utrecht-paragraph pq-inbox-split__paragraph">
+								{{ paragraph }}
+							</p>
+						</div>
 					</div>
 					<div
 						v-if="attachments(chosen).length > 0"
