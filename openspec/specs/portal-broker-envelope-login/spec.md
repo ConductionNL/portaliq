@@ -32,6 +32,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** a portal page whose DigiD link carries `portal=<slug>` and no `org`
 - **WHEN** a resident follows it
 - **THEN** the state row records the portal's organisation and the browser is sent to integriq
+- @e2e exclude covered by BrokerSessionControllerTest::testStartResolvesOrganisationFromPortal and BrokerLoginTest::testStartRedirectsWithRelayState (phpunit)
 
 #### Scenario: An OIDC-routed provider cannot be started on the broker route
 - **GIVEN** an organisation whose eHerkenning provider is routed to `oidc`
@@ -177,6 +178,7 @@ A session minted from an eHerkenning sign-in, on the `oidc` and the `broker` rou
 - **GIVEN** an organisation whose eHerkenning provider is routed to the broker
 - **WHEN** a business user completes the eHerkenning sign-in
 - **THEN** the session's identity type is `eherkenning` and its audience is `supplier`
+- @e2e exclude covered by BrokerLoginTest::testAnEherkenningEnvelopeMintsASupplierSession (phpunit)
 
 #### Scenario: A malformed branch number does not stop the sign-in
 - **GIVEN** an organisation whose claim map names the branch claim `vestigingsnummer`
