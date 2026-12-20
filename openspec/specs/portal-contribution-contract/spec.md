@@ -3091,6 +3091,7 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN a parent collection over enrolments with `contacts: {provider: messageContactsFor, recordLabelFields: [learnerName, cohortName]}`
 - WHEN the manifest is normalised
 - THEN the key keeps its provider and the two label fields
+- @e2e exclude covered by tests/Unit/Contribution/MessageContactsKeysTest.php::testTheKeyKeepsItsProviderProjectedLabelFieldsAndWords (phpunit)
 
 #### Scenario: A contract method is never a provider
 - GIVEN `contacts: {provider: getContribution}`
@@ -4005,6 +4006,7 @@ under the collection's scope and checks the action's `rowWhen` on it; the key wi
 #### Scenario: A hand-in declares its follow-up
 - **WHEN** learniq's `createSubmission` declares `followUp: {action: handIn, collection: studentSubmissions, skipLabel: "Bewaren als concept"}`
 - **THEN** the normalised action carries that follow-up unchanged
+- @e2e exclude covered by tests/Unit/Contribution/CreateFollowUpKeysTest.php::testSoundFollowUpIsKept (phpunit)
 
 #### Scenario: A follow-up on an update
 - **WHEN** an update action declares a `followUp`
@@ -4602,6 +4604,7 @@ A `tasks` block MAY declare `display: rows`. Each task then reads as a row in on
 - GIVEN a block with `soonDays` 400, a `subtitleFormats` entry without `{value}` and a `textFields` entry the collection does not project
 - WHEN the block is normalised
 - THEN none of those keys is kept and the block still draws as dated rows
+- @e2e exclude covered by tests/Unit/Contribution/SchoolBlockKeysDirectTest.php::testTheRowsDisplayKeepsItsDatedRowKeys (phpunit)
 
 ### Requirement: The organisation card's note may name the company's facts
 
@@ -4687,6 +4690,7 @@ path SHALL be left out. A head without these keys SHALL draw as before.
 - GIVEN a trail link with route "https://example.com" or "//example.com"
 - WHEN the head is normalised
 - THEN that link is left out
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalRecordHeadLinksTest.php::testAnOffSiteRouteIsRefused (phpunit)
 
 ### Requirement: A portal may draw only the steps a case reached, with a count
 A portal's `blockLayout` entry for a `steps` block MAY set `reached: true` and MAY carry `count` (with `counts` per
