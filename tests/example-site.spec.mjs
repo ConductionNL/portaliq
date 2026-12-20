@@ -1026,6 +1026,22 @@ test('the Zuiddrecht site names its organisation and no placeholder text', () =>
 	for (const placeholder of ['[telefoonnummer]', '[e-mailadres]', '[adres]']) {
 		assert.ok(!text.includes(placeholder), `${placeholder} is filled in`)
 	}
+	// No text of the declaration holds a bracketed placeholder, whatever it names
+	// (a markdown link `[text](url)` is not one).
+	const bracketed = []
+	const visit = (value, path) => {
+		if (typeof value === 'string') {
+			for (const match of value.matchAll(/\[[^\]\n]{2,60}\](?!\()/g)) {
+				bracketed.push(`${path}: ${match[0]}`)
+			}
+		} else if (value && typeof value === 'object') {
+			for (const [key, child] of Object.entries(value)) {
+				visit(child, `${path}/${key}`)
+			}
+		}
+	}
+	visit(site, '')
+	assert.deepEqual(bracketed, [], 'no text holds a bracketed placeholder')
 	assert.ok(
 		text.includes('Is er direct gevaar? Bel dan 112.'),
 		'direct danger names 112',

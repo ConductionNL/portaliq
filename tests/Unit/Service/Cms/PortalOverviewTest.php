@@ -102,6 +102,66 @@ class PortalOverviewTest extends TestCase {
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
 
 	/**
+	 * A greeting keeps a known display (the band of board conduction/PtHome); an unknown one is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band'],
+				['type' => 'greeting', 'display' => 'hero'],
+				['type' => 'greeting', 'display' => 'overEdge'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'greeting', 'display' => 'band'],
+				['type' => 'greeting'],
+				['type' => 'greeting'],
+			],
+			$blocks
+		);
+	}//end testGreetingKeepsAKnownDisplay()
+
+	/**
+	 * A greeting keeps the line over it and that line per language; a bad language code and an empty line are left out.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsTheLineOverIt(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'     => 'greeting',
+					'display'  => 'band',
+					'eyebrow'  => ' {organisationName} · klant sinds {clientSince} ',
+					'eyebrows' => ['en' => '{organisationName} · client since {clientSince}', 'english' => 'x', 'de' => ''],
+				],
+				['type' => 'greeting', 'eyebrow' => ['not', 'a', 'text']],
+			]
+		);
+
+		$this->assertSame(
+			[
+				[
+					'type'     => 'greeting',
+					'display'  => 'band',
+					'eyebrow'  => '{organisationName} · klant sinds {clientSince}',
+					'eyebrows' => ['en' => '{organisationName} · client since {clientSince}'],
+				],
+				['type' => 'greeting'],
+			],
+			$blocks
+		);
+	}//end testGreetingKeepsTheLineOverIt()
+
+	/**
 	 * A field figure keeps a known aggregate; decimals and suffix go with mean only.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value

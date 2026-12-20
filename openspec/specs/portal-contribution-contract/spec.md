@@ -1554,12 +1554,26 @@ in the side column of one page.
 
 ### Requirement: A collection may lead its table with a sentence
 
-A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row the table shows matches the `where` (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row of the block matches the `where` (counted before the table's tabs, search and paging, so the sentence stays the same in every tab) (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+
+A lead MAY also declare `none`, a text of at most 1000 characters without places, which the site MUST show when the block has rows and none matches. A lead's `where` MAY be a list of at most three conditions that MUST all hold, and a condition's `field` MAY name `field.key`, a key of a projected object field; the normaliser MUST drop the lead when any condition does not hold.
+
+A collection MAY instead declare `lead` as a list of such objects. The normaliser MUST keep the well-formed entries in order, at most four, and MUST drop the key when none is left. The site MUST show the sentence of each entry that has something to say, in order and separated by a space, and nothing when none has.
 
 #### Scenario: Mijn Zuidwaard's invoice list says what is open
 - GIVEN shillinq's salesInvoices declares a lead over the invoices whose `lifecycleState` is issued, overdue or disputed, "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}."
 - WHEN Wilma Brands opens Facturen with her paid down payment and her one open thermostat invoice of € 185
 - THEN above the list she reads "Eén factuur staat open: € 185,00, factuur VF-2026-0318, te betalen voor <its due date>.", as board zuidwaard/PtInvoices opens the page
+
+#### Scenario: Mijn Conduction's ticket list counts what is open and what waits
+- GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
+- WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
+- THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+
+#### Scenario: Every open ticket is within its agreed time
+- GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
+- WHEN no open ticket of the organisation has breached its agreed term
+- THEN the sentence ends with "Alles binnen de afgesproken tijd."
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -4314,7 +4328,15 @@ Pressing it MUST download a CSV file named after the table, holding every row th
 and the filters keep (not only the first rows the table shows), in the table's order, with a header line
 of the table's column labels and each cell in the words the table writes it. The file starts with a byte
 order mark so a spreadsheet reads accents as written. The export reads only the rows the page already
-holds, so it never shows a field the collection does not project.
+holds, so it never shows a field the collection does not project. A page head MAY name the action
+`export` among its `actions` (pageHeads): its button MUST download the page's first exporting table
+the same way, and that table MUST then draw no export button of its own, so the page offers it once.
+
+#### Scenario: board conduction/PtTickets, Exporteren beside the title
+- **GIVEN** Mijn Conduction's pageHeads for `pipelinq:organisationRequests` carry `{action: export, label: Exporteren}` before "Nieuw ticket"
+- **WHEN** Fatima opens Tickets
+- **THEN** "Exporteren" stands beside "Nieuw ticket" over the title and not over the table
+- **AND** pressing it downloads "Je tickets.csv" as the table's own button would
 
 #### Scenario: board conduction/PtTickets, Exporteren
 - **GIVEN** Mijn Conduction lays out pipelinq's `clientRequests` table with `export` "Exporteren"
@@ -4323,6 +4345,20 @@ holds, so it never shows a field the collection does not project.
 - **THEN** she downloads "Je tickets.csv" with a line per open OpenCatalogi ticket under the labels of the table's columns
 - **AND** a priority reads in the words the table shows, not its stored value
 - @e2e exclude covered by tests/block-layout.spec.mjs 'a table exports as CSV with its labels, its words and quoted fields' (node)
+
+### Requirement: A page head button may carry an icon
+
+A button of `pageHeads` `actions` MAY name an `icon`, a Material Design Icons name (a capital, then
+letters and digits, at most 64). The shell MUST keep only such a name and drop any other value. The
+site MUST draw the icon the portal knows by that name before the button's words, decorative (hidden
+from assistive technology, the words carry the meaning), in the button's own ink, and draw nothing
+for a name it does not know.
+
+#### Scenario: board conduction/PtTickets, the arrow and the plus
+- **GIVEN** Mijn Conduction's Tickets head carries Exporteren with `icon: Upload` and Nieuw ticket with `icon: Plus`
+- **WHEN** Fatima opens Tickets
+- **THEN** Exporteren shows the arrow and Nieuw ticket the plus before their words
+- **AND** a screen reader announces only "Exporteren" and "Nieuw ticket"
 
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
@@ -5019,6 +5055,27 @@ render SHALL apply on the detail card of a row.
 - **GIVEN** the same column
 - **WHEN** a row's agreement is `{}`
 - **THEN** the cell is empty and the detail card leaves the field out
+
+### Requirement: A user column may show the person's initials beside the name
+
+A collection column MAY declare `render: user`, a field that holds a person's
+name. The table SHALL draw the initials of that name in a round mark before the
+name: the first letter of its first and of its last word ("JB" for Jules
+Bakker), of the first name when the field holds a list. The mark is decorative
+and hidden from assistive technology; the name stays as the cell's text. A cell
+without a name SHALL draw nothing.
+
+#### Scenario: Who handles a ticket
+
+- **GIVEN** a `clientRequests` column `handlerName` with render `user` (board conduction/PtTickets 'Behandelaar')
+- **WHEN** a row's handler is "Jules Bakker"
+- **THEN** the cell shows "JB" in a round mark beside "Jules Bakker"
+
+#### Scenario: Nobody handles it yet
+
+- **GIVEN** the same column
+- **WHEN** a row has no handler
+- **THEN** the cell is empty
 
 ### Requirement: A field config may read a moment as a date
 

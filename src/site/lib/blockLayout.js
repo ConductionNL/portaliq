@@ -1101,12 +1101,14 @@ export function activeTab(tabs, chosen) {
 
 /**
  * A collection table's search field or export button from a layout entry's
- * `search` or `export` (`{label, labels}`): `{label}` in the page language,
+ * `search` or `export` (`{label, labels, placeholder, placeholders}`):
+ * `{label}` in the page language, plus `placeholder` when the entry names one
+ * (the hint inside the field, which a board can word apart from the label),
  * or null when the entry asks for none or names no words.
  *
  * @param {object|undefined} raw The entry's `search` or `export`.
  * @param {string} locale The page language.
- * @return {{label: string}|null} The search field.
+ * @return {{label: string, placeholder?: string}|null} The search field.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function searchIn(raw, locale) {
@@ -1114,7 +1116,11 @@ export function searchIn(raw, locale) {
 		return null
 	}
 	const label = labelIn(raw, { locale })
-	return label === '' ? null : { label }
+	if (label === '') {
+		return null
+	}
+	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
+	return placeholder === '' ? { label } : { label, placeholder }
 }
 
 /**

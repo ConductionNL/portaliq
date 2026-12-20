@@ -12,6 +12,7 @@ The shipped Zuiddrecht site MUST declare `organisation: zuiddrecht`, the slug of
 - GIVEN `lib/Settings/sites/zuiddrecht.json`
 - WHEN it is read
 - THEN its portal names organisation `zuiddrecht` and no text holds a bracketed placeholder
+- @e2e exclude covered by tests/example-site.spec.mjs 'the Zuiddrecht site names its organisation and no placeholder text' (node)
 
 ### Requirement: The example site shows stackiq's software catalogue to anyone
 

@@ -274,3 +274,16 @@ test('a page names the room between its columns, 0 to 160 pixels', () => {
 	assert.equal(columnGapOf({}), null)
 	assert.equal(columnGapOf(null), null)
 })
+
+// Board commonground/PtSignIn: the sign-in band in two halves, yellow and blue.
+test('a band may split the window in two tones the set names', () => {
+	assert.deepEqual(rowBandsOf({ bands: [{ from: 0, to: 4, tone: 'split' }] }), [{ from: 0, to: 4, tone: 'split' }])
+	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
+	assert.match(grid, /\.pq-row-band--split::before \{[\s\S]*?--nldesign-website-band-split-start[\s\S]*?--nldesign-website-band-split-end/)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-commonground.json'), 'utf8'))
+	assert.ok(site.portal.tokens['--nldesign-website-band-split-start'])
+	assert.ok(site.portal.tokens['--nldesign-website-band-split-end'])
+	for (const page of site.pages.filter((p) => p.route === '/')) {
+		assert.deepEqual(page.body.bands, [{ from: 0, to: 4, tone: 'split' }], page.locale)
+	}
+})

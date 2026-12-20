@@ -3243,7 +3243,11 @@ A note on the subtle ground SHALL draw its outlined buttons at
 ### Requirement: The header may carry a utility bar and one action (REQ-HUB-001)
 
 A `brandHeader` block MAY name `utilityLine` (text, or text per language), `action`
-(`{label, route}`, the label as text or per language) and `logoOnly`. A text per language SHALL
+(`{label, route}`, the label as text or per language) and `logoOnly`. An `action` MAY instead name
+`href`, an https address on another site, which SHALL be opened as an ordinary link; `appearance`
+`primary` SHALL draw it filled instead of outlined, and `signedOutOnly` SHALL draw it for visitors
+only. A portal's `headerTools.signIn` (text or per language) SHALL replace the signed-out account
+button by a plain link with that word. A text per language SHALL
 read in the page's language, else in Dutch, else not at all. With a `utilityLine` the header
 SHALL draw a bar above the masthead with the line, and a designed header SHALL draw its languages
 and its way in there, once. An `action` whose route is an in-site route and whose label is not
@@ -3261,6 +3265,18 @@ designed `single` header SHALL fold its menu behind the Menu button.
 #### Scenario: An action off the site
 - **GIVEN** an `action` with route `https://example.org`
 - **THEN** no action is drawn
+
+#### Scenario: An action to another site, filled, for visitors
+- **GIVEN** an `action` with no route, `href` `https://commonground.nu/aanvragen`, `appearance` `primary` and `signedOutOnly` `true` (board commonground/PtHeader)
+- **WHEN** a visitor opens the site
+- **THEN** the masthead shows a filled "Omgeving aanvragen" button that opens that address as an ordinary link
+- **AND** once signed in no action is drawn (board commonground/PtStart)
+- **AND** an `href` that is not an https address draws nothing
+
+#### Scenario: The signed-out way in as a word
+- **GIVEN** a portal whose `headerTools.signIn` is `{nl: "Inloggen", en: "Log in"}` and that names an account label
+- **WHEN** a visitor opens a designed header
+- **THEN** the way in is the plain link "Inloggen" to the own area, without the person icon, in place of the filled account button
 
 ### Requirement: The utility bar may carry the tools without a line
 
@@ -3329,7 +3345,9 @@ they SHALL keep the set's muted ink and primary link colour.
 A grid page body MAY name `bands`, a list of `{from, to, tone}`. The site SHALL draw the main
 region's widgets whose `gridY` lies from `from` up to (not including) `to` as one run, painted
 from the left to the right edge of the window on the tone, with the widgets inside the page's
-container. The only tone is `primary-light`, which paints the set's `--nldesign-color-primary-light`.
+container. The tone `primary-light` paints the set's `--nldesign-color-primary-light`; the tone
+`split` paints the window's left half on `--nldesign-website-band-split-start` and its right half
+on `--nldesign-website-band-split-end`, each falling back to `--nldesign-color-primary-light`.
 A band whose `from` and `to` are not whole numbers with `0 <= from < to`, or whose tone is
 another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands. Without
 `bands`, a page SHALL render as before.
@@ -3340,6 +3358,11 @@ another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands.
 - **WHEN** a visitor opens the start page
 - **THEN** the welcome and the card stand on a band of `--nldesign-color-primary-light` that reaches both edges of the window
 - **AND** the services below row 4 stand on the page ground
+
+#### Scenario: The sign-in band in two halves
+- **GIVEN** the start page of `mijn-commonground` with `bands: [{from: 0, to: 4, tone: split}]` and the portal tokens `--nldesign-website-band-split-start` yellow and `--nldesign-website-band-split-end` blue (board commonground/PtSignIn)
+- **WHEN** a visitor opens the start page
+- **THEN** the dark card stands on yellow reaching the left edge of the window and the sign-in card on blue reaching the right edge
 
 #### Scenario: A band with a tone the site does not know
 - **GIVEN** `bands: [{from: 0, to: 2, tone: red}]`

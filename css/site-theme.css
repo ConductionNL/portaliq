@@ -631,6 +631,9 @@
 .pq-site .utrecht-table__header-cell {
 	padding-block: var(--utrecht-table-cell-padding-block-start, 12px)
 		var(--utrecht-table-cell-padding-block-end, 12px);
+	/* A set may give a cell room at its sides (board conduction/PtTickets
+	   .cn-th and its cells: 16px); unset, a cell keeps none. */
+	padding-inline: var(--nldesign-website-table-cell-padding-inline, 0);
 	border-block-end: var(--utrecht-table-row-border-block-end-width, 1px) solid
 		var(
 			--utrecht-table-row-border-block-end-color,
@@ -640,6 +643,60 @@
 			)
 		);
 	text-align: start;
+}
+
+/*
+ * A selectable table opens a row from its first cell, a subtle button
+ * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
+ * subtle button's own size, weight, ink, height and side padding. A set may
+ * make it read as the row's title instead (board conduction/PtTickets: the
+ * ticket title 15px/600 in the text's ink, flush with the cell's own 16px
+ * inset): it names the role with --nldesign-website-table-title-*.
+ * Utrecht's appearance properties carry size, weight and ink, so hover and
+ * focus keep working; the focus ring is untouched.
+ */
+.pq-site .pq-collection-table__select {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-title-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	--_utrecht-button-appearance-font-weight: var(
+		--nldesign-website-table-title-font-weight,
+		var(--utrecht-button-subtle-font-weight)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-table-title-color,
+		var(--utrecht-button-subtle-color)
+	);
+	min-block-size: var(
+		--nldesign-website-table-title-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+}
+
+/*
+ * A set may give a table's column heads their own look (board
+ * conduction/PtTickets .cn-th: mono 11px/500 over 13.2px, uppercase, 0.08em,
+ * cobalt). The portal does not load Utrecht's table CSS, so this rule reads
+ * Utrecht's header-cell tokens itself, plus face, tracking and line from the
+ * bridge vocabulary. Unset, a head looks as before (the browser's bold th).
+ */
+.pq-site .utrecht-table__header-cell {
+	color: var(--utrecht-table-header-cell-color, inherit);
+	font-size: var(--utrecht-table-header-cell-font-size, inherit);
+	font-weight: var(--utrecht-table-header-cell-font-weight, bold);
+	text-transform: var(--utrecht-table-header-cell-text-transform, none);
+	font-family: var(--nldesign-website-table-head-font-family, inherit);
+	letter-spacing: var(--nldesign-website-table-head-letter-spacing, normal);
+	line-height: var(--nldesign-website-table-head-line-height, inherit);
 }
 
 .pq-site .utrecht-table__caption {
@@ -940,6 +997,22 @@ body:has(.pq-site) {
 	text-decoration: none;
 }
 
+/* The signed-out way in as a plain link (headerTools.signIn, board
+   commonground/PtHeader "Inloggen"). */
+.pq-header-tools__sign-in {
+	background: none;
+	border-color: transparent;
+	color: var(--utrecht-link-color, var(--nldesign-color-primary));
+	font-weight: 700;
+	padding-inline: 0.5rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-tools__sign-in:hover {
+	text-decoration: underline;
+}
+
 .pq-header-tools__chip {
 	display: inline-flex;
 	align-items: center;
@@ -1072,6 +1145,48 @@ body:has(.pq-site) {
 .pq-header-tools__chevron {
 	inline-size: 16px;
 	block-size: 16px;
+}
+
+/* The signed-in organisation of board commonground/PtHeader: a building, the
+   client's name and a chevron, left of the languages. On a phone only the
+   building stays; the name is in the link's accessible name. */
+.pq-header-organisation {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 44px;
+	padding-inline: 12px;
+	border: 1px solid var(--nldesign-color-border, var(--tilburg-line-border-color));
+	border-radius: var(--nldesign-website-border-radius-large, 999px);
+	color: var(--nldesign-color-text, var(--tilburg-document-color));
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-header-organisation:hover {
+	background-color: var(
+		--nldesign-color-background-hover,
+		var(--tilburg-color-gray-100)
+	);
+}
+
+.pq-header-organisation__icon {
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--nldesign-website-header-link-color, currentColor);
+}
+
+.pq-header-organisation__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+@media (max-width: 599px) {
+	.pq-header-organisation__name,
+	.pq-header-organisation__chevron {
+		display: none;
+	}
 }
 
 .pq-header-tools__menu-list {
@@ -3007,10 +3122,18 @@ body:has(.pq-site) {
 	margin-block-end: 0;
 }
 
+/*
+ * The brand column and the gap between the columns come from the set, so a
+ * board with another footer grid needs no portal CSS: commonground's Voet is
+ * 1.4fr 1fr 1fr 1fr with 40px between. Unset, board Voet's 420px and 32px.
+ */
 @media screen and (min-width: 1025px) {
 	.ac-footer section.pq-footer__band--designed.pq-footer__band .container {
-		grid-template-columns: minmax(0, 420px);
-		column-gap: 32px;
+		grid-template-columns: minmax(
+			0,
+			var(--nldesign-website-footer-brand-column-width, 420px)
+		);
+		column-gap: var(--nldesign-website-footer-column-gap, 32px);
 	}
 
 	.pq-site .pq-footer__band--designed .ac-footer__logo {
@@ -3397,8 +3520,14 @@ body:has(.pq-site) {
    overview's greeting; a record's name keeps the 40px of its heading. A set
    may give these titles their own size (--nldesign-website-account-title-
    size, else the heading's) and line (--nldesign-website-account-title-
-   line-height), falling back to the page title's. */
+   line-height), falling back to the page title's. The title sits in the
+   page head's words box (pageHeads); :where keeps the weight as before. */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > h1,
+.pq-site:has(.pq-site__header--designed)
+	.pq-account__content
+	> :where(.pq-account__head)
+	> :where(.pq-account__head-words)
+	> h1,
 .pq-site:has(.pq-site__header--designed) .pq-cases > h1,
 .pq-site:has(.pq-site__header--designed)
 	:is(#pq-account-title, #pq-details-title, #pq-access-title) {
@@ -5164,6 +5293,18 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--nldesign-color-primary, currentcolor);
 }
 
+/* Where the menu stands in the header row: between the logo and the tools it
+ * centres (the row spreads its parts); a set may hang it after the logo
+ * instead (board conduction/PtHeader: 40px after the lockup) with
+ * --nldesign-website-nav-margin-inline-start and -end (auto). Wide only: a
+ * narrow header places the menu on its own row. */
+@media (min-width: 1024px) {
+	.pq-site .pq-site__header--designed .pq-site__header-nav {
+		margin-inline-start: var(--nldesign-website-nav-margin-inline-start, 0);
+		margin-inline-end: var(--nldesign-website-nav-margin-inline-end, 0);
+	}
+}
+
 /* The menu items' type and room, and the item on screen. */
 .pq-site .pq-site__header--designed .ac-c-navigation__link-container {
 	padding-block: var(--nldesign-website-nav-padding-block, 16px 15px);
@@ -5333,7 +5474,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	inline-size: 100%;
 	block-size: var(--nldesign-website-control-min-block-size, 48px);
 	padding: 0 12px;
-	border: 1px solid var(--nldesign-color-text-muted, currentcolor);
+	/* A set names its text boxes' edge in the bridge vocabulary (thematiq
+	 * commonground: the board's field grey); unset = the muted text. */
+	border: 1px solid
+		var(
+			--nldesign-website-control-border-color,
+			var(--nldesign-color-text-muted, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 	background-color: var(--utrecht-document-background-color, Canvas);
 	color: var(--utrecht-document-color, CanvasText);
@@ -7556,6 +7703,68 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin-block: 4px 24px;
 	color: var(--nldesign-color-text-muted, CanvasText);
 	font-size: 1.0625rem;
+}
+
+/* The portal's buttons beside an own-area page's words (pageHeads `actions`,
+   board commonground/PtTickets: words left, "Storing melden" and "Ticket
+   aanmaken" right, on the lede's baseline). Without buttons the two boxes
+   draw nothing of their own, so a page without them is laid out as before. */
+.pq-account__head,
+.pq-account__head-words {
+	display: contents;
+}
+
+.pq-account__head--actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-block-end: 24px;
+}
+
+.pq-account__head--actions .pq-account__head-words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.pq-account__head--actions .pq-account__lede {
+	margin-block-end: 0;
+}
+
+/* On a designed site the content paragraph rule (0,2,0) outweighed the lede's
+   own size, so the lede read at the content size. A set may name the lede's
+   size and its distance under the title (boards conduction/PtTickets and
+   commonground/PtTickets: 15px); unset, both stay as they rendered. */
+.pq-site:has(.pq-site__header--designed) .pq-account__lede.utrecht-paragraph {
+	margin-block-start: var(--nldesign-website-page-lede-gap, 4px);
+	font-size: var(
+		--nldesign-website-page-lede-font-size,
+		var(
+			--nldesign-website-content-font-size,
+			var(--utrecht-paragraph-font-size, inherit)
+		)
+	);
+}
+
+.pq-account__head-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* A head button's icon before its words (pageHeads `icon`, board
+   conduction/PtTickets: 18px, the button's own ink). */
+.pq-account__head-actions .utrecht-button {
+	gap: var(--nldesign-website-head-action-icon-gap, 8px);
+}
+
+.pq-account__head-action-icon {
+	flex: none;
+	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
+	block-size: var(--nldesign-website-head-action-icon-size, 18px);
+	fill: currentColor;
 }
 
 /*

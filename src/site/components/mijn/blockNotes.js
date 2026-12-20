@@ -414,14 +414,21 @@ function addDisplayFields(shaped, note) {
 }
 
 /**
- * A note on the set's tint among record cards (board kvk/PtStatus "Wat andere
- * organisaties nu doen"); `plain`, the default, is left out.
+ * The tones a note may take besides plain: `tint`, on the set's tint among
+ * record cards (board kvk/PtStatus "Wat andere organisaties nu doen"), and
+ * `inverse`, on the set's primary colour with an accent button (board
+ * conduction/PtTickets "Storing? Bel direct.").
+ */
+const NOTE_TONES = ['tint', 'inverse']
+
+/**
+ * A note's tone when it names one of NOTE_TONES; `plain`, the default, is left out.
  *
  * @param {object} note The note.
  * @return {{tone: string}|null} The field.
  */
 function toneField(note) {
-	return note.tone === 'tint' ? { tone: 'tint' } : null
+	return NOTE_TONES.includes(note.tone) ? { tone: note.tone } : null
 }
 
 /**
