@@ -2917,7 +2917,14 @@ export default {
 		tableCollectionOf(item) {
 			const picked = columnsPicked(item.collection, item.block.columns)
 			const text = blockEmptyText(item.block, this.locale)
-			return text ? { ...picked, empty: { text } } : picked
+			const shown = text ? { ...picked, empty: { text } } : picked
+			// The tabs' counted line stands for the collection's own lead, so
+			// the count is said once (board conduction/PtTickets).
+			if (item.block.tabs && this.tabsLineOf(item) !== '') {
+				const { lead, ...rest } = shown
+				return rest
+			}
+			return shown
 		},
 
 		/**

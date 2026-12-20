@@ -248,3 +248,43 @@ test('a layout entry without its heading marks the block so', async () => {
 	assert.equal(laid.blocks[0].heading, false)
 	assert.equal(laid.blocks[0].label, '')
 })
+
+test('an aside note keeps its icon, so the outage card draws the alert sign', async () => {
+	const { asideNotesFor } =
+		await import('../src/site/components/mijn/blockNotes.js')
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const notes = asideNotesFor(
+		site.portal.blockNotes,
+		{
+			app: 'pipelinq',
+			blocks: [{ type: 'collection', collection: 'clientRequests' }],
+		},
+		'nl',
+	)
+	const outage = notes.find((note) => note.tone === 'inverse')
+	assert.equal(outage.icon, 'Alert')
+	const other = notes.find((note) => note.tone !== 'inverse')
+	assert.equal(other.icon, undefined)
+})
+
+test('a badge draws its mark and pill from tokens, by value and by column', () => {
+	const table = read('src/site/components/collections/CollectionTable.vue')
+	assert.match(
+		table,
+		/--nldesign-website-table-badge-\$\{value\}-color, currentColor/,
+	)
+	assert.match(table, /--nldesign-website-table-badge-\$\{field\}-border-width, 0/)
+	assert.match(table, /--nldesign-website-table-badge-mark-size, 0/)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	for (const name of Object.keys(site.portal.tokens)) {
+		assert.match(
+			name,
+			/^--[a-z0-9-]+$/,
+			`${name} is a token name the portal keeps`,
+		)
+	}
+	assert.equal(
+		site.portal.tokens['--nldesign-website-table-badge-high-color'],
+		'#e35205',
+	)
+})

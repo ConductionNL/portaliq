@@ -6,4 +6,5 @@
 - [x] 1.4 PHP: `PortalBlockLayoutTabs::clear`, `PortalBlockLayoutFilters` keeps `mine`, `PortalBlockLayoutPaging`; register schema and its l10n.
 - [x] 1.5 mijn-conduction: clear sentence, Gemeld door mij chip, seven rows per page.
 - [x] 1.6 tests/tickets-table-paging-mine.spec.mjs (check:tickets-table-paging-mine), PortalBlockLayoutTabsTest, PortalBlockLayoutFiltersTest.
-- [ ] 2.1 Render check on a seeded instance, signed in, next to board conduction/PtTickets.
+- [x] 1.7 Table card, heading false, lead once, SLA rows on one line, badge mark and pill, note icon kept; mijn-conduction tokens.
+- [x] 2.1 Render check on a seeded instance, signed in, next to board conduction/PtTickets.

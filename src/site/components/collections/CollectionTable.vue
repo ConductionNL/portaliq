@@ -171,7 +171,8 @@
 								&& cellText(row, column) !== ''
 							"
 							class="utrecht-badge-status pq-collection-table__badge"
-							:class="`pq-collection-table__badge--${badge(row, column)}`">
+							:class="`pq-collection-table__badge--${badge(row, column)}`"
+							:style="badgeLook(row, column)">
 							{{ cellText(row, column) }}
 						</span>
 						<!-- A person's name with its initials (render `user`, board
@@ -551,6 +552,28 @@ export default {
 		},
 
 		/**
+		 * A badge cell's look from the set's tokens: the colour of its mark
+		 * by value (`--nldesign-website-table-badge-<value>-color`, board
+		 * conduction/PtTickets: P1 red, P2 orange) and whether its column
+		 * draws it as a pill (`--nldesign-website-table-badge-<field>-border-width`).
+		 * Unset tokens leave the badge as it was.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {Record<string, string>} The custom properties.
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+		 */
+		badgeLook(row, column) {
+			const value = this.badge(row, column)
+			const field = badgeModifier(column.field)
+			return {
+				'--pq-badge-tone': `var(--nldesign-website-table-badge-${value}-color, currentColor)`,
+				'--pq-badge-pill-border-width': `var(--nldesign-website-table-badge-${field}-border-width, 0)`,
+				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
+			}
+		},
+
+		/**
 		 * The link of a `link` cell: the column's own value, or the value of
 		 * `hrefField` when the column names one, so the text and the address
 		 * may come from two fields ("Groen dak", `/besluit/1`).
@@ -908,5 +931,30 @@ export default {
 		white-space: normal;
 		padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
 	}
+}
+
+/* A badge's mark and pill (board conduction/PtTickets: a small hexagon in
+   the value's colour, the priority in an outlined pill). Size, shape and
+   pill are tokens; unset, the badge reads as plain text as before. */
+.pq-collection-table__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	inline-size: fit-content;
+	gap: var(--nldesign-website-table-badge-gap, 0);
+	padding-block: var(--nldesign-website-table-badge-padding-block, 0);
+	padding-inline: var(--pq-badge-pill-padding, 0);
+	border: var(--pq-badge-pill-border-width, 0) solid
+		var(--nldesign-website-table-badge-border-color, currentColor);
+	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
+}
+
+.pq-collection-table__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--nldesign-website-table-badge-mark-size, 0);
+	block-size: var(--nldesign-website-table-badge-mark-block-size, 0);
+	clip-path: var(--nldesign-website-table-badge-mark-clip-path, none);
+	background-color: var(--pq-badge-tone, currentColor);
 }
 </style>

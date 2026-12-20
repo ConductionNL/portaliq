@@ -204,7 +204,25 @@
 			"--nldesign-website-collection-card-border-width": "1px",
 			"--nldesign-website-collection-card-border-color": "#b6c2dd",
 			"--nldesign-website-collection-card-border-radius": "6px",
-			"--nldesign-website-collection-card-padding": "16px"
+			"--nldesign-website-collection-card-padding": "16px",
+			"--nldesign-website-table-badge-gap": "6px",
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-color": "#dce3f0",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-priority-border-width": "1px",
+			"--nldesign-website-table-badge-priority-padding-inline": "8px",
+			"--nldesign-website-table-badge-mark-size": "8px",
+			"--nldesign-website-table-badge-mark-block-size": "9px",
+			"--nldesign-website-table-badge-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-table-badge-urgent-color": "#c0392b",
+			"--nldesign-website-table-badge-high-color": "#e35205",
+			"--nldesign-website-table-badge-normal-color": "#21468b",
+			"--nldesign-website-table-badge-low-color": "#8a97b3",
+			"--nldesign-website-table-badge-new-color": "#8a97b3",
+			"--nldesign-website-table-badge-in-progress-color": "#21468b",
+			"--nldesign-website-table-badge-awaiting-customer-color": "#e35205",
+			"--nldesign-website-table-badge-resolved-color": "#2e7d32",
+			"--nldesign-website-table-badge-closed-color": "#2e7d32"
 		},
 		"texts": {
 			"en": {
