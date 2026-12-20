@@ -46,6 +46,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** a broker callback that has already completed
 - **WHEN** the same `state` and `code` arrive a second time
 - **THEN** no session is minted and the browser lands on the login screen with the failure message
+- @e2e exclude covered by BrokerLoginTest::testCallbackRefusesANon200Exchange and BrokerSessionControllerTest::testEveryFailureLandsOnTheSameFragment (phpunit)
 
 #### Scenario: A refused exchange ends the login
 - **GIVEN** a valid state row

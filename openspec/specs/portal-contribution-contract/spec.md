@@ -1995,6 +1995,7 @@ either limit the portal MUST answer 429.
 - GIVEN a guardian signed in to the portal
 - WHEN she opens four pages of twenty blocks within one minute
 - THEN every collection read is answered, none with 429
+- @e2e exclude covered by PortalRateLimitTest::testFourPagesPassAndAFullBucketAnswers429 (phpunit)
 
 #### Scenario: Calls without a session
 - GIVEN calls without a portal session from one IP address
@@ -2957,6 +2958,7 @@ A contribution MAY declare `publicRecords`, each entry with an `id`, a `label`, 
 - GIVEN decidiq declares `publicRecords` with `memberVotingRecords`, `listProvider: publicMembers`, `recordProvider: publicVotingRecord`
 - WHEN an anonymous visitor's site loads the aggregate
 - THEN it lists `memberVotingRecords` with its label and app, and no provider name
+- @e2e exclude covered by PublicRecordsNormaliserTest::testAValidEntrySurvivesAndTheViewHasNoProviderName (phpunit)
 
 #### Scenario: A provider name that is a contract method is dropped
 - GIVEN an entry with `recordProvider: getContribution`
