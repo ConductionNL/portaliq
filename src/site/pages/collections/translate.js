@@ -8,22 +8,8 @@
 //
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 
+import { fillPlaceholders } from '../../lib/placeholders.js'
 import strings from './strings.js'
-
-/**
- * Fill `{name}` placeholders.
- *
- * @param {string} text The text.
- * @param {object} [vars] The values.
- * @return {string}
- */
-function fill(text, vars) {
-	let out = String(text)
-	for (const [name, value] of Object.entries(vars || {})) {
-		out = out.split(`{${name}}`).join(String(value))
-	}
-	return out
-}
 
 /**
  * The language of the page: the one handed in, else the document's, else Dutch.
@@ -51,6 +37,6 @@ export function collectionsTranslator(t, locale) {
 	return function translate(key, vars) {
 		const site = typeof t === 'function' ? t(key) : key
 		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
-		return fill(text, vars)
+		return fillPlaceholders(text, vars)
 	}
 }
