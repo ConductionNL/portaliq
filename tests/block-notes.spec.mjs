@@ -456,8 +456,9 @@ test('the ministry portal links in gebreke stellen and intrekken in Uw rechten, 
 })
 
 test('a line\'s action opens what the case screen offers, also without its withdraw button', () => {
-	const note = read('src/site/components/mijn/BlockNote.vue')
+	const note = read('src/site/components/mijn/NoteInlineParts.vue')
 	assert.match(note, /part\.action && offers\(part\.action\)/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<NoteInlineParts\s+:parts="parts"\s+:actions="actions"/)
 	assert.match(note, /\$emit\('action', part\.action\)/)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /@offers="caseOffers = \$event"/)
@@ -607,4 +608,23 @@ test('Mijn commonground.nu tickets: "Zelf oplossen" is three links to pages the 
 	}
 	assert.equal(lineWords(note.text.split('\n')[0]), 'Een bestand terugzetten uit de back-up')
 	assert.equal(lineWords(note.translations.en.text.split('\n')[2]), 'Turn an app on or off')
+})
+
+// A note's lines and its one-line text draw their links the same way: an
+// in-site link, a button for a call to action the page offers, else words.
+test('a note draws its inline links and offered actions, in its lines and its text', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const plain = (html) => html.replace(/<!--[\s\S]*?-->/g, '')
+	const lines = plain(await renderSfc('src/site/components/mijn/BlockNote.vue', {
+		note: { title: 'Uw rechten', lines: ['Lees [de regels](/regels).', 'U kunt [intrekken](action:withdraw).'] },
+		actions: ['withdraw'],
+	}))
+	assert.match(lines, /<a class="utrecht-link" href="[^"]*regels[^"]*" data-testid="mijn-block-note-inline-link">de regels<\/a>/)
+	assert.match(lines, /data-testid="mijn-block-note-inline-action">\s*intrekken\s*<\/button>/)
+	const text = plain(await renderSfc('src/site/components/mijn/BlockNote.vue', {
+		note: { title: 'Uw rechten', text: 'U kunt [intrekken](action:withdraw) of [lezen](/regels).' },
+		actions: [],
+	}))
+	assert.doesNotMatch(text, /mijn-block-note-inline-action/, 'an action the page does not offer reads as words')
+	assert.match(text, /U kunt intrekken of <a class="utrecht-link"[^>]*data-testid="mijn-block-note-inline-link">lezen<\/a>/)
 })
