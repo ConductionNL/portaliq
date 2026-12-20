@@ -290,7 +290,7 @@ function linksOf(site) {
 		...residentMenuLinksOf(site.portal),
 		...site.pages.flatMap((page) =>
 			(page.body.widgets || []).flatMap((widget) =>
-				widgetLinksOf(page, widget),
+				widgetLinksOf(page, widget).map((link) => ({ ...link, page })),
 			),
 		),
 	]
@@ -404,7 +404,7 @@ function widgetLinksOf(page, widget) {
 		'linkHref',
 	]) {
 		if (props[key]) {
-			links.push({ href: props[key], where: `${where} ${key}`, page })
+			links.push({ href: props[key], where: `${where} ${key}` })
 		}
 	}
 	for (const key of ['items', 'links', 'actions', 'buttons', 'popularLinks']) {
@@ -706,15 +706,18 @@ for (const { file, site } of sites) {
 					// (site-accessibility-statement REQ-SAS-002).
 					&& href !== '/toegankelijkheid',
 			)
-			// A fragment jumps to a place on its own page: only to an anchor a
-			// widget that page places carries (board conduction/PtTeam).
+			// A fragment jumps to a place on its own page: only to a placement
+			// that page has (its cell carries the id) or an anchor one of its
+			// widgets carries (board conduction/PtTeam).
 			.filter(
 				({ href, page }) =>
 					!(
 						href.startsWith('#')
 						&& page
 						&& page.body.widgets.some(
-							(w) => WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
+							(w) =>
+								w.id === href.slice(1)
+								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
 						)
 					),
 			)

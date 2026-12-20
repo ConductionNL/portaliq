@@ -41,6 +41,20 @@ export function authoredLink(value) {
 }
 
 /**
+ * Whether a history step is only a jump to a place on the page that is open:
+ * the same route, with a fragment in the address (a fragment link fires
+ * popstate too, and reloading the page for it would lose the jump).
+ *
+ * @param {string} next The route the address now names.
+ * @param {string} current The route on screen.
+ * @param {string} hash The address's fragment, `#name` or ''.
+ * @return {boolean} True when the page should stay as it is.
+ */
+export function isJumpOnPage(next, current, hash) {
+	return Boolean(hash) && hash !== '#' && next === current
+}
+
+/**
  * Whether a click should stay in the site: a plain left click on a link to a
  * route. A click for a new tab or window is the browser's.
  *

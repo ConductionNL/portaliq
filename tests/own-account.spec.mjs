@@ -95,6 +95,28 @@ test('Mijn Conduction heads /team with a button that jumps to the invite form', 
 	assert.deepEqual(labels.sort(), ['Invite a colleague', 'Nodig een collega uit'])
 })
 
+test('Mijn Conduction /team has a settings rail that jumps to each card', () => {
+	// Board conduction/PtTeam: the rail left of the account, team, notices
+	// and organisation cards.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	for (const page of site.pages.filter((p) => p.route === '/team')) {
+		const widgets = page.body.widgets
+		const rail = widgets.find(
+			(w) => w.widgetKey === 'nlLinkList' && w.props.display === 'side',
+		)
+		assert.ok(rail, page.locale)
+		assert.equal(rail.gridX, 0)
+		const ids = new Set(widgets.map((w) => w.id))
+		for (const link of rail.props.links) {
+			assert.ok(ids.has(link.href.replace(/^#/, '')), link.href)
+		}
+		assert.equal(rail.props.links.length, 4)
+		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
+			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
+		}
+	}
+})
+
 test('the card adds the job and outage phone the operator keeps, read-only (REQ-COU-005)', () => {
 	const ownCard = {
 		fields: [

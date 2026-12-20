@@ -20,7 +20,11 @@ import {
 	longDate,
 	toDate,
 } from '../src/site/components/mijn/dates.js'
-import { authoredLink, staysInSite } from '../src/site/components/mijn/links.js'
+import {
+	authoredLink,
+	isJumpOnPage,
+	staysInSite,
+} from '../src/site/components/mijn/links.js'
 import { eventRows } from '../src/site/widgets/nlEventList/events.js'
 import { listLines } from '../src/site/widgets/nlList/lines.js'
 import { splitLead } from '../src/site/widgets/nlNewsArticle/article.js'
@@ -94,6 +98,25 @@ test('an authored fragment jumps on the page itself and never leaves the site', 
 	assert.equal(authoredLink('#a b'), null)
 	assert.equal(authoredLink('#"><script>'), null)
 	assert.equal(authoredLink('#1st'), null)
+})
+
+test('a fragment step in the history keeps the page, a route step loads it', () => {
+	assert.equal(isJumpOnPage('/team', '/team', '#mc-team-account'), true)
+	assert.equal(isJumpOnPage('/team', '/team', ''), false)
+	assert.equal(isJumpOnPage('/team', '/team', '#'), false)
+	assert.equal(isJumpOnPage('/mijn', '/team', '#mc-team-account'), false)
+
+	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
+	assert.match(
+		app,
+		/onPopState\(\) \{\s*const next = this\.routeFromLocation\(\)[\s\S]*?isJumpOnPage\(next, this\.route, window\.location\.hash\)[\s\S]*?return/,
+	)
+	// A grid cell carries its placement id, so a fragment can name it.
+	const grid = readFileSync(
+		new URL('../src/site/components/WidgetGrid.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(grid, /:id="widget\.id \|\| null"[^>]*class="pq-grid__cell"/)
 })
 
 test('the dated list sorts, leaves out what is over, and cuts to the limit', () => {
