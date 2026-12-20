@@ -254,6 +254,7 @@ export default {
 		 * The pattern's id, one per mounted band so two never collide.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
 		motifId() {
 			return `pq-greeting-mesh-${this.$.uid}`
