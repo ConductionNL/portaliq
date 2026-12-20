@@ -2022,6 +2022,10 @@ body:has(.pq-site) {
 
 .pq-site__signin-foot {
 	display: flex;
+	background-color: var(
+		--nldesign-website-signin-ground,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 8px 24px;
