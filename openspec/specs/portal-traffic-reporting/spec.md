@@ -320,6 +320,7 @@ reach the portal, the same posture as the portal itself.
 - **WHEN** a valid batch is posted anonymously
 - **THEN** the response is 204 with no body and no Set-Cookie header
 - **AND** a refused event inside it is counted under its reason on `/api/metrics`
+- @e2e exclude covered by TrafficControllerTest::testAValidBatchIsAcceptedWithNoBodyAndNoCookie and TrafficMetricsTest::testCountsAccumulatePerReason (phpunit)
 
 #### Scenario: A pixel counts one event
 - **WHEN** a page that cannot run scripts requests `/api/traffic/pixel.gif` with a portal, an event name and a location
@@ -357,6 +358,7 @@ another origin can post a `text/plain` batch as a simple request.
 - **WHEN** a page on another origin posts to the collector
 - **THEN** the response carries `Access-Control-Allow-Origin` for that origin and `Vary: Origin`
 - **AND** never `Access-Control-Allow-Credentials`
+- @e2e exclude covered by PublicApiCorsMiddlewareTest::testAPublicTrafficOrContentResponseReflectsTheOriginWithoutCredentials (phpunit)
 
 ### Requirement: The content contract MUST carry the resolved measurement configuration
 
