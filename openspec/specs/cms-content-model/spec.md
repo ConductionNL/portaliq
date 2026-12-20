@@ -73,6 +73,7 @@ restated. A `markdown` body SHALL hold markdown source as text.
 - **GIVEN** a page with a `markdown` body
 - **WHEN** it is read back
 - **THEN** the markdown source is returned byte-identical to what was written
+- @e2e exclude covered by CmsReaderTest::testAMarkdownPageIsReturnedAsSource (phpunit)
 
 #### Scenario: An unknown body type is rejected
 
