@@ -82,6 +82,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident with no session at the broker
 - **WHEN** they follow a `silent=1` link to the portal
 - **THEN** they see the portal login screen with no error message
+- @e2e exclude covered by SessionControllerTest::testSilentLoginRequiredLandsQuietly (phpunit)
 
 #### Scenario: A refused silent attempt does not loop
 - **GIVEN** an organisation with silent sign-in on and a resident unknown to the broker

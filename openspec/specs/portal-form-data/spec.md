@@ -33,6 +33,7 @@ A field with `format` set to `bsn`, `iban`, `nl-licence-plate`, `phone-nl`, `pho
 #### Scenario: A plate with dashes
 - **WHEN** the resident enters gz-482-k
 - **THEN** the submission stores GZ482K
+- @e2e exclude covered by PortalFormValidatorTest::testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes (phpunit)
 
 ### Requirement: Choices can come from a central reference list (REQ-DIF-003)
 

@@ -49,6 +49,7 @@ undeclared one. The account holder MUST NOT be able to change the list.
 - **GIVEN** the same account
 - **WHEN** its user sends `hiddenPages: []` through the self-service account update
 - **THEN** the list is unchanged
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAccountHolderCannotChangeHiddenPages (phpunit)
 
 ### Requirement: The administrator makes the portal choice on the portal's page (REQ-PGC-003)
 
@@ -116,3 +117,4 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - GIVEN a stored entry for a page with `blocks`
 - WHEN the administrator saves a new order that names the page without `blocks`
 - THEN the stored entry keeps its `blocks`
+- @e2e exclude covered by PortalNavigationCatalogueTest::testASaveKeepsTheBlocksAPortalRestatedForASentPage (phpunit)
