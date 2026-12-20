@@ -907,6 +907,7 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - @e2e exclude covered by ContributionControllerTest::testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord and SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle (phpunit)
 
 #### Scenario: A completed task is recorded by the task's title
+- @e2e exclude covered by PHPUnit (`PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle`); the proof-log record carries actionId task.complete and the task's displayed title.
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
@@ -1045,6 +1046,7 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL offer "Register again" in its row menu on the Submissions list. Pressing it SHALL write the ontvangstbevestiging (`portalMessage`) for the record's own `subjectRef`, `organisation` and `payloadCopy`, set the record's `receiptMessageRef` to the new message and its `deliveryStatus` to `delivered`. The record's `submittedAt`, `payloadCopy`, `appId` and `actionId` SHALL NOT change. A write that fails SHALL leave `deliveryStatus` `failed` and tell the employee so. A `delivered` row SHALL NOT offer the action, and the endpoint SHALL refuse it with 409. Only a member of `portaliq-medewerkers` MAY call the endpoint; the check SHALL run before the record is read, and a record the caller cannot read SHALL answer 404.
 
 #### Scenario: A failed receipt is registered again
+- @e2e exclude covered by PHPUnit (`SubmissionReceiptRegisterAgainTest::testRegisterAgainWritesTheReceiptAndMarksTheRowDelivered`, `SubmissionAdminControllerTest::testAFailedRowIsRegisteredAgain`); the receipt write, the delivered mark and the untouched submittedAt are asserted, the row label is a UI string.
 - **GIVEN** the submission "Grof afval laten ophalen" with `deliveryStatus` `failed` and no `receiptMessageRef`
 - **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
 - **THEN** the resident's inbox holds the ontvangstbevestiging for that submission
@@ -1059,12 +1061,14 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - @e2e exclude covered by tests/submission-row-actions.spec.mjs 'Register again shows on a failed or pending row, never on a delivered one' (node) and SubmissionAdminControllerTest::testADeliveredRowIsRefused (phpunit)
 
 #### Scenario: A retry that fails leaves the row failed
+- @e2e exclude covered by PHPUnit (`SubmissionReceiptRegisterAgainTest::testAFailedRetryKeepsTheRowFailed`, `SubmissionAdminControllerTest::testAFailingRetryAnswersBadGateway`); the row stays failed and the answer carries the could-not-register message.
 - **GIVEN** a failed submission whose receipt write throws again
 - **WHEN** Pieter chooses "Opnieuw registreren"
 - **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
 - @e2e exclude covered by SubmissionAdminControllerTest::testAFailingRetryAnswersBadGateway (phpunit)
 
 #### Scenario: Someone outside the staff group is refused first
+- @e2e exclude covered by PHPUnit (`SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead`); 403 with no record read and no receipt written.
 - **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
 - **WHEN** they call the register-again endpoint for any id
 - **THEN** the answer is 403 and no record is read or written
