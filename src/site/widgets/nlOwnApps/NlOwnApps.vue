@@ -357,6 +357,10 @@ export default {
 	min-inline-size: 0;
 }
 
+.pq-apps__words > .pq-apps__name {
+	flex: none;
+}
+
 .pq-apps__use {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-size: 0.8125rem;
