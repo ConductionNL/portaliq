@@ -421,15 +421,12 @@
 							'pq-inbox-split__detail-note--icon': splitDetailNoteIcon,
 						}"
 						data-testid="inbox-detail-note">
-						<svg
+						<PathGlyph
 							v-if="splitDetailNoteIcon"
 							class="pq-inbox-split__detail-note-icon"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false"
-							data-testid="inbox-detail-note-icon">
-							<path :d="splitDetailNoteIcon" fill="currentColor" />
-						</svg>
+							data-testid="inbox-detail-note-icon"
+							:d="splitDetailNoteIcon"
+							fill="currentColor" />
 						<span>{{ splitDetailNote }}</span>
 					</p>
 					<!-- The app lets the resident answer this message, in the
@@ -743,6 +740,7 @@ import BusyStatus from '../../components/inbox/BusyStatus.vue'
 import DownloadButton from '../../components/inbox/DownloadButton.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
@@ -808,6 +806,7 @@ export default {
 	name: 'InboxPage',
 
 	components: {
+		PathGlyph,
 		BusyStatus,
 		DownloadButton,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),

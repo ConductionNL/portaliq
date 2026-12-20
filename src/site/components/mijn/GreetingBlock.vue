@@ -70,23 +70,13 @@
 				class="pq-greeting__organisation"
 				data-testid="mijn-greeting-organisation"
 				@click="go($event, organisation.route)">
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
-				</svg>
+					d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 				<span translate="no">{{ organisation.label }}</span>
-				<svg
+				<PathGlyph
 					class="pq-greeting__organisation-chevron"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
-				</svg>
+					d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 			</button>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
@@ -121,14 +111,10 @@
 				@click="go($event, action.route)">
 				<!-- The button's icon (greetingActions `icon`, board
 				     conduction/PtHome): decorative, the words carry the meaning. -->
-				<svg
+				<PathGlyph
 					v-if="iconPathOf(action)"
 					class="pq-greeting__action-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path :d="iconPathOf(action)" />
-				</svg>
+					:d="iconPathOf(action)" />
 				{{ action.label }}
 			</a>
 		</div>
@@ -137,6 +123,7 @@
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import PathGlyph from '../PathGlyph.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
@@ -161,7 +148,7 @@ import { mijnTranslator } from './translator.js'
 export default {
 	name: 'GreetingBlock',
 
-	components: { NoTranslate },
+	components: { PathGlyph, NoTranslate },
 
 	props: {
 		/** The greeting block. */

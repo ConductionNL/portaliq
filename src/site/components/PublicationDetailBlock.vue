@@ -224,13 +224,9 @@
 						class="pq-detail__document-card"
 						data-testid="publication-document">
 						<span class="pq-detail__document-head">
-							<svg
+							<PathGlyph
 								class="pq-detail__document-mark"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path d="M6 3h9l4 4v14H6zM14 3v5h5" />
-							</svg>
+								d="M6 3h9l4 4v14H6zM14 3v5h5" />
 							<span class="pq-detail__document-words">
 								<span class="pq-detail__document-name">{{
 									document.title
@@ -252,12 +248,7 @@
 							:href="document.href"
 							download
 							rel="noopener noreferrer">
-							<svg
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-							</svg>
+							<PathGlyph d="M12 4v11M7 10l5 5 5-5M5 20h14" />
 							{{ t('Download')
 							}}<span class="sr-only">{{ ` ${document.title}` }}</span>
 						</a>
@@ -366,6 +357,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from './PathGlyph.vue'
 import PublicationAllDetails from './PublicationAllDetails.vue'
 import PublicationDocumentLinks from './PublicationDocumentLinks.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
@@ -426,6 +418,7 @@ export default {
 	name: 'PublicationDetailBlock',
 
 	components: {
+		PathGlyph,
 		PublicationAllDetails,
 		PublicationDocumentLinks,
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),

@@ -310,13 +310,7 @@
 							products: theme.productsLabel || t('products'),
 						})
 					}}
-					<svg
-						class="pq-theme__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path d="M9 6l6 6-6 6" />
-					</svg>
+					<PathGlyph class="pq-theme__chevron" d="M9 6l6 6-6 6" />
 				</button>
 			</section>
 		</template>
@@ -328,6 +322,7 @@ import { defineAsyncComponent } from 'vue'
 import ActionRow from '../../components/mijn/ActionRow.vue'
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import StrokeChevron from '../../components/mijn/StrokeChevron.vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import ProductUpdateForm from './ProductUpdateForm.vue'
 import {
 	isThemeProductsRoute,
@@ -370,6 +365,7 @@ export default {
 	name: 'ThemePage',
 
 	components: {
+		PathGlyph,
 		ActionRow,
 		DataBadge,
 		ProductUpdateForm,

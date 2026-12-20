@@ -195,9 +195,7 @@
 				class="pq-signin__notice"
 				role="note"
 				data-testid="site-signin-notice">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path :d="INFO" fill="currentColor" />
-				</svg>
+				<PathGlyph :d="INFO" fill="currentColor" />
 				<div>
 					<p v-if="page.notice.title" class="pq-signin__notice-title">
 						{{ page.notice.title }}
@@ -249,9 +247,7 @@
 					v-if="block.link"
 					class="utrecht-link pq-signin__block-link"
 					:href="block.link.href">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path :d="CHEVRON" fill="currentColor" />
-					</svg>
+					<PathGlyph :d="CHEVRON" fill="currentColor" />
 					{{ block.link.label }}
 				</a>
 			</section>
@@ -330,6 +326,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from '../PathGlyph.vue'
 import icons from '../../lib/menuIcons.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
@@ -346,6 +343,7 @@ export default {
 
 	// On demand: the form only shows when the instance switch is on.
 	components: {
+		PathGlyph,
 		EmailLinkForm: defineAsyncComponent(() => import('../EmailLinkForm.vue')),
 		PasswordSignIn: defineAsyncComponent(() => import('./PasswordSignIn.vue')),
 	},

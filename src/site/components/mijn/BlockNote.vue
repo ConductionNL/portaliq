@@ -32,15 +32,11 @@
 			}">
 			<!-- An optional icon before the title, by its Material Design
 			     Icons name; decorative, the title carries the meaning. -->
-			<svg
+			<PathGlyph
 				v-if="iconPath"
 				class="pq-block-note__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false"
-				data-testid="mijn-block-note-icon">
-				<path :d="iconPath" />
-			</svg>
+				data-testid="mijn-block-note-icon"
+				:d="iconPath" />
 			{{ note.title }}
 		</component>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
@@ -186,6 +182,7 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 import NoteInlineParts from './NoteInlineParts.vue'
 import icons from '../../lib/menuIcons.js'
 import { takePlainClick } from '../../lib/plainClick.js'
@@ -198,7 +195,7 @@ import { siteHref } from './siteHref.js'
 export default {
 	name: 'BlockNote',
 
-	components: { NoteInlineParts },
+	components: { PathGlyph, NoteInlineParts },
 
 	props: {
 		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */

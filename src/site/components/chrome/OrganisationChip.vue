@@ -16,25 +16,20 @@
 		:aria-label="organisation.label"
 		data-testid="site-header-organisation"
 		@click.prevent="$emit('navigate', organisation.route)">
-		<svg
+		<PathGlyph
 			class="pq-header-organisation__icon"
-			viewBox="0 0 24 24"
-			aria-hidden="true"
-			focusable="false">
-			<path :d="BUILDING" fill="currentColor" />
-		</svg>
+			:d="BUILDING"
+			fill="currentColor" />
 		<span class="pq-header-organisation__name">{{ organisation.name }}</span>
-		<svg
+		<PathGlyph
 			class="pq-header-organisation__chevron"
-			viewBox="0 0 24 24"
-			aria-hidden="true"
-			focusable="false">
-			<path :d="CHEVRON" fill="currentColor" />
-		</svg>
+			:d="CHEVRON"
+			fill="currentColor" />
 	</a>
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 /**
  * The chip with the signed-in organisation's name. Every string is a prop,
  * so it mounts at a public origin.
@@ -43,6 +38,8 @@
  */
 export default {
 	name: 'OrganisationChip',
+
+	components: { PathGlyph },
 
 	props: {
 		/** `{route, name, label}` from headerToolsOf(). */

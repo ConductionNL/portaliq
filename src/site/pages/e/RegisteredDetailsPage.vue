@@ -316,15 +316,11 @@
 					class="pq-record-details__organisation"
 					data-testid="record-details-organisation"
 					@click="navigate(recordOrganisation.route)">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
-					</svg>
+					<PathGlyph
+						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 					<span translate="no">{{ recordOrganisation.label }}</span>
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path
-							d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
-					</svg>
+					<PathGlyph
+						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 				</button>
 			</div>
 			<div v-if="recordView.actions.length" class="pq-record-details__actions">
@@ -570,6 +566,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from '../../components/PathGlyph.vue'
 import DetailsChevron from './DetailsChevron.vue'
 import DetailsList from './DetailsList.vue'
 import DownloadGlyph from './DownloadGlyph.vue'
@@ -605,6 +602,7 @@ export default {
 	name: 'RegisteredDetailsPage',
 
 	components: {
+		PathGlyph,
 		DetailsChevron,
 		DownloadGlyph,
 		DetailsList,

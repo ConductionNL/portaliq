@@ -31,13 +31,9 @@
 							v-if="entry.channel"
 							class="pq-contact-timeline__channel"
 							data-testid="timeline-channel">
-							<svg
+							<PathGlyph
 								class="pq-contact-timeline__channel-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path :d="channelIcon(entry.channel)" />
-							</svg>
+								:d="channelIcon(entry.channel)" />
 							{{ entry.channel }}
 						</span>
 					</p>
@@ -54,6 +50,7 @@
 </template>
 
 <script>
+import PathGlyph from '../PathGlyph.vue'
 import { channelIcon, newestFirst, textOf } from '../collections/timeline.js'
 import { momentInWords } from './documents.js'
 
@@ -62,6 +59,8 @@ import { momentInWords } from './documents.js'
  */
 export default {
 	name: 'ContactTimeline',
+
+	components: { PathGlyph },
 
 	props: {
 		/** The entries as the app returned them. */

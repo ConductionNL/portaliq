@@ -29,15 +29,10 @@
 				class="pq-hero__notice"
 				role="note"
 				data-testid="hero-notice">
-				<svg
+				<PathGlyph
 					class="pq-hero__notice-icon"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					focusable="false">
-					<path
-						d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"
-						fill="currentColor" />
-				</svg>
+					d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"
+					fill="currentColor" />
 				<p class="pq-hero__notice-text">
 					<strong v-if="shownNotice.lead" class="pq-hero__notice-lead">{{
 						shownNotice.lead
@@ -136,16 +131,11 @@
 					data-testid="hero-action"
 					@click="onAction($event, action.href)">
 					{{ action.label
-					}}<svg
+					}}<PathGlyph
 						v-if="action.chevron"
 						class="pq-hero__action-chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path
-							d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
-							fill="currentColor" />
-					</svg>
+						d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+						fill="currentColor" />
 				</a>
 			</div>
 		</div>
@@ -183,6 +173,7 @@ import {
 	CnSiteSection,
 } from '@conduction/nextcloud-vue/public'
 import { defineAsyncComponent } from 'vue'
+import PathGlyph from './PathGlyph.vue'
 import {
 	heroActions,
 	heroInnerBlocks,
@@ -210,7 +201,7 @@ export const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList', 'nlSign
 export default {
 	name: 'HeroBlock',
 
-	components: { CnSiteIcon, CnSiteSearch, CnSiteSection },
+	components: { PathGlyph, CnSiteIcon, CnSiteSearch, CnSiteSection },
 
 	props: {
 		/** The short line above the heading. A paragraph, never a heading. */
