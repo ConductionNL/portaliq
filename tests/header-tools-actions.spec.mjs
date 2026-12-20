@@ -121,7 +121,8 @@ test('a portal may name the signed-out way in, per language', () => {
 	assert.match(vue, /<svg\s+v-if="!signIn"/)
 	assert.match(vue, /\{\{ signIn \|\| accountLabel \}\}/)
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal(header.match(/:signIn="headerTools\.signIn \|\| ''"/g).length, 2)
+	assert.equal((header.match(/<HeaderTools\n\t+v-bind="\{ \.\.\.headerToolsAccount, \.\.\.headerToolsMenu \}"/g) || []).length, 2)
+	assert.match(header, /headerToolsAccount\(\) \{[\s\S]*?signIn: this\.headerTools\.signIn \|\| '',/)
 	assert.match(read('src/site/App.vue'), /unread: this\.unreadCount,\s*locale: this\.locale,/)
 })
 
@@ -173,7 +174,7 @@ test('signed in with languagesInMenu, the header leaves the switch out and the m
 	assert.equal((header.match(/v-if="headerShowsLanguages"/g) || []).length, 2)
 	assert.doesNotMatch(header, /v-if="languageEntries\.length > 1"\s*class="pq-site__header-languages"/)
 	assert.match(header, /languagesInMenu\(\) \{[\s\S]*?this\.session\s*&&\s*this\.headerTools\.accountMenu\s*&&\s*this\.headerTools\.languagesInMenu === true/)
-	assert.equal((header.match(/:languageLinks="menuLanguageLinks"/g) || []).length, 2)
+	assert.match(header, /headerToolsMenu\(\) \{[\s\S]*?languageLinks: this\.menuLanguageLinks,/)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
 	assert.match(tools, /v-for="link in languageLinks"[\s\S]*role="menuitem"[\s\S]*:hreflang="link\.locale"[\s\S]*:lang="link\.locale"/)
 	assert.ok(tools.indexOf('v-for="link in languageLinks"') < tools.indexOf('data-testid="site-signout"'))

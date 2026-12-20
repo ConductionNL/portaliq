@@ -65,25 +65,7 @@
 					     whom the resident acts for (board frankendesk/PtHeader). -->
 					<slot v-if="session" name="account" />
 					<HeaderTools
-						:searchBox="searchBox"
-						:searchLabel="searchLabel"
-						:accountLabel="accountLabel"
-						:accountHref="accountHref"
-						:session="session"
-						:accountLink="accountLink"
-						:pillLabel="pillLabel"
-						:signedInLabel="signedInLabel"
-						:signOutLabel="signOutLabel"
-						:actions="headerTools.actions"
-						:accountMenu="headerTools.accountMenu"
-						:languageLinks="menuLanguageLinks"
-						:menuItems="headerTools.menuItems || []"
-						:signIn="headerTools.signIn || ''"
-						:accountMenuLabel="accountMenuLabel"
-						:hrefFor="hrefFor"
-						:hasMenu="showNavigation && menus.length > 0"
-						:menuOpen="menuOpen"
-						:menuLabel="menuLabel"
+						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
@@ -305,25 +287,7 @@
 					     utility line (board frankendesk/PtHeader: 'Handelend voor'). -->
 					<slot v-if="session" name="account" />
 					<HeaderTools
-						:searchBox="searchBox"
-						:searchLabel="searchLabel"
-						:accountLabel="accountLabel"
-						:accountHref="accountHref"
-						:session="session"
-						:accountLink="accountLink"
-						:pillLabel="pillLabel"
-						:signedInLabel="signedInLabel"
-						:signOutLabel="signOutLabel"
-						:actions="headerTools.actions"
-						:accountMenu="headerTools.accountMenu"
-						:languageLinks="menuLanguageLinks"
-						:menuItems="headerTools.menuItems || []"
-						:signIn="headerTools.signIn || ''"
-						:accountMenuLabel="accountMenuLabel"
-						:hrefFor="hrefFor"
-						:hasMenu="showNavigation && menus.length > 0"
-						:menuOpen="menuOpen"
-						:menuLabel="menuLabel"
+						v-bind="{ ...headerToolsAccount, ...headerToolsMenu }"
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
@@ -785,6 +749,49 @@ export default {
 				&& this.headerTools.accountMenu
 				&& this.headerTools.languagesInMenu === true,
 			)
+		},
+
+		/**
+		 * What HeaderTools gets about the account and the search, the same in
+		 * the utility line and in a designed header without one.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsAccount() {
+			return {
+				searchBox: this.searchBox,
+				searchLabel: this.searchLabel,
+				accountLabel: this.accountLabel,
+				accountHref: this.accountHref,
+				session: this.session,
+				accountLink: this.accountLink,
+				pillLabel: this.pillLabel,
+				signedInLabel: this.signedInLabel,
+				signOutLabel: this.signOutLabel,
+				signIn: this.headerTools.signIn || '',
+			}
+		},
+
+		/**
+		 * What HeaderTools gets about its menus: the account menu, its
+		 * language links and the site menu button.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsMenu() {
+			return {
+				actions: this.headerTools.actions,
+				accountMenu: this.headerTools.accountMenu,
+				languageLinks: this.menuLanguageLinks,
+				menuItems: this.headerTools.menuItems || [],
+				accountMenuLabel: this.accountMenuLabel,
+				hrefFor: this.hrefFor,
+				hasMenu: this.showNavigation && this.menus.length > 0,
+				menuOpen: this.menuOpen,
+				menuLabel: this.menuLabel,
+			}
 		},
 
 		/**
