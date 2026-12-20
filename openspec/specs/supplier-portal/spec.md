@@ -513,6 +513,7 @@ the ID token's `iss` to equal the configured `issuer`. A `discoveryUrl` that is 
 - **GIVEN** a provider whose `discoveryUrl` is `file:///etc/passwd`
 - **WHEN** a login starts
 - **THEN** portaliq fetches `<issuer>/.well-known/openid-configuration` as if no `discoveryUrl` were set
+- @e2e exclude covered by OidcClaimPresetGoldenTest::testJunkOverridesFallBack (phpunit) and OidcClientServiceTest::testDiscoverFetchesFromTheDiscoveryUrlWhenGiven (phpunit)
 
 ### Requirement: OIDC start builds a state + nonce + PKCE authorization request
 
