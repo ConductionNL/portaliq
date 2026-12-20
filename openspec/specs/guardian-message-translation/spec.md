@@ -176,6 +176,7 @@ The portal account SHALL carry `messageLanguage`, a BCP-47 tag, empty by default
 - GIVEN an account with `messageLanguage: "ar"`
 - WHEN the holder sends `messageLanguage: ""`
 - THEN the account's `messageLanguage` MUST be empty
+- @e2e exclude covered by PortalSelfServiceUpdateDetailsTest::testAClearedLanguageIsWrittenAlone (phpunit)
 
 #### Scenario: A value that is not a language is refused
 

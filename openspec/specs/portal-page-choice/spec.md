@@ -78,12 +78,14 @@ action out is presentation only, not access control.
 - AND portal mijnoverheid-voorbeeld lists `dossiq:startParkeervergunningBewoners` and `dossiq:startBezoekersurenKopen` in `hiddenActions`
 - WHEN Esther van Dam opens her overview there
 - THEN "Wat kan ik regelen" offers neither action
+- @e2e exclude covered by ActionChoiceTest::testMinistryExampleSiteLeavesOutTheParkingStarts and ActionChoiceTest::testListedActionsLeaveOnlyTheirOwnApp (phpunit)
 
 #### Scenario: Another portal on the same instance still offers them
 
 - GIVEN portal zuiddrecht without `hiddenActions`
 - WHEN Sanne de Vries opens her overview there
 - THEN both parking actions are offered as before
+- @e2e exclude covered by ActionChoiceTest::testNothingListedChangesNothing (phpunit)
 
 ### Requirement: A portal may restate the blocks of a page it shows (REQ-PGC-005)
 
