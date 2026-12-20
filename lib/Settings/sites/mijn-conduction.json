@@ -9,6 +9,7 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "conduction-new",
 		"headerVariant": "single",
@@ -548,6 +549,7 @@
 			"email": "info@conduction.nl"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{

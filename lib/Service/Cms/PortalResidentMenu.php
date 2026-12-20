@@ -48,7 +48,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -77,6 +77,12 @@ class PortalResidentMenu {
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// Only the declared groups: a contributed page the layout does not place is left
+		// out instead of standing under its app's own name (env-portal-match-1220).
+		if (($menu['onlyDeclared'] ?? false) === true) {
+			$projected['onlyDeclared'] = true;
+		}
 
 		// The menu in the header bar instead of beside the content, only when asked for.
 		if (($menu['inHeader'] ?? false) === true) {

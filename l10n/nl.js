@@ -4690,7 +4690,11 @@ OC.L10N.register(
         "Sentence without rows": "Zin zonder rijen",
         "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.": "Een verzamel- of detailblok: de rustige zin die het toont als het geen rijen heeft, in plaats van de standaardzin. De kaart blijft staan.",
         "Sentences without rows per language": "Zinnen zonder rijen per taal",
-        "The sentence without rows per page language, keyed by language code.": "De zin zonder rijen per paginataal, met de taalcode als sleutel."
+        "The sentence without rows per page language, keyed by language code.": "De zin zonder rijen per paginataal, met de taalcode als sleutel.",
+        "Closed portal": "Gesloten portaal",
+        "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.": "Of het portaal gesloten is voor bezoekers die niet zijn ingelogd: zij krijgen alleen de inlogpagina, de toegankelijkheidsverklaring en de pagina's waar de footermenu's naar linken. De start opent de inlogpagina, het hoofdmenu valt weg en de content-API weigert elke andere pagina. Voor een klantportaal dat het publiek niets te tonen heeft. Uit houdt het portaal open.",
+        "Only the declared groups": "Alleen de opgegeven groepen",
+        "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.": "Of de groepen die hier staan het hele menu van de eigen omgeving zijn: een bijgedragen pagina die ze niet plaatsen valt weg, in plaats van in een groep onder de eigen naam van de app te staan. Uit zet elke pagina die de groepen niet plaatsen erachter."
     },
     "nplurals=2; plural=(n != 1);"
 )

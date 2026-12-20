@@ -1459,6 +1459,7 @@ export default {
 				recordRows: this.recordRows,
 				layout: this.site?.residentMenu?.groups,
 				leaveOut: this.site?.residentMenu?.leaveOut,
+				onlyDeclared: this.site?.residentMenu?.onlyDeclared === true,
 				openTasks: this.openTasks,
 				locale: this.locale,
 				// From the menu's own chunk: this source is read only with it.

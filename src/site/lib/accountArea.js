@@ -271,10 +271,13 @@ function namedItemAt(items, route) {
  * @param {object|null} site The site shell.
  * @param {string} route The route on screen.
  * @return {string} The route to replace it with, or ''.
+ * A closed portal (`closed`) has no public start either.
+ *
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
 export function startRedirect(site, route) {
-	if (site?.startsInOwnArea !== true) {
+	if (site?.startsInOwnArea !== true && site?.closed !== true) {
 		return ''
 	}
 	return route === '/' || route === '' ? ACCOUNT_ROUTE : ''

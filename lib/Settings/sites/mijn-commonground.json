@@ -9,6 +9,7 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "commonground",
 		"headerVariant": "single",
@@ -500,6 +501,7 @@
 			"email": "support@commonground.nu"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{

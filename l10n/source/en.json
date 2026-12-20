@@ -4609,7 +4609,11 @@
         "Sentence without rows": "Sentence without rows",
         "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.": "A collection or detail block: the calm sentence it shows when it has no rows, instead of the standard one. The card stays.",
         "Sentences without rows per language": "Sentences without rows per language",
-        "The sentence without rows per page language, keyed by language code.": "The sentence without rows per page language, keyed by language code."
+        "The sentence without rows per page language, keyed by language code.": "The sentence without rows per page language, keyed by language code.",
+        "Closed portal": "Closed portal",
+        "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+        "Only the declared groups": "Only the declared groups",
+        "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them.": "Whether the groups declared here are the whole menu of the own area: a contributed page they do not place is left out instead of standing in a group under its app's own name. Off adds every page the groups do not place after them."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

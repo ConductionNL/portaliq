@@ -704,15 +704,19 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal object.
 	 *
-	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool}
+	 * A closed portal starts in its own area too: it has no public start at all.
+	 *
+	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool, closed: bool}
 	 *
 	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
 	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
 	private static function ownAreaFlags(array $portal): array {
 		return [
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
-			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true),
+			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true || ($portal['closed'] ?? false) === true),
+			'closed'            => (($portal['closed'] ?? false) === true),
 		];
 	}//end ownAreaFlags()
 
