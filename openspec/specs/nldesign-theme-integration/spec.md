@@ -214,6 +214,7 @@ per-portal choices (case types), and its route names the portal. The earlier
 - **GIVEN** a set whose text token fails AA on the page or footer surface
 - **WHEN** the administrator saves it
 - **THEN** the save is refused with the failing tokens and their ratios, and "Use it anyway" saves it
+- @e2e exclude covered by PortalThemeControllerTest::testARefusedSetIs422WithTheReason and PortalThemeControllerTest::testTheConfirmationIsPassedOn (phpunit)
 
 #### Scenario: An anonymous caller asks for the catalogue
 
@@ -223,6 +224,7 @@ per-portal choices (case types), and its route names the portal. The earlier
 
 The catalogue includes admin-uploaded custom sets. thematiq's own
 `CatalogController` is deliberately not public for that reason (09e6ffe).
+- @e2e exclude covered by PortalThemeControllerTest::testBothRoutesAreOpenToThePortalsOwnAdministratorsOnly and PortalThemeControllerTest::testAPortalTheCallerMayNotAdministerIs404AndNothingIsSaved (phpunit)
 
 ### Requirement: A link in a sentence MUST stay inline
 
