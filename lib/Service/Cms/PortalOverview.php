@@ -240,6 +240,8 @@ class PortalOverview {
 	private function keysOf(array $block, string $type): array {
 		return [
 			...$this->figures->wording(entry: $block, field: 'label'),
+			// What the block says without rows (env-portal-match-1220 C): `empty`, `empties` per language.
+			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
 		];

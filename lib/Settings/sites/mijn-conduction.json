@@ -940,6 +940,10 @@
 				"labels": {
 					"en": "Your environment"
 				},
+				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+				"empties": {
+					"en": "Your environment shows here as soon as we have set it up for you."
+				},
 				"display": "pairs",
 				"place": "main",
 				"opensRow": {
@@ -966,6 +970,10 @@
 				"label": "Open tickets",
 				"labels": {
 					"en": "Open tickets"
+				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
 				},
 				"display": "table",
 				"place": "main",
