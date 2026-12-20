@@ -116,3 +116,36 @@ test('mijn-conduction places or leaves out every stackiq client page: no raw app
 		'the environment page keeps out of the menu',
 	)
 })
+
+// An app the layout does not place never gets a tab of its own when the
+// portal declares its groups as the whole menu (onlyDeclared); without it the
+// page stands under the app's own name, as before.
+test('onlyDeclared leaves an unplaced app out of the menu', () => {
+	const menu = site.portal.residentMenu
+	assert.equal(menu.onlyDeclared, true)
+	const extra = {
+		app: 'newapp',
+		label: 'Newapp',
+		collections: [
+			{ id: 'things', label: 'Things', register: 'newapp', schema: 'thing' },
+		],
+		pages: [
+			{
+				id: 'things',
+				label: 'Things',
+				blocks: [{ type: 'collection', collection: 'things' }],
+			},
+		],
+	}
+	const nav = buildNav([STACKIQ, extra], t, {})
+	const titles = (only) =>
+		residentMenuGroups(nav, {
+			t,
+			hrefFor: (route) => route,
+			layout: menu.groups,
+			leaveOut: menu.leaveOut,
+			onlyDeclared: only,
+		}).map((group) => group.title)
+	assert.ok(!titles(true).includes('Newapp'), titles(true).join(', '))
+	assert.ok(titles(false).includes('Newapp'), titles(false).join(', '))
+})

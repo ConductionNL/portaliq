@@ -617,6 +617,12 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
 			? { form: 'email-link', authBase, portal: slug }
 			: {}),
 		href: modeHref(mode, { authBase, query }),
+		// The account's fields sit in the portal's own sign-in page, so every
+		// other link to this way leads there, never to the platform's staff
+		// login (env-portal-match-1220, board conduction/PtSignIn).
+		...(mode === 'nextcloud' && cards[mode]?.form === 'password'
+			? { inPage: true }
+			: {}),
 	}
 }
 

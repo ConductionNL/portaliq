@@ -4,8 +4,29 @@
   -->
 
 <template>
+	<!-- A block that wrote its own empty sentence keeps its card frame and
+	     heading and says that sentence (board conduction/PtHome 'Je
+	     omgeving', env-portal-match-1220 C); never "Select an item." on an
+	     overview that has no list to choose from. -->
+	<div
+		v-if="!row && !quietWhenEmpty && emptyText"
+		class="pq-detail pq-detail--empty"
+		:class="`pq-detail--${layout}`"
+		data-testid="detail-card-empty">
+		<div v-if="label" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+		</div>
+		<p class="utrecht-paragraph pq-detail__empty">
+			{{ emptyText }}
+		</p>
+	</div>
 	<p
-		v-if="!row && !quietWhenEmpty"
+		v-else-if="!row && !quietWhenEmpty"
 		class="utrecht-paragraph pq-detail__empty"
 		data-testid="detail-card-empty">
 		<em>{{ t('Select an item.') }}</em>
@@ -414,6 +435,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing while no row is selected: the table above already invites a choice. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** The block's own sentence for no record (blockLayout `empty`/`empties`), or '': then the card asks to select an item. */
+		emptyText: { type: String, default: '' },
 		/** The portal api. */
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */

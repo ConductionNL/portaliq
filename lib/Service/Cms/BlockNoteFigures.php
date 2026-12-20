@@ -70,6 +70,21 @@ final class BlockNoteFigures {
 	}//end counting()
 
 	/**
+	 * The reader of each part a count may carry.
+	 *
+	 * @return array<string, callable(mixed): (array<string, mixed>|null)> The readers by part.
+	 */
+	private function countReaders(): array {
+		return [
+			'where'   => $this->countWhere(...),
+			'since'   => $this->countSince(...),
+			'average' => $this->countAverage(...),
+			'mean'    => $this->countMean(...),
+			'within'  => $this->countWithin(...),
+		];
+	}//end countReaders()
+
+	/**
 	 * One count, or null when its name or a part is malformed.
 	 *
 	 * @param mixed $name  The placeholder name.
@@ -82,15 +97,8 @@ final class BlockNoteFigures {
 			return null;
 		}
 
-		$readers = [
-			'where'   => $this->countWhere(...),
-			'since'   => $this->countSince(...),
-			'average' => $this->countAverage(...),
-			'mean'    => $this->countMean(...),
-		];
-
 		$one = [];
-		foreach ($readers as $part => $reader) {
+		foreach ($this->countReaders() as $part => $reader) {
 			if (array_key_exists($part, $count) === false) {
 				continue;
 			}
@@ -168,6 +176,26 @@ final class BlockNoteFigures {
 
 		return ['from' => $part['from'], 'to' => $part['to']];
 	}//end countAverage()
+
+	/**
+	 * A count's `within` part: `{from, to, minutes}`, or null when malformed
+	 * (board conduction/PtTickets "Je afspraken": the share answered in time).
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 *
+	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 */
+	private function countWithin(mixed $part): ?array {
+		$moments = $this->countAverage(part: $part);
+		$minutes = ($part['minutes'] ?? null);
+		if ($moments === null || is_int($minutes) === false || $minutes < 1) {
+			return null;
+		}
+
+		return [...$moments, 'minutes' => $minutes];
+	}//end countWithin()
 
 	/**
 	 * A count's `mean` part: `{field}`, or null when malformed.

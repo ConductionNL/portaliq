@@ -9,6 +9,7 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "conduction-new",
 		"headerVariant": "single",
@@ -48,7 +49,6 @@
 			},
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Support · {organisationName}",
-				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
 				"actions": [
 					{
 						"action": "export",
@@ -71,8 +71,7 @@
 				],
 				"translations": {
 					"en": {
-						"eyebrow": "Support · {organisationName}",
-						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
+						"eyebrow": "Support · {organisationName}"
 					}
 				}
 			},
@@ -121,6 +120,7 @@
 			"--nldesign-website-account-greeting-band-padding-block-start": "6px",
 			"--nldesign-website-account-greeting-band-padding-block-end": "35px",
 			"--nldesign-website-account-greeting-band-overlap": "65px",
+			"--nldesign-website-account-greeting-band-motif-color": "#1b3a75",
 			"--nldesign-website-account-greeting-font-size": "36px",
 			"--nldesign-website-account-greeting-letter-spacing": "-0.02em",
 			"--conduction-logo-header-block-size": "36px",
@@ -144,6 +144,15 @@
 			"--nldesign-website-account-figure-border-radius": "10px",
 			"--nldesign-website-account-figure-row-gap": "8px",
 			"--nldesign-website-account-figure-label-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-aside-terms-columns": "2",
+			"--nldesign-website-account-aside-terms-gap": "16px",
+			"--nldesign-website-account-aside-terms-rule-width": "3px",
+			"--nldesign-website-account-aside-terms-rule-gap": "12px",
+			"--nldesign-website-account-aside-terms-label-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-account-aside-terms-label-font-size": "10px",
+			"--nldesign-website-account-aside-terms-label-letter-spacing": "0.08em",
+			"--nldesign-website-account-aside-terms-label-text-transform": "uppercase",
+			"--nldesign-website-account-aside-terms-value-font-size": "22px",
 			"--nldesign-website-account-figure-label-font-size": "11px",
 			"--nldesign-website-account-figure-label-font-weight": "500",
 			"--nldesign-website-account-figure-label-letter-spacing": "0.08em",
@@ -191,6 +200,9 @@
 		},
 		"texts": {
 			"en": {
+				"Je team bij Conduction": "Your team at Conduction",
+				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
+				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -444,12 +456,15 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?"
+					"lostPasswordLabel": "Vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
-				"title": "Inloggen op Mijn Conduction",
-				"intro": "Gebruik het account van je organisatie of je e-mailadres.",
+				"eyebrow": "Inloggen",
+				"title": "Log in op Mijn Conduction",
+				"intro": "Voor klanten van Conduction. Log in met je e-mailadres.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -458,17 +473,17 @@
 					"items": [
 						{
 							"title": "Zie wat er draait.",
-							"text": "Apps, versies, updates en uptime van je omgeving.",
+							"text": "Apps, versies en uptime van je omgeving.",
 							"icon": "ViewDashboardOutline"
 						},
 						{
 							"title": "Vraag hulp.",
-							"text": "Een ticket met een afspraak over de reactietijd, altijd zichtbaar.",
+							"text": "Elk ticket met een afspraak over de reactietijd.",
 							"icon": "MessageTextOutline"
 						},
 						{
 							"title": "Alles op papier.",
-							"text": "Contract, SLA, verwerkersovereenkomst en facturen in één map.",
+							"text": "Contract, SLA en facturen in één map.",
 							"icon": "FileDocumentOutline"
 						}
 					],
@@ -476,7 +491,19 @@
 						"ISO 27001",
 						"NEN 7510",
 						"Gehost in Nederland"
-					]
+					],
+					"motif": "hex-wave",
+					"layout": "fullBleed",
+					"wordmark": "Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Is je organisatie klant? Dan zet de beheerder van je organisatie je erbij, op de pagina Team. Of vraag het ons, dan regelen wij het.",
+					"link": {
+						"text": "Nog geen klant?",
+						"label": "Neem contact met ons op",
+						"href": "https://www.conduction.nl/contact/"
+					}
 				}
 			},
 			"translations": {
@@ -489,12 +516,15 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?"
+							"lostPasswordLabel": "Forgot it?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
-						"title": "Log in to Mijn Conduction",
-						"intro": "Use your organisation's account or your e-mail address.",
+						"eyebrow": "Sign in",
+						"title": "Sign in to Mijn Conduction",
+						"intro": "For Conduction clients. Sign in with your email address.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -503,17 +533,17 @@
 							"items": [
 								{
 									"title": "See what runs.",
-									"text": "Apps, versions, updates and uptime of your environment.",
+									"text": "Apps, versions and uptime of your environment.",
 									"icon": "ViewDashboardOutline"
 								},
 								{
 									"title": "Ask for help.",
-									"text": "A ticket with an agreed response time, always in view.",
+									"text": "Every ticket with an agreed response time.",
 									"icon": "MessageTextOutline"
 								},
 								{
 									"title": "Everything on paper.",
-									"text": "Contract, SLA, data processing agreement and invoices in one folder.",
+									"text": "Contract, SLA and invoices in one folder.",
 									"icon": "FileDocumentOutline"
 								}
 							],
@@ -521,7 +551,19 @@
 								"ISO 27001",
 								"NEN 7510",
 								"Hosted in the Netherlands"
-							]
+							],
+							"motif": "hex-wave",
+							"layout": "fullBleed",
+							"wordmark": "Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Is your organisation a client? Then your organisation's administrator adds you on the Team page. Or ask us and we'll set it up.",
+							"link": {
+								"text": "Not a client yet?",
+								"label": "Get in touch",
+								"href": "https://www.conduction.nl/contact/"
+							}
 						}
 					}
 				}
@@ -544,6 +586,7 @@
 			"email": "info@conduction.nl"
 		},
 		"residentMenu": {
+			"onlyDeclared": true,
 			"inHeader": true,
 			"groups": [
 				{
@@ -801,6 +844,7 @@
 			{
 				"type": "greeting",
 				"display": "band",
+				"motif": "hex-mesh",
 				"eyebrow": "{organisationName} · klant sinds {clientSince}",
 				"eyebrows": {
 					"en": "{organisationName} · client since {clientSince}"
@@ -872,19 +916,23 @@
 						"empties": {
 							"en": "No open invoices"
 						},
-						"note": "open facturen",
+						"note": "open facturen, excl. btw",
 						"notes": {
-							"en": "open invoices"
+							"en": "open invoices, excl. VAT"
 						},
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
+							"field": "netAmount",
+							"aggregate": "sum",
+							"decimals": 0,
+							"prefix": "€ ",
 							"where": {
-								"field": "status",
+								"field": "lifecycleState",
 								"in": [
-									"open",
-									"sent",
-									"overdue"
+									"issued",
+									"overdue",
+									"disputed"
 								]
 							}
 						}
@@ -934,6 +982,10 @@
 				"labels": {
 					"en": "Your environment"
 				},
+				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+				"empties": {
+					"en": "Your environment shows here as soon as we have set it up for you."
+				},
 				"display": "pairs",
 				"place": "main",
 				"opensRow": {
@@ -961,6 +1013,10 @@
 				"labels": {
 					"en": "Open tickets"
 				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
+				},
 				"display": "table",
 				"place": "main",
 				"limit": 5,
@@ -987,6 +1043,10 @@
 				"label": "Volgende stap",
 				"labels": {
 					"en": "Next step"
+				},
+				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
+				"empties": {
+					"en": "No maintenance is planned. As soon as something comes up, you see it here."
 				},
 				"display": "list",
 				"place": "aside",
@@ -1020,7 +1080,8 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
-						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7."
+						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
 					}
 				}
 			}
@@ -1063,6 +1124,10 @@
 							"labels": {
 								"en": "Open"
 							},
+							"sentence": "{count} open.",
+							"sentences": {
+								"en": "{count} open."
+							},
 							"in": [
 								"new",
 								"open",
@@ -1074,6 +1139,10 @@
 							"label": "Wacht op jou",
 							"labels": {
 								"en": "Waiting for you"
+							},
+							"sentence": "{count} wacht op je antwoord.",
+							"sentences": {
+								"en": "{count} waiting for your answer."
 							},
 							"in": [
 								"awaiting_customer"
@@ -1296,7 +1365,7 @@
 				"place": "aside",
 				"display": "rows",
 				"title": "Je afspraken",
-				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
+				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
 				"counts": {
 					"replyTime": {
 						"since": {
@@ -1307,6 +1376,17 @@
 							"from": "occurredAt",
 							"to": "firstResponseAt"
 						}
+					},
+					"onTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "firstResponseAt",
+							"minutes": 240
+						}
 					}
 				},
 				"link": {
@@ -1316,7 +1396,7 @@
 				"translations": {
 					"en": {
 						"title": "Your agreements",
-						"text": "First response | < 4 hours | Average {replyTime} this month\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
+						"text": "First response | < 4 hours | Average {replyTime} this month | {onTime}\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
 						"label": "Read the full SLA"
 					}
 				}
@@ -2102,6 +2182,19 @@
 						}
 					},
 					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2114,11 +2207,41 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-03"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
+								},
+								{
+									"label": "Organisatie",
+									"href": "#mc-team-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Je account"
@@ -2127,9 +2250,9 @@
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2138,12 +2261,43 @@
 					{
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
 						}
 					}
 				]
@@ -2172,6 +2326,19 @@
 						}
 					},
 					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-en-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2184,11 +2351,41 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-en-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-en-03"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
+								},
+								{
+									"label": "Organisation",
+									"href": "#mc-team-en-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Your account"
@@ -2197,9 +2394,9 @@
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2208,12 +2405,43 @@
 					{
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
 						}
 					}
 				]
@@ -2282,15 +2510,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-all",
+						"id": "mc-docs-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Facturen",
+							"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar."
+						}
+					},
+					{
+						"id": "mc-docs-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "Alle documenten",
-							"lede": "Nieuwste eerst.",
+							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2365,9 +2646,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
@@ -2436,15 +2723,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-en-all",
+						"id": "mc-docs-en-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Invoices",
+							"lede": "Payment term 30 days. By invoice, no direct debit.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet."
+						}
+					},
+					{
+						"id": "mc-docs-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "All documents",
-							"lede": "Newest first.",
+							"lede": "{count} documents, newest first",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2519,9 +2859,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]

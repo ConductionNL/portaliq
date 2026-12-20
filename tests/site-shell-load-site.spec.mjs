@@ -185,7 +185,11 @@ async function bootWith(answers, kept) {
 	const { reads, storage } = browser({ ...PORTAL, '/session': SESSION, ...answers }, kept)
 	const vm = shell()
 	await vm.loadSite()
-	const afterSession = reads.slice(reads.indexOf('/portal/api/session') + 1)
+	// The session is asked first, beside the portal read (closed-portal A5),
+	// so what the boot asks after it starts after both have answered.
+	const afterSession = reads.slice(
+		Math.max(reads.indexOf('/portal/api/session'), reads.indexOf('/api/content/contributions')) + 1,
+	)
 	return { vm, asked: afterSession, kept: { ...storage.items } }
 }
 
@@ -235,6 +239,51 @@ test('signed out, a kept invitation is held for after the sign-in', async () => 
 	assert.deepEqual(storage.items, KEPT)
 	assert.equal(vm.claimMessage.claimed, false)
 	assert.equal(vm.claimMessage.role, 'status')
-	assert.equal(reads.at(-1), '/portal/api/session', 'nothing is redeemed without a session')
+	assert.ok(
+		!reads.some((p) => [REDEEM, CONTACT, MANDATE].some((route) => p.endsWith(route))),
+		'nothing is redeemed without a session',
+	)
 	assert.deepEqual(vm.steps.map((s) => s[0]), ['watchIdle', 'applyDocumentTitle', 'trySilentSignIn'])
+})
+
+test('the session is asked first, beside the portal read', async () => {
+	const { reads } = browser({ ...PORTAL, '/session': 401 })
+	await shell().loadSite()
+	assert.equal(reads[0], '/portal/api/session', 'the session read starts before the portal read')
+})
+
+test('a closed portal reads no glossary or contributions for a visitor without a session', async () => {
+	const closed = { ...SITE, closed: true }
+	const { reads } = browser({ ...PORTAL, '/site': closed, '/session': 401 })
+	// The server inlines `closed` with the shell, so it is known before any read.
+	globalThis.window.PORTALIQ_SITE_CONFIG = { closed: true }
+	const vm = shell()
+	await vm.loadSite()
+	assert.equal(vm.sessionKnown, true)
+	assert.equal(vm.session, null)
+	assert.deepEqual(
+		reads.filter((p) => p.endsWith('/glossary') || p.endsWith('/contributions')),
+		[],
+		'nothing that only answers 401 is asked',
+	)
+	assert.equal(vm.skippedSignedOut, true)
+})
+
+test('a closed portal reads its glossary and contributions once there is a session', async () => {
+	const closed = { ...SITE, closed: true }
+	const { reads } = browser({
+		...PORTAL,
+		'/site': closed,
+		'/glossary': { terms: [{ term: 'SLA' }] },
+		'/contributions': { contributions: [{ app: 'pipelinq' }] },
+		'/session': SESSION,
+	})
+	const vm = shell()
+	await vm.loadSite()
+	assert.deepEqual(vm.glossary, [{ term: 'SLA' }])
+	assert.deepEqual(vm.contributions, [{ app: 'pipelinq' }])
+	assert.ok(
+		reads.indexOf('/api/content/contributions') > reads.indexOf('/portal/api/session'),
+		'the contributions are asked after the session',
+	)
 })

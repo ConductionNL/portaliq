@@ -1308,4 +1308,113 @@ class ContentControllerTest extends TestCase {
 
 		$this->assertSame('', $this->controller()->site()->getData()['registerUrl']);
 	}//end testAnAccountRouteWithoutAResidentGroupIsServedNoRegistrationAddress()
+
+
+	/**
+	 * A closed portal with a header menu and a footer that links to its privacy page.
+	 *
+	 * @return void
+	 */
+	private function closedPortal(): void {
+		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'closed' => true]);
+		$this->reader->method('menus')->willReturn(
+			[
+				['title' => 'Hoofdmenu', 'position' => 0, 'items' => [['link' => '/pakketten']]],
+				['title' => 'Over deze website', 'position' => 1, 'items' => [['link' => '/privacy']]],
+			]
+		);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn(null);
+	}//end closedPortal()
+
+
+	/**
+	 * A closed portal refuses a signed-out caller its start, server side.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	public function testAClosedPortalRefusesASignedOutCallerItsStart(): void {
+		$this->closedPortal();
+		$this->reader->expects($this->never())->method('page');
+
+		$response = $this->controller()->page(route: '/');
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame('authentication_required', $response->getData()['error']);
+		$this->assertSame(['public'], $response->getData()['authentication']['modes']);
+	}//end testAClosedPortalRefusesASignedOutCallerItsStart()
+
+
+	/**
+	 * The page its footer links to stays public, and is never kept by a shared cache.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	public function testAClosedPortalServesItsFooterPagesSignedOut(): void {
+		$this->closedPortal();
+		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/privacy']);
+
+		$response = $this->controller()->page(route: 'privacy');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('private, no-store', $response->getHeaders()['Cache-Control']);
+	}//end testAClosedPortalServesItsFooterPagesSignedOut()
+
+
+	/**
+	 * Signed out, a closed portal's menus are its footer and its page list its public pages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	public function testAClosedPortalShowsASignedOutCallerOnlyItsFooter(): void {
+		$this->closedPortal();
+		$this->reader->method('pages')->willReturn([['route' => '/'], ['route' => '/privacy']]);
+
+		$menus = $this->controller()->menus()->getData()['menus'];
+		$pages = $this->controller()->pages()->getData()['pages'];
+
+		$this->assertSame(['Over deze website'], array_column($menus, 'title'));
+		$this->assertSame([['route' => '/privacy']], $pages);
+	}//end testAClosedPortalShowsASignedOutCallerOnlyItsFooter()
+
+
+	/**
+	 * Signed out, the other content reads of a closed portal answer the gate's 401.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	public function testAClosedPortalRefusesASignedOutCallerItsGlossary(): void {
+		$this->closedPortal();
+
+		$this->assertSame(401, $this->controller()->glossary()->getStatus());
+	}//end testAClosedPortalRefusesASignedOutCallerItsGlossary()
+
+
+	/**
+	 * With a session the closed portal reads as an open one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	public function testAClosedPortalReadsAsOpenWithASession(): void {
+		$this->closedPortal();
+		$this->session = $this->createMock(BearerSessionResolver::class);
+		$this->session->method('resolveFromBearer')->willReturn(['sub' => 'client-1', 'trust' => 'low']);
+		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/']);
+
+		$controller = $this->controller(authorization: 'Bearer good');
+
+		$this->assertSame(200, $controller->page(route: '/')->getStatus());
+		$this->assertCount(2, $controller->menus()->getData()['menus']);
+	}//end testAClosedPortalReadsAsOpenWithASession()
+
 }//end class

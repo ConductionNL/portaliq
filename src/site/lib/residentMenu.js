@@ -276,7 +276,14 @@ const NAMES = new WeakMap()
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
-	const { t, hrefFor, layout = null, leaveOut = null, locale = '' } = menu
+	const {
+		t,
+		hrefFor,
+		layout = null,
+		leaveOut = null,
+		locale = '',
+		onlyDeclared = false,
+	} = menu
 	const ctx = menuContext(nav, menu)
 	// Left-out items go first: a name is only made distinct ("Mijn afspraken
 	// (Mijn project)") against an item that is still in the menu.
@@ -290,6 +297,7 @@ export function residentMenuGroups(nav, menu) {
 		t,
 		hrefFor,
 		locale,
+		onlyDeclared,
 	})
 }
 
@@ -824,10 +832,14 @@ export function withoutLeftOut(groups, leaveOut) {
  * @param {(key: string, vars?: object) => string} portal.t The translator.
  * @param {string} [portal.locale] The page language, for a group's `titles`.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
+ * @param {boolean} [portal.onlyDeclared] Whether the declared groups are the whole menu: an item they do not place is left out.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
-export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
+export function laidOut(
+	groups,
+	{ layout, t, hrefFor, locale = '', onlyDeclared = false },
+) {
 	if (!Array.isArray(layout) || layout.length === 0) {
 		return groups
 	}
@@ -844,7 +856,10 @@ export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 			})
 		}
 	})
-	return withRestOf(out, { groups, placed })
+	// A portal that declares its groups as the whole menu (`onlyDeclared`)
+	// leaves an item it does not place out, so no app tab stands under the
+	// app's own name.
+	return onlyDeclared === true ? out : withRestOf(out, { groups, placed })
 }
 
 /**

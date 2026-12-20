@@ -44,8 +44,10 @@
 				:name="residentName"
 				:href="mandatesHref" />
 			<!-- The ask for an e-mail address, in the content column and above
-			     the page heading, so it lines up with the page it is about. -->
-			<slot name="prompt" />
+			     the page heading, so it lines up with the page it is about. On
+			     the overview MijnHome places it itself, under the greeting band
+			     (board conduction/PtHome draws nothing above the band). -->
+			<slot v-if="!promptInHome" name="prompt" />
 			<p v-if="!sessionKnown" class="utrecht-paragraph" role="status">
 				{{ t('Loading…') }}
 			</p>
@@ -157,7 +159,11 @@
 					:api="api"
 					:t="t"
 					:locale="locale"
-					@navigate="$emit('navigate', $event)" />
+					@navigate="$emit('navigate', $event)">
+					<template #prompt>
+						<slot name="prompt" />
+					</template>
+				</component>
 				<p v-else class="utrecht-paragraph" role="status">
 					{{ t('Loading…') }}
 				</p>
@@ -208,7 +214,7 @@
 						data-testid="site-account-head-actions">
 						<button
 							v-for="button in headButtons"
-							:key="button.action + button.label"
+							:key="(button.action || button.route) + button.label"
 							type="button"
 							class="utrecht-button"
 							:class="[
@@ -220,7 +226,7 @@
 										button.tone === 'danger',
 								},
 							]"
-							@click="openHeadAction(button.action)">
+							@click="pressHeadButton(button)">
 							<!-- The button's icon (pageHeads `icon`, board
 							     conduction/PtTickets): decorative, the words
 							     carry the meaning. -->
@@ -576,6 +582,18 @@ export default {
 			)
 		},
 
+		/**
+		 * Whether the overview places the e-mail prompt itself (MijnHome's
+		 * `prompt` slot, under the greeting band). The placeholder a failed
+		 * load falls back to has no such slot, so the prompt then stays on top.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+		 */
+		promptInHome() {
+			return this.isHome && this.homeComponent !== PlaceholderPage
+		},
+
 		ownsHeading() {
 			return pageOwnsHeading(this.entry)
 		},
@@ -640,7 +658,9 @@ export default {
 				currentRoute: this.currentRoute,
 				// The head's button actions: an 'export' there is the
 				// table's export, drawn once (board conduction/PtTickets).
-				headActions: this.headButtons.map((button) => button.action),
+				headActions: this.headButtons
+					.map((button) => button.action)
+					.filter(Boolean),
 			}
 		},
 	},
@@ -687,6 +707,25 @@ export default {
 		 */
 		headIconPath(button) {
 			return headIconPath(button)
+		},
+
+		/**
+		 * A head button: one with a call to action opens it, one with only a
+		 * route opens that page of the site (board commonground/PtInvoices
+		 * "Pakket wijzigen" opens the order page).
+		 *
+		 * @param {{action: string, route?: string}} button The head button.
+		 * @return {void}
+		 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+		 */
+		pressHeadButton(button) {
+			if (button.action) {
+				this.openHeadAction(button.action)
+				return
+			}
+			if (button.route) {
+				this.$emit('navigate', button.route)
+			}
 		},
 
 		/**

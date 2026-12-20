@@ -11,14 +11,20 @@
 		data-testid="collection-table-loading">
 		{{ t('Loading…') }}
 	</p>
-	<p
+	<div
 		v-else-if="rows.length === 0"
-		class="utrecht-paragraph pq-collection-table__empty"
+		class="pq-collection-table__empty"
 		data-testid="collection-table-empty">
-		<em>{{
-			collection.kind === 'inbox' ? t('No messages.') : t('No items.')
-		}}</em>
-	</p>
+		<p class="utrecht-paragraph">{{ empty.text }}</p>
+		<p v-if="empty.action" class="utrecht-paragraph">
+			<a
+				class="utrecht-link"
+				:href="empty.action.href"
+				data-testid="collection-table-empty-action">
+				{{ empty.action.label }}
+			</a>
+		</p>
+	</div>
 	<div v-else class="pq-collection-table__scroll">
 		<!-- The sentence the collection declares above its rows (board zuidwaard/PtInvoices). -->
 		<p
@@ -287,6 +293,7 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { emptyState } from './emptyState.js'
 import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
 
@@ -357,6 +364,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What the table says without rows: the collection's own sentence and action, else a calm default.
+		 *
+		 * @return {{text: string, action: ({label: string, href: string}|null)}}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		empty() {
+			return emptyState(this.collection, this.t)
+		},
+
 		/**
 		 * The rows as list entries: title (else the first column's text), the
 		 * line under it, the amount and the status in words with its tone.

@@ -58,6 +58,7 @@
 						}">
 						<div
 							v-for="widget in piece.widgets"
+							:id="widget.id || null"
 							:key="widget.id || `${widget.gridX}-${widget.gridY}`"
 							class="pq-grid__cell"
 							:data-testid="`widget-${widget.id || widget.widgetKey}`"
@@ -108,10 +109,12 @@ import {
 	ownBand,
 	runsFor,
 } from '../lib/gridPlacement.js'
+import { wayLinkHref } from '../lib/wayLink.js'
 import {
 	SIGNED_IN_WIDGETS,
 	loaders as siteWidgetLoaders,
 } from '../widgets/loaders.js'
+import { sitePath } from './mijn/siteHref.js'
 
 /**
  * LOADED ON DEMAND, and that is a budget decision rather than a style one.
@@ -176,7 +179,7 @@ function waysIn(routes) {
 	return routes.map((r) => ({
 		id: r.key || r.mode,
 		label: r.label,
-		href: r.href,
+		href: wayLinkHref(r, sitePath('/mijn')),
 		// The kind, where the id does not say it (a demo way's id names its resident).
 		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
 		// What a card that lists the ways itself draws (board

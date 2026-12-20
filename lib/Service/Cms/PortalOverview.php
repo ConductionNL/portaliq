@@ -73,6 +73,14 @@ class PortalOverview {
 	];
 
 	/**
+	 * The patterns a block may draw, by block type: the hexagon raster on a
+	 * greeting band (board conduction/PtHome; Conduction only, set per portal).
+	 */
+	public const MOTIFS = [
+		'greeting' => ['hex-mesh'],
+	];
+
+	/**
 	 * The highest `limit` a block may give.
 	 */
 	public const MAX_LIMIT = 50;
@@ -210,6 +218,11 @@ class PortalOverview {
 			$out['display'] = $display;
 		}
 
+		$motif = ($block['motif'] ?? '');
+		if (in_array($motif, (self::MOTIFS[$type] ?? []), true) === true) {
+			$out['motif'] = $motif;
+		}
+
 		$place = ($block['place'] ?? '');
 		if (in_array($place, self::PLACES, true) === true) {
 			$out['place'] = $place;
@@ -240,6 +253,8 @@ class PortalOverview {
 	private function keysOf(array $block, string $type): array {
 		return [
 			...$this->figures->wording(entry: $block, field: 'label'),
+			// What the block says without rows (env-portal-match-1220 C): `empty`, `empties` per language.
+			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
 		];

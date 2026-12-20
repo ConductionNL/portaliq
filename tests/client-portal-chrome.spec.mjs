@@ -186,6 +186,36 @@ test('mijn-conduction starts in its own area', async () => {
 	assert.equal(startRedirect(null, '/'), '')
 })
 
+// Ruben, 20 Dec 2026: the bare address of a portal without a public start
+// stays `/`, signed out (the sign-in) and signed in (the overview); only a
+// move out of the own area, or an address that names a route, writes one.
+test('a portal without a public start keeps its bare address for the own area', async () => {
+	const { keepsStartAddress } = await import('../src/site/lib/accountArea.js')
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/mijn' }), true)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/mijn/tickets' }), true)
+	assert.equal(keepsStartAddress({ startsInOwnArea: true }, { bareAddress: true, route: '/mijn' }), true)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: false, route: '/mijn' }), false)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/toegankelijkheid' }), false)
+	assert.equal(keepsStartAddress({}, { bareAddress: true, route: '/mijn' }), false)
+	assert.equal(keepsStartAddress(null, { bareAddress: true, route: '/mijn' }), false)
+	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
+	const start = app.indexOf('replaceRoute(route) {')
+	const replace = app.slice(start, app.indexOf('replaceState', start))
+	assert.match(replace, /keepsStartAddress\(/, 'replaceRoute asks keepsStartAddress before it writes the address')
+})
+
+// A closed portal (closed-portal) has no public start: `/` opens the sign-in, and
+// both client portals are closed.
+test('a closed portal starts in its own area, and both client portals are closed', async () => {
+	const { startRedirect } = await import('../src/site/lib/accountArea.js')
+	assert.equal(startRedirect({ closed: true }, '/'), '/mijn')
+	assert.equal(startRedirect({ closed: true }, '/team'), '')
+	assert.equal(startRedirect({ closed: 1 }, '/'), '')
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.closed, true, `${site} is not closed`)
+	}
+})
+
 // Board commonground/PtFooter fills the footer's call to action (yellow, a
 // navy label, 700, 44px high); the designed footer reads that from the set's
 // tokens and, unset, keeps the outline in the footer's text colour.

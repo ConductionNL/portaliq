@@ -104,6 +104,16 @@
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
+				<!-- The share done in time as a bar (board conduction/PtTickets
+				     "Je afspraken"); only a meter that reads as a percentage. -->
+				<span
+					v-if="meterOf(row) !== null"
+					class="pq-block-note__row-meter"
+					role="img"
+					:aria-label="row.meter"
+					data-testid="mijn-block-note-row-meter"
+					><span :style="{ width: `${meterOf(row)}%` }"
+				/></span>
 				<small
 					v-if="row.note"
 					class="pq-block-note__row-note"
@@ -215,7 +225,7 @@
 
 <script>
 import icons from '../../lib/menuIcons.js'
-import { lineParts } from './blockNotes.js'
+import { lineParts, meterPercent } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -271,6 +281,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A row's meter as a percentage, or null: no bar.
+		 *
+		 * @param {{meter?: string}} row The row.
+		 * @return {number|null} The percentage.
+		 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+		 */
+		meterOf(row) {
+			return meterPercent(row.meter)
+		},
+
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its address.
@@ -373,14 +394,44 @@ export default {
 	font-weight: 600;
 }
 
+/* Terms stand in one column unless a set names more (board
+   conduction/PtTickets "Deze maand": two by two, each figure behind a rule
+   in the primary colour, its label small mono capitals). Every look is a
+   token (account-aside-terms-*); unset, the plain list as before. */
 .pq-block-note__terms {
 	display: grid;
-	gap: 0.75rem;
+	grid-template-columns: repeat(
+		var(--nldesign-website-account-aside-terms-columns, 1),
+		minmax(0, 1fr)
+	);
+	gap: var(--nldesign-website-account-aside-terms-gap, 0.75rem);
 	margin: 0;
 }
 
+.pq-block-note__term {
+	padding-inline-start: var(--nldesign-website-account-aside-terms-rule-gap, 0);
+	border-inline-start: var(--nldesign-website-account-aside-terms-rule-width, 0)
+		solid
+		var(
+			--nldesign-website-account-aside-terms-rule-color,
+			var(--nldesign-color-primary, currentColor)
+		);
+}
+
 .pq-block-note__term dt {
-	font-size: 0.875rem;
+	font-family: var(
+		--nldesign-website-account-aside-terms-label-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-aside-terms-label-font-size, 0.875rem);
+	letter-spacing: var(
+		--nldesign-website-account-aside-terms-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-aside-terms-label-text-transform,
+		none
+	);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
@@ -389,6 +440,7 @@ export default {
 
 .pq-block-note__term dd {
 	margin: 0;
+	font-size: var(--nldesign-website-account-aside-terms-value-font-size, inherit);
 	font-weight: 600;
 }
 
@@ -468,6 +520,25 @@ export default {
 .pq-block-note__rows li {
 	display: grid;
 	gap: 0.125rem;
+}
+
+/* A row's meter: a thin track with the share done in time (board
+   conduction/PtTickets "Je afspraken", 6px, cobalt on cobalt-100). */
+.pq-block-note__row-meter {
+	display: flex;
+	height: var(--nldesign-website-note-row-meter-height, 6px);
+	margin-block: 0.25rem 0.125rem;
+	background: var(
+		--nldesign-website-note-row-meter-track,
+		var(--nldesign-color-border-subtle, #dce3f0)
+	);
+}
+
+.pq-block-note__row-meter > span {
+	background: var(
+		--nldesign-website-note-row-meter-fill,
+		var(--nldesign-color-primary, currentColor)
+	);
 }
 
 /* A row's line under its head ("Gemiddeld 1u 40 deze maand"), small and

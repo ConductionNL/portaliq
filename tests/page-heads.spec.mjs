@@ -45,7 +45,12 @@ test('a head button may name an icon: a known name draws its path, anything else
 			t: {
 				actions: [
 					{ action: 'export', label: 'Exporteren', icon: 'Upload' },
-					{ action: 'createRequest', label: 'Nieuw ticket', icon: 'Plus', tone: 'primary' },
+					{
+						action: 'createRequest',
+						label: 'Nieuw ticket',
+						icon: 'Plus',
+						tone: 'primary',
+					},
 					{ action: 'a', label: 'A', icon: 'not-a-name' },
 					{ action: 'b', label: 'B', icon: 'Unknown' },
 				],
@@ -156,7 +161,13 @@ for (const [site, keys] of [
 			.pageHeads
 		assert.deepEqual(Object.keys(own), keys)
 		for (const head of Object.values(own)) {
-			assert.ok(head.lede && head.translations.en.lede)
+			// A head may leave the lede out when the page writes its own
+			// counted line under the title (PtTickets, #4784); a lede it
+			// does carry stands in both languages.
+			assert.equal(Boolean(head.lede), Boolean(head.translations?.en?.lede))
+			if (!head.lede) {
+				continue
+			}
 			assert.doesNotMatch(head.lede, formal)
 			assert.doesNotMatch(head.lede, /—/)
 		}
@@ -207,4 +218,51 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 		commonground['stackiq:clientEnvironments'].translations.en.eyebrow,
 		'Environment and apps',
 	)
+})
+
+test('a button without a call to action opens a page of the site by its route', () => {
+	assert.deepEqual(
+		headActions(
+			[
+				{
+					route: ' /bestellen ',
+					label: 'Pakket wijzigen',
+					labels: { en: 'Change package' },
+					tone: 'primary',
+				},
+				{ action: 'createRequest', route: '/bestellen', label: 'Ticket' },
+				{ route: 'https://example.com', label: 'Away' },
+				{ route: '//example.com', label: 'Protocol relative' },
+				{ route: 'javascript:alert(1)', label: 'Script' },
+				{ route: '/bestellen', label: ' ' },
+			],
+			'en',
+		),
+		[
+			{
+				action: '',
+				route: '/bestellen',
+				label: 'Change package',
+				tone: 'primary',
+			},
+			{ action: 'createRequest', label: 'Ticket', tone: 'secondary' },
+		],
+	)
+})
+
+test('mijn-commonground words Pakket wijzigen on its invoices head as a route to the order page', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const buttons = headActions(
+		site.portal.pageHeads['shillinq:salesInvoices'].actions,
+		'nl',
+	)
+	assert.deepEqual(buttons, [
+		{
+			action: '',
+			route: '/bestellen',
+			label: 'Pakket wijzigen',
+			tone: 'primary',
+		},
+	])
+	assert.ok(site.pages.some((page) => page.route === '/bestellen'))
 })

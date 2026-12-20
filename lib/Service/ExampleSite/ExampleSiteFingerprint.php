@@ -104,15 +104,17 @@ final class ExampleSiteFingerprint {
 	}//end hash()
 
 	/**
-	 * A value with the keys of every associative array sorted.
+	 * A value with the keys of every associative array sorted, so two values
+	 * that differ only in key order compare the same.
 	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return mixed
 	 *
 	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
-	private function canonical(mixed $value): mixed {
+	public function canonical(mixed $value): mixed {
 		if (is_array($value) === false) {
 			return $value;
 		}
