@@ -19,6 +19,7 @@ import {
 	addressAfterMove,
 	addressingOf,
 	addressOfRoute,
+	namesNoRoute,
 	routeOfLocation,
 	splitRoute,
 } from '../src/site/lib/siteAddress.js'
@@ -328,4 +329,33 @@ test('a move to a route with a query puts the query on the address, not in the r
 	)
 	assert.equal(splitRoute('/a').path, '/a')
 	assert.equal(splitRoute('?b=1').path, '/')
+})
+
+// A portal without a public start keeps its bare address (closed-portal): the
+// shell must tell the bare address from one that names a route, on both
+// addressings and whatever landing page the host gives the bare address.
+test('the bare address names no route; a page path or ?route= does', () => {
+	assert.equal(namesNoRoute(at('https://portal.example/'), AT_ROOT), true)
+	assert.equal(namesNoRoute(at('https://mijn.example/'), AT_ROOT_OWN_AREA), true)
+	assert.equal(
+		namesNoRoute(
+			at('https://cloud.example/index.php/apps/portaliq/site?portal=demo'),
+			LONG,
+		),
+		true,
+	)
+	assert.equal(namesNoRoute(at('https://portal.example/afval'), AT_ROOT), false)
+	assert.equal(
+		namesNoRoute(at('https://portal.example/?route=/mijn'), AT_ROOT),
+		false,
+	)
+	assert.equal(
+		namesNoRoute(
+			at(
+				'https://cloud.example/index.php/apps/portaliq/site?portal=demo&route=%2Fmijn',
+			),
+			LONG,
+		),
+		false,
+	)
 })
