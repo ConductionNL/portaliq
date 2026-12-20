@@ -157,6 +157,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** any served portal response
 - **WHEN** its headers are inspected
 - **THEN** `frame-ancestors` is never `*`
+- @e2e exclude covered by PortalPageControllerTest::testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin and PortalEmbedControllerTest::testTheFrameAncestorsComeFromThisFormsOwnList (phpunit)
 
 ### Requirement: A contribution MUST target a portal without changing the contract
 
