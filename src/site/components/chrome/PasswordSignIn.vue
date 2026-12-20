@@ -21,72 +21,131 @@
 		the platform then sent them to its own sign-in page). `/csrftoken` is
 		the fallback when that page carries none.
 	-->
-	<form
-		ref="form"
-		class="pq-password-signin"
-		method="post"
-		:action="loginAction"
-		data-testid="site-signin-password-form"
-		@submit="send">
-		<div class="pq-password-signin__field">
-			<label class="pq-password-signin__label" :for="`${id}-user`">{{
-				userLabel
-			}}</label>
-			<input
-				:id="`${id}-user`"
-				v-model="user"
-				class="pq-password-signin__input"
-				name="user"
-				type="text"
-				autocomplete="username"
-				autocapitalize="none"
-				spellcheck="false"
-				required
-				:placeholder="userPlaceholder || undefined"
-				data-testid="site-signin-password-user" />
-		</div>
-		<div class="pq-password-signin__field">
-			<label class="pq-password-signin__label" :for="`${id}-password`">{{
-				passwordLabel
-			}}</label>
-			<input
-				:id="`${id}-password`"
-				class="pq-password-signin__input"
-				name="password"
-				type="password"
-				autocomplete="current-password"
-				required
-				data-testid="site-signin-password-password" />
-		</div>
-		<input type="hidden" name="requesttoken" :value="token" />
-		<input type="hidden" name="redirect_url" :value="redirectUrl" />
-		<input type="hidden" name="timezone" :value="timezone" />
-		<input type="hidden" name="timezone_offset" :value="timezoneOffset" />
-		<div class="pq-password-signin__row">
-			<button
-				type="submit"
-				class="pq-password-signin__button"
-				:disabled="sending"
-				data-testid="site-account-signin-route"
-				data-mode="nextcloud">
-				{{ buttonLabel }}
-			</button>
-			<a
-				v-if="lostPasswordUrl"
-				class="utrecht-link pq-password-signin__lost"
-				:href="lostPasswordUrl"
-				data-testid="site-signin-lost-password">
-				{{ lostPasswordLabel }}
-			</a>
-		</div>
-		<p v-if="failed" class="pq-password-signin__error" role="alert">
-			{{ failedLabel }}
-		</p>
-	</form>
+	<div class="pq-password-signin-wrap">
+		<form
+			ref="form"
+			class="pq-password-signin"
+			method="post"
+			:action="loginAction"
+			data-testid="site-signin-password-form"
+			@submit="send">
+			<div class="pq-password-signin__field">
+				<label class="pq-password-signin__label" :for="`${id}-user`">{{
+					userLabel
+				}}</label>
+				<input
+					:id="`${id}-user`"
+					v-model="user"
+					class="pq-password-signin__input"
+					name="user"
+					type="text"
+					autocomplete="username"
+					autocapitalize="none"
+					spellcheck="false"
+					required
+					:placeholder="userPlaceholder || undefined"
+					data-testid="site-signin-password-user" />
+			</div>
+			<div class="pq-password-signin__field">
+				<label class="pq-password-signin__label" :for="`${id}-password`">{{
+					passwordLabel
+				}}</label>
+				<input
+					:id="`${id}-password`"
+					class="pq-password-signin__input"
+					name="password"
+					type="password"
+					autocomplete="current-password"
+					required
+					data-testid="site-signin-password-password" />
+			</div>
+			<input type="hidden" name="requesttoken" :value="token" />
+			<input type="hidden" name="redirect_url" :value="redirectUrl" />
+			<input type="hidden" name="timezone" :value="timezone" />
+			<input type="hidden" name="timezone_offset" :value="timezoneOffset" />
+			<div class="pq-password-signin__row">
+				<button
+					type="submit"
+					class="pq-password-signin__button"
+					:disabled="sending"
+					data-testid="site-account-signin-route"
+					data-mode="nextcloud">
+					{{ buttonLabel }}
+				</button>
+				<!-- The portal's own reset (client-password-reset-in-the-portal): a client never meets the platform's lost-password page. -->
+				<button
+					v-if="ownReset"
+					type="button"
+					class="utrecht-link pq-password-signin__lost"
+					:aria-expanded="resetting ? 'true' : 'false'"
+					data-testid="site-signin-lost-password"
+					@click="toggleReset">
+					{{ lostPasswordLabel }}
+				</button>
+				<a
+					v-else-if="lostPasswordUrl"
+					class="utrecht-link pq-password-signin__lost"
+					:href="lostPasswordUrl"
+					data-testid="site-signin-lost-password">
+					{{ lostPasswordLabel }}
+				</a>
+			</div>
+			<p v-if="failed" class="pq-password-signin__error" role="alert">
+				{{ failedLabel }}
+			</p>
+		</form>
+		<form
+			v-if="resetting"
+			class="pq-password-signin pq-password-signin--reset"
+			data-testid="site-signin-reset-form"
+			@submit.prevent="sendReset">
+			<p
+				v-if="resetSent"
+				class="pq-password-signin__note"
+				role="status"
+				data-testid="site-signin-reset-sent">
+				{{ resetSentLabel }}
+			</p>
+			<template v-else>
+				<div class="pq-password-signin__field">
+					<label class="pq-password-signin__label" :for="`${id}-reset`">{{
+						userLabel
+					}}</label>
+					<input
+						:id="`${id}-reset`"
+						v-model="resetEmail"
+						class="pq-password-signin__input"
+						name="email"
+						type="email"
+						autocomplete="email"
+						required
+						:placeholder="userPlaceholder || undefined"
+						data-testid="site-signin-reset-email" />
+				</div>
+				<div class="pq-password-signin__row">
+					<button
+						type="submit"
+						class="pq-password-signin__button"
+						:disabled="resetSending"
+						data-testid="site-signin-reset-send">
+						{{ resetButtonLabel }}
+					</button>
+				</div>
+				<p v-if="resetFailed" class="pq-password-signin__error" role="alert">
+					{{ failedLabel }}
+				</p>
+			</template>
+		</form>
+	</div>
 </template>
 
 <script>
-import { platformAddresses, requestTokenFromPage } from '../../lib/passwordSignIn.js'
+import {
+	platformAddresses,
+	requestReset,
+	requestTokenFromPage,
+	resetAddress,
+} from '../../lib/passwordSignIn.js'
 
 let counter = 0
 
@@ -107,6 +166,15 @@ export default {
 		buttonLabel: { type: String, default: 'Inloggen' },
 		lostPasswordUrl: { type: String, default: '' },
 		lostPasswordLabel: { type: String, default: 'Wachtwoord vergeten?' },
+		/** The reset form's button. */
+		resetButtonLabel: { type: String, default: 'Stuur een link' },
+		/** What the reset says once sent; it says nothing about whether the address has an account. */
+		resetSentLabel: {
+			type: String,
+			default:
+				'Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen.',
+		},
+
 		failedLabel: {
 			type: String,
 			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
@@ -121,10 +189,31 @@ export default {
 			token: '',
 			sending: false,
 			failed: false,
+			resetting: false,
+			resetEmail: '',
+			resetSending: false,
+			resetSent: false,
+			resetFailed: false,
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {{url: string, portal: string}} The portal's own reset, from the account route.
+		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 */
+		reset() {
+			return resetAddress(this.href)
+		},
+
+		/**
+		 * @return {boolean} Whether "Vergeten?" opens the portal's own reset.
+		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 */
+		ownReset() {
+			return this.reset.url !== ''
+		},
+
 		/**
 		 * @return {{login: string, token: string, redirect: string}} The platform's addresses.
 		 */
@@ -158,6 +247,37 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Open or close the reset form, carrying the address already typed.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 */
+		toggleReset() {
+			this.resetting = !this.resetting
+			if (this.resetting && this.resetEmail === '') {
+				this.resetEmail = this.user
+			}
+		},
+
+		/**
+		 * Ask the portal's own reset for a link.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+		 */
+		async sendReset() {
+			this.resetSending = true
+			this.resetFailed = false
+			const accepted = await requestReset({
+				...this.reset,
+				email: this.resetEmail.trim(),
+			})
+			this.resetSending = false
+			this.resetSent = accepted
+			this.resetFailed = !accepted
+		},
+
 		/**
 		 * The request token from the platform's sign-in page, else from `/csrftoken`.
 		 *

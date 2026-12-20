@@ -50,3 +50,49 @@ export function requestTokenFromPage(html) {
 		.replace(/&quot;/g, '"')
 		.replace(/&amp;/g, '&')
 }
+
+/**
+ * Where the portal's own reset posts ("Vergeten?"), found from the account
+ * route: the same auth edge, `identity/password-reset`, and the portal the
+ * route names. Empty when the route is not this app's account route on this
+ * host, so the form then falls back to the link it was given.
+ *
+ * @param {string} href The account route (`<root>/apps/portaliq/portal/api/session/nextcloud?portal=…`).
+ * @return {{url: string, portal: string}} The reset address and the portal.
+ * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ */
+export function resetAddress(href) {
+	const address = String(href || '')
+	const match = /^(\/(?!\/).*?)\/session\/nextcloud(?:\?(.*))?$/.exec(address)
+	if (!match) {
+		return { url: '', portal: '' }
+	}
+	const portal = new URLSearchParams(match[2] || '').get('portal') || ''
+	return { url: `${match[1]}/identity/password-reset`, portal }
+}
+
+/**
+ * Ask the portal's own reset for a set-password link. The answer says
+ * nothing about the address, so only a refused request is a failure.
+ *
+ * @param {{url: string, portal: string, email: string}} ask The reset address, the portal and the address as typed.
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @return {Promise<boolean>} True when the request was accepted.
+ * @spec openspec/changes/client-password-reset-in-the-portal/specs/portal-ways-in/spec.md#requirement-a-client-resets-the-password-from-the-portals-own-sign-in-page
+ */
+export async function requestReset({ url, portal, email }, fetchImpl = fetch) {
+	try {
+		const response = await fetchImpl(url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {
+				Accept: 'application/json',
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({ portal, email }),
+		})
+		return response.ok
+	} catch {
+		return false
+	}
+}

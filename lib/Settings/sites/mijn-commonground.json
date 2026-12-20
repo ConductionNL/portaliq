@@ -403,7 +403,9 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@gemeente.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Wachtwoord vergeten?"
+					"lostPasswordLabel": "Wachtwoord vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
 			},
 			"signInPage": {
@@ -442,7 +444,9 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@municipality.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot your password?"
+							"lostPasswordLabel": "Forgot your password?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
 					},
 					"signInPage": {
