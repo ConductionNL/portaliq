@@ -331,6 +331,7 @@ The toolbar SHALL put "Blok toevoegen" first as the primary button with a plus i
 #### Scenario: a lookup form 8 columns wide
 - **GIVEN** an `nlLookupForm` block 8 columns wide
 - **THEN** its card reads "Opzoekformulier" over "8 kolommen"
+- @e2e exclude covered by tests/page-editor-in-the-page.spec.mjs 'every NL Design System block in the example site has a name, and a card says its width' (node)
 
 #### Scenario: Blok toevoegen opens the picker
 - **GIVEN** a page open in the editor
