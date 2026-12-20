@@ -64,13 +64,8 @@ export function headActions(actions, locale) {
 		.map((one) => {
 			const labels = isObject(one.labels) ? one.labels : {}
 			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
-			const action = String(one.action || '').trim()
-			// Without a call to action a button may open a page of the site
-			// (board commonground/PtInvoices "Pakket wijzigen").
-			const route = action === '' ? headRoute(one.route) : ''
 			return {
-				action,
-				...(route !== '' ? { route } : {}),
+				...headTarget(one),
 				label: String(label || '').trim(),
 				tone: HEAD_ACTION_TONES.includes(one.tone) ? one.tone : 'secondary',
 				// A Material Design Icons name drawn before the words (board
@@ -85,6 +80,20 @@ export function headActions(actions, locale) {
 
 /** A path of the site: one slash first, no scheme, no spaces, at most 200 characters. */
 const HEAD_ROUTE = /^\/(?!\/)[^\s:]{0,199}$/
+
+/**
+ * What a head button opens: its call to action, else (board
+ * commonground/PtInvoices "Pakket wijzigen") the page of the site its route
+ * names.
+ *
+ * @param {object} one The button as given.
+ * @return {{action: string, route?: string}} The action, empty with a route or with neither.
+ */
+function headTarget(one) {
+	const action = String(one.action || '').trim()
+	const route = action === '' ? headRoute(one.route) : ''
+	return route !== '' ? { action, route } : { action }
+}
 
 /**
  * A head button's route: a path of the site, else empty.

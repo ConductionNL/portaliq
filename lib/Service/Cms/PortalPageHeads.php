@@ -155,19 +155,13 @@ class PortalPageHeads {
 			return null;
 		}
 
-		$action = $this->trimmed(value: ($one['action'] ?? null));
+		$target = $this->headTarget(one: $one);
 		$label  = $this->trimmed(value: ($one['label'] ?? null));
-		$route  = $this->headRoute(route: ($one['route'] ?? null));
-		if (($action === '' && $route === '') || $label === '') {
+		if ($target === null || $label === '') {
 			return null;
 		}
 
-		// A call to action wins; a button without one opens a page of the site.
-		$button = ['action' => $action, 'label' => $label];
-		if ($action === '') {
-			$button = ['route' => $route, 'label' => $label];
-		}
-
+		$button = array_merge($target, ['label' => $label]);
 		$labels = $this->headLabels(given: ($one['labels'] ?? null));
 		if ($labels !== []) {
 			$button['labels'] = $labels;
@@ -179,6 +173,30 @@ class PortalPageHeads {
 
 		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
 	}//end headAction()
+
+	/**
+	 * What a head button opens: the call to action it names, else the page
+	 * of the site its route names; null when it names neither.
+	 *
+	 * @param array<array-key, mixed> $one The button as stored.
+	 *
+	 * @return array<string, string>|null `['action' => name]`, `['route' => path]` or null.
+	 *
+	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 */
+	private function headTarget(array $one): ?array {
+		$action = $this->trimmed(value: ($one['action'] ?? null));
+		if ($action !== '') {
+			return ['action' => $action];
+		}
+
+		$route = $this->headRoute(route: ($one['route'] ?? null));
+		if ($route !== '') {
+			return ['route' => $route];
+		}
+
+		return null;
+	}//end headTarget()
 
 	/**
 	 * A head button's `route`: a path of the site (one slash first, no
