@@ -25,6 +25,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalAuthConfig;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\Cms\ClosedPortal;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -70,16 +71,21 @@ trait PublicContentGate {
 	 * or with `public`, is readable by anyone. The block is read by
 	 * PortalAuthConfig, the one reading every way in also uses.
 	 *
-	 * @param array<string, mixed> $portal The resolved portal.
+	 * @param array<string, mixed> $portal            The resolved portal.
+	 * @param bool                 $answersClosedPart Whether the read answers a closed portal's public part itself.
 	 *
 	 * @return JSONResponse|null A refusal, or null when the read may proceed.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-all-content-must-be-scoped-to-a-portal
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
 	 */
-	private function refuseUnlessPermitted(array $portal): ?JSONResponse {
+	private function refuseUnlessPermitted(array $portal, bool $answersClosedPart=false): ?JSONResponse {
 		$auth = PortalAuthConfig::fromPortal(portal: $portal);
-		if ($auth->readsPublicly() === true) {
+		// A closed portal refuses a caller without a session like a portal behind its
+		// sign-in, unless the read answers only the closed portal's public part itself.
+		$closed = ((new ClosedPortal())->isClosed(portal: $portal) === true && $answersClosedPart === false);
+		if ($auth->readsPublicly() === true && $closed === false) {
 			return null;
 		}
 
@@ -87,13 +93,19 @@ trait PublicContentGate {
 
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
+			if ($auth->readsPublicly() === true && $closed === false) {
+				return null;
+			}
+
 			// 401, not 404: the portal's presentation record already tells an
 			// anonymous caller it exists and how to sign in, and the modes are
 			// echoed so the renderer can offer that way in.
 			return $this->refusal(error: 'authentication_required', status: Http::STATUS_UNAUTHORIZED, modes: $modes);
 		}
 
-		if ((new SessionTrust())->trustSatisfies($subject['trust'] ?? null, $auth->minTrust()) === false) {
+		if ($auth->readsPublicly() === false
+			&& (new SessionTrust())->trustSatisfies($subject['trust'] ?? null, $auth->minTrust()) === false
+		) {
 			// A real session that is not assured enough. Distinct from 401:
 			// signing in again with the same means would loop.
 			return $this->refusal(error: 'insufficient_trust', status: Http::STATUS_FORBIDDEN, modes: $modes);
@@ -101,6 +113,24 @@ trait PublicContentGate {
 
 		return null;
 	}//end refuseUnlessPermitted()
+
+	/**
+	 * Whether this caller reads a closed portal without a session, and so sees only its
+	 * public part (the sign-in, the statement, the pages its footer links to).
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	private function readsClosedPortalSignedOut(array $portal): bool {
+		if ((new ClosedPortal())->isClosed(portal: $portal) === false) {
+			return false;
+		}
+
+		return ($this->session->resolveFromBearer($this->request->getHeader('Authorization')) === null);
+	}//end readsClosedPortalSignedOut()
 
 	/**
 	 * A refusal that names the portal's modes, so a renderer can offer the way in.

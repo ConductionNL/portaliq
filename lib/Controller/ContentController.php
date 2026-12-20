@@ -42,11 +42,13 @@ use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
 use OCA\Portaliq\Service\PortalLocales;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
+use OCA\Portaliq\Service\Cms\ClosedPortal;
 use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Publication\PublicationReportSwitch;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -292,17 +294,20 @@ class ContentController extends Controller {
 		return $this->forPermittedPortal(
 			portal: $portal,
 			answer: function (array $portal) use ($locale): JSONResponse {
-				return $this->publicJson(
-					payload: [
-						'menus' => $this->reader->menus(
-							portal: (string)$portal['slug'],
-							locale: $this->locale(portal: $portal, requested: $locale),
-							audience: $this->audience(),
-							defaultLocale: $this->defaultLocale(portal: $portal)
-						),
-					]
+				$menus = $this->reader->menus(
+					portal: (string)$portal['slug'],
+					locale: $this->locale(portal: $portal, requested: $locale),
+					audience: $this->audience(),
+					defaultLocale: $this->defaultLocale(portal: $portal)
 				);
-			}
+				if ($this->readsClosedPortalSignedOut(portal: $portal) === true) {
+					// A closed portal shows a signed-out caller no header menu, only its footer.
+					$menus = (new ClosedPortal())->footerMenus(menus: $menus);
+				}
+
+				return $this->publicJson(payload: ['menus' => $menus], portal: $portal);
+			},
+			answersClosedPart: true
 		);
 	}//end menus()
 
@@ -324,17 +329,23 @@ class ContentController extends Controller {
 		return $this->forPermittedPortal(
 			portal: $portal,
 			answer: function (array $portal) use ($locale): JSONResponse {
-				return $this->publicJson(
-					payload: [
-						'pages' => $this->reader->pages(
-							portal: (string)$portal['slug'],
-							locale: $this->locale(portal: $portal, requested: $locale),
-							audience: $this->audience(),
-							defaultLocale: $this->defaultLocale(portal: $portal)
-						),
-					]
+				$pages = $this->reader->pages(
+					portal: (string)$portal['slug'],
+					locale: $this->locale(portal: $portal, requested: $locale),
+					audience: $this->audience(),
+					defaultLocale: $this->defaultLocale(portal: $portal)
 				);
-			}
+				if ($this->readsClosedPortalSignedOut(portal: $portal) === true) {
+					$closed = new ClosedPortal();
+					$pages  = $closed->publicPages(
+						pages: $pages,
+						publicRoutes: $closed->publicRoutes(menus: $this->portalMenus(portal: $portal, locale: $locale))
+					);
+				}
+
+				return $this->publicJson(payload: ['pages' => $pages], portal: $portal);
+			},
+			answersClosedPart: true
 		);
 	}//end pages()
 
@@ -358,6 +369,11 @@ class ContentController extends Controller {
 			portal: $portal,
 			answer: function (array $portal) use ($route, $locale): JSONResponse {
 				$normalised = '/'.ltrim((string)($route ?? ''), '/');
+				$refusal    = $this->refuseClosedRoute(portal: $portal, route: $normalised, locale: $locale);
+				if ($refusal !== null) {
+					return $refusal;
+				}
+
 				$page = $this->reader->page(
 					portal: (string)$portal['slug'],
 					route: $normalised,
@@ -372,10 +388,60 @@ class ContentController extends Controller {
 					return $this->notFound();
 			}
 
-			return $this->publicJson(payload: $page);
-			}
+			return $this->publicJson(payload: $page, portal: $portal);
+			},
+			answersClosedPart: true
 		);
 	}//end page()
+
+
+	/**
+	 * The gate's 401 for a signed-out caller asking a closed portal for a page outside its
+	 * public part, else null.
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 * @param string               $route  The normalised route.
+	 * @param string|null          $locale The requested locale.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	private function refuseClosedRoute(array $portal, string $route, ?string $locale): ?JSONResponse {
+		if ($this->readsClosedPortalSignedOut(portal: $portal) === false) {
+			return null;
+		}
+
+		$closed = new ClosedPortal();
+		$public = $closed->publicRoutes(menus: $this->portalMenus(portal: $portal, locale: $locale));
+		if ($closed->isPublic(route: $route, publicRoutes: $public) === true) {
+			return null;
+		}
+
+		return $this->refusal(
+			error: 'authentication_required',
+			status: Http::STATUS_UNAUTHORIZED,
+			modes: PortalAuthConfig::fromPortal(portal: $portal)->modes()
+		);
+	}//end refuseClosedRoute()
+
+
+	/**
+	 * The portal's menus in the requested language, as an anonymous caller reads them.
+	 *
+	 * @param array<string, mixed> $portal The resolved portal.
+	 * @param string|null          $locale The requested locale.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function portalMenus(array $portal, ?string $locale): array {
+		return $this->reader->menus(
+			portal: (string)$portal['slug'],
+			locale: $this->locale(portal: $portal, requested: $locale),
+			audience: 'anonymous',
+			defaultLocale: $this->defaultLocale(portal: $portal)
+		);
+	}//end portalMenus()
 
 
 	/**
@@ -542,16 +608,17 @@ class ContentController extends Controller {
 	 *
 	 * @param string|null                                $portal Explicit portal slug; else resolved from the request.
 	 * @param Closure(array<string, mixed>): JSONResponse $answer The answer for the resolved, permitted portal.
+	 * @param bool                                       $answersClosedPart Whether the answer itself keeps a closed portal to its public part.
 	 *
 	 * @return JSONResponse
 	 */
-	private function forPermittedPortal(?string $portal, Closure $answer): JSONResponse {
+	private function forPermittedPortal(?string $portal, Closure $answer, bool $answersClosedPart=false): JSONResponse {
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
 		if ($resolved === null) {
 			return $this->notFound();
 		}
 
-		return ($this->refuseUnlessPermitted(portal: $resolved) ?? $answer($resolved));
+		return ($this->refuseUnlessPermitted(portal: $resolved, answersClosedPart: $answersClosedPart) ?? $answer($resolved));
 	}//end forPermittedPortal()
 
 
@@ -658,15 +725,19 @@ class ContentController extends Controller {
 	 * for five minutes (found on :8080, 02 Oct 2026). Anonymous visitors stay
 	 * cacheable.
 	 *
-	 * @param array $payload The response body.
+	 * @param array                $payload The response body.
+	 * @param array<string, mixed> $portal  The resolved portal, when the answer is one of its menus or pages.
 	 *
 	 * @return JSONResponse The response.
 	 *
 	 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
 	 */
-	private function publicJson(array $payload): JSONResponse {
+	private function publicJson(array $payload, array $portal=[]): JSONResponse {
 		$response = new JSONResponse($payload);
-		if ($this->audience() === 'anonymous' && $this->userSession->getUser() === null) {
+		// A closed portal answers a signed-out and a signed-in caller differently, so no
+		// shared cache may keep its answer for the next caller.
+		$closed = (new ClosedPortal())->isClosed(portal: $portal);
+		if ($closed === false && $this->audience() === 'anonymous' && $this->userSession->getUser() === null) {
 			$response->addHeader('Cache-Control', 'public, max-age=300, must-revalidate');
 			$response->addHeader('Vary', 'Accept-Language');
 

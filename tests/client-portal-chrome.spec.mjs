@@ -186,6 +186,18 @@ test('mijn-conduction starts in its own area', async () => {
 	assert.equal(startRedirect(null, '/'), '')
 })
 
+// A closed portal (closed-portal) has no public start: `/` opens the sign-in, and
+// both client portals are closed.
+test('a closed portal starts in its own area, and both client portals are closed', async () => {
+	const { startRedirect } = await import('../src/site/lib/accountArea.js')
+	assert.equal(startRedirect({ closed: true }, '/'), '/mijn')
+	assert.equal(startRedirect({ closed: true }, '/team'), '')
+	assert.equal(startRedirect({ closed: 1 }, '/'), '')
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.closed, true, `${site} is not closed`)
+	}
+})
+
 // Board commonground/PtFooter fills the footer's call to action (yellow, a
 // navy label, 700, 44px high); the designed footer reads that from the set's
 // tokens and, unset, keeps the outline in the footer's text colour.

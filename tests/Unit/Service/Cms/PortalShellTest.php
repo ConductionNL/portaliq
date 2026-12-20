@@ -487,6 +487,11 @@ class PortalShellTest extends TestCase {
 		$this->assertFalse(condition: $shell->project(portal: [])['startsInOwnArea']);
 		$this->assertFalse(condition: $shell->project(portal: ['startsInOwnArea' => 1])['startsInOwnArea']);
 		$this->assertTrue(condition: $shell->project(portal: ['startsInOwnArea' => true])['startsInOwnArea']);
+		// A closed portal has no public start either (closed-portal).
+		$this->assertFalse(condition: $shell->project(portal: [])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['startsInOwnArea']);
+		$this->assertFalse(condition: $shell->project(portal: ['closed' => 'yes'])['closed']);
 		// The greeting's wording reaches the site (greeting-punctuation-and-date-case).
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingComma']);
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingDateCapitalised']);

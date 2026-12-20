@@ -3903,6 +3903,12 @@
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
                         "default": true
                     },
+                    "closed": {
+                        "title": "Closed portal",
+                        "type": "boolean",
+                        "description": "Whether the portal is closed to visitors who are not signed in: they only get its sign-in, the accessibility statement and the pages its footer menus link to. The start opens the sign-in, the header menu is left out, and the content API refuses every other page. For a client portal with nothing to show the public. Off keeps the portal open.",
+                        "default": false
+                    },
                     "startsInOwnArea": {
                         "title": "Start in the own area",
                         "type": "boolean",

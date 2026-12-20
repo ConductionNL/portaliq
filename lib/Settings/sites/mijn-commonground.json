@@ -9,6 +9,7 @@
 		"organisation": "conduction",
 		"bindsDefaultOrganisation": true,
 		"status": "published",
+		"closed": true,
 		"kind": "site",
 		"theme": "commonground",
 		"headerVariant": "single",
