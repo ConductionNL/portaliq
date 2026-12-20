@@ -121,7 +121,8 @@ class SiteShell implements SiteShellInterface {
 				// the site fetch, where a quick visitor lost the landing.
 				'resolvedPortal' => $this->siteResolvedSlug(),
 				// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
-				'title' => $this->siteTitle(),
+				// Whether the serving portal is closed: see siteClosed().
+				...$this->siteTitleAndClosed(),
 				'signin' => $this->siteSignin(),
 				'portalNotices' => $this->sitePortalNotices(),
 				// How page addresses read on this host: at its root, or under
@@ -503,6 +504,36 @@ class SiteShell implements SiteShellInterface {
 
 		return (string)($portal['slug'] ?? '');
 	}//end siteResolvedSlug()
+
+	/**
+	 * Whether the serving portal is closed: only a literal true closes it, and
+	 * a request that resolves to no portal is not closed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosed(): bool {
+		return (($this->servingPortal()['closed'] ?? false) === true);
+	}//end siteClosed()
+
+	/**
+	 * The page config's title and closed flag.
+	 *
+	 * The closed flag is known before any read, so the renderer's first paint
+	 * on a closed portal is its sign-in ground, never the site chrome on its
+	 * way there (closed-portal A5).
+	 *
+	 * @return array{title: string, closed: bool}
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteTitleAndClosed(): array {
+		return [
+			'title'  => $this->siteTitle(),
+			'closed' => $this->siteClosed(),
+		];
+	}//end siteTitleAndClosed()
 
 	/**
 	 * The serving portal's display title, or '' when the request resolves to

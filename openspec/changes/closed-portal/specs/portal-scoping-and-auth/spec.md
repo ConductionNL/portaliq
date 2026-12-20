@@ -75,3 +75,23 @@ hexes gets them; mijn-conduction names it, mijn-commonground does not.
 - **GIVEN** the portal `mijn-commonground`, whose panel names no motif
 - **WHEN** a signed-out visitor opens the portal
 - **THEN** the panel holds no hex grid
+
+### Requirement: A closed portal paints once
+The page config the server inlines with the site shell SHALL carry `closed` for the serving portal.
+On a closed portal the site SHALL ask for the session first, beside the portal read, and SHALL show
+only a quiet ground (no site header, no site footer, no loading line) until the portal, the session,
+the route and the sign-in have loaded, so a visitor sees one first paint and one final layout:
+the sign-in when signed out, the signed-in page when signed in. A signed-out visitor of a closed
+portal SHALL NOT cause the glossary, contributions or editing-context reads; they are read once a
+session exists.
+
+#### Scenario: a signed-out visitor opens a closed portal
+- **GIVEN** the portal `mijn-conduction` with `closed: true`
+- **WHEN** a signed-out visitor opens `/`
+- **THEN** no site header, footer or "Loading…" line is on screen before the full-page sign-in
+- **AND** the browser sent no glossary, contributions or editing-context request
+
+#### Scenario: a signed-in client opens a closed portal
+- **GIVEN** the portal `mijn-conduction` with `closed: true`
+- **WHEN** a signed-in client opens `/`
+- **THEN** the sign-in is never on screen before the overview

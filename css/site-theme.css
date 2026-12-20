@@ -1994,6 +1994,25 @@ body:has(.pq-site) {
  * languages and legal links stand in one short row at the foot of the form
  * half.
  */
+/*
+ * A CLOSED PORTAL PAINTS ONCE (closed-portal A5). Until the site, the session
+ * and the route have settled the shell holds only the sign-in's ground: no
+ * header, no footer, no loading line. `visibility: hidden` also keeps what is
+ * hidden out of the accessibility tree; the root carries aria-busy meanwhile.
+ */
+.pq-site--closed-wait {
+	min-block-size: 100vh;
+	min-block-size: 100dvh;
+	background-color: var(
+		--nldesign-website-signin-ground,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
+}
+
+.pq-site--closed-wait > * {
+	visibility: hidden;
+}
+
 .pq-site--full-page-signin {
 	position: relative;
 	min-block-size: 100vh;

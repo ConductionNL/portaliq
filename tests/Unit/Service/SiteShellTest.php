@@ -161,7 +161,27 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('/b.css', $params['themeAppSheets']['bridge']);
 		$this->assertSame('tokens/dark/child', $params['themeAppSheets']['dark']);
 		$this->assertSame('/apps/nldesign/img/child.css.svg', $params['themeLogoUrl']);
+		$this->assertFalse($params['portalConfig']['closed']);
 	}//end testTemplateParamsForThemedPortal()
+
+	/**
+	 * The page config says a closed portal is closed before any read, and only a literal true
+	 * closes it; a request that resolves to no portal is not closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	public function testThePageConfigSaysWhetherThePortalIsClosed(): void {
+		[$closed] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true]);
+		$this->assertTrue($closed->templateParams()['portalConfig']['closed']);
+
+		[$truthy] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => 'yes']);
+		$this->assertFalse($truthy->templateParams()['portalConfig']['closed']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertFalse($none->templateParams()['portalConfig']['closed']);
+	}//end testThePageConfigSaysWhetherThePortalIsClosed()
 
 	/**
 	 * The template gets the serving portal's own tab icon (portal-identity-from-the-admin REQ-PIA-002).
