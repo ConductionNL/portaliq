@@ -14,11 +14,20 @@
 <template>
 	<div class="nl-own-people" data-testid="nl-own-people">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="people.length > 0">
+		<p
+			v-else-if="failed"
+			class="utrecht-paragraph"
+			data-testid="nl-own-people-failed">
+			{{ failedText }}
+		</p>
+		<!-- The card keeps its heading and line while the record names nobody
+		     yet, with a calm sentence in place of the list (board
+		     conduction/PtHome; never a blank card). -->
+		<template v-else-if="!loading">
 			<h2 v-if="label" class="utrecht-heading-2 pq-people__title">
-				{{ label }}
+				{{ tr(label) }}
 			</h2>
-			<ul class="pq-people">
+			<ul v-if="people.length > 0" class="pq-people">
 				<li
 					v-for="person in people"
 					:key="person.key"
@@ -46,18 +55,18 @@
 				</li>
 			</ul>
 			<p
-				v-if="note"
+				v-else-if="empty.trim()"
+				class="utrecht-paragraph pq-people__empty"
+				data-testid="nl-own-people-empty">
+				{{ tr(empty.trim()) }}
+			</p>
+			<p
+				v-if="note.trim()"
 				class="utrecht-paragraph pq-people__note"
 				data-testid="nl-own-people-note">
-				{{ note.trim() }}
+				{{ tr(note.trim()) }}
 			</p>
 		</template>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-people-failed">
-			{{ failedText }}
-		</p>
 	</div>
 </template>
 
@@ -85,6 +94,8 @@ export default {
 		field: { type: String, default: '' },
 		/** A line under the list ("Support bereikbaar, werkdagen 8:30 tot 17:30."). */
 		note: { type: String, default: '' },
+		/** The calm sentence while the record names nobody yet. */
+		empty: { type: String, default: '' },
 	},
 
 	computed: {
@@ -101,11 +112,21 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
 		 */
 		failedText() {
-			const language = this.mijn?.locale || this.locale
+			return this.tr('Not available right now.')
+		},
+
+		/**
+		 * The page's translator, the portal's own words first, so the
+		 * heading, the line and the empty sentence read in English mode.
+		 *
+		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-an-own-record-may-name-its-people-each-with-a-role-and-one-action
+		 */
+		tr() {
 			return mijnTranslator(
 				this.mijn?.t || null,
-				language,
-			)('Not available right now.')
+				this.mijn?.locale || this.locale,
+			)
 		},
 	},
 }
@@ -154,6 +175,7 @@ export default {
 }
 
 .pq-people__role,
+.pq-people__empty,
 .pq-people__note {
 	color: var(--utrecht-document-muted-color, inherit);
 	font-size: 0.875rem;
@@ -164,7 +186,12 @@ export default {
 	font-size: 0.875rem;
 }
 
+.pq-people__empty,
 .pq-people__note {
 	margin-block: 0.75rem 0;
+}
+
+.pq-people__empty {
+	margin-block-start: 0;
 }
 </style>
