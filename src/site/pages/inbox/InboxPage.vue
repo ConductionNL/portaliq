@@ -312,24 +312,13 @@
 								|| openRouteOf(chosen))
 						"
 						class="pq-inbox-split__actions">
-						<button
+						<DownloadButton
 							v-if="attachments(chosen).length > 0"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<a
 							v-if="openRouteOf(chosen)"
 							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
@@ -458,27 +447,16 @@
 					<div
 						v-if="splitConfig.endActions !== false"
 						class="pq-inbox-split__actions pq-inbox-split__actions--end">
-						<button
+						<DownloadButton
 							v-if="
 								splitConfig.downloadAtEnd === true
 								&& attachments(chosen).length > 0
 							"
-							type="button"
-							class="utrecht-button utrecht-button--primary-action"
-							:disabled="downloadingId === attachments(chosen)[0].id"
+							:label="tr('Download the attachment')"
+							:iconPath="splitConfig.downloadIconPath || ''"
+							:busy="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download-end"
-							@click="download(chosen, attachments(chosen)[0])">
-							<svg
-								v-if="splitConfig.downloadIconPath"
-								class="pq-inbox-split__button-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								focusable="false">
-								<path
-									:d="splitConfig.downloadIconPath"
-									fill="currentColor" /></svg
-							>{{ tr('Download the attachment') }}
-						</button>
+							@click="download(chosen, attachments(chosen)[0])" />
 						<button
 							v-if="
 								splitConfig.markUnread === true
@@ -762,6 +740,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import DownloadButton from '../../components/inbox/DownloadButton.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
@@ -830,6 +809,7 @@ export default {
 
 	components: {
 		BusyStatus,
+		DownloadButton,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),
 		// On demand: only a message that can be answered needs the form.
 		InboxReply: defineAsyncComponent(
