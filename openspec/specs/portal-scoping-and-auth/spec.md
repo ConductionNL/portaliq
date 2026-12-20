@@ -69,6 +69,7 @@ be re-checked periodically, and a removed record SHALL eventually unbind.
 - **GIVEN** a portal adding a domain owned by someone else
 - **WHEN** verification runs
 - **THEN** it fails and the binding stays inactive
+- @e2e exclude covered by PortalDomainVerifierTest::testAnotherPortalsTokenDoesNotVerify and PortalDomainVerifierTest::testADomainTheyDoNotListOrABadSlugIsRefused (phpunit)
 
 ### Requirement: Presentation MUST resolve per portal at runtime
 

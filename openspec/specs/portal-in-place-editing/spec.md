@@ -134,6 +134,7 @@ cacheable response, and SHALL keep answering an anonymous visitor with one.
 - **WHEN** they read a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: private, no-store`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadBySignedInNextcloudUserIsNeverCached")
+- @e2e exclude covered by ContentControllerTest::testAPageReadBySignedInNextcloudUserIsNeverCached (phpunit)
 
 #### Scenario: An anonymous visitor's page stays cacheable
 - **GIVEN** no Nextcloud session and no resident bearer

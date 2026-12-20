@@ -356,12 +356,14 @@ notice path".
 - **WHEN** a `portalMessage` with that key is written
 - **THEN** the dispatch is asked for app `pipelinq` only, so opencatalogi's contribution never sends it
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("app from the rule key")
+- @e2e exclude covered by PortalRecordChangeListenerTest::testAppFromTheRuleKey (phpunit)
 
 #### Scenario: portaliq's own message
 - **GIVEN** portaliq writes a change notice itself
 - **WHEN** the created event arrives
 - **THEN** nothing is dispatched a second time
 - test: PHPUnit `tests/Unit/Listener/PortalRecordChangeListenerTest.php` ("own message not dispatched twice")
+- @e2e exclude covered by PortalRecordChangeListenerTest::testOwnMessageNotDispatchedTwice (phpunit)
 
 ### Requirement: A receipt names the moment in words of the portal's language
 
