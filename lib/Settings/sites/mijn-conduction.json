@@ -192,6 +192,9 @@
 		},
 		"texts": {
 			"en": {
+				"Je team bij Conduction": "Your team at Conduction",
+				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
+				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -1034,7 +1037,8 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
-						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7."
+						"note": "Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
 					}
 				}
 			}
