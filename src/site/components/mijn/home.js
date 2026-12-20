@@ -166,10 +166,11 @@ export const OVERVIEW_OWN_BLOCKS = [
  *
  * @param {Array<object>|null} overview The portal's `overview`.
  * @param {Array<object>|null} contributions The contributions aggregate.
+ * @param {string} locale The page language (`nl`, `en-GB`); each block's heading reads in it.
  * @return {Array<{key: string, block: object, contribution: object|null}>|null} The blocks, or null.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
  */
-export function declaredOverviewOf(overview, contributions) {
+export function declaredOverviewOf(overview, contributions, locale = '') {
 	if (!Array.isArray(overview) || overview.length === 0) {
 		return null
 	}
@@ -178,7 +179,28 @@ export function declaredOverviewOf(overview, contributions) {
 			.filter((contribution) => typeof contribution?.app === 'string')
 			.map((contribution) => [contribution.app, contribution]),
 	)
-	return overview.map((block, i) => overviewItem(block, i, byApp)).filter(Boolean)
+	return overview
+		.map((block, i) => overviewItem(blockIn(block, locale), i, byApp))
+		.filter(Boolean)
+}
+
+/**
+ * A block of the declared overview with its heading in the page language:
+ * `labels[locale]` or `labels[lang]` when the portal wrote one, else its own `label` (board
+ * conduction/PtHome in English: "Your environment", not "Je omgeving").
+ *
+ * @param {object} block One block as declared.
+ * @param {string} locale The page language.
+ * @return {object} The block, its `label` in that language.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+export function blockIn(block, locale) {
+	const lang = String(locale || '').split('-')[0]
+	const own = block?.labels?.[locale] || block?.labels?.[lang]
+	if (!lang || typeof own !== 'string' || own.trim() === '') {
+		return block
+	}
+	return { ...block, label: own.trim() }
 }
 
 /**

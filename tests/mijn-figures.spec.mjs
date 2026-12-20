@@ -117,6 +117,23 @@ test('a declared overview keeps its order and drops an app that does not contrib
 	assert.equal(declaredOverviewOf([], contributions), null)
 })
 
+test('a declared overview block heads in the page language (env-portal-match-1220 B)', async () => {
+	const { declaredOverviewOf, blockIn } = await import('../src/site/components/mijn/home.js')
+	const contributions = [{ app: 'stackiq' }]
+	const overview = [{
+		type: 'detail',
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+		label: 'Je omgeving',
+		labels: { en: 'Your environment' },
+	}]
+	assert.equal(declaredOverviewOf(overview, contributions, 'en-GB')[0].block.label, 'Your environment')
+	assert.equal(declaredOverviewOf(overview, contributions, 'nl')[0].block.label, 'Je omgeving')
+	assert.equal(declaredOverviewOf(overview, contributions)[0].block.label, 'Je omgeving')
+	assert.equal(blockIn({ label: 'Tickets', labels: { en: '  ' } }, 'en').label, 'Tickets')
+	assert.equal(blockIn(null, 'en'), null)
+})
+
 test('a figure reads the collection of the app it names, or nothing', async () => {
 	const { figureCollectionOf } = await import('../src/site/components/mijn/figures.js')
 	const requests = { id: 'clientRequests', endpoint: '/x' }

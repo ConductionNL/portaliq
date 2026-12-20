@@ -565,6 +565,7 @@ export default {
 			return declaredOverviewOf(
 				this.portal?.overview,
 				this.contributions?.contributions,
+				this.locale,
 			)
 		},
 
