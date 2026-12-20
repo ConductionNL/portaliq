@@ -18,6 +18,7 @@ there until the React portal is deleted, and its node test SHALL read it from
 the new path.
 
 #### Scenario: A moved library keeps its test green
+@e2e exclude covered by tests/row-action.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** `src/portal/lib/rowAction.js` moved to `src/shared/rowAction.js`
 - **WHEN** `npm run check:specs` runs
 - **THEN** `tests/row-action.spec.mjs` reads the new path and passes
@@ -75,6 +76,7 @@ first signed-out load of a browser session, and never after a sign-out, an
 inactivity sign-out or a failed sign-in.
 
 #### Scenario: No second attempt after signing out
+@e2e exclude covered by tests/idle-session.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** silent sign-in is on and the resident signed out
 - **WHEN** they load the site again in the same tab
 - **THEN** the site does not navigate to the silent sign-in address
@@ -142,6 +144,7 @@ The site SHALL render every string through one translator for the site's locale
 to the English source, never to an empty string.
 
 #### Scenario: English portal
+@e2e exclude covered by tests/message-box-channel.spec.mjs, tests/open-record.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a portal whose locale is `en`
 - **WHEN** a signed-in screen renders
 - **THEN** no Dutch literal from the shell appears on it
@@ -167,6 +170,7 @@ branch switcher in the header. A restricted session SHALL show its branch as
 text. A refused choice SHALL say "That branch could not be chosen."
 
 #### Scenario: Narrowing to a branch
+@e2e exclude covered by tests/branch-choice.spec.mjs, tests/branch-in-effect.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a company session with two branches
 - **WHEN** the user picks one
 - **THEN** the session bearer names that branch and the lists read again
@@ -204,6 +208,7 @@ The site SHALL render one contribution page's ordered blocks: `richText`,
 collection. An unknown block type SHALL render nothing.
 
 #### Scenario: A page with a table and a form
+@e2e exclude covered by tests/attached-actions.spec.mjs, tests/my-dossiers.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a contribution page with a `collection` block and an `action` block for a create action
 - **WHEN** the resident opens it
 - **THEN** the table and the form both show
@@ -217,6 +222,7 @@ formatter, else the row keys. Rows SHALL be selectable with the keyboard. Only
 `type: update` and endpoint row actions SHALL appear as row buttons.
 
 #### Scenario: Keyboard selection
+@e2e exclude covered by tests/collection-table-keyboard.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a table with three rows
 - **WHEN** the resident moves to the second row and presses Enter
 - **THEN** that row opens in the detail block
@@ -243,6 +249,7 @@ download, its proposals with a propose-change action, its item list, its
 attached actions and its timeline.
 
 #### Scenario: Downloading a file
+@e2e exclude covered by tests/my-dossiers.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a record with one file
 - **WHEN** the resident downloads it
 - **THEN** the file arrives through `/portal/api` with their bearer
@@ -267,6 +274,7 @@ The timeline SHALL list the entries the contributing app returned, in its order,
 adding and filtering nothing.
 
 #### Scenario: A case history
+@e2e exclude covered by tests/case-timeline.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a case whose collection declares a timeline with two entries
 - **WHEN** the resident opens the case
 - **THEN** both entries show under the timeline label
@@ -280,6 +288,7 @@ item that is no longer public, and offer remove per item when a remove action is
 declared.
 
 #### Scenario: Removing one item
+@e2e exclude covered by tests/my-dossiers.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a dossier with two items and a remove action
 - **WHEN** the resident removes one
 - **THEN** one item remains
@@ -294,6 +303,7 @@ collection with the record selected. A record not in the resident's list SHALL
 say so and show nothing of it.
 
 #### Scenario: A mail link while signed out
+@e2e exclude covered by tests/open-record.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a signed-out resident following a notification link with `#open=`
 - **WHEN** they sign in
 - **THEN** the record's page opens with the record selected
@@ -319,6 +329,7 @@ On submit the form SHALL create the record without its file fields, then upload
 each picked file to it, and report a partial failure in words.
 
 #### Scenario: One upload fails
+@e2e exclude covered by tests/schema-form-file-field.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a form with two files where the second upload fails
 - **WHEN** the resident submits
 - **THEN** the record exists and the message names the failed file
@@ -356,6 +367,7 @@ on confirm, show the outcome, and show the answer's link when it has one. It
 SHALL show only on rows its `rowWhen` names.
 
 #### Scenario: Pay a contribution
+@e2e exclude covered by tests/row-action.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a voluntary contribution row with "Pay now"
 - **WHEN** the guardian presses it
 - **THEN** a confirm step says the contribution is voluntary and nothing is sent yet
@@ -369,6 +381,7 @@ portaliq, follow a checked redirect, and otherwise show the translated answer.
 The answer SHALL clear when the resident moves to another screen.
 
 #### Scenario: An answer with no redirect
+@e2e exclude covered by tests/row-action.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** an endpoint action whose leaf app answers with a message
 - **WHEN** the resident runs it
 - **THEN** the message shows in a status region on that page
@@ -381,6 +394,7 @@ The detail block SHALL show one button per attached action, open its fields, and
 forward them through the row-action route with `actionApp`.
 
 #### Scenario: Ask a question about a dossier
+@e2e exclude covered by tests/attached-actions.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a dossier with pipelinq's attached question action
 - **WHEN** the resident fills it in and sends it
 - **THEN** the forward names pipelinq as `actionApp`
@@ -394,6 +408,7 @@ only after it is shown. The decline dialog SHALL ask why and keep the dialog
 open with the answer when refused.
 
 #### Scenario: Declining with a reason
+@e2e exclude covered by tests/signing-dialog.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a document awaiting signature
 - **WHEN** the resident declines with a reason
 - **THEN** the reason is forwarded and the outcome shows
@@ -407,6 +422,7 @@ mark read, the message-box delivery state, "Open" for a record link and "View
 task" for a task link.
 
 #### Scenario: Marking a message read
+@e2e exclude covered by tests/message-box-channel.spec.mjs, tests/translated-message-notice.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** one unread message
 - **WHEN** the resident marks it read
 - **THEN** the unread count in the menu drops by one
@@ -421,6 +437,7 @@ transport that really delivers is bound, and the message
 box channel when the organisation offers it.
 
 #### Scenario: Turning off e-mail for one kind
+@e2e exclude covered by tests/message-box-channel.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** the settings open
 - **WHEN** the resident unticks e-mail for one kind and saves
 - **THEN** the saved preferences carry that change only
@@ -434,6 +451,7 @@ that writes `messageLanguage`, and show a translated message with its notice.
 It SHALL show only when the guardian takes part in a thread.
 
 #### Scenario: Switching to English
+@e2e exclude covered by tests/news-item-translation.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a thread in Dutch
 - **WHEN** the guardian picks English
 - **THEN** messages show their English translation with the AI notice
@@ -458,6 +476,7 @@ A translated text SHALL show the translation, then a notice "Translated by AI
 from Dutch" in an `aside` landmark, with a way to read the original.
 
 #### Scenario: Reading the original
+@e2e exclude covered by tests/translated-message-notice.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a translated message
 - **WHEN** the reader asks for the original
 - **THEN** the Dutch text shows
@@ -483,6 +502,7 @@ the question screen with a countdown, every question type, and the released
 result, through the collection's five endpoint actions.
 
 #### Scenario: Time runs out
+@e2e exclude covered by tests/timed-task.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** an attempt with ten seconds left
 - **WHEN** the clock reaches zero
 - **THEN** the saved answers are submitted and the screen says so
@@ -497,6 +517,7 @@ removal. A `#confirm-email=` fragment SHALL be read once and confirmed. A
 session without an e-mail address SHALL see a dismissible prompt.
 
 #### Scenario: Confirming an e-mail address
+@e2e exclude covered by tests/account-page.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a confirmation link
 - **WHEN** the resident opens it
 - **THEN** the site says "Your e-mail address is confirmed."
@@ -510,6 +531,7 @@ business user, read when the screen opens, with an empty and an unavailable
 state.
 
 #### Scenario: No source configured
+@e2e exclude covered by tests/registered-details.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** an instance with no BRP source
 - **WHEN** the resident opens "My details"
 - **THEN** the screen says the details are unavailable
@@ -535,6 +557,7 @@ first, mark closed cases, and open a case on its app's page with the case
 selected, also when read under a mandate.
 
 #### Scenario: Opening a case
+@e2e exclude covered by tests/my-cases-page.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a case from dossiq in "My cases"
 - **WHEN** the resident opens it
 - **THEN** dossiq's case page opens with that case selected
@@ -548,6 +571,7 @@ kept for the session, applied to "My cases" and every case screen. A refusal
 SHALL NOT forget the mandates.
 
 #### Scenario: Switching to a mandate
+@e2e exclude covered by tests/my-cases-acting-for.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a resident holding one mandate
 - **WHEN** they choose to act for it
 - **THEN** "My cases" lists the cases read under that mandate
@@ -561,6 +585,7 @@ it allows, add a document, show documents grouped decision first, and download
 them.
 
 #### Scenario: Adding a document
+@e2e exclude covered by tests/case-documents-screen.spec.mjs, tests/case-type-portal-header.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** a case that allows adding documents
 - **WHEN** the citizen adds one
 - **THEN** it shows under "what you sent"
@@ -574,6 +599,7 @@ that explains what withdrawing means, asks an optional reason, and sends nothing
 until confirmed.
 
 #### Scenario: Cancelling the withdrawal
+@e2e exclude covered by tests/case-withdraw-screen.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** the confirm step open
 - **WHEN** the citizen cancels
 - **THEN** nothing is sent and focus returns to the withdraw button
@@ -606,6 +632,7 @@ boot when registration fails.
 - @e2e exclude covered by tests/service-worker.spec.mjs 'a browser that refuses service workers does not stop the site' (node)
 
 #### Scenario: The allowed scope covers the registered scope
+@e2e exclude covered by tests/service-worker.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** portaliq installed in `apps/` or in `custom_apps/`, reached with or without `index.php`, under any web root
 - **WHEN** the site registers the worker with scope `<route root>/`
 - **THEN** the worker's `Service-Worker-Allowed` header SHALL name that same route root, read off the address the worker was requested on, never the app's file path (`/custom_apps/portaliq/`)
@@ -631,6 +658,7 @@ or the React portal, render the form or its refusal in words, and report its
 height to the host page.
 
 #### Scenario: A refused embed still has a height
+@e2e exclude covered by tests/embed-copy.spec.mjs, tests/embed-height.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
 - **GIVEN** an embed request from an origin the portal does not allow
 - **WHEN** the frame renders
 - **THEN** it shows the refusal and reports a height above zero

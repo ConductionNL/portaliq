@@ -89,6 +89,7 @@ offer "Something wrong at this address?". An unbound link SHALL NOT render.
 - @e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (node)
 
 #### Scenario: No binding, no link
+@e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (an unbound portal renders no link).
 @e2e exclude Same reason; tests/Unit/Service/Identity/PortalRegisteredDetailsLinksTest.php::testAnUnboundOrUnpublishedFormGivesNoLink and tests/registered-details.spec.mjs cover it.
 - **GIVEN** a portal with no correction form bound
 - **WHEN** a resident opens "My details"
@@ -116,6 +117,7 @@ When the portal names a published form for address investigations, the address b
 - **THEN** the address investigation form opens with their address filled in
 
 #### Scenario: No form configured
+@e2e exclude covered by tests/registered-details.spec.mjs 'site: a bound correction form is a link, and an unbound one is not there' (no investigation form, no link).
 - **WHEN** the portal names no address investigation form
 - **THEN** the address block shows no "Something wrong at this address?" link
 
