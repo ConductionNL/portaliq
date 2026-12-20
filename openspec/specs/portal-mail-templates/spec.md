@@ -20,6 +20,7 @@ The admin screen E-mailsjablonen SHALL list one row per template key with its su
 #### Scenario: Back to the default
 - **WHEN** the admin chooses "Standaardtekst terugzetten"
 - **THEN** the stored template is removed and the default text is sent again
+- @e2e exclude covered by tests/mail-template-editing.spec.mjs 'Back to the default text removes the stored row only after the admin confirms' (node)
 
 ### Requirement: A template accepts only its own variables and no record content (REQ-PMT-002)
 
@@ -28,6 +29,7 @@ Saving a template with a variable its key does not declare SHALL be refused with
 #### Scenario: An unknown variable
 - **WHEN** an admin saves the status mail with `{besluit}`
 - **THEN** the save is refused with "Onbekende variabele: {besluit}"
+- @e2e exclude covered by tests/mail-template-editing.spec.mjs 'a text with an unknown variable is refused with its name and not stored' (node)
 
 ### Requirement: Every sent mail is logged and a failed one can be sent again (REQ-PMT-003)
 

@@ -489,6 +489,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
 		$this->assertSame(52, $report['types']['page']['created']);
 		$this->assertSame('Onze home', $this->rows['page']['mine-home']['title']);
+		$this->assertSame(['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'], $this->rows['portal']['mine']);
 
 		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 		$this->assertSame('kept-not-ours', $removed['portal']);

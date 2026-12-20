@@ -155,13 +155,13 @@ class PortalPageHeads {
 			return null;
 		}
 
-		$action = $this->trimmed(value: ($one['action'] ?? null));
+		$target = $this->headTarget(one: $one);
 		$label  = $this->trimmed(value: ($one['label'] ?? null));
-		if ($action === '' || $label === '') {
+		if ($target === null || $label === '') {
 			return null;
 		}
 
-		$button = ['action' => $action, 'label' => $label];
+		$button = array_merge($target, ['label' => $label]);
 		$labels = $this->headLabels(given: ($one['labels'] ?? null));
 		if ($labels !== []) {
 			$button['labels'] = $labels;
@@ -173,6 +173,51 @@ class PortalPageHeads {
 
 		return array_merge($button, $this->headIcon(icon: ($one['icon'] ?? null)));
 	}//end headAction()
+
+	/**
+	 * What a head button opens: the call to action it names, else the page
+	 * of the site its route names; null when it names neither.
+	 *
+	 * @param array<array-key, mixed> $one The button as stored.
+	 *
+	 * @return array<string, string>|null `['action' => name]`, `['route' => path]` or null.
+	 *
+	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 */
+	private function headTarget(array $one): ?array {
+		$action = $this->trimmed(value: ($one['action'] ?? null));
+		if ($action !== '') {
+			return ['action' => $action];
+		}
+
+		$route = $this->headRoute(route: ($one['route'] ?? null));
+		if ($route !== '') {
+			return ['route' => $route];
+		}
+
+		return null;
+	}//end headTarget()
+
+	/**
+	 * A head button's `route`: a path of the site (one slash first, no
+	 * scheme, no spaces, at most 200 characters), as board
+	 * commonground/PtInvoices's "Pakket wijzigen" opens the order page;
+	 * anything else is empty.
+	 *
+	 * @param mixed $route The route as stored.
+	 *
+	 * @return string The route, or empty.
+	 *
+	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 */
+	private function headRoute(mixed $route): string {
+		$route = $this->trimmed(value: $route);
+		if (preg_match('#^/(?!/)[^\s:]{0,199}$#', $route) === 1) {
+			return $route;
+		}
+
+		return '';
+	}//end headRoute()
 
 	/**
 	 * A head button's `icon`: a Material Design Icons name drawn before the

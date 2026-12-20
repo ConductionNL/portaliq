@@ -24,6 +24,7 @@ refused.
 - **GIVEN** a request the organisation refused with the reason "Geen machtiging van het bedrijf."
 - **WHEN** the asker opens their request list
 - **THEN** they see the badge "Afgewezen" and "Reden: Geen machtiging van het bedrijf."
+- @e2e exclude covered by tests/access-request-asker.spec.mjs 'site: the list shows a pending request and a refusal with its reason, with a label for each field' (node)
 
 ### Requirement: Staff answer the requests of their organisation (REQ-IAR-002)
 
@@ -51,6 +52,7 @@ found.
 Granting a request SHALL record an active mandate for the asker on behalf of the named party, so the party's cases appear on the asker's "My cases". The mandate SHALL be labelled with the party as the asker named it. A grant SHALL NOT read as granted when the mandate could not be recorded.
 
 #### Scenario: After a grant the cases appear
+@e2e exclude covered by PHPUnit PortalAccessRequestServiceTest::testAGrantRecordsTheMandateThatOpensTheCases and testAGrantWhoseMandateFailsLeavesTheRequestPending
 
 
 - **GIVEN** a pending request from a bookkeeper for company 87654321

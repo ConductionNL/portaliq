@@ -273,6 +273,27 @@ class PortalFormValidatorTest extends TestCase {
 	}//end testAFieldWithAFormatIsCheckedAndStoredNormalised()
 
 	/**
+	 * REQ-DIF-002 with the scenario values: BSN 123456780 fails the elfproef and is
+	 * refused naming the field; plate gz-482-k is stored as GZ482K.
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-dutch-formats-are-checked-while-typing-and-on-the-server-req-dif-002
+	 */
+	public function testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes(): void {
+		$fields = [
+			['name' => 'bsn', 'type' => 'string', 'format' => 'bsn'],
+			['name' => 'kenteken', 'type' => 'string', 'format' => 'nl-licence-plate'],
+		];
+
+		$bad = $this->validator()->validate($fields, ['bsn' => '123456780', 'kenteken' => 'gz-482-k']);
+		$this->assertFalse($bad['valid']);
+		$this->assertSame(['bsn'], array_keys($bad['errors']));
+
+		$good = $this->validator()->validate($fields, ['bsn' => '111222333', 'kenteken' => 'gz-482-k']);
+		$this->assertTrue($good['valid']);
+		$this->assertSame('GZ482K', $good['answers']['kenteken']);
+	}//end testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes()
+
+	/**
 	 * data-lookups-and-checks-in-forms T03: a value outside the reference
 	 * list is refused, and a list that came back empty accepts nothing.
 	 *
