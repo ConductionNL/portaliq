@@ -538,7 +538,10 @@ test('mijn-commonground puts the environment state beside the tickets', () => {
 
 test('the side column hands the note its widget', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.equal((page.match(/<AsideNoteList\n/g) || []).length, 2)
+	const list = read('src/site/pages/collections/AsideNoteList.vue')
+	assert.match(list, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.match(list, /:mijn="mijn"/)
 	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
 })
 
