@@ -28,6 +28,7 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a budget plan that belongs to another resident
 - **WHEN** a resident requests its PDF export with their own session
 - **THEN** the portal answers 404
+- @e2e exclude covered by ContributionExportPdfTest::testForeignObjectIs404 (phpunit)
 
 #### Scenario: Low trust cannot export a substantial collection
 - **GIVEN** a collection with `minTrust` `substantial`
