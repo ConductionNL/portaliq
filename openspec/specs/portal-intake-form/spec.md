@@ -503,6 +503,7 @@ stamp nothing.
 - AND a binding with fromAccount {kvkNummer: claims.portaliq.kvkNumber}
 - WHEN the business submits the form
 - THEN the created object carries kvkNummer 90001234
+- @e2e exclude covered by AccountStampedValuesTest::testValuesLandBesideTheFixedOnes (phpunit)
 
 #### Scenario: An anonymous visitor
 
@@ -524,6 +525,7 @@ A form binding's destination MAY declare `partyField`, a property of the destina
 - **GIVEN** the same binding, allowing staff
 - **WHEN** a desk employee submits it for a resident
 - **THEN** the case carries no `portalParty` from the employee
+- @e2e exclude covered by PortalIntakeControllerTest::testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded (phpunit)
 
 ### Requirement: A destination may keep the answers it has no place for as one summary (REQ-DAS-001)
 
