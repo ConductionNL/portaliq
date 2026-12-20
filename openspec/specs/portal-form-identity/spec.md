@@ -95,6 +95,7 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 #### Scenario: Not in the desk group
 - **WHEN** a Nextcloud user outside the desk group tries "Inloggen met werkaccount"
 - **THEN** the portal refuses staff mode
+- @e2e exclude covered by DeskSessionControllerTest::testAUserOutsideTheDeskGroupIsRefused (phpunit)
 
 ### Requirement: A request form may ask for a file
 
