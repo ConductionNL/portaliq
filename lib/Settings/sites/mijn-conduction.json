@@ -2338,15 +2338,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-all",
+						"id": "mc-docs-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Facturen",
+							"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar."
+						}
+					},
+					{
+						"id": "mc-docs-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "Alle documenten",
-							"lede": "Nieuwste eerst.",
+							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2421,9 +2474,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
@@ -2492,15 +2551,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-en-all",
+						"id": "mc-docs-en-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Invoices",
+							"lede": "Payment term 30 days. By invoice, no direct debit.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet."
+						}
+					},
+					{
+						"id": "mc-docs-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "All documents",
-							"lede": "Newest first.",
+							"lede": "{count} documents, newest first",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2575,9 +2687,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]

@@ -8,3 +8,9 @@
 - [x] 3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.
 - [ ] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
 - [ ] 5. Render check in the conduction demo: Documenten as fatima, nl and en.
+- [x] 6. The table counts its documents in the line under the heading (`{count}`), and an empty
+  table says the site's sentence with an action to ask for a document through a ticket (REQ-CDO-003,
+  board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+- [x] 7. A source may name an `amount` field (euros, own column only when a row has one); the
+  documents page gets the 'Facturen' card with the three latest invoices (shillinq `grossAmount`)
+  above 'Alle documenten' (REQ-CDO-004, board conduction/PtDocuments).
