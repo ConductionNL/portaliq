@@ -767,6 +767,7 @@ import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
+import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	aboutOf,
 	actionOf,
@@ -1894,15 +1895,9 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
 		 */
 		onOpenClick(event, link) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.openRecord(link)
 		},
 
@@ -2049,15 +2044,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		followSameSite(event, route) {
-			if (
-				event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| (event?.button ?? 0) !== 0
-			) {
+			if (!takePlainClick(event)) {
 				return
 			}
-			event?.preventDefault?.()
 			this.go(route)
 		},
 
