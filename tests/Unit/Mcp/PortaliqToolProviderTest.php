@@ -259,7 +259,10 @@ class PortaliqToolProviderTest extends TestCase {
 		$this->sessions->expects($this->never())->method('revokeAllForOrganisation');
 		$this->auditor->expects($this->never())->method('record');
 
-		$this->assertSame('forbidden', $this->provider()->invokeTool('portaliq.revokeOrganisationSessions', ['organisation' => 'acme'])['error']);
+		$result = $this->provider()->invokeTool('portaliq.revokeOrganisationSessions', ['organisation' => 'acme']);
+
+		$this->assertSame('forbidden', $result['error']);
+		$this->assertSame([], array_intersect(array_keys($result), ['jti', 'claims', 'session', 'sessions']), 'no session object in the refusal');
 	}//end testRevokingSessionsFailsClosedForANonAdmin()
 
 	/**

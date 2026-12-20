@@ -981,6 +981,30 @@ class PortaliqRegisterConfigTest extends TestCase {
 
 	}//end testPortalAccountClaimsPropertyIsServerManagedShape()
 
+	/**
+	 * The five `claim*` fields of a waiting account's invitation are readable
+	 * and writable by administrators only, so no other user reads a secret's
+	 * hash, expiry or attempt count through the OpenRegister API.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function testTheInvitationClaimFieldsAreAdministratorsOnly(): void {
+		$properties = self::$register['components']['schemas']['portalAccount']['properties'];
+		$names      = ['claimTokenHash', 'claimCodeHash', 'claimExpiresAt', 'claimAttempts', 'claimAttemptsSince'];
+
+		foreach ($names as $name) {
+			$this->assertArrayHasKey($name, $properties);
+			$this->assertSame(['read' => ['admin'], 'update' => ['admin']], $properties[$name]['authorization'], $name . ' must be administrators only');
+		}
+
+		$claimFields = array_values(array_filter(array_keys($properties), static fn (string $name): bool => str_starts_with($name, 'claim') === true && $name !== 'claims'));
+		sort($claimFields);
+		sort($names);
+		$this->assertSame($names, $claimFields, 'a new claim* field needs its own authorization decision');
+	}//end testTheInvitationClaimFieldsAreAdministratorsOnly()
+
 	public function testPortalAccountRequiredListIsUnchanged(): void {
 		// Union-merge caution (migration.md): the additive property must not
 		// touch the required list — claims stays OPTIONAL.

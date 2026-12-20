@@ -465,8 +465,9 @@
 				}
 			},
 			"signInPage": {
-				"title": "Inloggen op Mijn Conduction",
-				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+				"eyebrow": "Inloggen",
+				"title": "Log in op Mijn Conduction",
+				"intro": "Voor klanten van Conduction. Log in met je e-mailadres.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -475,17 +476,17 @@
 					"items": [
 						{
 							"title": "Zie wat er draait.",
-							"text": "Apps, versies, updates en uptime van je omgeving.",
+							"text": "Apps, versies en uptime van je omgeving.",
 							"icon": "ViewDashboardOutline"
 						},
 						{
 							"title": "Vraag hulp.",
-							"text": "Een ticket met een afspraak over de reactietijd, altijd zichtbaar.",
+							"text": "Elk ticket met een afspraak over de reactietijd.",
 							"icon": "MessageTextOutline"
 						},
 						{
 							"title": "Alles op papier.",
-							"text": "Contract, SLA, verwerkersovereenkomst en facturen in één map.",
+							"text": "Contract, SLA en facturen in één map.",
 							"icon": "FileDocumentOutline"
 						}
 					],
@@ -494,7 +495,18 @@
 						"NEN 7510",
 						"Gehost in Nederland"
 					],
-					"motif": "hex-wave"
+					"motif": "hex-wave",
+					"layout": "fullBleed",
+					"wordmark": "Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Is je organisatie klant? Dan zet de beheerder van je organisatie je erbij, op de pagina Team. Of vraag het ons, dan regelen wij het.",
+					"link": {
+						"text": "Nog geen klant?",
+						"label": "Neem contact met ons op",
+						"href": "https://www.conduction.nl/contact/"
+					}
 				}
 			},
 			"translations": {
@@ -513,8 +525,9 @@
 						}
 					},
 					"signInPage": {
-						"title": "Log in to Mijn Conduction",
-						"intro": "You log in with your e-mail address and your account's password.",
+						"eyebrow": "Sign in",
+						"title": "Sign in to Mijn Conduction",
+						"intro": "For Conduction clients. Sign in with your email address.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -523,17 +536,17 @@
 							"items": [
 								{
 									"title": "See what runs.",
-									"text": "Apps, versions, updates and uptime of your environment.",
+									"text": "Apps, versions and uptime of your environment.",
 									"icon": "ViewDashboardOutline"
 								},
 								{
 									"title": "Ask for help.",
-									"text": "A ticket with an agreed response time, always in view.",
+									"text": "Every ticket with an agreed response time.",
 									"icon": "MessageTextOutline"
 								},
 								{
 									"title": "Everything on paper.",
-									"text": "Contract, SLA, data processing agreement and invoices in one folder.",
+									"text": "Contract, SLA and invoices in one folder.",
 									"icon": "FileDocumentOutline"
 								}
 							],
@@ -542,7 +555,18 @@
 								"NEN 7510",
 								"Hosted in the Netherlands"
 							],
-							"motif": "hex-wave"
+							"motif": "hex-wave",
+							"layout": "fullBleed",
+							"wordmark": "Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Is your organisation a client? Then your organisation's administrator adds you on the Team page. Or ask us and we'll set it up.",
+							"link": {
+								"text": "Not a client yet?",
+								"label": "Get in touch",
+								"href": "https://www.conduction.nl/contact/"
+							}
 						}
 					}
 				}
@@ -2161,6 +2185,19 @@
 						}
 					},
 					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2173,11 +2210,41 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-03"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
+								},
+								{
+									"label": "Organisatie",
+									"href": "#mc-team-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Je account"
@@ -2186,9 +2253,9 @@
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2197,12 +2264,43 @@
 					{
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
 						}
 					}
 				]
@@ -2231,6 +2329,19 @@
 						}
 					},
 					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-en-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2243,11 +2354,41 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-en-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-en-03"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
+								},
+								{
+									"label": "Organisation",
+									"href": "#mc-team-en-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Your account"
@@ -2256,9 +2397,9 @@
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2267,12 +2408,43 @@
 					{
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
 						}
 					}
 				]

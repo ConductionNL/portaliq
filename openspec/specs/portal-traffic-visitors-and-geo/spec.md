@@ -30,6 +30,7 @@ a third party to be resolved.
 
 - **WHEN** a portal has `regionGranularity: none`
 - **THEN** the stored event carries no `region`, whatever the database knows
+- @e2e exclude covered by MmdbGeoResolverTest::testUnknownAddressesAndGranularityNoneResolveNothing (phpunit)
 
 #### Scenario: A subdivision is stored at granularity region
 
@@ -109,6 +110,7 @@ survive the day cannot say whether it was here yesterday.
 - **WHEN** a portal does not persist a client id and the day is rolled up
 - **THEN** the rollup carries `visitors` as a count and `returningVisitors` as null
 - **AND** the Traffic page says new versus returning is not available in cookieless mode
+- @e2e exclude covered by TrafficRollupTest::testCookielessModeReportsNewAndReturningAsNotAvailable (phpunit)
 
 #### Scenario: Persisted ids count new and returning
 
@@ -190,6 +192,7 @@ the portal's inactivity window.
 - **WHEN** a visitor views `/` and then `/begrippen` in one session
 - **THEN** the two events share a session (explicit id, or the same visitor hash within the window) and carry increasing sequence numbers
 - **AND** the entrance, the exit and the transition between them are derivable
+- @e2e exclude covered by TrafficRollupTest::testTwoPagesInOrderGiveAnEntranceAnExitAndATransition (phpunit)
 
 #### Scenario: Events arrive out of order
 @e2e exclude a delayed beacon cannot be staged reliably in a browser; covered by TrafficSessioniserTest::testAnExplicitSessionIsOrderedBySequenceNotByReceipt

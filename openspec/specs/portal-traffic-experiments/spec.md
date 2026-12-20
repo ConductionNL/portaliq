@@ -89,6 +89,7 @@ screenshot, and reads "off for this portal" with the switch off.
 
 - **WHEN** a `heat_click` is posted to a portal with the switch off
 - **THEN** it is refused and counted as `sensitive-off` and nothing is stored
+- @e2e exclude covered by TrafficEventValidatorTest::testHeatmapEventsFollowTheHeatmapsSwitch (phpunit)
 
 #### Scenario: A click lands on the grid and the widget draws it
 

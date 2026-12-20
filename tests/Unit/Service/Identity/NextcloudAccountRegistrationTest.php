@@ -536,6 +536,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$response = $this->sessionController(uid: 'sanne', portal: self::PORTAL, session: $session)->nextcloud(portal: 'gemeente');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'no_portal_account'], $response->getData());
 		$this->assertSame([], $this->written);
 	}//end testAnAddressAnotherAccountHoldsIsNotTakenOver()
 

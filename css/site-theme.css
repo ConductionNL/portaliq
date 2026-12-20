@@ -1986,6 +1986,145 @@ body:has(.pq-site) {
 }
 
 /*
+ * THE FULL-BLEED SPLIT (signInPage.panel.layout "fullBleed", board
+ * conduction/PtSignIn on the layout of conduction/SignInAnimated): the
+ * panel's ground fills the whole sign-in, the hex wave beats over all of
+ * it from the cell behind the set's light logo top left, the panel's words
+ * sit low on the left and the form card stands on the ground at the right.
+ */
+.pq-signin--full-bleed {
+	position: relative;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: 40px;
+	box-sizing: border-box;
+	padding: 160px 64px 48px;
+	background-color: var(
+		--nldesign-website-signin-panel-background,
+		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
+	);
+	color: var(
+		--nldesign-website-signin-panel-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+}
+
+.pq-signin--full-bleed .pq-signin__panel {
+	justify-content: flex-end;
+	padding: 0;
+	background: none;
+}
+
+.pq-signin--full-bleed .pq-signin__panel--hex-wave {
+	overflow: visible;
+}
+
+.pq-signin__lockup {
+	position: absolute;
+	inset-block-start: 56px;
+	inset-inline-start: 64px;
+	z-index: 1;
+	inline-size: var(--nldesign-website-signin-lockup-inline-size, 220px);
+	block-size: var(--nldesign-website-signin-lockup-block-size, 40px);
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
+.pq-signin--full-bleed .pq-signin__badges {
+	margin-block-start: 0;
+}
+
+.pq-signin--full-bleed .pq-signin__main {
+	position: relative;
+	z-index: 1;
+	margin-block: 0;
+	border: 0;
+	box-shadow: var(
+		--nldesign-website-signin-card-shadow,
+		0 24px 48px -16px color-mix(in srgb, CanvasText 45%, transparent)
+	);
+	color: var(--nldesign-color-text, CanvasText);
+}
+
+.pq-site--full-page-signin .pq-signin--full-bleed .pq-signin__main {
+	margin-block: 0;
+}
+
+/* The languages and legal links stand on the same ground (closed-portal T06). */
+.pq-site--full-page-signin:has(.pq-signin--full-bleed) .pq-site__signin-foot {
+	background-color: var(
+		--nldesign-website-signin-panel-background,
+		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
+	);
+	color: var(
+		--nldesign-website-signin-panel-color,
+		var(--nldesign-color-primary-text, Canvas)
+	);
+}
+
+.pq-site--full-page-signin:has(.pq-signin--full-bleed)
+	.pq-site__signin-foot
+	.utrecht-link {
+	color: inherit;
+}
+
+@media (max-width: 1023px) {
+	.pq-signin--full-bleed {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+		padding: 112px 16px 24px;
+	}
+
+	.pq-signin--full-bleed .pq-signin__panel {
+		padding: 0;
+	}
+
+	.pq-signin--full-bleed .pq-signin__points,
+	.pq-signin--full-bleed .pq-signin__badges {
+		display: none;
+	}
+
+	.pq-signin--full-bleed .pq-signin__main {
+		inline-size: 100%;
+		padding: 28px 20px 16px;
+	}
+
+	.pq-signin__lockup {
+		inset-block-start: 32px;
+		inset-inline-start: 24px;
+		block-size: var(--nldesign-website-signin-lockup-block-size-small, 32px);
+	}
+}
+
+/* How to get an account (signInPage.accountHelp, board conduction/PtSignIn
+ * "Nog geen account?"): a quiet block under the form. */
+.pq-signin__account-help {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-block-start: 20px;
+	padding: 16px;
+	border-radius: 8px;
+	background-color: var(
+		--nldesign-website-signin-help-background,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.pq-signin__account-help-title.utrecht-heading-3 {
+	margin: 0;
+	font-size: 0.9375rem;
+}
+
+.pq-signin__account-help-text.utrecht-paragraph {
+	margin: 0;
+	font-size: inherit;
+}
+
+/*
  * A CLOSED PORTAL'S SIGN-IN IS THE WHOLE PAGE (closed-portal T06, boards
  * conduction/PtSignIn and commonground/PtSignIn have no site chrome). The
  * shell leaves the header, hero and footer regions out
@@ -2074,6 +2213,36 @@ body:has(.pq-site) {
 		inset-inline-end: 0;
 		inline-size: 50%;
 	}
+}
+
+/*
+ * On a full-bleed sign-in the foot row stands on the hex ground under the
+ * form card, centred on the card's column (7fr / 5fr, 64px sides, 40px gap),
+ * without a band of its own; the card keeps room for it below, so the row
+ * never lands under the card or as a separate strip (board conduction/PtSignIn).
+ */
+@media (min-width: 1024px) {
+	.pq-site--full-page-signin
+		.pq-signin--split.pq-signin--full-bleed
+		.pq-signin__main {
+		margin-block: 56px 88px;
+	}
+
+	.pq-site--full-page-signin:has(.pq-signin--full-bleed) .pq-site__signin-foot {
+		inset-inline-end: 64px;
+		inline-size: calc((100% - 168px) * 5 / 12);
+		background-color: transparent;
+	}
+
+	/* The panel's marks end on the foot row's line, not on the page edge. */
+	.pq-site--full-page-signin .pq-signin--full-bleed .pq-signin__panel {
+		padding-block-end: 24px;
+	}
+}
+
+/* The hex wave's cells never push the page past the sign-in. */
+.pq-site--full-page-signin .pq-signin--full-bleed {
+	overflow: clip;
 }
 
 /*

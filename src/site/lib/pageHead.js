@@ -51,7 +51,8 @@ export function pageHeadFor(heads, entry, locale) {
  *
  * @param {unknown} actions The head's `actions`.
  * @param {string} locale The page language.
- * @return {Array<{action: string, label: string, tone: string, icon?: string}>} The buttons.
+ * @return {Array<{action: string, route?: string, label: string, tone: string, icon?: string}>} The buttons;
+ *   a button without an action opens its `route`, a path of the site.
  */
 export function headActions(actions, locale) {
 	if (!Array.isArray(actions)) {
@@ -64,7 +65,7 @@ export function headActions(actions, locale) {
 			const labels = isObject(one.labels) ? one.labels : {}
 			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
 			return {
-				action: String(one.action || '').trim(),
+				...headTarget(one),
 				label: String(label || '').trim(),
 				tone: HEAD_ACTION_TONES.includes(one.tone) ? one.tone : 'secondary',
 				// A Material Design Icons name drawn before the words (board
@@ -74,7 +75,35 @@ export function headActions(actions, locale) {
 					: {}),
 			}
 		})
-		.filter((one) => one.action !== '' && one.label !== '')
+		.filter((one) => (one.action !== '' || one.route) && one.label !== '')
+}
+
+/** A path of the site: one slash first, no scheme, no spaces, at most 200 characters. */
+const HEAD_ROUTE = /^\/(?!\/)[^\s:]{0,199}$/
+
+/**
+ * What a head button opens: its call to action, else (board
+ * commonground/PtInvoices "Pakket wijzigen") the page of the site its route
+ * names.
+ *
+ * @param {object} one The button as given.
+ * @return {{action: string, route?: string}} The action, empty with a route or with neither.
+ */
+function headTarget(one) {
+	const action = String(one.action || '').trim()
+	const route = action === '' ? headRoute(one.route) : ''
+	return route !== '' ? { action, route } : { action }
+}
+
+/**
+ * A head button's route: a path of the site, else empty.
+ *
+ * @param {unknown} route The button's `route`.
+ * @return {string} The route, or empty.
+ */
+function headRoute(route) {
+	const path = String(route || '').trim()
+	return HEAD_ROUTE.test(path) ? path : ''
 }
 
 /**

@@ -14,10 +14,12 @@ The portal SHALL offer "Mijn acties" to a signed-in resident: their `portalActio
 #### Scenario: Adding an action
 - **WHEN** Sanne adds "Bankafschriften van drie maanden uploaden", due 14 October, status Te doen
 - **THEN** it is listed with "Te doen" and "14 oktober"
+- @e2e exclude covered by PortalActionServiceTest::testAddingAnAction (phpunit)
 
 #### Scenario: A file too large
 - **WHEN** she attaches a 12 MB PDF
 - **THEN** the dialog refuses it with "Eén bestand per actie. PDF, JPG of PNG, maximaal 10 MB."
+- @e2e exclude covered by tests/resident-actions.spec.mjs 'a file that is too large is refused before it is sent' (node)
 
 ### Requirement: An action can be shared with an approved contact (REQ-RAL-002)
 
@@ -30,6 +32,7 @@ The owner SHALL be able to assign an action to an approved contact. The assignee
 #### Scenario: An assignee cannot delete
 - **WHEN** the assignee tries to delete the action
 - **THEN** the portal refuses it
+- @e2e exclude covered by PortalActionServiceTest::testTheAssigneeChangesStatusButCannotDeleteOrReassign (phpunit)
 
 ### Requirement: The assignee gets a reminder before the end date (REQ-RAL-003)
 

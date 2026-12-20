@@ -19,6 +19,16 @@
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen en contract",
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"actions": [
+					{
+						"route": "/bestellen",
+						"label": "Pakket wijzigen",
+						"labels": {
+							"en": "Change package"
+						},
+						"tone": "primary"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices and contract",
@@ -433,6 +443,15 @@
 						}
 					],
 					"poweredBy": "powered by Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Werkt je gemeente al met DAWO? Dan zet de beheerder van je gemeente je erbij. Vraag het aan je functioneel beheerder.",
+					"link": {
+						"text": "Nog geen omgeving voor je gemeente?",
+						"label": "Neem contact op",
+						"href": "https://commonground.nu/contact"
+					}
 				}
 			},
 			"translations": {
@@ -473,6 +492,15 @@
 								}
 							],
 							"poweredBy": "powered by Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Does your municipality already work with DAWO? Then your municipality's administrator adds you. Ask your application administrator.",
+							"link": {
+								"text": "No environment for your municipality yet?",
+								"label": "Get in touch",
+								"href": "https://commonground.nu/contact"
+							}
 						}
 					}
 				}

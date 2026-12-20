@@ -21,10 +21,20 @@
 		:class="{
 			'pq-signin--with-panel': panel,
 			'pq-signin--split': split,
+			'pq-signin--full-bleed': fullBleed,
 			'pq-signin--with-blocks': blocks.length > 0,
 			'pq-signin--ground': page.ground === 'primary-light',
 		}"
 		data-testid="site-signin-page">
+		<!-- Full bleed (panel.layout "fullBleed", board conduction/PtSignIn):
+		     the set's light logo top left, where the hex wave beats from. -->
+		<span
+			v-if="fullBleed"
+			class="pq-signin__lockup"
+			role="img"
+			:aria-label="panel.wordmark || undefined"
+			:aria-hidden="panel.wordmark ? undefined : 'true'"
+			data-testid="site-signin-lockup" />
 		<div class="pq-signin__main">
 			<!-- A small label over the title, inside the form card
 			     (board commonground/PtSignIn .g-eyebrow): only when the portal writes one. -->
@@ -215,6 +225,36 @@
 					<p>{{ page.notice.text }}</p>
 				</div>
 			</div>
+
+			<!-- How to get an account (signInPage.accountHelp, board
+			     conduction/PtSignIn "Nog geen account?"). -->
+			<section
+				v-if="accountHelp"
+				class="pq-signin__account-help"
+				aria-labelledby="pq-signin-account-help"
+				data-testid="site-signin-account-help">
+				<h2
+					id="pq-signin-account-help"
+					class="utrecht-heading-3 pq-signin__account-help-title">
+					{{ accountHelp.title }}
+				</h2>
+				<p
+					v-if="accountHelp.text"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.text }}
+				</p>
+				<p
+					v-if="accountHelp.link"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.link.text }}
+					<a
+						class="utrecht-link"
+						:href="accountHelp.link.href"
+						data-testid="site-signin-account-help-link"
+						>{{ accountHelp.link.label }}</a
+					>
+				</p>
+			</section>
 
 			<p
 				v-if="page.staffLink && blocks.length === 0"
@@ -445,6 +485,33 @@ export default {
 		},
 
 		/**
+		 * The full-bleed split (board conduction/PtSignIn, on the layout of
+		 * conduction/SignInAnimated): the panel's ground fills the whole page,
+		 * its words sit low on the left and the form card stands on it at the
+		 * right, with the set's light logo top left. Only in the split layout,
+		 * when the panel writes `layout: "fullBleed"`.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
+		 */
+		fullBleed() {
+			return this.split && this.panel?.layout === 'fullBleed'
+		},
+
+		/**
+		 * The block on how to get an account, when it has a title.
+		 *
+		 * @return {object|null} `{title, text?, link?}`.
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-sign-in-may-say-how-to-get-an-account
+		 */
+		accountHelp() {
+			const help = this.page.accountHelp
+			return help && typeof help === 'object' && help.title ? help : null
+		},
+
+		/**
 		 * @return {Array<object>} The blocks beside the cards.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 		 */
@@ -542,7 +609,7 @@ export default {
 				this.dropWave()
 				return
 			}
-			if (this.wave || !this.$refs.panelHost) {
+			if (this.wave || !this.waveHost()) {
 				return
 			}
 			this.mountWave(await loadHexWave())
@@ -557,11 +624,37 @@ export default {
 		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		mountWave(mountHexWave) {
-			const host = this.$refs.panelHost
+			const host = this.waveHost()
 			if (!host || this.wave || !this.waveWanted) {
 				return
 			}
-			this.wave = mountHexWave(host, { originX: '18%', originY: '16%' })
+			this.wave = mountHexWave(host, this.waveOrigin())
+		},
+
+		/**
+		 * Where the wave draws: the whole page in the full-bleed layout,
+		 * else the panel.
+		 *
+		 * @return {HTMLElement|undefined}
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
+		 */
+		waveHost() {
+			return this.fullBleed ? this.$el : this.$refs.panelHost
+		},
+
+		/**
+		 * The wave's origin cell: behind the logo top left in the full-bleed
+		 * layout (board conduction/SignInAnimated), else high in the panel.
+		 *
+		 * @return {{originX: string, originY: string}}
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
+		 */
+		waveOrigin() {
+			return this.fullBleed
+				? { originX: '84px', originY: '76px' }
+				: { originX: '18%', originY: '16%' }
 		},
 
 		/**

@@ -22,6 +22,7 @@ The daily page rows SHALL count a page view under its in-site route: the `route`
 - GIVEN page views on `/contact/` and on `/contact`
 - WHEN the day is aggregated
 - THEN one row `/contact` counts both
+- @e2e exclude covered by TrafficPageRowsTest::testATrailingSlashIsOnePage (phpunit)
 
 ### Requirement: Each daily page row MUST carry its sessions, visitors, sources and outbound links
 
@@ -58,6 +59,7 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 - GIVEN a stored day of 100 page views of which only 40 raw page views are left
 - WHEN the back-fill runs
 - THEN the stored day is not rewritten
+- @e2e exclude covered by TrafficAggregationServiceTest::testAPartlyPurgedDayKeepsItsOldRecord (phpunit)
 
 ### Requirement: The page endpoint MUST return one page's figures for a period
 
@@ -69,6 +71,7 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 - WHEN the page endpoint is asked for `/contact`
 - THEN it returns that page's views, sessions, visitors and engaged sessions
 - AND its previous pages, next pages, referrers and outbound links
+- @e2e exclude covered by TrafficPageControllerTest::testAPagesFiguresForTheLastThirtyDays (phpunit)
 
 #### Scenario: Days without per-page figures are counted, not zeroed
 
@@ -89,6 +92,7 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 
 - WHEN the page endpoint is asked for a route that does not start with a slash
 - THEN the response is 400 with `invalid-route`
+- @e2e exclude covered by TrafficPageControllerTest::testABadRequestIsRefusedWithAReason (phpunit)
 
 ### Requirement: The page detail MUST open with four traffic KPI cards
 
