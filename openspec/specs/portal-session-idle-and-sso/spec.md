@@ -27,11 +27,13 @@ The portal SPA and the site renderer SHALL refresh the bearer only when the resi
 - **GIVEN** a resident filling in a form for 40 minutes with a 15 minute idle window
 - **WHEN** they keep typing
 - **THEN** they stay signed in and see no warning
+- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: An open tab alone does not keep a session
 - **GIVEN** a resident who leaves the portal open and does nothing
 - **WHEN** the idle window passes
 - **THEN** the portal shows the login screen
+- @e2e exclude covered by tests/idle-session.spec.mjs 'only activity since the last refresh, in the second half of the window, refreshes' (node)
 
 #### Scenario: Activity in another tab counts
 - **GIVEN** a resident with the portal open in two tabs, active in the first
@@ -65,6 +67,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** a resident seven hours and 58 minutes into an eight hour session
 - **WHEN** the warning appears
 - **THEN** it says the session ends and offers only to sign in again
+- @e2e exclude covered by tests/idle-session.spec.mjs 'the session can be extended only before the cap' (node)
 
 ### Requirement: A resident known to the broker reaches the portal without signing in again (REQ-SIS-005)
 
@@ -84,6 +87,7 @@ When the absolute cap ends the session before another extension is possible, the
 - **GIVEN** an organisation with silent sign-in on and a resident unknown to the broker
 - **WHEN** the resident reloads the portal twice
 - **THEN** the portal tries the silent sign-in once and then shows the login screen
+- @e2e exclude covered by tests/idle-session.spec.mjs 'silent sign-in is tried once per browser session, and only when turned on' (node)
 
 ### Requirement: Signing out ends the shared sign-in (REQ-SIS-006)
 
