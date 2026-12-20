@@ -67,6 +67,7 @@ account the record lists as created or adopted. A portal account that the record
 whose account id the set did not make or adopt, MUST NOT make anyone the example resident.
 
 #### Scenario: The installed resident of the portal
+@e2e exclude covered by tests/Unit/Service/ExampleResident/ExampleResidentSignInTest.php::testTheUserIsTheInstalledResidentOfTheNamedPortal (phpunit)
 - GIVEN set `zuiddrecht` installed the portal account `portaalaccount-sanne` for the account `sanne.devries` it created
 - WHEN portaliq asks for the example resident of portal `zuiddrecht`
 - THEN it MUST get set `zuiddrecht` and account `sanne.devries`

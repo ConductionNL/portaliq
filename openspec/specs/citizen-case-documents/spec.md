@@ -25,6 +25,7 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 `GET /portal/api/citizen/cases/{register}/{schema}/{id}/documents/{documentId}` SHALL prove the case is the resident's, SHALL look `documentId` up in the documents method's answer for that case, and SHALL stream that entry's file. A foreign case and an id the method did not return SHALL both get the same 404. Every download SHALL be audited.
 
 #### Scenario: A resident downloads a published document
+@e2e exclude covered by tests/Unit/Controller/CitizenCaseControllerTest.php::testStreamsAPublishedDocument (phpunit)
 - **GIVEN** a resident whose case lists an information letter
 - **WHEN** they press it on the case screen
 - **THEN** the file downloads and the portal audit trail records a download
