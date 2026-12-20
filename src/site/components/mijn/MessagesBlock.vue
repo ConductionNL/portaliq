@@ -76,8 +76,7 @@ import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { newestMessagesFirst, writerOf } from './caseMessages.js'
 import { longDate } from './dates.js'
-import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
-import { mijnTranslator } from './translator.js'
+import { recordBlock } from './recordBlock.js'
 
 /**
  * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
@@ -87,67 +86,26 @@ export default {
 
 	components: { EmptyState, LoadError, Skeleton },
 
+	mixins: [
+		recordBlock({
+			kind: 'messages',
+			fetch: 'fetchCaseMessages',
+			list: 'messages',
+		}),
+	],
+
 	props: {
-		/** The normalised block: `collection`, `label?`, `askAction?`. */
-		block: { type: Object, required: true },
-		/** The collection, with its `messages` declaration. */
-		collection: { type: Object, default: null },
-		/** The open record. */
-		record: { type: Object, default: null },
-		/** The shared portal api (`fetchCaseMessages`). */
-		api: { type: Object, default: null },
-		/** The heading level. */
-		level: { type: Number, default: 2 },
-		/** The site translator. */
-		t: { type: Function, default: null },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
 		/** Changes after the resident asked a question: read again. */
 		reloadKey: { type: Number, default: 0 },
-		/** An answer to start from, for a test. */
-		initialAnswer: { type: Object, default: null },
-	},
-
-	data() {
-		return { answer: this.initialAnswer, failed: false }
 	},
 
 	computed: {
 		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @return {string} The heading when nobody names one.
 		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
-		tr() {
-			return mijnTranslator(this.t, this.locale)
-		},
-
-		/**
-		 * @return {string} The open record's id, or ''.
-		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-		 */
-		recordId() {
-			return recordIdOf(this.record)
-		},
-
-		/**
-		 * @return {string} The block's label, else the app's, else "Berichten".
-		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-		 */
-		heading() {
-			return (
-				this.block?.label
-				|| this.answer?.label
-				|| this.collection?.messages?.label
-				|| this.tr('Messages')
-			)
-		},
-
-		/**
-		 * @return {string} The heading's id.
-		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-		 */
-		headingId() {
-			return `pq-messages-${String(this.block?.collection || '').replace(/[^A-Za-z0-9_-]/g, '')}`
+		headingFallback() {
+			return this.tr('Messages')
 		},
 
 		/**
@@ -161,16 +119,6 @@ export default {
 
 	watch: {
 		/**
-		 * Another record opened: read its messages.
-		 *
-		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-		 */
-		recordId() {
-			this.load()
-		},
-
-		/**
 		 * The resident asked a question: read the messages again.
 		 *
 		 * @return {void}
@@ -179,17 +127,6 @@ export default {
 		reloadKey() {
 			this.load()
 		},
-	},
-
-	/**
-	 * Read the open record's messages on arrival.
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-	 */
-	created() {
-		if (this.answer === null) {
-			this.load()
-		}
 	},
 
 	methods: {
@@ -202,20 +139,6 @@ export default {
 		 */
 		dateOf(value) {
 			return longDate(value, this.locale) || value
-		},
-
-		/**
-		 * Read the messages; a read that fails says so, it is not "none yet".
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
-		 */
-		load() {
-			return loadRecordAnswer(this, {
-				api: this.api,
-				fetch: 'fetchCaseMessages',
-				list: 'messages',
-			})
 		},
 	},
 }
