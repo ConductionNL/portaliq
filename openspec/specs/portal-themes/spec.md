@@ -23,6 +23,7 @@ SHALL also carry `poorCount`, the number of `poor` rows.
 
 - **GIVEN** the theme app is not installed
 - **THEN** every row has `contrast: "unchecked"`, never `readable`
+- @e2e exclude covered by PortalThemeOverviewTest::testWithoutTheThemeAppNothingReadsAsReadable (phpunit)
 
 ### Requirement: The Themes page shows the contrast, a link and the note
 
