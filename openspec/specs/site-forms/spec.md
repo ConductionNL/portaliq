@@ -221,7 +221,7 @@ When the app that owns a record refuses a portal create before it is stored (Ope
 - WHEN a resident submits that reaction through the portal
 - THEN the portal answers 409 `{error: "refused"}`
 - AND the form says "Dit kan voor dit item niet meer."
-- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testARefusalByTheOwningAppIsNoLongerPossible (phpunit)
+- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testARefusalByTheOwningAppIsNoLongerPossible (phpunit) and tests/site-action-forms.spec.mjs 'a refused value lands on its field in plain words' (node)
 
 #### Scenario: A store failure stays a failure
 - GIVEN OpenRegister fails on the write for another reason than a refusal
