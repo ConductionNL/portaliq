@@ -166,11 +166,10 @@ export const OVERVIEW_OWN_BLOCKS = [
  *
  * @param {Array<object>|null} overview The portal's `overview`.
  * @param {Array<object>|null} contributions The contributions aggregate.
- * @param {string} locale The page language (`nl`, `en-GB`); each block's heading reads in it.
  * @return {Array<{key: string, block: object, contribution: object|null}>|null} The blocks, or null.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
  */
-export function declaredOverviewOf(overview, contributions, locale = '') {
+export function declaredOverviewOf(overview, contributions) {
 	if (!Array.isArray(overview) || overview.length === 0) {
 		return null
 	}
@@ -179,9 +178,23 @@ export function declaredOverviewOf(overview, contributions, locale = '') {
 			.filter((contribution) => typeof contribution?.app === 'string')
 			.map((contribution) => [contribution.app, contribution]),
 	)
-	return overview
-		.map((block, i) => overviewItem(blockIn(block, locale), i, byApp))
-		.filter(Boolean)
+	return overview.map((block, i) => overviewItem(block, i, byApp)).filter(Boolean)
+}
+
+/**
+ * The declared overview with every block's heading in the page language (see {@link blockIn});
+ * anything but an array is handed back as it is.
+ *
+ * @param {Array<object>|null} overview The portal's `overview`.
+ * @param {string} locale The page language (`nl`, `en-GB`).
+ * @return {Array<object>|null} The overview, headings in that language.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+export function overviewIn(overview, locale) {
+	if (!Array.isArray(overview)) {
+		return overview
+	}
+	return overview.map((block) => blockIn(block, locale))
 }
 
 /**
@@ -195,12 +208,23 @@ export function declaredOverviewOf(overview, contributions, locale = '') {
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
  */
 export function blockIn(block, locale) {
-	const lang = String(locale || '').split('-')[0]
-	const own = block?.labels?.[locale] || block?.labels?.[lang]
-	if (!lang || typeof own !== 'string' || own.trim() === '') {
-		return block
-	}
-	return { ...block, label: own.trim() }
+	const own = labelIn(block?.labels, String(locale || ''))
+	return own ? { ...block, label: own } : block
+}
+
+/**
+ * The heading a block wrote for a language: `labels[locale]`, else `labels[lang]`, trimmed;
+ * '' when it wrote none.
+ *
+ * @param {object|undefined} labels The block's `labels`.
+ * @param {string} locale The page language.
+ * @return {string} The heading, or ''.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+function labelIn(labels, locale) {
+	const all = labels || {}
+	const value = all[locale] || all[locale.split('-')[0]]
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**

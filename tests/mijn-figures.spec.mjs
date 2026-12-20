@@ -118,7 +118,7 @@ test('a declared overview keeps its order and drops an app that does not contrib
 })
 
 test('a declared overview block heads in the page language (env-portal-match-1220 B)', async () => {
-	const { declaredOverviewOf, blockIn } = await import('../src/site/components/mijn/home.js')
+	const { declaredOverviewOf, blockIn, overviewIn } = await import('../src/site/components/mijn/home.js')
 	const contributions = [{ app: 'stackiq' }]
 	const overview = [{
 		type: 'detail',
@@ -127,9 +127,11 @@ test('a declared overview block heads in the page language (env-portal-match-122
 		label: 'Je omgeving',
 		labels: { en: 'Your environment' },
 	}]
-	assert.equal(declaredOverviewOf(overview, contributions, 'en-GB')[0].block.label, 'Your environment')
-	assert.equal(declaredOverviewOf(overview, contributions, 'nl')[0].block.label, 'Je omgeving')
-	assert.equal(declaredOverviewOf(overview, contributions)[0].block.label, 'Je omgeving')
+	assert.equal(declaredOverviewOf(overviewIn(overview, 'en-GB'), contributions)[0].block.label, 'Your environment')
+	assert.equal(declaredOverviewOf(overviewIn(overview, 'nl'), contributions)[0].block.label, 'Je omgeving')
+	assert.equal(declaredOverviewOf(overviewIn(overview, ''), contributions)[0].block.label, 'Je omgeving')
+	assert.equal(overviewIn(null, 'en'), null)
+	assert.equal(blockIn({ label: 'Tickets', labels: { 'en-GB': ' Tickets (GB) ' } }, 'en-GB').label, 'Tickets (GB)')
 	assert.equal(blockIn({ label: 'Tickets', labels: { en: '  ' } }, 'en').label, 'Tickets')
 	assert.equal(blockIn(null, 'en'), null)
 })
