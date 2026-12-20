@@ -30,6 +30,7 @@ its answer SHALL NOT carry a password.
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
+- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
