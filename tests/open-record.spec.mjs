@@ -373,3 +373,19 @@ test('a rows block draws its head link beside the heading and opens it in the si
 	assert.match(page, /headLinkEntry\(/)
 	assert.match(page, /props\.onNavigate/)
 })
+
+test("headLinkEntry speaks the visitor's language when the link declares it", () => {
+	const nav = [
+		{
+			key: 'pipelinq:clientRequests',
+			contribution: { app: 'pipelinq' },
+			page: { id: 'tickets', blocks: [] },
+		},
+	]
+	const block = {
+		headLink: { label: 'Alle tickets', labels: { en: 'All tickets' }, page: 'tickets' },
+	}
+	assert.equal(headLinkEntry(nav, block, 'pipelinq', 'en')?.label, 'All tickets')
+	assert.equal(headLinkEntry(nav, block, 'pipelinq', 'nl')?.label, 'Alle tickets')
+	assert.equal(headLinkEntry(nav, block, 'pipelinq')?.label, 'Alle tickets')
+})

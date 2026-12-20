@@ -289,11 +289,13 @@ function showsRowItself(page, collection) {
  * @param {Array<object>} nav The resident's navigation entries.
  * @param {object} block The block.
  * @param {string} app The app that contributes the block.
+ * @param {string} [locale] The visitor's language: its words from `labels`
+ *   when the link declares them ("All tickets"), else `label`.
  * @return {{label: string, entry: object}|null} The link, or null.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
  */
-export function headLinkEntry(nav, block, app) {
-	const link = headLinkOf(block, app)
+export function headLinkEntry(nav, block, app, locale = '') {
+	const link = headLinkOf(block, app, locale)
 	const entry = link && findNavEntry(nav, link)
 	return entry ? { label: link.label, entry } : null
 }
@@ -304,14 +306,16 @@ export function headLinkEntry(nav, block, app) {
  *
  * @param {object} block The block.
  * @param {string} app The app that contributes the block.
+ * @param {string} [locale] The visitor's language.
  * @return {{label: string, owner: string, page: string}|null}
  */
-function headLinkOf(block, app) {
+function headLinkOf(block, app, locale = '') {
 	const link = block?.headLink
 	if (!link || typeof link !== 'object') {
 		return null
 	}
-	const label = String(link.label || '').trim()
+	const own = locale && link.labels ? link.labels[locale] : ''
+	const label = String(own || link.label || '').trim()
 	return label === '' ? null : { label, ...headLinkTarget(link, app) }
 }
 

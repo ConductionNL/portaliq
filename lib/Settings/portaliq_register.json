@@ -4853,6 +4853,36 @@
                                         }
                                     }
                                 },
+                                "headLink": {
+                                    "title": "Link beside the heading",
+                                    "type": "object",
+                                    "description": "An app block: a link to another page beside its heading (Alle tickets beside Open tickets). Drawn only when the visitor is offered that page.",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 120,
+                                            "title": "Label",
+                                            "description": "The link's words."
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "title": "Labels",
+                                            "description": "The link's words per language."
+                                        },
+                                        "page": {
+                                            "type": "string",
+                                            "maxLength": 64,
+                                            "title": "Page",
+                                            "description": "Id of the page the link opens."
+                                        },
+                                        "app": {
+                                            "type": "string",
+                                            "maxLength": 64,
+                                            "title": "App",
+                                            "description": "The app that owns that page, when it is another app than the block's."
+                                        }
+                                    }
+                                },
                                 "opensRow": {
                                     "title": "Opens row",
                                     "type": "object",

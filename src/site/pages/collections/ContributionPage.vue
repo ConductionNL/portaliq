@@ -408,9 +408,31 @@
 						<!-- One heading per title: a collection named like the page it
 				     is on is already titled by the shell's h1, whose id it then
 				     takes as its label. -->
+						<!-- With a `headLink` a link to another page stands beside the
+						     heading ("Alle tickets", board commonground/PtStart), when
+						     the resident is offered that page. -->
+						<div
+							v-if="showsHeading(item) && blockHeadLink(item)"
+							class="pq-contribution-page__block-head">
+							<component
+								:is="`h${sectionLevel}`"
+								:id="headingId(item)"
+								class="utrecht-heading-3">
+								{{ headingOf(item) }}
+							</component>
+							<a
+								class="utrecht-link pq-contribution-page__head-link"
+								:href="blockHeadLink(item).href"
+								data-testid="contribution-page-head-link"
+								@click.prevent="
+									$emit('navigate', blockHeadLink(item).route)
+								"
+								>{{ blockHeadLink(item).label }}</a
+							>
+						</div>
 						<component
 							:is="`h${sectionLevel}`"
-							v-if="showsHeading(item)"
+							v-else-if="showsHeading(item)"
 							:id="headingId(item)"
 							class="utrecht-heading-3">
 							{{ headingOf(item) }}
@@ -3257,6 +3279,29 @@ export default {
 		},
 
 		/**
+		 * The link a collection block draws beside its heading (`headLink`),
+		 * in the visitor's language, or null when it has none or the resident
+		 * is not offered its page.
+		 *
+		 * @param {object} item The page item.
+		 * @return {{label: string, route: object, href: string}|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-an-app-block-on-the-overview-may-link-to-another-page-beside-its-heading
+		 */
+		blockHeadLink(item) {
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || '',
+				this.lang,
+			)
+			if (!head) {
+				return null
+			}
+			const route = routeForNav(head.entry)
+			return { label: head.label, route, href: this.hrefOf(route) }
+		},
+
+		/**
 		 * A collection block's heading: the block's own `label` ("Laatste
 		 * cijfers"), else the collection's (collection-block-label).
 		 *
@@ -3827,6 +3872,18 @@ export default {
 .pq-contribution-page__template--error .utrecht-paragraph {
 	display: inline;
 	margin: 0 0.3em 0 0;
+}
+
+.pq-contribution-page__block-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.75rem;
+}
+
+.pq-contribution-page__block-head > * {
+	margin: 0;
 }
 
 .pq-contribution-page__collection {

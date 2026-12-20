@@ -954,6 +954,13 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"labels": {
+						"en": "All tickets"
+					},
+					"page": "clientRequests"
 				}
 			},
 			{
