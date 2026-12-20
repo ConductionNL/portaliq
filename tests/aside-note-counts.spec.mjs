@@ -16,8 +16,10 @@ import {
 	countsOf,
 	formatDuration,
 	meanText,
+	meterPercent,
 	noteForRecord,
 	noteWithCounts,
+	withinShare,
 } from '../src/site/components/mijn/blockNotes.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -252,4 +254,59 @@ test("a mean count reads the mean of this month's numbers with one decimal, in t
 	assert.deepEqual(countsOf({ satisfaction: SATISFACTION }), {
 		satisfaction: SATISFACTION,
 	})
+})
+
+// @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+test("a within count takes the share of this month's answered rows done in time, and a rows line draws it as a bar", () => {
+	const within = { from: 'occurredAt', to: 'firstResponseAt', minutes: 90 }
+	const count = { since: { field: 'occurredAt', period: 'month' }, within }
+	// This month two rows hold both moments: 60 min (in time) and 140 min (late).
+	assert.equal(withinShare(ANSWERED, { count, today: TODAY }), 50)
+	assert.equal(
+		withinShare([{ occurredAt: '2026-12-04T09:00:00Z' }], {
+			count,
+			today: TODAY,
+		}),
+		null,
+	)
+	assert.deepEqual(countsOf({ onTime: count }).onTime.within, within)
+	assert.equal(
+		countsOf({ bad: { within: { from: 'occurredAt', to: 'x' } } }),
+		null,
+	)
+	assert.equal(countsOf({ bad: { within: { ...within, minutes: 0 } } }), null)
+
+	const note = noteWithCounts(
+		{
+			display: 'rows',
+			text: 'Eerste reactie | < 4 uur | Gemiddeld deze maand | {onTime}',
+			rows: [
+				{
+					head: 'Eerste reactie',
+					sub: '< 4 uur',
+					note: 'Gemiddeld deze maand',
+					meter: '{onTime}',
+				},
+			],
+			counts: { onTime: count },
+		},
+		ANSWERED,
+		TODAY,
+		'nl',
+	)
+	assert.equal(note.rows[0].meter, '50%')
+	assert.equal(meterPercent(note.rows[0].meter), 50)
+	assert.equal(meterPercent('99,9%'), 99.9)
+	assert.equal(meterPercent('–'), null)
+	assert.equal(meterPercent('120%'), null)
+	assert.equal(meterPercent(undefined), null)
+
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const sla = site.portal.blockNotes.find((one) => one.title === 'Je afspraken')
+	assert.match(sla.text, /\| \{onTime\}\n/)
+	assert.equal(sla.counts.onTime.within.minutes, 240)
+	assert.match(
+		read('src/site/components/mijn/BlockNote.vue'),
+		/mijn-block-note-row-meter/,
+	)
 })

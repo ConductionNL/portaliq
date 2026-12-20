@@ -1337,7 +1337,7 @@
 				"place": "aside",
 				"display": "rows",
 				"title": "Je afspraken",
-				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
+				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
 				"counts": {
 					"replyTime": {
 						"since": {
@@ -1348,6 +1348,17 @@
 							"from": "occurredAt",
 							"to": "firstResponseAt"
 						}
+					},
+					"onTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "firstResponseAt",
+							"minutes": 240
+						}
 					}
 				},
 				"link": {
@@ -1357,7 +1368,7 @@
 				"translations": {
 					"en": {
 						"title": "Your agreements",
-						"text": "First response | < 4 hours | Average {replyTime} this month\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
+						"text": "First response | < 4 hours | Average {replyTime} this month | {onTime}\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
 						"label": "Read the full SLA"
 					}
 				}

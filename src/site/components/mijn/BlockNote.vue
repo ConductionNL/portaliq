@@ -104,6 +104,16 @@
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
+				<!-- The share done in time as a bar (board conduction/PtTickets
+				     "Je afspraken"); only a meter that reads as a percentage. -->
+				<span
+					v-if="meterOf(row) !== null"
+					class="pq-block-note__row-meter"
+					role="img"
+					:aria-label="row.meter"
+					data-testid="mijn-block-note-row-meter"
+					><span :style="{ width: `${meterOf(row)}%` }"
+				/></span>
 				<small
 					v-if="row.note"
 					class="pq-block-note__row-note"
@@ -215,7 +225,7 @@
 
 <script>
 import icons from '../../lib/menuIcons.js'
-import { lineParts } from './blockNotes.js'
+import { lineParts, meterPercent } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -271,6 +281,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A row's meter as a percentage, or null: no bar.
+		 *
+		 * @param {{meter?: string}} row The row.
+		 * @return {number|null} The percentage.
+		 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+		 */
+		meterOf(row) {
+			return meterPercent(row.meter)
+		},
+
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its address.
@@ -499,6 +520,25 @@ export default {
 .pq-block-note__rows li {
 	display: grid;
 	gap: 0.125rem;
+}
+
+/* A row's meter: a thin track with the share done in time (board
+   conduction/PtTickets "Je afspraken", 6px, cobalt on cobalt-100). */
+.pq-block-note__row-meter {
+	display: flex;
+	height: var(--nldesign-website-note-row-meter-height, 6px);
+	margin-block: 0.25rem 0.125rem;
+	background: var(
+		--nldesign-website-note-row-meter-track,
+		var(--nldesign-color-border-subtle, #dce3f0)
+	);
+}
+
+.pq-block-note__row-meter > span {
+	background: var(
+		--nldesign-website-note-row-meter-fill,
+		var(--nldesign-color-primary, currentColor)
+	);
 }
 
 /* A row's line under its head ("Gemiddeld 1u 40 deze maand"), small and
