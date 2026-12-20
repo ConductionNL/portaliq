@@ -261,67 +261,14 @@
 							{{ t('Download')
 							}}<span class="sr-only">{{ ` ${document.title}` }}</span>
 						</a>
-						<span
-							v-if="
-								documentPage(document)
-								|| document.view
-								|| document.metadataUrl
-								|| document.diwooUrl
+						<PublicationDocumentLinks
+							:document="document"
+							:locale="locale"
+							:page="documentPage(document)"
+							:href="
+								documentPage(document) ? documentHref(document) : ''
 							"
-							class="pq-detail__document-links">
-							<!-- The document's own page (REQ-PDC-002). -->
-							<a
-								v-if="documentPage(document)"
-								class="utrecht-link"
-								:href="documentHref(document)"
-								data-testid="publication-document-page"
-								@click.prevent="
-									$emit('navigate', documentPage(document))
-								">
-								{{ t('Details')
-								}}<span class="sr-only">{{
-									` ${document.title}`
-								}}</span>
-							</a>
-							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
-							<a
-								v-if="document.view"
-								class="utrecht-link"
-								:href="document.view"
-								target="_blank"
-								rel="noopener noreferrer"
-								data-testid="publication-document-view">
-								{{ t('View')
-								}}<span class="sr-only">{{
-									` ${document.title}, ${t('opens in a new tab')}`
-								}}</span>
-							</a>
-							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
-							<a
-								v-if="document.metadataUrl"
-								class="utrecht-link"
-								:href="document.metadataUrl"
-								:aria-label="
-									t('Metadata of {title} as JSON', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-metadata">
-								{{ t('Metadata (JSON)') }}
-							</a>
-							<a
-								v-if="document.diwooUrl"
-								class="utrecht-link"
-								:href="document.diwooUrl"
-								:aria-label="
-									t('Metadata of {title} as DiWoo XML', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-diwoo">
-								{{ t('Metadata (DiWoo XML)') }}
-							</a>
-						</span>
+							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
 							:publication="subjectId"
@@ -352,67 +299,14 @@
 									.join(', ')
 							}})
 						</span>
-						<span
-							v-if="
-								documentPage(document)
-								|| document.view
-								|| document.metadataUrl
-								|| document.diwooUrl
+						<PublicationDocumentLinks
+							:document="document"
+							:locale="locale"
+							:page="documentPage(document)"
+							:href="
+								documentPage(document) ? documentHref(document) : ''
 							"
-							class="pq-detail__document-links">
-							<!-- The document's own page (REQ-PDC-002). -->
-							<a
-								v-if="documentPage(document)"
-								class="utrecht-link"
-								:href="documentHref(document)"
-								data-testid="publication-document-page"
-								@click.prevent="
-									$emit('navigate', documentPage(document))
-								">
-								{{ t('Details')
-								}}<span class="sr-only">{{
-									` ${document.title}`
-								}}</span>
-							</a>
-							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
-							<a
-								v-if="document.view"
-								class="utrecht-link"
-								:href="document.view"
-								target="_blank"
-								rel="noopener noreferrer"
-								data-testid="publication-document-view">
-								{{ t('View')
-								}}<span class="sr-only">{{
-									` ${document.title}, ${t('opens in a new tab')}`
-								}}</span>
-							</a>
-							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
-							<a
-								v-if="document.metadataUrl"
-								class="utrecht-link"
-								:href="document.metadataUrl"
-								:aria-label="
-									t('Metadata of {title} as JSON', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-metadata">
-								{{ t('Metadata (JSON)') }}
-							</a>
-							<a
-								v-if="document.diwooUrl"
-								class="utrecht-link"
-								:href="document.diwooUrl"
-								:aria-label="
-									t('Metadata of {title} as DiWoo XML', {
-										title: document.title,
-									})
-								"
-								data-testid="publication-document-diwoo">
-								{{ t('Metadata (DiWoo XML)') }}
-							</a>
-						</span>
+							@navigate="$emit('navigate', $event)" />
 						<SaveToDossier
 							v-if="signedIn && document.id"
 							:publication="subjectId"
@@ -487,6 +381,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import PublicationAllDetails from './PublicationAllDetails.vue'
+import PublicationDocumentLinks from './PublicationDocumentLinks.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
 import { readsEnglish } from '../../shared/readingLanguage.js'
 import { adoptSessionToken } from '../lib/authApi.js'
@@ -546,6 +441,7 @@ export default {
 
 	components: {
 		PublicationAllDetails,
+		PublicationDocumentLinks,
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),
 		PublicationReport: defineAsyncComponent(
 			() => import('./PublicationReport.vue'),
