@@ -60,27 +60,14 @@
 									|| tr('What you still have to do')
 								}}
 							</h2>
-							<Skeleton
-								v-if="tasks === null && !tasksFailed"
-								:label="tr('Loading')"
-								:rows="2" />
-							<LoadError
-								v-else-if="tasksFailed"
-								:text="tr('Your tasks could not be loaded.')"
-								:retryLabel="tr('Try again')"
-								@retry="loadTasks" />
-							<EmptyState
-								v-else-if="tasks.length === 0"
-								:text="tr('You have nothing to do right now.')" />
-							<ul v-else class="pq-mijn-home__list">
-								<ActionRow
-									v-for="task in tasks"
-									:key="task.uuid"
-									:title="task.displayTitle || task.title || ''"
-									:route="tasksRoute"
-									:badges="badgesOf(task)"
-									@open="openTask(task)" />
-							</ul>
+							<HomeTaskList
+								:tasks="tasks"
+								:failed="tasksFailed"
+								:route="tasksRoute"
+								:badgesOf="badgesOf"
+								:t="tr"
+								@retry="loadTasks"
+								@open="openTask" />
 						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
@@ -138,27 +125,14 @@
 				<h2 id="pq-mijn-home-tasks" class="utrecht-heading-3">
 					{{ tr('What you still have to do') }}
 				</h2>
-				<Skeleton
-					v-if="tasks === null && !tasksFailed"
-					:label="tr('Loading')"
-					:rows="2" />
-				<LoadError
-					v-else-if="tasksFailed"
-					:text="tr('Your tasks could not be loaded.')"
-					:retryLabel="tr('Try again')"
-					@retry="loadTasks" />
-				<EmptyState
-					v-else-if="tasks.length === 0"
-					:text="tr('You have nothing to do right now.')" />
-				<ul v-else class="pq-mijn-home__list">
-					<ActionRow
-						v-for="task in tasks"
-						:key="task.uuid"
-						:title="task.displayTitle || task.title || ''"
-						:route="tasksRoute"
-						:badges="badgesOf(task)"
-						@open="openTask(task)" />
-				</ul>
+				<HomeTaskList
+					:tasks="tasks"
+					:failed="tasksFailed"
+					:route="tasksRoute"
+					:badgesOf="badgesOf"
+					:t="tr"
+					@retry="loadTasks"
+					@open="openTask" />
 			</section>
 
 			<template v-if="homeEntries.length > 0">
@@ -359,14 +333,11 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import ActionRow from './ActionRow.vue'
 import BlockNote from './BlockNote.vue'
 import DescriptionList from './DescriptionList.vue'
-import EmptyState from './EmptyState.vue'
 import FiguresBlock from './FiguresBlock.vue'
+import HomeTaskList from './HomeTaskList.vue'
 import InboxBlock from './InboxBlock.vue'
-import LoadError from './LoadError.vue'
-import Skeleton from './Skeleton.vue'
 import {
 	keepTaskToOpen,
 	sessionStore,
@@ -396,22 +367,19 @@ export default {
 	name: 'MijnHome',
 
 	components: {
-		ActionRow,
 		BlockNote,
 		DescriptionList,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
 		),
 
-		EmptyState,
 		FiguresBlock,
+		HomeTaskList,
 		GridFreeWidget: defineAsyncComponent(
 			() => import('../../pages/collections/GridFreeWidget.vue'),
 		),
 
 		InboxBlock,
-		LoadError,
-		Skeleton,
 	},
 
 	props: {
