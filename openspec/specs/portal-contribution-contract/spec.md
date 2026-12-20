@@ -4421,6 +4421,7 @@ A block in a portal's `overviewAside` MAY declare `icon`, a Material Design Icon
 - GIVEN a block whose `icon` is markup or a list
 - WHEN the portal is projected
 - THEN the block keeps no `icon` and its title draws without one
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewAsideTest.php::testABlockKeepsAnIconNameOnly (phpunit)
 
 ### Requirement: A cases block may draw its cases as tiles
 A cases block MAY declare `display: "tile"`. Each case then draws as a square card: the tag and the case number on top, the title as the card's one link, the case type, the step position with the status beside it unless the tag reads it, one segment per step and a note. Tiles stand in columns of at least 300px that keep their width when there are fewer cases than columns.
@@ -4554,6 +4555,7 @@ without these keys SHALL draw as before.
 - GIVEN a detail entry with link route "//example.com"
 - WHEN the layout is normalised
 - THEN the block has no link
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalBlockLayoutTest.php::testADetailEntryMayDrawPairsWithAHeadingLink (phpunit)
 
 #### Scenario: Another portal is unchanged
 - GIVEN zuiddrecht's portal, whose layout sets neither key
