@@ -133,8 +133,8 @@ class ExampleSitePortalReloader {
 		$id      = $this->store->idOf(row: $stored);
 		$missing = array_filter(
 			$run->site['portal'],
-			static fn (mixed $value, string|int $key): bool => ($stored[$key] ?? null) === null,
-			ARRAY_FILTER_USE_BOTH
+			static fn (string|int $key): bool => ($stored[$key] ?? null) === null,
+			ARRAY_FILTER_USE_KEY
 		);
 		if ($id === '' || $id !== (string) ($run->record['portal'] ?? '') || $missing === []) {
 			return;
