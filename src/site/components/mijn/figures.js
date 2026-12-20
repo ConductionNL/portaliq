@@ -81,11 +81,20 @@ export function sourceOf(source) {
 		field,
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
-		prefix: textOf(source.prefix),
-		suffix: textOf(source.suffix),
+		...affixesOf(source),
 		format: formatOf(source, field),
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * The text a number fold writes before and after its value ("€ ", "%").
+ *
+ * @param {object} source The figure's `source`.
+ * @return {{prefix: string, suffix: string}} The affixes, '' when not a text.
+ */
+function affixesOf(source) {
+	return { prefix: textOf(source.prefix), suffix: textOf(source.suffix) }
 }
 
 /**
