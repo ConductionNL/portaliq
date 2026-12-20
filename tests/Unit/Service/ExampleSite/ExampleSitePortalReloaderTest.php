@@ -12,7 +12,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstallRun;
 use OCA\Portaliq\Service\ExampleSite\ExampleSitePortalReloader;
-use OCA\Portaliq\Service\ExampleSite\ExampleSiteSettingPaths;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteShippedSettings;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
 use PHPUnit\Framework\TestCase;
 
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * nothing to reload, no id to write to, or the store refuses the write.
  *
  * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSitePortalReloader
- * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSiteSettingPaths
+ * @covers \OCA\Portaliq\Service\ExampleSite\ExampleSiteShippedSettings
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteInstallRun
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteStore
@@ -72,17 +72,19 @@ class ExampleSitePortalReloaderTest extends TestCase {
 		$this->assertSame(['demo'], $run->unrecorded['portal']);
 		$this->assertSame([], $run->portalSettings['applied']);
 		$this->assertSame(['title'], $run->portalSettings['skipped']);
-		$this->assertSame(['title', 'menu'], $run->portalSettings['differs']);
+		$this->assertSame(['title', 'menu.onlyDeclared'], $run->portalSettings['differs']);
 	}//end testARefusedApplyIsReportedAsSkipped()
 
 	public function testANestedSettingIsTakenIntoAStoredValueThatIsNoObject(): void {
-		$paths = new ExampleSiteSettingPaths();
+		$settings = new ExampleSiteShippedSettings(shipped: ['menu' => ['onlyDeclared' => true], 'domains' => ['a']], fingerprint: new ExampleSiteFingerprint());
 
-		$row = $paths->taken(stored: ['menu' => 'oud'], shipped: ['menu' => ['onlyDeclared' => true]], path: 'menu.onlyDeclared');
+		$outcome = $settings->applied(stored: ['menu' => 'oud'], paths: ['menu.onlyDeclared', 'menu.onlyDeclared.diep', 'domains']);
 
-		$this->assertSame(['menu' => ['onlyDeclared' => true]], $row);
-		$this->assertFalse($paths->declares(shipped: ['menu' => true], path: 'menu.onlyDeclared'));
-		$this->assertSame([], $paths->differing(shipped: ['menu' => ['b' => 2, 'a' => 1]], stored: ['menu' => ['a' => 1, 'b' => 2]]));
+		$this->assertSame(['menu' => ['onlyDeclared' => true], 'domains' => ['a']], $outcome['row']);
+		$this->assertSame(['menu.onlyDeclared', 'domains'], $outcome['applied']);
+		$this->assertSame(['menu.onlyDeclared.diep'], $outcome['skipped']);
+		$this->assertSame([], $settings->differing(stored: ['domains' => ['a'], 'menu' => ['onlyDeclared' => true]]));
+		$this->assertSame(['domains'], $settings->differing(stored: ['domains' => ['b'], 'menu' => ['onlyDeclared' => true]]));
 	}//end testANestedSettingIsTakenIntoAStoredValueThatIsNoObject()
 
 	/**
@@ -119,6 +121,6 @@ class ExampleSitePortalReloaderTest extends TestCase {
 			}
 		);
 
-		return new ExampleSitePortalReloader(store: $store, fingerprint: new ExampleSiteFingerprint(), paths: new ExampleSiteSettingPaths());
+		return new ExampleSitePortalReloader(store: $store, fingerprint: new ExampleSiteFingerprint());
 	}//end reloader()
 }//end class

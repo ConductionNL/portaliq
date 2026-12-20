@@ -31,5 +31,5 @@ set is lost without them asking, and the administrator chooses per setting (coor
 
 ## Impact
 
-`ExampleSitePortalReloader`, `ExampleSiteSettingPaths`, `ExampleSiteInstaller::installPortal`,
+`ExampleSitePortalReloader`, `ExampleSiteShippedSettings`, `ExampleSiteInstaller::installPortal`,
 `SiteReloadController::reload` (`apply`), `src/lib/siteReload.js`.

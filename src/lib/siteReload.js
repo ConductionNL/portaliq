@@ -115,11 +115,14 @@ export function reloadFailure(error) {
  * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
  */
 export function createSiteReloadHandlers(deps) {
-	const send = async (slug, unrecorded, body = {}) =>
+	// One reload request: `{slug, unrecorded, apply}`; `apply` names portal settings.
+	const send = async (request) =>
 		(
 			await deps.post(
-				deps.generateUrl(reloadPath(slug)) + '?unrecorded=' + unrecorded,
-				body,
+				deps.generateUrl(reloadPath(request.slug))
+					+ '?unrecorded='
+					+ request.unrecorded,
+				request.apply ? { apply: request.apply } : {},
 			)
 		)?.data ?? {}
 
@@ -130,27 +133,26 @@ export function createSiteReloadHandlers(deps) {
 	}
 
 	// A kept portal's differing settings take the shipped value once the administrator confirms.
-	const settingsOf = async (slug, choice, answer) => {
+	const settingsOf = async (request, answer) => {
 		const paths = differingSettings(answer)
 		const confirmed =
 			paths.length > 0
 			&& typeof deps.confirmPortalSettings === 'function'
 			&& (await deps.confirmPortalSettings(paths)) === true
-		return confirmed ? send(slug, choice, { apply: paths }) : answer
+		return confirmed ? send({ ...request, apply: paths }) : answer
 	}
 
 	// Reload, and replace the unrecorded objects too once the administrator confirms.
 	const reloadOf = async (slug) => {
-		const answer = await send(slug, 'keep')
+		const answer = await send({ slug, unrecorded: 'keep' })
 		const unrecorded = countOf(answer.unrecorded)
 		const confirmed =
 			unrecorded > 0 && (await deps.confirmUnrecorded(unrecorded)) === true
-		const choice = confirmed ? 'replace' : 'keep'
-		return settingsOf(
-			slug,
-			choice,
-			confirmed ? await send(slug, choice) : answer,
-		)
+		if (!confirmed) {
+			return settingsOf({ slug, unrecorded: 'keep' }, answer)
+		}
+		const request = { slug, unrecorded: 'replace' }
+		return settingsOf(request, await send(request))
 	}
 
 	return {

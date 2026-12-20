@@ -42,9 +42,8 @@ class ExampleSitePortalReloader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSiteStore        $store       Writes rows.
-	 * @param ExampleSiteFingerprint  $fingerprint Tells an unchanged object from an edited one.
-	 * @param ExampleSiteSettingPaths $paths       Compares settings by path.
+	 * @param ExampleSiteStore       $store       Writes rows.
+	 * @param ExampleSiteFingerprint $fingerprint Tells an unchanged object from an edited one.
 	 *
 	 * @return void
 	 *
@@ -53,22 +52,42 @@ class ExampleSitePortalReloader {
 	public function __construct(
 		private readonly ExampleSiteStore $store,
 		private readonly ExampleSiteFingerprint $fingerprint,
-		private readonly ExampleSiteSettingPaths $paths,
 	) {
 	}//end __construct()
 
 	/**
-	 * Keep the fingerprint of a portal the install just created.
+	 * Keep a portal the install just created in the run: its id, its slug and its fingerprint.
 	 *
-	 * @param ExampleSiteInstallRun $run The run; its record takes the fingerprint.
+	 * @param ExampleSiteInstallRun $run The run; its record takes the id and the fingerprint.
+	 * @param string                $id  The created portal's id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
 	 */
-	public function created(ExampleSiteInstallRun $run): void {
-		$run->record['installed'][self::SCHEMA][$run->slug] = $this->fingerprint->fingerprintOf(written: $run->site['portal']);
+	public function created(ExampleSiteInstallRun $run, string $id): void {
+		$run->record['portal']       = $id;
+		$run->created[self::SCHEMA][] = $run->slug;
+		$this->fingerprinted(run: $run);
 	}//end created()
+
+	/**
+	 * A portal the instance already has: a reload brings the shipped settings
+	 * to it or names what differs; a plain install only adds the declared keys
+	 * it lacks.
+	 *
+	 * @param ExampleSiteInstallRun $run    The run.
+	 * @param array<string, mixed>  $stored The stored portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function existing(ExampleSiteInstallRun $run, array $stored): void {
+		if ($this->reloaded(run: $run, stored: $stored) === false) {
+			$this->completePortal(run: $run, stored: $stored);
+		}
+	}//end existing()
 
 	/**
 	 * On a reload, bring the shipped portal settings to the stored portal.
@@ -85,36 +104,74 @@ class ExampleSitePortalReloader {
 			return false;
 		}
 
-		$id = $this->store->idOf(row: $stored);
-		if ($id === '') {
+		if ($this->store->idOf(row: $stored) === '') {
 			return true;
 		}
 
-		$recorded = ($run->record['installed'][self::SCHEMA][$run->slug] ?? null);
-		if ($this->replaceable(run: $run, stored: $stored, recorded: $recorded) === true) {
-			$this->replace(run: $run, stored: $stored, id: $id);
+		if ($this->replaceable(run: $run, stored: $stored) === true) {
+			$this->replace(run: $run, stored: $stored);
 			return true;
 		}
 
-		$this->named(run: $run, recorded: is_array($recorded));
-		$this->keep(run: $run, stored: $stored, id: $id);
+		$this->named(run: $run);
+		$this->keep(run: $run, stored: $stored);
 
 		return true;
 	}//end reloaded()
+
+	/**
+	 * Add the declared portal keys the stored portal lacks, when this site installed it.
+	 *
+	 * @param ExampleSiteInstallRun $run    The run.
+	 * @param array<string, mixed>  $stored The stored portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 */
+	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
+		$id      = $this->store->idOf(row: $stored);
+		$missing = array_filter(
+			$run->site['portal'],
+			static fn (mixed $value, string|int $key): bool => ($stored[$key] ?? null) === null,
+			ARRAY_FILTER_USE_BOTH
+		);
+		if ($id === '' || $id !== (string) ($run->record['portal'] ?? '') || $missing === []) {
+			return;
+		}
+
+		$this->store->update(schema: self::SCHEMA, id: $id, row: array_merge($stored, $missing));
+	}//end completePortal()
+
+	/**
+	 * The fingerprint of what the install last wrote to the portal, if any.
+	 *
+	 * @param ExampleSiteInstallRun $run The run.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function recordedOf(ExampleSiteInstallRun $run): ?array {
+		$recorded = ($run->record['installed'][self::SCHEMA][$run->slug] ?? null);
+		if (is_array($recorded) === false) {
+			return null;
+		}
+
+		return $recorded;
+	}//end recordedOf()
 
 	/**
 	 * Whether the portal may take the shipped settings whole: it still matches
 	 * its fingerprint, or it has none and the administrator confirmed that
 	 * unrecorded objects are replaced (`unrecorded=replace`).
 	 *
-	 * @param ExampleSiteInstallRun $run      The run.
-	 * @param array<string, mixed>  $stored   The stored portal.
-	 * @param mixed                 $recorded Its fingerprint, if any.
+	 * @param ExampleSiteInstallRun $run    The run.
+	 * @param array<string, mixed>  $stored The stored portal.
 	 *
 	 * @return bool
 	 */
-	private function replaceable(ExampleSiteInstallRun $run, array $stored, mixed $recorded): bool {
-		if (is_array($recorded) === false) {
+	private function replaceable(ExampleSiteInstallRun $run, array $stored): bool {
+		$recorded = $this->recordedOf(run: $run);
+		if ($recorded === null) {
 			return $run->replaceUnrecorded;
 		}
 
@@ -124,13 +181,12 @@ class ExampleSitePortalReloader {
 	/**
 	 * Name a kept portal: edited when it has a fingerprint, unrecorded when not.
 	 *
-	 * @param ExampleSiteInstallRun $run      The run.
-	 * @param bool                  $recorded Whether it has a fingerprint.
+	 * @param ExampleSiteInstallRun $run The run.
 	 *
 	 * @return void
 	 */
-	private function named(ExampleSiteInstallRun $run, bool $recorded): void {
-		if ($recorded === true) {
+	private function named(ExampleSiteInstallRun $run): void {
+		if ($this->recordedOf(run: $run) !== null) {
 			$run->edited[self::SCHEMA][] = $run->slug;
 			return;
 		}
@@ -143,17 +199,17 @@ class ExampleSitePortalReloader {
 	 *
 	 * @param ExampleSiteInstallRun $run    The run.
 	 * @param array<string, mixed>  $stored The stored portal.
-	 * @param string                $id     Its id.
 	 *
 	 * @return void
 	 */
-	private function replace(ExampleSiteInstallRun $run, array $stored, string $id): void {
-		if ($this->store->update(schema: self::SCHEMA, id: $id, row: array_merge($stored, $run->site['portal'])) === false) {
+	private function replace(ExampleSiteInstallRun $run, array $stored): void {
+		$row = array_merge($stored, $run->site['portal']);
+		if ($this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $row) === false) {
 			return;
 		}
 
 		$run->replaced[self::SCHEMA][] = $run->slug;
-		$this->created(run: $run);
+		$this->fingerprinted(run: $run);
 	}//end replace()
 
 	/**
@@ -161,35 +217,33 @@ class ExampleSitePortalReloader {
 	 *
 	 * @param ExampleSiteInstallRun $run    The run; its `portalSettings` takes differs, applied and skipped.
 	 * @param array<string, mixed>  $stored The stored portal.
-	 * @param string                $id     Its id.
 	 *
 	 * @return void
 	 */
-	private function keep(ExampleSiteInstallRun $run, array $stored, string $id): void {
-		$shipped = $run->site['portal'];
-		$row     = $stored;
-		$applied = [];
-		$skipped = [];
-		foreach ($run->apply as $path) {
-			if ($this->paths->declares(shipped: $shipped, path: $path) === false) {
-				$skipped[] = $path;
-				continue;
-			}
-
-			$row       = $this->paths->taken(stored: $row, shipped: $shipped, path: $path);
-			$applied[] = $path;
-		}
-
-		if ($applied !== [] && $this->store->update(schema: self::SCHEMA, id: $id, row: $row) === false) {
-			$skipped = array_merge($skipped, $applied);
-			$applied = [];
-			$row     = $stored;
+	private function keep(ExampleSiteInstallRun $run, array $stored): void {
+		$settings = new ExampleSiteShippedSettings(shipped: $run->site['portal'], fingerprint: $this->fingerprint);
+		$outcome  = $settings->applied(stored: $stored, paths: $run->apply);
+		if ($outcome['applied'] !== []
+			&& $this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $outcome['row']) === false
+		) {
+			$outcome = ['row' => $stored, 'applied' => [], 'skipped' => array_merge($outcome['skipped'], $outcome['applied'])];
 		}
 
 		$run->portalSettings = [
-			'differs' => $this->paths->differing(shipped: $shipped, stored: $row),
-			'applied' => $applied,
-			'skipped' => $skipped,
+			'differs' => $settings->differing(stored: $outcome['row']),
+			'applied' => $outcome['applied'],
+			'skipped' => $outcome['skipped'],
 		];
 	}//end keep()
+
+	/**
+	 * Keep the fingerprint of the shipped portal as just written.
+	 *
+	 * @param ExampleSiteInstallRun $run The run; its record takes the fingerprint.
+	 *
+	 * @return void
+	 */
+	private function fingerprinted(ExampleSiteInstallRun $run): void {
+		$run->record['installed'][self::SCHEMA][$run->slug] = $this->fingerprint->fingerprintOf(written: $run->site['portal']);
+	}//end fingerprinted()
 }//end class

@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteFingerprint
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteReloader
  * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSitePortalReloader
- * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteSettingPaths
+ * @uses   \OCA\Portaliq\Service\ExampleSite\ExampleSiteShippedSettings
  */
 class ExampleSiteInstallerGoldenTest extends TestCase {
 

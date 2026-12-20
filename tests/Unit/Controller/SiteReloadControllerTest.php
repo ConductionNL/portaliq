@@ -25,6 +25,13 @@ class SiteReloadControllerTest extends TestCase {
 
 	private bool $available = true;
 
+	/**
+	 * The request's `apply` value.
+	 *
+	 * @var mixed
+	 */
+	private mixed $apply = [];
+
 	public function testAReloadAnswersWhatWasReplacedAndWhatWasKept(): void {
 		$response = $this->controller()->reload(portal: 'mijn-conduction');
 
@@ -52,7 +59,8 @@ class SiteReloadControllerTest extends TestCase {
 	}//end testAnUnknownChoiceIsRefused()
 
 	public function testTheApplyListReachesTheReload(): void {
-		$response = $this->controller()->reload(portal: 'mijn-conduction', apply: ['closed', 'residentMenu.onlyDeclared', 'closed']);
+		$this->apply = ['closed', 'residentMenu.onlyDeclared', 'closed'];
+		$response    = $this->controller()->reload(portal: 'mijn-conduction');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['closed', 'residentMenu.onlyDeclared'], $this->mode->apply);
@@ -60,8 +68,9 @@ class SiteReloadControllerTest extends TestCase {
 
 	public function testAnApplyListThatIsNoListOfPathsIsRefused(): void {
 		foreach (['closed', ['closed' => true], ['../closed'], [1]] as $apply) {
-			$this->mode = null;
-			$response   = $this->controller()->reload(portal: 'mijn-conduction', apply: $apply);
+			$this->mode  = null;
+			$this->apply = $apply;
+			$response    = $this->controller()->reload(portal: 'mijn-conduction');
 
 			$this->assertSame(400, $response->getStatus());
 			$this->assertNull($this->mode);
@@ -103,6 +112,11 @@ class SiteReloadControllerTest extends TestCase {
 			}
 		);
 
-		return new SiteReloadController($this->createMock(IRequest::class), new ExampleSiteSetup($catalogue, $installer));
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			fn (string $key, mixed $default = null): mixed => $key === 'apply' ? $this->apply : $default
+		);
+
+		return new SiteReloadController($request, new ExampleSiteSetup($catalogue, $installer));
 	}//end controller()
 }//end class
