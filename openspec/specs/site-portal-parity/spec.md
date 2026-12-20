@@ -716,6 +716,7 @@ Every account page (my cases, access to cases, my details, my account, contacts,
 - WHEN they open "Toegang tot zaken"
 - THEN the introduction reads "Wie zaken voor u mag regelen, en voor wie u zaken regelt."
 - AND the DigiD note reads "Machtigen via DigiD Machtigen"
+- @e2e exclude covered by tests/account-pages-language.spec.mjs 'a key the shell lacks is answered from the account strings, in the page language' and 'the wrapped page gets the falling-back t and only the props it declares' (node)
 
 ### Requirement: A mandate is named by its party
 
