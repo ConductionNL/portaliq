@@ -341,14 +341,9 @@
 						data-testid="record-details-export"
 						:disabled="exportState === 'asking'"
 						@click="askExport">
-						<svg
-							v-if="action.icon === 'download'"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path
-								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
-						>{{ action.label }}
+						<DownloadGlyph v-if="action.icon === 'download'" />{{
+							action.label
+						}}
 					</button>
 					<a
 						v-else
@@ -357,14 +352,9 @@
 						:href="action.href || hrefOf(action.route)"
 						data-testid="record-details-action"
 						@click="follow($event, action)">
-						<svg
-							v-if="action.icon === 'download'"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false">
-							<path
-								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
-						>{{ action.label }}</a
+						<DownloadGlyph v-if="action.icon === 'download'" />{{
+							action.label
+						}}</a
 					>
 				</template>
 			</div>
@@ -582,6 +572,7 @@
 import { defineAsyncComponent } from 'vue'
 import DetailsChevron from './DetailsChevron.vue'
 import DetailsList from './DetailsList.vue'
+import DownloadGlyph from './DownloadGlyph.vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { offersNews } from '../../../shared/newsChoice.js'
 import { routeForNav } from '../../../shared/portalNav.js'
@@ -615,6 +606,7 @@ export default {
 
 	components: {
 		DetailsChevron,
+		DownloadGlyph,
 		DetailsList,
 
 		// On demand: only a page another app adds loads it.
