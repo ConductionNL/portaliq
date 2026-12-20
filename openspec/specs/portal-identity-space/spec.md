@@ -518,15 +518,18 @@ after, or limited to, any one register.
 - **GIVEN** a Nextcloud user `fenna@example.org`
 - **WHEN** the clerk creates an account for an object with that address
 - **THEN** no password is set or returned and the user's name and address are unchanged
+- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword and ObjectAccountControllerTest::testAnExistingAccountNamesNoPassword (phpunit)
 
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
+- @e2e exclude covered by ObjectAccountServiceTest::testAnUnreadableObjectWritesNothing and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
+- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
@@ -551,6 +554,7 @@ that names no portal shows nothing new.
 - **GIVEN** `object_account_portal` is `mijn-kvk`, a published portal offering `nextcloud`
 - **WHEN** the clerk posts an object and an address without `portal`
 - **THEN** the account is made for `mijn-kvk`
+- @e2e exclude covered by ObjectAccountServiceTest::testTheConfiguredPortalMustBePublished (phpunit)
 
 ### Requirement: The session serves the company's claims (REQ-PIS-GL-001)
 
@@ -578,16 +582,19 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal `mijn-kvk` whose `authentication.registration.businessAudience` is `business`
 - **WHEN** a clerk creates an account for an organisation object on it without naming an audience
 - **THEN** the account's audience is `business`
+- @e2e exclude covered by ObjectAccountServiceTest::testThePortalsBusinessAudienceIsTheDefault (phpunit)
 
 #### Scenario: The portal names none
 - **GIVEN** a portal without `authentication.registration.businessAudience`
 - **WHEN** a clerk creates an account without naming an audience
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by ObjectAccountServiceTest::testANewAccountCreatesTheUserAndWritesTheClaims (phpunit)
 
 #### Scenario: The ask names an audience
 - **GIVEN** a portal whose business audience is `business`
 - **WHEN** the ask names `audience: "supplier"`
 - **THEN** the account's audience is `supplier`
+- @e2e exclude covered by ObjectAccountServiceTest::testTheAskedAudienceWins (phpunit)
 
 ### Requirement: An object account's claims can be composed (REQ-PIS-OBJ-004)
 
