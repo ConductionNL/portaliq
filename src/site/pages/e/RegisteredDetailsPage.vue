@@ -106,15 +106,7 @@
 					)
 				}}
 			</p>
-			<dl class="pq-details__list">
-				<div
-					v-for="row in personRows"
-					:key="row.label"
-					class="pq-details__row">
-					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
-				</div>
-			</dl>
+			<DetailsList :rows="personRows" />
 			<h3 class="utrecht-heading-3">
 				{{ t('Address') }}
 			</h3>
@@ -139,15 +131,7 @@
 					)
 				}}
 			</p>
-			<dl class="pq-details__list">
-				<div
-					v-for="row in companyRows"
-					:key="row.label"
-					class="pq-details__row">
-					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
-				</div>
-			</dl>
+			<DetailsList :rows="companyRows" />
 			<h3 class="utrecht-heading-3">
 				{{ t('Branches') }}
 			</h3>
@@ -259,15 +243,7 @@
 								row.meta
 							}}</span>
 						</span>
-						<svg
-							class="pq-details-card__chevron"
-							width="18"
-							height="18"
-							viewBox="0 0 24 24"
-							aria-hidden="true">
-							<path
-								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
-						</svg>
+						<DetailsChevron />
 					</a>
 					<button
 						v-else-if="row.action === 'exportAll'"
@@ -282,15 +258,7 @@
 								exportLine || row.meta
 							}}</span>
 						</span>
-						<svg
-							class="pq-details-card__chevron"
-							width="18"
-							height="18"
-							viewBox="0 0 24 24"
-							aria-hidden="true">
-							<path
-								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
-						</svg>
+						<DetailsChevron />
 					</button>
 					<span v-else class="pq-details-card__row">
 						<span class="pq-details-card__text">
@@ -612,6 +580,8 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import DetailsChevron from './DetailsChevron.vue'
+import DetailsList from './DetailsList.vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { offersNews } from '../../../shared/newsChoice.js'
 import { routeForNav } from '../../../shared/portalNav.js'
@@ -643,6 +613,9 @@ export default {
 	name: 'RegisteredDetailsPage',
 
 	components: {
+		DetailsChevron,
+		DetailsList,
+
 		// On demand: only a page another app adds loads it.
 		ContributionPage: defineAsyncComponent(
 			() => import('../collections/ContributionPage.vue'),
@@ -1134,20 +1107,6 @@ export default {
 	margin-block-start: 0.375rem;
 }
 
-.pq-details__row {
-	display: grid;
-	grid-template-columns: minmax(8rem, 1fr) 2fr;
-	gap: var(--utrecht-space-inline-md, 1rem);
-}
-
-.pq-details__row dt {
-	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
-}
-
-.pq-details__row dd {
-	margin: 0;
-}
-
 .pq-details-card__head {
 	display: flex;
 	flex-wrap: wrap;
@@ -1209,10 +1168,5 @@ p.pq-details-card__meta .utrecht-link {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.875rem;
-}
-
-.pq-details-card__chevron {
-	flex: none;
-	fill: currentColor;
 }
 </style>
