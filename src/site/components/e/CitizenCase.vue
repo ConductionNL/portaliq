@@ -50,25 +50,11 @@
 				{{ nextStep.button.label }}
 			</button>
 		</p>
-		<div
+		<CaseOutcome
 			v-if="outcome"
-			class="pq-case-outcome pq-case-outcome--block"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')"
+			block />
 	</template>
 	<template v-else-if="!caseId">
 		<!-- Under a detail card on the same collection, the card says it. -->
@@ -216,25 +202,10 @@
 			:hrefOf="taskHref"
 			@open="openTask" />
 
-		<div
+		<CaseOutcome
 			v-if="!actionsOnly && outcome"
-			class="pq-case-outcome"
-			data-testid="case-outcome">
-			<h3 class="utrecht-heading-3">
-				{{ t('Outcome') }}
-			</h3>
-			<p
-				class="utrecht-paragraph pq-case-outcome-label"
-				data-testid="case-outcome-label">
-				<strong>{{ outcome.label }}</strong>
-			</p>
-			<p
-				v-if="outcome.description"
-				class="utrecht-paragraph"
-				data-testid="case-outcome-description">
-				{{ outcome.description }}
-			</p>
-		</div>
+			:outcome="outcome"
+			:heading="t('Outcome')" />
 
 		<div
 			v-if="!actionsOnly && writableSet.status && writableSet.status.label"
@@ -475,6 +446,7 @@ import FileItem from '../mijn/FileItem.vue'
 import OkNotice from '../OkNotice.vue'
 import CaseActionForm from './CaseActionForm.vue'
 import CaseField from './CaseField.vue'
+import CaseOutcome from './CaseOutcome.vue'
 import CaseTasksBanner from './CaseTasksBanner.vue'
 import { groupDocuments } from '../../../shared/caseDocuments.js'
 import { caseOutcome } from '../../../shared/caseOutcome.js'
@@ -514,6 +486,7 @@ export default {
 	components: {
 		CaseActionForm,
 		CaseField,
+		CaseOutcome,
 		CaseTasksBanner,
 		FileItem,
 		OkNotice,
