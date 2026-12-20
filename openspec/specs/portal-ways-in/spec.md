@@ -182,6 +182,7 @@ No log line, audit entry, error, HTTP answer or traffic event MUST carry the tok
 - **GIVEN** a portal that measures traffic
 - **WHEN** a visitor opens an e-mail link
 - **THEN** the stored page view carries the page path without the fragment
+- @e2e exclude covered by TrafficEventValidatorTest::testTheStoredPageLocationKeepsNoFragment (phpunit)
 
 ### Requirement: Staff can revoke an account's e-mail links and sessions (REQ-IWI-013)
 
