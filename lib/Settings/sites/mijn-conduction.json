@@ -451,7 +451,7 @@
 			},
 			"signInPage": {
 				"title": "Inloggen op Mijn Conduction",
-				"intro": "Gebruik het account van je organisatie of je e-mailadres.",
+				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -498,7 +498,7 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn Conduction",
-						"intro": "Use your organisation's account or your e-mail address.",
+						"intro": "You log in with your e-mail address and your account's password.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
