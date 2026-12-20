@@ -1496,6 +1496,7 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - AND `complaintCategory` is a detail field and no column
 - WHEN the resident opens a complaint with `complaintCategory: service`
 - THEN the detail card reads "Soort klacht" and "Dienstverlening"
+- @e2e exclude covered by tests/value-labels.spec.mjs 'the detail card shows the fieldConfigs label and value label' (node)
 
 #### Scenario: An address reads as one postal line
 - GIVEN shillinq's `myContact` declares `fieldConfigs.address: {label: "Adres", format: "address"}`
