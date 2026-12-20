@@ -20,6 +20,7 @@ Every server-to-server request portaliq sends to its own Nextcloud instance MUST
 - GIVEN an action declares an instance-local endpoint
 - WHEN the resident runs it
 - THEN the forwarder hands the endpoint path and method to `InstanceLoopback`
+- @e2e exclude covered by PortalActionForwarderTest::testTheForwardGoesThroughTheInstanceLoopback (phpunit)
 
 #### Scenario: The availability probe does not report a reachable portal down
 - GIVEN the public address does not answer from inside the server
