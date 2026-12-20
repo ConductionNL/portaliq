@@ -304,7 +304,7 @@ class PortalShell {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
 	 */
-	public function signedInHeaderVariant(array $portal): string {
+	private function signedInHeaderVariant(array $portal): string {
 		$chosen = $portal['signedInHeaderVariant'] ?? null;
 		if (is_string($chosen) === true && in_array($chosen, self::HEADER_VARIANTS, true) === true) {
 			return $chosen;

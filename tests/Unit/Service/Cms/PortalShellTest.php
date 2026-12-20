@@ -230,9 +230,8 @@ class PortalShellTest extends TestCase {
 	public function testTheSignedInHeaderVariantIsKnownOrEmpty(): void {
 		$shell = new PortalShell();
 
-		$this->assertSame('', $shell->signedInHeaderVariant(portal: []));
-		$this->assertSame('', $shell->signedInHeaderVariant(portal: ['signedInHeaderVariant' => 'x']));
-		$this->assertSame('double', $shell->signedInHeaderVariant(portal: ['signedInHeaderVariant' => 'double']));
+		$this->assertSame('', $shell->project(portal: [])['signedInHeaderVariant']);
+		$this->assertSame('', $shell->project(portal: ['signedInHeaderVariant' => 'x'])['signedInHeaderVariant']);
 		$this->assertSame('double', $shell->project(portal: ['headerVariant' => 'single', 'signedInHeaderVariant' => 'double'])['signedInHeaderVariant']);
 	}//end testTheSignedInHeaderVariantIsKnownOrEmpty()
 
