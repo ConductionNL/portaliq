@@ -1711,6 +1711,7 @@ A `via` declaration MAY carry `when: { field, in: [scalars] }` and `validUntilFi
 - AND the pupil's only enrolment in group 3B has status `withdrawn`
 - WHEN the pupil opens the timetable
 - THEN no session of group 3B is listed
+- @e2e exclude covered by PortalObjectReaderTest::testAJoinRowOutsideWhenGrantsNothing (phpunit)
 
 #### Scenario: An expired share grants nothing
 - GIVEN an assessor's collection joins `portfolio-share` with `validUntilField: expiresAt`
