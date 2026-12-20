@@ -161,11 +161,13 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the bookings rule with a Dutch message for `acknowledged` reading "De leerkracht heeft uw gesprekstijd bevestigd: {startsAt|datetime}, met {teacherName}."
 - **WHEN** the teacher acknowledges the booking for 13 October 2026 at 18:00 with J. de Vries, on a portal whose language is Dutch
 - **THEN** the message body reads "De leerkracht heeft uw gesprekstijd bevestigd: 13-10-2026 18:00, met J. de Vries."
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold (phpunit)
 
 #### Scenario: A decline carries the teacher's note
 - **GIVEN** a message for `declined` with `{declineNote}`
 - **WHEN** the teacher declines with the note "Ik ben ziek"
 - **THEN** the message body contains "Ik ben ziek"
+- @e2e exclude covered by ClaimAddressedChangeNoticeTest::testADeclineCarriesTheTeachersNote (phpunit)
 
 #### Scenario: A value without words is not reported
 - **GIVEN** the same rule, with no message for `cancelled`
@@ -331,6 +333,7 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
+- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs 'only an http(s) address on this origin under the site becomes a named link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
