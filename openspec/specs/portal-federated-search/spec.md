@@ -94,12 +94,14 @@ signed in".
 - **WHEN** they open a publication
 - **THEN** "Bewaar in mijn dossier" does not show
 - test: `tests/woo-entry-points.spec.mjs` ("offered actions")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'offered actions' (node): without opencatalogi's addToDossier the save action is not offered
 
 #### Scenario: Page configuration cannot switch the buttons on
 - **GIVEN** a page placement whose authored props set `signedIn: true`
 - **WHEN** an anonymous visitor opens the page
 - **THEN** the block receives `signedIn: false`
 - test: `tests/woo-entry-points.spec.mjs` ("host props win")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'host props win' (node): the host's signedIn overrides the authored props
 
 ### Requirement: A resident MUST be able to keep a publication or one document in a dossier (REQ-WJE-002)
 
@@ -118,12 +120,14 @@ unless shared" (the portal half).
 - **WHEN** they choose "Bewaar in mijn dossier", pick "Nieuw dossier" and name it "Fietspad Oost"
 - **THEN** the action receives `{ title: "Fietspad Oost", publication: <id>, attachment: null }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'add to collection body' (node): the action body for a new and for an existing dossier
 
 #### Scenario: A resident keeps one document in an existing dossier
 - **GIVEN** a signed-in resident with the dossier "Fietspad Oost"
 - **WHEN** they keep the document "besluit.pdf" in it
 - **THEN** the action receives `{ collection: <dossier id>, publication: <id>, attachment: <file id> }`
 - test: `tests/woo-entry-points.spec.mjs` ("add to collection body")
+- @e2e exclude covered by tests/woo-entry-points.spec.mjs 'add to collection body' (node): the action body for a new and for an existing dossier
 
 ### Requirement: A resident MUST be able to save the current search (REQ-WJE-003)
 
@@ -229,6 +233,7 @@ public, searchable publication".
 - **WHEN** the page renders
 - **THEN** the row shows the name without a link
 - test: `tests/publication-documents.spec.mjs` ("unsafe link")
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'unsafe link' (node): a javascript: or protocol-relative downloadUrl gives no href
 
 ### Requirement: A link with q opens the search for that term (REQ-SRQ-001)
 
