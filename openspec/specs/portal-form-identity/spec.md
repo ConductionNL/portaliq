@@ -112,6 +112,7 @@ server MUST refuse a value that is not such a list, more than five files, a file
 review MUST name the files.
 
 #### Scenario: "Plattegrond van het feest" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-file-field.spec.mjs; server in PHPUnit PortalFieldChecksTest::testAFileAnswerIsCheckedAndStoredInOneShape
 - GIVEN the published form "Buurtfeest aanvragen" with the file field "Plattegrond van het feest"
 - WHEN Sanne chooses plattegrond.pdf and sends the request
 - THEN the review lists "plattegrond.pdf" and the submission holds the file as a data address
@@ -131,11 +132,13 @@ size, or null. The map MUST be drawn without a map service. The server MUST chec
 those two keys; the review MUST name the address.
 
 #### Scenario: "Waar is het buurtfeest?" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
 - GIVEN the published form "Buurtfeest aanvragen" with the location field "Waar is het buurtfeest?" and the portal's address lookup on
 - WHEN Sanne searches "2801 AB 12", drags the marker to the corner of the street and sends the request
 - THEN "Gekozen plek" and the review show the address the lookup found, and the submission holds it with the marker's point
 
 #### Scenario: A place described in words
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
 - GIVEN the same field
 - WHEN Sanne types "Speelveld achter de school", which is no postcode and house number
 - THEN the text is kept as the place, with or without a marker

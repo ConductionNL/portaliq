@@ -141,6 +141,7 @@ days of the current week stay in view, and MUST mark today's tile with `aria-cur
 Without that range the tiles MUST start at today.
 
 #### Scenario: A Thursday visitor
+@e2e exclude Rendered in node: tests/site-look/month-keeps-this-week.spec.mjs
 - GIVEN items on Thursday 1, Monday 5, Wednesday 7, Thursday 8 and Friday 9 October, and today Thursday 8 October
 - WHEN "Deze maand" renders with `range: month`
 - THEN it shows 5, 7, 8 and 9 October, with 8 October marked as today
@@ -163,6 +164,7 @@ step's name and its day (and time), its description, and a button that opens the
 belongs to the same contribution. When every step is done it MUST draw no card.
 
 #### Scenario: The next assessment
+@e2e exclude Rendered in node: tests/site-look/steps-highlight.spec.mjs; PHPUnit PortalBlockResolverTest
 - GIVEN the current step "Tussenbeoordeling" on 13 October 2026 at 10:00 with a description
 - WHEN the placement page renders the highlight
 - THEN the card reads "Volgende stap", "Tussenbeoordeling op dinsdag 13 oktober, 10.00 uur", the description and a button "Zelfbeoordeling afmaken"

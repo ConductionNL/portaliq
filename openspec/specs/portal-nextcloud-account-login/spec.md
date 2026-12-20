@@ -120,6 +120,7 @@ Portaliq SHALL NOT receive, store or check a password.
 - **THEN** the account route's card shows "Account aanmaken" leading to the registration app's form
 
 #### Scenario: On a demo
+@e2e exclude Node: tests/nextcloud-registration-link.spec.mjs
 - **GIVEN** the same portal with the one-click demo switched on
 - **WHEN** the sign-in routes are built
 - **THEN** the account route still carries the registration address and leads to the account sign-in, and the demo cards follow it
@@ -145,6 +146,7 @@ the route name and the portal's slug. An administrator, and every user outside
 all resident groups, SHALL get the app page as before.
 
 #### Scenario: Back from activation
+@e2e exclude PHPUnit through the real controller: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php; the live hop from the registration app needs the tenant's `defaultapp` setting
 - **GIVEN** the resident `sanne` in group `inwoners` of portal `gemeente`
 - **WHEN** she opens portaliq's app page
 - **THEN** she is redirected to `/portal/api/session/nextcloud?portal=gemeente`

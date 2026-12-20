@@ -11,6 +11,7 @@ On a portal with the designed header, `body` MUST read the set's document font, 
 MUST read the set's heading font unless a rule names that heading's own family.
 
 #### Scenario: Vaartveld
+@e2e exclude CSS checks in node: tests/site-look/designed-site-type.spec.mjs; measured on :8092 (proof run 2 instance)
 - GIVEN the vaartveld set, with Red Hat Text for text and Red Hat Display for headings
 - WHEN the home page renders
 - THEN `body` computes Red Hat Text and the hero heading Red Hat Display
@@ -46,6 +47,7 @@ box; else the submit button's word, for screen readers only. The plain hero's le
 a line of at most 40rem unless the set names another size.
 
 #### Scenario: A school hero with a search box
+@e2e exclude Rendered in node: tests/site-look/hero-heading.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the Esdoornveen home hero "Een vak leer je door het te doen" with a search box labelled "Zoek een opleiding"
 - WHEN the page renders
 - THEN the heading, the lead and the labelled search box all show
@@ -107,11 +109,13 @@ article, the event list and the catalogue MUST format their dates in that langua
 shell, the document's language MUST apply.
 
 #### Scenario: A Dutch page in an English browser
+@e2e exclude Rendered in node with an English document: tests/site-look/content-dates.spec.mjs
 - GIVEN the wilgenboom home page (locale `nl`) on a portal that declares `nl` and `en`, opened by a browser that asks for English
 - WHEN "Deze maand op school" and "Nieuws van school" render
 - THEN the tiles read "7 okt" and the news rows "2 oktober 2026"
 
 #### Scenario: A page outside the shell
+@e2e exclude Rendered in node: tests/site-look/content-dates.spec.mjs
 - GIVEN an event list rendered without the site shell in an English document
 - WHEN it renders
 - THEN its tiles read "Oct"
@@ -171,6 +175,7 @@ When the own area is shown to a visitor who is not signed in, the breadcrumb MUS
 "Inloggen" ("Log in" in English).
 
 #### Scenario: Signed out on Mijn Wilgenboom
+@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN a visitor who is not signed in
 - WHEN they open `/mijn` on De Wilgenboom
 - THEN the breadcrumb reads "Home › Inloggen"
@@ -197,6 +202,7 @@ list in the body whose every item opens with a bold label MUST render as a block
 values on the muted surface, not as bullets.
 
 #### Scenario: The Kinderboekenweek article on De Wilgenboom
+@e2e exclude Unit and render checks in node: tests/site-look/article-page.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the `/nieuws` page with an `nlNewsArticle` declaring `sectionHref: "/zoeken"` and `sectionLabel: "Nieuws en documenten"`, and a menu item "Nieuws" linking to `/zoeken`
 - WHEN a visitor opens `/nieuws/<id>` of "De Kinderboekenweek is begonnen"
 - THEN the only h1 is "De Kinderboekenweek is begonnen"
@@ -217,6 +223,7 @@ a chevron inside the melding, under the words when it has a heading and beside t
 as text. A `warning` and an `error` MUST show a mark before the words.
 
 #### Scenario: "Online melden" on De Wilgenboom
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN an `nlAlert` with heading "Online melden" and `action: {"label": "Afwezig melden", "href": "/mijn"}`
 - WHEN the content page renders
 - THEN "Afwezig melden" is a button with a chevron inside the tinted card, under its text

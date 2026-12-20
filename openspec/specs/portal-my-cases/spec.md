@@ -139,6 +139,7 @@ Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a 
 - @e2e exclude covered by tests/my-cases-parties.spec.mjs 'the choices are the resident by name, each party, and everyone' (node)
 
 #### Scenario: Everyone lists every case once
+@e2e exclude Node: tests/my-cases-parties.spec.mjs
 - GIVEN Linda chooses "Iedereen voor wie u zaken regelt"
 - WHEN the list is read
 - THEN her own cases and Henk's stand in one list, each case once

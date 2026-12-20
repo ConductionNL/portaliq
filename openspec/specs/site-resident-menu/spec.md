@@ -113,6 +113,7 @@ items out of the resident menu and drop a group that is then empty. `overview` M
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
+@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
@@ -123,6 +124,7 @@ Without the key the menu MUST be built as before.
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
+@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before
@@ -183,6 +185,7 @@ number, title, tag and the day it is due by. Without either key the menu and the
 they were.
 
 #### Scenario: The Zuiddrecht menu
+@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs builds the groups from a nav
 - GIVEN the Zuiddrecht portal's groups (Mijn Zuiddrecht: overview, inbox; Mijn zaken en verzoeken: cases, tasks; Vragen en contact: portaliq:meldingen; Uw gegevens: details, account)
 - AND a nav that also holds access
 - WHEN the groups are built
@@ -225,6 +228,7 @@ before.
 - AND the overview has no menu column beside it
 
 #### Scenario: Signed out
+@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs
 - GIVEN the same portal
 - WHEN a visitor who is not signed in opens the start page
 - THEN the header shows no resident items

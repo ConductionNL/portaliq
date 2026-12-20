@@ -18,6 +18,7 @@ A field config of an action MUST keep a declared `input` of `date`, `datetime`, 
 An attached action's listing MUST carry its `optionsProviders`, and the forward MUST send a field answered with several choices as a list of the chosen values.
 
 #### Scenario: The Woo request on a dossier
+@e2e exclude PHP: tests/Unit/Contribution/AttachedActionResolverTest.php; Node: tests/attached-actions.spec.mjs
 - GIVEN dossiq's Woo request is attached to opencatalogi's dossier and declares the requester kind as choices
 - WHEN a resident opens it on her dossier
 - THEN the requester kind is asked as choices, and her chosen document kinds are sent as a list
@@ -26,6 +27,7 @@ An attached action's listing MUST carry its `optionsProviders`, and the forward 
 The answer of an attached action's forward MUST keep its status, and the app's `errors` and `invalid` per field MUST be shown on those fields, as on an endpoint form.
 
 #### Scenario: dossiq refuses a date on the dossier page
+@e2e exclude Node: tests/site-form-steps.spec.mjs
 - GIVEN dossiq answers 400 with `errors.onderwerp` "Zeg waar uw verzoek over gaat."
 - WHEN the resident sends the request from her dossier
 - THEN the error summary links that field with that sentence, and the form does not say "Opslaan is niet gelukt"
@@ -83,6 +85,7 @@ or boolean field out of the body. The form MUST refuse a number field that holds
 it sends.
 
 #### Scenario: Milan logs his hours
+@e2e exclude Node: tests/site-action-forms.spec.mjs; PHPUnit SchemaInputHintNormaliserTest; checked live on the proof instance
 - GIVEN the action `submitHourWeek` whose schema declares `hoursSubmitted` as a number
 - WHEN Milan types "16" and sends the form
 - THEN the body holds `hoursSubmitted: 16`, not `"16"`
@@ -125,18 +128,21 @@ create about a record keeps opening only with that record). Pressing that button
 nothing. An action without fields to fill in keeps its single button.
 
 #### Scenario: Petra approves a week of hours
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the trainer's cta "Uren goedkeuren" on the endpoint action `approveHourWeek`
 - WHEN Petra presses it
 - THEN the form asks for the week, the hours and a note, and nothing is sent yet
 - AND when she sends it, the portal forwards `hourWeekId` and `hoursApproved` as a number
 
 #### Scenario: Linda books places and fills in a birth date
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the greeting's "Medewerkers inschrijven" on `enrolEmployees` and the block `supplyBirthDate`
 - WHEN Linda opens them
 - THEN each shows its form (course and date with a count of participants; participant and birth date)
 - AND sending it reaches learniq's endpoint with her answers
 
 #### Scenario: The guardian reports an absence from the overview
+@e2e exclude Node: tests/site-action-forms.spec.mjs
 - GIVEN the greeting's "Afwezig melden" on the create action `createExcuseRequest`
 - WHEN the guardian presses it
 - THEN the absence form opens, and sending it creates the request
@@ -148,6 +154,7 @@ the row's own values, and MUST send only the answers in its PATCH. An update row
 values are all set by the action MUST still run at once.
 
 #### Scenario: Milan fills in his self-assessment
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the row action "Nu invullen" (`fillInSelfAssessment`) on work process B1-K2-W1
 - WHEN Milan presses it
 - THEN a form asks for his estimate and nothing is sent yet
@@ -208,6 +215,7 @@ else "Opslaan is niet gelukt."
 - THEN the portal answers 422 `{error: "invalid", invalid: {notes: "number"}}`
 
 #### Scenario: The app refuses without naming a field
+@e2e exclude Node: tests/site-action-forms.spec.mjs
 - GIVEN learniq answers 422 `{error: "incomplete"}`
 - WHEN the form receives it
 - THEN the form says "Niet alles is goed ingevuld. Kijk uw antwoorden na.", not "Dit is nu niet beschikbaar"
@@ -265,6 +273,7 @@ When a resident opens a form for which they have a live draft, the site SHALL as
 The contact block SHALL render its form in the page's language, with the same words as the other site forms, and an optional field's label SHALL read its name, a space and the optional mark.
 
 #### Scenario: A Dutch resident opens the contact question form
+@e2e exclude needs a signed-in portal session and pipelinq's action; covered by tests/contact-form.spec.mjs
 - **GIVEN** a resident signed in on a Dutch page
 - **WHEN** she opens `/contact/vraag` and the form has a field that is not required
 - **THEN** the form says "Een veld zonder "niet verplicht" moet u invullen."

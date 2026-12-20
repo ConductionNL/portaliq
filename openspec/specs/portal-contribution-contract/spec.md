@@ -2011,6 +2011,7 @@ A table or figure block whose collection read failed MUST say "De inhoud kon nie
 geladen." with a button "Opnieuw proberen" that reads it again, and MUST NOT draw an empty list.
 
 #### Scenario: A read answered 429
+@e2e exclude Node: tests/portal-subject-rate-limit.spec.mjs
 - GIVEN the homework collection read failed
 - WHEN the page renders
 - THEN the block shows the sentence and the retry button, and no empty table
@@ -2118,6 +2119,7 @@ many rows after the block's order and before its limit, also when the resident o
 list. Any other value MUST be dropped.
 
 #### Scenario: "Daarna" under the next course day
+@e2e exclude Unit tests in node: tests/site-look/collection-skip.spec.mjs; PHPUnit CollectionSkipTest
 - GIVEN course days on 8, 15, 22 and 29 October, a highlight showing 8 October, and "Daarna" with `skip: 1` and `limit: 2`
 - WHEN the overview renders
 - THEN "Daarna" lists 15 and 22 October and offers the rest
@@ -2922,6 +2924,7 @@ A `tasks` block MAY leave out `label`. The site MUST then show its rows without 
 The count badge on the phone's menu toggle MUST read the theme's count-badge colours, the same ones the menu's own badges read, and fall back to the accent only when the theme names none.
 
 #### Scenario: De Wilgenboom on a phone
+@e2e exclude CSS check in node: tests/site-look/toggle-badge-contrast.spec.mjs; axe on the phone in learniq tests/e2e/portal-design/wilgenboom.spec.ts
 - GIVEN De Wilgenboom's theme with a yellow accent and Fatima with two new items
 - WHEN she opens Mijn Wilgenboom on a phone
 - THEN the toggle reads "2 nieuw" with no serious contrast finding
@@ -3063,6 +3066,7 @@ A tasks block MAY declare `today: {weekdays, doneDates}`, each the name of a fie
 - @e2e exclude covered by tests/task-on-its-own-weekdays.spec.mjs 'a workday without hours is a task, titled by the plain sentence' (node), tests/task-on-its-own-weekdays.spec.mjs 'a workday with hours written is not a task' (node) and tests/task-on-its-own-weekdays.spec.mjs 'a day off is not a task' (node)
 
 #### Scenario: A placement that has ended
+@e2e exclude pure function, covered by `node --test tests/task-on-its-own-weekdays.spec.mjs` and PHPUnit `TaskTodayKeysTest`
 - GIVEN the same block with `from: periodFrom` and `until: periodTo`, and a placement that ended on 5 October 2026
 - WHEN he opens his overview on Tuesday 6 October 2026
 - THEN the task does not show
@@ -3072,6 +3076,7 @@ A tasks block MAY declare `today: {weekdays, doneDates}`, each the name of a fie
 An `endpoint-forward` action that is no row action MAY declare `files: {field, max?, maxBytes?, label?}`, kept by the rules of REQ-RAF-001; `label`, at most 200 characters, MAY name the file input on a form or a row action and is dropped when blank or longer. A one-page form of such an action MUST offer a file input under its fields, labelled by `label` or "Bestanden toevoegen", MUST refuse before sending more than `max` files or a file over `maxBytes`, and MUST send the picked files multipart beside its fields, each as a part `<field>[]`. The forward MUST read the uploads only for an action that keeps the declaration, MUST answer 422 `too_many_files` or `file_too_large` before the audit and the forward, and MUST forward the whitelisted fields and the files as one multipart request. Without files the form and the forward MUST stay JSON.
 
 #### Scenario: Milan adds a photo to his Monday
+@e2e exclude component and controller behaviour, covered by `node --test tests/endpoint-form-carries-files.spec.mjs` and PHPUnit `ContributionControllerTest::testAnEndpointFormForwardsItsFileMultipart`; live check is task T3
 - GIVEN learniq's `writeHourDay` with `files: {field: photo, max: 1, label: "Foto toevoegen"}`
 - WHEN Milan writes Monday 5 October, adds `bord.jpg` under "Foto toevoegen" and saves the day
 - THEN learniq receives the day's fields and `bord.jpg` as the part `photo[]` in one request
@@ -3335,6 +3340,7 @@ passes through Mijn zaken). A block or page that declares none of these MUST ren
 - AND a row at another turn MUST carry its status in the info tone
 
 #### Scenario: Every moved control keeps a route
+@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs
 - GIVEN the Zuiddrecht pages as dossiq declares them with the keys above
 - WHEN the overview and the case page render
 - THEN Bezwaar maken, Klacht indienen, Mijn wijziging opslaan and Aanvraag intrekken MUST be on the case page
@@ -3348,6 +3354,7 @@ run MUST render as a section named by that heading, with the line under it, abov
 whose first tile declares no heading MUST render as the bare tile list it was.
 
 #### Scenario: "Wat kan ik regelen" on Mijn overzicht
+@e2e exclude Rendered in node: tests/tiles-heading.spec.mjs; normalised in PHPUnit CtaBlockNormaliserTest
 - GIVEN a resident overview whose first start tile declares `groupHeading: "Wat kan ik regelen"` and `groupLead: "Dit kunt u meteen online regelen."`
 - WHEN Sanne opens Mijn overzicht
 - THEN "Wat kan ik regelen" is a heading with "Dit kunt u meteen online regelen." under it, and the start tiles stand under it
@@ -3362,6 +3369,7 @@ filled; a named icon MUST be drawn as a line. A name outside the family, or a pa
 data, MUST draw no icon and leave the tile as it is.
 
 #### Scenario: "Melding doen" with its pin
+@e2e exclude Rendered in node: tests/tiles-heading.spec.mjs; normalised in PHPUnit CtaBlockNormaliserTest::testATileKeepsAWellFormedIcon
 - GIVEN a start tile under "Wat kan ik regelen" declaring the pin as `iconPath`
 - WHEN Sanne opens Mijn overzicht
 - THEN the tile reads the pin in a light round ground, "Melding doen" as a link, and a chevron at its end, as board MyOverview draws it
@@ -3382,6 +3390,7 @@ the day ("vandaag", "gisteren", or the date) at the end. While any listed change
 With no change to list the block MUST say "Er is de laatste tijd niets veranderd aan uw zaken.".
 
 #### Scenario: "Recent" on Mijn overzicht
+@e2e exclude Rendered in node: tests/zuiddrecht-resident-boards.spec.mjs; normalised in PHPUnit BoardKeysTest
 - GIVEN Sanne's change messages "Nieuw document bij zaak 2026-0082" (unread) and "Status gewijzigd bij zaak 2026-0061", and an ordinary message without a record
 - WHEN the overview renders an inbox block with `display: recent` and label "Recent"
 - THEN the two changes are listed with their first lines and days, the ordinary message is not, and "Alles gezien" marks the unread one read
@@ -3392,6 +3401,7 @@ markup they rendered before the keys existed: the Den Haag folder card, action r
 the site's own menu groups with icons, folder cards on Mijn zaken, the page label as h1.
 
 #### Scenario: The school blocks keep their markup
+@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs renders each block without the keys
 - GIVEN a `cases`, `tasks`, `inbox`, `documents`, `detail` and `citizenCase` block without the keys
 - WHEN each is rendered
 - THEN none MUST carry a compact, row, list, tone or actions class

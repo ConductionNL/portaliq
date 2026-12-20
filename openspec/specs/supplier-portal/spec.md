@@ -924,6 +924,7 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - @e2e exclude covered by SubmissionReceiptServiceTest::testTheFallbackRecordKeepsTheTitle (phpunit)
 
 #### Scenario: Earlier submissions are not rewritten
+@e2e exclude no write happens; the list's fallback is pinned by tests/submission-action-title.spec.mjs
 - **GIVEN** a `portalSubmission` record written before this change, without `actionTitle`
 - **WHEN** the app is updated
 - **THEN** the record is unchanged and the Submissions list shows its action id
@@ -1090,6 +1091,7 @@ While Talk (`spreed`) is installed, every row of the Submissions list SHALL offe
 Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dialog listing the request forms (`portalFormBinding`) of the submission's portal; choosing one SHALL store its id on the submission as `formBinding`. The action SHALL write no other field. A `portalSubmission` update that changes any proof field (`subjectRef`, `organisation`, `appId`, `actionId`, `actionTitle`, `payloadCopy`, `submittedAt`) SHALL be refused.
 
 #### Scenario: A form is linked
+@e2e exclude covered by tests/submission-row-actions.spec.mjs ("linking a form writes formBinding only and shows the list again") and the write-guard unit test
 - **GIVEN** the submission "Grof afval laten ophalen" without `formBinding` and the request form "Grof afval aanvragen" on its portal
 - **WHEN** Pieter chooses "Formulier koppelen" and picks "Grof afval aanvragen"
 - **THEN** the submission's `formBinding` is that form's id

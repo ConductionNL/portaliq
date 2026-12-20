@@ -28,11 +28,13 @@ portal that declares neither MUST keep its header markup unchanged.
 - @e2e exclude covered by tests/site-chrome.spec.mjs 'the person chip shows the name, its initials and the organisation, never a reference' (node)
 
 #### Scenario: Nothing declared
+@e2e exclude Markup compared in node: tests/site-shell-blocks.spec.mjs (baseline header)
 - GIVEN a portal without `headerSearch` and `accountLabel`
 - WHEN the header renders
 - THEN its markup equals the header before this change
 
 #### Scenario: The content API serves the header keys
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
 - GIVEN a portal record with `headerSearch` and `accountLabel`
 - WHEN `/api/content/site` is read
 - THEN `headerSearch` has `enabled` true only for a boolean true, and a route that is not an in-site path reads `/zoeken`
@@ -122,6 +124,7 @@ the plain list of buttons.
 - @e2e exclude covered by tests/site-chrome.spec.mjs 'a sign-in route carries the card the portal wrote, and its button text' (node)
 
 #### Scenario: Only modes
+@e2e exclude Source contract in tests/site-chrome.spec.mjs; tests/site-auth.spec.mjs keeps the plain routes
 - GIVEN a portal with only `modes`
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page shows "Welkom" and one button per way in, as before
@@ -169,6 +172,7 @@ e-mail address" and any navigation MUST leave the page. A portal that writes no 
 one sentence under the form.
 
 #### Scenario: Mijn Zuidwaard after "Stuur mij een inloglink"
+@e2e exclude Node tests/email-link-sent.spec.mjs; board zuidwaard/PtSignIn
 - GIVEN Mijn Zuidwaard with the e-mail link switched on
 - WHEN a visitor types w.brands@voorbeeld.nl on the start page and asks for a link at 09:41
 - THEN the page reads "Kijk in je mail" with three steps and "Geen mail?", the card "Inloglink gestuurd"

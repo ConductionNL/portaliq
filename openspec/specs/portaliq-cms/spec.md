@@ -1568,6 +1568,7 @@ MUST show filled in the primary colour, the other pages outlined.
 - AND the field has no visible label, and each linked result ends in a chevron
 
 #### Scenario: "Opleidingen" on Esdoornveen
+@e2e exclude Render check in node: tests/site-look/catalogue-boards.spec.mjs
 - GIVEN the block with `cardStyle: "meta"` and a programme with meta "Niveau 4", "BOL of BBL", "4 jaar"
 - WHEN it renders
 - THEN no "Opleiding" label stands above the title, and "Niveau 4" shows as a label before "BOL of BBL · 4 jaar" under the summary
@@ -2499,11 +2500,13 @@ its end, and the link's description stands under it. A card with a heading or wi
 render as before.
 
 #### Scenario: "Storing melden" on the Mijn Zuidwaard start page
+@e2e exclude held in tests/site-board-columns.spec.mjs; live beside board zuidwaard/PtStart in tasks.md T03
 - GIVEN the Mijn Zuidwaard start page, whose six cards under "Wil je iets regelen zonder in te loggen?" each hold one link with a description
 - WHEN the page renders
 - THEN each card reads its title with an orange chevron and its description under it, and a click anywhere on the card opens the page
 
 #### Scenario: A card of links keeps its look
+@e2e exclude held in tests/site-board-columns.spec.mjs
 - GIVEN a card with the heading "Regelen" and one link, or a card with two links
 - WHEN it renders
 - THEN it is a card of links as before, with no chevron
@@ -2772,6 +2775,7 @@ remembered in the browser for thirty days, so the offer does not return on every
 storage it MUST behave as before. A browser that makes no offer MUST still see nothing.
 
 #### Scenario: The Zuiddrecht demo
+@e2e exclude held in tests/install-banner.spec.mjs; seen live by the coordinator
 - GIVEN Chrome offers to install the site
 - WHEN the home page opens
 - THEN the page does not move and a centred dialog asks; "Niet nu" closes it and it stays away on the next page

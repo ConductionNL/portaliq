@@ -150,6 +150,7 @@ A portal domain SHALL accept `servedAtRoot`, a boolean, default false. The site 
 - THEN every link is a long address with `?route=`, as before
 
 #### Scenario: The long address on a declaring host
+@e2e exclude Unit test in node: tests/site-address.spec.mjs
 - GIVEN the domain `www.gemeente.example` declares `servedAtRoot: true`
 - WHEN a visitor opens `https://www.gemeente.example/index.php/apps/portaliq/site?route=/afval`
 - THEN links on that page are long addresses
@@ -197,6 +198,7 @@ A request on a host that matches no verified domain, and that names no published
 The renderer SHALL read the page from `?route=` first, then from the path (the whole path on a short address, the part after the site route on a long one), then from the landing route, then `/`. It SHALL write links and history entries through one helper, keeping only `?portal=` and `?lang=` on a link. An address it writes MUST read back as the route it was written for.
 
 #### Scenario: Back and forward on short addresses
+@e2e exclude Unit test in node: tests/site-address.spec.mjs; browser history needs the proxy rule, live check is task T7
 - GIVEN a visitor on `https://www.gemeente.example/afval` follows a link to `/contact`
 - WHEN the visitor goes back
 - THEN the address is `https://www.gemeente.example/afval` and the page `/afval` is shown
