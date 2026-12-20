@@ -6,6 +6,8 @@
 // site's own address for that route, so it works on a portal at its own
 // address and on one served through Nextcloud (`?route=/praktisch`); a click
 // on it stays in the site. `http(s):`, `mailto:` and `tel:` pass as they are.
+// A fragment (`#nl-own-team-invite`) jumps to that place on the page itself,
+// the browser's own way (board conduction/PtTeam 'Nodig een collega uit').
 // Anything else is no link at all.
 //
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
@@ -19,20 +21,42 @@ import { siteHref } from './siteHref.js'
 export function authoredLink(value) {
 	const raw = String(value ?? '').trim()
 	if (/^\/(?!\/)/.test(raw)) {
-		// A query (`/zoeken?f.wooCategory=c1`) rides beside the route, so the
-		// page it opens reads it from the address.
-		const at = raw.indexOf('?')
-		return at === -1
-			? { href: siteHref(raw), route: raw }
-			: {
-					href: withQuery(siteHref(raw.slice(0, at)), raw.slice(at + 1)),
-					route: raw,
-				}
+		return siteLink(raw)
 	}
-	if (/^(https?:\/\/|mailto:|tel:)/i.test(raw)) {
-		return { href: raw, route: '' }
-	}
-	return null
+	return /^#[A-Za-z][\w-]*$/.test(raw) || /^(https?:\/\/|mailto:|tel:)/i.test(raw)
+		? { href: raw, route: '' }
+		: null
+}
+
+/**
+ * A path inside the site as the site's own address for that route. A query
+ * (`/zoeken?f.wooCategory=c1`) rides beside the route, so the page it opens
+ * reads it from the address.
+ *
+ * @param {string} raw The authored path.
+ * @return {{href: string, route: string}} The address and its route.
+ */
+function siteLink(raw) {
+	const at = raw.indexOf('?')
+	return at === -1
+		? { href: siteHref(raw), route: raw }
+		: {
+				href: withQuery(siteHref(raw.slice(0, at)), raw.slice(at + 1)),
+				route: raw,
+			}
+}
+
+/**
+ * Whether a history step is only a jump to a place on the page that is open:
+ * the same route, with a fragment in the address (a fragment link fires
+ * popstate too, and reloading the page for it would lose the jump).
+ *
+ * @param {string} next The route the address now names.
+ * @param {{route: string, hash: string}} page The route on screen and the address's fragment (`#name` or '').
+ * @return {boolean} True when the page should stay as it is.
+ */
+export function isJumpOnPage(next, page) {
+	return Boolean(page.hash) && page.hash !== '#' && next === page.route
 }
 
 /**

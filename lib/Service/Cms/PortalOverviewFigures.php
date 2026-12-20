@@ -59,9 +59,9 @@ class PortalOverviewFigures {
 
 	/**
 	 * How a field figure folds the rows: `mean` averages a number field,
-	 * `soonest` takes the earliest date still to come.
+	 * `sum` adds it up, `soonest` takes the earliest date still to come.
 	 */
-	private const AGGREGATES = ['mean', 'soonest'];
+	private const AGGREGATES = ['mean', 'sum', 'soonest'];
 
 	/**
 	 * How a field figure writes its value: `bytes` as kB, MB, GB or TB.
@@ -69,12 +69,12 @@ class PortalOverviewFigures {
 	private const FORMATS = ['bytes'];
 
 	/**
-	 * The most decimals a `mean` figure shows.
+	 * The most decimals a `mean` or `sum` figure shows.
 	 */
 	private const MAX_DECIMALS = 3;
 
 	/**
-	 * The longest suffix after a `mean` figure ('%'), in characters.
+	 * The longest prefix ('€ ') or suffix ('%') around a `mean` or `sum` figure, in characters.
 	 */
 	private const SUFFIX_LENGTH = 8;
 
@@ -246,9 +246,9 @@ class PortalOverviewFigures {
 	}//end whereValues()
 
 	/**
-	 * A field figure's fold: `{aggregate, decimals?, suffix?}`, or [] when
-	 * it names none the portal knows. `decimals` and `suffix` only go with
-	 * `mean`.
+	 * A field figure's fold: `{aggregate, decimals?, prefix?, suffix?}`, or
+	 * [] when it names none the portal knows. `decimals`, `prefix` and
+	 * `suffix` only go with a number fold (`mean`, `sum`).
 	 *
 	 * @param array<mixed> $source The figure's `source`.
 	 *
@@ -263,7 +263,7 @@ class PortalOverviewFigures {
 		}
 
 		$out = ['aggregate' => $aggregate];
-		if ($aggregate !== 'mean') {
+		if ($aggregate === 'soonest') {
 			return $out;
 		}
 
@@ -272,13 +272,30 @@ class PortalOverviewFigures {
 			$out['decimals'] = max(0, min(self::MAX_DECIMALS, $decimals));
 		}
 
-		$suffix = $this->text(value: ($source['suffix'] ?? ''));
-		if ($suffix !== '') {
-			$out['suffix'] = mb_substr($suffix, 0, self::SUFFIX_LENGTH);
+		return [...$out, ...$this->affixes(source: $source)];
+	}//end aggregate()
+
+	/**
+	 * A number fold's `prefix` and `suffix`, each only when it is a text,
+	 * with the spacing as authored ('€ ' keeps its space before the number).
+	 *
+	 * @param array<mixed> $source The figure's `source`.
+	 *
+	 * @return array<string, string> The affixes.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	private function affixes(array $source): array {
+		$out = [];
+		foreach (['prefix', 'suffix'] as $key) {
+			$value = ($source[$key] ?? '');
+			if ($this->text(value: $value) !== '') {
+				$out[$key] = mb_substr((string)$value, 0, self::SUFFIX_LENGTH);
+			}
 		}
 
 		return $out;
-	}//end aggregate()
+	}//end affixes()
 
 	/**
 	 * A text and its wording per language: `{<field>, <field>s}`, the plural

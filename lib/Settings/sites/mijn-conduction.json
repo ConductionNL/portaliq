@@ -916,19 +916,23 @@
 						"empties": {
 							"en": "No open invoices"
 						},
-						"note": "open facturen",
+						"note": "open facturen, excl. btw",
 						"notes": {
-							"en": "open invoices"
+							"en": "open invoices, excl. VAT"
 						},
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
+							"field": "netAmount",
+							"aggregate": "sum",
+							"decimals": 0,
+							"prefix": "€ ",
 							"where": {
-								"field": "status",
+								"field": "lifecycleState",
 								"in": [
-									"open",
-									"sent",
-									"overdue"
+									"issued",
+									"overdue",
+									"disputed"
 								]
 							}
 						}
@@ -2178,6 +2182,19 @@
 						}
 					},
 					{
+						"id": "mc-team-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Nodig een collega uit",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2190,11 +2207,41 @@
 						}
 					},
 					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-03"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
+								},
+								{
+									"label": "Organisatie",
+									"href": "#mc-team-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Je account"
@@ -2203,9 +2250,9 @@
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2214,12 +2261,43 @@
 					{
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Meldingen"
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "website",
+									"label": "Domein"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
 						}
 					}
 				]
@@ -2248,6 +2326,19 @@
 						}
 					},
 					{
+						"id": "mc-team-en-invite",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Invite a colleague",
+							"href": "#nl-own-team-invite",
+							"kind": "primary"
+						}
+					},
+					{
 						"id": "mc-team-en-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
@@ -2260,11 +2351,41 @@
 						}
 					},
 					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
+						"id": "mc-team-en-rail",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Team",
+									"href": "#mc-team-en-03"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
+								},
+								{
+									"label": "Organisation",
+									"href": "#mc-team-en-organisation"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Your account"
@@ -2273,9 +2394,9 @@
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
-						"gridX": 0,
+						"gridX": 3,
 						"gridY": 5,
-						"gridWidth": 8,
+						"gridWidth": 9,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
@@ -2284,12 +2405,43 @@
 					{
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
-						"gridX": 0,
+						"gridX": 3,
+						"gridY": 11,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 8,
 						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
-							"label": "Notifications"
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "website",
+									"label": "Domain"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
 						}
 					}
 				]
@@ -2358,15 +2510,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-all",
+						"id": "mc-docs-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Facturen",
+							"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar."
+						}
+					},
+					{
+						"id": "mc-docs-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "Alle documenten",
-							"lede": "Nieuwste eerst.",
+							"lede": "{count} documenten, nieuwste eerst",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2441,9 +2646,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]
@@ -2512,15 +2723,68 @@
 						}
 					},
 					{
-						"id": "mc-docs-en-all",
+						"id": "mc-docs-en-invoices",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
 						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Invoices",
+							"lede": "Payment term 30 days. By invoice, no direct debit.",
+							"limit": 3,
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet."
+						}
+					},
+					{
+						"id": "mc-docs-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
+						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
 							"label": "All documents",
-							"lede": "Newest first.",
+							"lede": "{count} documents, newest first",
 							"sources": [
 								{
 									"app": "pipelinq",
@@ -2595,9 +2859,15 @@
 											}
 										}
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
 								}
-							]
+							],
+							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
 						}
 					}
 				]

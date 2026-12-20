@@ -101,6 +101,17 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **THEN** the figure shows "18 dec" with "Release 2026.12, 20:00 tot 22:00" under it
 - **AND** a planned window without an end shows "van je omgeving" instead
 
+#### Scenario: A figure adds up the open invoices
+
+- **GIVEN** the figure "Facturen" sums `netAmount` over the rows of `salesInvoices` whose
+  `lifecycleState` is issued, overdue or disputed, with the prefix "€ " (board conduction/PtHome)
+- **AND** the organisation has one issued invoice of 4840 and older ones that are paid
+- **WHEN** the overview renders in Dutch
+- **THEN** the figure shows "€ 4.840"
+- **AND** with no open invoice it shows its empty value "Geen open facturen", never "€ 0"
+
+@e2e exclude value folding is a plain function, covered by the node test tests/mijn-figures.spec.mjs ('a sum figure adds up ...') and PHPUnit PortalOverviewTest; a browser run needs shillinq invoices seeded (workspace-demo)
+
 #### Scenario: A figure counts open tickets
 
 - **GIVEN** the figure "Tickets" counts the rows of `clientRequests` whose status is open

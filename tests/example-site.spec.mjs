@@ -81,12 +81,21 @@ function bound(site) {
 	if (!site.portal || typeof site.portal !== 'object') {
 		return site
 	}
-	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } = site.portal
-	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
+	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } =
+		site.portal
+	if (
+		typeof logoAsset === 'string'
+		&& logoAsset.trim() !== ''
+		&& !String(portal.logo || '').trim()
+	) {
 		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
 	}
 	// The light logo for the dark footer band, the same way (mijn-kvk-footer).
-	if (typeof logoInverseAsset === 'string' && logoInverseAsset.trim() !== '' && !String(portal.logoInverse || '').trim()) {
+	if (
+		typeof logoInverseAsset === 'string'
+		&& logoInverseAsset.trim() !== ''
+		&& !String(portal.logoInverse || '').trim()
+	) {
 		portal.logoInverse = `/apps/portaliq/img/${logoInverseAsset.trim()}`
 	}
 	return { ...site, portal }
@@ -225,13 +234,20 @@ widgetProps.form.push('formKey')
 widgetProps.sharedBlock.push('blockKey')
 // The blocks the shared library's public registry brings, which WidgetGrid
 // spreads into its own map.
-const libraryIndex = read('node_modules/@conduction/nextcloud-vue/src/public/index.js')
+const libraryIndex = read(
+	'node_modules/@conduction/nextcloud-vue/src/public/index.js',
+)
 const libraryBlocks = {
-	glossary: 'node_modules/@conduction/nextcloud-vue/src/public/components/CnSiteGlossary.vue',
+	glossary:
+		'node_modules/@conduction/nextcloud-vue/src/public/components/CnSiteGlossary.vue',
 }
 assert.match(publicMap, /\.\.\.siteBlockRegistry/, 'the library blocks are public')
 for (const [key, path] of Object.entries(libraryBlocks)) {
-	assert.match(libraryIndex, new RegExp(`\\n\\t${key}: `), `${key} is a library block`)
+	assert.match(
+		libraryIndex,
+		new RegExp(`\\n\\t${key}: `),
+		`${key} is a library block`,
+	)
 	widgetProps[key] = propsOfVue(path)
 }
 assert.match(
@@ -247,13 +263,18 @@ for (const dir of readdirSync(new URL('src/site/widgets/', root))) {
 		if (metaOf.scope === 'public') {
 			widgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
 		} else if (metaOf.scope === 'signedIn') {
-			signedInWidgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
+			signedInWidgetProps[metaOf.key] = metaOf.fields.map(
+				(field) => field.name,
+			)
 		}
 	}
 }
 const { default: taskIcons } = await import(
 	new URL('src/site/widgets/nlQuickTasks/icons.js', root)
 )
+
+/** The anchors a widget carries, for a fragment link on its page to jump to. */
+const WIDGET_ANCHORS = { nlOwnTeam: 'nl-own-team-invite' }
 
 /**
  * Every address a declaration links to, with where it stands.
@@ -268,7 +289,9 @@ function linksOf(site) {
 		...headerLinksOf(site.portal),
 		...residentMenuLinksOf(site.portal),
 		...site.pages.flatMap((page) =>
-			(page.body.widgets || []).flatMap((widget) => widgetLinksOf(page, widget)),
+			(page.body.widgets || []).flatMap((widget) =>
+				widgetLinksOf(page, widget).map((link) => ({ ...link, page })),
+			),
 		),
 	]
 }
@@ -332,10 +355,12 @@ function headerLinksOf(portal) {
 	if (!portal.headerSearch) {
 		return []
 	}
-	return [{
-		href: portal.headerSearch.route || '/zoeken',
-		where: 'header search',
-	}]
+	return [
+		{
+			href: portal.headerSearch.route || '/zoeken',
+			where: 'header search',
+		},
+	]
 }
 
 /**
@@ -347,8 +372,16 @@ function headerLinksOf(portal) {
 function residentMenuLinksOf(portal) {
 	return (portal.residentMenu?.groups || []).flatMap((group) =>
 		(group.items || [])
-			.filter((item) => item && typeof item === 'object' && typeof item.link === 'string')
-			.map((item) => ({ href: item.link, where: `resident menu "${group.title}" item "${item.name}"` })),
+			.filter(
+				(item) =>
+					item
+					&& typeof item === 'object'
+					&& typeof item.link === 'string',
+			)
+			.map((item) => ({
+				href: item.link,
+				where: `resident menu "${group.title}" item "${item.name}"`,
+			})),
 	)
 }
 
@@ -374,23 +407,32 @@ function widgetLinksOf(page, widget) {
 			links.push({ href: props[key], where: `${where} ${key}` })
 		}
 	}
-	for (const key of [
-		'items',
-		'links',
-		'actions',
-		'buttons',
-		'popularLinks',
-	]) {
-		links.push(...entryLinksOf(props[key], (entry) => `${where} ${key} "${entry.label}"`))
+	for (const key of ['items', 'links', 'actions', 'buttons', 'popularLinks']) {
+		links.push(
+			...entryLinksOf(
+				props[key],
+				(entry) => `${where} ${key} "${entry.label}"`,
+			),
+		)
 	}
 	// The link columns' links (site-matches-the-zuiddrecht-boards).
 	for (const column of Array.isArray(props.columns) ? props.columns : []) {
-		links.push(...entryLinksOf(column?.links, (entry) => `${where} column "${column.title}" "${entry.label}"`))
+		links.push(
+			...entryLinksOf(
+				column?.links,
+				(entry) => `${where} column "${column.title}" "${entry.label}"`,
+			),
+		)
 	}
 	// A link list drawn as an index keeps its links in groups (board
 	// frankendesk/PtCatalogue).
 	for (const group of Array.isArray(props.groups) ? props.groups : []) {
-		links.push(...entryLinksOf(group?.links, (entry) => `${where} group "${group.heading}" "${entry.label}"`))
+		links.push(
+			...entryLinksOf(
+				group?.links,
+				(entry) => `${where} group "${group.heading}" "${entry.label}"`,
+			),
+		)
 	}
 	return links
 }
@@ -588,8 +630,11 @@ for (const { file, site } of sites) {
 			const cells = new Set()
 			for (const widget of page.body.widgets) {
 				const where = `page ${page.route} widget ${widget.id}`
-				const known = widgetProps[widget.widgetKey]
-					|| (site.portal?.authentication ? signedInWidgetProps[widget.widgetKey] : undefined)
+				const known =
+					widgetProps[widget.widgetKey]
+					|| (site.portal?.authentication
+						? signedInWidgetProps[widget.widgetKey]
+						: undefined)
 				if (!known) {
 					problems.push(
 						`${where}: ${widget.widgetKey} is not a public widget`,
@@ -660,6 +705,21 @@ for (const { file, site } of sites) {
 					// Every portal serves its accessibility statement there
 					// (site-accessibility-statement REQ-SAS-002).
 					&& href !== '/toegankelijkheid',
+			)
+			// A fragment jumps to a place on its own page: only to a placement
+			// that page has (its cell carries the id) or an anchor one of its
+			// widgets carries (board conduction/PtTeam).
+			.filter(
+				({ href, page }) =>
+					!(
+						href.startsWith('#')
+						&& page
+						&& page.body.widgets.some(
+							(w) =>
+								w.id === href.slice(1)
+								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
+						)
+					),
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])
@@ -946,7 +1006,10 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	])
 	// A floor, not a pin: every schema change bumps the version, and this test
 	// only needs the schema that carries the keys above.
-	assert.ok(atLeast(portal.version, '0.69.0'), `portal ${portal.version} is 0.69.0 or later`)
+	assert.ok(
+		atLeast(portal.version, '0.69.0'),
+		`portal ${portal.version} is 0.69.0 or later`,
+	)
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -1014,7 +1077,10 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
 	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
 	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
-	assert.ok(atLeast(register.info.version, '0.179.0'), `register ${register.info.version} is 0.179.0 or later`)
+	assert.ok(
+		atLeast(register.info.version, '0.179.0'),
+		`register ${register.info.version} is 0.179.0 or later`,
+	)
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
@@ -1051,18 +1117,59 @@ test('the Zuiddrecht site names its organisation and no placeholder text', () =>
 test('a page opened for one record ends its trail on that record, as the menu names it', async () => {
 	// Live on Wilgenboom: Fenna's page ended "Mijn Wilgenboom > Cijfers en
 	// rapporten"; board wilgenboom/Detail ends on the child ("> Vera").
-	const { accountCrumbs } = await import(new URL('src/site/lib/accountArea.js', root))
+	const { accountCrumbs } = await import(
+		new URL('src/site/lib/accountArea.js', root)
+	)
 	const t = (key) => key
-	const entry = { key: 'learniq:parentChildren', label: 'Cijfers en rapporten', contribution: { app: 'learniq' }, page: { id: 'parentChildren' } }
-	const groups = [{ items: [
-		{ link: '/mijn/learniq/parentChildren/f1', name: 'Fenna Berkenberg' },
-		{ link: '/mijn/learniq/parentChildren/r1', name: 'Roos Berkenberg' },
-	] }]
-	const labels = (here) => accountCrumbs(entry, t, (route) => route, here).map((crumb) => crumb.label)
-	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1', groups }), ['Home', 'My area', 'Fenna Berkenberg'])
-	assert.equal(accountCrumbs(entry, t, (route) => route, { route: '/mijn/learniq/parentChildren/f1', groups }).at(-1).route, '/mijn/learniq/parentChildren/f1')
-	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'the page itself keeps its label')
-	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/x9', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'a record the menu does not name')
-	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1/more', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'deeper than one record')
-	assert.deepEqual(labels(undefined), ['Home', 'My area', 'Cijfers en rapporten'], 'without the menu, as before')
+	const entry = {
+		key: 'learniq:parentChildren',
+		label: 'Cijfers en rapporten',
+		contribution: { app: 'learniq' },
+		page: { id: 'parentChildren' },
+	}
+	const groups = [
+		{
+			items: [
+				{
+					link: '/mijn/learniq/parentChildren/f1',
+					name: 'Fenna Berkenberg',
+				},
+				{ link: '/mijn/learniq/parentChildren/r1', name: 'Roos Berkenberg' },
+			],
+		},
+	]
+	const labels = (here) =>
+		accountCrumbs(entry, t, (route) => route, here).map((crumb) => crumb.label)
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1', groups }), [
+		'Home',
+		'My area',
+		'Fenna Berkenberg',
+	])
+	assert.equal(
+		accountCrumbs(entry, t, (route) => route, {
+			route: '/mijn/learniq/parentChildren/f1',
+			groups,
+		}).at(-1).route,
+		'/mijn/learniq/parentChildren/f1',
+	)
+	assert.deepEqual(
+		labels({ route: '/mijn/learniq/parentChildren', groups }),
+		['Home', 'My area', 'Cijfers en rapporten'],
+		'the page itself keeps its label',
+	)
+	assert.deepEqual(
+		labels({ route: '/mijn/learniq/parentChildren/x9', groups }),
+		['Home', 'My area', 'Cijfers en rapporten'],
+		'a record the menu does not name',
+	)
+	assert.deepEqual(
+		labels({ route: '/mijn/learniq/parentChildren/f1/more', groups }),
+		['Home', 'My area', 'Cijfers en rapporten'],
+		'deeper than one record',
+	)
+	assert.deepEqual(
+		labels(undefined),
+		['Home', 'My area', 'Cijfers en rapporten'],
+		'without the menu, as before',
+	)
 })
