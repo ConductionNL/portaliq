@@ -42,3 +42,29 @@ export function audienceOption(id) {
 export function audienceValue(option) {
 	return typeof option === 'string' ? option : option?.id || ''
 }
+
+/**
+ * The `audience` select binding and its options, for a dialog whose `fields`
+ * hold an `audience` value. Shared by the invite and issue-account dialogs.
+ *
+ * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
+ */
+export const audienceSelection = {
+	computed: {
+		/** The audience as a select option. */
+		audience: {
+			get() {
+				return audienceOption(this.fields.audience)
+			},
+
+			set(option) {
+				this.fields.audience = audienceValue(option)
+			},
+		},
+
+		/** The audiences to pick from. */
+		audiences() {
+			return audienceOptions()
+		},
+	},
+}
