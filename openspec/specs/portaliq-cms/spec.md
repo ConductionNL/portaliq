@@ -2520,11 +2520,13 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - WHEN a visitor who is not signed in asks `/api/content/news?portal=wilgenboom`
 - THEN the item is in the list with its title, intro, date and "hele school"
 - AND the response carries no target, author or read receipts
+- @e2e exclude covered by PublicNewsReaderTest::testOnlyPublicPublishedItemsOfThisPortalAreListed and PublicNewsReaderTest::testAVisitorGetsNoTargetAuthorOrReceipts (phpunit)
 
 #### Scenario: An item about one child stays off the website
 - GIVEN a published, public item for `wilgenboom` whose target names a child
 - WHEN the website's news is read
 - THEN the item is not in the list and its own address answers 404
+- @e2e exclude covered by PublicNewsReaderTest::testAnItemAboutSingleChildrenNeverShowsPublicly and ContentNewsControllerTest::testAnUnknownPortalOrItemIsTheShared404 (phpunit)
 
 #### Scenario: Another portal's item is not this portal's news
 - GIVEN a public item for `vaartveld`
@@ -2542,6 +2544,7 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - GIVEN a public item
 - WHEN staff save new text through a screen that does not send `public`
 - THEN the item is still public on the same portal
+- @e2e exclude covered by NewsControllerTest::testUpdateWithoutTheWebsiteChoiceKeepsIt (phpunit)
 
 ### Requirement: A news list shows the news staff put on the website
 
