@@ -3167,7 +3167,36 @@ body:has(.pq-site) {
 			var(--utrecht-button-padding-block-end)
 		);
 	padding-inline: var(--nldesign-website-footer-cta-padding-inline, 18px);
+	font-size: var(
+		--nldesign-website-footer-cta-font-size,
+		var(--_utrecht-button-font-size, inherit)
+	);
 	font-weight: var(--nldesign-website-footer-cta-font-weight, 600);
+	/* A set may fill the button (board commonground/PtFooter: the set's
+	   yellow with a 1px yellow edge and a navy label, 700); unset it keeps
+	   the outline in the footer's text colour. */
+	border-width: var(--nldesign-website-footer-cta-border-width, 2px);
+	border-color: var(--nldesign-website-footer-cta-border-color, currentcolor);
+	background-color: var(--nldesign-website-footer-cta-background, transparent);
+	color: var(
+		--nldesign-website-footer-cta-color,
+		var(--tilburg-footer-color, inherit)
+	);
+}
+
+.pq-site
+	.ac-footer
+	.pq-footer__band--designed
+	.pq-footer__cta.utrecht-button-link:hover {
+	border-color: var(--nldesign-website-footer-cta-hover-background, currentcolor);
+	background-color: var(
+		--nldesign-website-footer-cta-hover-background,
+		var(--tilburg-footer-color, currentcolor)
+	);
+	color: var(
+		--nldesign-website-footer-cta-hover-color,
+		var(--tilburg-footer-background-color, inherit)
+	);
 }
 
 .pq-site
@@ -3181,7 +3210,7 @@ body:has(.pq-site) {
 	border-color: var(--nldesign-website-footer-cta-border-color, currentcolor);
 	background-color: var(
 		--nldesign-website-footer-cta-background-color,
-		transparent
+		var(--nldesign-website-footer-cta-background, transparent)
 	);
 	color: var(
 		--nldesign-website-footer-cta-color,

@@ -3323,3 +3323,12 @@ A collection a contribution scopes on the row's own `id` (or `uuid`), without a 
 - **WHEN** portaliq reads it for her
 - **THEN** her own profile is read, and no other profile
 - @e2e exclude asserted in PHPUnit (`PortalObjectReaderOwnIdScopeTest`) and live on 29 Nov 2026 (the read returned nothing before)
+
+### Requirement: A portal may give its header another shape while signed in
+A portal MAY name a `signedInHeaderVariant` (`double`, `single` or `emblem`). While a client or resident is signed in, the site SHALL render the header in that shape; signed out, and when the field is empty or unknown, it SHALL render `headerVariant`. Board commonground/PtHeader draws the visitor's header on one row; the signed-in boards (commonground/PtTickets, PtStart, PtUsers) put the own-area menu in a bar under the portal name.
+
+#### Scenario: Mijn commonground.nu signed in
+- **GIVEN** the portal `mijn-commonground` with `headerVariant` `single` and `signedInHeaderVariant` `double`
+- **WHEN** Sanne opens her tickets signed in
+- **THEN** the own-area menu stands in its own bar under the masthead, and a visitor still sees the one-row header
+- @e2e exclude asserted in `tests/site-shell-blocks.spec.mjs` and `PortalShellTest`; checked in the conduction demo on 20 Dec 2026

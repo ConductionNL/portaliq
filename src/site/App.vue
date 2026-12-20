@@ -2103,7 +2103,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		headerVariant() {
-			return headerVariantOf(this.site)
+			return headerVariantOf(this.site, this.session !== null)
 		},
 
 		/**
