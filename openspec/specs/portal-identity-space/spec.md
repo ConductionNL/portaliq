@@ -612,11 +612,13 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Groenwerk Van Dijk & Zn. VOF with address Polderweg 5, 8021 PD Zwolle, activity 81301 Hoveniers and officers Gerrit van Dijk and Mila van Dijk as Vennoot
 - **WHEN** a clerk creates its account with `address` `{address.streetName} {address.houseNumber}, {address.postcode} {address.place}`, `activity` `{activityCodes.0.code} {activityCodes.0.description}` and `partners` `{ path: officers.*.name, where: { role: Vennoot } }`
 - **THEN** the account claims "Polderweg 5, 8021 PD Zwolle", "81301 Hoveniers" and "Gerrit van Dijk, Mila van Dijk"
+- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testTheBoardsRowsAreComposed (phpunit)
 
 #### Scenario: A sole trader has no partners
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
 - **WHEN** its account is created with the same fields
 - **THEN** it claims no partners
+- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testWhatIsMissingLeavesNoClaim (phpunit)
 
 ### Requirement: A login keeps the time of the sign-in before it
 
