@@ -2197,6 +2197,33 @@
 						"props": {
 							"label": "Meldingen"
 						}
+					},
+					{
+						"id": "mc-team-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 4,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Organisatie",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie"
+								},
+								{
+									"field": "address",
+									"label": "Adres"
+								},
+								{
+									"field": "email",
+									"label": "E-mailadres"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -2266,6 +2293,33 @@
 						"gridHeight": 3,
 						"props": {
 							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-team-en-organisation",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 4,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Organisation",
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisation"
+								},
+								{
+									"field": "address",
+									"label": "Address"
+								},
+								{
+									"field": "email",
+									"label": "Email address"
+								}
+							]
 						}
 					}
 				]
