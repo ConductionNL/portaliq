@@ -6679,6 +6679,35 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The sender's initials before each row (inboxSplit.itemAvatar; board
+   conduction/PtMessages). Hex is the Conduction motif, so only a portal that
+   asks for it gets one; round is the neutral look. */
+.pq-inbox-split__item--avatar {
+	grid-template-columns: 14px 36px minmax(0, 1fr);
+}
+
+.pq-inbox-split__avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 36px;
+	background-color: var(--nldesign-color-primary, currentcolor);
+	color: var(--nldesign-color-primary-text, Canvas);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+.pq-inbox-split__avatar--round {
+	border-radius: 50%;
+}
+
+.pq-inbox-split__avatar--hex {
+	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
 .pq-inbox-split__item-text {
 	display: flex;
 	flex-direction: column;

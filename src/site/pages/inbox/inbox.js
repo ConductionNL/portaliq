@@ -1485,3 +1485,25 @@ function foldedText(text) {
 		.toLowerCase()
 		.trim()
 }
+
+/**
+ * The initials a listed conversation shows for its sender (board
+ * conduction/PtMessages: a badge with the sender's initials before each
+ * row): the first letter of the first word and of the last, in capitals.
+ * Empty when the sender has no letters to show.
+ *
+ * @param {unknown} sender The sender's name or role.
+ * @return {string} At most two capitals.
+ * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ */
+export function senderInitials(sender) {
+	const words = String(typeof sender === 'string' ? sender : '')
+		.split(/\s+/)
+		.map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return ''
+	}
+	const last = words.length > 1 ? words[words.length - 1][0] : ''
+	return (words[0][0] + last).toUpperCase()
+}

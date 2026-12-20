@@ -227,6 +227,8 @@
 									:class="{
 										'pq-inbox-split__item--unread':
 											message.read !== true,
+										'pq-inbox-split__item--avatar':
+											avatarOf(message) !== '',
 									}"
 									:aria-current="
 										chosen === message ? 'true' : 'false'
@@ -236,6 +238,17 @@
 									<span
 										class="pq-inbox-split__dot"
 										aria-hidden="true" />
+									<!-- The sender's initials (inboxSplit.itemAvatar,
+									     board conduction/PtMessages): decorative,
+									     the row's words name the sender. -->
+									<span
+										v-if="avatarOf(message) !== ''"
+										class="pq-inbox-split__avatar"
+										:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+										aria-hidden="true"
+										data-testid="inbox-split-avatar"
+										>{{ avatarOf(message) }}</span
+									>
 									<span class="pq-inbox-split__item-text">
 										<span class="pq-inbox-split__item-title">
 											{{ message.subject || ''
@@ -818,6 +831,7 @@ import {
 	receiptPdfOf,
 	recordRoute,
 	rowId,
+	senderInitials,
 	senderRecordLine,
 	sessionStore,
 	splitTabs,
@@ -1340,6 +1354,20 @@ export default {
 				return this.tr('New')
 			}
 			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+		},
+
+		/**
+		 * The initials before a listed message when the portal draws them
+		 * (inboxSplit.itemAvatar round or hex), else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The sender's initials, or ''.
+		 * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+		 */
+		avatarOf(message) {
+			return ['round', 'hex'].includes(this.splitConfig?.itemAvatar)
+				? senderInitials(message?.senderRole || message?._source?.label)
+				: ''
 		},
 
 		/**

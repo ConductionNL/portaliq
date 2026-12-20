@@ -32,6 +32,7 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertSame(expected: [], actual: $layout['tabs']);
 		$this->assertSame(expected: [], actual: $layout['tabNames']);
 		$this->assertSame(expected: '', actual: $layout['tabStyle']);
+		$this->assertSame(expected: '', actual: $layout['itemAvatar']);
 		$this->assertTrue(condition: $layout['tabCounts']);
 		$this->assertTrue(condition: $layout['endActions']);
 		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply', 'search'] as $key) {
@@ -83,6 +84,22 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertTrue(condition: $layout['endActions']);
 		$this->assertSame(expected: '', actual: (new PortalInboxSplitLayout())->project(split: ['tabStyle' => 'tabs'])['tabStyle']);
 	}//end testTheBoardsLayoutIsKeptAndTheRestDropped()
+
+	/**
+	 * The sender's initials before each row take a named look, round or hex; anything else draws none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbox-split-avatars/tasks.md#t1
+	 */
+	public function testTheItemAvatarTakesOnlyANamedLook(): void {
+		$split = new PortalInboxSplitLayout();
+		$this->assertSame(expected: 'hex', actual: $split->project(split: ['itemAvatar' => 'hex'])['itemAvatar']);
+		$this->assertSame(expected: 'round', actual: $split->project(split: ['itemAvatar' => 'round'])['itemAvatar']);
+		foreach (['square', true, 1, ['hex'], 'HEX'] as $look) {
+			$this->assertSame(expected: '', actual: $split->project(split: ['itemAvatar' => $look])['itemAvatar']);
+		}
+	}//end testTheItemAvatarTakesOnlyANamedLook()
 
 	/**
 	 * A heading, tab name or language text that is not a scalar reads as empty and is left out.

@@ -106,6 +106,7 @@
 			"bodyBubble": true,
 			"reply": true,
 			"search": true,
+			"itemAvatar": "hex",
 			"endActions": false
 		},
 		"headerTools": {

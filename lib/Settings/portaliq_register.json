@@ -3787,7 +3787,8 @@
                             "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble.", "title": "Body bubble"},
                             "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord).", "title": "Reply"},
                             "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them.", "title": "End actions"},
-                            "search": {"type": "boolean", "description": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).", "title": "Search"}
+                            "search": {"type": "boolean", "description": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).", "title": "Search"},
+                            "itemAvatar": {"type": "string", "enum": ["", "round", "hex"], "description": "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.", "title": "Item avatar"}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
