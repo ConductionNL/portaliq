@@ -199,7 +199,6 @@ class PortalSignInText {
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
 
 		$kept = $this->withPanel(kept: $kept, page: $page);
-		$kept = $this->withLayout(kept: $kept, page: $page);
 		$kept = $this->withGround(kept: $kept, page: $page);
 		$kept = $this->withUnavailable(kept: $kept, page: $page);
 
@@ -213,28 +212,7 @@ class PortalSignInText {
 	}//end signInPage()
 
 	/**
-	 * The parts with the page's layout, when it is one the page knows:
-	 * `split` sets the side panel as the brand half of the page (boards
-	 * conduction/PtSignIn, commonground/PtSignIn). Without it the page kept
-	 * the cards with a panel beside them, whatever the portal wrote.
-	 *
-	 * @param array<string, mixed>    $kept The parts so far.
-	 * @param array<array-key, mixed> $page The authored block.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
-	 */
-	private function withLayout(array $kept, array $page): array {
-		if ($this->words->text(value: ($page['layout'] ?? '')) === 'split') {
-			$kept['layout'] = 'split';
-		}
-
-		return $kept;
-	}//end withLayout()
-
-	/**
-	 * The parts with the page's ground, when it is one the page knows.
+	 * The parts with the page's layout and ground, when they are ones the page knows.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
 	 * @param array<array-key, mixed> $page The authored block.
@@ -244,6 +222,10 @@ class PortalSignInText {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withGround(array $kept, array $page): array {
+		// `layout: split` sets the side panel as the brand half of the page
+		// (boards conduction/PtSignIn, commonground/PtSignIn).
+		$kept = [...$kept, ...array_filter(array: ['layout' => $this->words->oneOf(value: ($page['layout'] ?? ''), allowed: 'split')])];
+
 		// `breadcrumb: false`: the page stands without a trail.
 		if (($page['breadcrumb'] ?? null) === false) {
 			$kept['breadcrumb'] = false;
@@ -399,69 +381,32 @@ class PortalSignInText {
 			return null;
 		}
 
-		return ['title' => $title, 'items' => $items, ...$this->panelWords(panel: $panel), ...$this->panelFoot(panel: $panel)];
+		return ['title' => $title, 'items' => $items, ...$this->panelWords(panel: $panel)];
 	}//end panel()
 
 	/**
 	 * The line over the panel's title and the sentence under it (board
 	 * conduction/PtSignIn: "MIJN CONDUCTION", "Het portaal voor klanten ..."),
-	 * each only when written, so a panel without them reads as before.
+	 * each only when written, so a panel without them reads as before; with
+	 * its tone (only `accent`), the marks at its foot ("ISO 27001 · NEN 7510
+	 * · Gehost in Nederland") and its powered-by line.
 	 *
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
-	 * @return array<string, string> `eyebrow` and `text`, each only when set.
+	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges` and `poweredBy`, each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
 	private function panelWords(array $panel): array {
 		$words = [
-			'eyebrow' => $this->words->text(value: ($panel['eyebrow'] ?? '')),
-			'text'    => $this->words->text(value: ($panel['text'] ?? '')),
+			'eyebrow'   => $this->words->text(value: ($panel['eyebrow'] ?? '')),
+			'text'      => $this->words->text(value: ($panel['text'] ?? '')),
+			'tone'      => $this->words->oneOf(value: ($panel['tone'] ?? ''), allowed: 'accent'),
+			'badges'    => $this->words->strings(source: ($panel['badges'] ?? null)),
+			'poweredBy' => $this->words->text(value: ($panel['poweredBy'] ?? '')),
 		];
 
-		return array_filter(array: $words, callback: static fn (string $value): bool => $value !== '');
+		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);
 	}//end panelWords()
-
-	/**
-	 * The panel's tone and foot (board conduction/PtSignIn: the marks "ISO
-	 * 27001 · NEN 7510 · Gehost in Nederland" at its foot): `tone` only when
-	 * it is `accent`, `badges` the labels that say something, `poweredBy`
-	 * when written. Each only when set.
-	 *
-	 * @param array<array-key, mixed> $panel The authored panel.
-	 *
-	 * @return array<string, mixed> `tone`, `badges` and `poweredBy`, each only when set.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
-	 */
-	private function panelFoot(array $panel): array {
-		$out = [];
-		if ($this->words->text(value: ($panel['tone'] ?? '')) === 'accent') {
-			$out['tone'] = 'accent';
-		}
-
-		$badges  = [];
-		$written = $panel['badges'] ?? [];
-		if (is_array($written) === false) {
-			$written = [];
-		}
-
-		foreach ($written as $badge) {
-			if (is_string($badge) === true && $this->words->text(value: $badge) !== '') {
-				$badges[] = $this->words->text(value: $badge);
-			}
-		}
-
-		if ($badges !== []) {
-			$out['badges'] = $badges;
-		}
-
-		$powered = $this->words->text(value: ($panel['poweredBy'] ?? ''));
-		if ($powered !== '') {
-			$out['poweredBy'] = $powered;
-		}
-
-		return $out;
-	}//end panelFoot()
 
 }//end class
