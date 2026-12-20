@@ -1445,11 +1445,13 @@ A contributed page MAY declare `badge` with a `collection` and an optional `labe
 - GIVEN a page "Oudergesprekken" with `badge: {collection: "parentConferenceTasks", label: "{count} om te doen"}` and that collection in the same contribution
 - WHEN the contribution is normalised
 - THEN the page keeps `badge` with that collection and label
+- @e2e exclude covered by PageMenuKeysTest::testABadgeNamesACollectionOfTheContribution (phpunit)
 
 #### Scenario: A badge on another app's rows
 - GIVEN a page whose `badge.collection` is not a collection of its contribution
 - WHEN the contribution is normalised
 - THEN the page carries no badge
+- @e2e exclude covered by PageMenuKeysTest::testABadgeNamesACollectionOfTheContribution (phpunit)
 
 ### Requirement: A contributed page may name the menu group it belongs to
 
