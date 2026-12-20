@@ -258,6 +258,7 @@ The submission receipt (`SubmissionReceiptService`), the notification e-mail and
 - GIVEN the organisation's portal lists `en` as its first locale
 - WHEN a resident sends a form
 - THEN the receipt's subject reads "Confirmation of receipt, reference WMEBV-..." and carries no Dutch line
+- @e2e exclude covered by SubmissionReceiptServiceTest::testTheReceiptIsInThePortalsLanguageOnly (phpunit)
 
 #### Scenario: The notification mail of a portal with no locale
 - GIVEN the organisation's portal names no locale
