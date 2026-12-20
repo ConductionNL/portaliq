@@ -3538,6 +3538,7 @@ NOT be drawn. The portal never holds a value.
 - **AND** Fenna's account claims `organisationName` "Bakkerij De Gouden Korst" and `kvkNumber` "90012345", and no legal form
 - **WHEN** her overview opens
 - **THEN** it shows "Je organisatie" with Naam "Bakkerij De Gouden Korst" and KVK-nummer "90012345", and no Rechtsvorm row
+- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' and 'the organisation name alone, without other claims, still fills its row' (node)
 
 #### Scenario: A resident who signs in for no company
 - **GIVEN** the same portal
@@ -3928,6 +3929,7 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **THEN** the heading reads "Welkom, mevrouw Van Dam"
 - **AND** the line over it reads "Laatst ingelogd op 28 november 2026 om 19:12"
 - **AND** in English they read "Welcome, Ms Van Dam" and "Last signed in on 28 November 2026 at 19:12"
+- @e2e exclude covered by tests/greeting-salutation-and-last-login.spec.mjs 'the ministry welcomes Esther by her salutation, in each language' and 'the line over the greeting names the previous sign-in' (node)
 
 #### Scenario: No salutation and no earlier sign-in
 - **GIVEN** a portal with both keys set
