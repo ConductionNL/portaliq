@@ -1080,6 +1080,7 @@ import {
 	formatCell,
 	rowIdOf,
 } from '../../components/collections/cells.js'
+import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -2819,7 +2820,9 @@ export default {
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 		 */
 		tableCollectionOf(item) {
-			return columnsPicked(item.collection, item.block.columns)
+			const picked = columnsPicked(item.collection, item.block.columns)
+			const text = blockEmptyText(item.block, this.locale)
+			return text ? { ...picked, empty: { text } } : picked
 		},
 
 		/**

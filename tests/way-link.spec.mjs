@@ -12,8 +12,9 @@ import { signInRoutes } from '../src/site/lib/authApi.js'
 import { wayLinkHref } from '../src/site/lib/wayLink.js'
 import { signInWays } from '../src/site/widgets/ownData.js'
 
-const site = (name) =>
-	JSON.parse(readFileSync(new URL(`../lib/Settings/sites/${name}.json`, import.meta.url), 'utf8')).portal
+function site(name) {
+	return JSON.parse(readFileSync(new URL(`../lib/Settings/sites/${name}.json`, import.meta.url), 'utf8')).portal
+}
 
 test('a way with its fields in the page links to the sign-in page', () => {
 	assert.equal(wayLinkHref({ href: '/api/session/nextcloud', inPage: true }, '/?route=%2Fmijn'), '/?route=%2Fmijn')
