@@ -380,6 +380,7 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
+	overviewIn,
 	overviewLayoutOf,
 	overviewRegionsOf,
 	overviewWidgetOf,
@@ -569,9 +570,8 @@ export default {
 		 */
 		declaredOverview() {
 			return declaredOverviewOf(
-				this.portal?.overview,
+				overviewIn(this.portal?.overview, this.locale),
 				this.contributions?.contributions,
-				this.locale,
 			)
 		},
 

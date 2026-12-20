@@ -47,6 +47,7 @@ use OCA\Portaliq\Service\PublicCatalogueQuery;
  * @uses   \OCA\Portaliq\Service\CatalogueScope
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Auth\PortalAuthConfig
+ * @uses   \OCA\Portaliq\Service\Cms\ClosedPortal
  */
 class ContentNewsCatalogueGoldenTest extends TestCase {
 
