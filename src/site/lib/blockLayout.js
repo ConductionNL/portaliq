@@ -381,22 +381,32 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	// The tabs, the search field, the choice filters and the export button over the table.
-	const over = {
-		tabs: tabsIn(entry.tabs, locale),
-		search: searchIn(entry.search, locale),
-		filters: filtersIn(entry.filters, locale),
-		export: searchIn(entry.export, locale),
-		// The line under the table: how many rows and their sum (board commonground/PtInvoices).
-		foot: footIn(entry.foot, locale),
-	}
-	for (const [key, value] of Object.entries(over)) {
+	for (const [key, value] of Object.entries(aroundTable(entry, locale))) {
 		if (value) {
 			changed[key] = value
 		}
 	}
 	applyColumns({ changed, entry })
 	applyRows({ changed, entry, locale })
+}
+
+/**
+ * What a collection table draws around its rows: the tabs, the search field,
+ * the choice filters and the export button over it, and the foot line under
+ * it (board commonground/PtInvoices); each null when the entry asks for none.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The parts by key.
+ */
+function aroundTable(entry, locale) {
+	return {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
+		foot: footIn(entry.foot, locale),
+	}
 }
 
 /**
@@ -1164,23 +1174,29 @@ export function searchIn(raw, locale) {
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 export function footIn(raw, locale) {
-	if (!raw || typeof raw !== 'object') {
+	if (!(raw instanceof Object)) {
 		return null
 	}
 	const sentence = labelIn(raw, { locale, one: 'sentence' })
-	const sumField =
-		typeof raw.sumField === 'string'
-		&& /^[A-Za-z][A-Za-z0-9_]*$/.test(raw.sumField)
-			? raw.sumField
-			: ''
+	const sumField = sumFieldOf(raw)
 	if (sentence === '' && sumField === '') {
 		return null
 	}
-	return {
-		sentence,
-		sumLabel: sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' }),
-		sumField,
-	}
+	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
+	return { sentence, sumLabel, sumField }
+}
+
+/**
+ * A foot's sum field: a well formed field name, else ''.
+ *
+ * @param {object} raw The entry's `foot`.
+ * @return {string} The field name, or ''.
+ */
+function sumFieldOf(raw) {
+	const field = raw.sumField
+	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
+		? field
+		: ''
 }
 
 /**

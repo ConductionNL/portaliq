@@ -17,22 +17,52 @@
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  */
 export function footLine(foot, { shown, all, locale }) {
-	if (!foot || typeof foot !== 'object') {
+	if (!(foot instanceof Object)) {
 		return { sentence: '', sumLabel: '', total: '' }
 	}
-	const showing = Array.isArray(shown) ? shown : []
-	const held = Array.isArray(all) ? all : []
-	const sentence = String(foot.sentence || '')
-		.split('{count}')
-		.join(String(showing.length))
-		.split('{all}')
-		.join(String(held.length))
+	const held = listOf(all)
+	const counts = { count: listOf(shown).length, all: held.length }
 	const total = totalOf(foot, { rows: held, locale })
 	return {
-		sentence,
-		sumLabel: total === '' ? '' : String(foot.sumLabel || ''),
+		sentence: filled(String(foot.sentence ?? ''), counts),
+		sumLabel: total === '' ? '' : String(foot.sumLabel ?? ''),
 		total,
 	}
+}
+
+/**
+ * A list, or an empty one.
+ *
+ * @param {unknown} rows The rows.
+ * @return {Array<object>} The rows.
+ */
+function listOf(rows) {
+	return Array.isArray(rows) ? rows : []
+}
+
+/**
+ * A sentence with `{count}` and `{all}` filled.
+ *
+ * @param {string} sentence The sentence.
+ * @param {{count: number, all: number}} counts The numbers.
+ * @return {string} The sentence.
+ */
+function filled(sentence, counts) {
+	return sentence
+		.split('{count}')
+		.join(String(counts.count))
+		.split('{all}')
+		.join(String(counts.all))
+}
+
+/**
+ * Whether a value reads as a number to add up.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function addable(value) {
+	return value !== null && value !== '' && Number.isFinite(Number(value))
 }
 
 /**
@@ -44,15 +74,9 @@ export function footLine(foot, { shown, all, locale }) {
  * @return {string} Such as "€ 12.920,00".
  */
 function totalOf(foot, { rows, locale }) {
-	if (!foot.sumField) {
-		return ''
-	}
-	const values = rows
-		.map((row) => row?.[foot.sumField])
-		.filter(
-			(value) =>
-				value !== null && value !== '' && Number.isFinite(Number(value)),
-		)
+	const values = foot.sumField
+		? rows.map((row) => row?.[foot.sumField]).filter(addable)
+		: []
 	if (values.length === 0) {
 		return ''
 	}
