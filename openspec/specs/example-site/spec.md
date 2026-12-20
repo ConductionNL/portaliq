@@ -83,6 +83,7 @@ that exist.
 - THEN the portal, 3 menus, 33 pages and 4 news items exist, and the command exits 0
 
 #### Scenario: A second run
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testASecondRunChangesNothing (phpunit)
 - GIVEN the site was installed and an editor changed the home page
 - WHEN the command runs again
 - THEN nothing is written and the changed home page is as the editor left it
@@ -103,12 +104,14 @@ named in the output and MUST end the command with exit code 2. The answer of the
 NOT be used as proof.
 
 #### Scenario: The register drops a key
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAKeyTheRegisterDropsIsNamed (phpunit)
 - GIVEN a register whose portal schema does not know `headerSearch`
 - WHEN the site is installed
 - THEN the report names `portal zuiddrecht: headerSearch.label` among the lost keys and the command exits 2
 - @e2e exclude covered by ExampleSiteInstallerTest::testAKeyTheRegisterDropsIsNamed (phpunit)
 
 #### Scenario: A page does not arrive
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAPageThatDoesNotArriveIsNamed (phpunit)
 - GIVEN a store that refuses one page
 - WHEN the site is installed
 - THEN the report counts 32 of 33 pages and names the route that is missing

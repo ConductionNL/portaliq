@@ -76,6 +76,7 @@ Loading one SHALL install it, sets one at a time, and record the pick only after
 it loaded. A fresh install SHALL load nothing.
 
 #### Scenario: An admin installs the Zuiddrecht example site
+@e2e exclude covered by tests/Unit/Controller/SetupControllerExampleDataTest.php::testInstallsAnExampleSite (phpunit)
 
 - **GIVEN** OpenRegister is installed
 - **WHEN** the admin loads the choice `site:zuiddrecht`

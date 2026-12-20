@@ -93,6 +93,7 @@ authenticating inside the frame.
 - e2e: `tests/e2e/embedded-intake-form.spec.ts`
 
 #### Scenario: An identified intake redirects rather than logs in
+@e2e exclude covered by tests/Unit/Controller/PortalEmbedControllerTest.php::testAnIdentifiedIntakeLinksToThePortalRatherThanLoggingIn (phpunit)
 - **GIVEN** a form whose portal requires an identified submission
 - **WHEN** a visitor opens the embed
 - **THEN** the frame offers a link to the portal's own page and renders no login field
