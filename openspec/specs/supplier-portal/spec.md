@@ -1012,6 +1012,7 @@ On the Berichten page a message with a receipt request SHALL show the line "Lees
 - **GIVEN** a parent with a class letter that asks for a receipt
 - **WHEN** she opens Berichten
 - **THEN** the letter's card shows "Leesbevestiging gevraagd"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'a message with a receipt request shows the notice, one without does not' and 'the notice is in Dutch for a Dutch page' (node)
 
 ### Requirement: Staff see when a message was read (REQ-IRR-004)
 
