@@ -709,7 +709,7 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="detailCollectionOf(item)"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -2934,6 +2934,18 @@ export default {
 		 */
 		detailEmptyText(item) {
 			return blockEmptyText(item.block, this.locale)
+		},
+
+		/**
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
 		},
 
 		/**

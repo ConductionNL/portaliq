@@ -210,6 +210,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayOpenOnARow()
 
 	/**
+	 * A detail block keeps its own words per value (board conduction/PtTicket
+	 * reads the priority as 'P2, verstoring zonder uitval'); a steps block
+	 * does not take them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+	 */
+	public function testADetailEntryMayNameItsOwnWordsPerValue(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'detail', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval', 'low' => ' '], 'bad field' => ['a' => 'b']]],
+				['type' => 'steps', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2']]],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval']]],
+				['type' => 'steps', 'collection' => 'clientRequests'],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayNameItsOwnWordsPerValue()
+
+	/**
 	 * A cases block's open-only filter is kept as a boolean, on cases only.
 	 *
 	 * @return void

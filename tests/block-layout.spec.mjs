@@ -862,3 +862,16 @@ test('a layout entry carries its words per value onto the table block', () => {
 	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
 	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { urgent: 'P1' } })
 })
+
+test('a detail block carries its own words per value onto the card', async () => {
+	const { fieldValueLabels } = await import('../src/site/components/collections/cells.js')
+	const page = { id: 'organisationRequests', blocks: [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests' }] }
+	const layout = [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { high: 'P2, verstoring zonder uitval', low: ' ' } } }]
+	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
+	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { high: 'P2, verstoring zonder uitval' } })
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const worded = valueLabelsWorded(collection, laid.blocks[0].valueLabels)
+	assert.equal(fieldValueLabels(worded, 'priority').high, 'P2, verstoring zonder uitval')
+	assert.equal(fieldValueLabels(worded, 'priority').normal, 'Normaal')
+	assert.equal(fieldValueLabels(collection, 'priority').high, 'Hoog')
+})

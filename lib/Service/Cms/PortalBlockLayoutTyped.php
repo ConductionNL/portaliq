@@ -74,7 +74,8 @@ final class PortalBlockLayoutTyped {
 	 * What only one block type takes: a cases block's open-only filter, kept
 	 * only as a real boolean, a tasks block's `drafts` (it also lists the
 	 * resident's unfinished forms), kept only as true, and a detail block's
-	 * `opensRow` (the row it shows before the resident picks one).
+	 * `opensRow` (the row it shows before the resident picks one) and its own
+	 * words per value (`valueLabels`, board conduction/PtTicket 'P2').
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
@@ -111,7 +112,8 @@ final class PortalBlockLayoutTyped {
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
 				$this->omitted(omit: ($entry['omit'] ?? null)),
-				(new PortalBlockLayoutFacts())->forEntry(entry: $entry)
+				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
+				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
 			);
 		}
 
