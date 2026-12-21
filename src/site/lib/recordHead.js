@@ -10,6 +10,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
 
+import { attachedActionsOf } from '../../shared/attachedActions.js'
 import { fillTemplate } from '../components/mijn/template.js'
 
 const NAMES_A_FIELD = /\{[A-Za-z_][A-Za-z0-9_]*\}/
@@ -296,6 +297,65 @@ export function headButtons(head, locale, actions, rowActions = []) {
 			primary:
 				!button.secondary && all.findIndex((one) => !one.secondary) === i,
 		}))
+}
+
+/**
+ * The actions another app (or the record's own app) attached to the open
+ * record's collection (`attachedActions`, pipelinq's "Zet op opgelost" on
+ * clientRequests) that apply to the record, as row actions a head button may
+ * run (board conduction/PtTicket). Each keeps the app that answers it as
+ * `actionApp`, so the forward goes through the row-action route with it and
+ * the server proves the record first. An entry the record does not meet
+ * (`rowWhen`) is left out.
+ *
+ * @param {object|null} collection The open record's collection.
+ * @param {object|null} record The open record.
+ * @return {Array<object>} The attached actions, each with `actionApp`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+ */
+export function headAttachedActions(collection, record) {
+	if (!collection || !record) {
+		return []
+	}
+	return attachedActionsOf(collection, record).map((entry) => ({
+		...entry,
+		actionApp: entry.app,
+		// The confirm step says the action's own words once it ran.
+		...(typeof entry.successMessage === 'string' && entry.successMessage
+			? { successText: entry.successMessage }
+			: {}),
+	}))
+}
+
+/**
+ * The collection a detail card draws, without the attached actions a head
+ * button already runs: board conduction/PtTicket draws "Zet op opgelost" once,
+ * in the head, not again under the ticket's details. Another collection, or
+ * one the head runs nothing of, is returned as it is.
+ *
+ * @param {object} collection The detail card's collection.
+ * @param {string} headCollection The id of the open record's collection.
+ * @param {Array<string>} headActions The action ids the head's buttons run.
+ * @return {object} The collection to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+ */
+export function withoutHeadActions(collection, headCollection, headActions) {
+	if (
+		!collection
+		|| !Array.isArray(collection.attachedActions)
+		|| !headCollection
+		|| collection.id !== headCollection
+		|| !Array.isArray(headActions)
+		|| headActions.length === 0
+	) {
+		return collection
+	}
+	const kept = collection.attachedActions.filter(
+		(entry) => !headActions.includes(String(entry?.id || '')),
+	)
+	return kept.length === collection.attachedActions.length
+		? collection
+		: { ...collection, attachedActions: kept }
 }
 
 /**
