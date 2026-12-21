@@ -45,7 +45,7 @@
 				}"
 				data-testid="case-message">
 				<span class="pq-messages-block__mark" aria-hidden="true">
-					{{ initialsOf(senderOf(message, tr)) }}
+					{{ initialsOf(message.senderName) }}
 				</span>
 				<div class="pq-messages-block__card">
 					<p class="utrecht-paragraph pq-messages-block__sender">
@@ -376,7 +376,11 @@ export default {
 .pq-messages-block__card {
 	padding: var(--utrecht-space-block-md, 1rem)
 		var(--utrecht-space-inline-md, 1.25rem);
-	border: 1px solid var(--utrecht-color-grey-80, var(--color-border));
+	border: 1px solid
+		var(
+			--nldesign-website-messages-card-border-color,
+			color-mix(in srgb, CanvasText 14%, Canvas)
+		);
 	border-radius: var(--nldesign-website-messages-card-radius, 0.5rem);
 	background-color: var(--nldesign-website-messages-card-background, Canvas);
 }
