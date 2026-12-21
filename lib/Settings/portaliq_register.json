@@ -5151,7 +5151,8 @@
                                         "sentences": {"type": "object", "title": "Sentences", "description": "The sentence per language, keyed by language code."},
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
-                                        "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."}
+                                        "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
                                     }
                                 },
                                 "tabs": {

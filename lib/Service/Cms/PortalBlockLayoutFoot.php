@@ -7,8 +7,9 @@
  * commonground/PtInvoices: "7 van 10 facturen" left, "Totaal: € 12.920,00"
  * right): a sentence with `{count}` and `{all}`, per language under
  * `sentences`, and a field of the rows whose values add up to the total,
- * after a label (per language under `sumLabels`). Anything else is left out,
- * never guessed.
+ * after a label (per language under `sumLabels`). A date field of the rows
+ * under `yearField` fills `{year}` ("7 van 10 facturen in 2026", "Totaal
+ * 2026"). Anything else is left out, never guessed.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -42,7 +43,7 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -50,6 +51,7 @@ class PortalBlockLayoutFoot {
 	 * @return array<string, array<string, mixed>> `['foot' => ...]`, or empty.
 	 *
 	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
 	 */
 	public function forEntry(array $entry): array {
 		$foot = ($entry['foot'] ?? null);
@@ -65,6 +67,11 @@ class PortalBlockLayoutFoot {
 
 		if ($out === []) {
 			return [];
+		}
+
+		$year = ($foot['yearField'] ?? null);
+		if (is_string($year) === true && preg_match(self::FIELD, $year) === 1) {
+			$out['yearField'] = $year;
 		}
 
 		return ['foot' => $out];

@@ -4651,6 +4651,8 @@
         "Sentence": "Sentence",
         "Sentences": "Sentences",
         "Sum field": "Sum field",
+        "Year field": "Year field",
+        "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value.": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value.",
         "Sum label": "Sum label",
         "Sum labels": "Sum labels",
         "The field of the rows whose values add up to the total.": "The field of the rows whose values add up to the total.",

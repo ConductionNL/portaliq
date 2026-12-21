@@ -4732,6 +4732,8 @@ OC.L10N.register(
         "Sentence": "Zin",
         "Sentences": "Zinnen",
         "Sum field": "Optelveld",
+        "Year field": "Jaarveld",
+        "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value.": "Een datumveld van de rijen: {year} in de zin en het label van het totaal wordt het jaar van de nieuwste waarde.",
         "Sum label": "Label van het totaal",
         "Sum labels": "Labels van het totaal",
         "The field of the rows whose values add up to the total.": "Het veld van de rijen waarvan de waarden samen het totaal vormen.",
