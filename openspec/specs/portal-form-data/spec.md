@@ -42,6 +42,7 @@ A field whose `options.referenceList` names a list SHALL offer the active items 
 #### Scenario: A new housing type
 - **WHEN** the municipality adds "Tiny house" to the list woningtypen
 - **THEN** every form that uses the list offers "Tiny house" within an hour, without a form change
+- @e2e exclude covered by PortalReferenceListsTest::testANewItemIsOfferedOnceTheHourIsOver and PortalFormFieldsTest::testReferenceLists (phpunit)
 
 ### Requirement: A resident can choose family members from the BRP (REQ-DIF-004)
 
