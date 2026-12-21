@@ -4797,6 +4797,8 @@
         "The words of the link.": "De woorden van de link.",
         "Where the link goes: a path on this site or a full address.": "Waar de link heen gaat: een pad op deze site of een volledig adres.",
         "Who gives a visitor an account.": "Wie een bezoeker een account geeft.",
+        "Panel logo": "Paneellogo",
+        "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none.": "inverse toont het lichte logo van het portaal boven in het paneel, zoals de commonground-inlogpagina het tekent. Leeg toont geen logo.",
         "Wordmark": "Woordmerk",
         "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed laat de grond van het vlak de hele inlogpagina vullen, met de woorden laag links, de formulierkaart rechts op de grond en het lichte logo van de set linksboven. Leeg houdt het vlak als de helft van de pagina.",
         "Prefix": "Voorvoegsel",
