@@ -19,6 +19,7 @@ import {
 	authoredStatement,
 	isStatementRoute,
 	showsGeneratedStatement,
+	signInFootLinks,
 	STATEMENT_ROUTE,
 	withStatementLink,
 } from '../src/site/lib/accessibilityStatement.js'
@@ -72,6 +73,55 @@ test('a footer column that links the statement keeps it out of the legal strip',
 			{ title: 'Snel naar', items: [{ name: 'Afval', link: '/afval' }] },
 		]),
 		[{ label: 'Toegankelijkheid', href: '/toegankelijkheid' }],
+	)
+})
+
+test('the full-page sign-in keeps the legal links a footer column carries', () => {
+	const about = {
+		title: 'Over deze website',
+		items: [
+			{ name: 'Toegankelijkheid', link: '/toegankelijkheid' },
+			{ name: 'Privacy', link: 'https://www.conduction.nl/privacy/' },
+		],
+	}
+	const quick = {
+		title: 'Snel naar',
+		items: [{ name: 'Facturen', link: '/mijn/facturen' }],
+	}
+	assert.deepEqual(
+		withStatementLink(signInFootLinks([], [quick, about]), 'Toegankelijkheid'),
+		[
+			{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
+			{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' },
+		],
+	)
+	// A legal link and the column naming the same page: once.
+	assert.deepEqual(
+		withStatementLink(
+			signInFootLinks(
+				[{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' }],
+				[about],
+			),
+			'Toegankelijkheid',
+		),
+		[
+			{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' },
+			{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
+		],
+	)
+	// No column links the statement: the legal links, statement last.
+	assert.deepEqual(
+		withStatementLink(signInFootLinks([], [quick]), 'Toegankelijkheid'),
+		[{ label: 'Toegankelijkheid', href: '/toegankelijkheid' }],
+	)
+})
+
+test("the shell's full-page sign-in row reads signInLegalLinks", () => {
+	const app = readFileSync(join(root, 'src/site/App.vue'), 'utf8')
+	assert.match(app, /v-for="item in signInLegalLinks"/)
+	assert.match(
+		app,
+		/withStatementLink\(\s*signInFootLinks\(this\.legalLinks, this\.footerMenus\),\s*this\.t\('Accessibility'\),/,
 	)
 })
 

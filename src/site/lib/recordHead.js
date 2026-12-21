@@ -125,15 +125,15 @@ function forApp(head, app) {
  * One part of a line, filled from the record when it names a field.
  *
  * @param {string} part The part.
- * @param {{record: object, locale: string}} source The record and the page language.
+ * @param {{record: object, locale: string, moments?: Array<string>}} source The record, the page language and the fields written as a moment.
  * @return {string|undefined} The filled part.
  */
 function filledPart(part, source) {
-	const { record, locale } = source
+	const { record, locale, moments } = source
 	if (!NAMES_A_FIELD.test(part)) {
 		return part
 	}
-	return fillTemplate(`${part}.`, record, { locale }).map((filled) =>
+	return fillTemplate(`${part}.`, record, { locale, moments }).map((filled) =>
 		filled.replace(/\.$/, ''),
 	)[0]
 }
@@ -147,10 +147,11 @@ function filledPart(part, source) {
  * @param {string} line The line with `{field}` placeholders.
  * @param {object} record The record.
  * @param {string} locale The page language.
+ * @param {Array<string>} [moments] The date-time fields written as a moment ("9 december, 11:20").
  * @return {string} The filled line, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
-export function filledLine(line, record, locale) {
+export function filledLine(line, record, locale, moments = []) {
 	if (!isObject(record)) {
 		return ''
 	}
@@ -158,7 +159,7 @@ export function filledLine(line, record, locale) {
 		.split(' · ')
 		.map((part) => part.trim())
 		.filter(Boolean)
-		.map((part) => filledPart(part, { record, locale }))
+		.map((part) => filledPart(part, { record, locale, moments }))
 		.filter((part) => typeof part === 'string' && part !== '')
 		.join(' · ')
 }
@@ -223,7 +224,8 @@ function badgesOf(head, record, locale) {
  * The head over the open record, filled from it: `badge` (the value of its
  * `badgeField`), `badges` (every chip, `badgeField` first), `meta` (the meta line's parts joined with ` · `, a part
  * whose field is empty left out) and `intro` (its sentences, a sentence whose
- * field is empty left out). Null without a record or when nothing is left.
+ * field is empty left out). The head's `moments` fields read as a moment
+ * ("9 december, 11:20") in both lines. Null without a record or when nothing is left.
  *
  * @param {object|null} head The portal's head for the page.
  * @param {object|null} record The open record.
@@ -237,10 +239,25 @@ export function filledHead(head, record, locale) {
 	}
 	const words = wordsIn(head, locale)
 	const badges = badgesOf(head, record, locale)
-	const meta = filledLine(words.meta, record, locale)
-	const intro = fillTemplate(words.intro, record, { locale })
+	const moments = momentsOf(head)
+	const meta = filledLine(words.meta, record, locale, moments)
+	const intro = fillTemplate(words.intro, record, { locale, moments })
 	const drawn = { badge: badges[0] || '', badges, meta, intro }
 	return hasWords(drawn) ? drawn : null
+}
+
+/**
+ * The fields a head writes as a moment (`moments`, board conduction/PtTicket:
+ * "Gemeld door Fatima el Idrissi op 9 december, 11:20").
+ *
+ * @param {object} head The head.
+ * @return {Array<string>} The field names.
+ * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+ */
+function momentsOf(head) {
+	return Array.isArray(head.moments)
+		? head.moments.filter((field) => typeof field === 'string')
+		: []
 }
 
 /**

@@ -44,7 +44,7 @@ On a closed portal (`closed: true`) the site SHALL show its sign-in page to a si
 the whole page: without the header region, the hero region and the footer region, so no site
 header, menu, breadcrumb or footer stands around it, and the sign-in fills the viewport edge to
 edge. The portal's languages and its legal links (the accessibility statement and the links of the
-footer's legal strip) SHALL stay reachable from a short row inside the page. Signed in, on a legal
+footer's legal strip, plus the footer column that links the statement, since that column is not shown) SHALL stay reachable from a short row inside the page. Signed in, on a legal
 page, and on an open portal the site SHALL keep its header and footer as before.
 
 #### Scenario: the sign-in of a closed portal has no site chrome
@@ -52,6 +52,11 @@ page, and on an open portal the site SHALL keep its header and footer as before.
 - **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
 - **THEN** the page holds no site header and no site footer, the brand panel and the form together span the full width and at least the full height of the viewport
 - **AND** a row in the page links the other language and the accessibility statement
+
+#### Scenario: legal links that live in a footer column reach the sign-in row
+- **GIVEN** the portal `mijn-commonground` with `closed: true`, no legal strip, and a footer column "Over deze website" linking Toegankelijkheid and Privacy
+- **WHEN** a visitor who is not signed in opens `https://mijn.commonground.nu/`
+- **THEN** the row in the page links Toegankelijkheid and Privacy, each once, beside the languages
 
 #### Scenario: an open portal keeps its chrome on the sign-in
 - **GIVEN** a portal without `closed`

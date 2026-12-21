@@ -512,6 +512,27 @@ function formatMoment(value, withTime, locale) {
 }
 
 /**
+ * A moment as the month it falls in, with its year ("december 2026"): the
+ * period an invoice covers (board commonground/PtInvoices, Periode).
+ *
+ * @param {string|number} value The value.
+ * @param {string} locale The language.
+ * @return {string}
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function monthOf(value, locale) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+	} catch {
+		return String(value)
+	}
+}
+
+/**
  * A value written for a person. An identifier alone reads as nothing, a date
  * as a date, a list as its readable items, and a nested object as its name or
  * else its readable parts.
@@ -888,6 +909,7 @@ const RENDERED = {
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
+	month: (value, { locale }) => monthOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
 	address: (value) => addressLine(value),
@@ -920,6 +942,34 @@ export function fieldValue(row, field) {
 		return row?.['@self']?.[name.slice('@self.'.length)]
 	}
 	return row?.[name]
+}
+
+/**
+ * A cell's value: its column's field, or with the column's `itemField` that
+ * field of each item of a list, joined ("420 licenties Gemeente, 2 TB extra
+ * opslag" from an invoice's lines, board commonground/PtInvoices).
+ *
+ * @param {object|null} row The row.
+ * @param {{field: string, itemField?: string}} column The column.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function columnValue(row, column) {
+	const value = fieldValue(row, column?.field)
+	if (typeof column?.itemField !== 'string' || !Array.isArray(value)) {
+		return value
+	}
+	const names = value
+		.map((item) =>
+			item && typeof item === 'object' ? item[column.itemField] : undefined,
+		)
+		.filter(
+			(name) =>
+				(typeof name === 'string' && name.trim() !== '')
+				|| typeof name === 'number',
+		)
+		.map(String)
+	return names.length > 0 ? names.join(', ') : undefined
 }
 
 /**
