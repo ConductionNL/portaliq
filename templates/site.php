@@ -65,7 +65,15 @@ $skipLinkWords = [
 $skipLinkText = ($skipLinkWords[strtolower(substr($locale, 0, 2))] ?? $skipLinkWords['en']);
 
 ?><!DOCTYPE html>
-<html lang="<?php p($locale); ?>">
+<?php
+// A CLOSED PORTAL STANDS ON ITS SIGN-IN'S GROUND FROM THE FIRST FRAME
+// (closed-portal A5): the class names the ground SiteShell::siteClosedGround()
+// chose, and site-theme.css paints the document in it until the sign-in or
+// the signed-in page has drawn, so no white or light frame comes first.
+$closedGround = (string)($portalConfig['closedGround'] ?? '');
+$htmlClass = ($closedGround === '' ? '' : 'pq-closed-boot pq-closed-boot--' . $closedGround);
+?>
+<html lang="<?php p($locale); ?>"<?php if ($htmlClass !== '') { ?> class="<?php p($htmlClass); ?>"<?php } ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,6 +86,12 @@ $skipLinkText = ($skipLinkWords[strtolower(substr($locale, 0, 2))] ?? $skipLinkW
     // (portal-signin-session-token). Other hosts still get no referrer.
     ?>
     <meta name="referrer" content="same-origin">
+    <?php
+    // The skip link stays off screen until it has focus from the very first
+    // frame: its own rule comes with the component sheet, and a frame drawn
+    // before that sheet showed it as a bare link on a white page.
+    ?>
+    <style>.pq-site__skip:not(:focus):not(:focus-within){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
     <?php
     // The serving portal's own name, resolved server-side by
     // PortalPageController::site(). `?? ` alone was not enough: the controller
