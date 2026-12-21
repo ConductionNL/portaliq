@@ -80,6 +80,7 @@ Before acting on an envelope, portaliq SHALL check that `use` is `idp-envelope`,
 - **GIVEN** an envelope returned by the exchange
 - **WHEN** it is presented to `/portal/api/session` as a bearer
 - **THEN** the portal answers as for an anonymous visitor
+- @e2e exclude covered by PortalSessionServiceTest::testABrokerEnvelopePresentedAsBearerResolvesToNoSubject (phpunit)
 
 ### Requirement: The envelope becomes an ordinary portal session (REQ-BEL-005)
 
