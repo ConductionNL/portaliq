@@ -832,6 +832,7 @@ the resident is editing, sending or confirming. At 0 the page MUST read once.
 - GIVEN a portal without caseRefreshSeconds
 - WHEN a resident opens a case page
 - THEN the case is read once
+- @e2e exclude covered by tests/case-page-follows-the-status.spec.mjs 'site: without the portal setting the page sets no timer' (node)
 
 ### Requirement: An open record page follows its record when the portal asks for it
 

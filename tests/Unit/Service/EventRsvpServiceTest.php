@@ -228,6 +228,7 @@ class EventRsvpServiceTest extends TestCase {
 		$this->assertSame(1, count($store->rows));
 		$this->assertSame(2, $store->rows[0]['seats']);
 		$this->assertSame('noor', $store->rows[0]['guardianRef']);
+		$this->assertSame(2, EventRsvpService::seatsTaken($store->rows), 'the seats taken rise by the answer');
 
 		[$guardianOnly, $untouched] = $this->serviceOver($event, [], false);
 		$this->assertSame(EventRsvpService::REASON_NOT_FOUND, $guardianOnly->attempt('noor', 'e1', 'noor', 'yes', 2), 'rsvpBy defaults to the guardian');
