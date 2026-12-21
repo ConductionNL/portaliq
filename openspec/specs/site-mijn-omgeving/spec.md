@@ -155,6 +155,7 @@ A documents block with `eachRecord: true` MUST load its collection and draw one 
 - WHEN she opens "Rapporten en documenten"
 - THEN she sees a group "Vera" with "Groep 7" beside it and a group "Sami" with "Groep 4"
 - AND Vera's report reads "12 februari 2026 · PDF"
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'a page that is no record page draws a group per child the guardian may read', 'each record heads its group with its own title and subtitle, else the block's' and 'a paper that is not a case's reads its day, type and size, without a sender' (node)
 
 ### Requirement: The steps may draw the step that matters now as a highlight
 
