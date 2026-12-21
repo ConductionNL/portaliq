@@ -184,7 +184,7 @@ test('mijn-commonground draws its invoices as on board commonground/PtInvoices',
 			'Periode',
 			'Omschrijving',
 			'Bedrag (zonder btw)',
-			'lifecycleState',
+			'Status',
 		],
 	)
 	assert.equal(
