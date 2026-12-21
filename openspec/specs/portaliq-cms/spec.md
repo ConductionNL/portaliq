@@ -926,11 +926,13 @@ A contribution serving the `parent` audience MAY declare `guardianAudience` with
 - WHEN the guardian opens the news page in the portal
 - THEN the item is listed
 - @e2e learniq `tests/e2e/po-parent-flows.spec.ts`
+- @e2e exclude covered by NewsAudienceMatcherTest::testMatchesOnSchool (phpunit)
 
 #### Scenario: A guardian of another school does not see it
 - GIVEN a guardian whose children belong to another school
 - WHEN they open the news page
 - THEN the item is not listed
+- @e2e exclude covered by NewsAudienceMatcherTest::testNoOverlapDoesNotMatch (phpunit)
 
 ### Requirement: A news item carries the moment it was published
 
@@ -951,6 +953,7 @@ Publishing a news item MUST set `publishedAt` to the server's current time, neve
 - GIVEN items published before this change, without `publishedAt`
 - WHEN the app upgrades
 - THEN each gets its creation moment, and a second run changes nothing
+- @e2e exclude covered by BackfillNewsPublishedAtTest::testAPublishedItemWithoutTheMomentTakesItsCreationMoment (phpunit; asserts the second run writes nothing)
 
 #### Scenario: The parent sees when an item went out
 - GIVEN a published item with `publishedAt` 2026-10-03

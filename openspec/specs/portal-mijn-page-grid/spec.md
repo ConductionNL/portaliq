@@ -75,11 +75,13 @@ Before answering, the server SHALL drop every grid widget whose `block` the norm
 - **GIVEN** a converted page, and dossiq then adds a timeline block to it
 - **WHEN** a resident opens the page
 - **THEN** the timeline stands below the grid, full width
+- @e2e exclude covered by PortalPageGridsTest::testABlockTheAppAddsLaterStandsBelowTheGridFullWidth (phpunit)
 
 #### Scenario: A trust-dropped block disappears
 - **GIVEN** a grid placing an action block that needs trust high
 - **WHEN** a resident signed in at trust substantial opens the page
 - **THEN** the action block is not rendered
+- @e2e exclude covered by PortalPageGridsTest::testABlockTheResidentDoesNotGetIsDroppedAndAMijnWidgetWithoutABlockToo (phpunit)
 
 ### Requirement: An editor MUST be able to convert a Mijn page by editing it (REQ-MPG-005)
 
@@ -148,16 +150,19 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** an editor who opened a Mijn page's grid
 - **WHEN** the grid is removed before their save, and the write is answered as not found
 - **THEN** the editor reads that the layout was removed and that reloading continues from the standard layout, not that the page no longer exists
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'a 404 on saving the grid says the layout was removed, not that the page is gone' (node, check:mijn-grid-saver)
 
 #### Scenario: A non-editor is refused at the write
 - **GIVEN** an authenticated Nextcloud user in no editor group and without admin rights
 - **WHEN** they write a `portalPageGrid` through OpenRegister's object API
 - **THEN** the write is refused
+- @e2e exclude covered by PageEditorServiceTest::testTheEditorGroupsReachTheMijnPageGrid (phpunit; the grid's create/update/delete rules name only the editor groups)
 
 #### Scenario: A portal administrator who is no editor is refused
 - **GIVEN** a member of the portal's `adminGroups` who is in no page editor group and is not an instance administrator
 - **WHEN** they publish a `portalPageGrid` through OpenRegister's object API
 - **THEN** the write is refused
+- @e2e exclude covered by PageEditorServiceTest::testAPortalAdministratorGrantDoesNotWriteTheMijnPageGrid (phpunit)
 
 #### Scenario: A resident cannot read a grid directly
 - **GIVEN** a resident with a portal session
@@ -179,6 +184,7 @@ A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be
 - **GIVEN** an editor who opened a Mijn page while it had no grid
 - **WHEN** another editor converts the page and the first then saves
 - **THEN** no write is sent, and the editor reads that the page already has a layout
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'a grid created by someone else while converting is refused as a grid that exists' (node, check:mijn-grid-saver)
 
 ### Requirement: A preview account MUST be one the portal offers for preview, read only and logged (REQ-MPG-009)
 
@@ -200,3 +206,4 @@ The edit mode SHALL offer as preview accounts only the portal accounts the porta
 - **GIVEN** an editor previewing as Fenna Roelofs, whose inbox holds an unread message
 - **WHEN** the inbox block renders in the edit mode
 - **THEN** the message stays unread, no action of hers is run, and the audit trail records the editor previewing as Fenna Roelofs
+- @e2e exclude covered by PreviewPageTest::testAnExampleResidentsPageReadsWithTheirOwnSubjectAndIsAudited and testThePreviewCarriesNothingToActWith (phpunit)
