@@ -89,7 +89,10 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
 		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
 		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
-		assert.equal(page.blocks[0].label, 'Je tickets')
+		// mijn-conduction draws the list without a heading (heading: false empties the label); mijn-commonground keeps 'Je tickets'.
+		const headless = layout.some((entry) => entry.type === 'collection' && entry.collection === 'clientRequests' && entry.heading === false)
+		assert.equal(page.blocks[0].label, headless ? '' : 'Je tickets')
+		assert.equal(headless, site === 'mijn-conduction')
 		assert.equal(page.blocks[1].label, 'Nieuw ticket')
 		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
 		for (const block of page.blocks) {
