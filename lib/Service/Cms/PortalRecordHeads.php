@@ -54,6 +54,23 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
+	 * The words of a head and their longest length: the meta line, the
+	 * intro, a fixed eyebrow over the title (board commonground/PtEnvironment:
+	 * "Omgeving en apps") and the trail's last crumb ("{identifier}").
+	 */
+	private const WORD_LENGTHS = [
+		'meta'         => self::META_LENGTH,
+		'intro'        => self::INTRO_LENGTH,
+		'eyebrow'      => self::META_LENGTH,
+		'trailCurrent' => self::META_LENGTH,
+	];
+
+	/**
+	 * A head is kept only when it draws at least one of these.
+	 */
+	private const DRAWN = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint'];
+
+	/**
 	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, moments?,
 	 * eyebrow?, meta?, intro?, valueLabels?, buttons?, back?, hint?, ...}]`.
 	 *
@@ -128,8 +145,7 @@ class PortalRecordHeads {
 			$one['translations'] = $translations;
 		}
 
-		$drawn = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint'];
-		$shown = array_intersect_key($one, array_flip($drawn));
+		$shown = array_intersect_key($one, array_flip(self::DRAWN));
 		if ($shown === []) {
 			return null;
 		}
@@ -162,35 +178,19 @@ class PortalRecordHeads {
 	}//end naming()
 
 	/**
-	 * The words of a head or of one of its languages: `{meta?, intro?, trailCurrent?, valueLabels?}`.
+	 * The words of a head or of one of its languages: `{meta?, intro?, eyebrow?, trailCurrent?, valueLabels?}`.
 	 *
 	 * @param array<string, mixed> $words The entry, or one language of it.
 	 *
 	 * @return array<string, mixed> The words that are set.
 	 */
 	private function words(array $words): array {
-		$out   = [];
-		$meta  = $this->text(value: ($words['meta'] ?? ''), length: self::META_LENGTH);
-		$intro = $this->text(value: ($words['intro'] ?? ''), length: self::INTRO_LENGTH);
-		if ($meta !== '') {
-			$out['meta'] = $meta;
-		}
-
-		if ($intro !== '') {
-			$out['intro'] = $intro;
-		}
-
-		// A fixed line over the title; the meta line then stands under it
-		// (board commonground/PtEnvironment: "Omgeving en apps").
-		$eyebrow = $this->text(value: ($words['eyebrow'] ?? ''), length: self::META_LENGTH);
-		if ($eyebrow !== '') {
-			$out['eyebrow'] = $eyebrow;
-		}
-
-		// The trail's last crumb, filled from the record ("{identifier}").
-		$current = $this->text(value: ($words['trailCurrent'] ?? ''), length: self::META_LENGTH);
-		if ($current !== '') {
-			$out['trailCurrent'] = $current;
+		$out = [];
+		foreach (self::WORD_LENGTHS as $word => $length) {
+			$text = $this->text(value: ($words[$word] ?? ''), length: $length);
+			if ($text !== '') {
+				$out[$word] = $text;
+			}
 		}
 
 		// Words for stored values ("NL" reads "Nederland"), held to the

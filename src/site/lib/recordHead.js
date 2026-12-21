@@ -291,11 +291,7 @@ export function filledHead(head, record, locale) {
 	const meta = filledLine(words.meta, shown, locale, moments)
 	const intro = fillTemplate(words.intro, shown, { locale, moments })
 	const drawn = { badge: badges[0] || '', badges, meta, intro }
-	// A fixed line over the title (board commonground/PtEnvironment).
-	if (words.eyebrow !== '') {
-		drawn.eyebrow = words.eyebrow
-	}
-	return hasWords(drawn) ? drawn : null
+	return drawnOrNull(withEyebrow(drawn, words))
 }
 
 /**
@@ -310,6 +306,29 @@ function momentsOf(head) {
 	return Array.isArray(head.moments)
 		? head.moments.filter((field) => typeof field === 'string')
 		: []
+}
+
+/**
+ * The drawn head with the head's fixed eyebrow, when it has one (board
+ * commonground/PtEnvironment: "Omgeving en apps" over the title).
+ *
+ * @param {object} drawn The drawn head.
+ * @param {{eyebrow: string}} words The head's words in the page language.
+ * @return {object} The drawn head.
+ * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-an-eyebrow-over-the-title
+ */
+function withEyebrow(drawn, words) {
+	return words.eyebrow === '' ? drawn : { ...drawn, eyebrow: words.eyebrow }
+}
+
+/**
+ * The drawn head, or null when it has nothing to draw.
+ *
+ * @param {object} drawn The drawn head.
+ * @return {object|null} The head.
+ */
+function drawnOrNull(drawn) {
+	return hasWords(drawn) ? drawn : null
 }
 
 /**
@@ -421,16 +440,9 @@ function linkIn(button, where) {
 		return null
 	}
 	const own = translatedIn(button, where.locale)
-	return {
-		key: `link:${where.i}`,
-		action: '',
-		href,
-		label: String(own.label || button.label || '').trim(),
-		preset: {},
-		primary: false,
-		secondary: button.secondary === true,
-		row: false,
-	}
+	const label = String(own.label || button.label || '').trim()
+	const secondary = button.secondary === true
+	return { key: `link:${where.i}`, action: '', href, label, secondary }
 }
 
 /**
@@ -459,39 +471,71 @@ function presetOf(own, button) {
  * board conduction/PtTicket: "Zet op opgelost"): it runs that action on the
  * record, as the record's own row button would, and is marked `row`.
  *
- * A button with `href` in place of an action opens that address (board
- * commonground/PtEnvironment: "Open de werkplek" opens `https://{host}`).
- * Its `{field}` names are filled from the open record; a button whose
- * field is empty, or whose address is no site path or https address, is
- * left out.
+ * A button with `href` in place of an action opens an address filled from
+ * the open record; `headButtonsFor` passes that record.
  *
  * @param {object|null} head The portal's head for the page.
  * @param {string} locale The page language.
  * @param {Array<string>} actions The actions the page's calls to action run.
  * @param {Array<string>} [rowActions] The row actions the open record offers.
- * @param {object|null} [record] The open record, for a link button's address.
- * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean, row: boolean, href?: string}>} The buttons, the first one primary.
+ * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean, row: boolean}>} The buttons, the first one primary.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
-export function headButtons(head, locale, actions, rowActions = [], record = null) {
-	if (!Array.isArray(head?.buttons) || !Array.isArray(actions)) {
+export function headButtons(head, locale, actions, rowActions = []) {
+	return headButtonsFor(head, locale, { actions, rowActions })
+}
+
+/**
+ * The head's buttons as `headButtons` draws them, with the open record for
+ * a link button's address (board commonground/PtEnvironment).
+ *
+ * @param {object|null} head The portal's head for the page.
+ * @param {string} locale The page language.
+ * @param {{actions: Array<string>, rowActions?: Array<string>, record?: object|null}} offered The actions the page's calls to action run, the row actions the open record offers and the open record.
+ * @return {Array<object>} The buttons, the first one that is not secondary primary.
+ * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+ */
+export function headButtonsFor(head, locale, offered) {
+	if (!Array.isArray(head?.buttons) || !Array.isArray(offered?.actions)) {
 		return []
 	}
-	const onRecord = Array.isArray(rowActions) ? rowActions : []
-	return head.buttons
-		.map((button, i) =>
-			isLink(button)
-				? linkIn(button, { i, locale, record })
-				: isOffered(button, { actions, onRecord })
-					? buttonIn(button, { i, locale, actions, onRecord })
-					: null,
-		)
-		.filter((button) => button && button.label !== '')
-		.map((button, i, all) => ({
-			...button,
-			primary:
-				!button.secondary && all.findIndex((one) => !one.secondary) === i,
-		}))
+	const where = {
+		locale,
+		actions: offered.actions,
+		onRecord: Array.isArray(offered.rowActions) ? offered.rowActions : [],
+		record: offered.record || null,
+	}
+	return withPrimary(
+		head.buttons
+			.map((button, i) => oneButton(button, { ...where, i }))
+			.filter((button) => button && button.label !== ''),
+	)
+}
+
+/**
+ * One head button: a link, a call to action or row action the page offers,
+ * else null.
+ *
+ * @param {object} button The button.
+ * @param {{i: number, locale: string, actions: Array<string>, onRecord: Array<string>, record: object|null}} where Its position and what the page offers.
+ * @return {object|null} The button.
+ */
+function oneButton(button, where) {
+	if (isLink(button)) {
+		return linkIn(button, where)
+	}
+	return isOffered(button, where) ? buttonIn(button, where) : null
+}
+
+/**
+ * The buttons with the first one that is not secondary marked primary.
+ *
+ * @param {Array<object>} buttons The buttons.
+ * @return {Array<object>} The buttons.
+ */
+function withPrimary(buttons) {
+	const first = buttons.findIndex((one) => !one.secondary)
+	return buttons.map((button, i) => ({ ...button, primary: i === first }))
 }
 
 /**

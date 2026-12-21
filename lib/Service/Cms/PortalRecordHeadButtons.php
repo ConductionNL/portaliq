@@ -103,9 +103,8 @@ class PortalRecordHeadButtons {
 			return null;
 		}
 
-		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
 		$words  = $this->buttonWords(words: $button);
-		$target = $this->target(button: $button, action: $action);
+		$target = $this->target(button: $button);
 		if ($target === null || isset($words['label']) === false) {
 			return null;
 		}
@@ -213,14 +212,14 @@ class PortalRecordHeadButtons {
 	 * https://{host}). An address is a path in the site or an https address,
 	 * either may name record fields; null when the button names neither.
 	 *
-	 * @param array  $button The button.
-	 * @param string $action Its action, or ''.
+	 * @param array $button The button.
 	 *
 	 * @return array<string, string>|null The target.
 	 *
 	 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
 	 */
-	private function target(array $button, string $action): ?array {
+	private function target(array $button): ?array {
+		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
 		if ($this->isName(name: $action) === true) {
 			return ['action' => $action];
 		}

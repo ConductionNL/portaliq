@@ -1283,7 +1283,7 @@ import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts
 import {
 	filledHead,
 	headAttachedActions,
-	headButtons,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
@@ -2104,6 +2104,14 @@ export default {
 			}
 		},
 
+		/**
+		 * The head's buttons in the page language: those whose action a call
+		 * to action or row action of this page runs, and link buttons filled
+		 * from the open record; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+		 */
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2119,13 +2127,11 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(
-				head,
-				this.lang,
+			return headButtonsFor(head, this.lang, {
 				actions,
-				this.headRowActions.map((action) => String(action.id)),
-				this.activeRecord,
-			)
+				rowActions: this.headRowActions.map((action) => String(action.id)),
+				record: this.activeRecord,
+			})
 		},
 
 		/**

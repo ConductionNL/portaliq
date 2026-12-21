@@ -15,6 +15,7 @@ import {
 	filledHead,
 	headAttachedActions,
 	headButtons,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
@@ -446,7 +447,7 @@ test('a link button opens its address filled from the open record (board commong
 		host: 'noorderwaard.commonground.nu',
 		testHost: 'test.noorderwaard.commonground.nu',
 	}
-	const buttons = headButtons(head, 'en', [], [], record)
+	const buttons = headButtonsFor(head, 'en', { actions: [], record })
 	assert.deepEqual(
 		buttons.map((b) => [b.href, b.label, b.primary]),
 		[
@@ -473,12 +474,10 @@ test('a link button whose field is empty, or whose address is unsafe, is left ou
 		'/mijn/stackiq/environment/abc',
 	)
 	assert.deepEqual(
-		headButtons(
+		headButtonsFor(
 			{ buttons: [{ href: 'https://{testHost}', label: 'Test' }] },
 			'nl',
-			[],
-			[],
-			{ host: 'a.nl' },
+			{ actions: [], record: { host: 'a.nl' } },
 		),
 		[],
 	)
