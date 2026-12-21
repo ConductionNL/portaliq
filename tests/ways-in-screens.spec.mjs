@@ -21,10 +21,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const lib = {
 	...(await import(pathToFileURL(join(ROOT, 'src/site/lib/waysIn.js')).href)),
-	...(await import(pathToFileURL(join(ROOT, 'src/site/lib/waysInTranslator.js')).href)),
+	...(await import(
+		pathToFileURL(join(ROOT, 'src/site/lib/waysInTranslator.js')).href
+	)),
 }
 const read = (path) => readFileSync(join(ROOT, path), 'utf8')
-const own = (await import(pathToFileURL(join(ROOT, 'src/site/lib/waysInStrings.js')).href)).default
+const own = (
+	await import(pathToFileURL(join(ROOT, 'src/site/lib/waysInStrings.js')).href)
+).default
 const nl = { ...JSON.parse(read('src/shared/i18n/nl.json')), ...own.nl }
 const en = { ...JSON.parse(read('src/shared/i18n/en.json')), ...own.en }
 
@@ -37,9 +41,17 @@ const en = { ...JSON.parse(read('src/shared/i18n/en.json')), ...own.en }
 function fakeFetch(answers) {
 	const calls = []
 	const fetchImpl = async (url, options = {}) => {
-		calls.push({ url, options, body: options.body ? JSON.parse(options.body) : null })
-		const key = Object.keys(answers).find((suffix) => url.split('?')[0].endsWith(suffix))
-		const { status = 200, body = {} } = key ? answers[key] : { status: 404, body: { error: 'not_found' } }
+		calls.push({
+			url,
+			options,
+			body: options.body ? JSON.parse(options.body) : null,
+		})
+		const key = Object.keys(answers).find((suffix) =>
+			url.split('?')[0].endsWith(suffix),
+		)
+		const { status = 200, body = {} } = key
+			? answers[key]
+			: { status: 404, body: { error: 'not_found' } }
 		return { ok: status >= 200 && status < 300, status, json: async () => body }
 	}
 	return { fetchImpl, calls }
@@ -54,21 +66,58 @@ test('the site translator goes first, the ways-in strings fill its gaps', () => 
 })
 
 test('the doors stay closed unless the site config opens them (REQ-IWI-005)', () => {
-	assert.deepEqual(lib.waysInFrom({}), { register: false, reference: false, emailSignIn: '', referenceCaseTypes: [], emailLink: false })
-	const type = { register: 'cases', schema: 'case', caseType: 'parking', label: 'Parking permit' }
-	const open = lib.waysInFrom({ waysIn: { register: true, reference: true, emailSignIn: 'E-mail', referenceCaseTypes: [type, { label: 'broken' }] } })
-	assert.deepEqual(open, { register: true, reference: true, emailSignIn: 'E-mail', referenceCaseTypes: [type], emailLink: false })
-	assert.equal(lib.waysInFrom({ waysIn: { reference: true, referenceCaseTypes: [] } }).reference, false)
+	assert.deepEqual(lib.waysInFrom({}), {
+		register: false,
+		reference: false,
+		emailSignIn: '',
+		referenceCaseTypes: [],
+		emailLink: false,
+	})
+	const type = {
+		register: 'cases',
+		schema: 'case',
+		caseType: 'parking',
+		label: 'Parking permit',
+	}
+	const open = lib.waysInFrom({
+		waysIn: {
+			register: true,
+			reference: true,
+			emailSignIn: 'E-mail',
+			referenceCaseTypes: [type, { label: 'broken' }],
+		},
+	})
+	assert.deepEqual(open, {
+		register: true,
+		reference: true,
+		emailSignIn: 'E-mail',
+		referenceCaseTypes: [type],
+		emailLink: false,
+	})
+	assert.equal(
+		lib.waysInFrom({ waysIn: { reference: true, referenceCaseTypes: [] } })
+			.reference,
+		false,
+	)
 })
 
 test('a mailed link is read once from the fragment and stripped from the address bar', () => {
 	const replaced = []
 	const history = { replaceState: (_s, _t, url) => replaced.push(url) }
-	const location = { hash: '#activate=abc%2Bdef', href: 'https://x.test/apps/portaliq/site?portal=p#activate=abc%2Bdef' }
+	const location = {
+		hash: '#activate=abc%2Bdef',
+		href: 'https://x.test/apps/portaliq/site?portal=p#activate=abc%2Bdef',
+	}
 	assert.equal(lib.hasWayInLink(location), true)
-	assert.deepEqual(lib.takeWayInLink(location, history), { kind: 'activate', token: 'abc+def' })
+	assert.deepEqual(lib.takeWayInLink(location, history), {
+		kind: 'activate',
+		token: 'abc+def',
+	})
 	assert.deepEqual(replaced, ['https://x.test/apps/portaliq/site?portal=p'])
-	assert.equal(lib.takeWayInLink({ hash: '#guest/a/b/c', href: '' }, history), null)
+	assert.equal(
+		lib.takeWayInLink({ hash: '#guest/a/b/c', href: '' }, history),
+		null,
+	)
 	assert.equal(lib.takeWayInLink({ hash: '#token=xyz', href: '' }, history), null)
 })
 
@@ -81,59 +130,153 @@ test('the browser solves the challenge the way PortalChallengeService::solves() 
 
 test('registration sends the portal, the challenge, the solution and the honeypot', async () => {
 	const { fetchImpl, calls } = fakeFetch({
-		'/identity/challenge': { body: { nonce: 'n', expiresAt: 9, signature: 's', difficulty: 4, honeypotField: 'website' } },
-		'/identity/register': { body: { status: 'pending', awaiting: 'activation' } },
+		'/identity/challenge': {
+			body: {
+				nonce: 'n',
+				expiresAt: 9,
+				signature: 's',
+				difficulty: 4,
+				honeypotField: 'website',
+			},
+		},
+		'/identity/register': {
+			body: { status: 'pending', awaiting: 'activation' },
+		},
 	})
 	const api = lib.waysInApi('/apps/portaliq/portal/api', 'wilgenboom', fetchImpl)
 	const challenge = await api.challenge('registration')
-	assert.match(calls[0].url, /\/identity\/challenge\?surface=registration&portal=wilgenboom$/)
-	const answer = await api.registerAccount({ email: 'a@example.org', displayName: 'A', challenge, solution: '7', honeypot: { field: 'website', value: '' } })
-	assert.deepEqual(calls[1].body, { portal: 'wilgenboom', email: 'a@example.org', displayName: 'A', nonce: 'n', expiresAt: 9, signature: 's', solution: '7', contactInvitation: '', website: '' })
+	assert.match(
+		calls[0].url,
+		/\/identity\/challenge\?surface=registration&portal=wilgenboom$/,
+	)
+	const answer = await api.registerAccount({
+		email: 'a@example.org',
+		displayName: 'A',
+		challenge,
+		solution: '7',
+		honeypot: { field: 'website', value: '' },
+	})
+	assert.deepEqual(calls[1].body, {
+		portal: 'wilgenboom',
+		email: 'a@example.org',
+		displayName: 'A',
+		nonce: 'n',
+		expiresAt: 9,
+		signature: 's',
+		solution: '7',
+		contactInvitation: '',
+		website: '',
+	})
 	assert.equal(answer.ok, true)
-	assert.equal(lib.registrationOutcomeText(answer.data.awaiting), 'We sent you an e-mail. Follow the link in it to activate your account.')
+	assert.equal(
+		lib.registrationOutcomeText(answer.data.awaiting),
+		'We sent you an e-mail. Follow the link in it to activate your account.',
+	)
 })
 
 test('a contact invitation fills the address and rides along with the registration (own-contacts T05)', async () => {
 	const { fetchImpl, calls } = fakeFetch({
 		'/identity/contact-invitation': { body: { email: 'new@example.nl' } },
-		'/identity/register': { body: { status: 'pending', awaiting: 'activation' } },
+		'/identity/register': {
+			body: { status: 'pending', awaiting: 'activation' },
+		},
 	})
 	const api = lib.waysInApi('/b', 'p', fetchImpl)
 	assert.equal(await api.contactInvitationEmail('secret'), 'new@example.nl')
 	assert.deepEqual(calls[0].body, { portal: 'p', token: 'secret' })
-	await api.registerAccount({ email: 'new@example.nl', contactInvitation: 'secret' })
+	await api.registerAccount({
+		email: 'new@example.nl',
+		contactInvitation: 'secret',
+	})
 	assert.equal(calls[1].body.contactInvitation, 'secret')
 
-	const refused = fakeFetch({ '/identity/contact-invitation': { status: 404, body: { error: 'invitation_not_valid' } } })
-	assert.equal(await lib.waysInApi('/b', 'p', refused.fetchImpl).contactInvitationEmail('spent'), '')
+	const refused = fakeFetch({
+		'/identity/contact-invitation': {
+			status: 404,
+			body: { error: 'invitation_not_valid' },
+		},
+	})
+	assert.equal(
+		await lib
+			.waysInApi('/b', 'p', refused.fetchImpl)
+			.contactInvitationEmail('spent'),
+		'',
+	)
 
 	const kept = new Map([['portaliq.contactInvitation', 'secret']])
 	const storage = { getItem: (key) => kept.get(key) ?? null }
 	assert.equal(lib.keptContactInvitation(storage), 'secret')
 	assert.equal(lib.keptContactInvitation(null), '')
-	assert.equal(lib.keptContactInvitation({ getItem: () => { throw new Error('blocked') } }), '')
-	const { CONTACT_INVITATION_KEY } = await import('../src/shared/contactInvitation.js')
-	assert.equal(CONTACT_INVITATION_KEY, 'portaliq.contactInvitation', 'the sign-in screen reads the key the link keeps')
+	assert.equal(
+		lib.keptContactInvitation({
+			getItem: () => {
+				throw new Error('blocked')
+			},
+		}),
+		'',
+	)
+	const { CONTACT_INVITATION_KEY } =
+		await import('../src/shared/contactInvitation.js')
+	assert.equal(
+		CONTACT_INVITATION_KEY,
+		'portaliq.contactInvitation',
+		'the sign-in screen reads the key the link keeps',
+	)
 })
 
 test('the other ways in call their own routes and keep the refusal', async () => {
 	const { fetchImpl, calls } = fakeFetch({
-		'/identity/activate': { status: 403, body: { error: 'activation_not_valid' } },
+		'/identity/activate': {
+			status: 403,
+			body: { error: 'activation_not_valid' },
+		},
 		'/identity/reference-link': { body: {} },
-		'/identity/reference-link/redeem': { body: { caseReference: 'Z-1', bearer: 'b' } },
-		'/identity/reference-case': { body: { case: { title: 'Parking', '@self': {}, id: '1' }, caseReference: 'Z-1', readOnly: true } },
-		'/identity/invitation/accept': { status: 403, body: { error: 'invitation_not_valid' } },
+		'/identity/reference-link/redeem': {
+			body: { caseReference: 'Z-1', bearer: 'b' },
+		},
+		'/identity/reference-case': {
+			body: {
+				case: { title: 'Parking', '@self': {}, id: '1' },
+				caseReference: 'Z-1',
+				readOnly: true,
+			},
+		},
+		'/identity/invitation/accept': {
+			status: 403,
+			body: { error: 'invitation_not_valid' },
+		},
 	})
 	const api = lib.waysInApi('/b', 'p', fetchImpl)
 	assert.equal((await api.activateAccount('t1')).error, 'activation_not_valid')
-	await api.requestReferenceLink({ register: 'r', schema: 's', caseType: 'c', caseReference: 'Z-1', email: 'e@x.nl' })
-	assert.deepEqual(calls[1].body, { portal: 'p', register: 'r', schema: 's', caseType: 'c', caseReference: 'Z-1', email: 'e@x.nl' })
+	await api.requestReferenceLink({
+		register: 'r',
+		schema: 's',
+		caseType: 'c',
+		caseReference: 'Z-1',
+		email: 'e@x.nl',
+	})
+	assert.deepEqual(calls[1].body, {
+		portal: 'p',
+		register: 'r',
+		schema: 's',
+		caseType: 'c',
+		caseReference: 'Z-1',
+		email: 'e@x.nl',
+	})
 	const redeemed = await api.redeemReferenceLink('t2')
 	const opened = await api.referenceCase(redeemed.data.bearer)
 	assert.equal(calls[3].options.headers.Authorization, 'Bearer b')
-	assert.deepEqual(lib.referenceCaseFields(opened.case), [{ key: 'title', value: 'Parking' }])
-	assert.equal(lib.wayInRefusalText((await api.acceptInvitation('t3')).error), 'This invitation is no longer valid.')
-	assert.equal(lib.wayInRefusalText('something_else'), 'That did not work. Try again later.')
+	assert.deepEqual(lib.referenceCaseFields(opened.case), [
+		{ key: 'title', value: 'Parking' },
+	])
+	assert.equal(
+		lib.wayInRefusalText((await api.acceptInvitation('t3')).error),
+		'This invitation is no longer valid.',
+	)
+	assert.equal(
+		lib.wayInRefusalText('something_else'),
+		'That did not work. Try again later.',
+	)
 })
 
 test('the screens: a labelled form, a trap out of sight, a read-only case, an accept button', () => {
@@ -146,13 +289,20 @@ test('the screens: a labelled form, a trap out of sight, a read-only case, an ac
 	assert.match(link, /data-testid="reference-case"/)
 	// The case a reference link opens is read only. (The e-mail link page
 	// asks for an address in another browser: sign-in-with-an-email-link.)
-	const caseView = link.slice(link.indexOf('data-testid="reference-case"'), link.indexOf('</section>'))
+	const caseView = link.slice(
+		link.indexOf('data-testid="reference-case"'),
+		link.indexOf('</section>'),
+	)
 	assert.doesNotMatch(caseView, /<input|<textarea/)
 	assert.match(link, /data-testid="way-in-accept"/)
 })
 
 test('every string of the ways in is in both locales, without em-dashes', () => {
-	const sources = [read('src/site/components/WaysIn.vue'), read('src/site/components/WayInLink.vue'), read('src/site/lib/waysIn.js')].join('\n')
+	const sources = [
+		read('src/site/components/WaysIn.vue'),
+		read('src/site/components/WayInLink.vue'),
+		read('src/site/lib/waysIn.js'),
+	].join('\n')
 	const keys = new Set()
 	for (const match of sources.matchAll(/\bt\(\s*'([^']+)'/g)) {
 		keys.add(match[1])
@@ -222,4 +372,16 @@ test('a button link ships its stylesheet, so a sign-in link never falls back to 
 		.map((file) => join('src/site', String(file)))
 		.filter((file) => /class="[^"]*utrecht-button-link\b/.test(read(file)))
 	assert.deepEqual(using.sort(), users, 'every button link in the site is covered')
+})
+
+// @spec openspec/specs/portal-account-administration/spec.md#scenario-a-withdrawn-invitation-stops-working
+test('a withdrawn invitation reads "Deze uitnodiging is niet meer geldig." for the invitee', () => {
+	assert.equal(
+		own.nl['This invitation is no longer valid.'],
+		'Deze uitnodiging is niet meer geldig.',
+	)
+	assert.equal(
+		lib.wayInRefusalText('invitation_not_valid'),
+		'This invitation is no longer valid.',
+	)
 })
