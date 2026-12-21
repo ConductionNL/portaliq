@@ -54,7 +54,8 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, eyebrow?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?,
+	 * eyebrow?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -127,7 +128,8 @@ class PortalRecordHeads {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint']));
+		$drawn = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint'];
+		$shown = array_intersect_key($one, array_flip($drawn));
 		if ($shown === []) {
 			return null;
 		}
