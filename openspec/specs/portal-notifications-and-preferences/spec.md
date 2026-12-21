@@ -413,6 +413,7 @@ The inbox page MAY declare tabs: all, unread with its count, and one tab per dec
 - **GIVEN** Milan has two unread notices of six
 - **WHEN** he opens Berichten
 - **THEN** the tab reads "Ongelezen (2)" and shows those two
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'the tabs are all, unread with its count and one per tab value' (node)
 
 ### Requirement: A portal may draw a message's sender and record on one line
 
@@ -627,6 +628,7 @@ SHALL carry no badge.
 - GIVEN "We hebben nog een document nodig voor Marktplein 4" has `waitsForYou: true`
 - WHEN Fenna opens Berichten
 - THEN that message's line ends with "Wacht op jou"
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a message the sender waits on the resident for is marked in the list (inbox-waits-for-you)' (node)
 
 ### Requirement: Portaliq's own message may carry files
 A `portalMessage` whose sender set `withFiles: true` SHALL be listed in the inbox with the files on
@@ -672,6 +674,7 @@ open message. Without these keys the split inbox MUST draw as before.
 #### Scenario: Noor filters on one case
 - **WHEN** Noor chooses the filter LM-2026-00794
 - **THEN** the list shows the two messages about that case only
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a portal names its fixed tabs and adds one per record with an unread message (board frankendesk/PtMessages)' (node)
 
 #### Scenario: Noor answers in the open message
 - **WHEN** the message's app lets her answer and she types her answer and presses "Verstuur antwoord"
