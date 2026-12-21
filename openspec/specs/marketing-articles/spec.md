@@ -21,6 +21,7 @@ portaliq SHALL keep marketing articles in an `article` schema in the `portaliq` 
 - **GIVEN** an article whose slug is `nieuwe-release-najaar`
 - **WHEN** an editor creates another article with the same slug
 - **THEN** the request SHALL be refused with a validation error naming the slug
+- @e2e exclude covered by ArticleServiceTest::testATitleIsRequiredAndASlugIsUniqueAndNamed (phpunit)
 
 ### Requirement: An article moves through a declared lifecycle
 
