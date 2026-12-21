@@ -5102,6 +5102,7 @@ without a name SHALL draw nothing.
 - **GIVEN** the same column
 - **WHEN** a row has no handler
 - **THEN** the cell is empty
+- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell without a handler is empty: no mark, no person' (node --test, run by check:specs)
 
 ### Requirement: A field config may read a moment as a date
 
@@ -5114,6 +5115,7 @@ the contribution normaliser SHALL keep the format.
 - **GIVEN** `clientRequests` declares `fieldConfigs.firstResponseAt: {label: "Eerste antwoord", format: "date"}` and no column for it
 - **WHEN** a ticket with `firstResponseAt` `2026-12-02T11:30:00+00:00` opens
 - **THEN** its card reads "Eerste antwoord" over the date, not the ISO string
+- @e2e exclude covered by tests/collection-cells-columns-and-values.spec.mjs 'a field config date format with no column of its own reads as a date under its label' (node --test, run by check:specs)
 
 ### Requirement: A detail field may read as link rows
 
