@@ -66,6 +66,7 @@ A step that declares `fetch` SHALL call the named integriq source from the serve
 #### Scenario: The connection is down
 - **WHEN** the source does not answer
 - **THEN** the step shows "Er is een storing" and "Uw concept blijft bewaard"
+- @e2e exclude covered by tests/form-step-fetch-down.spec.mjs 'a connection that does not answer says there is a fault and that the draft is kept' (node)
 
 ### Requirement: A form can offer the variants of a product with their price (REQ-DIF-006)
 
