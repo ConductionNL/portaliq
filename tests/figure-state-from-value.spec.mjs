@@ -169,3 +169,57 @@ test('the amount follows the source: count, where, sum, first field, list', () =
 	)
 	assert.equal(figureAmountOf(null, rows), null)
 })
+
+// The block itself, with mijn-commonground's declared figures: the chips
+// read as board commonground/PtStart and carry their tone.
+test('mijn-commonground draws the board chips with their tones', async () => {
+	const { mountSfc } = await import('./support/mount-sfc.mjs')
+	const { readFileSync } = await import('node:fs')
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const block = site.portal.overview.find((one) => one.type === 'figures')
+	const rows = {
+		clientEnvironmentAvailability: [{ uptimePercent: 99.98 }],
+		clientEnvironments: [
+			{
+				usersTotal: 412,
+				storageUsedBytes: 1.84e12,
+				apps: Array(8).fill('app'),
+			},
+		],
+	}
+	const contributions = [
+		{ app: 'stackiq', collections: Object.keys(rows).map((id) => ({ id })) },
+	]
+	const api = {
+		fetchCollection: async (collection) => rows[collection.id] ?? null,
+	}
+	const view = await mountSfc('src/site/components/mijn/FiguresBlock.vue', {
+		block,
+		contributions,
+		api,
+		locale: 'nl',
+	})
+	await view.flush()
+	const chips = view.findAll(
+		(n) => n.props?.['data-testid'] === 'mijn-figure-state',
+	)
+	const chipOf = (key) =>
+		chips.find((chip) => chip.parent?.props?.['data-figure'] === key)
+	const read = (key) =>
+		chipOf(key)
+			.children.map((child) => child.text ?? '')
+			.join('')
+			.trim()
+	assert.equal(read('availability'), 'Alles werkt')
+	assert.match(String(chipOf('availability').props.class), /pq-figures__state--ok/)
+	assert.equal(read('users'), '412 actief')
+	assert.equal(read('apps'), '8 aan')
+	assert.match(String(chipOf('apps').props.class), /pq-figures__state--info/)
+	// Storage declares no rule (no quota to measure against): no chip.
+	assert.equal(chipOf('storage'), undefined)
+})
