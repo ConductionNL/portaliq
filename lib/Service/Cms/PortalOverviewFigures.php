@@ -38,6 +38,16 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalOverviewFigures {
 
 	/**
+	 * Holds the figures' state tones and state rules.
+	 *
+	 * @param PortalOverviewFigureStates $states The state rules.
+	 */
+	public function __construct(
+		private readonly PortalOverviewFigureStates $states=new PortalOverviewFigureStates(),
+	) {
+	}//end __construct()
+
+	/**
 	 * At most this many figures in one figures block.
 	 */
 	public const MAX_FIGURES = 6;
@@ -108,6 +118,7 @@ class PortalOverviewFigures {
 				...$this->keyed(figure: $figure),
 				...$label,
 				...$this->wordings(figure: $figure),
+				...$this->states->of(figure: $figure, texts: $this),
 			];
 
 			$source = $this->source(source: ($figure['source'] ?? null));

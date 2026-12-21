@@ -902,6 +902,23 @@
 						"notes": {
 							"en": "uptime in the last 90 days"
 						},
+						"stateWhen": [
+							{
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "success",
+								"atLeast": 99.5
+							},
+							{
+								"state": "Let op",
+								"states": {
+									"en": "Attention"
+								},
+								"tone": "attention"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -925,6 +942,29 @@
 						"notes": {
 							"en": "open tickets"
 						},
+						"stateWhen": [
+							{
+								"state": "Buiten afspraak",
+								"states": {
+									"en": "Outside agreement"
+								},
+								"tone": "warning",
+								"some": {
+									"field": "agreement.state",
+									"in": [
+										"breached"
+									]
+								}
+							},
+							{
+								"state": "Binnen afspraak",
+								"states": {
+									"en": "Within agreement"
+								},
+								"tone": "info",
+								"atLeast": 1
+							}
+						],
 						"source": {
 							"app": "pipelinq",
 							"collection": "clientRequests",
@@ -953,6 +993,29 @@
 						"notes": {
 							"en": "open invoices, excl. VAT"
 						},
+						"stateWhen": [
+							{
+								"state": "Vervallen",
+								"states": {
+									"en": "Overdue"
+								},
+								"tone": "warning",
+								"some": {
+									"field": "lifecycleState",
+									"in": [
+										"overdue"
+									]
+								}
+							},
+							{
+								"state": "Open",
+								"states": {
+									"en": "Open"
+								},
+								"tone": "attention",
+								"atLeast": 0.01
+							}
+						],
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
@@ -992,6 +1055,7 @@
 						"states": {
 							"en": "Planned"
 						},
+						"stateTone": "neutral",
 						"source": {
 							"app": "stackiq",
 							"collection": "clientMaintenance",

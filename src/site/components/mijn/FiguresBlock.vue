@@ -37,6 +37,12 @@
 				<dd
 					v-if="figure.state"
 					class="pq-figures__state"
+					:class="
+						figure.stateTone
+							? `pq-figures__state--${figure.stateTone}`
+							: null
+					"
+					:data-tone="figure.stateTone || null"
 					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
@@ -294,6 +300,42 @@ export default {
 	block-size: 9px;
 	background: var(--nldesign-color-primary, currentcolor);
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* The mark takes the colour of the state's tone (figure `stateWhen`/`stateTone`). */
+.pq-figures__state--neutral::before {
+	background: var(
+		--nldesign-website-account-figure-state-neutral-color,
+		var(--nldesign-color-text-muted, #8a96ad)
+	);
+}
+
+.pq-figures__state--success::before {
+	background: var(
+		--nldesign-website-account-figure-state-success-color,
+		var(--nldesign-color-success, #2e7d32)
+	);
+}
+
+.pq-figures__state--info::before {
+	background: var(
+		--nldesign-website-account-figure-state-info-color,
+		var(--nldesign-color-primary, #21468b)
+	);
+}
+
+.pq-figures__state--attention::before {
+	background: var(
+		--nldesign-website-account-figure-state-attention-color,
+		var(--nldesign-color-warning, #e8590c)
+	);
+}
+
+.pq-figures__state--warning::before {
+	background: var(
+		--nldesign-website-account-figure-state-warning-color,
+		var(--nldesign-color-error, #c62828)
+	);
 }
 
 .pq-figures__note {

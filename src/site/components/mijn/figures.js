@@ -8,6 +8,7 @@
 // functions without Vue, so node tests them.
 //
 // @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+import { ruleStateOf, stateRulesIn, toneOf } from './figureStates.js'
 
 /** The empty value when the portal names none. */
 export const DEFAULT_EMPTY = '–'
@@ -391,6 +392,8 @@ function figureIn(figure, at) {
 		noteFrom: text('noteFrom', 'noteFroms'),
 		emptyNote: text('emptyNote', 'emptyNotes'),
 		state: text('state', 'states'),
+		stateTone: toneOf(figure?.stateTone),
+		stateWhen: stateRulesIn(figure?.stateWhen, locale),
 		source: sourceOf(figure?.source),
 	}
 }
@@ -799,5 +802,42 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	const { value, known } = figureValueOf(figure, read, failed, locale, now)
 	const fromRow = figureNoteFromRow(figure, { rows: read, known, locale, now })
 	const note = fromRow || figureNoteOf(figure, known)
-	return { ...figure, value, known, note, state: figureStateOf(figure, known) }
+	return {
+		...figure,
+		value,
+		known,
+		note,
+		...figureStateShownOf(figure, { rows: read, known }),
+	}
+}
+
+/**
+ * The state chip a figure shows and its tone: the first of its `stateWhen`
+ * rules that holds for its rows, else its own `state` and `stateTone`; none
+ * while the figure has no real value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{rows: Array<object>|null, known: boolean}} reading The source's rows (null while unknown) and whether the figure has a real value.
+ * @return {{state: string, stateTone: string}} The state, possibly empty, and its tone.
+ * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-figure-names-its-state-from-its-own-rows
+ */
+export function figureStateShownOf(figure, { rows, known }) {
+	if (!known) {
+		return { state: '', stateTone: '' }
+	}
+	const source = figure?.source
+	const fromRows =
+		source && Array.isArray(rows)
+			? ruleStateOf(figure.stateWhen, {
+					source,
+					rows: matchingRows(source, rows),
+				})
+			: null
+	if (fromRows) {
+		return { state: fromRows.state, stateTone: fromRows.tone }
+	}
+	return {
+		state: figureStateOf(figure, known),
+		stateTone: figure?.stateTone || '',
+	}
 }
