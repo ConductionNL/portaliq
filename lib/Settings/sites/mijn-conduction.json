@@ -1465,6 +1465,11 @@
 				"place": "aside",
 				"display": "rows",
 				"title": "Je afspraken",
+				"chip": {
+					"app": "stackiq",
+					"collection": "clientEnvironments",
+					"field": "supportTier"
+				},
 				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
 				"counts": {
 					"replyTime": {
