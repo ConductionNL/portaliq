@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	blockValueLabelsIn,
 	columnsPicked,
 	omittedFields,
 	openingRow,
@@ -21,6 +22,7 @@ import {
 	rowIsDone,
 	stepsCount,
 	stepsShown,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../src/site/lib/blockLayout.js'
 
@@ -731,6 +733,12 @@ test('a portal keeps a messages block reply form open, with its own label per la
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
 	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// The conversation may read oldest first; only a boolean true says so.
+	assert.equal(nl.oldestFirst, undefined)
+	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(oldest.oldestFirst, true)
+	const notOldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(notOldest.oldestFirst, undefined)
 	// Only a boolean true opens it; without an entry the app's own label stays.
 	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(loose.askOpen, undefined)
@@ -826,4 +834,37 @@ test('the page head may carry Exporteren: it exports the first exporting table, 
 	assert.deepEqual(head.actions.map((one) => one.action), ['export', 'createRequest'])
 	assert.equal(head.actions[0].label, 'Exporteren')
 	assert.equal(head.actions[0].tone, 'secondary')
+})
+
+// A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
+// @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+test('a table block lays its own words per value over the app\'s', () => {
+	const collection = {
+		id: 'clientRequests',
+		columns: [
+			{ field: 'title', label: 'Onderwerp' },
+			{ field: 'priority', label: 'Prioriteit', render: 'badge', valueLabels: { urgent: 'Urgent', high: 'Hoog', normal: 'Normaal' } },
+		],
+		fieldConfigs: { priority: { label: 'Prioriteit', valueLabels: { normal: 'Normaal' } } },
+	}
+	const words = { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' }, 'bad field': { a: 'b' }, status: 'Open' }
+	assert.deepEqual(blockValueLabelsIn(words), { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' } })
+	const worded = valueLabelsWorded(collection, words)
+	assert.deepEqual(worded.columns[1].valueLabels, { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' })
+	assert.equal(worded.columns[1].render, 'badge')
+	assert.equal(worded.columns[0], collection.columns[0])
+	assert.equal(worded.fieldConfigs.priority.valueLabels.normal, 'P3')
+	assert.equal(worded.fieldConfigs.priority.label, 'Prioriteit')
+	assert.equal(collection.columns[1].valueLabels.urgent, 'Urgent')
+	assert.equal(valueLabelsWorded(collection, undefined), collection)
+	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
+	assert.equal(valueLabelsWorded(null, words), null)
+	assert.equal(blockValueLabelsIn(['P1']), null)
+})
+
+test('a layout entry carries its words per value onto the table block', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', display: 'table' }] }
+	const layout = [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { urgent: 'P1' } } }]
+	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
+	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { urgent: 'P1' } })
 })

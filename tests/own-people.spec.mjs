@@ -10,8 +10,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { metaOf } from '../src/site/widgets/nlOwnPeople/meta.js'
-import { actionHref, peopleOf } from '../src/site/widgets/nlOwnPeople/people.js'
+import {
+	actionHref,
+	contactLine,
+	peopleOf,
+} from '../src/site/widgets/nlOwnPeople/people.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -106,8 +111,8 @@ test('the card keeps its heading and line, with a calm sentence, while the recor
 	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
 	// The heading sits outside the people check, so an empty record never
 	// leaves a blank card (board conduction/PtHome, empty states).
-	assert.match(vue, /<template v-else-if="!loading">\s*<h2 v-if="label"/)
-	assert.match(vue, /<ul v-if="people\.length > 0" class="pq-people">/)
+	assert.match(vue, /<template v-else-if="!loading">\s*<h2\s+v-if="label"/)
+	assert.match(vue, /<ul v-else-if="people\.length > 0" class="pq-people">/)
 	assert.match(
 		vue,
 		/v-else-if="empty\.trim\(\)"[\s\S]*data-testid="nl-own-people-empty"/,
@@ -133,4 +138,50 @@ test('the heading, the line and the empty sentence go through the page translato
 			'a plain widget prop keeps at most 80 characters',
 		)
 	}
+})
+
+// @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+test('the line display draws the first person in the authored sentence', () => {
+	const people = peopleOf({
+		portalTeam: [
+			{ name: 'Joris Bakker', role: 'Je aanspreekpunt' },
+			{ name: 'Fenna Smit' },
+		],
+	})
+	const nl = mijnTranslator((key) => key, 'nl')
+	assert.deepEqual(contactLine(people, '{name} is je aanspreekpunt', nl), {
+		initials: 'JB',
+		text: 'Joris Bakker is je aanspreekpunt',
+	})
+	const en = mijnTranslator(
+		(key) =>
+			key === '{name} is je aanspreekpunt' ? '{name} is your contact' : key,
+		'en',
+	)
+	assert.equal(
+		contactLine(people, '{name} is je aanspreekpunt', en).text,
+		'Joris Bakker is your contact',
+		'the portal words give the sentence another language',
+	)
+	assert.equal(contactLine(people, '', nl).text, 'Joris Bakker')
+	assert.equal(contactLine([], '{name} is je aanspreekpunt', nl), null)
+})
+
+test('mijn-commonground draws its contact as one line under a diamond mark', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const block = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	)
+	assert.equal(block.widget.props.display, 'line')
+	assert.equal(block.widget.props.sentence, '{name} is je aanspreekpunt')
+	assert.equal(
+		site.portal.texts.en['{name} is je aanspreekpunt'],
+		'{name} is your contact',
+	)
+	assert.match(
+		site.portal.tokens['--nldesign-website-own-people-initials-clip-path'],
+		/^polygon\(/,
+	)
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	assert.match(vue, /--nldesign-website-own-people-initials-clip-path, none/)
 })

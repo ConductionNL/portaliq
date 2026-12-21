@@ -32,6 +32,12 @@ export const metaOf = {
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{ name: 'field', kind: 'string', label: 'Lijstveld met de mensen' },
 		{ name: 'note', kind: 'string', label: 'Regel onder de lijst' },
+		{ name: 'display', kind: 'string', label: 'Weergave (line voor één regel)' },
+		{
+			name: 'sentence',
+			kind: 'string',
+			label: 'Zin bij line, zoals {name} is je aanspreekpunt',
+		},
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 3 },
 	scope: 'signedIn',
