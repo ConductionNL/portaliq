@@ -712,6 +712,7 @@ the default order, and say "Sorting by relevance is not available here." once.
 - **GIVEN** an installation where OpenRegister has no trigram extension
 - **WHEN** a visitor searches for "parkeervergunning"
 - **THEN** the results come in the default order, "Beste match" is not offered, and the page says "Sorting by relevance is not available here."
+- @e2e exclude covered by tests/federated-search.spec.mjs 'no relevance once the backend showed it does not rank', 'an unranked answer drops relevance and searches again in the default order' and 'and says so once in the live region' (node)
 
 ### Requirement: The match score is available to assistive technology only (REQ-SSR-003)
 

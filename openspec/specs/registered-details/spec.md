@@ -191,10 +191,12 @@ with its space (`|postcode`). `columns: even` draws two equal columns.
   "Kastanjehof 4, 1017 KH Lindenstad" and Gezin "Ava Lindqvist, dochter (12)", each ending in "bevolkingsregister",
   then E-mail "noor@voorbeeld.example" ending in "wijzig"; the side card "Machtigingen" says she acts for Ava;
   the head offers "Exporteren als bestand", "Verbetering vragen" and a red "Verwijdering vragen"
+- @e2e exclude covered by tests/details-own-person-record.spec.mjs 'Mijn Lindenmark draws Noor after board frankendesk/PtMyData' and 'the head asks for the export, links, and draws a danger button' (node)
 
 #### Scenario: An empty contact row is left out
 - **WHEN** the account has no confirmed telephone number and no message language
 - **THEN** the Telefoon and Taal rows are left out
+- @e2e exclude covered by tests/details-own-person-record.spec.mjs 'an account without a telephone number and a language draws neither row' (node)
 
 #### Scenario: Nothing extra for an employee
 - **WHEN** an employee looks a resident up by BSN to fill a form in
