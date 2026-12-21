@@ -1119,6 +1119,15 @@ export default {
 	background: var(--nldesign-website-overview-card-background, transparent);
 }
 
+/* A widget that draws its own surface (board commonground/PtStart "Volgende
+   update") fills the card, so the card itself stays bare. */
+.pq-mijn-home__overview-columns
+	.pq-mijn-home__declared--widget:has(.pq-own-surface) {
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
+}
+
 .pq-mijn-home__note {
 	margin-block: var(--utrecht-space-block-sm, 0.5rem) 0;
 	color: var(--utrecht-document-subtle-color, inherit);

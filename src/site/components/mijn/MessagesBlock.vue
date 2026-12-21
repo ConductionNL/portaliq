@@ -74,7 +74,7 @@
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
-import { newestMessagesFirst, writerOf } from './caseMessages.js'
+import { messagesInOrder, writerOf } from './caseMessages.js'
 import { longDate } from './dates.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './translator.js'
@@ -151,11 +151,11 @@ export default {
 		},
 
 		/**
-		 * @return {Array<object>} The messages, newest first.
+		 * @return {Array<object>} The messages, newest first unless the block reads oldest first.
 		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		messages() {
-			return newestMessagesFirst(this.answer?.messages)
+			return messagesInOrder(this.answer?.messages, this.block?.oldestFirst)
 		},
 	},
 
