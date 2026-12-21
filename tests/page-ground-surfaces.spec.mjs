@@ -94,6 +94,40 @@ test('overview blocks in the two columns may be cards, by tokens only', () => {
 	}
 })
 
+test('the overview card titles take the card type size, by tokens only', () => {
+	const home = read('src/site/components/mijn/MijnHome.vue')
+	for (const level of ['2', '3']) {
+		const at = home.indexOf(
+			`.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-${level}) {`,
+		)
+		assert.ok(at > 0, `heading-${level}`)
+		const rule = home.slice(at, home.indexOf('}', at))
+		// Unset, the title reads exactly what the utrecht heading class reads.
+		assert.match(
+			rule,
+			new RegExp(
+				`--nldesign-website-overview-card-heading-font-size,\\s+var\\(--utrecht-heading-${level}-font-size, revert\\)`,
+			),
+		)
+		assert.match(
+			rule,
+			new RegExp(
+				`--nldesign-website-overview-card-heading-line-height,\\s+var\\(--utrecht-heading-${level}-line-height\\)`,
+			),
+		)
+	}
+	const sizes = { 'mijn-conduction': '16px', 'mijn-commonground': '20px' }
+	for (const [site, size] of Object.entries(sizes)) {
+		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.tokens
+		assert.equal(
+			tokens['--nldesign-website-overview-card-heading-font-size'],
+			size,
+			site,
+		)
+	}
+})
+
 test('a page that holds only its aside is one column', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	const at = page.indexOf('hasAside() {')
