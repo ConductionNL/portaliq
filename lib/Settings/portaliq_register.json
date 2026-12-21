@@ -4661,6 +4661,21 @@
                                     "default": true,
                                     "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
                                 },
+                                "badgeFields": {
+                                    "title": "Badge fields",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.",
+                                    "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
+                                    "example": ["status", "priority", "category"]
+                                },
+                                "badgeLabels": {
+                                    "title": "Badge labels",
+                                    "type": "object",
+                                    "description": "The portal's word per value of a badge field: {field: {value: label}} where a label is a text or a text per language tag. A value without a word shows as it is.",
+                                    "additionalProperties": {"type": "object"},
+                                    "example": {"priority": {"urgent": "P1", "high": "P2"}, "status": {"in_progress": {"nl": "In behandeling", "en": "In progress"}}}
+                                },
                                 "hint": {
                                     "title": "Hint",
                                     "type": "boolean",

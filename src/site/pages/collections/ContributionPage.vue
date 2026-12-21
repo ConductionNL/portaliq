@@ -102,10 +102,11 @@
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-if="ownHead.badge"
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-${i}`"
 						class="pq-record__badge"
 						data-testid="record-head-badge"
-						>{{ ownHead.badge }}</span
+						>{{ chip }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>

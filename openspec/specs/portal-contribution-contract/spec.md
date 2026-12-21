@@ -3880,6 +3880,20 @@ te zien." hint, where the board draws none (board conduction/PtTicket). Only a b
 - **THEN** no "Open een naam om alles daarover te zien." stands over the list
 - **AND** a portal whose head says nothing about `hint` keeps the hint
 
+### Requirement: A record head may show several chips over the title
+
+A record head MAY name `badgeFields`, up to four record fields besides `badgeField`; each field with a
+value draws one chip over the title, `badgeField` first, repeats left out. `badgeLabels` MAY give the
+portal's word per value of a badge field, `{field: {value: label}}`, where a label is a text or a text
+per language tag (the page language, else the first given). A value without a word shows as it is; a
+field without a value draws no chip. A head that names neither keeps its one `badgeField` chip.
+
+#### Scenario: An open ticket on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` names `badgeFields` status, priority and category for `clientRequests`, with words for status and priority
+- **WHEN** a client contact opens ticket T-2026-0412 with status `in_progress`, priority `high` and category `Pipelinq`
+- **THEN** the chips "In behandeling", "P2" and "Pipelinq" stand over the ticket's title
+- **AND** in English the first chip reads "In progress"
+
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
 An entry of `blockLayout` MAY say `heading: false`: the block then draws without its heading, where

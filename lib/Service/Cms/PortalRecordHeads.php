@@ -54,7 +54,7 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -102,7 +102,8 @@ class PortalRecordHeads {
 		$one     = array_merge(
 			$this->naming(head: $head, collection: $collection),
 			$this->words(words: $head),
-			(new PortalRecordHeadLinks())->project(head: $head)
+			(new PortalRecordHeadLinks())->project(head: $head),
+			(new PortalRecordHeadBadges())->project(head: $head)
 		);
 		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
 		if ($buttons !== []) {
@@ -126,7 +127,7 @@ class PortalRecordHeads {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint']));
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'badgeFields', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint']));
 		if ($shown === []) {
 			return null;
 		}

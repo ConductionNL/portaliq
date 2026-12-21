@@ -1685,6 +1685,45 @@
 				"app": "pipelinq",
 				"meta": "{reference}",
 				"hint": false,
+				"badgeFields": [
+					"status",
+					"priority",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"priority": {
+						"urgent": "P1",
+						"high": "P2",
+						"normal": "P3",
+						"low": "P4"
+					}
+				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
 					{
