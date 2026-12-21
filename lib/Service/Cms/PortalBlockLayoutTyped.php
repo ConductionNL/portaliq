@@ -286,29 +286,9 @@ final class PortalBlockLayoutTyped {
 			(new PortalBlockLayoutPaging())->forEntry(entry: $entry),
 			(new PortalBlockLayoutFoot())->forEntry(entry: $entry),
 			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry),
-			$this->pickedColumns(columns: ($entry['columns'] ?? null))
+			(new PortalBlockLayoutColumns())->forEntry(entry: $entry)
 		);
 	}//end collectionTable()
-
-	/**
-	 * The collection's columns a collection table draws, in this order
-	 * (`columns`, board conduction/PtTickets): field names only, each once,
-	 * at most twenty.
-	 *
-	 * @param mixed $columns The list as stored.
-	 *
-	 * @return array<string, array<int, string>> The columns, or empty.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-	 */
-	private function pickedColumns(mixed $columns): array {
-		$names = $this->omitted(omit: $columns);
-		if ($names === []) {
-			return [];
-		}
-
-		return ['columns' => $names['omit']];
-	}//end pickedColumns()
 
 	/**
 	 * The fields a detail block leaves out (`omit`): field names only, each

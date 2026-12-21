@@ -287,6 +287,7 @@ import {
 } from '../mijn/displays.js'
 import {
 	badgeModifier,
+	columnValue,
 	deriveColumns,
 	fieldValue,
 	formatCell,
@@ -532,7 +533,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
 		 */
 		cellText(row, column) {
-			return formatCell(fieldValue(row, column.field), column.render, {
+			return formatCell(columnValue(row, column), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
