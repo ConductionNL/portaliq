@@ -87,3 +87,29 @@ test('Mijn commonground.nu heads the open environment with its data line (board 
 	)
 	assert.doesNotMatch(JSON.stringify(head), /hostingParty|Centric/)
 })
+
+test('Mijn commonground.nu words the stored hosting location in the page language (board commonground/PtEnvironment: Nederland)', () => {
+	const head = recordHeadFor(site('mijn-commonground').recordHeads, {
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+	})
+	const record = {
+		nextcloudVersion: '33.0.1',
+		hostingLocation: 'NL',
+		packageName: 'Gemeente',
+	}
+	assert.equal(
+		filledHead(head, record, 'nl').meta,
+		'Nextcloud 33.0.1 · Nederland · pakket Gemeente',
+	)
+	assert.equal(
+		filledHead(head, record, 'en').meta,
+		'Nextcloud 33.0.1 · the Netherlands · Gemeente package',
+	)
+	assert.equal(
+		filledHead(head, { ...record, hostingLocation: 'BE' }, 'nl').meta,
+		'Nextcloud 33.0.1 · BE · pakket Gemeente',
+		'a value without a word reads as stored',
+	)
+	assert.equal(record.hostingLocation, 'NL', 'the record itself is not changed')
+})
