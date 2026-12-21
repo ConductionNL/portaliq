@@ -4395,6 +4395,30 @@
                                     "description": "How the figure of a note filled from the record draws: `large` (the default), or `bar`, a line with the figure at its start and its note at its end, and under it a bar of how far the note's term has run (board kvk/PtStatus Termijn).",
                                     "example": "bar"
                                 },
+                                "chip": {
+                                    "title": "Chip",
+                                    "type": "object",
+                                    "description": "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.",
+                                    "required": [
+                                        "app",
+                                        "collection",
+                                        "field"
+                                    ],
+                                    "properties": {
+                                        "app": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                        },
+                                        "collection": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "field": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                                        }
+                                    }
+                                },
                                 "tone": {
                                     "title": "Tone",
                                     "type": "string",
