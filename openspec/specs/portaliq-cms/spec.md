@@ -1418,6 +1418,7 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
 - **THEN** the page is returned
+- @e2e exclude covered by ContentControllerTest::testASessionExactlyAtTheTrustFloorReadsThePage and ::testASessionMeetingTheTrustFloorIsServed (phpunit)
 
 #### Scenario: A portal that allows no anonymous mode serves no content
 - **GIVEN** a portal whose `authentication.modes` allow no anonymous visit
@@ -2031,6 +2032,7 @@ For each of the 101 components listed on nldesignsystem.nl on 2026-10-02, the si
 - GIVEN the Progress Bar widget, for which NL Design System publishes no CSS
 - WHEN its stylesheet is checked
 - THEN every colour in it is a `var(--utrecht-...)` reference
+- @e2e exclude covered by tests/widget-tokens.spec.mjs 'no widget stylesheet names a colour of its own' and 'a token fallback is another token or a system colour, never a literal' (node)
 
 ### Requirement: New widgets MUST stay out of the site entry and off the dashboard keys (REQ-SNW-011)
 
@@ -3282,6 +3284,7 @@ designed `single` header SHALL fold its menu behind the Menu button.
 #### Scenario: An action off the site
 - **GIVEN** an `action` with route `https://example.org`
 - **THEN** no action is drawn
+- @e2e exclude covered by tests/brand-action-link.spec.mjs 'anything else draws nothing' (node)
 
 #### Scenario: An action to another site, filled, for visitors
 - **GIVEN** an `action` with no route, `href` `https://commonground.nu/aanvragen`, `appearance` `primary` and `signedOutOnly` `true` (board commonground/PtHeader)
@@ -3289,6 +3292,7 @@ designed `single` header SHALL fold its menu behind the Menu button.
 - **THEN** the masthead shows a filled "Omgeving aanvragen" button that opens that address as an ordinary link
 - **AND** once signed in no action is drawn (board commonground/PtStart)
 - **AND** an `href` that is not an https address draws nothing
+- @e2e exclude covered by tests/brand-action-link.spec.mjs 'an https address on another site is an ordinary link, filled when primary', 'a visitors-only action is gone once signed in' and 'anything else draws nothing', and tests/header-utility-bar.spec.mjs 'an action may lead to another site over https, filled, for visitors only' (node)
 
 #### Scenario: The signed-out way in as a word
 - **GIVEN** a portal whose `headerTools.signIn` is `{nl: "Inloggen", en: "Log in"}` and that names an account label

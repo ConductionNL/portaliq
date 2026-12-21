@@ -1083,6 +1083,30 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * A resident whose session is exactly at the portal's floor reads the
+	 * page: `substantial` meets `minTrust: substantial`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md
+	 */
+	public function testASessionExactlyAtTheTrustFloorReadsThePage(): void {
+		$this->resolver->method('resolve')->willReturn($this->privatePortal(minTrust: 'substantial'));
+		$session = $this->createMock(BearerSessionResolver::class);
+		$session->method('resolveFromBearer')->willReturn(
+			['subjectRef' => 's-1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial']
+		);
+		$this->session = $session;
+		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/mijn-regelingen', 'body' => 'Uw regelingen']);
+
+		$response = $this->controller(authorization: 'Bearer real-token')->page(route: '/mijn-regelingen');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertStringContainsString('Uw regelingen', json_encode($response->getData()));
+	}//end testASessionExactlyAtTheTrustFloorReadsThePage()
+
+
+	/**
 	 * The site record carries the resolved measurement block and the
 	 * absolute collector URL (portal-traffic-analytics), so a client on
 	 * another origin sends only what the portal asked for and knows where

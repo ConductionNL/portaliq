@@ -155,6 +155,7 @@ A documents block with `eachRecord: true` MUST load its collection and draw one 
 - WHEN she opens "Rapporten en documenten"
 - THEN she sees a group "Vera" with "Groep 7" beside it and a group "Sami" with "Groep 4"
 - AND Vera's report reads "12 februari 2026 · PDF"
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'a page that is no record page draws a group per child the guardian may read', 'each record heads its group with its own title and subtitle, else the block's' and 'a paper that is not a case's reads its day, type and size, without a sender' (node)
 
 ### Requirement: The steps may draw the step that matters now as a highlight
 
@@ -237,6 +238,7 @@ The documents block MAY declare `groupBy` with a row field; it MUST then render 
 - **GIVEN** learniq returns Vera's reports with group "Groep 7" and Sami's with group "Groep 4", and the school's paper schema holds the school guide, readable for the parents' group
 - **WHEN** Fatima opens Rapporten en documenten
 - **THEN** she reads the headings "Groep 7", "Groep 4" and "Van school", the guide under "Van school"
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'rows group under a heading per value, in the provider order' and 'a media group renders its heading and media, and an empty one is left out' (node)
 
 #### Scenario: A paper for another group
 - **GIVEN** a letter in the school's paper schema whose object permissions admit the groep 5 parents' group only
@@ -251,6 +253,7 @@ The documents block MAY declare `note` (authored text, shown under the list), `b
 - **GIVEN** the employer's documents block declares a bundle download "Alle geldige certificaten downloaden"
 - **WHEN** Linda presses it
 - **THEN** one file is downloaded from learniq's bundle endpoint for her organisation
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'the bundle button shows its words and saves through the api' (node)
 
 ### Requirement: The overview shows running cases and the newest messages (REQ-RSP-014)
 
@@ -286,6 +289,7 @@ SHALL leave the menu as it was.
 - GIVEN a theme that sets none of the three tokens
 - WHEN a resident opens a page of the portal
 - THEN the menu is as wide as its items, with 14 px room on each side of an item, as before
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the menu bar tokens keeps the menu as wide as its items, 14px room per item' (node)
 
 ### Requirement: A header menu item may take a fixed box, a gap and a shadow mark
 A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-gap`,
@@ -304,6 +308,7 @@ set SHALL leave the menu as it was.
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens a page of the portal
 - THEN the menu items keep their padding, gap and 4 px bar, and a set with the in-line bar keeps it
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the menu item tokens keeps the items, their gap and the 4px bar' (node)
 
 ### Requirement: The overview's closing row may take the website's title sizes and spacing
 The own area's closing row SHALL read the optional tokens
@@ -323,6 +328,7 @@ The own area's closing row SHALL read the optional tokens
 - GIVEN a theme that sets none of the tokens
 - WHEN a resident opens `/mijn`
 - THEN the closing row's titles, spacing and tinted blocks are as before
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the closing row tokens keeps its titles, spacing and tinted blocks' (node)
 
 ### Requirement: The own area may take the website's tile face, greeting line box and top spacing
 The own area SHALL read the optional tokens `--nldesign-website-quick-tile-label-font-family`,
@@ -341,6 +347,7 @@ area as it was.
 - GIVEN a theme that sets none of the three tokens
 - WHEN a resident opens `/mijn`
 - THEN the tiles, the greeting and the column's top edge are as before
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the own area face tokens keeps the tiles, the greeting and the top edge' (node)
 
 ### Requirement: The own area may take the website's content inset and button measures
 The own area SHALL read the optional tokens `--nldesign-website-account-content-inset`,
@@ -358,6 +365,7 @@ A token that is not set SHALL leave the own area as it was.
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens `/mijn`
 - THEN the content edge and the buttons are as before
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the own area inset tokens keeps the content edge and the buttons' (node)
 
 ### Requirement: An own-area button link takes the own-area button measures
 A Utrecht button link (`utrecht-button-link--primary-action` or `--secondary-action`) inside the
@@ -375,6 +383,7 @@ A token that is not set SHALL leave the button link as `@utrecht/button-link-css
 - GIVEN a theme that sets none of the own-area button tokens
 - WHEN a resident opens a message with "Ga naar je zaak"
 - THEN the button link is drawn as before
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'a theme without the own area button tokens leaves a button link as before' (node)
 
 ### Requirement: On the account ground a one-block header stands on that ground
 When the theme sets both `--nldesign-website-header-one-ground: on` and
@@ -391,6 +400,7 @@ both opt-ins SHALL be unchanged.
 - GIVEN a set with `--nldesign-website-account-ground: on` only
 - WHEN a resident opens `/mijn`
 - THEN the site element keeps its background and only the main is grey
+- @e2e exclude covered by tests/own-area-token-fallbacks.spec.mjs 'only both opt-ins paint the site element with the account ground' (node)
 
 ### Requirement: An own record may name its people, each with a role and one action
 
