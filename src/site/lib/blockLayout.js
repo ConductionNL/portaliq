@@ -33,6 +33,9 @@ export const DISPLAYS = {
 	// The tasks as a checklist with ticked rows (tasks-checklist-display,
 	// board kvk/PtStatus 'Dit kun je nu doen').
 	tasks: ['checklist'],
+	// The messages as a conversation: each message a card with its sender's
+	// mark, name, organisation and moment (board conduction/PtTicket).
+	messages: ['conversation'],
 }
 
 /**

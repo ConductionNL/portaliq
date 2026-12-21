@@ -5324,7 +5324,8 @@
                                         "compact",
                                         "row",
                                         "pairs",
-                                        "checklist"
+                                        "checklist",
+                                        "conversation"
                                     ],
                                     "example": "bars"
                                 },

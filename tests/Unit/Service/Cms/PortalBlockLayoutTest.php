@@ -282,6 +282,24 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testATasksEntryMayDrawAsAChecklist()
 
 	/**
+	 * A messages block may read as a conversation; the display is kept on a
+	 * messages block only (board conduction/PtTicket).
+	 *
+	 * @return void
+	 */
+	public function testAMessagesEntryMayReadAsAConversation(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'messages', 'collection' => 'clientRequests', 'display' => 'conversation'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'display' => 'conversation', 'order' => 1],
+			],
+		);
+
+		$this->assertSame(expected: 'conversation', actual: ($layout[0]['display'] ?? null));
+		$this->assertArrayNotHasKey(key: 'display', array: $layout[1]);
+	}//end testAMessagesEntryMayReadAsAConversation()
+
+	/**
 	 * A block may stand without its heading, a tasks block's highlight button
 	 * may be the secondary one; only false and 'secondary' are kept, the
 	 * button on a tasks block only (board rijkshuisstijl/PtOverview).

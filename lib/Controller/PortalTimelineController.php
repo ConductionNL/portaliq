@@ -195,7 +195,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	/**
 	 * The messages about one object the subject owns, both ways, newest
 	 * first: what its app's `messages` provider answers, held to
-	 * `{id, subject, body, receivedAt, fromResident, senderName, read}`.
+	 * `{id, subject, body, receivedAt, fromResident, senderName, senderOrganisation, read}`.
 	 * Ownership is proven first, as for the timeline, so a foreign or absent
 	 * id is one 404 and the provider is never asked.
 	 *
