@@ -190,40 +190,10 @@ class PortalBlockNotes {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function placing(array $note): array {
-		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $this->chip(note: $note);
+		$chip = (new BlockNoteChip())->project(note: $note);
+
+		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $chip;
 	}//end placing()
-
-	/**
-	 * The note's `chip`: a short word beside its title, read from a field of
-	 * the visitor's own first row in a collection of an app (board
-	 * conduction/PtTickets: "SLA Plus" beside "Je afspraken", the client
-	 * environment's `supportTier` from stackiq). Only names are kept, never a
-	 * value: the site reads the row through the visitor's own contributions.
-	 *
-	 * @param array<string, mixed> $note The note as stored.
-	 *
-	 * @return array<string, array<string, string>> The chip, only when app, collection and field are names.
-	 *
-	 * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
-	 */
-	private function chip(array $note): array {
-		$chip = ($note['chip'] ?? null);
-		if (is_array($chip) === false) {
-			return [];
-		}
-
-		$app        = ($chip['app'] ?? null);
-		$collection = ($chip['collection'] ?? null);
-		$field      = ($chip['field'] ?? null);
-		if (is_string($app) === false || preg_match('/^[a-z][a-z0-9_]{0,63}$/', $app) !== 1
-			|| is_string($collection) === false || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) !== 1
-			|| is_string($field) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $field) !== 1
-		) {
-			return [];
-		}
-
-		return ['chip' => ['app' => $app, 'collection' => $collection, 'field' => $field]];
-	}//end chip()
 
 	/**
 	 * The note's `type` (a plain identifier) and `place`.
