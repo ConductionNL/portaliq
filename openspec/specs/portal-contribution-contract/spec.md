@@ -3865,12 +3865,20 @@ A record head MAY say `back: false`: the open record then draws no way back of t
 `blockLayout` MAY say `withdraw: false`: the case screen then draws no withdraw button, while its
 questions, fields and a withdrawn or closed state stay. Only a boolean `false` changes either; a
 portal that says neither draws both buttons as before.
+A record head MAY say `hint: false`: the page's list then draws no "Open een naam om alles daarover
+te zien." hint, where the board draws none (board conduction/PtTicket). Only a boolean `false` drops it.
 
 #### Scenario: The ministrys case page as board rijkshuisstijl/PtCase names the trail
 - **GIVEN** portal `mijnoverheid-voorbeeld` names the trail Overzicht > Lopende zaken with `trailCurrent` "{identifier}", `back: false`, and its `citizenCase` block `withdraw: false`
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
 - **AND** "Uw rechten" still says she can withdraw her request
+
+#### Scenario: Mijn Conduction's ticket list draws no hint
+- **GIVEN** portal `mijn-conduction` names a head for `clientRequests` with `hint: false`
+- **WHEN** a client contact opens Tickets with more than one ticket
+- **THEN** no "Open een naam om alles daarover te zien." stands over the list
+- **AND** a portal whose head says nothing about `hint` keeps the hint
 
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 

@@ -1684,6 +1684,7 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"meta": "{reference}",
+				"hint": false,
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
 					{

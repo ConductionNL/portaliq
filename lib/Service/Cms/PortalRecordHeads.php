@@ -54,7 +54,7 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -115,12 +115,18 @@ class PortalRecordHeads {
 			$one['back'] = false;
 		}
 
+		// No 'Open a name' hint over the list where the board draws none
+		// (board conduction/PtTicket); only an explicit false says so.
+		if (($head['hint'] ?? true) === false) {
+			$one['hint'] = false;
+		}
+
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back']));
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint']));
 		if ($shown === []) {
 			return null;
 		}

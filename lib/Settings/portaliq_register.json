@@ -4661,6 +4661,12 @@
                                     "default": true,
                                     "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
                                 },
+                                "hint": {
+                                    "title": "Hint",
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "Whether the list of the page carries the hint 'Open a name to see everything about it.' false leaves it out where the board draws none (board conduction/PtTicket)."
+                                },
                                 "foot": {
                                     "title": "Foot",
                                     "type": "array",

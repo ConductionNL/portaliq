@@ -196,7 +196,7 @@
 			</button>
 		</div>
 		<p
-			v-else-if="recordPage && recordRows.length > 1 && !switching"
+			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
 			class="utrecht-paragraph"
 			data-testid="record-hint">
 			{{ tr('Open a name to see everything about it.') }}
@@ -1981,6 +1981,21 @@ export default {
 				collection: this.recordPage?.collection || '',
 			})
 			return !(head && head.back === false)
+		},
+
+		/**
+		 * Whether the list keeps the hint to open a name: not when the
+		 * portal's head says `hint: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-drop-a-button-it-words-elsewhere-on-a-record-page
+		 */
+		ownHint() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.hint === false)
 		},
 
 		/**

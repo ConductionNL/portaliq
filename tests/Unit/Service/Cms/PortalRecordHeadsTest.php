@@ -219,6 +219,25 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadMayDropTheWayBack()
 
 	/**
+	 * A head may drop the list's hint; only an explicit false does.
+	 *
+	 * @return void
+	 */
+	public function testAHeadMayDropTheListHint(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => false]]);
+		$this->assertFalse(condition: $out[0]['hint']);
+		$kept = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => 0]]);
+		$this->assertArrayNotHasKey(key: 'hint', array: $kept[0], message: 'only a boolean false drops it');
+		$alone = $heads->project(heads: [['collection' => 'clientRequests', 'hint' => false]]);
+		$this->assertSame(
+			expected: [['collection' => 'clientRequests', 'hint' => false]],
+			actual: $alone,
+			message: 'a head that only drops the hint still stands'
+		);
+	}//end testAHeadMayDropTheListHint()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void
