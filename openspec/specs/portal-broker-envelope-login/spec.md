@@ -23,6 +23,7 @@ Portaliq SHALL let an administrator choose, per organisation and per provider, b
 - **GIVEN** an organisation with an OIDC DigiD configuration and no route choice recorded
 - **WHEN** a resident presses the DigiD button
 - **THEN** the login starts at `/portal/api/session/oidc/start` as before
+- @e2e exclude covered by tests/broker-login.spec.mjs 'a broker-routed provider starts at the broker start, the rest at the OIDC start' (node)
 
 ### Requirement: The broker start binds the login to one organisation and one provider (REQ-BEL-002)
 
@@ -161,6 +162,7 @@ When the portal SPA is served for a resolved portal and no `?org=` is given, the
 - GIVEN an instance without `debug` and without `dev_login_enabled`
 - WHEN a resident opens the portal login screen
 - THEN no dev login button is shown
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTheDevLoginIsOfferedOnlyWhereItIsEnabled (phpunit) and tests/broker-login.spec.mjs 'site: the dev login button shows only where the server accepts it (portal-signin-on-its-own-address T2)' (node)
 
 ### Requirement: A login returns to the portal it started from
 
