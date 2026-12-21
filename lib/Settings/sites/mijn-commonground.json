@@ -21,6 +21,14 @@
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
 				"actions": [
 					{
+						"route": "/mijn/details",
+						"label": "Factuurgegevens wijzigen",
+						"labels": {
+							"en": "Change billing details"
+						},
+						"tone": "secondary"
+					},
+					{
 						"route": "/bestellen",
 						"label": "Pakket wijzigen",
 						"labels": {
@@ -73,6 +81,16 @@
 						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
 					}
 				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -101,7 +119,17 @@
 			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
+		"logoInverseAsset": "example-sites/commonground-logo-light.svg",
 		"tokens": {
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-lifecyclestate-padding-inline": "10px",
+			"--nldesign-website-table-badge-paid-background": "#e3f4e8",
+			"--nldesign-website-table-badge-paid-text-color": "#1d6b36",
+			"--nldesign-website-table-badge-issued-background": "#fff3d1",
+			"--nldesign-website-table-badge-issued-text-color": "#6b4e00",
+			"--nldesign-website-table-badge-overdue-background": "#fde4e1",
+			"--nldesign-website-table-badge-overdue-text-color": "#a3261b",
 			"--nldesign-website-own-people-initials-size": "44px",
 			"--nldesign-website-own-people-initials-radius": "0",
 			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
@@ -154,6 +182,7 @@
 			"--nldesign-website-collection-table-padding-inline": "16px",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-note-tint-background": "#fef3d7",
 			"--nldesign-website-account-panel-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-background": "#ffffff",
 			"--nldesign-website-overview-card-border-width": "1px",
@@ -466,6 +495,8 @@
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
+					"logo": "inverse",
+					"wordmark": "Common Ground",
 					"title": "Mijn commonground.nu",
 					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
 					"items": [
@@ -515,6 +546,8 @@
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
+							"logo": "inverse",
+							"wordmark": "Common Ground",
 							"title": "Mijn commonground.nu",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
 							"items": [
@@ -1310,16 +1343,45 @@
 				"page": "salesInvoices",
 				"columns": [
 					"invoiceNumber",
-					"invoiceDate",
-					"grossAmount",
-					"lifecycleState"
+					{
+						"field": "invoiceDate",
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"render": "month"
+					},
+					{
+						"field": "invoiceLines",
+						"label": "Omschrijving",
+						"labels": {
+							"en": "Description"
+						},
+						"itemField": "itemName"
+					},
+					{
+						"field": "netAmount",
+						"label": "Bedrag (zonder btw)",
+						"labels": {
+							"en": "Amount (excl. VAT)"
+						},
+						"render": "currency"
+					},
+					{
+						"field": "lifecycleState",
+						"label": "Status",
+						"labels": {
+							"en": "Status"
+						},
+						"render": "badge"
+					}
 				],
 				"foot": {
 					"sentence": "{count} van {all} facturen",
 					"sentences": {
 						"en": "{count} of {all} invoices"
 					},
-					"sumField": "grossAmount",
+					"sumField": "netAmount",
 					"sumLabel": "Totaal",
 					"sumLabels": {
 						"en": "Total"
@@ -1350,12 +1412,22 @@
 									}
 								},
 								{
+									"field": "lineItems",
+									"itemLabel": "description",
+									"itemCount": "quantity",
+									"itemAmount": "unitValue"
+								},
+								{
 									"field": "valuePerInterval",
 									"label": "Per maand",
 									"labels": {
 										"en": "Per month"
 									},
-									"render": "currency"
+									"render": "currency",
+									"suffix": "zonder btw",
+									"suffixes": {
+										"en": "excl. VAT"
+									}
 								},
 								{
 									"field": "startDate",
@@ -1403,6 +1475,7 @@
 				"place": "aside",
 				"title": "Factuuradres",
 				"text": "Hier sturen we je facturen heen.",
+				"tone": "tint",
 				"widget": [
 					{
 						"widgetKey": "nlOwnFacts",
@@ -1536,6 +1609,51 @@
 						"title": "Back-ups",
 						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Beheerders van je omgeving.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "The administrators of your environment.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van de omgeving. Het platform heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via platform.commonground.nu.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when the environment started. The platform never had that password and cannot see it. Lost it? Recover it through platform.commonground.nu."
 					}
 				}
 			}

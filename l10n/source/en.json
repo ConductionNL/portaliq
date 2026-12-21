@@ -4641,6 +4641,8 @@
         "The words of the link.": "The words of the link.",
         "Where the link goes: a path on this site or a full address.": "Where the link goes: a path on this site or a full address.",
         "Who gives a visitor an account.": "Who gives a visitor an account.",
+        "Panel logo": "Panel logo",
+        "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none.": "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none.",
         "Wordmark": "Wordmark",
         "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page.",
         "Prefix": "Prefix",

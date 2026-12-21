@@ -54,7 +54,7 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, moments?, meta?, intro?, buttons?, back?, hint?, ...}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *

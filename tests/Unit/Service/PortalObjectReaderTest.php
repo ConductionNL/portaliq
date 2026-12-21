@@ -1645,7 +1645,7 @@ class PortalObjectReaderTest extends TestCase {
 	 * id, though it is the subject's own; a row inside the filter is returned
 	 * (a draft quote or a report card under review is never handed out).
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-a-filter
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-via-read-must-query-the-subjects-own-rows-and-honour-the-declared-filter
 	 */
 	public function testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter(): void {
 		$objectService = $this->objectService(

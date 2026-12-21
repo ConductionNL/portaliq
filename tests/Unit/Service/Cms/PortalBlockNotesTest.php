@@ -471,6 +471,38 @@ class PortalBlockNotesTest extends TestCase {
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
 
+	/**
+	 * Mijn commonground.nu's access details carry their side column (board
+	 * commonground/PtCredentials): how it works as rows at the top, who may
+	 * view with a link to the roles, and the administrator account on the tint.
+	 *
+	 * @return void
+	 */
+	public function testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-commonground.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+			)
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $notes);
+		foreach ($notes as $note) {
+			$this->assertSame(
+				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
+				actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+			);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
+		$this->assertSame(expected: 3, actual: substr_count($notes[0]['text'], ' | '));
+		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[1]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+	}//end testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList()
+
 
 	/**
 	 * A side-column note may draw a live widget (board commonground/PtTickets
