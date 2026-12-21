@@ -2032,6 +2032,7 @@ For each of the 101 components listed on nldesignsystem.nl on 2026-10-02, the si
 - GIVEN the Progress Bar widget, for which NL Design System publishes no CSS
 - WHEN its stylesheet is checked
 - THEN every colour in it is a `var(--utrecht-...)` reference
+- @e2e exclude covered by tests/widget-tokens.spec.mjs 'no widget stylesheet names a colour of its own' and 'a token fallback is another token or a system colour, never a literal' (node)
 
 ### Requirement: New widgets MUST stay out of the site entry and off the dashboard keys (REQ-SNW-011)
 
