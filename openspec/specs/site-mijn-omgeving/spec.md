@@ -237,6 +237,7 @@ The documents block MAY declare `groupBy` with a row field; it MUST then render 
 - **GIVEN** learniq returns Vera's reports with group "Groep 7" and Sami's with group "Groep 4", and the school's paper schema holds the school guide, readable for the parents' group
 - **WHEN** Fatima opens Rapporten en documenten
 - **THEN** she reads the headings "Groep 7", "Groep 4" and "Van school", the guide under "Van school"
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'rows group under a heading per value, in the provider order' and 'a media group renders its heading and media, and an empty one is left out' (node)
 
 #### Scenario: A paper for another group
 - **GIVEN** a letter in the school's paper schema whose object permissions admit the groep 5 parents' group only
@@ -251,6 +252,7 @@ The documents block MAY declare `note` (authored text, shown under the list), `b
 - **GIVEN** the employer's documents block declares a bundle download "Alle geldige certificaten downloaden"
 - **WHEN** Linda presses it
 - **THEN** one file is downloaded from learniq's bundle endpoint for her organisation
+- @e2e exclude covered by tests/site-documents-groups.spec.mjs 'the bundle button shows its words and saves through the api' (node)
 
 ### Requirement: The overview shows running cases and the newest messages (REQ-RSP-014)
 
