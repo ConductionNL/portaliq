@@ -84,11 +84,13 @@ A message or e-mail about a record SHALL carry a link that opens the portal on t
 - **WHEN** they follow its link and sign in
 - **THEN** the portal opens on that case
 - e2e: `tests/e2e/inbox-notifications-and-preferences.spec.ts` (the target survives the sign-in); tests/open-record.spec.mjs
+- @e2e exclude covered by tests/open-record.spec.mjs 'the fragment is stripped and kept through a sign-in' and 'site: a link kept across the sign-in opens the page that shows its collection' (node)
 
 #### Scenario: A forwarded link opens nothing
 - **GIVEN** a link to someone else's case
 - **WHEN** a resident follows it and signs in
 - **THEN** the case screen says the case is not theirs and shows none of its data
+- @e2e exclude covered by tests/open-record.spec.mjs 'only a row in the resident's own scoped list is opened' and 'site: the contribution page selects the row from the resident's own rows, or says it is not there' (node)
 
 ### Requirement: The e-mail says what kind of thing happened, and nothing more (REQ-NAP-006)
 
