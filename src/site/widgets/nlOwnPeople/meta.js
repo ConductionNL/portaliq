@@ -32,6 +32,8 @@ export const metaOf = {
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{ name: 'field', kind: 'string', label: 'Lijstveld met de mensen' },
 		{ name: 'note', kind: 'string', label: 'Regel onder de lijst' },
+		{ name: 'mark', kind: 'string', label: 'Vorm om de initialen (round, hex)' },
+		{ name: 'titleSize', kind: 'string', label: 'Kopgrootte (card)' },
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 3 },
 	scope: 'signedIn',

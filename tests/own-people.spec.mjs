@@ -106,7 +106,7 @@ test('the card keeps its heading and line, with a calm sentence, while the recor
 	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
 	// The heading sits outside the people check, so an empty record never
 	// leaves a blank card (board conduction/PtHome, empty states).
-	assert.match(vue, /<template v-else-if="!loading">\s*<h2 v-if="label"/)
+	assert.match(vue, /<template v-else-if="!loading">\s*<h2\s+v-if="label"/)
 	assert.match(vue, /<ul v-if="people\.length > 0" class="pq-people">/)
 	assert.match(
 		vue,
@@ -133,4 +133,25 @@ test('the heading, the line and the empty sentence go through the page translato
 			'a plain widget prop keeps at most 80 characters',
 		)
 	}
+})
+
+test('a portal may draw the initials in its hexagon, the lead in the dark tone, and size the heading as a card', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	assert.match(vue, /'pq-people__initials--hex': mark === 'hex'/)
+	assert.match(vue, /'pq-people__initials--lead':\s+mark === 'hex' && index === 0/)
+	assert.match(vue, /default: 'round'/)
+	assert.match(vue, /'pq-people__title--card': titleSize === 'card'/)
+	assert.match(vue, /\.pq-people__initials--hex \{[\s\S]*clip-path: polygon/)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const props = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	).widget.props
+	assert.equal(props.mark, 'hex')
+	assert.equal(props.titleSize, 'card')
+	const commonground = read('lib/Settings/sites/mijn-commonground.json')
+	assert.doesNotMatch(
+		commonground,
+		/"mark": "hex"/,
+		'the hexagon is Conduction only',
+	)
 })
