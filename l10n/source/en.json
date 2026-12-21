@@ -4674,8 +4674,6 @@
         "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.",
         "Paging": "Paging",
         "Rows per page": "Rows per page",
-        "Sentence": "Sentence",
-        "Sentences": "Sentences",
         "The line under the table per language code.": "The line under the table per language code.",
         "The otherwise sentence per language code.": "The otherwise sentence per language code.",
         "The rows' field that flags a row, such as agreement.state.": "The rows' field that flags a row, such as agreement.state.",
@@ -4683,7 +4681,16 @@
         "The values that flag a row, such as breached.": "The values that flag a row, such as breached.",
         "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.": "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.",
         "The words when some counted rows are flagged, {count} their number.": "The words when some counted rows are flagged, {count} their number.",
-        "Which rows show, such as {from} tot {to} van {total} tickets.": "Which rows show, such as {from} tot {to} van {total} tickets."
+        "Which rows show, such as {from} tot {to} van {total} tickets.": "Which rows show, such as {from} tot {to} van {total} tickets.",
+        "Below": "Below",
+        "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets).": "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets).",
+        "State rules": "State rules",
+        "States that follow the figure's value, first match wins: each holds while the figure's number lies from `from` up to (not including) `below`; `{value}` in the state is the shown value; `tone` (ok, info, warn, bad) colours the chip. Without a matching rule the fixed `state` stands.": "States that follow the figure's value, first match wins: each holds while the figure's number lies from `from` up to (not including) `below`; `{value}` in the state is the shown value; `tone` (ok, info, warn, bad) colours the chip. Without a matching rule the fixed `state` stands.",
+        "The colour of the chip: ok, info, warn or bad.": "The colour of the chip: ok, info, warn or bad.",
+        "The lowest number the rule holds for, inclusive.": "The lowest number the rule holds for, inclusive.",
+        "The number the rule stops at, exclusive.": "The number the rule stops at, exclusive.",
+        "The state per language.": "The state per language.",
+        "The state while the rule holds, such as Bijna vol or {value} actief.": "The state while the rule holds, such as Bijna vol or {value} actief."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

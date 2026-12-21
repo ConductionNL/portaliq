@@ -4762,7 +4762,16 @@ OC.L10N.register(
         "The values that flag a row, such as breached.": "De waarden die een rij markeren, zoals breached.",
         "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.": "De woorden als geen getelde rij gemarkeerd is, zoals Alles binnen de afgesproken tijd.",
         "The words when some counted rows are flagged, {count} their number.": "De woorden als er getelde rijen gemarkeerd zijn, {count} hun aantal.",
-        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets."
+        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets.",
+        "Below": "Onder",
+        "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets).": "In een lijst: elke rij begint met haar plaats (1, 2, 3) in een badge, gekleurd naar de toon van de status van de rij (board commonground/PtStart: Open tickets).",
+        "State rules": "Statusregels",
+        "States that follow the figure's value, first match wins: each holds while the figure's number lies from `from` up to (not including) `below`; `{value}` in the state is the shown value; `tone` (ok, info, warn, bad) colours the chip. Without a matching rule the fixed `state` stands.": "Statussen die de waarde van het kengetal volgen, de eerste die past geldt: elke geldt zolang het getal van het kengetal ligt van `from` tot (niet tot en met) `below`; `{value}` in de status is de getoonde waarde; `tone` (ok, info, warn, bad) kleurt het label. Zonder passende regel geldt de vaste `state`.",
+        "The colour of the chip: ok, info, warn or bad.": "De kleur van het label: ok, info, warn of bad.",
+        "The lowest number the rule holds for, inclusive.": "Het laagste getal waarvoor de regel geldt, inclusief.",
+        "The number the rule stops at, exclusive.": "Het getal waarbij de regel stopt, exclusief.",
+        "The state per language.": "De status per taal.",
+        "The state while the rule holds, such as Bijna vol or {value} actief.": "De status zolang de regel geldt, zoals Bijna vol of {value} actief."
     },
     "nplurals=2; plural=(n != 1);"
 )
