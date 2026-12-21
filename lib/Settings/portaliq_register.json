@@ -4406,14 +4406,20 @@
                                     ],
                                     "properties": {
                                         "app": {
+                                            "title": "App",
+                                            "description": "The app whose collection holds the row, by its app id (stackiq).",
                                             "type": "string",
                                             "pattern": "^[a-z][a-z0-9_]{0,63}$"
                                         },
                                         "collection": {
+                                            "title": "Collection",
+                                            "description": "The app's collection to read the visitor's own first row from (clientEnvironments).",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                         },
                                         "field": {
+                                            "title": "Field",
+                                            "description": "The row's field whose word the chip shows (supportTier).",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
                                         }
