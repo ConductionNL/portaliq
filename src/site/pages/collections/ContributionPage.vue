@@ -759,7 +759,7 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="detailCollectionOf(item)"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -1216,6 +1216,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
+	columnValue,
 	deriveColumns,
 	formatCell,
 	rowIdOf,
@@ -1284,7 +1285,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine } from '../../lib/tableFoot.js'
+import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -3017,6 +3018,18 @@ export default {
 		},
 
 		/**
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3034,11 +3047,14 @@ export default {
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
 			// the count is said once (board conduction/PtTickets).
+			// The foot line's total stands for the collection's own sums, so a
+			// total is said once (board commonground/PtInvoices).
+			const summed = withoutSumsTheFootSays(shown, item.block.foot)
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
-				const { lead, ...rest } = shown
+				const { lead, ...rest } = summed
 				return rest
 			}
-			return shown
+			return summed
 		},
 
 		/**
@@ -3096,7 +3112,7 @@ export default {
 			const csv = tableCsv(rows, {
 				columns: deriveColumns(collection, rows),
 				cellText: (row, column) =>
-					formatCell(row?.[column.field], column.render, {
+					formatCell(columnValue(row, column), column.render, {
 						...options,
 						valueLabels: column.valueLabels,
 					}),
@@ -3636,17 +3652,24 @@ export default {
 		},
 
 		/**
-		 * The values a choice filter offers: those the table's rows hold.
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
 		 *
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
 				rows: this.rowsOf(item),
-				collection: item.collection,
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
 				locale: this.lang,
 			})
 		},

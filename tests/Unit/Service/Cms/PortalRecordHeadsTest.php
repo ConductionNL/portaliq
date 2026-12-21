@@ -326,6 +326,27 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadKeepsItsBadgeFieldsAndWords()
 
 	/**
+	 * A head keeps the fields it writes as a moment as plain names, a list only.
+	 *
+	 * @return void
+	 */
+	public function testMomentsAreKeptAsFieldNames(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection' => 'clientRequests',
+					'intro'      => 'Gemeld op {occurredAt}.',
+					'moments'    => ['occurredAt', 'occurredAt', 'bad name', 3, 'updatedAt', 'a', 'b', 'c'],
+				],
+			]
+		);
+		$this->assertSame(expected: ['occurredAt', 'updatedAt', 'a', 'b'], actual: $out[0]['moments']);
+		$none = $heads->project(heads: [['collection' => 'clientRequests', 'intro' => 'x', 'moments' => 'occurredAt']]);
+		$this->assertArrayNotHasKey(key: 'moments', array: $none[0], message: 'a list only');
+	}//end testMomentsAreKeptAsFieldNames()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void

@@ -158,6 +158,7 @@ for (const [site, keys] of [
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
+			'keepiq:credentialHandovers',
 		],
 	],
 ]) {
@@ -255,6 +256,7 @@ test('a button without a call to action opens a page of the site by its route', 
 	)
 })
 
+// Board commonground/PtInvoices: Factuurgegevens wijzigen (secondary) before Pakket wijzigen.
 test('mijn-commonground words Pakket wijzigen on its invoices head as a route to the order page', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	const buttons = headActions(
@@ -262,6 +264,12 @@ test('mijn-commonground words Pakket wijzigen on its invoices head as a route to
 		'nl',
 	)
 	assert.deepEqual(buttons, [
+		{
+			action: '',
+			route: '/mijn/details',
+			label: 'Factuurgegevens wijzigen',
+			tone: 'secondary',
+		},
 		{
 			action: '',
 			route: '/bestellen',
