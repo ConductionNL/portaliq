@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * Tests for a messages block's layout keys: the reply form open, the
+ * conversation oldest first and the reply form's own label.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Board conduction/PtTicket: the conversation reads from top to bottom with
+ * the reply form open under it.
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+ */
+class PortalBlockLayoutMessagesTest extends TestCase {
+
+	/**
+	 * A messages block keeps askOpen, oldestFirst and its reply label in both languages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	public function testAMessagesBlockKeepsItsConversationKeys(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'        => 'messages',
+					'collection'  => 'clientRequests',
+					'app'         => 'pipelinq',
+					'askOpen'     => true,
+					'oldestFirst' => true,
+					'askLabel'    => ' Je antwoord ',
+					'askLabels'   => ['en' => 'Your reply'],
+					'place'       => 'main',
+				],
+			]
+		);
+
+		$this->assertTrue($layout[0]['askOpen']);
+		$this->assertTrue($layout[0]['oldestFirst']);
+		$this->assertSame(expected: 'Je antwoord', actual: $layout[0]['askLabel']);
+		$this->assertSame(expected: ['en' => 'Your reply'], actual: $layout[0]['askLabels']);
+	}//end testAMessagesBlockKeepsItsConversationKeys()
+
+	/**
+	 * Only a boolean true is kept, and another block type does not take the keys.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	public function testOnlyTrueOnAMessagesBlockIsKept(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'messages', 'collection' => 'clientRequests', 'askOpen' => 'yes', 'oldestFirst' => 1, 'askLabel' => '  '],
+				['type' => 'detail', 'collection' => 'clientRequests', 'askOpen' => true, 'oldestFirst' => true, 'askLabel' => 'Je antwoord'],
+			]
+		);
+
+		foreach ($layout as $entry) {
+			$this->assertArrayNotHasKey('askOpen', $entry);
+			$this->assertArrayNotHasKey('oldestFirst', $entry);
+			$this->assertArrayNotHasKey('askLabel', $entry);
+		}
+	}//end testOnlyTrueOnAMessagesBlockIsKept()
+}//end class
