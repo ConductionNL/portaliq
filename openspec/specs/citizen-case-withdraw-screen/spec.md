@@ -60,6 +60,7 @@ The case screen MUST list only the fields the writable set names, each with its 
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." and not "Kies een zaak."
+- @e2e exclude covered by tests/site-collections.spec.mjs 'a case screen under a detail card on its collection waits quietly for a case' (node --test, run by check:site-collections in check:specs)
 
 #### Scenario: Only answers are listed
 - GIVEN a case whose writable set names `naam`

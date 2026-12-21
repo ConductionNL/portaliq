@@ -16,6 +16,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
 - AND the server loads that dataset
 - AND the server records the dataset as the pick only after the load succeeds
+- @e2e exclude covered by SetupControllerTest::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice and SetupControllerTest::testAFailedCardLoadStoresNothing (phpunit)
 
 #### Scenario: An unknown dataset is refused
 
@@ -31,6 +32,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
 - @e2e tests/e2e/demo-data-setup-step.spec.ts
+- @e2e exclude covered by SetupControllerTest::testLoadReportsHowMuchLanded (phpunit)
 
 #### Scenario: A failed load leaves the step open
 
