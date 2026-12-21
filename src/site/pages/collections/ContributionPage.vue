@@ -134,24 +134,49 @@
 				v-if="ownHeadButtons.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
-				<button
-					v-for="button in ownHeadButtons"
-					:key="button.key"
-					:ref="`headButton-${button.key}`"
-					type="button"
-					class="utrecht-button"
-					:class="
-						button.primary
-							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action'
-					"
-					:aria-expanded="
-						String(Boolean(headPick && headPick.key === button.key))
-					"
-					:data-testid="`record-head-button-${button.action}`"
-					@click="openFromHead(button)">
-					{{ button.label }}
-				</button>
+				<template v-for="button in ownHeadButtons">
+					<!-- A link button opens an address filled from the record
+				     (board commonground/PtEnvironment "Open de werkplek"). -->
+					<a
+						v-if="button.href"
+						:key="button.key"
+						:href="button.href"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:target="
+							button.href.startsWith('https://') ? '_blank' : null
+						"
+						:rel="
+							button.href.startsWith('https://')
+								? 'noopener noreferrer'
+								: null
+						"
+						:data-testid="`record-head-link-${button.key}`"
+						>{{ button.label }}</a
+					>
+					<button
+						v-else
+						:key="button.key"
+						:ref="`headButton-${button.key}`"
+						type="button"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:aria-expanded="
+							String(Boolean(headPick && headPick.key === button.key))
+						"
+						:data-testid="`record-head-button-${button.action}`"
+						@click="openFromHead(button)">
+						{{ button.label }}
+					</button>
+				</template>
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -1985,7 +2010,9 @@ export default {
 		 */
 		openableActions() {
 			return [
-				...this.ownHeadButtons.map((button) => button.action),
+				...this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
 		},
@@ -2009,7 +2036,10 @@ export default {
 				)
 				.map((item) => String(item.block.action))
 			return {
-				head: this.ownHeadButtons.map((button) => button.action),
+				head: this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
+
 				forms,
 			}
 		},
@@ -2034,6 +2064,7 @@ export default {
 				this.lang,
 				actions,
 				this.headRowActions.map((action) => String(action.id)),
+				this.activeRecord,
 			)
 		},
 
@@ -4076,6 +4107,15 @@ export default {
 
 .pq-record__title {
 	margin: 0;
+}
+
+/* A long record name (a host such as noorderwaard.commonground.nu) breaks
+   inside the column on a phone instead of widening the page; the titles
+   may shrink beside the head's buttons. */
+.pq-record__titles,
+.pq-record__meta {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /* The board's case head: the eyebrow in the muted colour over a large

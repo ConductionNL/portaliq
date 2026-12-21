@@ -9,7 +9,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../src/site/lib/recordHead.js'
+import {
+	filledAddress,
+	filledHead,
+	headButtons,
+	headLinks,
+	recordHeadFor,
+	trailCurrentOf,
+} from '../src/site/lib/recordHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -19,7 +26,12 @@ const HEAD = {
 	badgeField: 'statusPublicLabel',
 	meta: 'Ministerie van Voorbeeldzaken · zaaknummer {identifier} · {caseTypeTitle}',
 	intro: 'Ingediend op {startDate}. De termijn staat stil: {termNote}. U krijgt uiterlijk {deadline} een besluit.',
-	translations: { en: { meta: 'Ministry of Example Affairs · case number {identifier}', intro: 'Submitted on {startDate}.' } },
+	translations: {
+		en: {
+			meta: 'Ministry of Example Affairs · case number {identifier}',
+			intro: 'Submitted on {startDate}.',
+		},
+	},
 }
 
 const CASE = {
@@ -30,9 +42,18 @@ const CASE = {
 }
 
 test('the head for its page, named by collection and app', () => {
-	assert.equal(recordHeadFor([HEAD], { app: 'dossiq', collection: 'mijnZaken' }), HEAD)
-	assert.equal(recordHeadFor([HEAD], { app: 'pipelinq', collection: 'mijnZaken' }), null)
-	assert.equal(recordHeadFor([HEAD], { app: 'dossiq', collection: 'berichten' }), null)
+	assert.equal(
+		recordHeadFor([HEAD], { app: 'dossiq', collection: 'mijnZaken' }),
+		HEAD,
+	)
+	assert.equal(
+		recordHeadFor([HEAD], { app: 'pipelinq', collection: 'mijnZaken' }),
+		null,
+	)
+	assert.equal(
+		recordHeadFor([HEAD], { app: 'dossiq', collection: 'berichten' }),
+		null,
+	)
 	assert.equal(recordHeadFor(null, { collection: 'mijnZaken' }), null)
 })
 
@@ -40,7 +61,10 @@ test('filled from the record, a part or sentence without its value left out', ()
 	assert.deepEqual(filledHead(HEAD, CASE, 'nl'), {
 		badge: 'In behandeling',
 		meta: 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187',
-		intro: ['Ingediend op 4 november 2026.', 'U krijgt uiterlijk 30 december 2026 een besluit.'],
+		intro: [
+			'Ingediend op 4 november 2026.',
+			'U krijgt uiterlijk 30 december 2026 een besluit.',
+		],
 	})
 })
 
@@ -55,28 +79,71 @@ test('in English', () => {
 test('no record, or nothing to show, draws no head', () => {
 	assert.equal(filledHead(HEAD, null, 'nl'), null)
 	assert.equal(filledHead(null, CASE, 'nl'), null)
-	assert.equal(filledHead({ collection: 'mijnZaken', meta: 'zaaknummer {identifier}' }, {}, 'nl'), null)
+	assert.equal(
+		filledHead(
+			{ collection: 'mijnZaken', meta: 'zaaknummer {identifier}' },
+			{},
+			'nl',
+		),
+		null,
+	)
 })
 
 test('the ministry portal words its case head, nl and en, and the page draws it', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
-	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
+	const head = recordHeadFor(site.portal.recordHeads, {
+		app: 'dossiq',
+		collection: 'mijnZaken',
+	})
 	assert.equal(head.badgeField, 'statusPublicLabel')
 	// The organisation is the case's own (dossiq organisationPublicName), so a case at another organisation names that one.
-	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken' }, 'nl').meta, 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187')
-	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Gemeente Zuiddrecht' }, 'en').meta, 'Gemeente Zuiddrecht · case number MVZ-2026-1187')
+	assert.equal(
+		filledHead(
+			head,
+			{ ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken' },
+			'nl',
+		).meta,
+		'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187',
+	)
+	assert.equal(
+		filledHead(
+			head,
+			{ ...CASE, organisationPublicName: 'Gemeente Zuiddrecht' },
+			'en',
+		).meta,
+		'Gemeente Zuiddrecht · case number MVZ-2026-1187',
+	)
 	// The case type ends the line as board PtCase (dossiq caseTypeName); a case without one leaves the part out.
 	assert.equal(
-		filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken', caseTypeName: 'Woo-verzoek' }, 'nl').meta,
+		filledHead(
+			head,
+			{
+				...CASE,
+				organisationPublicName: 'Ministerie van Voorbeeldzaken',
+				caseTypeName: 'Woo-verzoek',
+			},
+			'nl',
+		).meta,
 		'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187 · Woo-verzoek',
 	)
 	assert.equal(
-		filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken', caseTypeName: 'Woo-verzoek' }, 'en').meta,
+		filledHead(
+			head,
+			{
+				...CASE,
+				organisationPublicName: 'Ministerie van Voorbeeldzaken',
+				caseTypeName: 'Woo-verzoek',
+			},
+			'en',
+		).meta,
 		'Ministerie van Voorbeeldzaken · case number MVZ-2026-1187 · Woo-verzoek',
 	)
 	// A case that names none reads its number alone.
 	assert.equal(filledHead(head, CASE, 'nl').meta, 'zaaknummer MVZ-2026-1187')
-	assert.equal(filledHead(head, CASE, 'en').intro.join(' '), 'Submitted on 4 November 2026. You will get a decision by 30 December 2026.')
+	assert.equal(
+		filledHead(head, CASE, 'en').intro.join(' '),
+		'Submitted on 4 November 2026. You will get a decision by 30 December 2026.',
+	)
 	assert.ok(!JSON.stringify(site.portal.recordHeads).includes('—'), 'no em-dash')
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-head-badge"/)
@@ -88,16 +155,34 @@ test('head buttons: only for an action a call to action of the page runs, the fi
 	const head = {
 		collection: 'mijnZaken',
 		buttons: [
-			{ action: 'replyToMessage', label: 'Vraag stellen', preset: { subject: 'Vraag' }, translations: { en: { label: 'Ask a question', preset: { subject: 'Question' } } } },
+			{
+				action: 'replyToMessage',
+				label: 'Vraag stellen',
+				preset: { subject: 'Vraag' },
+				translations: {
+					en: { label: 'Ask a question', preset: { subject: 'Question' } },
+				},
+			},
 			{ action: 'createKlacht', label: 'Klacht indienen' },
 			{ action: 'replyToMessage', label: 'Verzoek aanvullen' },
 		],
 	}
 	const nl = headButtons(head, 'nl', ['replyToMessage'])
-	assert.deepEqual(nl.map((b) => [b.label, b.primary, b.preset]), [['Vraag stellen', true, { subject: 'Vraag' }], ['Verzoek aanvullen', false, {}]])
+	assert.deepEqual(
+		nl.map((b) => [b.label, b.primary, b.preset]),
+		[
+			['Vraag stellen', true, { subject: 'Vraag' }],
+			['Verzoek aanvullen', false, {}],
+		],
+	)
 	assert.notEqual(nl[0].key, nl[1].key)
-	assert.deepEqual(headButtons(head, 'en-GB', ['replyToMessage'])[0].preset, { subject: 'Question' })
-	assert.equal(headButtons(head, 'en', ['replyToMessage'])[0].label, 'Ask a question')
+	assert.deepEqual(headButtons(head, 'en-GB', ['replyToMessage'])[0].preset, {
+		subject: 'Question',
+	})
+	assert.equal(
+		headButtons(head, 'en', ['replyToMessage'])[0].label,
+		'Ask a question',
+	)
 	// A case read under a mandate offers no call to action: no buttons.
 	assert.deepEqual(headButtons(head, 'nl', []), [])
 	assert.deepEqual(headButtons(null, 'nl', ['replyToMessage']), [])
@@ -107,27 +192,56 @@ test('head buttons: a row action the open record offers runs on the record (boar
 	const head = {
 		collection: 'clientRequests',
 		buttons: [
-			{ action: 'resolveRequest', label: 'Zet op opgelost', translations: { en: { label: 'Mark as resolved' } }, secondary: true },
+			{
+				action: 'resolveRequest',
+				label: 'Zet op opgelost',
+				translations: { en: { label: 'Mark as resolved' } },
+				secondary: true,
+			},
 			{ action: 'replyToRequest', label: 'Antwoorden' },
 		],
 	}
 	const both = headButtons(head, 'nl', ['replyToRequest'], ['resolveRequest'])
-	assert.deepEqual(both.map((b) => [b.label, b.row, b.primary]), [['Zet op opgelost', true, false], ['Antwoorden', false, true]])
-	assert.equal(headButtons(head, 'en', [], ['resolveRequest'])[0].label, 'Mark as resolved')
+	assert.deepEqual(
+		both.map((b) => [b.label, b.row, b.primary]),
+		[
+			['Zet op opgelost', true, false],
+			['Antwoorden', false, true],
+		],
+	)
+	assert.equal(
+		headButtons(head, 'en', [], ['resolveRequest'])[0].label,
+		'Mark as resolved',
+	)
 	// A record that does not offer the action (already resolved) draws no button.
 	assert.deepEqual(headButtons(head, 'nl', [], []), [])
 	// Without the fourth argument the head reads as before.
-	assert.deepEqual(headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row), [false])
+	assert.deepEqual(
+		headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row),
+		[false],
+	)
 })
 
-test('the ministry case head carries board PtCase\'s two buttons, and a head button opens the call to action in place', () => {
+test("the ministry case head carries board PtCase's two buttons, and a head button opens the call to action in place", () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
-	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
-	assert.deepEqual(headButtons(head, 'nl', ['replyToMessage']).map((b) => b.label), ['Vraag stellen', 'Verzoek aanvullen'])
-	assert.deepEqual(headButtons(head, 'en', ['replyToMessage']).map((b) => b.label), ['Ask a question', 'Add to your request'])
+	const head = recordHeadFor(site.portal.recordHeads, {
+		app: 'dossiq',
+		collection: 'mijnZaken',
+	})
+	assert.deepEqual(
+		headButtons(head, 'nl', ['replyToMessage']).map((b) => b.label),
+		['Vraag stellen', 'Verzoek aanvullen'],
+	)
+	assert.deepEqual(
+		headButtons(head, 'en', ['replyToMessage']).map((b) => b.label),
+		['Ask a question', 'Add to your request'],
+	)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-head-actions"/)
-	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'(?:\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\))?\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
+	assert.match(
+		page,
+		/:opening="\s*item\.kind\s*===\s*'cta'(?:\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\))?\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/,
+	)
 	assert.match(page, /headOpens: true/)
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.headOpens(?: && !alwaysOpen)?"/)
@@ -140,43 +254,170 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 // as the v-else of the buttons).
 test('the record name is not repeated as an h2 when it is the page heading', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	const h2 = page.slice(page.indexOf('class="utrecht-heading-2 pq-record__title"\n') - 200, page.indexOf('class="utrecht-heading-2 pq-record__title"\n'))
+	const h2 = page.slice(
+		page.indexOf('class="utrecht-heading-2 pq-record__title"\n') - 200,
+		page.indexOf('class="utrecht-heading-2 pq-record__title"\n'),
+	)
 	assert.match(h2, /v-else-if="!recordHeads"/)
 })
 
 // board kvk/PtStatus: "Vraag stellen" is outlined although it is the head's
 // only button; the first button that does not say `secondary` is primary.
 test('a head button may be outlined even when it comes first (record-cards)', () => {
-	const head = { buttons: [{ action: 'a', label: 'One', secondary: true }, { action: 'b', label: 'Two' }, { action: 'c', label: 'Three' }] }
-	assert.deepEqual(headButtons(head, 'nl', ['a', 'b', 'c']).map((b) => [b.label, b.primary]), [['One', false], ['Two', true], ['Three', false]])
+	const head = {
+		buttons: [
+			{ action: 'a', label: 'One', secondary: true },
+			{ action: 'b', label: 'Two' },
+			{ action: 'c', label: 'Three' },
+		],
+	}
+	assert.deepEqual(
+		headButtons(head, 'nl', ['a', 'b', 'c']).map((b) => [b.label, b.primary]),
+		[
+			['One', false],
+			['Two', true],
+			['Three', false],
+		],
+	)
 	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
-	const kvk = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
-	assert.deepEqual(headButtons(kvk, 'nl', ['replyToMessage']).map((b) => [b.label, b.primary]), [['Vraag stellen', false]])
+	const kvk = recordHeadFor(site.portal.recordHeads, {
+		app: 'dossiq',
+		collection: 'mijnZaken',
+	})
+	assert.deepEqual(
+		headButtons(kvk, 'nl', ['replyToMessage']).map((b) => [b.label, b.primary]),
+		[['Vraag stellen', false]],
+	)
 	// Without `secondary` the first button stays the primary one.
-	const plain = { buttons: [{ action: 'a', label: 'One' }, { action: 'b', label: 'Two' }] }
-	assert.deepEqual(headButtons(plain, 'nl', ['a', 'b']).map((b) => b.primary), [true, false])
+	const plain = {
+		buttons: [
+			{ action: 'a', label: 'One' },
+			{ action: 'b', label: 'Two' },
+		],
+	}
+	assert.deepEqual(
+		headButtons(plain, 'nl', ['a', 'b']).map((b) => b.primary),
+		[true, false],
+	)
 })
 
 // board kvk/PtStatus: "Mijn KVK > Mijn zaken > HR-2026-0412" over the case,
 // "Terug naar het overzicht" under it (record-head-trail-and-foot).
 test('a head carries a trail and a foot of in-site links, in the page language', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
-	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
-	assert.deepEqual(headLinks(head, 'trail', 'nl'), [{ label: 'Mijn KVK', route: '/mijn' }, { label: 'Mijn zaken', route: '/mijn/cases' }])
+	const head = recordHeadFor(site.portal.recordHeads, {
+		app: 'dossiq',
+		collection: 'mijnZaken',
+	})
+	assert.deepEqual(headLinks(head, 'trail', 'nl'), [
+		{ label: 'Mijn KVK', route: '/mijn' },
+		{ label: 'Mijn zaken', route: '/mijn/cases' },
+	])
 	assert.equal(headLinks(head, 'trail', 'en')[1].label, 'My cases')
-	assert.equal(trailCurrentOf(head, { identifier: 'HR-2026-0412' }, 'nl'), 'HR-2026-0412')
-	assert.deepEqual(headLinks(head, 'foot', 'nl'), [{ label: 'Terug naar het overzicht', route: '/mijn' }])
+	assert.equal(
+		trailCurrentOf(head, { identifier: 'HR-2026-0412' }, 'nl'),
+		'HR-2026-0412',
+	)
+	assert.deepEqual(headLinks(head, 'foot', 'nl'), [
+		{ label: 'Terug naar het overzicht', route: '/mijn' },
+	])
 	// A link out of the site is no link here.
-	assert.deepEqual(headLinks({ trail: [{ label: 'x', route: '//example.com' }, { label: 'y', route: 'https://example.com' }] }, 'trail', 'nl'), [])
+	assert.deepEqual(
+		headLinks(
+			{
+				trail: [
+					{ label: 'x', route: '//example.com' },
+					{ label: 'y', route: 'https://example.com' },
+				],
+			},
+			'trail',
+			'nl',
+		),
+		[],
+	)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-trail"/)
 	assert.match(page, /data-testid="record-foot"/)
 	// The portal's foot is the way back: the head's own back button stays out.
-	assert.match(page, /v-if="\s*recordRows\.length\s*>\s*1\s*&&\s*!switching\s*&&\s*ownFoot\.length\s*===\s*0\s*&&\s*ownBack\s*"/)
+	assert.match(
+		page,
+		/v-if="\s*recordRows\.length\s*>\s*1\s*&&\s*!switching\s*&&\s*ownFoot\.length\s*===\s*0\s*&&\s*ownBack\s*"/,
+	)
 	// A head may say its trail is the way back (`back: false`, board rijkshuisstijl/PtCase).
 	assert.match(page, /return !\(head && head\.back === false\)/)
-	const ministry = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))
-	const caseHead = ministry.portal.recordHeads.find((head) => head.collection === 'mijnZaken')
+	const ministry = JSON.parse(
+		readFileSync(
+			new URL(
+				'../lib/Settings/sites/mijnoverheid-voorbeeld.json',
+				import.meta.url,
+			),
+			'utf8',
+		),
+	)
+	const caseHead = ministry.portal.recordHeads.find(
+		(head) => head.collection === 'mijnZaken',
+	)
 	assert.equal(caseHead.back, false)
-	assert.deepEqual(headLinks(caseHead, 'trail', 'en').map((link) => link.label), ['Overview', 'Open cases'])
+	assert.deepEqual(
+		headLinks(caseHead, 'trail', 'en').map((link) => link.label),
+		['Overview', 'Open cases'],
+	)
+})
+
+test('a link button opens its address filled from the open record (board commonground/PtEnvironment)', () => {
+	const head = {
+		collection: 'clientEnvironments',
+		buttons: [
+			{
+				href: 'https://{testHost}',
+				label: 'Open de testomgeving',
+				secondary: true,
+			},
+			{
+				href: 'https://{host}',
+				label: 'Open de werkplek',
+				translations: { en: { label: 'Open the workplace' } },
+			},
+		],
+	}
+	const record = {
+		host: 'noorderwaard.commonground.nu',
+		testHost: 'test.noorderwaard.commonground.nu',
+	}
+	const buttons = headButtons(head, 'en', [], [], record)
+	assert.deepEqual(
+		buttons.map((b) => [b.href, b.label, b.primary]),
+		[
+			[
+				'https://test.noorderwaard.commonground.nu',
+				'Open de testomgeving',
+				false,
+			],
+			['https://noorderwaard.commonground.nu', 'Open the workplace', true],
+		],
+	)
+})
+
+test('a link button whose field is empty, or whose address is unsafe, is left out', () => {
+	assert.equal(filledAddress('https://{testHost}', { host: 'a.nl' }), '')
+	assert.equal(
+		filledAddress('https://{host}', { host: 'evil.nl/x?y=1' }),
+		'https://evil.nl/x%3Fy=1',
+	)
+	assert.equal(filledAddress('{host}', { host: 'javascript:alert(1)' }), '')
+	assert.equal(filledAddress('//{host}', { host: 'a.nl' }), '')
+	assert.equal(
+		filledAddress('/mijn/stackiq/environment/{id}', { id: 'abc' }),
+		'/mijn/stackiq/environment/abc',
+	)
+	assert.deepEqual(
+		headButtons(
+			{ buttons: [{ href: 'https://{testHost}', label: 'Test' }] },
+			'nl',
+			[],
+			[],
+			{ host: 'a.nl' },
+		),
+		[],
+	)
 })

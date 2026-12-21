@@ -250,6 +250,73 @@ function buttonIn(button, where) {
 }
 
 /**
+ * Whether a button opens an address instead of running an action.
+ *
+ * @param {unknown} button The button.
+ * @return {boolean}
+ */
+function isLink(button) {
+	return isObject(button) && !button.action && typeof button.href === 'string'
+}
+
+const SAFE_ADDRESS = /^(https:\/\/|\/(?!\/))[^\s"'<>]*$/
+
+/**
+ * An address with its `{field}` names filled from the record: '' when a
+ * field is empty or the address is no site path or https address. A value
+ * is placed URL-encoded, so it cannot leave its place in the address.
+ *
+ * @param {string} href The address.
+ * @param {object|null} record The open record.
+ * @return {string} The address, or ''.
+ * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+ */
+export function filledAddress(href, record) {
+	let missing = false
+	const filled = String(href || '').replace(
+		/\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
+		(whole, field) => {
+			const value = isObject(record) ? record[field] : undefined
+			const text =
+				typeof value === 'string' || typeof value === 'number'
+					? String(value).trim()
+					: ''
+			if (text === '') {
+				missing = true
+			}
+			return encodeURI(text).replace(/[?#]/g, encodeURIComponent)
+		},
+	)
+	return !missing && SAFE_ADDRESS.test(filled) ? filled : ''
+}
+
+/**
+ * One link button in the page language, not yet marked primary; null when
+ * its address cannot be filled.
+ *
+ * @param {object} button The button.
+ * @param {{i: number, locale: string, record: object|null}} where Its position, the page language and the open record.
+ * @return {object|null} The button.
+ */
+function linkIn(button, where) {
+	const href = filledAddress(button.href, where.record)
+	if (href === '') {
+		return null
+	}
+	const own = translatedIn(button, where.locale)
+	return {
+		key: `link:${where.i}`,
+		action: '',
+		href,
+		label: String(own.label || button.label || '').trim(),
+		preset: {},
+		primary: false,
+		secondary: button.secondary === true,
+		row: false,
+	}
+}
+
+/**
  * The preset fields of a button: the language's own, else the button's.
  *
  * @param {object} own The button's words in the page language.
@@ -275,22 +342,34 @@ function presetOf(own, button) {
  * board conduction/PtTicket: "Zet op opgelost"): it runs that action on the
  * record, as the record's own row button would, and is marked `row`.
  *
+ * A button with `href` in place of an action opens that address (board
+ * commonground/PtEnvironment: "Open de werkplek" opens `https://{host}`).
+ * Its `{field}` names are filled from the open record; a button whose
+ * field is empty, or whose address is no site path or https address, is
+ * left out.
+ *
  * @param {object|null} head The portal's head for the page.
  * @param {string} locale The page language.
  * @param {Array<string>} actions The actions the page's calls to action run.
  * @param {Array<string>} [rowActions] The row actions the open record offers.
- * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean, row: boolean}>} The buttons, the first one primary.
+ * @param {object|null} [record] The open record, for a link button's address.
+ * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean, row: boolean, href?: string}>} The buttons, the first one primary.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
-export function headButtons(head, locale, actions, rowActions = []) {
+export function headButtons(head, locale, actions, rowActions = [], record = null) {
 	if (!Array.isArray(head?.buttons) || !Array.isArray(actions)) {
 		return []
 	}
 	const onRecord = Array.isArray(rowActions) ? rowActions : []
 	return head.buttons
-		.filter((button) => isOffered(button, { actions, onRecord }))
-		.map((button, i) => buttonIn(button, { i, locale, actions, onRecord }))
-		.filter((button) => button.label !== '')
+		.map((button, i) =>
+			isLink(button)
+				? linkIn(button, { i, locale, record })
+				: isOffered(button, { actions, onRecord })
+					? buttonIn(button, { i, locale, actions, onRecord })
+					: null,
+		)
+		.filter((button) => button && button.label !== '')
 		.map((button, i, all) => ({
 			...button,
 			primary:

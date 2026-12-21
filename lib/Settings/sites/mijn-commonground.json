@@ -1510,6 +1510,27 @@
 				"collection": "clientEnvironments",
 				"app": "stackiq",
 				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"buttons": [
+					{
+						"href": "https://{testHost}",
+						"label": "Open de testomgeving",
+						"secondary": true,
+						"translations": {
+							"en": {
+								"label": "Open the test environment"
+							}
+						}
+					},
+					{
+						"href": "https://{host}",
+						"label": "Open de werkplek",
+						"translations": {
+							"en": {
+								"label": "Open the workplace"
+							}
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
