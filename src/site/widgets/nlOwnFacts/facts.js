@@ -18,11 +18,15 @@ const RENDERS = ['currency', 'date']
  * field; the label is the page language's (`labels.<lang>`), else `label`,
  * else the field; a link label is kept only when it is text; `render` is
  * kept only when it is one this widget writes (`currency`, `date`).
+ * `itemLabel`, `itemCount` and `itemAmount` name fields of the items of a
+ * list value (board commonground/PtInvoices "Je contract": a contract's
+ * lines, "Licenties pakket Gemeente  420 x € 3,00").
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, itemLabel: string, itemCount: string, itemAmount: string}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
+ * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  */
 export function authoredFacts(fields, locale = '') {
 	if (!Array.isArray(fields)) {
@@ -44,6 +48,9 @@ export function authoredFacts(fields, locale = '') {
 				|| entry.field.trim(),
 			link: typeof entry.link === 'string' ? entry.link.trim() : '',
 			render: RENDERS.includes(entry.render) ? entry.render : '',
+			itemLabel: textIn(entry.itemLabel),
+			itemCount: textIn(entry.itemCount),
+			itemAmount: textIn(entry.itemAmount),
 		}))
 }
 
@@ -226,8 +233,68 @@ export function factItems(row, facts, locale = '') {
 		return []
 	}
 	return facts
-		.map((fact) => factItem(row, fact, locale))
+		.flatMap((fact) =>
+			fact.itemLabel
+				? listItems(row[fact.field], fact, locale)
+				: [factItem(row, fact, locale)],
+		)
 		.filter((item) => item !== null)
+}
+
+/**
+ * One description list item per item of a list value: the item's
+ * `itemLabel` field as the label, its `itemAmount` as euros and its
+ * `itemCount` before it when that is not 1 ("420 x € 3,00"). An item
+ * without a label or a value is left out, as a fact with an empty value; a value that is not a list draws nothing.
+ *
+ * @param {unknown} value The list value.
+ * @param {{field: string, itemLabel: string, itemCount?: string, itemAmount?: string}} fact The fact.
+ * @param {string} locale The page language.
+ * @return {Array<object|null>} The items.
+ * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
+ */
+export function listItems(value, fact, locale = '') {
+	if (!Array.isArray(value)) {
+		return []
+	}
+	return value.map((entry, index) => {
+		if (!entry || typeof entry !== 'object') {
+			return null
+		}
+		const label = factText(entry[fact.itemLabel])
+		const text = itemValue(entry, fact, locale)
+		if (label === '' || text === '') {
+			return null
+		}
+		return {
+			key: `${fact.field}-${index}`,
+			label,
+			value: text,
+			href: '',
+			linkLabel: '',
+			slot: false,
+		}
+	})
+}
+
+/**
+ * @param {object} entry The list item.
+ * @param {{itemCount?: string, itemAmount?: string}} fact The fact.
+ * @param {string} locale The page language.
+ * @return {string} "420 x € 3,00", "€ 80,00", "420" or ''.
+ */
+function itemValue(entry, fact, locale) {
+	const amount = fact.itemAmount
+		? renderedFact(entry[fact.itemAmount], 'currency', locale)
+		: ''
+	const count = fact.itemCount ? numberOfValue(entry[fact.itemCount]) : Number.NaN
+	if (!Number.isFinite(count) || (count === 1 && amount !== '')) {
+		return amount
+	}
+	const countText = new Intl.NumberFormat(
+		formatTag(locale, MIJN_LANGUAGES),
+	).format(count)
+	return amount !== '' ? `${countText} x ${amount}` : countText
 }
 
 /**

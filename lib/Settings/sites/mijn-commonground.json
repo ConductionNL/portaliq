@@ -1330,6 +1330,12 @@
 									}
 								},
 								{
+									"field": "lineItems",
+									"itemLabel": "description",
+									"itemCount": "quantity",
+									"itemAmount": "unitValue"
+								},
+								{
 									"field": "valuePerInterval",
 									"label": "Per maand",
 									"labels": {
