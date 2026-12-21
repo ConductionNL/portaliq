@@ -21,6 +21,7 @@ SHALL offer only the kinds the case type declares.
 - **WHEN** a citizen follows a one-time link with their case number and verified address
 - **THEN** the case is shown and no account is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalReferenceLinkServiceTest::testAMeldingIsReachedOnTheLinkWithNoAccount (phpunit)
 
 #### Scenario: A vergunning refuses the reference route
 - **GIVEN** a case type declaring `account` only
@@ -39,6 +40,7 @@ SHALL offer only the kinds the case type declares.
 - **GIVEN** a reference link already used
 - **WHEN** it is followed again
 - **THEN** access is refused and a new link must be requested
+- @e2e exclude covered by PortalReferenceLinkServiceTest::testALinkWorksOnce and PortalReferenceLinkServiceTest::testAnUnknownSecretIsRefusedLikeAUsedOne (phpunit)
 
 ### Requirement: A portal user sees the cases of the organisation they are mandated for (REQ-PIOC-002)
 

@@ -1495,6 +1495,7 @@ An `event` MAY allow answers by the learner herself and MAY ask for seats. A sig
 - **GIVEN** the information evening of 3 November allows pupils to answer and asks seats, capacity 300
 - **WHEN** Noor answers yes with 2 seats
 - **THEN** one answer exists for Noor with 2 seats, and the seats taken rise by 2
+- @e2e exclude covered by EventRsvpServiceTest::testALearnerAnswersForHerselfOnlyWhenTheEventAllowsIt (phpunit)
 
 #### Scenario: Her father answers afterwards
 - **GIVEN** Noor answered yes with 2 seats

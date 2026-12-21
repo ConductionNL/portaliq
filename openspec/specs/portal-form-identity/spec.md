@@ -28,6 +28,7 @@ An `email` field with `verify: true` SHALL send a six-digit code to the address,
 #### Scenario: The right code
 - **WHEN** Sanne enters the code from the mail within 15 minutes
 - **THEN** the field shows the address as checked and the form can be sent
+- @e2e exclude covered by PortalEmailVerificationTest::testARightCodeAnswersAProofAndTheCodeIsKeptOnlyAsAHash (phpunit)
 
 #### Scenario: An unverified address
 - **WHEN** a submission arrives with a verified field whose address never received a matching code
@@ -63,6 +64,7 @@ not found.
 #### Scenario: A wrong code
 - **WHEN** somebody signs in with DigiD and opens the co-sign page of Sanne's case with a code that is not the one mailed to Henk
 - **THEN** the portal answers that the request is not found, and nothing changes on the case
+- @e2e exclude covered by PortalCosignControllerTest::testEachRefusalHasItsStatus (phpunit)
 
 #### Scenario: The deadline passes
 - **WHEN** nobody co-signs before 22 October 2026
@@ -92,6 +94,7 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 #### Scenario: At the desk
 - **WHEN** an employee continues as Inwoner with Sanne's BSN and sends the Woo request
 - **THEN** the case names Sanne as applicant and the employee as the one who filled it in, and the audit log has the lookup
+- @e2e exclude covered by PortalIntakeControllerTest::testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded and OnBehalfFillingTest::testAPersonLookupIsAuditedWithTheEmployeeAndTheBrp (phpunit)
 
 #### Scenario: Not in the desk group
 - **WHEN** a Nextcloud user outside the desk group tries "Inloggen met werkaccount"

@@ -458,6 +458,7 @@ unlock it.
 - **WHEN** a visitor searches "vergunning" and picks a category
 - **THEN** every request SHALL carry `themes=th-parkeren`, the term and the category
 - **AND** the themes facet SHALL NOT be offered
+- @e2e exclude covered by tests/federated-search.spec.mjs 'a locked filter (home-and-theme-landing-pages REQ-HTL-001)' (node)
 
 ### Requirement: A subject has a public landing page (REQ-HTL-002)
 
@@ -775,6 +776,7 @@ from the same declaration, in Dutch and English.
 - **GIVEN** the declaration says titles match fuzzily and summaries and document text match exactly
 - **WHEN** an administrator opens "How search ranks"
 - **THEN** it SHALL say exactly that, and that federated results without a score come after scored results
+- @e2e exclude covered by tests/federated-search.spec.mjs 'suggestion and ranking (search-sort-by-relevance REQ-SSR-005, REQ-SSR-006)' (node)
 
 ### Requirement: Results filter by kind (REQ-SFK-001)
 

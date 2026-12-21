@@ -126,3 +126,4 @@ other value, `/` SHALL open the portal's start page as before.
 - **GIVEN** a portal record without `startsInOwnArea`
 - **WHEN** a visitor opens `/`
 - **THEN** the portal's start page opens as before
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'mijn-conduction starts in its own area' (node) and PortalShellTest::testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse (phpunit)

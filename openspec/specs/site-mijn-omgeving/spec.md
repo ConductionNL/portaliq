@@ -200,12 +200,14 @@ When a resident chooses a row of a collection list, and another page of the same
 - WHEN she opens "Mijn taken"
 - THEN the request is listed with its deadline
 - AND choosing it opens the case it belongs to, where the request shows
+- @e2e exclude covered by tests/tasks-page.spec.mjs 'my tasks reads every collection an app shows in a tasks block, once' (node)
 
 #### Scenario: An answered request is no task
 - GIVEN `vragenAanU` declares `defaultFilters: {state: "open"}`
 - AND a request has `state: "answered"`
 - WHEN "Mijn taken" lists the tasks
 - THEN that request is not listed
+- @e2e exclude covered by tests/tasks-page.spec.mjs 'my tasks reads every collection an app shows in a tasks block, once' (node)
 
 ### Requirement: The steps may draw as a row of bars
 
@@ -407,6 +409,7 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN a contact of Gemeente Zuiddrecht whose client record names Noor de Vries (Je consultant, "Plan een gesprek" to `/aanvragen`)
 - WHEN they open `/mijn` on mijn-conduction
 - THEN the aside shows "Je team bij Conduction" with NV, Noor de Vries, Je consultant and the link "Plan een gesprek"
+- @e2e exclude covered by tests/own-people.spec.mjs 'mijn-conduction places the team in the overview aside' (node)
 
 #### Scenario: an unsafe action address is dropped
 - GIVEN a team entry whose `actionHref` is `javascript:alert(1)`
@@ -418,8 +421,10 @@ over pipelinq's `clientOrganisation.portalTeam`.
 - GIVEN a signed-in contact whose client record has no `portalTeam` entries yet
 - WHEN they open `/mijn` on mijn-conduction
 - THEN the aside still shows the heading "Je team bij Conduction", the calm sentence the placement gives in `empty` and the `note` line, never a blank card
+- @e2e exclude covered by tests/own-people.spec.mjs 'the card keeps its heading and line, with a calm sentence, while the record names nobody' (node)
 
 #### Scenario: the team card reads in the page language
 - GIVEN the portal's own words (`texts.en`) carry English for the heading, the line and the empty sentence
 - WHEN the client reads `/mijn` in English
 - THEN the card says "Your team at Conduction" and the English line
+- @e2e exclude covered by tests/own-people.spec.mjs 'the heading, the line and the empty sentence go through the page translator' (node)
