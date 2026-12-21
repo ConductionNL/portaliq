@@ -678,8 +678,11 @@ export default {
    --nldesign-website-note-aside-border-width, the edge in the panel colour. */
 .pq-block-note--aside {
 	margin: 0;
-	gap: 0.75rem;
-	padding: 1.5rem;
+	/* A set may draw the card tighter (board commonground/PtTickets: the
+	   three cards under the ticket box, 16px in, a 15px title). */
+	gap: var(--nldesign-website-note-aside-gap, 0.75rem);
+	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
+	border-radius: var(--nldesign-website-note-aside-border-radius, 0);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
 			--nldesign-website-account-panel-border-color,
@@ -695,8 +698,15 @@ export default {
 }
 
 .pq-block-note--aside .pq-block-note__text {
-	font-size: inherit;
+	font-size: var(--nldesign-website-note-aside-text-font-size, inherit);
 	color: inherit;
+}
+
+.pq-block-note--aside .pq-block-note__title {
+	font-size: var(
+		--nldesign-website-note-aside-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
 }
 
 /* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card

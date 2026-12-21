@@ -48,3 +48,17 @@ MUST be left out.
 - **GIVEN** a tab with `tone: loud`
 - **THEN** the projected tab has no tone
 - @e2e exclude covered by PortalBlockLayoutTabsTest::testATabKeepsAWarningToneForItsCount (phpunit)
+
+### Requirement: A note card may take its padding, radius and sizes from the set
+
+A side-column or foot note's card MUST read its padding, gap, corner radius,
+title size and text size from the set's tokens
+(`--nldesign-website-note-aside-padding`, `-gap`, `-border-radius`,
+`-title-font-size`, `-text-font-size`); unset, it draws as before.
+
+#### Scenario: the tighter cards under the ticket box
+
+- **GIVEN** mijn-commonground's note-aside tokens (16px title, 20px 24px padding, 6px radius)
+- **WHEN** Sanne opens the tickets page
+- **THEN** the three cards under the ticket box draw with a 16px title, as the board does
+- @e2e exclude covered by tests/tab-count-tone.spec.mjs (node) and the signed-in render in the PR body

@@ -56,3 +56,22 @@ test('mijn-commonground draws diamond counts, yellow for Wacht op jou', () => {
 	const waiting = entry.tabs.items.find((tab) => tab.id === 'waiting')
 	assert.equal(waiting.tone, 'warning')
 })
+
+test('a side or foot note card takes its padding, radius and sizes from tokens', () => {
+	const note = read('src/site/components/mijn/BlockNote.vue')
+	assert.match(
+		note,
+		/padding: var\(--nldesign-website-note-aside-padding, 1\.5rem\)/,
+	)
+	assert.match(
+		note,
+		/border-radius: var\(--nldesign-website-note-aside-border-radius, 0\)/,
+	)
+	assert.match(
+		note,
+		/--nldesign-website-note-aside-title-font-size,\n\t\tvar\(--utrecht-heading-3-font-size\)/,
+	)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+		.portal.tokens
+	assert.equal(tokens['--nldesign-website-note-aside-title-font-size'], '16px')
+})

@@ -156,7 +156,12 @@
 			"--nldesign-website-tab-count-active-background": "#143462",
 			"--nldesign-website-tab-count-active-color": "#ffffff",
 			"--nldesign-website-tab-count-warning-background": "#f6ad00",
-			"--nldesign-website-tab-count-warning-color": "#143462"
+			"--nldesign-website-tab-count-warning-color": "#143462",
+			"--nldesign-website-note-aside-padding": "20px 24px",
+			"--nldesign-website-note-aside-gap": "0.5rem",
+			"--nldesign-website-note-aside-border-radius": "6px",
+			"--nldesign-website-note-aside-title-font-size": "16px",
+			"--nldesign-website-note-aside-text-font-size": "14px"
 		},
 		"texts": {
 			"en": {
