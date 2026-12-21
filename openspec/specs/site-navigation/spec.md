@@ -100,11 +100,13 @@ SHALL draw the trail as before.
 - **GIVEN** the portal `mijn-kvk` with `ownAreaBreadcrumb: false`
 - **WHEN** Fenna opens the overview at `/mijn` signed in
 - **THEN** the page shows no breadcrumb and the greeting follows the header
+- @e2e exclude covered by tests/not-found-without-breadcrumb.spec.mjs 'a portal with ownAreaBreadcrumb false draws no trail on its signed-in own area' (node --test, run by check:node-specs-rest; mutation-checked)
 
 #### Scenario: other portals keep their trail
 - **GIVEN** a portal record without `ownAreaBreadcrumb`
 - **WHEN** a resident opens `/mijn` signed in
 - **THEN** the breadcrumb reads "Home > Mijn omgeving > Overzicht" as before
+- @e2e exclude covered by tests/not-found-without-breadcrumb.spec.mjs 'a portal without ownAreaBreadcrumb keeps the trail: Home, Mijn omgeving, the page' (node --test, run by check:node-specs-rest; mutation-checked)
 
 ### Requirement: A portal may start in its own area
 A portal record MAY set `startsInOwnArea: true`. The site SHALL then open the own area (`/mijn`) when a
