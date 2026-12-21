@@ -710,7 +710,7 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="detailCollectionOf(item)"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -2962,6 +2962,18 @@ export default {
 		},
 
 		/**
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3581,17 +3593,24 @@ export default {
 		},
 
 		/**
-		 * The values a choice filter offers: those the table's rows hold.
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
 		 *
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
 				rows: this.rowsOf(item),
-				collection: item.collection,
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
 				locale: this.lang,
 			})
 		},

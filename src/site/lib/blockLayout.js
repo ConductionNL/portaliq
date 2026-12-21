@@ -517,8 +517,8 @@ function applyMessages({ changed, entry, locale }) {
 
 /**
  * A detail block: the row it opens on, one heading link, the fields it
- * leaves out or sets apart, the order and joins of its facts, and where its
- * link rows lead.
+ * leaves out or sets apart, the order and joins of its facts, where its
+ * link rows lead and its own words per value.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
@@ -527,6 +527,24 @@ function applyDetail(part) {
 	applyDetailHead(part)
 	applyDetailLists(part)
 	applyDetailRoutes(part)
+	applyDetailWords(part)
+}
+
+/**
+ * A detail block's own words per stored value, by field (board
+ * conduction/PtTicket reads the priority as P2, like the tickets table).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+ */
+function applyDetailWords({ changed, entry }) {
+	const words = blockValueLabelsIn(entry.valueLabels)
+	if (words) {
+		changed.valueLabels = words
+	}
 }
 
 /**
@@ -872,7 +890,17 @@ export function valueLabelsWorded(collection, raw) {
 		: collection.columns
 	const fieldConfigs = { ...(collection.fieldConfigs || {}) }
 	for (const [field, own] of Object.entries(words)) {
-		fieldConfigs[field] = withWords(fieldConfigs[field] || {}, own)
+		// A field without words of its own config reads its column's, so the
+		// values the block does not name keep the app's words on the card too.
+		const config = fieldConfigs[field] || {}
+		const column = Array.isArray(collection.columns)
+			? collection.columns.find((c) => c?.field === field)
+			: null
+		const base = config.valueLabels || column?.valueLabels
+		fieldConfigs[field] = withWords(
+			base ? { ...config, valueLabels: base } : config,
+			own,
+		)
 	}
 	return { ...collection, columns, fieldConfigs }
 }
