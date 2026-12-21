@@ -117,6 +117,8 @@
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-padding-block": "24px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-overview-card-title-font-size": "20px",
+			"--nldesign-website-overview-card-title-line-height": "24px",
 			"--nldesign-website-footer-cta-background": "#f6ad00",
 			"--nldesign-website-footer-cta-border-color": "#f6ad00",
 			"--nldesign-website-footer-cta-border-width": "1px",
