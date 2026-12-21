@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Contribution\DocumentsBlockKeys
  * @uses   \OCA\Portaliq\Contribution\CollectionProjection
  * @uses   \OCA\Portaliq\Contribution\BoardKeys
+ * @uses   \OCA\Portaliq\Contribution\DocumentsBlockExtras
  *
  * @spec openspec/specs/site-mijn-omgeving/spec.md
  */
