@@ -64,6 +64,49 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 */
+	public function testInboxKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox', 'display' => 'cards'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox'],
+			],
+			$blocks
+		);
+	}//end testInboxKeepsAKnownDisplay()
+
+	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 */
+	public function testCollectionKeepsAWellFormedHeadLink(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'headLink' => ['label' => ' Alle tickets ', 'page' => 'organisationRequests']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'a', 'headLink' => ['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'b', 'headLink' => ['label' => 'Kapot', 'page' => '../evil']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'c', 'headLink' => ['label' => '', 'page' => 'x']],
+				['type' => 'inbox', 'headLink' => ['label' => 'Alle', 'page' => 'x']],
+			]
+		);
+
+		$this->assertSame(['label' => 'Alle tickets', 'page' => 'organisationRequests'], $blocks[0]['headLink']);
+		$this->assertSame(['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq'], $blocks[1]['headLink']);
+		$this->assertArrayNotHasKey('headLink', $blocks[2]);
+		$this->assertArrayNotHasKey('headLink', $blocks[3]);
+		$this->assertArrayNotHasKey('headLink', $blocks[4]);
+	}//end testCollectionKeepsAWellFormedHeadLink()
+
+	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
 	public function testFiguresKeepTheirLabelEmptyValueAndSource(): void {
