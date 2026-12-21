@@ -130,6 +130,7 @@ such label MUST link as a whole; a line without an address MUST be text.
 - GIVEN the contact line "E-mail: [e-mailadres]" with `href: "mailto:info@example.org"`
 - WHEN the footer renders
 - THEN "E-mail: " is text and only "[e-mailadres]" is a link
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'only the address of a contact line is a link' (node, check:site-look)
 
 ### Requirement: A hero action may be a text link or carry a chevron
 
@@ -140,6 +141,7 @@ with `chevron: true` MUST show a chevron after its label. Any other value keeps 
 - GIVEN the actions "Kom kennismaken" with a chevron and "Lees wat er speelt op school" as a link
 - WHEN the hero renders
 - THEN the first is a button with a chevron and the second an underlined link beside it
+- @e2e exclude covered by tests/site-look/home-boards.spec.mjs 'a hero action may be an underlined text link, and a button may carry a chevron' (node, check:site-look)
 
 ### Requirement: The hero aside and date tiles follow the set
 

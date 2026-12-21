@@ -98,10 +98,12 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
 - WHEN a visitor opens a Dutch page
 - THEN the crown hangs in the middle on the primary band, "English" stands at the end, the note "Voorbeeld ..." stands above, and no menu bar is drawn
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a visitor sees the emblem in the middle, the other language, the note, and no menu bar' (node, check:site-chrome)
 
 #### Scenario: Esther van Dam signed in
 - WHEN the example resident signs in and opens her overview
 - THEN the crown stands at the start beside "MijnOverheid" over "voorbeeld", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar' (node, check:site-chrome)
 
 #### Scenario: The wordmark on two lines
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
@@ -243,6 +245,7 @@ The site SHALL mark with `translate="no"` the resident's name, the represented p
 #### Scenario: The greeting
 - **WHEN** Sanne Visser opens Mijn Zuiddrecht
 - **THEN** "Sanne Visser" sits in an element with `translate="no"` and the greeting word does not
+- @e2e exclude covered by tests/no-translate.spec.mjs 'the greeting marks the name and not the greeting word' (node, check:no-translate)
 
 #### Scenario: Her address on Mijn gegevens
 - **WHEN** she opens Mijn gegevens
@@ -407,12 +410,14 @@ name, the header MUST draw no chip.
 - WHEN the client opens any signed-in page
 - THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
 - AND the chip opens /mijn/details
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'a signed-in organisation becomes a chip on the declared route', 'mijn-commonground opens its details from the organisation chip' and 'the chip sits left of the languages in both designed header rows' (node, check:header-tools-actions)
 
 #### Scenario: Signed out, there is no chip
 
 - GIVEN the same portal
 - WHEN a visitor opens the sign-in page
 - THEN the header shows no organisation chip
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'no route, no session or no organisation name draws no chip' (node, check:header-tools-actions)
 
 ### Requirement: A portal may list its languages in the account menu
 

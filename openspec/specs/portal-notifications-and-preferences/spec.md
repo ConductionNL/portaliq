@@ -434,6 +434,7 @@ true, the page MUST keep the separate lines.
 - **GIVEN** a portal without `inboxFromLine`
 - **WHEN** a resident opens Berichten
 - **THEN** the sender and the 'Over:' line stay above the text
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'a portal that asks for inboxFromLine shows sender and record on one line under the text' (node, check:site-inbox-fields)
 
 ### Requirement: An inbox shows a conversation once, with its earlier messages under the opened one
 
@@ -503,10 +504,12 @@ was.
 #### Scenario: Fenna chooses another message
 - **WHEN** Fenna chooses "We hebben nog een document nodig voor Marktplein 4"
 - **THEN** that message opens beside the list and is marked read, and the Nieuw count drops by one
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the newest unread message opens until the resident chooses one' and 'a message read and then marked unread again is new on the tabs again' (node, check:site-inbox-split)
 
 #### Scenario: A portal without the split
 - **WHEN** the zuiddrecht site does not set `inboxSplit`
 - **THEN** its inbox shows the cards, the bulk delete and its tabs as before
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'only a portal with inboxSplit draws the split, and its styles hang on that class' (node, check:site-inbox-split)
 
 ### Requirement: A portal may put a mark before the note in the open message
 A portal whose `inboxSplit` declares `detailNoteIconPath` SHALL draw that SVG path (24 px grid) as a
@@ -546,6 +549,7 @@ inline icon. Anything but an SVG path SHALL draw nothing.
 - GIVEN a portal without these keys
 - WHEN the split inbox shows
 - THEN the file square is plain and the buttons carry their labels only
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the file mark, download icons, download at the end and compact file buttons are opt-in' (node, check:site-inbox-split)
 
 ### Requirement: A split inbox may repeat the download at the end and draw compact file buttons
 With `inboxSplit.downloadAtEnd` the open message's download button SHALL stand again at its end, before
@@ -565,6 +569,7 @@ portal's settings or the messages arrive first.
 - GIVEN the messages load before the portal's inboxSplit
 - WHEN the portal's settings arrive with readOnOpen
 - THEN the open message is marked read
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the split inbox offers mark unread only when the portal opts in, and readOnOpen watches the open id' (node, check:site-inbox-split)
 
 ### Requirement: A split inbox may open an attachment in a new tab
 A split inbox whose portal sets `inboxSplit.openFiles` SHALL offer "Openen" beside "Downloaden" on
@@ -592,6 +597,7 @@ whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on
 - GIVEN mijn-kvk sets `markUnread` and Fenna has read "Bevestiging van je inschrijving"
 - WHEN she chooses "Markeer als ongelezen"
 - THEN the message is unread again and the Nieuw tab counts it
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'a message read and then marked unread again is new on the tabs again' and 'the split inbox offers mark unread only when the portal opts in' (node, check:site-inbox-split)
 
 #### Scenario: an app inbox with its own read date
 - GIVEN an inbox collection that names `messageFields.readAt`
@@ -608,6 +614,7 @@ chosen.
 - GIVEN mijn-kvk sets `readOnOpen`
 - WHEN Fenna opens Berichten
 - THEN the newest unread message opens, counts as read, and offers "Markeer als ongelezen"
+- @e2e exclude covered by tests/site-inbox-split.spec.mjs 'the newest unread message opens until the resident chooses one' and the readOnOpen / mark-unread tests (node, check:site-inbox-split)
 
 ### Requirement: The inbox list marks a message the sender waits on the resident for
 A `portalMessage` with `waitsForYou: true` SHALL carry a "Wacht op jou" badge after its line in the
