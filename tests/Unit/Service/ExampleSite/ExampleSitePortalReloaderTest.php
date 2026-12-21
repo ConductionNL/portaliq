@@ -38,6 +38,13 @@ class ExampleSitePortalReloaderTest extends TestCase {
 	 */
 	private array $writes = [];
 
+	/**
+	 * The ids the store was asked to write to.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $ids = [];
+
 	public function testAPlainInstallLeavesThePortalToTheInstaller(): void {
 		$run = $this->installRun(reload: false);
 
@@ -158,6 +165,51 @@ class ExampleSitePortalReloaderTest extends TestCase {
 		$this->assertSame(['title', 'menu.onlyDeclared'], $run->portalSettings['kept']);
 	}//end testARefusedReplaceKeepsWhatDiffers()
 
+	public function testAReplaceWritesThePortalInPlace(): void {
+		$run = $this->installRun(reload: true);
+		$run->site['portal']['slug'] = 'ander';
+		$run->site['portal']['id']   = 'p-nieuw';
+		$run->replaceUnrecorded      = true;
+
+		$this->reloader(accepts: true)->reloaded(run: $run, stored: ['id' => 'p-1', 'uuid' => 'p-1', 'slug' => 'demo', 'title' => 'Oud']);
+
+		$this->assertCount(1, $this->writes);
+		$this->assertSame('p-1', $this->writes[0]['id']);
+		$this->assertSame('p-1', $this->writes[0]['uuid']);
+		$this->assertSame('demo', $this->writes[0]['slug']);
+		$this->assertSame('Nieuw', $this->writes[0]['title']);
+		$this->assertSame(['p-1'], $this->ids);
+		$this->assertArrayNotHasKey('error', $run->portalSettings);
+	}//end testAReplaceWritesThePortalInPlace()
+
+	public function testAnAppliedSettingKeepsThePortalsIdentity(): void {
+		$run        = $this->installRun(reload: true);
+		$run->apply = ['slug', 'title'];
+		$run->site['portal']['slug'] = 'ander';
+
+		$this->reloader(accepts: true)->reloaded(run: $run, stored: ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Mijn titel']);
+
+		$this->assertSame('demo', $this->writes[0]['slug']);
+		$this->assertSame('Nieuw', $this->writes[0]['title']);
+		$this->assertSame(['p-1'], $this->ids);
+	}//end testAnAppliedSettingKeepsThePortalsIdentity()
+
+	public function testAStorageErrorIsReportedAsAnError(): void {
+		$run = $this->installRun(reload: true);
+		$run->replaceUnrecorded = true;
+
+		$this->reloader(accepts: false)->reloaded(run: $run, stored: ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Oud']);
+
+		$this->assertSame(ExampleSitePortalReloader::STORAGE_ERROR, $run->portalSettings['error']);
+		$this->assertSame([], $run->portalSettings['applied']);
+
+		$kept        = $this->installRun(reload: true);
+		$kept->apply = ['title'];
+		$this->reloader(accepts: false)->reloaded(run: $kept, stored: ['id' => 'p-1', 'slug' => 'demo', 'title' => 'Mijn titel']);
+
+		$this->assertSame(ExampleSitePortalReloader::STORAGE_ERROR, $kept->portalSettings['error']);
+	}//end testAStorageErrorIsReportedAsAnError()
+
 	public function testANestedSettingIsTakenIntoAStoredValueThatIsNoObject(): void {
 		$settings = new ExampleSiteShippedSettings(shipped: ['menu' => ['onlyDeclared' => true], 'domains' => ['a']], fingerprint: new ExampleSiteFingerprint());
 
@@ -199,6 +251,7 @@ class ExampleSitePortalReloaderTest extends TestCase {
 		$store->method('update')->willReturnCallback(
 			function (string $schema, string $id, array $row) use ($accepts): bool {
 				$this->writes[] = $row;
+				$this->ids[]    = $id;
 
 				return $accepts;
 			}

@@ -110,7 +110,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array<string, mixed> `site`, `portal`, `available`, `themeOffered`,
 	 *                              `types` (per schema: declared, created, kept,
-	 *                              arrived), `missing`, `lost` and `ok`.
+	 *                              arrived), `missing`, `lost`, `ok` and
+	 *                              `refusal` (OpenRegister's first reason, '' when none).
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
@@ -162,6 +163,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			'missing'      => [],
 			'lost'         => [],
 			'ok'           => false,
+			'refusal'      => '',
 		];
 	}//end opening()
 
@@ -352,6 +354,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		}
 
 		$report['ok'] = ($report['missing'] === [] && $report['lost'] === []);
+		// The first reason OpenRegister gave, so "0 created" never stands alone.
+		$report['refusal'] = $this->store->refusal();
 
 		return $report;
 	}//end proven()

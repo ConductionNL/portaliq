@@ -64,6 +64,15 @@ class ExampleSiteStore {
 	private const PAGE_SIZE = 500;
 
 	/**
+	 * The first reason OpenRegister gave for refusing a read or a write in
+	 * this process, '' while nothing was refused. An install that creates
+	 * nothing names it instead of only counting zeros.
+	 *
+	 * @var string
+	 */
+	private string $refusal = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface    $container Hands out OpenRegister's ObjectService.
@@ -91,6 +100,33 @@ class ExampleSiteStore {
 	public function available(): bool {
 		return $this->objectService() !== null;
 	}//end available()
+
+	/**
+	 * The first refusal of this process: which call on which schema, and
+	 * OpenRegister's reason. '' when every read and write went through.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-site-names-its-refusal/specs/example-site/spec.md#requirement-an-install-that-creates-nothing-must-say-why
+	 */
+	public function refusal(): string {
+		return $this->refusal;
+	}//end refusal()
+
+	/**
+	 * Keep a refusal when it is the first one.
+	 *
+	 * @param string $call   What was asked: read, create or update.
+	 * @param string $schema The schema slug.
+	 * @param string $reason OpenRegister's reason.
+	 *
+	 * @return void
+	 */
+	private function refused(string $call, string $schema, string $reason): void {
+		if ($this->refusal === '') {
+			$this->refusal = $call . ' ' . $schema . ': ' . $reason;
+		}
+	}//end refused()
 
 	/**
 	 * The rows of one schema that match the filters, as plain arrays.
@@ -127,6 +163,7 @@ class ExampleSiteStore {
 			$rows = $this->query(objectService: $objectService, schema: $schema, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: example site read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$this->refused(call: 'read', schema: $schema, reason: $e->getMessage());
 			return [];
 		}
 
@@ -148,6 +185,7 @@ class ExampleSiteStore {
 	 */
 	private function query(object $objectService, string $schema, array $filters): mixed {
 		if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
+			$this->refused(call: 'read', schema: $schema, reason: 'the schema is not in the portaliq register here (run "occ maintenance:repair")');
 			return [];
 		}
 
@@ -188,13 +226,20 @@ class ExampleSiteStore {
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
 	public function create(string $schema, array $data): ?string {
-		$saved = $this->writer->createAnonymousObject(register: PortalRegisterContext::REGISTER, schema: $schema, data: $data);
+		$saved = $this->writer->createAnonymousObject(
+			register: PortalRegisterContext::REGISTER,
+			schema: $schema,
+			data: $data,
+			onRefusal: fn (string $reason) => $this->refused(call: 'create', schema: $schema, reason: $reason)
+		);
 		if ($saved === null) {
+			$this->refused(call: 'create', schema: $schema, reason: 'OpenRegister saved nothing');
 			return null;
 		}
 
 		$id = $this->idOf(row: $saved);
 		if ($id === '') {
+			$this->refused(call: 'create', schema: $schema, reason: 'OpenRegister answered without an id');
 			return null;
 		}
 
@@ -234,6 +279,7 @@ class ExampleSiteStore {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: example site update failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$this->refused(call: 'update', schema: $schema, reason: $e->getMessage());
 			return false;
 		}
 

@@ -17,7 +17,8 @@
             "types": [],
             "missing": [],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": []
     },
@@ -39,7 +40,8 @@
             "types": [],
             "missing": [],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": []
     },
@@ -674,7 +676,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -1415,7 +1418,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -2154,7 +2158,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -2732,7 +2737,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -3448,7 +3454,8 @@
                 "portal demo"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "form": {
@@ -4167,7 +4174,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -4878,7 +4886,8 @@
                 "newsItem Nieuws 1"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -5576,7 +5585,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -6290,7 +6300,8 @@
                 "form aanmelden"
             ],
             "lost": [],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -6988,7 +6999,8 @@
                 "page /: body",
                 "page /aanmelden: body"
             ],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -7570,7 +7582,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -8138,7 +8151,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "portal": {
@@ -8847,7 +8861,8 @@
             },
             "missing": [],
             "lost": [],
-            "ok": true
+            "ok": true,
+            "refusal": ""
         },
         "rows": {
             "page": {
@@ -9425,7 +9440,8 @@
             "lost": [
                 "menu 1 Hoofd: items"
             ],
-            "ok": false
+            "ok": false,
+            "refusal": ""
         },
         "rows": {
             "portal": {

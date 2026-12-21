@@ -175,15 +175,21 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 * @param string $register The register slug/id.
 	 * @param string $schema The schema slug.
 	 * @param array<string, mixed> $data The client-supplied fields (already whitelisted + defaults applied).
+	 * @param callable|null $onRefusal Called with OpenRegister's reason when the write fails, so a caller
+	 *                                 such as the example-site install can say why instead of only that.
 	 *
 	 * @return array<string, mixed>|null The created object, or null on failure.
 	 *
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 	 */
-	public function createAnonymousObject(string $register, string $schema, array $data): ?array {
+	public function createAnonymousObject(string $register, string $schema, array $data, ?callable $onRefusal=null): ?array {
 		$objectService = $this->objectService();
 		if ($objectService === null) {
+			if ($onRefusal !== null) {
+				$onRefusal('OpenRegister is not available');
+			}
+
 			return null;
 		}
 
@@ -197,6 +203,10 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			));
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR anonymous write failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			if ($onRefusal !== null) {
+				$onRefusal($e->getMessage());
+			}
+
 			return null;
 		}
 

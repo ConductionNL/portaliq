@@ -158,3 +158,24 @@ export function headIconPath(button) {
 	const name = String(button?.icon || '')
 	return Object.hasOwn(icons, name) ? icons[name] : ''
 }
+
+/**
+ * Whether the page head opens a form kept behind a button: the block keeps
+ * its form behind a button (`behindButton`) and a head button names the same
+ * call to action. The block then draws no button of its own, so the page
+ * offers it once (board conduction/PtTickets: "Nieuw ticket" sits beside the
+ * title, not again under the tickets card).
+ *
+ * @param {object|null} block The action block.
+ * @param {Array<string>} headActions The actions of the page head's buttons.
+ * @return {boolean} True when the head opens it.
+ * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
+ */
+export function headOpensBehindButton(block, headActions) {
+	const action = String(block?.action || '')
+	return (
+		block?.behindButton === true
+		&& action !== ''
+		&& (Array.isArray(headActions) ? headActions : []).includes(action)
+	)
+}

@@ -642,6 +642,26 @@
 								:line="tableWindow(item).line"
 								:t="tr"
 								@page="choosePage(item, $event)" />
+							<!-- The line under the table: how many rows it shows and their
+							     total (blockLayout `foot`, board commonground/PtInvoices
+							     "7 van 10 facturen · Totaal: € 12.920,00"). -->
+							<p
+								v-if="
+									item.block.foot
+									&& groupsOf(item).length === 0
+									&& (footOf(item).sentence || footOf(item).total)
+								"
+								class="utrecht-paragraph pq-contribution-page__foot"
+								data-testid="contribution-page-foot">
+								<span>{{ footOf(item).sentence }}</span>
+								<span v-if="footOf(item).total"
+									>{{
+										footOf(item).sumLabel
+											? `${footOf(item).sumLabel}: `
+											: ''
+									}}<strong>{{ footOf(item).total }}</strong></span
+								>
+							</p>
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -1187,6 +1207,7 @@ import {
 	rowsWhere,
 	tabCounts,
 	tabsLine,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1196,6 +1217,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -1212,6 +1234,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import { footLine } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -2556,12 +2579,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.headActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
@@ -2908,14 +2937,19 @@ export default {
 		},
 
 		/**
-		 * The collection a table block draws, with the columns the block picks.
+		 * The collection a table block draws, with the columns the block picks
+		 * and the block's own words per value.
 		 *
 		 * @param {object} item The table block.
 		 * @return {object} The collection.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = columnsPicked(item.collection, item.block.columns)
+			const picked = valueLabelsWorded(
+				columnsPicked(item.collection, item.block.columns),
+				item.block.valueLabels,
+			)
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
@@ -3045,6 +3079,22 @@ export default {
 		 */
 		tabsOf(item) {
 			return tabCounts(item.block.tabs, this.rowsOf(item))
+		},
+
+		/**
+		 * The foot line under a table: its sentence and its total, counting
+		 * the rows it shows against the rows its tab, search and filters hold.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
+		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 */
+		footOf(item) {
+			return footLine(item.block.foot, {
+				shown: this.tableWindow(item).rows,
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
 		},
 
 		/**
@@ -3915,6 +3965,27 @@ export default {
 .pq-contribution-page__tab:focus-visible {
 	outline: 2px solid var(--utrecht-focus-outline-color, currentcolor);
 	outline-offset: 2px;
+}
+
+.pq-contribution-page__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: var(--nldesign-website-table-foot-margin, 0);
+	padding: var(--nldesign-website-table-foot-padding, 12px 16px);
+	font-size: var(--nldesign-website-table-foot-font-size, 0.875rem);
+	color: var(
+		--nldesign-website-table-foot-color,
+		var(--utrecht-document-muted-color, inherit)
+	);
+}
+
+.pq-contribution-page__foot strong {
+	color: var(
+		--nldesign-website-table-foot-strong-color,
+		var(--utrecht-document-color, inherit)
+	);
 }
 
 .pq-contribution-page__tabs-line {

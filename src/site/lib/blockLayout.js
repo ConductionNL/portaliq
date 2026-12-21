@@ -382,21 +382,33 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	// The tabs, the search field, the choice filters and the export button over the table.
-	const over = {
-		tabs: tabsIn(entry.tabs, locale),
-		search: searchIn(entry.search, locale),
-		filters: filtersIn(entry.filters, locale),
-		export: searchIn(entry.export, locale),
-		paging: pagingIn(entry.paging, locale),
-	}
-	for (const [key, value] of Object.entries(over)) {
+	for (const [key, value] of Object.entries(aroundTable(entry, locale))) {
 		if (value) {
 			changed[key] = value
 		}
 	}
 	applyColumns({ changed, entry })
 	applyRows({ changed, entry, locale })
+}
+
+/**
+ * What a collection table draws around its rows: the tabs, the search field,
+ * the choice filters and the export button over it, its pages, and the foot
+ * line under it (board commonground/PtInvoices); each null when the entry asks for none.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The parts by key.
+ */
+function aroundTable(entry, locale) {
+	return {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
+		paging: pagingIn(entry.paging, locale),
+		foot: footIn(entry.foot, locale),
+	}
 }
 
 /**
@@ -429,6 +441,10 @@ function applyColumns({ changed, entry }) {
 	const columns = omittedFields(entry.columns)
 	if (columns.length > 0) {
 		changed.columns = columns
+	}
+	const words = blockValueLabelsIn(entry.valueLabels)
+	if (words) {
+		changed.valueLabels = words
 	}
 }
 
@@ -791,6 +807,84 @@ export function columnsPicked(collection, columns) {
 		.map((name) => collection.columns.find((column) => column?.field === name))
 		.filter(Boolean)
 	return picked.length > 0 ? { ...collection, columns: picked } : collection
+}
+
+/**
+ * A block's own words per stored value, by field: `{priority: {urgent: 'P1'}}`
+ * (board conduction/PtTickets reads priorities as P1 to P4). Only plain field
+ * names with string words are kept; null when none is left.
+ *
+ * @param {unknown} raw The block's `valueLabels`.
+ * @return {Record<string, Record<string, string>>|null} The words by field.
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ */
+export function blockValueLabelsIn(raw) {
+	if (!isPlainObject(raw)) {
+		return null
+	}
+	const out = {}
+	for (const field of omittedFields(Object.keys(raw))) {
+		const words = wordsOf(raw[field])
+		if (words) {
+			out[field] = words
+		}
+	}
+	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * A map of value to non-blank word, or null when none is left.
+ *
+ * @param {unknown} map The words.
+ * @return {Record<string, string>|null} The words.
+ */
+function wordsOf(map) {
+	if (!isPlainObject(map)) {
+		return null
+	}
+	const words = Object.entries(map)
+		.filter(([, word]) => typeof word === 'string' && word.trim() !== '')
+		.slice(0, 50)
+	return words.length > 0 ? Object.fromEntries(words) : null
+}
+
+/**
+ * The collection a table block draws with the block's own words per value
+ * laid over the app's: on the column and on the field config, so the cell,
+ * the filter choices and the card read the same word.
+ *
+ * @param {object|null} collection The collection.
+ * @param {unknown} raw The block's `valueLabels`.
+ * @return {object|null} The collection, or a copy with the block's words.
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ */
+export function valueLabelsWorded(collection, raw) {
+	const words = blockValueLabelsIn(raw)
+	if (!collection || !words) {
+		return collection
+	}
+	const columns = Array.isArray(collection.columns)
+		? collection.columns.map((column) => withWords(column, words[column?.field]))
+		: collection.columns
+	const fieldConfigs = { ...(collection.fieldConfigs || {}) }
+	for (const [field, own] of Object.entries(words)) {
+		fieldConfigs[field] = withWords(fieldConfigs[field] || {}, own)
+	}
+	return { ...collection, columns, fieldConfigs }
+}
+
+/**
+ * A column or field config with the block's words laid over its own.
+ *
+ * @param {object|null} part The column or field config.
+ * @param {Record<string, string>|undefined} own The block's words for its field.
+ * @return {object|null} The part.
+ */
+function withWords(part, own) {
+	if (!part || !own) {
+		return part
+	}
+	return { ...part, valueLabels: { ...(part.valueLabels || {}), ...own } }
 }
 
 /**
@@ -1289,6 +1383,46 @@ export function searchIn(raw, locale) {
 	}
 	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
 	return placeholder === '' ? { label } : { label, placeholder }
+}
+
+/**
+ * A collection table's foot line from a layout entry's `foot` (board
+ * commonground/PtInvoices "7 van 10 facturen · Totaal: € 12.920,00"):
+ * `sentence` in the page language, with `{count}` for the rows the table
+ * shows (after its limit) and `{all}` for the rows its tab, search and
+ * filters hold, and, when the entry names a
+ * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * Null when the entry names neither words nor a sum.
+ *
+ * @param {object|undefined} raw The entry's `foot`.
+ * @param {string} locale The page language.
+ * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+export function footIn(raw, locale) {
+	if (!(raw instanceof Object)) {
+		return null
+	}
+	const sentence = labelIn(raw, { locale, one: 'sentence' })
+	const sumField = sumFieldOf(raw)
+	if (sentence === '' && sumField === '') {
+		return null
+	}
+	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
+	return { sentence, sumLabel, sumField }
+}
+
+/**
+ * A foot's sum field: a well formed field name, else ''.
+ *
+ * @param {object} raw The entry's `foot`.
+ * @return {string} The field name, or ''.
+ */
+function sumFieldOf(raw) {
+	const field = raw.sumField
+	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
+		? field
+		: ''
 }
 
 /**
