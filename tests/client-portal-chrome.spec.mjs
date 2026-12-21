@@ -89,7 +89,11 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
 		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
 		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
-		assert.equal(page.blocks[0].label, 'Je tickets')
+		// mijn-conduction draws its tabs under the page title, so its table
+		// carries no heading of its own (board conduction/PtTickets, heading: false).
+		const untitled = page.blocks[0].heading === false
+		assert.equal(untitled, site === 'mijn-conduction')
+		assert.equal(page.blocks[0].label, untitled ? '' : 'Je tickets')
 		assert.equal(page.blocks[1].label, 'Nieuw ticket')
 		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
 		for (const block of page.blocks) {
