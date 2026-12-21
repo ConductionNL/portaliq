@@ -575,8 +575,10 @@ export default {
 		 * A badge cell's look from the set's tokens: the colour of its mark
 		 * by value (`--nldesign-website-table-badge-<value>-color`, board
 		 * conduction/PtTickets: P1 red, P2 orange) and whether its column
-		 * draws it as a pill (`--nldesign-website-table-badge-<field>-border-width`).
-		 * Unset tokens leave the badge as it was.
+		 * draws it as a pill (`--nldesign-website-table-badge-<field>-border-width`),
+		 * and the pill's fill and words by value (`-<value>-background`,
+		 * `-<value>-text-color`, board commonground/PtInvoices: "Betaald" green
+		 * on pale green). Unset tokens leave the badge as it was.
 		 *
 		 * @param {object} row The row.
 		 * @param {object} column The column.
@@ -590,6 +592,8 @@ export default {
 				'--pq-badge-tone': `var(--nldesign-website-table-badge-${value}-color, currentColor)`,
 				'--pq-badge-pill-border-width': `var(--nldesign-website-table-badge-${field}-border-width, 0)`,
 				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
+				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
+				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
 			}
 		},
 
@@ -984,6 +988,8 @@ export default {
 	border: var(--pq-badge-pill-border-width, 0) solid
 		var(--nldesign-website-table-badge-border-color, currentColor);
 	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
+	background-color: var(--pq-badge-fill, transparent);
+	color: var(--pq-badge-text, currentColor);
 }
 
 .pq-collection-table__badge::before {
