@@ -4867,6 +4867,11 @@
                                     "type": "object",
                                     "description": "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.",
                                     "properties": {
+                                        "numbered": {
+                                            "title": "Numbered",
+                                            "type": "boolean",
+                                            "description": "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets)."
+                                        },
                                         "titleTemplate": {
                                             "title": "Title template",
                                             "description": "Title template for the rows of the portal.",
@@ -5177,6 +5182,11 @@
                                     "type": "object",
                                     "description": "On a `collection` block with `display: list`: each row reads a title (`titleTemplate`, `{field}` places; else the first column), a line under it (`subtitleTemplate`, or `subtitleTemplates` per stored status), and on the right the amount of `amountField` over a pill with the status of `statusField` in the collection's words, its tone per status in `statusTones` (neutral, success, warning, error). `translations` gives the sentences per language code. Board zuidwaard/PtInvoices: Al je facturen in the side column. A row opens its record; its actions stay on the record's card.",
                                     "properties": {
+                                        "numbered": {
+                                            "title": "Numbered",
+                                            "type": "boolean",
+                                            "description": "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets)."
+                                        },
                                         "titleTemplate": {
                                             "title": "Title template",
                                             "description": "Title template for the rows of the portal.",

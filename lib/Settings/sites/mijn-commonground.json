@@ -143,7 +143,9 @@
 			"--nldesign-website-overview-card-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-border-radius": "6px",
 			"--nldesign-website-overview-card-padding-block": "20px",
-			"--nldesign-website-overview-card-padding-inline": "24px"
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-collection-list-number-radius": "0",
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"
 		},
 		"texts": {
 			"en": {
@@ -989,7 +991,8 @@
 						"open": "neutral",
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
-					}
+					},
+					"numbered": true
 				},
 				"where": {
 					"field": "status",
