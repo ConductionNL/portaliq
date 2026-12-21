@@ -43,6 +43,13 @@ class ExampleSitePortalReloader {
 	private const SCHEMA = 'portal';
 
 	/**
+	 * What `portalSettings.error` says when the store did not take the write
+	 * (a locked SQLite database, a refused save): the portal is unchanged and
+	 * the reload failed, which `kept` alone would read as a refusal.
+	 */
+	public const STORAGE_ERROR = 'The portal could not be written; nothing was changed. See the server log.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSiteStore        $store       Writes rows.
@@ -213,8 +220,9 @@ class ExampleSitePortalReloader {
 		$settings = $this->settingsOf(run: $run);
 		$differs  = $settings->differing(stored: $stored);
 		$row      = $this->wiring->restored(row: $settings->applied(stored: $stored, paths: $settings->paths())['row'], stored: $stored);
+		$row      = $this->inPlace(row: $row, stored: $stored);
 		if ($this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $row) === false) {
-			$run->portalSettings = ['differs' => $differs, 'applied' => [], 'kept' => $differs, 'skipped' => []];
+			$run->portalSettings = ['differs' => $differs, 'applied' => [], 'kept' => $differs, 'skipped' => [], 'error' => self::STORAGE_ERROR];
 			return;
 		}
 
@@ -235,10 +243,10 @@ class ExampleSitePortalReloader {
 		$settings = $this->settingsOf(run: $run);
 		$differs  = $settings->differing(stored: $stored);
 		$outcome  = $settings->applied(stored: $stored, paths: $run->apply);
-		$outcome['row'] = $this->wiring->restored(row: $outcome['row'], stored: $stored);
-		if ($outcome['applied'] !== []
-			&& $this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $outcome['row']) === false
-		) {
+		$outcome['row'] = $this->inPlace(row: $this->wiring->restored(row: $outcome['row'], stored: $stored), stored: $stored);
+		$failed         = ($outcome['applied'] !== []
+			&& $this->store->update(schema: self::SCHEMA, id: $this->store->idOf(row: $stored), row: $outcome['row']) === false);
+		if ($failed === true) {
 			$outcome = ['row' => $stored, 'applied' => [], 'skipped' => array_merge($outcome['skipped'], $outcome['applied'])];
 		}
 
@@ -248,7 +256,33 @@ class ExampleSitePortalReloader {
 			'kept'    => $settings->differing(stored: $outcome['row']),
 			'skipped' => $outcome['skipped'],
 		];
+		if ($failed === true) {
+			$run->portalSettings['error'] = self::STORAGE_ERROR;
+		}
 	}//end keep()
+
+	/**
+	 * The row as it is written over the stored portal: in place, never as a
+	 * new portal. The stored slug and id stay whatever the declaration says,
+	 * so every portal account that points at this portal still resolves
+	 * after the reload.
+	 *
+	 * @param array<string, mixed> $row    The row about to be written.
+	 * @param array<string, mixed> $stored The stored portal.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-updates-the-portal-in-place
+	 */
+	private function inPlace(array $row, array $stored): array {
+		foreach (['id', 'uuid', 'slug'] as $identity) {
+			if (array_key_exists($identity, $stored) === true) {
+				$row[$identity] = $stored[$identity];
+			}
+		}
+
+		return $row;
+	}//end inPlace()
 
 	/**
 	 * The shipped portal settings a reload may write: the declaration without its wiring.

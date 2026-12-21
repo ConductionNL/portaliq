@@ -159,7 +159,7 @@ class ExampleSiteSetup {
 	private function reloaded(array $report, array $site): array {
 		return [
 			'status'     => self::RELOADED,
-			'ok'         => (($report['ok'] ?? false) === true),
+			'ok'         => (($report['ok'] ?? false) === true && (($report['portalSettings']['error'] ?? '') === '')),
 			'site'       => (string) ($site['id'] ?? ''),
 			'replaced'   => ($report['replaced'] ?? []),
 			'edited'     => ($report['edited'] ?? []),

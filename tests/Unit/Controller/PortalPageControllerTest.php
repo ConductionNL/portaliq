@@ -298,14 +298,14 @@ class PortalPageControllerTest extends TestCase {
 		);
 		// No logo file in this fixture, so no light logo or emblem either
 		// (site-chrome-follows-the-design).
-		$this->assertSame(['bridge' => 'public-bridge', 'fonts' => 'fonts', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $themed->site()->getParams()['themeAppSheets']);
+		$this->assertSame(['bridge' => 'public-bridge', 'fonts' => 'fonts', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => '', 'emblemInverse' => ''], $themed->site()->getParams()['themeAppSheets']);
 
 		$unthemed = $this->controller(
 			orgSlug: '',
 			portal: ['theme' => 'nosuchset'],
 			themeStylesheet: null
 		);
-		$this->assertSame(['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $unthemed->site()->getParams()['themeAppSheets']);
+		$this->assertSame(['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => '', 'emblemInverse' => ''], $unthemed->site()->getParams()['themeAppSheets']);
 	}//end testTheBridgeTravelsOnlyWithAResolvedSet()
 
 	/**

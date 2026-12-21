@@ -745,6 +745,10 @@ class PortalThemeResolverTest extends TestCase {
 		$this->assertNull($resolver->logoFileFor(theme: 'vng', variant: 'emblem-grey'));
 		file_put_contents($this->themeRoot . '/img/logos/vng-emblem-grey.svg', '<svg/>');
 		$this->assertSame('img/logos/vng-emblem-grey.svg', $resolver->logoFileFor(theme: 'vng', variant: 'emblem-grey'));
+		// The white emblem (the full-bleed sign-in lockup) the same way.
+		$this->assertNull($resolver->logoFileFor(theme: 'vng', variant: 'emblem-white'));
+		file_put_contents($this->themeRoot . '/img/logos/vng-emblem-white.svg', '<svg/>');
+		$this->assertSame('img/logos/vng-emblem-white.svg', $resolver->logoFileFor(theme: 'vng', variant: 'emblem-white'));
 		$this->assertNull($resolver->logoFileFor(theme: 'vng', variant: 'secret'));
 		$this->assertNull($resolver->logoFileFor(theme: 'vng', variant: '../vng'));
 
