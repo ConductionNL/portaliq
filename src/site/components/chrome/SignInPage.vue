@@ -28,7 +28,9 @@
 		}"
 		data-testid="site-signin-page">
 		<!-- Full bleed (panel.layout "fullBleed", board conduction/PtSignIn):
-		     the set's light logo top left, where the hex wave beats from. -->
+		     the set's light wordmark top left, beside the hex wave's origin
+		     cell, which holds the set's light emblem (as on the workplace
+		     login). -->
 		<span
 			v-if="fullBleed"
 			class="pq-signin__lockup"
@@ -453,6 +455,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import icons from '../../lib/menuIcons.js'
+import { NARROW, waveOptions } from '../../lib/signInWave.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -529,6 +532,8 @@ export default {
 		return {
 			// The mounted hex wave's handle, or null.
 			wave: null,
+			// The narrow-width query the wave's origin follows, while a wave is up.
+			narrow: null,
 			icons,
 			// Material Design Icons (Apache 2.0): information-outline, check.
 			INFO: 'M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z',
@@ -755,6 +760,26 @@ export default {
 				return
 			}
 			this.wave = mountHexWave(host, this.waveOrigin())
+			this.followNarrow()
+		},
+
+		/**
+		 * Lay the wave out again when the page crosses the narrow width, so the
+		 * origin cell (and the emblem in it) moves with the wordmark beside it.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
+		 */
+		followNarrow() {
+			const win = this.$el?.ownerDocument?.defaultView
+			if (this.narrow || !win || typeof win.matchMedia !== 'function') {
+				return
+			}
+			const query = win.matchMedia(NARROW)
+			const onChange = () => this.wave?.update(this.waveOrigin())
+			query.addEventListener?.('change', onChange)
+			this.narrow = () => query.removeEventListener?.('change', onChange)
 		},
 
 		/**
@@ -770,17 +795,23 @@ export default {
 		},
 
 		/**
-		 * The wave's origin cell: behind the logo top left in the full-bleed
-		 * layout (board conduction/SignInAnimated), else high in the panel.
+		 * The wave's origin cell: in the full-bleed layout the set's light
+		 * emblem takes that cell top left, as on the workplace login (board
+		 * conduction/SignInAnimated), at the origin the stylesheet names;
+		 * else the cell sits high in the panel.
 		 *
-		 * @return {{originX: string, originY: string}}
+		 * @return {{originX: string, originY: string, emblem?: string}}
 		 *
 		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
 		 */
 		waveOrigin() {
-			return this.fullBleed
-				? { originX: '84px', originY: '76px' }
-				: { originX: '18%', originY: '16%' }
+			const el = this.$el
+			const win = el?.ownerDocument?.defaultView
+			const style =
+				this.fullBleed && win && typeof win.getComputedStyle === 'function'
+					? win.getComputedStyle(el)
+					: null
+			return waveOptions(style, this.fullBleed)
 		},
 
 		/**
@@ -791,6 +822,8 @@ export default {
 		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		dropWave() {
+			this.narrow?.()
+			this.narrow = null
 			this.wave?.destroy()
 			this.wave = null
 		},
