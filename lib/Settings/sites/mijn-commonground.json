@@ -1368,6 +1368,13 @@
 					},
 					"yearField": "invoiceDate"
 				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"hidden": true
 			}
 		],
 		"blockNotes": [
