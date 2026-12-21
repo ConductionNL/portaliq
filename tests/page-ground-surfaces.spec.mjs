@@ -162,6 +162,25 @@ test('the side note takes the card radius and title size, by tokens only', () =>
 	}
 })
 
+test('the tint note widget may be the set tint card, by tokens only', () => {
+	const note = read('src/site/widgets/nlNote/NlNote.vue')
+	const at = note.indexOf('.nl-note-block--tint {')
+	const rule = note.slice(at, note.indexOf('\n}', at))
+	for (const token of [
+		'--nldesign-website-note-tint-padding',
+		'--nldesign-website-note-tint-border-width, 0',
+		'--nldesign-website-note-tint-border-radius, 0',
+		'--nldesign-website-note-tint-background',
+	]) {
+		assert.ok(rule.includes(token), token)
+	}
+	assert.match(note, /--nldesign-website-note-tint-title-font-size, 18px/)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+		.portal.tokens
+	assert.equal(tokens['--nldesign-website-note-tint-border-radius'], '12px')
+	assert.equal(tokens['--nldesign-website-note-tint-title-font-size'], '16px')
+})
+
 test('a page that holds only its aside is one column', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	const at = page.indexOf('hasAside() {')
