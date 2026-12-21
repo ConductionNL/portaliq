@@ -1425,7 +1425,12 @@
 				"apartFields": [
 					"relations"
 				],
-				"place": "aside"
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt"
+				]
 			}
 		],
 		"blockNotes": [

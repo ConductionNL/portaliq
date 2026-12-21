@@ -102,5 +102,10 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 		],
 	)
 	assert.equal(head.trailCurrent, '{reference}')
+
+	// The card leaves out what the page already says: the title is the
+	// page's h1, the reporter stands in the head's intro.
+	const card = laid.blocks.find((block) => block.type === 'detail')
+	assert.deepEqual(card.omit, ['title', 'reporterName', 'firstResponseAt'])
 	assert.equal(head.back, false)
 })
