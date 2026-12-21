@@ -1,6 +1,10 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Link to the row": "Link naar de rij",
+        "Links to the row per language": "Links naar de rij per taal",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "Bij een collectieblok dat als `nextStep` getekend wordt: de link onder de kaart die de rij opent, zoals \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "De link onder een kaart met de volgende stap per paginataal, met de taalcode als sleutel.",
         "Counted sentence": "Getelde zin",
         "Counted sentences": "Getelde zinnen",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "Het deel van het tabblad in de regel boven de tabbladen, {count} het aantal rijen, zoals {count} open. Weggelaten zolang het tabblad geen rij heeft.",
@@ -4755,8 +4759,6 @@ OC.L10N.register(
         "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.": "Verdeelt een collectietabel over pagina's (bord conduction/PtTickets): `size` rijen per pagina, van 2 tot 100, en de regel onder de tabel, {from}, {to} en {total} de getallen, per taal in `lines`.",
         "Paging": "Pagina's",
         "Rows per page": "Rijen per pagina",
-        "Sentence": "Zin",
-        "Sentences": "Zinnen",
         "The line under the table per language code.": "De regel onder de tabel per taalcode.",
         "The otherwise sentence per language code.": "De anders-zin per taalcode.",
         "The rows' field that flags a row, such as agreement.state.": "Het veld dat een rij markeert, zoals agreement.state.",

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Link to the row": "Link to the row",
+        "Links to the row per language": "Links to the row per language",
+        "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".",
+        "The link under a next-step card per page language, keyed by language code.": "The link under a next-step card per page language, keyed by language code.",
         "Counted sentence": "Counted sentence",
         "Counted sentences": "Counted sentences",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.",
