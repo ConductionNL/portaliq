@@ -15,3 +15,10 @@ heading-2 measure (32px): one or two steps too large, and not equal to each othe
 
 Other boards draw their card titles at other sizes (conduction/PtHome, kvk/PtHome), so this is a set's
 choice, not a new default.
+
+## Also: the greeting and its eyebrow
+Same board: the greeting is 32px (ours took heading-1, 36px) and the eyebrow "OVERZICHT" is 12px, 800,
+0.12em, capitals, in #006b99 (ours: the muted date line). The greeting's size token
+`--nldesign-website-account-greeting-font-size` was read only on a band greeting; it is now read on every
+greeting (fallback heading-1, unchanged). The eyebrow gets `--nldesign-website-account-greeting-eyebrow-color`
+(fallback the date line's muted colour). mijn-commonground sets both plus the existing eyebrow tokens.
