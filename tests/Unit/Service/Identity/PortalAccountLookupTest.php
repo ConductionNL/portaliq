@@ -215,4 +215,33 @@ class PortalAccountLookupTest extends TestCase {
 		$this->assertNull($lookup->identifierOf(['uuid' => '']));
 
 	}//end testIdentifierOfReadsTheIdWhereverOpenRegisterPutIt()
+
+	/**
+	 * Open invitations of a client organisation: only its own pending rows count.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function testOpenInvitationsCountsOnlyThePendingRowsOfThatClientOrganisation(): void {
+		$this->rows = [
+			['clientOrganisation' => 'co-1', 'status' => 'pending'],
+			['clientOrganisation' => 'co-1', 'status' => 'pending'],
+			['clientOrganisation' => 'co-1', 'status' => 'active'],
+			['clientOrganisation' => 'co-2', 'status' => 'pending'],
+			['status' => 'pending'],
+		];
+		$lookup = new PortalAccountLookup(reader: $this->reader());
+
+		$this->assertSame(2, $lookup->openInvitations(clientOrganisation: 'co-1', organisation: 'org-1'));
+		$this->assertSame('clientOrganisation', $this->calls[0]['scopeField']);
+		$this->assertSame('co-1', $this->calls[0]['subjectRef']);
+		$this->assertSame('org-1', $this->calls[0]['organisation']);
+		$this->assertSame(500, $this->calls[0]['limit']);
+	}//end testOpenInvitationsCountsOnlyThePendingRowsOfThatClientOrganisation()
+
+	public function testOpenInvitationsAsksNothingWithoutAClientOrganisation(): void {
+		$lookup = new PortalAccountLookup(reader: $this->reader());
+
+		$this->assertSame(0, $lookup->openInvitations(clientOrganisation: '', organisation: 'org-1'));
+		$this->assertSame([], $this->calls);
+	}//end testOpenInvitationsAsksNothingWithoutAClientOrganisation()
 }//end class
