@@ -57,8 +57,8 @@ class PortalBlockLayoutMessagesTest extends TestCase {
 			]
 		);
 
-		$this->assertTrue($layout[0]['askOpen']);
-		$this->assertTrue($layout[0]['oldestFirst']);
+		$this->assertTrue(condition: $layout[0]['askOpen']);
+		$this->assertTrue(condition: $layout[0]['oldestFirst']);
 		$this->assertSame(expected: 'Je antwoord', actual: $layout[0]['askLabel']);
 		$this->assertSame(expected: ['en' => 'Your reply'], actual: $layout[0]['askLabels']);
 	}//end testAMessagesBlockKeepsItsConversationKeys()
@@ -73,15 +73,32 @@ class PortalBlockLayoutMessagesTest extends TestCase {
 	public function testOnlyTrueOnAMessagesBlockIsKept(): void {
 		$layout = (new PortalBlockLayout())->project(
 			layout: [
-				['type' => 'messages', 'collection' => 'clientRequests', 'askOpen' => 'yes', 'oldestFirst' => 1, 'askLabel' => '  '],
-				['type' => 'detail', 'collection' => 'clientRequests', 'askOpen' => true, 'oldestFirst' => true, 'askLabel' => 'Je antwoord'],
+				[
+					'type'        => 'messages',
+					'collection'  => 'clientRequests',
+					'app'         => 'pipelinq',
+					'place'       => 'main',
+					'askOpen'     => 'yes',
+					'oldestFirst' => 1,
+					'askLabel'    => '  ',
+				],
+				[
+					'type'        => 'detail',
+					'collection'  => 'clientRequests',
+					'app'         => 'pipelinq',
+					'place'       => 'main',
+					'askOpen'     => true,
+					'oldestFirst' => true,
+					'askLabel'    => 'Je antwoord',
+				],
 			]
 		);
 
+		$this->assertCount(expectedCount: 2, haystack: $layout);
 		foreach ($layout as $entry) {
-			$this->assertArrayNotHasKey('askOpen', $entry);
-			$this->assertArrayNotHasKey('oldestFirst', $entry);
-			$this->assertArrayNotHasKey('askLabel', $entry);
+			$this->assertArrayNotHasKey(key: 'askOpen', array: $entry);
+			$this->assertArrayNotHasKey(key: 'oldestFirst', array: $entry);
+			$this->assertArrayNotHasKey(key: 'askLabel', array: $entry);
 		}
 	}//end testOnlyTrueOnAMessagesBlockIsKept()
 }//end class
