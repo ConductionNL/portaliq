@@ -417,7 +417,7 @@ function figureKey(figure, i) {
  * @param {Array<object>} rows The source's rows.
  * @return {Array<object>} The matching rows.
  */
-function matchingRows(source, rows) {
+export function matchingRows(source, rows) {
 	if (!source.where) {
 		return rows
 	}

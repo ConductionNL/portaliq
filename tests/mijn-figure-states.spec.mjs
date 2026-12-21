@@ -147,3 +147,130 @@ test('rules without a state or of an unknown shape are left out; a bound needs a
 	)
 	assert.equal(ruleStateOf([], { source: { field: '' }, rows: [] }), null)
 })
+
+// The status line under the greeting (board conduction/PtHome).
+const statusLine = [
+	[
+		{
+			source: {
+				app: 'stackiq',
+				collection: 'availability',
+				field: 'uptimePercent',
+				aggregate: 'mean',
+			},
+			when: [
+				{
+					text: 'je omgeving draait',
+					texts: { en: 'your environment is running' },
+					atLeast: 99.5,
+				},
+				{ text: 'je omgeving had storing', atLeast: 0 },
+			],
+		},
+	],
+	[
+		{
+			source: {
+				app: 'pipelinq',
+				collection: 'clientRequests',
+				where: { field: 'status', in: ['awaiting_customer'] },
+			},
+			when: [
+				{
+					text: 'één ticket wacht op je antwoord',
+					texts: { en: 'one ticket waits for your answer' },
+					atLeast: 1,
+					atMost: 1,
+				},
+				{ text: '{count} tickets wachten op je antwoord', atLeast: 2 },
+			],
+		},
+		{
+			source: {
+				app: 'shillinq',
+				collection: 'salesInvoices',
+				where: { field: 'lifecycleState', in: ['issued', 'overdue'] },
+			},
+			inMonth: 'dueDate',
+			when: [
+				{
+					text: 'één factuur vervalt deze maand',
+					texts: { en: 'one invoice falls due this month' },
+					atLeast: 1,
+					atMost: 1,
+				},
+				{ text: '{count} facturen vervallen deze maand', atLeast: 2 },
+			],
+		},
+	],
+]
+
+const statusRows = {
+	'stackiq:availability': [{ uptimePercent: 99.97 }, { uptimePercent: 99.95 }],
+	'pipelinq:clientRequests': [{ status: 'awaiting_customer' }, { status: 'open' }],
+	'shillinq:salesInvoices': [
+		{ lifecycleState: 'issued', dueDate: '2026-12-20' },
+		{ lifecycleState: 'issued', dueDate: '2027-01-15' },
+		{ lifecycleState: 'paid', dueDate: '2026-12-05' },
+	],
+}
+
+const december = new Date('2026-12-14T09:00:00')
+
+test('the status line says what the rows hold, in sentences, "Eén" at a sentence start', async () => {
+	const { statusLineIn, statusLineOf, statusLineSources } =
+		await import('../src/site/components/mijn/statusLine.js')
+	const sentences = statusLineIn(statusLine, 'nl')
+	assert.equal(statusLineSources(sentences).length, 3)
+	assert.equal(
+		statusLineOf(sentences, {
+			rowsBySource: statusRows,
+			locale: 'nl',
+			now: december,
+		}),
+		'Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand.',
+	)
+	assert.equal(
+		statusLineOf(statusLineIn(statusLine, 'en'), {
+			rowsBySource: statusRows,
+			locale: 'en',
+			now: december,
+		}),
+		'Your environment is running. One ticket waits for your answer and one invoice falls due this month.',
+	)
+})
+
+test('the status line counts with {count} and leaves out what it cannot say', async () => {
+	const { statusLineIn, statusLineOf } =
+		await import('../src/site/components/mijn/statusLine.js')
+	const sentences = statusLineIn(statusLine, 'nl')
+	const rows = {
+		'stackiq:availability': 'failed',
+		'pipelinq:clientRequests': [
+			{ status: 'awaiting_customer' },
+			{ status: 'awaiting_customer' },
+		],
+		'shillinq:salesInvoices': [
+			{ lifecycleState: 'issued', dueDate: '2027-02-01' },
+		],
+	}
+	assert.equal(
+		statusLineOf(sentences, { rowsBySource: rows, locale: 'nl', now: december }),
+		'2 tickets wachten op je antwoord.',
+	)
+	assert.equal(
+		statusLineOf(sentences, { rowsBySource: {}, locale: 'nl', now: december }),
+		'',
+	)
+	assert.deepEqual(
+		statusLineIn(
+			[
+				[{ source: { app: 'a' }, when: [{ text: 'x' }] }],
+				'x',
+				[{ source: { app: 'a', collection: 'b' }, when: [] }],
+			],
+			'nl',
+		),
+		[],
+	)
+})

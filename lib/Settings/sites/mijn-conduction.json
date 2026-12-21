@@ -881,7 +881,96 @@
 				"eyebrow": "{organisationName} · klant sinds {clientSince}",
 				"eyebrows": {
 					"en": "{organisationName} · client since {clientSince}"
-				}
+				},
+				"statusLine": [
+					[
+						{
+							"source": {
+								"app": "stackiq",
+								"collection": "clientEnvironmentAvailability",
+								"field": "uptimePercent",
+								"aggregate": "mean"
+							},
+							"when": [
+								{
+									"text": "je omgeving draait",
+									"texts": {
+										"en": "your environment is running"
+									},
+									"atLeast": 99.5
+								},
+								{
+									"text": "je omgeving had de afgelopen tijd een storing",
+									"texts": {
+										"en": "your environment had an outage recently"
+									}
+								}
+							]
+						}
+					],
+					[
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "clientRequests",
+								"where": {
+									"field": "status",
+									"in": [
+										"awaiting_customer"
+									]
+								}
+							},
+							"when": [
+								{
+									"text": "één ticket wacht op je antwoord",
+									"texts": {
+										"en": "one ticket waits for your answer"
+									},
+									"atLeast": 1,
+									"atMost": 1
+								},
+								{
+									"text": "{count} tickets wachten op je antwoord",
+									"texts": {
+										"en": "{count} tickets wait for your answer"
+									},
+									"atLeast": 2
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "shillinq",
+								"collection": "salesInvoices",
+								"where": {
+									"field": "lifecycleState",
+									"in": [
+										"issued",
+										"overdue"
+									]
+								}
+							},
+							"inMonth": "dueDate",
+							"when": [
+								{
+									"text": "één factuur vervalt deze maand",
+									"texts": {
+										"en": "one invoice falls due this month"
+									},
+									"atLeast": 1,
+									"atMost": 1
+								},
+								{
+									"text": "{count} facturen vervallen deze maand",
+									"texts": {
+										"en": "{count} invoices fall due this month"
+									},
+									"atLeast": 2
+								}
+							]
+						}
+					]
+				]
 			},
 			{
 				"type": "figures",

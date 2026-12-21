@@ -52,9 +52,9 @@ class PortalOverviewFigureStates {
 	private const MAX_VALUES = 20;
 
 	/**
-	 * A field a `some` test reads: identifiers joined by dots (`agreement.state`).
+	 * A field a `some` test or a clause's `inMonth` reads: identifiers joined by dots (`agreement.state`).
 	 */
-	private const FIELD_PATTERN = '/^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9_-]{1,64}){0,3}$/';
+	public const FIELD_PATTERN = '/^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9_-]{1,64}){0,3}$/';
 
 	/**
 	 * A figure's `stateTone` and `stateWhen`, each only when it is valid.
@@ -66,7 +66,7 @@ class PortalOverviewFigureStates {
 	 *
 	 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-figure-names-its-state-from-its-own-rows
 	 */
-	public function of(array $figure, PortalOverviewFigures $texts): array {
+	public function project(array $figure, PortalOverviewFigures $texts): array {
 		$out  = [];
 		$tone = $this->tone(value: ($figure['stateTone'] ?? null));
 		if ($tone !== '') {
@@ -79,24 +79,28 @@ class PortalOverviewFigureStates {
 		}
 
 		return $out;
-	}//end of()
+	}//end project()
 
 	/**
-	 * The rules that name a state, in order, at most MAX_RULES.
+	 * The rules that name a state (or, for a status line clause, a text), in
+	 * order, at most MAX_RULES.
 	 *
-	 * @param mixed                 $rules The declared `stateWhen`.
+	 * @param mixed                 $rules The declared rules.
 	 * @param PortalOverviewFigures $texts The overview's text rules.
+	 * @param string                $field The key of the wording a rule names: `state`, or `text` for a clause.
 	 *
 	 * @return list<array<string, mixed>> The rules.
+	 *
+	 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-figure-names-its-state-from-its-own-rows
 	 */
-	private function rules(mixed $rules, PortalOverviewFigures $texts): array {
+	public function rules(mixed $rules, PortalOverviewFigures $texts, string $field='state'): array {
 		if (is_array($rules) === false || array_is_list($rules) === false) {
 			return [];
 		}
 
 		$out = [];
 		foreach ($rules as $rule) {
-			$one = $this->rule(rule: $rule, texts: $texts);
+			$one = $this->rule(rule: $rule, texts: $texts, field: $field);
 			if ($one !== null) {
 				$out[] = $one;
 			}
@@ -114,16 +118,17 @@ class PortalOverviewFigureStates {
 	 *
 	 * @param mixed                 $rule  The declared rule.
 	 * @param PortalOverviewFigures $texts The overview's text rules.
+	 * @param string                $field The key of the wording the rule names.
 	 *
 	 * @return array<string, mixed>|null The rule.
 	 */
-	private function rule(mixed $rule, PortalOverviewFigures $texts): ?array {
+	private function rule(mixed $rule, PortalOverviewFigures $texts, string $field): ?array {
 		if (is_array($rule) === false) {
 			return null;
 		}
 
-		$state = $texts->wording(entry: $rule, field: 'state');
-		if (isset($state['state']) === false) {
+		$state = $texts->wording(entry: $rule, field: $field);
+		if (isset($state[$field]) === false) {
 			return null;
 		}
 
@@ -154,8 +159,10 @@ class PortalOverviewFigureStates {
 	 * @param mixed $some The declared test.
 	 *
 	 * @return array<string, mixed>|null The test.
+	 *
+	 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-figure-names-its-state-from-its-own-rows
 	 */
-	private function some(mixed $some): ?array {
+	public function some(mixed $some): ?array {
 		if (is_array($some) === false || is_array(($some['in'] ?? null)) === false) {
 			return null;
 		}

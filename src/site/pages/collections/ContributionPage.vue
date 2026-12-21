@@ -295,6 +295,12 @@
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
 						:organisation="greetingOrganisation"
+						:api="api"
+						:contributions="
+							Array.isArray(contributions)
+								? contributions
+								: contributions?.contributions || []
+						"
 						:t="tr"
 						:locale="lang"
 						@navigate="$emit('navigate', $event)">

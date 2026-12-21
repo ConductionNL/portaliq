@@ -167,7 +167,12 @@ class PortalOverview {
 			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
 			'figures' => $this->figures->onBlock(one: $one, block: $block),
 			// The line over the greeting, instead of today's date (board conduction/PtHome).
-			'greeting' => [...$one, ...$this->figures->wording(entry: $block, field: 'eyebrow')],
+			'greeting' => [
+				...$one,
+				...$this->figures->wording(entry: $block, field: 'eyebrow'),
+				// The status line said from the client's rows (board conduction/PtHome).
+				...(new PortalOverviewStatusLine(figures: $this->figures))->project(block: $block),
+			],
 			default   => $one,
 		};
 	}//end block()

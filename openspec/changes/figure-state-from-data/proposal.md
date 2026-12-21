@@ -12,6 +12,8 @@ Board conduction/PtHome puts a state chip with a coloured mark beside every key 
 - Site: `figureStates.js` evaluates the rules over the rows that match the figure's `where`; `FiguresBlock` colours the mark by tone.
 - mijn-conduction: uptime (Alles werkt from 99,5%, else Let op), tickets (Buiten afspraak when an open ticket is breached, else Binnen afspraak), invoices (Vervallen when one is overdue, else Open), next update (Gepland, neutral).
 
+- A greeting block MAY declare `statusLine`: sentences of clauses, each reading a source like a key figure (optionally only rows dated this month, `inMonth`) and saying the text of its first `when` rule that holds (`{count}` = the tested number). Server: `PortalOverviewStatusLine`; site: `statusLine.js`, `GreetingBlock` reads the sources through the api it is now given. mijn-conduction: "Je omgeving draait. Eén ticket wacht op je antwoord en één factuur vervalt deze maand."
+
 ## Impact
 
 Portal-level field: `overview` on an installed mijn-conduction portal (a site reload does not apply it).
