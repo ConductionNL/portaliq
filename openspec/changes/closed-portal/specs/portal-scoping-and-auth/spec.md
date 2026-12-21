@@ -83,7 +83,15 @@ only a quiet ground (no site header, no site footer, no loading line) until the 
 the route and the sign-in have loaded, so a visitor sees one first paint and one final layout:
 the sign-in when signed out, the signed-in page when signed in. A signed-out visitor of a closed
 portal SHALL NOT cause the glossary, contributions or editing-context reads; they are read once a
-session exists.
+session exists. The quiet ground SHALL be the sign-in's own ground from the document's first frame:
+the server names it on the document before any script runs (the panel's colour when the sign-in
+fills the page with its panel, the sign-in ground otherwise), and the skip link stays off screen
+until it has focus, also before the stylesheets have applied.
+
+#### Scenario: a closed portal's first frame is its sign-in's ground
+- **GIVEN** the portal `mijn-conduction` with `closed: true` and a full-bleed sign-in panel
+- **WHEN** a signed-out visitor opens `/`
+- **THEN** no white or light frame and no bare skip link is on screen before the sign-in; every frame stands on the panel's colour
 
 #### Scenario: a signed-out visitor opens a closed portal
 - **GIVEN** the portal `mijn-conduction` with `closed: true`

@@ -4848,7 +4848,9 @@
         "The lowest number the rule holds for, inclusive.": "Het laagste getal waarvoor de regel geldt, inclusief.",
         "The number the rule stops at, exclusive.": "Het getal waarbij de regel stopt, exclusief.",
         "The state per language.": "De status per taal.",
-        "The state while the rule holds, such as Bijna vol or {value} actief.": "De status zolang de regel geldt, zoals Bijna vol of {value} actief."
+        "The state while the rule holds, such as Bijna vol or {value} actief.": "De status zolang de regel geldt, zoals Bijna vol of {value} actief.",
+        "Words per value": "Woorden per waarde",
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

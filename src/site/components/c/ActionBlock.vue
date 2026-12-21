@@ -15,7 +15,11 @@
 		     (`behindButton`, board conduction/PtTickets 'Nieuw ticket'); its
 		     cancel then closes it again instead of leaving the page. -->
 		<template v-if="isForm || isEndpointForm">
-			<div v-if="block.behindButton" class="pq-action-button">
+			<!-- A head button that names the same action opens it instead: then
+			     the block draws no button of its own, only the form once opened. -->
+			<div
+				v-if="block.behindButton && !block.headOpens"
+				class="pq-action-button">
 				<button
 					ref="opener"
 					type="button"

@@ -442,6 +442,10 @@ function applyColumns({ changed, entry }) {
 	if (columns.length > 0) {
 		changed.columns = columns
 	}
+	const words = blockValueLabelsIn(entry.valueLabels)
+	if (words) {
+		changed.valueLabels = words
+	}
 }
 
 /**
@@ -803,6 +807,84 @@ export function columnsPicked(collection, columns) {
 		.map((name) => collection.columns.find((column) => column?.field === name))
 		.filter(Boolean)
 	return picked.length > 0 ? { ...collection, columns: picked } : collection
+}
+
+/**
+ * A block's own words per stored value, by field: `{priority: {urgent: 'P1'}}`
+ * (board conduction/PtTickets reads priorities as P1 to P4). Only plain field
+ * names with string words are kept; null when none is left.
+ *
+ * @param {unknown} raw The block's `valueLabels`.
+ * @return {Record<string, Record<string, string>>|null} The words by field.
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ */
+export function blockValueLabelsIn(raw) {
+	if (!isPlainObject(raw)) {
+		return null
+	}
+	const out = {}
+	for (const field of omittedFields(Object.keys(raw))) {
+		const words = wordsOf(raw[field])
+		if (words) {
+			out[field] = words
+		}
+	}
+	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * A map of value to non-blank word, or null when none is left.
+ *
+ * @param {unknown} map The words.
+ * @return {Record<string, string>|null} The words.
+ */
+function wordsOf(map) {
+	if (!isPlainObject(map)) {
+		return null
+	}
+	const words = Object.entries(map)
+		.filter(([, word]) => typeof word === 'string' && word.trim() !== '')
+		.slice(0, 50)
+	return words.length > 0 ? Object.fromEntries(words) : null
+}
+
+/**
+ * The collection a table block draws with the block's own words per value
+ * laid over the app's: on the column and on the field config, so the cell,
+ * the filter choices and the card read the same word.
+ *
+ * @param {object|null} collection The collection.
+ * @param {unknown} raw The block's `valueLabels`.
+ * @return {object|null} The collection, or a copy with the block's words.
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+ */
+export function valueLabelsWorded(collection, raw) {
+	const words = blockValueLabelsIn(raw)
+	if (!collection || !words) {
+		return collection
+	}
+	const columns = Array.isArray(collection.columns)
+		? collection.columns.map((column) => withWords(column, words[column?.field]))
+		: collection.columns
+	const fieldConfigs = { ...(collection.fieldConfigs || {}) }
+	for (const [field, own] of Object.entries(words)) {
+		fieldConfigs[field] = withWords(fieldConfigs[field] || {}, own)
+	}
+	return { ...collection, columns, fieldConfigs }
+}
+
+/**
+ * A column or field config with the block's words laid over its own.
+ *
+ * @param {object|null} part The column or field config.
+ * @param {Record<string, string>|undefined} own The block's words for its field.
+ * @return {object|null} The part.
+ */
+function withWords(part, own) {
+	if (!part || !own) {
+		return part
+	}
+	return { ...part, valueLabels: { ...(part.valueLabels || {}), ...own } }
 }
 
 /**

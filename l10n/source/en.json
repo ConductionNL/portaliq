@@ -4690,7 +4690,9 @@
         "The lowest number the rule holds for, inclusive.": "The lowest number the rule holds for, inclusive.",
         "The number the rule stops at, exclusive.": "The number the rule stops at, exclusive.",
         "The state per language.": "The state per language.",
-        "The state while the rule holds, such as Bijna vol or {value} actief.": "The state while the rule holds, such as Bijna vol or {value} actief."
+        "The state while the rule holds, such as Bijna vol or {value} actief.": "The state while the rule holds, such as Bijna vol or {value} actief.",
+        "Words per value": "Words per value",
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
