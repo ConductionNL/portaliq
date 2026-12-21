@@ -105,20 +105,17 @@ class PortalBlockLayoutColumns {
 
 		$column = array_merge(
 			['field' => $item['field']],
-			$this->words(item: $item),
+			$this->wordAndWords(item: $item, one: 'label', many: 'labels', max: 80),
 			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
 			$this->itemField(item: $item)
 		);
-		if (($column['render'] ?? null) !== 'open') {
-			return $column;
-		}
 
 		return $this->openWord(column: $column, item: $item);
 	}//end column()
 
 	/**
-	 * An `open` column with the one word it draws in every row (board
-	 * commonground/PtInvoices "pdf · UBL"); without a word it reads as text.
+	 * The column, and for an `open` column the one word it draws in every row
+	 * (board commonground/PtInvoices "pdf · UBL"); without a word it reads as text.
 	 *
 	 * @param array<string, mixed> $column The column kept so far.
 	 * @param array<string, mixed> $item   The stored column.
@@ -128,28 +125,17 @@ class PortalBlockLayoutColumns {
 	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
 	 */
 	private function openWord(array $column, array $item): array {
-		$word = mb_substr($this->text(value: ($item['word'] ?? null)), 0, 40);
-		if ($word !== '') {
-			$column['word'] = $word;
+		if (($column['render'] ?? null) !== 'open') {
+			return $column;
 		}
 
-		$words = [];
-		foreach ((array) ($item['words'] ?? []) as $lang => $text) {
-			$text = mb_substr($this->text(value: $text), 0, 40);
-			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
-				$words[$lang] = $text;
-			}
-		}
-
-		if ($words !== []) {
-			$column['words'] = $words;
-		}
-
-		if ($word === '' && $words === []) {
+		$words = $this->wordAndWords(item: $item, one: 'word', many: 'words', max: 40);
+		if ($words === []) {
 			unset($column['render']);
+			return $column;
 		}
 
-		return $column;
+		return array_merge($column, $words);
 	}//end openWord()
 
 	/**
@@ -173,33 +159,38 @@ class PortalBlockLayoutColumns {
 	}//end fieldOf()
 
 	/**
-	 * The heading and the headings per language, non-blank and at most 80 characters.
+	 * A text and its texts per language, non-blank and at most `$max`
+	 * characters: a column's heading (`label`, `labels`) or an open column's
+	 * word (`word`, `words`).
 	 *
 	 * @param array<string, mixed> $item The stored column.
+	 * @param string               $one  The key of the text.
+	 * @param string               $many The key of the texts per language.
+	 * @param int                  $max  The longest text kept.
 	 *
-	 * @return array<string, mixed> `label` and `labels`, each only when kept.
+	 * @return array<string, mixed> The text and the texts, each only when kept.
 	 */
-	private function words(array $item): array {
-		$out   = [];
-		$label = $this->text(value: ($item['label'] ?? null));
-		if ($label !== '') {
-			$out['label'] = $label;
+	private function wordAndWords(array $item, string $one, string $many, int $max): array {
+		$out  = [];
+		$text = $this->text(value: ($item[$one] ?? null), max: $max);
+		if ($text !== '') {
+			$out[$one] = $text;
 		}
 
-		$labels = [];
-		foreach ((array) ($item['labels'] ?? []) as $lang => $word) {
-			$text = $this->text(value: $word);
-			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
-				$labels[$lang] = $text;
+		$texts = [];
+		foreach ((array) ($item[$many] ?? []) as $lang => $word) {
+			$word = $this->text(value: $word, max: $max);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $word !== '') {
+				$texts[$lang] = $word;
 			}
 		}
 
-		if ($labels !== []) {
-			$out['labels'] = $labels;
+		if ($texts !== []) {
+			$out[$many] = $texts;
 		}
 
 		return $out;
-	}//end words()
+	}//end wordAndWords()
 
 	/**
 	 * A value when it is one of the allowed words.
@@ -235,17 +226,18 @@ class PortalBlockLayoutColumns {
 	}//end itemField()
 
 	/**
-	 * A trimmed string of at most 80 characters, or ''.
+	 * A trimmed string of at most `$max` characters, or ''.
 	 *
 	 * @param mixed $value The value.
+	 * @param int   $max   The longest text kept.
 	 *
 	 * @return string The text.
 	 */
-	private function text(mixed $value): string {
+	private function text(mixed $value, int $max=80): string {
 		if (is_string($value) === false) {
 			return '';
 		}
 
-		return mb_substr(trim($value), 0, 80);
+		return mb_substr(trim($value), 0, $max);
 	}//end text()
 }//end class

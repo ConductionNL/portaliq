@@ -936,22 +936,34 @@ function ownColumnOf(item, locale) {
 	if (OWN_COLUMN_RENDERS.has(item.render)) {
 		column.render = item.render
 	}
-	if (column.render === 'open') {
-		// A column that opens its row draws one word, never the field.
-		const word = ownColumnWord(item, locale)
-		if (word === '') {
-			delete column.render
-		} else {
-			column.word = word
-		}
-	}
 	if (
 		typeof item.itemField === 'string'
 		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(item.itemField)
 	) {
 		column.itemField = item.itemField
 	}
-	return column
+	return withOpenWord(column, ownColumnWord(item, locale))
+}
+
+/**
+ * The column, and for an `open` column the one word it draws in every row;
+ * without a word it reads as text.
+ *
+ * @param {object} column The column kept so far.
+ * @param {string} word The column's word in the page language, or ''.
+ * @return {object} The column.
+ * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ */
+function withOpenWord(column, word) {
+	if (column.render !== 'open') {
+		return column
+	}
+	if (word === '') {
+		const rest = { ...column }
+		delete rest.render
+		return rest
+	}
+	return { ...column, word }
 }
 
 /**
