@@ -541,8 +541,42 @@ class PortalThemeResolverTest extends TestCase {
 		$this->assertSame('thematiq.font.css', (new PortalThemeResolver(appManager: $appManager))->fontStylesheetRoute());
 
 		$template = (string)file_get_contents(__DIR__ . '/../../../templates/parts/site-stylesheets.php');
-		$this->assertMatchesRegularExpression('/fontStylesheetRoute\(\);\s*if \(\$fontRoute !== null\) \{\s*\$stylesheets\[\] = \$url->linkToRoute\(\$fontRoute\);/', $template);
+		$this->assertMatchesRegularExpression('/if \(\$fontRoute !== null && \$fontVersion !== null\) \{\s*\$fontHref = \$url->linkToRoute\(\$fontRoute\);/', $template);
 	}//end testTheUploadedFontsStylesheetIsLinkedOnlyWhenTheThemeAppHasOne()
+
+
+	/**
+	 * The font stylesheet is linked only when the theme app has a font, and
+	 * then with its font revision, as the theme app links it itself: an
+	 * unversioned link to an `immutable` answer kept stale faces, and a theme
+	 * app without fonts made every first visit wait on an empty sheet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
+	 */
+	public function testTheFontStylesheetIsVersionedAndSkippedWithoutFonts(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
+		$settings = [];
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willReturnCallback(
+			static function (string $app, string $key, string $default) use (&$settings): string {
+				return ($app === 'thematiq' && array_key_exists($key, $settings) === true) ? $settings[$key] : $default;
+			}
+		);
+		$resolver = new PortalThemeResolver(appManager: $appManager, config: $config);
+
+		$this->assertNull(actual: $resolver->fontStylesheetVersion(), message: 'no font configured: nothing to link');
+
+		$settings = ['custom_fonts' => '{"custom-a":{"name":"A","role":"body"}}', 'custom_fonts_rev' => '7'];
+		$this->assertSame(expected: '7', actual: $resolver->fontStylesheetVersion(), message: 'an upload: linked with its revision');
+
+		$settings = ['library_font_roles' => '{"heading":"Source Sans 3"}'];
+		$this->assertSame(expected: '0', actual: $resolver->fontStylesheetVersion(), message: 'a library font alone counts as a font');
+
+		$this->assertSame(expected: '', actual: (new PortalThemeResolver(appManager: $appManager))->fontStylesheetVersion(), message: 'no settings to read: linked as before');
+	}//end testTheFontStylesheetIsVersionedAndSkippedWithoutFonts()
 
 
 	/**

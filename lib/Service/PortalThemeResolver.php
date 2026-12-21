@@ -483,6 +483,44 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	}//end fontStylesheetRoute()
 
 	/**
+	 * The version to link the theme app's font stylesheet with, or null when
+	 * the theme app has no font configured and the stylesheet would be empty.
+	 *
+	 * The theme app links its own font stylesheet the same way: only when it
+	 * has a font, with its font revision as `?v=` (thematiq
+	 * CssInjectionService). The route answers `immutable` for a year, so an
+	 * unversioned link keeps a returning visitor on the faces of their first
+	 * visit after an upload, and a theme app without fonts still made every
+	 * first visit wait on a render-blocking request to a dynamic route
+	 * (~1.1 s on a closed portal's sign-in, perf-portaliq, 21 Dec 2026).
+	 * Read from the theme app's own settings, as the dark-variants switch is;
+	 * '' (link as before, unversioned) when no settings can be read.
+	 *
+	 * @return string|null The revision, '' when unknown, null to link nothing.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
+	 */
+	public function fontStylesheetVersion(): ?string {
+		$id = $this->themeAppId();
+		if ($id === null || $this->config === null) {
+			return '';
+		}
+
+		try {
+			$uploaded = json_decode($this->config->getAppValue($id, 'custom_fonts', '{}'), true);
+			$assigned = json_decode($this->config->getAppValue($id, 'library_font_roles', '{}'), true);
+			if (empty($uploaded) === true && empty($assigned) === true) {
+				return null;
+			}
+
+			return $this->config->getAppValue($id, 'custom_fonts_rev', '0');
+		} catch (\Throwable) {
+			// Unreadable settings must not hide fonts that may exist.
+			return '';
+		}
+	}//end fontStylesheetVersion()
+
+	/**
 	 * The token values a resolvable set declares, for the contrast check.
 	 *
 	 * Read from the set's token file, the only place that says what colour
