@@ -1106,6 +1106,35 @@ export default {
 	background: var(--nldesign-website-overview-card-background, transparent);
 }
 
+/*
+ * The card's title takes the card's own type size (board conduction/PtHome:
+ * 16/19.2 on every overview card; commonground/PtStart: 20/24), where the
+ * blocks draw a heading-2 or heading-3 of the page scale. Each falls back to
+ * what the utrecht heading class itself reads, so a set without the tokens
+ * draws the titles as before.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-2-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 /* A widget that draws its own surface (board commonground/PtStart "Volgende
    update") fills the card, so the card itself stays bare. */
 .pq-mijn-home__overview-columns
