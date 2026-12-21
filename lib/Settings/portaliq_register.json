@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.225.0"
+        "version": "0.227.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.225.0",
+                "version": "0.227.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.108.0",
+                "version": "0.110.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3872,12 +3872,55 @@
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site.",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
                                 "eyebrow": { "type": "string" },
                                 "lede": { "type": "string" },
+                                "filledTitle": {
+                                    "oneOf": [
+                                        { "type": "string" },
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                    ],
+                                    "title": "Title filled from own rows",
+                                    "description": "A title template with {field} placeholders, filled from the first row of each collection under rows (an earlier collection wins a field both carry); a sentence naming an empty field is left out, and without any the page keeps its menu label. A list is tried in order: an alternative counts when all its sentences filled, the last one also in part. Board commonground/PtInvoices: [€ {valuePerInterval} per maand, {allPaid}; € {valuePerInterval} per maand]."
+                                },
+                                "filledLede": {
+                                    "oneOf": [
+                                        { "type": "string" },
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                    ],
+                                    "title": "Lede filled from own rows",
+                                    "description": "A lede template filled as filledTitle; without a filled sentence the plain lede stays."
+                                },
+                                "rows": {
+                                    "type": "array",
+                                    "title": "Own rows that fill the head",
+                                    "description": "Up to three collections, each an app and a collection id of that app's contribution, whose first row of the visitor's own data fills filledTitle and filledLede.",
+                                    "maxItems": 3,
+                                    "items": {
+                                        "type": "object",
+                                        "required": ["app", "collection"],
+                                        "properties": {
+                                            "app": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+                                            "collection": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+                                            "every": {
+                                                "type": "object",
+                                                "title": "What holds for every own row",
+                                                "description": "When every own row of the collection holds one of values in field, the word (words per language) fills the placeholder named as.",
+                                                "required": ["field", "values", "as", "word"],
+                                                "properties": {
+                                                    "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                    "values": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+                                                    "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                    "word": { "type": "string" },
+                                                    "words": { "type": "object" }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
                                 "translations": { "type": "object" },
                                 "actions": {
                                     "title": "Buttons beside the title",
@@ -4352,6 +4395,30 @@
                                     "description": "How the figure of a note filled from the record draws: `large` (the default), or `bar`, a line with the figure at its start and its note at its end, and under it a bar of how far the note's term has run (board kvk/PtStatus Termijn).",
                                     "example": "bar"
                                 },
+                                "chip": {
+                                    "title": "Chip",
+                                    "type": "object",
+                                    "description": "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.",
+                                    "required": [
+                                        "app",
+                                        "collection",
+                                        "field"
+                                    ],
+                                    "properties": {
+                                        "app": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                        },
+                                        "collection": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "field": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                                        }
+                                    }
+                                },
                                 "tone": {
                                     "title": "Tone",
                                     "type": "string",
@@ -4655,6 +4722,23 @@
                                     "description": "The trail's last crumb, filled from the record. Empty: the record's name.",
                                     "example": "{identifier}"
                                 },
+                                "valueLabels": {
+                                    "title": "Value labels",
+                                    "type": "object",
+                                    "description": "Words for a field's stored values in the meta line, the intro and the trail's last crumb: field name to value to word (a hosting location 'NL' reads 'Nederland'). A value without a word reads as stored. `translations` gives `valueLabels` per language code, field by field.",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        }
+                                    },
+                                    "example": {
+                                        "hostingLocation": {
+                                            "NL": "Nederland"
+                                        }
+                                    }
+                                },
                                 "back": {
                                     "title": "Back",
                                     "type": "boolean",
@@ -4668,6 +4752,14 @@
                                     "description": "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.",
                                     "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
                                     "example": ["status", "priority", "category"]
+                                },
+                                "moments": {
+                                    "title": "Moments",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Record fields the meta line and the intro write as a moment: day and month in words, the year only when it is not this year, then the time (board conduction/PtTicket: Gemeld door Fatima el Idrissi op 9 december, 11:20). Other date fields keep reading as a date.",
+                                    "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
+                                    "example": ["occurredAt"]
                                 },
                                 "badgeLabels": {
                                     "title": "Badge labels",
@@ -5113,9 +5205,9 @@
                                 },
                                 "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
                                 "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}, "mine": {"type": "boolean", "title": "Own rows chip", "description": "Draws the filter as a chip that keeps the rows naming the signed-in person in its field (board conduction/PtTickets: Gemeld door mij)."}}}},
-                                "valueLabels": {"type": "object", "title": "Words per value", "description": "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}},
+                                "valueLabels": {"type": "object", "title": "Words per value", "description": "A collection table's or detail block's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4, conduction/PtTicket as 'P2, verstoring zonder uitval'): {field: {value: word}}. They replace the app's words for those values in this block only.", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}},
                                 "paging": {"type": "object", "title": "Paging", "description": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.", "properties": {"size": {"type": "integer", "minimum": 2, "maximum": 100, "title": "Rows per page", "description": "How many rows one page shows."}, "line": {"type": "string", "maxLength": 80, "title": "Line under the table", "description": "Which rows show, such as {from} tot {to} van {total} tickets."}, "lines": {"type": "object", "title": "Lines", "description": "The line under the table per language code."}}},
-                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.", "items": {"type": "string", "maxLength": 80}},
+                                "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column. An object `{field, label, labels?, render?, itemField?}` draws a column of the block's own for a field the rows carry (board commonground/PtInvoices: Periode from the invoice date as a month, Omschrijving from the names of the invoice lines).", "items": {"oneOf": [{"type": "string", "maxLength": 80}, {"type": "object", "required": ["field"], "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the column shows."}, "label": {"type": "string", "maxLength": 80, "title": "Heading", "description": "The column's heading."}, "labels": {"type": "object", "title": "Headings", "description": "The heading per language code."}, "render": {"type": "string", "enum": ["text", "date", "month", "currency", "badge", "number"], "title": "Render", "description": "How a cell reads its value: month reads a date as its month and year (december 2026)."}, "itemField": {"type": "string", "maxLength": 80, "title": "Item field", "description": "For a list value: the field of each item the cell shows, joined with commas."}}}]}},
                                 "search": {
                                     "title": "Search",
                                     "type": "object",
@@ -5326,7 +5418,8 @@
                                         "compact",
                                         "row",
                                         "pairs",
-                                        "checklist"
+                                        "checklist",
+                                        "conversation"
                                     ],
                                     "example": "bars"
                                 },
@@ -5544,6 +5637,21 @@
                                     "example": [
                                         "relations"
                                     ]
+                                },
+                                "fieldWords": {
+                                    "title": "Field words",
+                                    "type": "object",
+                                    "maxProperties": 20,
+                                    "description": "A detail block only: its own label and render per field, {field: {label, labels, render}}, where labels is a text per language tag and render is text, date, datetime or moment (\"9 december, 11:20\", the year only when it is not this year). Board conduction/PtTicket reads the app's 'Ingediend 18-12-2026' as 'Gemeld 9 december, 11:20'.",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "label": {"type": "string", "maxLength": 120},
+                                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}},
+                                            "render": {"type": "string", "enum": ["text", "date", "datetime", "moment"]}
+                                        }
+                                    },
+                                    "example": {"occurredAt": {"label": "Gemeld", "labels": {"en": "Reported"}, "render": "moment"}}
                                 },
                                 "joinFacts": {
                                     "title": "Join facts",
@@ -6707,6 +6815,8 @@
                                             "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
                                             "layout": {"title": "Panel layout", "type": "string", "enum": ["fullBleed"], "description": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."},
                                             "wordmark": {"title": "Wordmark", "type": "string", "description": "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout."},
+                                            "logo": {"title": "Panel logo", "type": "string", "enum": ["inverse"], "description": "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none."},
+                                            "holds": {"title": "Panel holds", "type": "string", "enum": ["help"], "description": "help puts who the one way in is for and how to get an account in the panel, under the points, so the form card holds only the form. Empty keeps them in the card."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",

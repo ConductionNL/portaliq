@@ -1856,6 +1856,22 @@ body:has(.pq-site) {
 	line-height: 1.1;
 }
 
+/* The portal's light logo over the panel's words (panel.logo "inverse",
+   board commonground/PtSignIn: 48px high). Nothing shows when the portal
+   and its set name no light logo. */
+.pq-signin__panel-logo {
+	position: relative;
+	z-index: 1;
+	display: block;
+	block-size: 48px;
+	inline-size: 120px;
+	margin-block-end: 32px;
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
 .pq-signin__panel-eyebrow {
 	position: relative;
 	z-index: 1;
@@ -1975,9 +1991,23 @@ body:has(.pq-site) {
 	background: none;
 }
 
+/* The form card ends just under its button (portal-signin card height, both
+ * portals): the last block keeps no margin of its own under it, so the card's
+ * padding is the only space below, as above the eyebrow. */
+.pq-signin--split .pq-signin__main > :last-child,
+.pq-signin--split .pq-signin__card > :last-child {
+	margin-block-end: 0;
+}
+
 @media (max-width: 1023px) {
 	.pq-signin--split {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* A panel that holds the help stands under the form on a phone, so the
+	 * fields come first and the explaining text follows (panel.holds "help"). */
+	.pq-signin--split.pq-signin--holds-help .pq-signin__panel {
+		order: 1;
 	}
 
 	.pq-signin--split .pq-signin__panel {
@@ -4799,7 +4829,12 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 		content: '‹ ';
 	}
 
-	.pq-site:has(.pq-site__header--designed) .pq-record__head .utrecht-button {
+	/* A head button that runs an action on the record itself (board
+	   conduction/PtTicket "Zet op opgelost") stays: nothing else on the page
+	   offers it. */
+	.pq-site:has(.pq-site__header--designed)
+		.pq-record__head
+		.utrecht-button:not(.pq-record__run) {
 		display: none;
 	}
 

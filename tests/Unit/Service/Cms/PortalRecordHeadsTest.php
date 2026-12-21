@@ -273,6 +273,27 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadKeepsItsBadgeFieldsAndWords()
 
 	/**
+	 * A head keeps the fields it writes as a moment as plain names, a list only.
+	 *
+	 * @return void
+	 */
+	public function testMomentsAreKeptAsFieldNames(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection' => 'clientRequests',
+					'intro'      => 'Gemeld op {occurredAt}.',
+					'moments'    => ['occurredAt', 'occurredAt', 'bad name', 3, 'updatedAt', 'a', 'b', 'c'],
+				],
+			]
+		);
+		$this->assertSame(expected: ['occurredAt', 'updatedAt', 'a', 'b'], actual: $out[0]['moments']);
+		$none = $heads->project(heads: [['collection' => 'clientRequests', 'intro' => 'x', 'moments' => 'occurredAt']]);
+		$this->assertArrayNotHasKey(key: 'moments', array: $none[0], message: 'a list only');
+	}//end testMomentsAreKeptAsFieldNames()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void
@@ -284,4 +305,34 @@ class PortalRecordHeadsTest extends TestCase {
 		$this->assertSame(expected: [['collection' => 'mijnZaken', 'badgeField' => 'statusPublicLabel']], actual: $shell['recordHeads']);
 		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['recordHeads']);
 	}//end testTheShellServesTheHeads()
+	/**
+	 * Value labels keep their field-to-value-to-word shape, per language too.
+	 *
+	 * @return void
+	 */
+	public function testValueLabelsAreHeldToTheirShape(): void {
+		$heads = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'meta'         => '{hostingLocation}',
+					'valueLabels'  => [
+						'hostingLocation' => ['NL' => ' Nederland ', 'XX' => ' ', 'DE' => 3],
+						'not a name'      => ['NL' => 'dropped'],
+						'packageName'     => 'dropped',
+					],
+					'translations' => [
+						'en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(expected: ['hostingLocation' => ['NL' => 'Nederland']], actual: $heads[0]['valueLabels']);
+		$this->assertSame(
+			expected: ['en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]]],
+			actual: $heads[0]['translations']
+		);
+	}//end testValueLabelsAreHeldToTheirShape()
+
 }//end class

@@ -250,6 +250,45 @@ class PortalSignInTextTest extends TestCase {
 	}//end testFullBleedPanelReachesThePage()
 
 	/**
+	 * The panel's light logo reaches the page (board commonground/PtSignIn);
+	 * another value is dropped.
+	 *
+	 * @return void
+	 */
+	public function testPanelLogoReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'logo' => ' inverse ', 'wordmark' => 'Common Ground']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'inverse', actual: $panel['logo']);
+		$this->assertSame(expected: 'Common Ground', actual: $panel['wordmark']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'logo' => 'dark']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testPanelLogoReachesThePage()
+
+	/**
+	 * A panel that holds the help reaches the page (board
+	 * commonground/PtSignIn); another value is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+	 */
+	public function testPanelHoldsHelpReachesThePage(): void {
+		$panel = $this->text->project(
+			['signInPage' => ['layout' => 'split', 'panel' => ['title' => 'Paneel', 'holds' => ' help ']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: 'help', actual: $panel['holds']);
+
+		$other = $this->text->project(
+			['signInPage' => ['panel' => ['title' => 'Paneel', 'holds' => 'everything']]]
+		)['signInPage']['panel'];
+		$this->assertSame(expected: ['title' => 'Paneel', 'items' => []], actual: $other);
+	}//end testPanelHoldsHelpReachesThePage()
+
+	/**
 	 * The block on how to get an account reaches the page with its link; a
 	 * link that cannot be followed is dropped, and a block without a title
 	 * is left out.

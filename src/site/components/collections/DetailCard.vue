@@ -352,7 +352,13 @@ import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/siteHref.js'
-import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
+import {
+	detailFields,
+	fieldsWorded,
+	formatCell,
+	rowIdOf,
+	templated,
+} from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import {
 	factEntries,
@@ -474,6 +480,8 @@ export default {
 		kindRoutes: { type: Object, default: () => ({}) },
 		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
 		apartFields: { type: Array, default: () => [] },
+		/** The block's own label and render per field (blockLayout `fieldWords`, board conduction/PtTicket 'Gemeld 9 december, 11:20'). */
+		fieldWords: { type: Object, default: () => ({}) },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -581,7 +589,10 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			const context = { locale: this.locale, t: this.t }
-			const entries = detailFields(this.collection, row)
+			const entries = fieldsWorded(
+				detailFields(this.collection, row),
+				this.fieldWords,
+			)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among

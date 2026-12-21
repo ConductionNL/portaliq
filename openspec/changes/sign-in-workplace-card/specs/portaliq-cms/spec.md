@@ -26,6 +26,8 @@ full-bleed layout the card and the account help SHALL stay as before.
 
 #### Scenario: A half panel
 
+@e2e exclude mijn-commonground now holds its help in the panel (change sign-in-panel-holds-help), so no shipped portal has a half panel with the help under the form; covered by tests/sign-in-workplace-card.spec.mjs
+
 - **GIVEN** a split sign-in without `layout: "fullBleed"` and account help
 - **WHEN** the page renders
 - **THEN** the account help stands under the form and the way keeps its card title

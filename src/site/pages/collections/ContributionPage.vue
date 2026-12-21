@@ -141,11 +141,12 @@
 					:ref="`headButton-${button.key}`"
 					type="button"
 					class="utrecht-button"
-					:class="
+					:class="[
 						button.primary
 							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action'
-					"
+							: 'utrecht-button--secondary-action',
+						{ 'pq-record__run': button.row },
+					]"
 					:aria-expanded="
 						String(Boolean(headPick && headPick.key === button.key))
 					"
@@ -234,6 +235,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -729,7 +731,15 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="
+								withoutHeadActions(
+									detailCollectionOf(item),
+									headRecordCollection
+										? headRecordCollection.id
+										: '',
+									headAttachedIds,
+								)
+							"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -749,6 +759,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -1108,6 +1119,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -1186,6 +1198,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
+	columnValue,
 	deriveColumns,
 	formatCell,
 	rowIdOf,
@@ -1241,10 +1254,12 @@ import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
+	headAttachedActions,
 	headButtons,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../../lib/recordHead.js'
 import {
 	csvFileName,
@@ -1254,7 +1269,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine } from '../../lib/tableFoot.js'
+import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -2109,11 +2124,36 @@ export default {
 			if (!record || !collection || readUnderMandate(record)) {
 				return []
 			}
-			return rowActionsOf(this.currentContribution, collection).filter(
+			const own = rowActionsOf(this.currentContribution, collection).filter(
 				(action) =>
 					(action.type === 'update' || isEndpointRowAction(action))
 					&& offersRowAction(action, record),
 			)
+			// An action attached to the record's collection (pipelinq's
+			// "Zet op opgelost" on clientRequests) runs from the head too.
+			const ids = own.map((action) => String(action.id))
+			return [
+				...own,
+				...headAttachedActions(collection, record).filter(
+					(action) => !ids.includes(String(action.id)),
+				),
+			]
+		},
+
+		/**
+		 * The attached actions a head button runs: the detail card leaves
+		 * them out, so the board's "Zet op opgelost" stands once.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headAttachedIds() {
+			const attached = this.headRowActions
+				.filter((action) => action.actionApp)
+				.map((action) => String(action.id))
+			return this.ownHeadButtons
+				.filter((button) => button.row && attached.includes(button.action))
+				.map((button) => button.action)
 		},
 
 		backLabel() {
@@ -2674,6 +2714,19 @@ export default {
 		},
 
 		/**
+		 * The detail card's collection without what the head runs.
+		 *
+		 * @param {object} collection The detail card's collection.
+		 * @param {string} headCollection The open record's collection id.
+		 * @param {Array<string>} headActions The attached actions the head runs.
+		 * @return {object} The collection to draw.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		withoutHeadActions(collection, headCollection, headActions) {
+			return withoutHeadActions(collection, headCollection, headActions)
+		},
+
+		/**
 		 * Open the call to action a head button names, in its place on the
 		 * page, under the button's label and with its preset.
 		 *
@@ -2712,16 +2765,14 @@ export default {
 		 */
 		async runFromHead(button, action) {
 			const row = this.activeRecord
-			if (
-				isEndpointRowAction(action)
-				|| (action.type === 'update' && asksInput(action))
-			) {
+			const endpoint = isEndpointRowAction(action) || Boolean(action.actionApp)
+			if (endpoint || (action.type === 'update' && asksInput(action))) {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
 					action,
 					row,
-					dialog: isEndpointRowAction(action) ? dialogFor(action) : 'form',
+					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
 				}
 				return
@@ -2994,6 +3045,18 @@ export default {
 		},
 
 		/**
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
+		},
+
+		/**
 		 * The collection a table block draws, with the columns the block picks
 		 * and the block's own words per value.
 		 *
@@ -3011,11 +3074,14 @@ export default {
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
 			// the count is said once (board conduction/PtTickets).
+			// The foot line's total stands for the collection's own sums, so a
+			// total is said once (board commonground/PtInvoices).
+			const summed = withoutSumsTheFootSays(shown, item.block.foot)
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
-				const { lead, ...rest } = shown
+				const { lead, ...rest } = summed
 				return rest
 			}
-			return shown
+			return summed
 		},
 
 		/**
@@ -3073,7 +3139,7 @@ export default {
 			const csv = tableCsv(rows, {
 				columns: deriveColumns(collection, rows),
 				cellText: (row, column) =>
-					formatCell(row?.[column.field], column.render, {
+					formatCell(columnValue(row, column), column.render, {
 						...options,
 						valueLabels: column.valueLabels,
 					}),
@@ -3613,17 +3679,24 @@ export default {
 		},
 
 		/**
-		 * The values a choice filter offers: those the table's rows hold.
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
 		 *
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
 				rows: this.rowsOf(item),
-				collection: item.collection,
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
 				locale: this.lang,
 			})
 		},

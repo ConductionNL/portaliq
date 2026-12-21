@@ -54,7 +54,8 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, meta?, intro?, buttons?, back?, hint?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, moments?, meta?, intro?,
+	 * valueLabels?, buttons?, back?, hint?, ...}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -160,11 +161,11 @@ class PortalRecordHeads {
 	}//end naming()
 
 	/**
-	 * The words of a head or of one of its languages: `{meta?, intro?}`.
+	 * The words of a head or of one of its languages: `{meta?, intro?, trailCurrent?, valueLabels?}`.
 	 *
 	 * @param array<string, mixed> $words The entry, or one language of it.
 	 *
-	 * @return array<string, string> The words that are set.
+	 * @return array<string, mixed> The words that are set.
 	 */
 	private function words(array $words): array {
 		$out   = [];
@@ -184,7 +185,9 @@ class PortalRecordHeads {
 			$out['trailCurrent'] = $current;
 		}
 
-		return $out;
+		// Words for stored values ("NL" reads "Nederland"), held to the
+		// same shape as a table block's.
+		return array_merge($out, (new PortalBlockLayoutValueLabels())->forEntry(entry: $words));
 	}//end words()
 
 	/**

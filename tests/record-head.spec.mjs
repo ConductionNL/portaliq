@@ -9,12 +9,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { momentWords } from '../src/site/components/mijn/template.js'
 import {
 	filledHead,
+	headAttachedActions,
 	headButtons,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../src/site/lib/recordHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -223,6 +226,63 @@ test('head buttons: a row action the open record offers runs on the record (boar
 	)
 })
 
+test('an action attached to the open record runs from the head and leaves the detail card (board conduction/PtTicket)', () => {
+	const resolve = {
+		app: 'pipelinq',
+		id: 'resolveRequest',
+		label: 'Zet op opgelost',
+		successMessage: 'Je ticket staat op opgelost.',
+		rowWhen: { field: 'status', in: ['in_progress', 'awaiting_customer'] },
+	}
+	const collection = { id: 'clientRequests', attachedActions: [resolve] }
+	const open = headAttachedActions(collection, {
+		id: 't1',
+		status: 'awaiting_customer',
+	})
+	assert.deepEqual(
+		open.map((a) => [a.id, a.actionApp, a.successText]),
+		[['resolveRequest', 'pipelinq', 'Je ticket staat op opgelost.']],
+	)
+	// A resolved ticket does not offer it, and nothing without a record.
+	assert.deepEqual(
+		headAttachedActions(collection, { id: 't1', status: 'resolved' }),
+		[],
+	)
+	assert.deepEqual(headAttachedActions(collection, null), [])
+	assert.deepEqual(headAttachedActions(null, { id: 't1' }), [])
+	// The head's button names it as one of the record's row actions.
+	const head = {
+		buttons: [
+			{ action: 'resolveRequest', label: 'Zet op opgelost', secondary: true },
+		],
+	}
+	assert.deepEqual(
+		headButtons(
+			head,
+			'nl',
+			[],
+			open.map((a) => a.id),
+		).map((b) => [b.action, b.row]),
+		[['resolveRequest', true]],
+	)
+	// The detail card of that collection leaves out what the head runs.
+	assert.deepEqual(
+		withoutHeadActions(collection, 'clientRequests', ['resolveRequest'])
+			.attachedActions,
+		[],
+	)
+	// Another collection, or a head that runs nothing, keeps its own.
+	assert.equal(
+		withoutHeadActions(collection, 'clientComplaints', ['resolveRequest']),
+		collection,
+	)
+	assert.equal(withoutHeadActions(collection, 'clientRequests', []), collection)
+	assert.equal(
+		withoutHeadActions(collection, 'clientRequests', ['other']),
+		collection,
+	)
+})
+
 test("the ministry case head carries board PtCase's two buttons, and a head button opens the call to action in place", () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const head = recordHeadFor(site.portal.recordHeads, {
@@ -363,4 +423,79 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 		headLinks(caseHead, 'trail', 'en').map((link) => link.label),
 		['Overview', 'Open cases'],
 	)
+})
+
+test('on a phone a head button that runs an action on the record stays (board conduction/PtTicket)', () => {
+	const css = read('css/site-theme.css')
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	// The phone rule of board MobileCase hides the head's buttons, but not one
+	// that runs an action on the record: nothing else on the page offers it.
+	assert.match(
+		css,
+		/\.pq-record__head\s+\.utrecht-button:not\(\.pq-record__run\)\s*\{\s*display: none;/,
+	)
+	assert.doesNotMatch(
+		css,
+		/\.pq-record__head \.utrecht-button \{\s*display: none;/,
+	)
+	assert.match(page, /'pq-record__run': button\.row/)
+})
+
+// A local date-time (no offset), so the time reads the same in every time zone.
+const THIS_YEAR = new Date().getFullYear()
+
+test('a head writes its moments fields as a moment (board conduction/PtTicket "op 9 december, 11:20")', () => {
+	const head = {
+		collection: 'clientRequests',
+		meta: '{reference} · {occurredAt}',
+		intro: 'Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}. Aangepast {updatedAt}.',
+		moments: ['occurredAt', 7],
+	}
+	const ticket = {
+		reference: 'T-2026-0871',
+		reporterName: 'Fatima el Idrissi',
+		occurredAt: `${THIS_YEAR}-12-09T11:20:00`,
+		handlerName: 'Jules Bakker',
+		updatedAt: `${THIS_YEAR}-12-10T16:12:00`,
+	}
+	const drawn = filledHead(head, ticket, 'nl')
+	assert.equal(drawn.meta, 'T-2026-0871 · 9 december, 11:20')
+	assert.deepEqual(drawn.intro, [
+		'Gemeld door Fatima el Idrissi op 9 december, 11:20.',
+		'Behandeld door Jules Bakker.',
+		`Aangepast 10 december ${THIS_YEAR}.`,
+	])
+	const lastYear = { ...ticket, occurredAt: `${THIS_YEAR - 1}-12-09T11:20:00` }
+	assert.equal(
+		filledHead(head, lastYear, 'nl').intro[0],
+		`Gemeld door Fatima el Idrissi op 9 december ${THIS_YEAR - 1}, 11:20.`,
+	)
+	assert.equal(
+		filledHead(head, ticket, 'en').intro[0],
+		'Gemeld door Fatima el Idrissi op 9 December, 11:20.',
+	)
+	const noMoments = { ...head, moments: undefined }
+	assert.equal(
+		filledHead(noMoments, ticket, 'nl').intro[0],
+		`Gemeld door Fatima el Idrissi op 9 december ${THIS_YEAR}.`,
+	)
+})
+
+test('a moment without a time reads as its date; another year keeps its year', () => {
+	const now = new Date(2026, 11, 21)
+	assert.equal(momentWords('2026-12-09', 'nl', now), '9 december 2026')
+	assert.equal(momentWords('2026-12-09T07:05:00', 'nl', now), '9 december, 07:05')
+	assert.equal(
+		momentWords('2025-03-01T18:30:00', 'nl', now),
+		'1 maart 2025, 18:30',
+	)
+})
+
+test("mijn-conduction names the ticket head's occurredAt as a moment", () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const head = site.portal.recordHeads.find(
+		(one) => one.collection === 'clientRequests',
+	)
+	assert.deepEqual(head.moments, ['occurredAt'])
+	assert.match(head.intro, /\{occurredAt\}/)
 })
