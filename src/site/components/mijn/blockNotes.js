@@ -522,8 +522,65 @@ function noteIn(note, locale) {
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
+	const chip = noteChipOf(note)
+	if (chip) {
+		shaped.chip = chip
+	}
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/** An app's name, a collection id and a field name a chip may read. */
+const CHIP_NAMES = {
+	app: /^[a-z][a-z0-9_]{0,63}$/,
+	collection: /^[A-Za-z][A-Za-z0-9_-]{0,63}$/,
+	field: /^[A-Za-z][A-Za-z0-9_]{0,63}$/,
+}
+
+/**
+ * The chip a note draws beside its title (board conduction/PtTickets: "SLA
+ * Plus" beside "Je afspraken"): the app, the collection of the visitor's own
+ * rows and the field of the first row it reads, or null when one is not a
+ * plain name. The note names where the word lives, never the word itself.
+ *
+ * @param {object|undefined} note The note.
+ * @return {{app: string, collection: string, field: string}|null} The chip.
+ * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ */
+export function noteChipOf(note) {
+	const chip = note?.chip
+	if (!isNoteObject(chip) || Array.isArray(chip)) {
+		return null
+	}
+	const named = Object.keys(CHIP_NAMES).every(
+		(key) => typeof chip[key] === 'string' && CHIP_NAMES[key].test(chip[key]),
+	)
+	return named
+		? { app: chip.app, collection: chip.collection, field: chip.field }
+		: null
+}
+
+/**
+ * The word a chip shows: the field of the first row that holds a short
+ * text or a number, trimmed; '' when no row holds one, so no chip draws.
+ *
+ * @param {Array<object>|null} rows The visitor's own rows.
+ * @param {string} field The field.
+ * @return {string} The word, at most 40 characters.
+ * @spec openspec/changes/aside-note-chip/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-chip-from-the-visitors-own-row
+ */
+export function chipWord(rows, field) {
+	for (const row of Array.isArray(rows) ? rows : []) {
+		const value = row && typeof row === 'object' ? row[field] : undefined
+		const word =
+			typeof value === 'string' || typeof value === 'number'
+				? String(value).trim()
+				: ''
+		if (word !== '') {
+			return word.length > 40 ? '' : word
+		}
+	}
+	return ''
 }
 
 /**

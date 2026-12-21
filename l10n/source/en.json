@@ -2,6 +2,8 @@
     "translations": {
         "Count tone": "Count tone",
         "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets.": "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets.",
+        "Chip": "Chip",
+        "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.": "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.",
         "Counted sentence": "Counted sentence",
         "Counted sentences": "Counted sentences",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.",
