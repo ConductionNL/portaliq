@@ -50,16 +50,15 @@ export function withStatementLink(links, label, columns = []) {
  * The links of a full-page sign-in's foot row. That page shows no footer, so
  * a legal link that lives in a footer column would be lost there: the row
  * takes the legal links plus the column that links the statement (the
- * portal's "about this website" column), and the statement's link last when
- * neither has it. Every link appears once.
+ * portal's "about this website" column). Every link appears once; pass the
+ * result through withStatementLink() so the statement is there either way.
  *
  * @param {Array<{label: string, href: string}>} links The portal's legal links.
- * @param {string} label The statement link's text in the visitor's language.
  * @param {Array<{items?: Array<{name?: string, link?: string}>}>} [columns] The footer's link columns.
  * @return {Array<{label: string, href: string}>}
  * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
  */
-export function signInFootLinks(links, label, columns = []) {
+export function signInFootLinks(links, columns = []) {
 	const column = asArray(columns).find((menu) =>
 		asArray(menu?.items).some((item) => isStatementHref(item?.link)),
 	)
@@ -68,14 +67,13 @@ export function signInFootLinks(links, label, columns = []) {
 		href: String(item?.link || ''),
 	}))
 	const seen = new Set()
-	const merged = [...asArray(links), ...fromColumn].filter((item) => {
+	return [...asArray(links), ...fromColumn].filter((item) => {
 		if (!item.href || seen.has(item.href)) {
 			return false
 		}
 		seen.add(item.href)
 		return true
 	})
-	return withStatementLink(merged, label)
 }
 
 /**

@@ -88,16 +88,21 @@ test('the full-page sign-in keeps the legal links a footer column carries', () =
 		title: 'Snel naar',
 		items: [{ name: 'Facturen', link: '/mijn/facturen' }],
 	}
-	assert.deepEqual(signInFootLinks([], 'Toegankelijkheid', [quick, about]), [
-		{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
-		{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' },
-	])
+	assert.deepEqual(
+		withStatementLink(signInFootLinks([], [quick, about]), 'Toegankelijkheid'),
+		[
+			{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
+			{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' },
+		],
+	)
 	// A legal link and the column naming the same page: once.
 	assert.deepEqual(
-		signInFootLinks(
-			[{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' }],
+		withStatementLink(
+			signInFootLinks(
+				[{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' }],
+				[about],
+			),
 			'Toegankelijkheid',
-			[about],
 		),
 		[
 			{ label: 'Privacy', href: 'https://www.conduction.nl/privacy/' },
@@ -105,9 +110,10 @@ test('the full-page sign-in keeps the legal links a footer column carries', () =
 		],
 	)
 	// No column links the statement: the legal links, statement last.
-	assert.deepEqual(signInFootLinks([], 'Toegankelijkheid', [quick]), [
-		{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
-	])
+	assert.deepEqual(
+		withStatementLink(signInFootLinks([], [quick]), 'Toegankelijkheid'),
+		[{ label: 'Toegankelijkheid', href: '/toegankelijkheid' }],
+	)
 })
 
 test("the shell's full-page sign-in row reads signInLegalLinks", () => {
@@ -115,7 +121,7 @@ test("the shell's full-page sign-in row reads signInLegalLinks", () => {
 	assert.match(app, /v-for="item in signInLegalLinks"/)
 	assert.match(
 		app,
-		/signInFootLinks\(\s*this\.legalLinks,\s*this\.t\('Accessibility'\),\s*this\.footerMenus,/,
+		/withStatementLink\(\s*signInFootLinks\(this\.legalLinks, this\.footerMenus\),\s*this\.t\('Accessibility'\),/,
 	)
 })
 

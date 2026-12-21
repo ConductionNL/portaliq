@@ -2371,10 +2371,9 @@ export default {
 		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
 		 */
 		signInLegalLinks() {
-			return signInFootLinks(
-				this.legalLinks,
+			return withStatementLink(
+				signInFootLinks(this.legalLinks, this.footerMenus),
 				this.t('Accessibility'),
-				this.footerMenus,
 			)
 		},
 
