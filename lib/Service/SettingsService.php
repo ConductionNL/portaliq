@@ -291,11 +291,14 @@ class SettingsService implements SettingsServiceInterface {
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');
 
 		$seed   = $this->registerSeed();
-		$result = $configurationService->importFromApp(
-			appId: AppIdentity::APP_ID,
-			data: $seed['data'],
-			version: $seed['version'],
-			force: $force
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $configurationService,
+			import: [
+				'appId'   => AppIdentity::APP_ID,
+				'data'    => $seed['data'],
+				'version' => $seed['version'],
+				'force'   => $force,
+			]
 		);
 
 		if (empty($result) === true) {
