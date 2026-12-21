@@ -5,8 +5,8 @@
  * The full-bleed sign-in of mijn-conduction keeps its card as plain as the
  * workplace login: eyebrow, title, one line, the fields and the button. The
  * explaining text and "Nog geen account?" stand in the left column
- * (change sign-in-workplace-card). mijn-commonground keeps its half panel
- * with the help under the form.
+ * (change sign-in-workplace-card). mijn-commonground keeps its half panel and
+ * holds the same text there (change sign-in-panel-holds-help).
  *
  * Everything is real: the example sites (`occ portaliq:example-site:install
  * mijn-conduction` / `mijn-commonground`, tests/e2e/ci-seed.sh). Skips when a
@@ -61,12 +61,27 @@ test.describe('the workplace-plain sign-in card', () => {
 		).toContainText('Nog geen account?')
 	})
 
-	test('mijn-commonground keeps the help under its form', async ({ page }) => {
-		// @e2e openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#a-half-panel
+	test('mijn-commonground keeps only the form in its card', async ({ page }) => {
+		// @e2e openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#mijn-commonground-signed-out
 		await openSignIn(page, 'mijn-commonground')
 
-		await expect(
-			page.locator('.pq-signin__main').getByTestId('site-signin-account-help'),
-		).toBeVisible()
+		const card = page.locator('.pq-signin__main')
+		await expect(card).toContainText('Inloggen op Mijn commonground.nu')
+		await expect(card).not.toContainText('Met je e-mailadres')
+		await expect(card).not.toContainText('Nog geen account?')
+		const panel = page.getByTestId('site-signin-panel')
+		await expect(panel.getByTestId('site-signin-route-help')).toContainText(
+			'Met je e-mailadres',
+		)
+		await expect(panel.getByTestId('site-signin-account-help')).toContainText(
+			'Nog geen account?',
+		)
+		const box = await card.boundingBox()
+		const button = await card
+			.getByRole('button', { name: 'Inloggen' })
+			.boundingBox()
+		expect(
+			box && button && box.y + box.height - (button.y + button.height),
+		).toBeLessThan(48)
 	})
 })

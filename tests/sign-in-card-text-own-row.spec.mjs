@@ -26,8 +26,9 @@ test('the line inside the title block only when it is not its own row', () => {
 
 test('the line after the head when it is its own row', () => {
 	const head = vue.indexOf('class="pq-signin__card-head"')
-	const own = vue.indexOf(
-		'v-if="way.card && way.card.text && textOwnRow(way) && !plainCard"',
+	// The condition may be wrapped over several lines by the formatter.
+	const own = vue.search(
+		/v-if="\s*way\.card\s*&& way\.card\.text\s*&& textOwnRow\(way\)\s*&& !plainCard\s*"/,
 	)
 	const form = vue.indexOf('<PasswordSignIn')
 	assert.ok(head > 0 && own > head && own < form)
