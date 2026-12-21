@@ -52,6 +52,7 @@ A theme page SHALL show the rows of every contributed collection with `kind: pro
 #### Scenario: No products
 - **WHEN** no contribution hands over products for the theme
 - **THEN** the products block is not shown
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'a theme without a products collection shows no products block' (node --test, run by check:specs)
 
 ### Requirement: A resident can change a product they hold (REQ-LDT-003)
 
