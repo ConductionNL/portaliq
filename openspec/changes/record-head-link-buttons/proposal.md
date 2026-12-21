@@ -18,7 +18,9 @@ action of the page, so the page drew neither.
   address opens in a new tab. `secondary` and `translations` work as for an
   action button, and the first button that is not secondary is primary.
 - The register's `buttons` item requires `label` only and describes `href`.
-- mijn-commonground's environment head carries both buttons.
+- A record head may carry `eyebrow`, a fixed line over the title; the
+  meta line then stands under the title (board: "Omgeving en apps").
+- mijn-commonground's environment head carries both buttons and the eyebrow.
 
 ## Impact
 

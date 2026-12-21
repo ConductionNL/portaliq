@@ -4598,6 +4598,13 @@
                                     "maxLength": 80,
                                     "example": "statusPublicLabel"
                                 },
+                                "eyebrow": {
+                                    "title": "Eyebrow",
+                                    "description": "A fixed line over the record's title; the meta line then stands under the title (board commonground/PtEnvironment).",
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "example": "Omgeving en apps"
+                                },
                                 "meta": {
                                     "title": "Meta line",
                                     "description": "Meta line for the record heads of the portal.",

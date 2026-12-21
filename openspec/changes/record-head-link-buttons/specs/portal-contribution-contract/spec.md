@@ -20,3 +20,17 @@ button style; an https address SHALL open in a new tab without an opener.
 - **GIVEN** a head button with `href` `https://{testHost}`, or one with `javascript:` or `//other.example`
 - **WHEN** the record has no test host, or the address is not a site path or https address
 - **THEN** that button is not drawn and the site keeps it out of the stored portal
+
+### Requirement: A record head may carry an eyebrow over the title
+
+A record head MAY carry `eyebrow`, a fixed line in the page language
+(`translations` per language). The page SHALL draw it over the record's
+title in the style of the own-area page eyebrow, and SHALL then draw the
+badge and meta line under the title instead of over it. A head without an
+eyebrow SHALL draw as before.
+
+#### Scenario: Board commonground/PtEnvironment
+
+- **GIVEN** mijn-commonground's head over stackiq `clientEnvironments` with eyebrow "Omgeving en apps"
+- **WHEN** Sanne opens the environment noorderwaard.commonground.nu
+- **THEN** the head reads "Omgeving en apps", then the host as the h1, then "Nextcloud 33.0.1 · …" under it

@@ -1509,6 +1509,7 @@
 			{
 				"collection": "clientEnvironments",
 				"app": "stackiq",
+				"eyebrow": "Omgeving en apps",
 				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
 				"buttons": [
 					{
@@ -1533,6 +1534,7 @@
 				],
 				"translations": {
 					"en": {
+						"eyebrow": "Environment and apps",
 						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
 					}
 				}

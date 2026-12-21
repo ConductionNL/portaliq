@@ -421,3 +421,23 @@ test('a link button whose field is empty, or whose address is unsafe, is left ou
 		[],
 	)
 })
+
+test('a head may carry an eyebrow over the title in the page language (board commonground/PtEnvironment)', () => {
+	const head = {
+		collection: 'clientEnvironments',
+		eyebrow: 'Omgeving en apps',
+		meta: 'Nextcloud {nextcloudVersion}',
+		translations: { en: { eyebrow: 'Environment and apps' } },
+	}
+	const record = { nextcloudVersion: '33.0.1' }
+	assert.equal(filledHead(head, record, 'nl').eyebrow, 'Omgeving en apps')
+	assert.equal(filledHead(head, record, 'en').eyebrow, 'Environment and apps')
+	assert.equal(
+		filledHead({ collection: 'x', eyebrow: 'Alleen dit' }, {}, 'nl').eyebrow,
+		'Alleen dit',
+	)
+	assert.equal(
+		filledHead({ collection: 'x', meta: 'Nextcloud' }, {}, 'nl').eyebrow,
+		undefined,
+	)
+})

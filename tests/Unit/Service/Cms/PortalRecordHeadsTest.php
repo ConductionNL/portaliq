@@ -130,6 +130,27 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testButtonsAreHeldToTheirShape()
 
 	/**
+	 * A head may carry a fixed eyebrow over the title, translated like its
+	 * other words (board commonground/PtEnvironment "Omgeving en apps").
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsEyebrow(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'eyebrow'      => ' Omgeving en apps ',
+					'translations' => ['en' => ['eyebrow' => 'Environment and apps']],
+				],
+			]
+		);
+
+		$this->assertSame(expected: 'Omgeving en apps', actual: $out[0]['eyebrow']);
+		$this->assertSame(expected: ['en' => ['eyebrow' => 'Environment and apps']], actual: $out[0]['translations']);
+	}//end testAHeadKeepsItsEyebrow()
+
+	/**
 	 * A button may open an address in place of an action: a path in the site
 	 * or an https address, either naming record fields; any other address is
 	 * left out (board commonground/PtEnvironment "Open de werkplek").

@@ -54,7 +54,7 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, eyebrow?, meta?, intro?, buttons?, translations?}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -120,7 +120,7 @@ class PortalRecordHeads {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back']));
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back']));
 		if ($shown === []) {
 			return null;
 		}
@@ -169,6 +169,13 @@ class PortalRecordHeads {
 
 		if ($intro !== '') {
 			$out['intro'] = $intro;
+		}
+
+		// A fixed line over the title; the meta line then stands under it
+		// (board commonground/PtEnvironment: "Omgeving en apps").
+		$eyebrow = $this->text(value: ($words['eyebrow'] ?? ''), length: self::META_LENGTH);
+		if ($eyebrow !== '') {
+			$out['eyebrow'] = $eyebrow;
 		}
 
 		// The trail's last crumb, filled from the record ("{identifier}").

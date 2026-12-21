@@ -59,6 +59,7 @@ function wordsIn(head, locale) {
 	const own = translatedIn(head, locale)
 	const pick = (key) => String(own[key] || head[key] || '').trim()
 	return {
+		eyebrow: pick('eyebrow'),
 		meta: pick('meta'),
 		intro: pick('intro'),
 		trailCurrent: pick('trailCurrent'),
@@ -196,7 +197,11 @@ export function filledHead(head, record, locale) {
 	const badge = badgeOf(head, record)
 	const meta = filledLine(words.meta, record, locale)
 	const intro = fillTemplate(words.intro, record, { locale })
+	// A fixed line over the title (board commonground/PtEnvironment).
 	const drawn = { badge, meta, intro }
+	if (words.eyebrow !== '') {
+		drawn.eyebrow = words.eyebrow
+	}
 	return hasWords(drawn) ? drawn : null
 }
 
@@ -207,7 +212,12 @@ export function filledHead(head, record, locale) {
  * @return {boolean}
  */
 function hasWords(drawn) {
-	return drawn.badge !== '' || drawn.meta !== '' || drawn.intro.length > 0
+	return (
+		drawn.badge !== ''
+		|| drawn.meta !== ''
+		|| drawn.intro.length > 0
+		|| Boolean(drawn.eyebrow)
+	)
 }
 
 /**

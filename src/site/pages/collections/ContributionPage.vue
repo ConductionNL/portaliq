@@ -97,8 +97,17 @@
 				<!-- The portal's own head over the record (recordHeads): the
 				     status as a badge and a meta line in place of the eyebrow,
 				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<!-- The portal's own eyebrow (recordHeads `eyebrow`, board
+				     commonground/PtEnvironment): the meta line then stands
+				     under the title. -->
 				<p
-					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					v-if="ownHead && ownHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="record-head-eyebrow">
+					{{ ownHead.eyebrow }}
+				</p>
+				<p
+					v-else-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
@@ -120,6 +129,20 @@
 					data-testid="site-account-title">
 					{{ recordName }}
 				</h1>
+				<p
+					v-if="
+						ownHead && ownHead.eyebrow && (ownHead.badge || ownHead.meta)
+					"
+					class="pq-record__meta pq-record__meta--under"
+					data-testid="record-head-meta">
+					<span
+						v-if="ownHead.badge"
+						class="pq-record__badge"
+						data-testid="record-head-badge"
+						>{{ ownHead.badge }}</span
+					>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
 				<p
 					v-if="ownHead && ownHead.intro.length"
 					class="utrecht-paragraph pq-record__intro"
