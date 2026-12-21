@@ -255,7 +255,26 @@
 			"--nldesign-website-own-people-note-mark-size": "10px",
 			"--nldesign-website-own-people-note-mark-block-size": "12px",
 			"--nldesign-website-own-people-note-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
-			"--nldesign-website-own-people-note-mark-color": "#3d7c3a"
+			"--nldesign-website-own-people-note-mark-color": "#3d7c3a",
+			"--nldesign-website-inbox-sender-mark-size": "36px",
+			"--nldesign-website-inbox-sender-mark-block-size": "41px",
+			"--nldesign-website-inbox-sender-mark-radius": "0",
+			"--nldesign-website-inbox-sender-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-inbox-sender-mark-background": "#21468b",
+			"--nldesign-website-inbox-sender-mark-color": "#ffffff",
+			"--nldesign-website-inbox-sender-mark-read-background": "#dce3f0",
+			"--nldesign-website-inbox-sender-mark-read-color": "#1b3a75",
+			"--nldesign-website-inbox-sender-mark-font-size": "12px",
+			"--nldesign-website-inbox-sender-border": "1px solid #b6c2dd",
+			"--nldesign-website-inbox-sender-padding-block": "14px",
+			"--nldesign-website-inbox-sender-gap": "12px",
+			"--nldesign-website-inbox-sender-font-size": "14px",
+			"--nldesign-website-inbox-sender-day-font-family": "IBM Plex Mono, monospace",
+			"--nldesign-website-inbox-sender-day-font-size": "12px",
+			"--nldesign-website-inbox-sender-preview-font-size": "13px",
+			"--nldesign-website-inbox-sender-hover-background": "#eef2f8",
+			"--nldesign-website-inbox-sender-align": "center",
+			"--nldesign-website-inbox-sender-day-first-letter": "uppercase"
 		},
 		"texts": {
 			"en": {
@@ -1125,6 +1144,8 @@
 				"labels": {
 					"en": "Messages"
 				},
+				"display": "senders",
+				"limit": 3,
 				"place": "aside"
 			},
 			{

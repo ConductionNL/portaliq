@@ -70,6 +70,7 @@ class PortalOverview {
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
+		'inbox'      => ['list', 'senders'],
 	];
 
 	/**
