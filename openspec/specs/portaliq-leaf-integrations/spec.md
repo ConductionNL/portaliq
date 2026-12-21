@@ -68,6 +68,7 @@ a portal visitor SHALL never be shown or invited into the Nextcloud Forms app.
 - WHEN it lists submissions
 - THEN its columns are drawn from `appId`, `actionId`, `submittedAt` and `deliveryStatus`
 - AND `payloadCopy` renders only on the detail page
+- @e2e exclude covered by tests/submissions-index-facts.spec.mjs 'the submissions index draws its columns from the facts, and the payload only on the detail page' (node)
 
 ### Requirement: The talk leaf bridges a portal message to a staff-only Talk conversation
 
