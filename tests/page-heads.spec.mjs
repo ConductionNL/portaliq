@@ -9,11 +9,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	drawableHeadButtons,
 	filledHead,
 	headActions,
 	headIconPath,
 	headOpensBehindButton,
 	headRows,
+	listHeadOf,
 	pageHeadFor,
 } from '../src/site/lib/pageHead.js'
 
@@ -506,7 +508,7 @@ test('a page that owns its heading draws the portal head around its list title (
 	assert.match(area, /listHead: this\.ownedListHead/)
 	assert.match(
 		area,
-		/ownedListHead\(\) \{\s*if \(!this\.ownsHeading \|\| this\.pageTitled \|\| !this\.pageHead\) \{\s*return null/,
+		/this\.ownsHeading && !this\.pageTitled \? this\.pageHead : null/,
 	)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	// While it lists: eyebrow, title, lede and the buttons, opening the call to action.
@@ -524,6 +526,41 @@ test('a page that owns its heading draws the portal head around its list title (
 	// An open record keeps its own head: no list head buttons then.
 	assert.match(
 		page,
-		/listHeadButtons\(\) \{\s*if \(!this\.recordHeads \|\| this\.activeRecord \|\| !this\.listHead\) \{\s*return \[\]/,
+		/this\.recordHeads && !this\.activeRecord\s*\? drawableHeadButtons\(this\.listHead\)\s*: \[\]/,
 	)
+})
+
+test('a list head carries eyebrow, lede and only the buttons it can draw', () => {
+	assert.deepEqual(
+		listHeadOf(
+			{
+				eyebrow: 'Support',
+				actions: [{ action: 'export', label: 'Exporteren' }],
+			},
+			'Lede',
+		),
+		{
+			eyebrow: 'Support',
+			lede: 'Lede',
+			actions: [{ action: 'export', label: 'Exporteren' }],
+		},
+	)
+	assert.deepEqual(listHeadOf({}, undefined), {
+		eyebrow: '',
+		lede: '',
+		actions: [],
+	})
+	assert.deepEqual(
+		drawableHeadButtons({
+			actions: [
+				{ action: 'export', label: 'Exporteren' },
+				{ route: '/bestellen', label: 'Bestellen' },
+				{ action: 'createRequest', label: '' },
+				{ label: 'Nergens heen' },
+				null,
+			],
+		}).map((button) => button.label),
+		['Exporteren', 'Bestellen'],
+	)
+	assert.deepEqual(drawableHeadButtons(null), [])
 })

@@ -1289,7 +1289,11 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
-import { headIconPath, headOpensBehindButton } from '../../lib/pageHead.js'
+import {
+	drawableHeadButtons,
+	headIconPath,
+	headOpensBehindButton,
+} from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -1532,19 +1536,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		listHeadButtons() {
-			if (!this.recordHeads || this.activeRecord || !this.listHead) {
-				return []
-			}
-			const actions = Array.isArray(this.listHead.actions)
-				? this.listHead.actions
+			return this.recordHeads && !this.activeRecord
+				? drawableHeadButtons(this.listHead)
 				: []
-			return actions.filter(
-				(button) =>
-					button
-					&& typeof button.label === 'string'
-					&& button.label !== ''
-					&& Boolean(button.action || button.route),
-			)
 		},
 
 		/**
@@ -1554,6 +1548,7 @@ export default {
 		 * the head (board conduction/PtTickets).
 		 *
 		 * @return {Array<string>} The actions.
+		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
 		 */
 		pageHeadActions() {
 			const own = this.listHeadButtons

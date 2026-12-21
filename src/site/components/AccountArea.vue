@@ -280,7 +280,12 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
-import { filledHead, headIconPath, pageHeadFor } from '../lib/pageHead.js'
+import {
+	filledHead,
+	headIconPath,
+	listHeadOf,
+	pageHeadFor,
+} from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
@@ -425,14 +430,8 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		ownedListHead() {
-			if (!this.ownsHeading || this.pageTitled || !this.pageHead) {
-				return null
-			}
-			return {
-				eyebrow: this.pageHead.eyebrow || '',
-				lede: this.headLede,
-				actions: this.pageHead.actions || [],
-			}
+			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			return head ? listHeadOf(head, this.headLede) : null
 		},
 
 		/**
