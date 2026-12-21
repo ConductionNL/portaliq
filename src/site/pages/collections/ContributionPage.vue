@@ -1217,6 +1217,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -2578,12 +2579,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.headActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
