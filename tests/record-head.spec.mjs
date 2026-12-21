@@ -430,8 +430,14 @@ test('on a phone a head button that runs an action on the record stays (board co
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	// The phone rule of board MobileCase hides the head's buttons, but not one
 	// that runs an action on the record: nothing else on the page offers it.
-	assert.match(css, /\.pq-record__head\s+\.utrecht-button:not\(\.pq-record__run\)\s*\{\s*display: none;/)
-	assert.doesNotMatch(css, /\.pq-record__head \.utrecht-button \{\s*display: none;/)
+	assert.match(
+		css,
+		/\.pq-record__head\s+\.utrecht-button:not\(\.pq-record__run\)\s*\{\s*display: none;/,
+	)
+	assert.doesNotMatch(
+		css,
+		/\.pq-record__head \.utrecht-button \{\s*display: none;/,
+	)
 	assert.match(page, /'pq-record__run': button\.row/)
 })
 
