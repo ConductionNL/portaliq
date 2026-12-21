@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.226.0"
+        "version": "0.229.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.226.0",
+                "version": "0.229.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.109.0",
+                "version": "0.112.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6792,6 +6792,7 @@
                                             "layout": {"title": "Panel layout", "type": "string", "enum": ["fullBleed"], "description": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."},
                                             "wordmark": {"title": "Wordmark", "type": "string", "description": "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout."},
                                             "logo": {"title": "Panel logo", "type": "string", "enum": ["inverse"], "description": "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none."},
+                                            "holds": {"title": "Panel holds", "type": "string", "enum": ["help"], "description": "help puts who the one way in is for and how to get an account in the panel, under the points, so the form card holds only the form. Empty keeps them in the card."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",
