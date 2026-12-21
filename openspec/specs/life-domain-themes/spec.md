@@ -42,10 +42,12 @@ A theme page SHALL show the rows of every contributed collection with `kind: pro
 #### Scenario: Two parking permits
 - **WHEN** dossiq contributes Sanne's resident permit and visitor permit, both valid until 31 December 2026
 - **THEN** "Mijn parkeervergunningen" reads "2 vergunningen" and both rows show "Geldig" and "Geldig tot en met 31 december 2026"
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'a product row reads as the board draws it' and 'the valid products come first, expired ones last, and the count line uses the collection's words' (node --test, run by check:specs)
 
 #### Scenario: An expired permit
 - **WHEN** a permit's `validUntilField` date is 30 September 2026 and today is 8 October 2026
 - **THEN** its row shows "Verlopen" and is listed after the valid ones on "Bekijk alle parkeervergunningen"
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'a product is valid, expired or not yet in effect by its dates' and 'the full list shows every product, the expired one last, and nothing else of the theme' (node --test, run by check:specs)
 
 #### Scenario: No products
 - **WHEN** no contribution hands over products for the theme
@@ -58,6 +60,7 @@ A product row SHALL show the update actions its contribution declares for that r
 #### Scenario: A new licence plate
 - **WHEN** the resident chooses "Kenteken wijzigen" on her resident permit and enters GZ-519-T
 - **THEN** the permit row reads "Kenteken GZ-519-T"
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'an update writes through the contribution and the products are read again' (node --test, run by check:specs)
 
 ### Requirement: A theme page lists the resident's cases in that domain (REQ-LDT-005)
 
@@ -67,3 +70,4 @@ A theme page SHALL also list the resident's running cases from every cases colle
 - **GIVEN** a cases collection tagged `theme: parkeren` and a resident with a running permit request in it
 - **WHEN** the resident opens the page Parkeren
 - **THEN** the page lists that request under their cases, and the menu lists Parkeren
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'the theme page lists the running cases and is not empty with only a case' and 'the shell reads the theme's cases collections and the menu shows the count beside the theme' (node --test, run by check:specs)
