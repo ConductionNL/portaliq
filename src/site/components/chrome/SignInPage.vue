@@ -22,6 +22,7 @@
 			'pq-signin--with-panel': panel,
 			'pq-signin--split': split,
 			'pq-signin--full-bleed': fullBleed,
+			'pq-signin--holds-help': holdsHelp,
 			'pq-signin--with-blocks': blocks.length > 0,
 			'pq-signin--ground': page.ground === 'primary-light',
 		}"
@@ -380,6 +381,26 @@
 					</span>
 				</li>
 			</ul>
+			<!-- A panel that holds the help (panel.holds "help", board
+			     commonground/PtSignIn) also says who the one way in is for,
+			     under the points; the card keeps only the form
+			     (sign-in-panel-holds-help). -->
+			<section
+				v-if="routeInPanel"
+				class="pq-signin__account-help pq-signin__account-help--panel"
+				aria-labelledby="pq-signin-route-help"
+				data-testid="site-signin-route-help">
+				<h2
+					id="pq-signin-route-help"
+					class="utrecht-heading-3 pq-signin__account-help-title">
+					{{ routeInPanel.title }}
+				</h2>
+				<p
+					v-if="routeInPanel.text"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ routeInPanel.text }}
+				</p>
+			</section>
 			<!-- In the full-bleed layout the explaining text stands in the left
 			     column, under the points, in the panel's light type; the card on
 			     the right keeps only the form (sign-in-workplace-card). -->
@@ -568,21 +589,54 @@ export default {
 		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
 		 */
 		helpInPanel() {
-			return this.fullBleed && this.accountHelp !== null
+			return (this.fullBleed || this.holdsHelp) && this.accountHelp !== null
+		},
+
+		/**
+		 * Whether the split panel holds the explaining text (`panel.holds:
+		 * "help"`, board commonground/PtSignIn): the card keeps only the form,
+		 * as in the full-bleed layout, and the panel's column also says who
+		 * the one way in is for.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+		 */
+		holdsHelp() {
+			return this.split && this.panel?.holds === 'help'
+		},
+
+		/**
+		 * The one way in's card title and line, shown in the panel when the
+		 * panel holds the help and the card is plain.
+		 *
+		 * @return {object|null} `{title, text?}`.
+		 *
+		 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+		 */
+		routeInPanel() {
+			if (!this.holdsHelp || !this.plainCard) {
+				return null
+			}
+			const card = this.routes[0]?.card
+			return card && card.title
+				? { title: card.title, text: card.text || '' }
+				: null
 		},
 
 		/**
 		 * Whether the one way in is drawn without a card head of its own: in
 		 * the full-bleed layout with a single route, where the page's eyebrow,
-		 * title and line already head the card. With more ways in each keeps
-		 * its title, so a visitor can tell them apart.
+		 * title and line already head the card; likewise when the split panel
+		 * holds the help. With more ways in each keeps its title, so a visitor
+		 * can tell them apart.
 		 *
 		 * @return {boolean}
 		 *
 		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
 		 */
 		plainCard() {
-			return this.fullBleed && this.routes.length === 1
+			return (this.fullBleed || this.holdsHelp) && this.routes.length === 1
 		},
 
 		/**

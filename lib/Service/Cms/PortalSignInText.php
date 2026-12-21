@@ -397,7 +397,7 @@ class PortalSignInText {
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
 	 * @return array<string, string|list<string>> The panel's words (`eyebrow`, `text`, `tone`, `badges`, `poweredBy`, `motif`,
-	 *                                           `layout`, `wordmark`, `logo`), each only when set.
+	 *                                           `layout`, `wordmark`, `logo`, `holds`), each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -414,6 +414,8 @@ class PortalSignInText {
 			'wordmark'  => $this->words->text(value: $this->words->part(source: $panel, key: 'wordmark')),
 			// `inverse`: the portal's light logo at the top of the panel (board commonground/PtSignIn).
 			'logo'      => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'logo'), allowed: 'inverse'),
+			// `help`: the panel holds the explaining text, the card only the form (board commonground/PtSignIn).
+			'holds'     => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'holds'), allowed: 'help'),
 		];
 
 		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);
