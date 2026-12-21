@@ -730,12 +730,27 @@ export default {
 			--nldesign-website-account-panel-border-color,
 			var(--utrecht-color-grey-90, #e6e6e6)
 		);
+	border-radius: var(--nldesign-website-note-aside-border-radius, 0);
 	background: var(
 		--nldesign-website-note-aside-background,
 		var(
 			--nldesign-color-background-subtle,
 			color-mix(in srgb, currentColor 5%, transparent)
 		)
+	);
+}
+
+/* The side note's title at the card's own size (boards conduction/PtTickets,
+   PtEnvironment and commonground/PtInvoices: 16/19.2), where the aside draws
+   a page heading-3. Unset, it reads what the utrecht class reads. */
+.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {
+	font-size: var(
+		--nldesign-website-note-aside-title-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-note-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
 	);
 }
 

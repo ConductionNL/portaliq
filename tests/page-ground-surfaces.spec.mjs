@@ -128,6 +128,35 @@ test('the overview card titles take the card type size, by tokens only', () => {
 	}
 })
 
+test('the side note takes the card radius and title size, by tokens only', () => {
+	const note = read('src/site/components/mijn/BlockNote.vue')
+	const at = note.indexOf('.pq-block-note--aside {')
+	assert.match(
+		note.slice(at, note.indexOf('}', at)),
+		/border-radius: var\(--nldesign-website-note-aside-border-radius, 0\);/,
+	)
+	const t = note.indexOf(
+		'.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {',
+	)
+	assert.ok(t > 0)
+	const title = note.slice(t, note.indexOf('}', t))
+	assert.match(
+		title,
+		/--nldesign-website-note-aside-title-font-size,\s+var\(--utrecht-heading-3-font-size, revert\)/,
+	)
+	const radii = { 'mijn-conduction': '10px', 'mijn-commonground': '12px' }
+	for (const [site, radius] of Object.entries(radii)) {
+		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.tokens
+		assert.equal(tokens['--nldesign-website-note-aside-border-radius'], radius)
+		assert.equal(
+			tokens['--nldesign-website-collection-table-border-radius'],
+			radius,
+		)
+		assert.equal(tokens['--nldesign-website-note-aside-title-font-size'], '16px')
+	}
+})
+
 test('a page that holds only its aside is one column', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	const at = page.indexOf('hasAside() {')
