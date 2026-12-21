@@ -276,7 +276,11 @@ class PortalOverview {
 		}
 
 		$display = (string) ($block['display'] ?? '');
-		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+		return [
+			...$this->rowsOf(block: $block, display: $display),
+			...$this->where(block: $block, type: $type),
+			...(new PortalOverviewHeadLink())->keys(block: $block),
+		];
 	}//end collectionKeys()
 
 	/**

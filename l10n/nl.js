@@ -4766,7 +4766,12 @@ OC.L10N.register(
         "The words when some counted rows are flagged, {count} their number.": "De woorden als er getelde rijen gemarkeerd zijn, {count} hun aantal.",
         "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets.",
         "Words per value": "Woorden per waarde",
-        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel."
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel.",
+        "A collection block: the link it draws beside its heading to the page it comes from, when the visitor is offered that page (board conduction/PtHome: Alle tickets beside Open tickets). `label` (at most 120 characters, through the portal's own words for other languages), `page` the page id it opens, `app` the app of that page when it is another app's.": "Een collectieblok: de link die het naast zijn kop tekent naar de pagina waar het vandaan komt, als de bezoeker die pagina krijgt (board conduction/PtHome: Alle tickets naast Open tickets). `label` (hoogstens 120 tekens, via de eigen woorden van het portaal voor andere talen), `page` het id van de pagina die het opent, `app` de app van die pagina als die van een andere app is.",
+        "Head link": "Koplink",
+        "The app of that page, when it is another app's.": "De app van die pagina, als die van een andere app is.",
+        "The id of the page it opens.": "Het id van de pagina die het opent.",
+        "The link's words.": "De woorden van de link."
     },
     "nplurals=2; plural=(n != 1);"
 )

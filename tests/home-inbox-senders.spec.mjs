@@ -11,9 +11,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { senderInitials } from '../src/site/components/mijn/rows.js'
+import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
 
 const InboxBlock = await loadSfc('src/site/components/mijn/InboxBlock.vue')
+const ContributionPage = await loadSfc(
+	'src/site/pages/collections/ContributionPage.vue',
+)
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
 /** Monday 21 December 2026. */
@@ -107,4 +111,49 @@ test('mijn-conduction lists its messages by sender in hexagons', () => {
 		site.portal.tokens['--nldesign-website-inbox-sender-mark-read-background'],
 		'#dce3f0',
 	)
+})
+
+// @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+test('a table links to its page beside its heading only when the visitor is offered it', () => {
+	const nav = [
+		{
+			key: 'pipelinq:organisationRequests',
+			contribution: { app: 'pipelinq' },
+			page: { id: 'organisationRequests' },
+		},
+	]
+	const block = {
+		type: 'collection',
+		app: 'pipelinq',
+		headLink: { label: 'Alle tickets', page: 'organisationRequests' },
+	}
+	const page = instance(ContributionPage, { nav, t: null, locale: 'nl' })
+	const link = page.tableHeadLinkOf({ block })
+	assert.equal(link.label, 'Alle tickets')
+	assert.match(link.href, /organisationRequests/)
+	const elsewhere = instance(ContributionPage, { nav: [], t: null, locale: 'nl' })
+	assert.equal(elsewhere.tableHeadLinkOf({ block }), null)
+	assert.equal(page.tableHeadLinkOf({ block: { ...block, headLink: null } }), null)
+	// A plain click stays in the site; a click with a modifier is the browser's.
+	let prevented = false
+	const plain = { button: 0, preventDefault: () => (prevented = true) }
+	page.followTableHeadLink(plain, link)
+	assert.equal(prevented, true)
+	assert.deepEqual(page.emitted, [['navigate', link.route]])
+	page.followTableHeadLink({ button: 0, metaKey: true, preventDefault() {} }, link)
+	assert.equal(page.emitted.length, 1)
+})
+
+test('mijn-conduction links "Open tickets" to the tickets page', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const tickets = site.portal.overview.find(
+		(block) => block.collection === 'clientRequests',
+	)
+	assert.deepEqual(tickets.headLink, {
+		label: 'Alle tickets',
+		page: 'organisationRequests',
+	})
+	assert.equal(site.portal.texts.en['Alle tickets'], 'All tickets')
+	const vue = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(vue, /data-testid="contribution-page-table-head-link"/)
 })

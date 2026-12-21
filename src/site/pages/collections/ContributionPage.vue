@@ -409,9 +409,34 @@
 						<!-- One heading per title: a collection named like the page it
 				     is on is already titled by the shell's h1, whose id it then
 				     takes as its label. -->
+						<!-- A table may carry a link beside its heading to the page it
+						     comes from (overview `headLink`, board conduction/PtHome
+						     "Alle tickets" over "Open tickets"). -->
+						<div
+							v-if="showsHeading(item) && tableHeadLinkOf(item)"
+							class="pq-contribution-page__table-head">
+							<component
+								:is="`h${sectionLevel}`"
+								:id="headingId(item)"
+								class="utrecht-heading-3">
+								{{ headingOf(item) }}
+							</component>
+							<a
+								class="utrecht-link pq-contribution-page__table-head-link"
+								:href="tableHeadLinkOf(item).href"
+								data-testid="contribution-page-table-head-link"
+								@click="
+									followTableHeadLink(
+										$event,
+										tableHeadLinkOf(item),
+									)
+								"
+								>{{ tableHeadLinkOf(item).label }}</a
+							>
+						</div>
 						<component
 							:is="`h${sectionLevel}`"
-							v-if="showsHeading(item)"
+							v-else-if="showsHeading(item)"
 							:id="headingId(item)"
 							class="utrecht-heading-3">
 							{{ headingOf(item) }}
@@ -3630,6 +3655,51 @@ export default {
 			return cellLineIn(item.block, this.lang)
 		},
 
+		/**
+		 * The link a table draws beside its heading (`headLink`), in the page
+		 * language, when the visitor is offered the page it opens; null
+		 * otherwise.
+		 *
+		 * @param {object} item The page block.
+		 * @return {{label: string, route: string, href: string}|null}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		tableHeadLinkOf(item) {
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || item.block?.app || '',
+			)
+			if (!head) {
+				return null
+			}
+			const route = routeForNav(head.entry)
+			return { label: this.tr(head.label), route, href: this.hrefOf(route) }
+		},
+
+		/**
+		 * A plain click on a table's head link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The head link.
+		 * @return {void}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		followTableHeadLink(event, link) {
+			if (
+				event.defaultPrevented
+				|| event.button !== 0
+				|| event.metaKey
+				|| event.ctrlKey
+				|| event.shiftKey
+				|| event.altKey
+			) {
+				return
+			}
+			event.preventDefault()
+			this.$emit('navigate', link.route)
+		},
+
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}
@@ -4034,6 +4104,23 @@ export default {
 		--nldesign-website-table-foot-strong-color,
 		var(--utrecht-document-color, inherit)
 	);
+}
+
+.pq-contribution-page__table-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-contribution-page__table-head > :is(h2, h3, h4, h5) {
+	margin-block-end: 0;
+}
+
+.pq-contribution-page__table-head-link {
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-contribution-page__tabs-line {

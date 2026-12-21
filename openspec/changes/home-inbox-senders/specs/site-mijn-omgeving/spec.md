@@ -26,3 +26,27 @@ the overview aside.
 - **WHEN** the portal is saved
 - **THEN** the block keeps no display and draws its action rows
 - @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewTest.php testInboxKeepsAKnownDisplay (PHPUnit)
+
+### Requirement: An overview collection may link to its page beside its heading
+
+A declared overview `collection` block MAY carry `headLink`: `label`, the `page`
+id it opens and, for another app's page, `app`. The portal SHALL keep it only
+when the label is set (at most 120 characters) and page and app are plain ids.
+A table SHALL then draw the label, in the page language, as a link beside its
+heading, and only when the visitor is offered that page; a plain click SHALL
+stay in the site. Board conduction/PtHome draws "Alle tickets" beside "Open
+tickets".
+
+#### Scenario: the client opens all tickets from the overview
+
+- **GIVEN** mijn-conduction's overview "Open tickets" with `headLink` "Alle tickets" to `organisationRequests`
+- **WHEN** a contact who is offered the tickets page opens `/mijn`
+- **THEN** "Alle tickets" stands beside "Open tickets" and opens the tickets page
+- @e2e exclude covered by tests/home-inbox-senders.spec.mjs 'a table links to its page beside its heading only when the visitor is offered it' (node)
+
+#### Scenario: a malformed head link is dropped
+
+- **GIVEN** an overview collection block whose `headLink` page is `../evil` or whose label is empty
+- **WHEN** the portal is saved
+- **THEN** the block keeps no head link
+- @e2e exclude covered by tests/Unit/Service/Cms/PortalOverviewTest.php testCollectionKeepsAWellFormedHeadLink (PHPUnit)

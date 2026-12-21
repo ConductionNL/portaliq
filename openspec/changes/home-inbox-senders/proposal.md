@@ -26,9 +26,14 @@ the action rows with a "Nieuw" badge and a link under the list.
 - mijn-conduction: the overview inbox takes `display: senders`, `limit: 3` and
   sets the tokens to the board's measures (hexagon, Conduction only).
 
+- A declared overview `collection` block MAY carry `headLink` (`label`, `page`,
+  `app?`; `PortalOverviewHeadLink` keeps it when well formed). A table draws it
+  beside its heading when the visitor is offered that page: mijn-conduction
+  "Alle tickets" beside "Open tickets" (board conduction/PtHome).
+
 ## Portal-level fields on an installed portal
 
-`portal.overview` (the inbox block gains `display` and `limit`) and
+`portal.overview` (the inbox block gains `display` and `limit`, Open tickets gains `headLink`), `portal.texts.en` ("Alle tickets") and
 `portal.tokens` (19 new `--nldesign-website-inbox-sender-*` entries). A site
 reload does not apply portal-level fields; the laptop PUTs both until
 portal-reload-settings-1220 lands.

@@ -4685,7 +4685,12 @@
         "The words when some counted rows are flagged, {count} their number.": "The words when some counted rows are flagged, {count} their number.",
         "Which rows show, such as {from} tot {to} van {total} tickets.": "Which rows show, such as {from} tot {to} van {total} tickets.",
         "Words per value": "Words per value",
-        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only."
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.",
+        "A collection block: the link it draws beside its heading to the page it comes from, when the visitor is offered that page (board conduction/PtHome: Alle tickets beside Open tickets). `label` (at most 120 characters, through the portal's own words for other languages), `page` the page id it opens, `app` the app of that page when it is another app's.": "A collection block: the link it draws beside its heading to the page it comes from, when the visitor is offered that page (board conduction/PtHome: Alle tickets beside Open tickets). `label` (at most 120 characters, through the portal's own words for other languages), `page` the page id it opens, `app` the app of that page when it is another app's.",
+        "Head link": "Head link",
+        "The app of that page, when it is another app's.": "The app of that page, when it is another app's.",
+        "The id of the page it opens.": "The id of the page it opens.",
+        "The link's words.": "The link's words."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
