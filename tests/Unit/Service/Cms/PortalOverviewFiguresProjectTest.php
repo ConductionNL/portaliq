@@ -52,7 +52,7 @@ class PortalOverviewFiguresProjectTest extends TestCase {
 
 		$out = (new PortalOverviewFigures())->project($list);
 
-		$this->assertCount(PortalOverviewFigures::MAX_FIGURES, $out);
+		$this->assertCount(6, $out);
 		$this->assertSame('Figure 6', $out[5]['label']);
 	}//end testNoMoreThanSixFiguresAreKept()
 }//end class
