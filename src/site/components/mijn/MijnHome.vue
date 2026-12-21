@@ -115,7 +115,8 @@
 								:widget="widgetOf(item, item.index)"
 								:portal="String((portal && portal.slug) || '')"
 								:mijn="mijnContext"
-								:locale="locale" />
+								:locale="locale"
+								@navigate="$emit('navigate', $event)" />
 						</section>
 						<section
 							v-else

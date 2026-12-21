@@ -82,9 +82,11 @@
 			</p>
 		</template>
 		<template v-else-if="items.length > 0">
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
+			<WidgetHeading
+				:label="label"
+				:link="link"
+				:language="language"
+				@navigate="$emit('navigate', $event)" />
 			<ul class="pq-apps">
 				<li
 					v-for="item in items"
@@ -126,6 +128,7 @@
 <script>
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import WidgetHeading from '../WidgetHeading.vue'
 import { textLanguage } from '../../../shared/readingLanguage.js'
 import { longDate } from '../../components/mijn/dates.js'
 import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
@@ -149,7 +152,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 export default {
 	name: 'NlOwnApps',
 
-	components: { DataBadge, SignInPrompt },
+	components: { DataBadge, SignInPrompt, WidgetHeading },
 
 	mixins: [ownRows],
 

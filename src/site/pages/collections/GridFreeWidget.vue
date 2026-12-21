@@ -8,7 +8,8 @@
 		:is="component"
 		v-if="component"
 		v-bind="props"
-		:data-testid="`contribution-page-widget-${widget.id}`" />
+		:data-testid="`contribution-page-widget-${widget.id}`"
+		@navigate="$emit('navigate', $event)" />
 </template>
 
 <script>
@@ -24,6 +25,8 @@ import { SIGNED_IN_WIDGETS } from '../../widgets/loaders.js'
  */
 export default {
 	name: 'GridFreeWidget',
+
+	emits: ['navigate'],
 
 	props: {
 		/** The placement: `{id, widgetKey, props}`. */

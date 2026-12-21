@@ -916,7 +916,14 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen"
+						"extendHref": "/bestellen",
+						"link": {
+							"label": "Uitbreiden",
+							"labels": {
+								"en": "Extend"
+							},
+							"href": "/bestellen"
+						}
 					}
 				}
 			},
@@ -977,7 +984,14 @@
 						"label": "Apps",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"appsField": "apps"
+						"appsField": "apps",
+						"link": {
+							"label": "Beheren",
+							"labels": {
+								"en": "Manage"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						}
 					}
 				}
 			},
@@ -1014,7 +1028,14 @@
 								},
 								"render": "date"
 							}
-						]
+						],
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						}
 					}
 				}
 			},
