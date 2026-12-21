@@ -4407,14 +4407,20 @@
                                     ],
                                     "properties": {
                                         "app": {
+                                            "title": "App",
+                                            "description": "The app whose collection the chip reads.",
                                             "type": "string",
                                             "pattern": "^[a-z][a-z0-9_]{0,63}$"
                                         },
                                         "collection": {
+                                            "title": "Collection",
+                                            "description": "The collection of that app whose first own row holds the word.",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                         },
                                         "field": {
+                                            "title": "Field",
+                                            "description": "The field of that row whose word the chip shows.",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
                                         }
@@ -4920,7 +4926,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `sum` adds it up, shown with `decimals` and a `prefix` (\"€ 4.840\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. An `inbox` block takes `display` `list` (title and day) or `senders` (the sender's initials, sender and day, subject and first line, board conduction/PtHome). A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `sum` adds it up, shown with `decimals` and a `prefix` (\"€ 4.840\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4940,6 +4946,7 @@
                                 "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
+                                "headLink": {"type": "object", "title": "Head link", "description": "A collection block: the link it draws beside its heading to the page it comes from, when the visitor is offered that page (board conduction/PtHome: Alle tickets beside Open tickets). `label` (at most 80 characters, through the portal's own words for other languages), `page` the page id it opens, `app` the app of that page when it is another app's.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The link's words."}, "page": {"type": "string", "maxLength": 80, "title": "Page", "description": "The id of the page it opens."}, "app": {"type": "string", "maxLength": 80, "title": "App", "description": "The app of that page, when it is another app's."}}},
                                 "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
                                 "only": {"type": "array", "maxItems": 20, "description": "A detail block: the only fields its card shows, when the board draws one or two facts of a record with many (Apps on the overview). Empty: every field.", "items": {"type": "string", "maxLength": 64}, "title": "Only fields"},
                                 "widget": {"type": "object", "title": "Widget", "description": "A widget block: the public live site widget it mounts (`widgetKey`, `nl` and a capital) with its plain `props` (Opslag en gebruikers on the overview mounts nlOwnUsage). The widget reads through its own subject-scoped read.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "maxLength": 80, "title": "Widget key", "description": "The key of the public live site widget to mount, `nl` and a capital (nlOwnUsage)."}, "props": {"type": "object", "title": "Props", "description": "The plain props the widget gets, such as app, collection and extendHref."}}},
