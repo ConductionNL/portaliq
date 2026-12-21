@@ -60,6 +60,7 @@ test('the head for its page, named by collection and app', () => {
 test('filled from the record, a part or sentence without its value left out', () => {
 	assert.deepEqual(filledHead(HEAD, CASE, 'nl'), {
 		badge: 'In behandeling',
+		badges: ['In behandeling'],
 		meta: 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187',
 		intro: [
 			'Ingediend op 4 november 2026.',
@@ -71,6 +72,7 @@ test('filled from the record, a part or sentence without its value left out', ()
 test('in English', () => {
 	assert.deepEqual(filledHead(HEAD, CASE, 'en-GB'), {
 		badge: 'In behandeling',
+		badges: ['In behandeling'],
 		meta: 'Ministry of Example Affairs · case number MVZ-2026-1187',
 		intro: ['Submitted on 4 November 2026.'],
 	})

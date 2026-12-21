@@ -4764,7 +4764,9 @@ OC.L10N.register(
         "The values that flag a row, such as breached.": "De waarden die een rij markeren, zoals breached.",
         "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.": "De woorden als geen getelde rij gemarkeerd is, zoals Alles binnen de afgesproken tijd.",
         "The words when some counted rows are flagged, {count} their number.": "De woorden als er getelde rijen gemarkeerd zijn, {count} hun aantal.",
-        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets."
+        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets.",
+        "Words per value": "Woorden per waarde",
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel."
     },
     "nplurals=2; plural=(n != 1);"
 )

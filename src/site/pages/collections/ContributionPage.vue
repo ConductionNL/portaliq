@@ -111,10 +111,11 @@
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-if="ownHead.badge"
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-${i}`"
 						class="pq-record__badge"
 						data-testid="record-head-badge"
-						>{{ ownHead.badge }}</span
+						>{{ chip }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -136,10 +137,11 @@
 					class="pq-record__meta pq-record__meta--under"
 					data-testid="record-head-meta">
 					<span
-						v-if="ownHead.badge"
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-under-${i}`"
 						class="pq-record__badge"
 						data-testid="record-head-badge"
-						>{{ ownHead.badge }}</span
+						>{{ chip }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -244,7 +246,7 @@
 			</button>
 		</div>
 		<p
-			v-else-if="recordPage && recordRows.length > 1 && !switching"
+			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
 			class="utrecht-paragraph"
 			data-testid="record-hint">
 			{{ tr('Open a name to see everything about it.') }}
@@ -1255,6 +1257,7 @@ import {
 	rowsWhere,
 	tabCounts,
 	tabsLine,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1264,6 +1267,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -1292,7 +1296,12 @@ import {
 	readUnderMandate,
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
-import { resolveBlocks, rowActionsOf, withoutRecordWrites } from './pageBlocks.js'
+import {
+	addsToTheList,
+	resolveBlocks,
+	rowActionsOf,
+	withoutRecordWrites,
+} from './pageBlocks.js'
 import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
@@ -2025,6 +2034,21 @@ export default {
 		},
 
 		/**
+		 * Whether the list keeps the hint to open a name: not when the
+		 * portal's head says `hint: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-drop-a-button-it-words-elsewhere-on-a-record-page
+		 */
+		ownHint() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.hint === false)
+		},
+
+		/**
 		 * The calls to action a note's line may open now: the head's buttons
 		 * and what the case screen offers.
 		 *
@@ -2168,12 +2192,16 @@ export default {
 			}
 			const isList = (item) =>
 				item.kind === 'table' && item.collection?.id === record.collection
+			const list = this.blocks.find(isList)?.collection
+			// A block that adds a row to the list ("Nieuw ticket") stands
+			// with the list, not on the open record (boards conduction/PtTickets, PtTicket).
+			const withList = (item) => isList(item) || addsToTheList(item, list)
 			if (!this.activeRecord) {
 				return this.blocks.filter(
-					(item) => isList(item) || item.kind === 'richText',
+					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !isList(item))
+			const open = this.blocks.filter((item) => !withList(item))
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
@@ -2631,12 +2659,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.headActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
@@ -2983,14 +3017,19 @@ export default {
 		},
 
 		/**
-		 * The collection a table block draws, with the columns the block picks.
+		 * The collection a table block draws, with the columns the block picks
+		 * and the block's own words per value.
 		 *
 		 * @param {object} item The table block.
 		 * @return {object} The collection.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = columnsPicked(item.collection, item.block.columns)
+			const picked = valueLabelsWorded(
+				columnsPicked(item.collection, item.block.columns),
+				item.block.valueLabels,
+			)
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so

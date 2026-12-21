@@ -113,6 +113,30 @@ export function resolveBlocks(page, contribution) {
 }
 
 /**
+ * Whether a block adds a new row to a record page's own list: an action block
+ * (not bound to the open record) whose `create` action writes the register
+ * and schema the list reads ("Nieuw ticket" over the tickets, board
+ * conduction/PtTickets). Such a block stands with the list and leaves the
+ * open record (board conduction/PtTicket).
+ *
+ * @param {object} item The resolved block.
+ * @param {object|null|undefined} list The record page's list collection.
+ * @return {boolean} True when it does.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+ */
+export function addsToTheList(item, list) {
+	const action = item?.action
+	return Boolean(
+		item?.kind === 'action'
+		&& item.block?.withRecord !== true
+		&& action?.type === 'create'
+		&& list?.schema
+		&& action.schema === list.schema
+		&& (action.register || '') === (list.register || ''),
+	)
+}
+
+/**
  * The blocks of a record page without the writes on the open record: the
  * forms and buttons bound to it (`withRecord`), the documents block's add
  * button and the detail card's propose-change, edit and card actions. Used for a record read

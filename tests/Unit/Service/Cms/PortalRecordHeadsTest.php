@@ -272,6 +272,60 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadMayDropTheWayBack()
 
 	/**
+	 * A head may drop the list's hint; only an explicit false does.
+	 *
+	 * @return void
+	 */
+	public function testAHeadMayDropTheListHint(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => false]]);
+		$this->assertFalse(condition: $out[0]['hint']);
+		$kept = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => 0]]);
+		$this->assertArrayNotHasKey(key: 'hint', array: $kept[0], message: 'only a boolean false drops it');
+		$alone = $heads->project(heads: [['collection' => 'clientRequests', 'hint' => false]]);
+		$this->assertSame(
+			expected: [['collection' => 'clientRequests', 'hint' => false]],
+			actual: $alone,
+			message: 'a head that only drops the hint still stands'
+		);
+	}//end testAHeadMayDropTheListHint()
+
+	/**
+	 * A head keeps its badge fields and their words, held to their shape.
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsBadgeFieldsAndWords(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection'  => 'clientRequests',
+					'badgeFields' => ['status', 'priority', 'status', 'bad name', 7, 'category', 'a', 'b'],
+					'badgeLabels' => [
+						'priority'  => ['urgent' => 'P1', 'high' => 'P2', 'low' => '', 'odd' => ['x']],
+						'status'    => ['in_progress' => ['nl' => 'In behandeling', 'en' => 'In progress', 'xx-long' => 'no']],
+						'bad name'  => ['a' => 'b'],
+						'empty'     => ['a' => ''],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['status', 'priority', 'category', 'a'], actual: $out[0]['badgeFields']);
+		$this->assertSame(
+			expected: [
+				'priority' => ['urgent' => 'P1', 'high' => 'P2'],
+				'status'   => ['in_progress' => ['nl' => 'In behandeling', 'en' => 'In progress']],
+			],
+			actual: $out[0]['badgeLabels']
+		);
+		$none = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => 'x', 'badgeFields' => 'status']]);
+		$this->assertArrayNotHasKey(key: 'badgeFields', array: $none[0], message: 'a list only');
+		$alone = $heads->project(heads: [['collection' => 'clientRequests', 'badgeFields' => ['status']]]);
+		$this->assertSame(expected: ['status'], actual: $alone[0]['badgeFields'], message: 'chips alone keep the head');
+	}//end testAHeadKeepsItsBadgeFieldsAndWords()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void
