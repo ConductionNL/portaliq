@@ -50,7 +50,7 @@ class PortalBlockLayoutColumns {
 	/**
 	 * The renders a block's own column may ask for.
 	 */
-	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number'];
+	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number', 'open'];
 
 	/**
 	 * The entry's `columns`: names and own columns, each field once, at most twenty.
@@ -103,13 +103,54 @@ class PortalBlockLayoutColumns {
 			return null;
 		}
 
-		return array_merge(
+		$column = array_merge(
 			['field' => $item['field']],
 			$this->words(item: $item),
 			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
 			$this->itemField(item: $item)
 		);
+		if (($column['render'] ?? null) !== 'open') {
+			return $column;
+		}
+
+		return $this->openWord(column: $column, item: $item);
 	}//end column()
+
+	/**
+	 * An `open` column with the one word it draws in every row (board
+	 * commonground/PtInvoices "pdf · UBL"); without a word it reads as text.
+	 *
+	 * @param array<string, mixed> $column The column kept so far.
+	 * @param array<string, mixed> $item   The stored column.
+	 *
+	 * @return array<string, mixed> The column.
+	 *
+	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 */
+	private function openWord(array $column, array $item): array {
+		$word = mb_substr($this->text(value: ($item['word'] ?? null)), 0, 40);
+		if ($word !== '') {
+			$column['word'] = $word;
+		}
+
+		$words = [];
+		foreach ((array) ($item['words'] ?? []) as $lang => $text) {
+			$text = mb_substr($this->text(value: $text), 0, 40);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
+				$words[$lang] = $text;
+			}
+		}
+
+		if ($words !== []) {
+			$column['words'] = $words;
+		}
+
+		if ($word === '' && $words === []) {
+			unset($column['render']);
+		}
+
+		return $column;
+	}//end openWord()
 
 	/**
 	 * The column's field when it is a plain field name.
