@@ -578,6 +578,25 @@ class PortalThemeResolverTest extends TestCase {
 		$this->assertSame(expected: '', actual: (new PortalThemeResolver(appManager: $appManager))->fontStylesheetVersion(), message: 'no settings to read: linked as before');
 	}//end testTheFontStylesheetIsVersionedAndSkippedWithoutFonts()
 
+	/**
+	 * Unreadable theme settings link the font stylesheet as before, unversioned:
+	 * a read failure must not hide fonts that may exist.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
+	 */
+	public function testUnreadableFontSettingsLinkTheStylesheetUnversioned(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getAppValue')->willThrowException(new \RuntimeException('settings store down'));
+
+		$resolver = new PortalThemeResolver(appManager: $appManager, config: $config);
+
+		$this->assertSame(expected: '', actual: $resolver->fontStylesheetVersion(), message: 'unreadable settings: linked as before');
+	}//end testUnreadableFontSettingsLinkTheStylesheetUnversioned()
+
 
 	/**
 	 * Tasks 4.1 and 4.2: a custom set from the theme app is in the catalogue
