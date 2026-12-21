@@ -5,5 +5,5 @@
 - [x] 1.3 Register schema: `filledTitle`, `filledLede` and `rows` on a page head.
 - [x] 1.4 mijn-commonground.json: the invoices head filled from the contract and the organisation.
 - [x] 1.5 node spec in tests/page-heads.spec.mjs.
-- [ ] 2.1 "alles betaald" after the amount: needs a sentence over all own invoice rows (follow-up).
+- [x] 2.1 "alles betaald" after the amount: an `every` rule on a head row and template lists tried in order; PHPUnit + node spec.
 - [x] 2.2 Render check signed in, local install with the seed story, 1440 and 390, next to board commonground/PtInvoices.

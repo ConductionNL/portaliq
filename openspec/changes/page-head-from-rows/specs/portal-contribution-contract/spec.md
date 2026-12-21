@@ -22,3 +22,20 @@ has no contribution for, or a read that fails, MUST fill nothing.
 #### Scenario: No contract yet
 - **GIVEN** the same head and a client without a contract row
 - **THEN** the h1 reads the menu label "Facturen"
+
+### Requirement: A page head may say what holds for every own row
+
+A head row MAY carry an `every` rule: a `field`, up to ten `values`, a placeholder name `as` and a
+`word` (per language under `words`). When the collection has own rows and every row holds one of the
+values in the field, the site MUST fill the placeholder `as` with the word in the page language;
+otherwise the placeholder is empty. The server MUST leave out a rule without a well-formed field and
+name, a value or a word. `filledTitle` and `filledLede` MAY each be a list of up to three templates,
+tried in order: an alternative counts when every sentence of it filled, and the last one also counts
+in part.
+
+#### Scenario: Board commonground/PtInvoices, alles betaald
+- **GIVEN** the invoices head with `filledTitle` ["€ {valuePerInterval} per maand, {allPaid}", "€ {valuePerInterval} per maand"] and a row of shillinq salesInvoices with `every` {field: lifecycleState, values: [paid], as: allPaid, word: "alles betaald"}
+- **WHEN** every own invoice is paid
+- **THEN** the h1 reads "€ 1.340 per maand, alles betaald"
+- **WHEN** one invoice is still open
+- **THEN** the h1 reads "€ 1.340 per maand"

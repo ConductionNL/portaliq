@@ -422,3 +422,80 @@ test('the account area titles and ledes the page from the filled head', () => {
 		/filledHead\(this\.pageHead, this\.headRowsRead, this\.locale\)/,
 	)
 })
+
+test('a head says what holds for every own row, and tries its templates in order (board commonground/PtInvoices "alles betaald")', () => {
+	const heads = {
+		inv: {
+			filledTitle: [
+				'€ {valuePerInterval} per maand, {allPaid}',
+				'€ {valuePerInterval} per maand',
+			],
+			rows: [
+				{ app: 'pipelinq', collection: 'clientContracts' },
+				{
+					app: 'shillinq',
+					collection: 'salesInvoices',
+					every: {
+						field: 'lifecycleState',
+						values: ['paid'],
+						as: 'allPaid',
+						word: 'alles betaald',
+						words: { en: 'all paid' },
+					},
+				},
+			],
+			translations: {
+				en: {
+					filledTitle: [
+						'€ {valuePerInterval} a month, {allPaid}',
+						'€ {valuePerInterval} a month',
+					],
+				},
+			},
+		},
+	}
+	const nl = pageHeadFor(heads, { key: 'inv' }, 'nl')
+	const contract = [{ valuePerInterval: 1340 }]
+	const paid = [{ lifecycleState: 'paid' }, { lifecycleState: 'paid' }]
+	const open = [{ lifecycleState: 'paid' }, { lifecycleState: 'issued' }]
+	assert.equal(
+		filledHead(nl, [contract, paid], 'nl').title,
+		'€ 1.340 per maand, alles betaald',
+	)
+	assert.equal(filledHead(nl, [contract, open], 'nl').title, '€ 1.340 per maand')
+	assert.equal(filledHead(nl, [contract, []], 'nl').title, '€ 1.340 per maand')
+	const en = pageHeadFor(heads, { key: 'inv' }, 'en')
+	assert.equal(
+		filledHead(en, [contract, paid], 'en').title,
+		'€ 1,340 a month, all paid',
+	)
+})
+
+test('an every rule without a field, values or a word is left out', () => {
+	const kept = headRows([
+		{
+			app: 'shillinq',
+			collection: 'salesInvoices',
+			every: { field: 'state', values: [], as: 'x', word: 'w' },
+		},
+		{
+			app: 'shillinq',
+			collection: 'salesInvoices',
+			every: { field: 'bad field', values: ['a'], as: 'x', word: 'w' },
+		},
+		{
+			app: 'shillinq',
+			collection: 'salesInvoices',
+			every: { field: 'state', values: ['a', 3], as: 'x', word: ' w ' },
+		},
+	])
+	assert.equal(kept[0].every, undefined)
+	assert.equal(kept[1].every, undefined)
+	assert.deepEqual(kept[2].every, {
+		field: 'state',
+		values: ['a'],
+		as: 'x',
+		word: 'w',
+		words: {},
+	})
+})

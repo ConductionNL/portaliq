@@ -31,6 +31,11 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalHeadRows {
 
 	/**
+	 * A field name a template may carry as a placeholder.
+	 */
+	private const FIELD = '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/';
+
+	/**
 	 * The collections whose first own row fills the head's `filledTitle` and
 	 * `filledLede` (board commonground/PtInvoices: "€ 1.340 per maand" from
 	 * the client's contract, the billing e-mail in the lede from the client's
@@ -39,7 +44,7 @@ class PortalHeadRows {
 	 *
 	 * @param mixed $rows The head's `rows`.
 	 *
-	 * @return array<int, array{app: string, collection: string}> The collections.
+	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule when it has a whole one.
 	 *
 	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
 	 */
@@ -59,7 +64,7 @@ class PortalHeadRows {
 			if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) === 1
 				&& preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) === 1
 			) {
-				$out[] = ['app' => $app, 'collection' => $collection];
+				$out[] = array_merge(['app' => $app, 'collection' => $collection], $this->every(every: ($one['every'] ?? null)));
 			}
 
 			if (count($out) === 3) {
@@ -69,6 +74,97 @@ class PortalHeadRows {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * The head's templates filled from own rows (`filledTitle`,
+	 * `filledLede`): one template as trimmed text, or a list of up to three
+	 * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
+	 * betaald", else "€ 1.340 per maand"); empty ones are left out.
+	 *
+	 * @param array<mixed> $head The head, or one language of it.
+	 *
+	 * @return array<string, string|list<string>> The templates by key.
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+	 */
+	public function templates(array $head): array {
+		$out = [];
+		foreach (['filledTitle', 'filledLede'] as $key) {
+			$given = ($head[$key] ?? null);
+			if (is_array($given) === true) {
+				$list = array_slice($this->texts(given: $given), 0, 3);
+				if ($list !== []) {
+					$out[$key] = $list;
+				}
+
+				continue;
+			}
+
+			if ($this->trimmed(value: $given) !== '') {
+				$out[$key] = $this->trimmed(value: $given);
+			}
+		}
+
+		return $out;
+	}//end templates()
+
+	/**
+	 * A row's `every` rule: the word (`word`, `words` per language) the site
+	 * sets under the field `as` when every own row of the collection holds one
+	 * of `values` (at most ten) in `field`; nothing unless all are set.
+	 *
+	 * @param mixed $every The row's `every`.
+	 *
+	 * @return array<string, array<string, mixed>> `['every' => rule]`, or empty.
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+	 */
+	private function every(mixed $every): array {
+		if (is_array($every) === false) {
+			return [];
+		}
+
+		$field  = $this->trimmed(value: ($every['field'] ?? ''));
+		$as     = $this->trimmed(value: ($every['as'] ?? ''));
+		$word   = $this->trimmed(value: ($every['word'] ?? ''));
+		$values = array_slice($this->texts(given: (array) ($every['values'] ?? [])), 0, 10);
+		$names  = preg_match(self::FIELD, $field) === 1 && preg_match(self::FIELD, $as) === 1;
+		if ($names === false || $values === [] || $word === '') {
+			return [];
+		}
+
+		$words = $this->words(given: ($every['words'] ?? null));
+		return ['every' => ['field' => $field, 'values' => $values, 'as' => $as, 'word' => $word, 'words' => $words]];
+	}//end every()
+
+	/**
+	 * The texts of a list, trimmed, without empty ones or non-strings.
+	 *
+	 * @param array<mixed> $given The list.
+	 *
+	 * @return list<string> The texts.
+	 */
+	private function texts(array $given): array {
+		return array_values(array_filter(array_map(fn ($one): string => $this->trimmed(value: $one), $given)));
+	}//end texts()
+
+	/**
+	 * Words per language: keys are language tags, values trimmed text.
+	 *
+	 * @param mixed $given The words.
+	 *
+	 * @return array<string, string> The words that are set.
+	 */
+	private function words(mixed $given): array {
+		$out = [];
+		foreach ((array) $given as $lang => $text) {
+			if (is_string($lang) === true && $this->trimmed(value: $text) !== '') {
+				$out[$lang] = $this->trimmed(value: $text);
+			}
+		}
+
+		return $out;
+	}//end words()
 
 	/**
 	 * A value as trimmed text, or empty when it is no string.

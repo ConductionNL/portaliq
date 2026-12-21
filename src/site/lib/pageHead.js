@@ -42,7 +42,8 @@ export function pageHeadFor(heads, entry, locale) {
 	if (actions.length > 0) {
 		words.actions = actions
 	}
-	const filled = filledWords(pick, head.rows)
+	const raw = (key) => own[key] ?? head[key] ?? ''
+	const filled = filledWords(raw, head.rows)
 	Object.assign(words, filled)
 	return words.eyebrow || words.lede || actions.length > 0 || filled.rows
 		? words
@@ -54,22 +55,40 @@ export function pageHeadFor(heads, entry, locale) {
  * `filledLede`) and the rows that fill them, only when the head names both
  * rows and a template.
  *
- * @param {(key: string) => string} pick A word of the head in the page language.
+ * @param {(key: string) => unknown} pick A template of the head in the page language.
  * @param {unknown} rows The head's `rows`.
- * @return {{rows?: Array<{app: string, collection: string}>, filledTitle?: string, filledLede?: string}} The templates and rows.
+ * @return {{rows?: Array<{app: string, collection: string}>, filledTitle?: Array<string>, filledLede?: Array<string>}} The templates and rows.
  * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
  */
 function filledWords(pick, rows) {
 	const own = headRows(rows)
 	const templates = {}
 	for (const key of ['filledTitle', 'filledLede']) {
-		if (pick(key) !== '') {
-			templates[key] = pick(key)
+		const alternatives = templateList(pick(key))
+		if (alternatives.length > 0) {
+			templates[key] = alternatives
 		}
 	}
 	return own.length > 0 && Object.keys(templates).length > 0
 		? { ...templates, rows: own }
 		: {}
+}
+
+/**
+ * A filled template as its alternatives: one template, or a list of them
+ * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
+ * betaald", else "€ 1.340 per maand"); at most three, each trimmed.
+ *
+ * @param {unknown} given The template or the list.
+ * @return {Array<string>} The alternatives.
+ */
+function templateList(given) {
+	const list = Array.isArray(given) ? given : [given]
+	return list
+		.filter((one) => typeof one === 'string')
+		.map((one) => one.trim())
+		.filter(Boolean)
+		.slice(0, 3)
 }
 
 /** An app id and a collection id, as the server keeps them. */
@@ -95,11 +114,99 @@ export function headRows(rows) {
 		.map((one) => ({
 			app: String(one.app || '').trim(),
 			collection: String(one.collection || '').trim(),
+			...rowEvery(one.every),
 		}))
 		.filter(
 			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
 		)
 		.slice(0, 3)
+}
+
+/** A field name a template may carry as a placeholder. */
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+/**
+ * A head row's `every`: a word set under the field `as` when every own row
+ * of the collection holds one of `values` in `field` (board
+ * commonground/PtInvoices "alles betaald" when every invoice is paid).
+ *
+ * @param {unknown} every The row's `every`.
+ * @return {{every?: {field: string, values: Array<string>, as: string, word: string, words: object}}} The rule, or nothing.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+ */
+function rowEvery(every) {
+	if (!isObject(every)) {
+		return {}
+	}
+	const values = (Array.isArray(every.values) ? every.values : [])
+		.filter((one) => typeof one === 'string' && one.trim() !== '')
+		.map((one) => one.trim())
+		.slice(0, 10)
+	const word = String(every.word || '').trim()
+	const words = {}
+	for (const [lang, text] of Object.entries(
+		isObject(every.words) ? every.words : {},
+	)) {
+		if (typeof text === 'string' && text.trim() !== '') {
+			words[lang] = text.trim()
+		}
+	}
+	const field = String(every.field || '').trim()
+	const as = String(every.as || '').trim()
+	return FIELD_NAME.test(field)
+		&& FIELD_NAME.test(as)
+		&& values.length > 0
+		&& word !== ''
+		? { every: { field, values, as, word, words } }
+		: {}
+}
+
+/**
+ * The words the head rows' `every` rules set: per rule whose collection has
+ * rows and whose every row holds one of its values, its word in the page
+ * language under its field `as`.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
+ * @param {string} locale The page language.
+ * @return {object} The words by field.
+ */
+function everyWords(sources, rowsPerCollection, locale) {
+	const out = {}
+	const lang = String(locale || '')
+	sources.forEach((source, index) => {
+		const rule = source?.every
+		const rows = (rowsPerCollection || [])[index]
+		if (!rule || !Array.isArray(rows) || rows.length === 0) {
+			return
+		}
+		const holds = rows.every(
+			(row) =>
+				isObject(row) && rule.values.includes(String(row[rule.field] ?? '')),
+		)
+		if (holds) {
+			out[rule.as] =
+				rule.words[lang] || rule.words[lang.split('-')[0]] || rule.word
+		}
+	})
+	return out
+}
+
+/**
+ * One template filled, or '' when nothing filled. Unless it is the last one
+ * tried, an alternative counts only when every sentence of it filled.
+ *
+ * @param {string} template The template.
+ * @param {object} record The record.
+ * @param {{locale: string, last: boolean}} how The page language and whether it is the last alternative.
+ * @return {string} The filled words, or ''.
+ */
+function filledAlternative(template, record, { locale, last }) {
+	const sentences = template
+		.split(/(?<=[.!?])\s+/)
+		.filter((one) => one.trim() !== '')
+	const filled = fillTemplate(template, record, { locale })
+	return last || filled.length === sentences.length ? filled.join(' ').trim() : ''
 }
 
 /**
@@ -108,7 +215,7 @@ export function headRows(rows) {
  * Each sentence of a template is filled whole or left out whole when a field
  * it names is empty; a template left without sentences gives ''.
  *
- * @param {{filledTitle?: string, filledLede?: string}|null} head The head as pageHeadFor gives it.
+ * @param {{filledTitle?: Array<string>, filledLede?: Array<string>, rows?: Array<object>}|null} head The head as pageHeadFor gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of `head.rows`, in order.
  * @param {string} locale The page language.
  * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
@@ -120,10 +227,23 @@ export function filledHead(head, rowsPerCollection, locale) {
 		const first = Array.isArray(rows) ? rows.find(isObject) : null
 		Object.assign(record, first || {})
 	}
-	const fill = (template) =>
-		template && Object.keys(record).length > 0
-			? fillTemplate(template, record, { locale }).join(' ').trim()
-			: ''
+	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
+	const fill = (given) => {
+		const alternatives = templateList(given)
+		if (Object.keys(record).length === 0) {
+			return ''
+		}
+		for (const [index, template] of alternatives.entries()) {
+			const words = filledAlternative(template, record, {
+				locale,
+				last: index === alternatives.length - 1,
+			})
+			if (words !== '') {
+				return words
+			}
+		}
+		return ''
+	}
 	return { title: fill(head?.filledTitle), lede: fill(head?.filledLede) }
 }
 

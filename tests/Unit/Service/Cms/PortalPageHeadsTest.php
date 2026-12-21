@@ -236,4 +236,63 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $heads->project(heads: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]])
 		);
 	}//end testRowsThatAreNoListAreLeftOut()
+
+
+	/**
+	 * A template may be a list tried in order, and a row may carry an every rule
+	 * (board commonground/PtInvoices "alles betaald"); half rules are left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+	 */
+	public function testTemplateListsAndEveryRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'inv' => [
+					'filledTitle' => [' € {valuePerInterval} per maand, {allPaid} ', '', 7, '€ {valuePerInterval} per maand', 'c', 'd'],
+					'filledLede'  => [],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid', ' ', 3],
+								'as'     => 'allPaid',
+								'word'   => ' alles betaald ',
+								'words'  => ['en' => 'all paid', 0 => 'x', 'de' => ' '],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'bad field', 'values' => ['a'], 'as' => 'x', 'word' => 'w']],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'state', 'values' => [], 'as' => 'x', 'word' => 'w']],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'inv' => [
+					'filledTitle' => ['€ {valuePerInterval} per maand, {allPaid}', '€ {valuePerInterval} per maand', 'c'],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid'],
+								'as'     => 'allPaid',
+								'word'   => 'alles betaald',
+								'words'  => ['en' => 'all paid'],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testTemplateListsAndEveryRules()
 }//end class

@@ -85,18 +85,18 @@ class PortalPageHeads {
 	 *
 	 * @param array<mixed> $head The head, or one language of it.
 	 *
-	 * @return array<string, string> The words.
+	 * @return array<string, string|list<string>> The words.
 	 */
 	private function headWords(array $head): array {
 		$out = [];
-		foreach (['eyebrow', 'lede', 'filledTitle', 'filledLede'] as $key) {
+		foreach (['eyebrow', 'lede'] as $key) {
 			$value = ($head[$key] ?? null);
 			if (is_string($value) === true && trim($value) !== '') {
 				$out[$key] = trim($value);
 			}
 		}
 
-		return $out;
+		return array_merge($out, (new PortalHeadRows())->templates(head: $head));
 	}//end headWords()
 
 	/**
@@ -104,7 +104,7 @@ class PortalPageHeads {
 	 *
 	 * @param mixed $translations The head's `translations`.
 	 *
-	 * @return array<string, array<string, string>> The words by language.
+	 * @return array<string, array<string, string|list<string>>> The words by language.
 	 */
 	private function headTranslations(mixed $translations): array {
 		if (is_array($translations) === false) {
