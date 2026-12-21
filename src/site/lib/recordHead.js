@@ -164,29 +164,71 @@ export function filledLine(line, record, locale) {
 }
 
 /**
- * The trimmed value of the head's `badgeField` in the record, when it is a string or number.
+ * A record value as trimmed text, when it is a string or number.
  *
- * @param {object} head The head.
- * @param {object} record The record.
- * @return {string} The badge, or ''.
+ * @param {unknown} value The value.
+ * @return {string} The text, or ''.
  */
-function badgeOf(head, record) {
-	const value = head.badgeField ? record[String(head.badgeField)] : ''
+function chipText(value) {
 	return typeof value === 'string' || typeof value === 'number'
 		? String(value).trim()
 		: ''
 }
 
 /**
+ * The portal's word for a value of a badge field (`badgeLabels`): a label,
+ * or a label per language (the page language, else the first one given).
+ *
+ * @param {object} head The head.
+ * @param {{field: string, value: string, locale: string}} what The field, its value and the page language.
+ * @return {string} The word, or the value itself.
+ */
+function chipWord(head, what) {
+	const word = head.badgeLabels?.[what.field]?.[what.value]
+	if (typeof word === 'string' && word.trim() !== '') {
+		return word.trim()
+	}
+	if (isObject(word)) {
+		const picked = langValue(word, what.locale) || Object.values(word)[0]
+		return typeof picked === 'string' && picked.trim() !== ''
+			? picked.trim()
+			: what.value
+	}
+	return what.value
+}
+
+/**
+ * The chips over the title: the values of the head's `badgeField` and
+ * `badgeFields` in the record, each in the portal's word for it, empty ones
+ * left out.
+ *
+ * @param {object} head The head.
+ * @param {object} record The record.
+ * @param {string} locale The page language.
+ * @return {Array<string>} The chips.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
+ */
+function badgesOf(head, record, locale) {
+	const fields = [
+		head.badgeField,
+		...(Array.isArray(head.badgeFields) ? head.badgeFields : []),
+	].filter((field) => typeof field === 'string' && field !== '')
+	return [...new Set(fields)]
+		.map((field) => ({ field, value: chipText(record[field]) }))
+		.filter((chip) => chip.value !== '')
+		.map((chip) => chipWord(head, { ...chip, locale }))
+}
+
+/**
  * The head over the open record, filled from it: `badge` (the value of its
- * `badgeField`), `meta` (the meta line's parts joined with ` · `, a part
+ * `badgeField`), `badges` (every chip, `badgeField` first), `meta` (the meta line's parts joined with ` · `, a part
  * whose field is empty left out) and `intro` (its sentences, a sentence whose
  * field is empty left out). Null without a record or when nothing is left.
  *
  * @param {object|null} head The portal's head for the page.
  * @param {object|null} record The open record.
  * @param {string} locale The page language.
- * @return {{badge: string, meta: string, intro: Array<string>}|null} The head to draw.
+ * @return {{badge: string, badges: Array<string>, meta: string, intro: Array<string>}|null} The head to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
  */
 export function filledHead(head, record, locale) {
@@ -194,10 +236,10 @@ export function filledHead(head, record, locale) {
 		return null
 	}
 	const words = wordsIn(head, locale)
-	const badge = badgeOf(head, record)
+	const badges = badgesOf(head, record, locale)
 	const meta = filledLine(words.meta, record, locale)
 	const intro = fillTemplate(words.intro, record, { locale })
-	const drawn = { badge, meta, intro }
+	const drawn = { badge: badges[0] || '', badges, meta, intro }
 	return hasWords(drawn) ? drawn : null
 }
 
