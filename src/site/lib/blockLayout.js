@@ -527,6 +527,7 @@ function applyDetail(part) {
 	applyDetailHead(part)
 	applyDetailLists(part)
 	applyDetailRoutes(part)
+	applyDetailFieldWords(part)
 }
 
 /**
@@ -573,6 +574,67 @@ function applyDetailLists({ changed, entry, locale }) {
 			changed[key] = lists[key]
 		}
 	}
+}
+
+/** The renders a detail block may give one of its fields. */
+const FIELD_RENDERS = new Set(['text', 'date', 'datetime', 'moment'])
+
+/**
+ * A detail block's own words per field, only when the entry names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
+ * @return {void}
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+function applyDetailFieldWords({ changed, entry, locale }) {
+	const words = fieldWordsIn(entry.fieldWords, locale)
+	if (Object.keys(words).length > 0) {
+		changed.fieldWords = words
+	}
+}
+
+/**
+ * A detail block's words per field in the page language: per plain field
+ * name its label (`labels[<language>]`, else `label`) and its render (text,
+ * date, datetime or moment), each only when usable; at most twenty fields.
+ *
+ * @param {unknown} raw The entry's `fieldWords`.
+ * @param {string} locale The page language.
+ * @return {Record<string, {label?: string, render?: string}>} The words.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function fieldWordsIn(raw, locale) {
+	const out = {}
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+		return out
+	}
+	for (const [field, own] of Object.entries(raw).slice(0, 20)) {
+		if (
+			!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+			|| !own
+			|| typeof own !== 'object'
+		) {
+			continue
+		}
+		const words = {}
+		const label = inLanguage(own.labels, {
+			fallback: typeof own.label === 'string' ? own.label : '',
+			locale,
+		})
+		if (label !== '') {
+			words.label = label.slice(0, 80)
+		}
+		if (FIELD_RENDERS.has(own.render)) {
+			words.render = own.render
+		}
+		if (Object.keys(words).length > 0) {
+			out[field] = words
+		}
+	}
+	return out
 }
 
 /**

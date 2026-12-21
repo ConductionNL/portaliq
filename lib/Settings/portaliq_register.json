@@ -5543,6 +5543,21 @@
                                         "relations"
                                     ]
                                 },
+                                "fieldWords": {
+                                    "title": "Field words",
+                                    "type": "object",
+                                    "maxProperties": 20,
+                                    "description": "A detail block only: its own label and render per field, {field: {label, labels, render}}, where labels is a text per language tag and render is text, date, datetime or moment (\"9 december, 11:20\", the year only when it is not this year). Board conduction/PtTicket reads the app's 'Ingediend 18-12-2026' as 'Gemeld 9 december, 11:20'.",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "label": {"type": "string", "maxLength": 120},
+                                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}},
+                                            "render": {"type": "string", "enum": ["text", "date", "datetime", "moment"]}
+                                        }
+                                    },
+                                    "example": {"occurredAt": {"label": "Gemeld", "labels": {"en": "Reported"}, "render": "moment"}}
+                                },
                                 "joinFacts": {
                                     "title": "Join facts",
                                     "type": "array",

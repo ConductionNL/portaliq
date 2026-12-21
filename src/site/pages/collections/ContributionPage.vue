@@ -730,6 +730,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"

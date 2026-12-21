@@ -1426,6 +1426,15 @@
 				"apartFields": [
 					"relations"
 				],
+				"fieldWords": {
+					"occurredAt": {
+						"label": "Gemeld",
+						"labels": {
+							"en": "Reported"
+						},
+						"render": "moment"
+					}
+				},
 				"place": "aside",
 				"omit": [
 					"title",
