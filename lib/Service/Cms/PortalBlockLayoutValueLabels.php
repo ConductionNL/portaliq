@@ -59,13 +59,8 @@ class PortalBlockLayoutValueLabels {
 	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 	 */
 	public function forEntry(array $entry): array {
-		$raw = ($entry['valueLabels'] ?? null);
-		if (is_array($raw) === false) {
-			return [];
-		}
-
 		$out = [];
-		foreach (array_slice($raw, 0, self::MAX_FIELDS, true) as $field => $words) {
+		foreach (array_slice((array)($entry['valueLabels'] ?? []), 0, self::MAX_FIELDS, true) as $field => $words) {
 			if ($this->isField(field: $field) === true) {
 				$out[$field] = $this->words(words: $words);
 			}
