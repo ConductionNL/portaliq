@@ -102,6 +102,14 @@
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
+			"--nldesign-website-own-people-initials-size": "44px",
+			"--nldesign-website-own-people-initials-radius": "0",
+			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-own-people-initials-background": "#ebf8fd",
+			"--nldesign-website-own-people-initials-color": "#143462",
+			"--nldesign-website-own-people-initials-font-size": "14px",
+			"--nldesign-website-own-people-initials-font-weight": "800",
+			"--nldesign-website-own-people-line-gap": "14px",
 			"--nldesign-color-header-background": "#ffffff",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -170,6 +178,7 @@
 				"Opgeschort": "Suspended",
 				"Wacht op uw reactie": "Waiting for your reply",
 				"Je aanspreekpunt": "Your contact",
+				"{name} is je aanspreekpunt": "{name} is your contact",
 				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
 				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
 			},
@@ -1028,6 +1037,8 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
+						"display": "line",
+						"sentence": "{name} is je aanspreekpunt",
 						"note": "Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.",
 						"empty": "Je aanspreekpunt staat hier zodra we die voor je hebben gekozen."
 					}
