@@ -100,6 +100,39 @@ class PortalReferenceListsTest extends TestCase {
 		$this->assertSame(1, $service->reads, 'the second read comes from the cache');
 	}//end testOnlyActiveItemsComeBackInOrderAndAreCached()
 
+	/**
+	 * Scenario "A new housing type": an item the municipality adds to the
+	 * list is offered within an hour without a form change, because the
+	 * cached list lives at most an hour and the next read takes the new item.
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-choices-can-come-from-a-central-reference-list-req-dif-003
+	 */
+	public function testANewItemIsOfferedWithinAnHour(): void {
+		$ttls  = [];
+		$store = $this->createMock(ICache::class);
+		$store->method('get')->willReturn(null);
+		$store->method('set')->willReturnCallback(
+			static function ($key, $value, $ttl = 0) use (&$ttls): bool {
+				$ttls[] = $ttl;
+				return true;
+			}
+		);
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($store);
+		$service   = $this->service([
+			['code' => 'flat', 'label' => 'Flat', 'active' => true],
+			['code' => 'tiny-house', 'label' => 'Tiny house', 'active' => true],
+		]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+		$lists = new PortalReferenceLists($container, $factory, $this->createMock(LoggerInterface::class));
+
+		$this->assertContains(['value' => 'tiny-house', 'label' => 'Tiny house'], $lists->items('woningtypen'));
+		$this->assertCount(1, $ttls);
+		$this->assertGreaterThan(0, $ttls[0], 'the list is cached with an expiry');
+		$this->assertLessThanOrEqual(3600, $ttls[0], 'a cached list lives at most an hour');
+	}//end testANewItemIsOfferedWithinAnHour()
+
 	public function testAnUnreadableOrOddlyNamedListAnswersNothingAndIsNotCached(): void {
 		$cache = [];
 		$broken = new class {
