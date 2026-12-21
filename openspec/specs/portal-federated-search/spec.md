@@ -59,6 +59,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - WHEN a visitor opens its page on the site
 - THEN the worded part shows "Informatiecategorie: Woo-verzoeken en -besluiten"
 - AND below it the "All details" table lists Woo category with `infocat014` and Source URL as a link to `https://example.org/besluit.pdf`
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a Woo category reads as its name, in the site language' and 'the All details table lists every stored property except metadata and empty values' (node)
 
 #### Scenario: A Dutch reader reads Dutch labels and names, not ids
 - GIVEN a publication of opencatalogi's publication schema on the Zuiddrecht site, with the site's organisation and two themes
@@ -71,6 +72,7 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - GIVEN the Zuiddrecht publication page, whose article has an aside beside it
 - WHEN a visitor opens a publication
 - THEN "Alle gegevens" is a card of its own across the full width below both
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a page can place the All details card as its own block across the grid' (node)
 
 #### Scenario: Object metadata and empty values stay out of the table
 - GIVEN a publication whose `depublicationDate` is empty
@@ -527,11 +529,13 @@ beside it. A document URL that is not the opencatalogi public file URL SHALL NOT
 - **GIVEN** a public publication with a PDF document
 - **WHEN** a visitor activates "Bekijken" on it
 - **THEN** the PDF SHALL open in the browser's viewer and no download SHALL start
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a pdf opens rather than downloads' (node)
 
 #### Scenario: A CSV shows as a table
 - **GIVEN** a public publication with a CSV document, and nextcloud-vue with `CnFilePreview`
 - **WHEN** a visitor activates "Bekijken"
 - **THEN** the first rows SHALL show as a table with a Download button
+- @e2e exclude covered by tests/publication-documents.spec.mjs 'a data file goes to the preview when the library has it' (node); the table itself is nextcloud-vue CnFilePreview's
 
 ### Requirement: Every public document has a page of its own (REQ-PDC-002)
 

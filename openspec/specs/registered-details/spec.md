@@ -31,6 +31,7 @@ it with `{bsn}`.
 - **WHEN** they open their overview
 - **THEN** the note reads "BSN ****3021"
 - **AND** no answer the browser receives holds the whole BSN
+- @e2e exclude covered by tests/block-notes.spec.mjs 'an overview note fills {bsn} with the masked BSN and drops the line without one' (node), RegisteredDetailsShapeTest::testTheBsnShowsOnlyItsLastFourDigits and PortalRegisteredDetailsServiceTest::testADigidAccountWithAValidBsnSeesItsPersonRecordAndNeverTheBsn (phpunit)
 
 #### Scenario: A request for someone else's details is not possible
 - **GIVEN** a signed-in resident
@@ -74,6 +75,7 @@ that fails SHALL still say so.
 - **GIVEN** Mijn Zuidwaard, where Wilma Brands signs in with an e-mail link that carries no BSN or KvK number, and other apps add her installations, access notes and billing to Mijn gegevens
 - **WHEN** she opens Mijn gegevens
 - **THEN** no line says the portal cannot show registered details, as board zuidwaard/PtAccount; her sections follow the heading and its sentence
+- @e2e exclude covered by tests/registered-details.spec.mjs 'My details leaves the no-identifier line out when other apps fill the page' (node) and PortalRegisteredDetailsServiceTest::testGenericAndDevAccountsHaveNoRegistrationIdentifier (phpunit)
 
 ### Requirement: A resident can ask for a correction (REQ-IRD-004)
 
@@ -140,6 +142,7 @@ rule under its heading, as between its notes.
 #### Scenario: Fenna opens Mijn gegevens
 - **WHEN** Fenna's account is linked to Bakkerij De Gouden Korst's company record and the kvk site sets `detailsRecord`
 - **THEN** the title reads "Bakkerij De Gouden Korst", the cards Onderneming, Vestiging, Activiteiten and Eigenaar en bevoegdheid fill the main column and Contactgegevens, Andere registers, Wat je hier niet wijzigt and Wie gebruikt deze gegevens the side column, and the line above the title says when the record last changed
+- @e2e exclude covered by tests/details-from-linked-record.spec.mjs 'the kvk site draws Fenna's company as board kvk/PtCompany' (node)
 
 #### Scenario: A field the record does not hold
 - **WHEN** the record has no website
