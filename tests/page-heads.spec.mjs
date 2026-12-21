@@ -8,7 +8,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { headActions, headIconPath, pageHeadFor } from '../src/site/lib/pageHead.js'
+import {
+	headActions,
+	headIconPath,
+	headOpensBehindButton,
+	pageHeadFor,
+} from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const heads = {
@@ -265,4 +270,28 @@ test('mijn-commonground words Pakket wijzigen on its invoices head as a route to
 		},
 	])
 	assert.ok(site.pages.some((page) => page.route === '/bestellen'))
+})
+
+// A form behind a button whose action the page head carries is opened from the head only
+// (board conduction/PtTickets: "Nieuw ticket" beside the title, not again under the card).
+// @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
+test('the head opens a behind-button form whose action it carries', () => {
+	const block = { type: 'action', action: 'createRequest', behindButton: true }
+	assert.equal(headOpensBehindButton(block, ['export', 'createRequest']), true)
+	assert.equal(headOpensBehindButton(block, ['export']), false)
+	assert.equal(headOpensBehindButton(block, undefined), false)
+	assert.equal(headOpensBehindButton({ ...block, behindButton: false }, ['createRequest']), false)
+	assert.equal(headOpensBehindButton({ type: 'action', behindButton: true }, ['']), false)
+	assert.equal(headOpensBehindButton(null, ['createRequest']), false)
+
+	const vue = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="block\.behindButton && !block\.headOpens"/)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /headOpensBehindButton\(block, this\.headActions\)/)
+
+	// Mijn Conduction's tickets page carries "Nieuw ticket" in its head and keeps the form behind a button.
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'))
+	const head = site.portal.pageHeads['pipelinq:organisationRequests'].actions.map((one) => one.action)
+	assert.ok(head.includes('createRequest'))
+	assert.ok(site.portal.blockLayout.some((entry) => entry.page === 'organisationRequests' && entry.behindButton === true))
 })

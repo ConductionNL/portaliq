@@ -1243,6 +1243,14 @@
 					"@self.updated",
 					"handlerName"
 				],
+				"valueLabels": {
+					"priority": {
+						"urgent": "P1",
+						"high": "P2",
+						"normal": "P3",
+						"low": "P4"
+					}
+				},
 				"rows": {
 					"subtitleTemplate": "{reference} · {category}"
 				},

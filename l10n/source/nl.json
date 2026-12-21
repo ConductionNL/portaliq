@@ -4836,8 +4836,6 @@
         "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.": "Verdeelt een collectietabel over pagina's (bord conduction/PtTickets): `size` rijen per pagina, van 2 tot 100, en de regel onder de tabel, {from}, {to} en {total} de getallen, per taal in `lines`.",
         "Paging": "Pagina's",
         "Rows per page": "Rijen per pagina",
-        "Sentence": "Zin",
-        "Sentences": "Zinnen",
         "The line under the table per language code.": "De regel onder de tabel per taalcode.",
         "The otherwise sentence per language code.": "De anders-zin per taalcode.",
         "The rows' field that flags a row, such as agreement.state.": "Het veld dat een rij markeert, zoals agreement.state.",
@@ -4845,7 +4843,9 @@
         "The values that flag a row, such as breached.": "De waarden die een rij markeren, zoals breached.",
         "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.": "De woorden als geen getelde rij gemarkeerd is, zoals Alles binnen de afgesproken tijd.",
         "The words when some counted rows are flagged, {count} their number.": "De woorden als er getelde rijen gemarkeerd zijn, {count} hun aantal.",
-        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets."
+        "Which rows show, such as {from} tot {to} van {total} tickets.": "Welke rijen te zien zijn, zoals {from} tot {to} van {total} tickets.",
+        "Words per value": "Woorden per waarde",
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

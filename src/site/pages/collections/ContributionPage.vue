@@ -1226,6 +1226,7 @@ import {
 	rowsWhere,
 	tabCounts,
 	tabsLine,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1235,6 +1236,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -2609,12 +2611,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.headActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
@@ -2961,14 +2969,19 @@ export default {
 		},
 
 		/**
-		 * The collection a table block draws, with the columns the block picks.
+		 * The collection a table block draws, with the columns the block picks
+		 * and the block's own words per value.
 		 *
 		 * @param {object} item The table block.
 		 * @return {object} The collection.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = columnsPicked(item.collection, item.block.columns)
+			const picked = valueLabelsWorded(
+				columnsPicked(item.collection, item.block.columns),
+				item.block.valueLabels,
+			)
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so

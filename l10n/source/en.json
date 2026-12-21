@@ -4678,8 +4678,6 @@
         "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.",
         "Paging": "Paging",
         "Rows per page": "Rows per page",
-        "Sentence": "Sentence",
-        "Sentences": "Sentences",
         "The line under the table per language code.": "The line under the table per language code.",
         "The otherwise sentence per language code.": "The otherwise sentence per language code.",
         "The rows' field that flags a row, such as agreement.state.": "The rows' field that flags a row, such as agreement.state.",
@@ -4687,7 +4685,9 @@
         "The values that flag a row, such as breached.": "The values that flag a row, such as breached.",
         "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.": "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd.",
         "The words when some counted rows are flagged, {count} their number.": "The words when some counted rows are flagged, {count} their number.",
-        "Which rows show, such as {from} tot {to} van {total} tickets.": "Which rows show, such as {from} tot {to} van {total} tickets."
+        "Which rows show, such as {from} tot {to} van {total} tickets.": "Which rows show, such as {from} tot {to} van {total} tickets.",
+        "Words per value": "Words per value",
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
