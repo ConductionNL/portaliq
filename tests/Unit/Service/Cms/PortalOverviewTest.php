@@ -64,6 +64,28 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 */
+	public function testInboxKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox', 'display' => 'cards'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox'],
+			],
+			$blocks
+		);
+	}//end testInboxKeepsAKnownDisplay()
+
+	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
 	public function testFiguresKeepTheirLabelEmptyValueAndSource(): void {
