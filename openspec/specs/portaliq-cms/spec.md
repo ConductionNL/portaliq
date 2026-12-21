@@ -2075,6 +2075,7 @@ chosen locale SHALL render in the portal's default locale and SHALL say so.
 - **GIVEN** a portal with locales `nl` and `en`, and an `nlLanguageNav` placement whose props list `de`
 - **WHEN** the page renders
 - **THEN** the switch SHALL offer Nederlands and English and not Deutsch
+- @e2e exclude covered by tests/language-nav.spec.mjs 'the switch offers only the portal's languages, not one the placement lists' (node)
 
 ### Requirement: Every surface the site paints MUST read a theme token (REQ-PTB-001)
 
