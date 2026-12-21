@@ -1342,7 +1342,11 @@
 									"labels": {
 										"en": "Per month"
 									},
-									"render": "currency"
+									"render": "currency",
+									"suffix": "zonder btw",
+									"suffixes": {
+										"en": "excl. VAT"
+									}
 								},
 								{
 									"field": "startDate",

@@ -81,6 +81,32 @@ test('a fact takes the label of the page language and only a known render', () =
 	)
 })
 
+test('a fact writes its suffix in the page language after a value', () => {
+	const facts = [
+		{
+			field: 'amount',
+			render: 'currency',
+			suffix: 'zonder btw',
+			suffixes: { en: 'excl. VAT' },
+		},
+	]
+	assert.equal(
+		plain(
+			factItems({ amount: 1340 }, authoredFacts(facts, 'nl'), 'nl')[0].value,
+		),
+		'€ 1.340,00 zonder btw',
+	)
+	assert.equal(
+		factItems({ amount: 1340 }, authoredFacts(facts, 'en'), 'en')[0].value,
+		'€1,340.00 excl. VAT',
+	)
+	assert.deepEqual(
+		factItems({ amount: '' }, authoredFacts(facts, 'nl'), 'nl'),
+		[],
+		'an empty value draws no row, so no lone suffix',
+	)
+})
+
 test('a list fact draws one row per item, its count before its amount', () => {
 	const [fact] = authoredFacts(
 		[
@@ -164,7 +190,7 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 			['Pakket', 'Gemeente'],
 			['Licenties pakket Gemeente', '420 x € 3,00'],
 			['2 TB extra opslag', '€ 80,00'],
-			['Per maand', '€ 1.340,00'],
+			['Per maand', '€ 1.340,00 zonder btw'],
 			['Sinds', '3 maart 2026'],
 			['Contractnummer', 'CG-2026-0133'],
 		],

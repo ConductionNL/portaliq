@@ -20,11 +20,12 @@ const RENDERS = ['currency', 'date']
  * kept only when it is one this widget writes (`currency`, `date`).
  * `itemLabel`, `itemCount` and `itemAmount` name fields of the items of a
  * list value (board commonground/PtInvoices "Je contract": a contract's
- * lines, "Licenties pakket Gemeente  420 x € 3,00").
+ * lines, "Licenties pakket Gemeente  420 x € 3,00"). `suffix` (per language in
+ * `suffixes`) follows a non-empty value ("€ 1.340,00 zonder btw").
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string, itemLabel: string, itemCount: string, itemAmount: string}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  */
@@ -48,6 +49,7 @@ export function authoredFacts(fields, locale = '') {
 				|| entry.field.trim(),
 			link: typeof entry.link === 'string' ? entry.link.trim() : '',
 			render: RENDERS.includes(entry.render) ? entry.render : '',
+			suffix: textIn(entry.suffixes?.[language]) || textIn(entry.suffix),
 			itemLabel: textIn(entry.itemLabel),
 			itemCount: textIn(entry.itemCount),
 			itemAmount: textIn(entry.itemAmount),
@@ -314,7 +316,7 @@ function factItem(row, fact, locale) {
 	return {
 		key: fact.field,
 		label: fact.label,
-		value,
+		value: fact.suffix ? `${value} ${fact.suffix}` : value,
 		href,
 		linkLabel: href !== '' ? fact.link : '',
 		slot: href !== '',

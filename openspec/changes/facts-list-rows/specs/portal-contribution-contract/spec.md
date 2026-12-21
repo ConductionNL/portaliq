@@ -21,3 +21,15 @@ or a value, and draw nothing for a value that is not a list.
 - **GIVEN** a list item whose label field is empty
 - **WHEN** the facts are drawn
 - **THEN** that item draws no row
+
+### Requirement: A fact may follow its value with a suffix per language
+
+A fact of the own-facts widget MAY declare `suffix`, per language in
+`suffixes`. The portal SHALL write it after a non-empty value, separated by a
+space ("€ 1.340,00 zonder btw"), and SHALL draw no row for an empty value.
+
+#### Scenario: The amount per month without VAT
+
+- **GIVEN** the "Per maand" fact with render currency and suffix "zonder btw" (en "excl. VAT")
+- **WHEN** the card is drawn on a Dutch page and on an English page
+- **THEN** it reads "€ 1.340,00 zonder btw" and "€1,340.00 excl. VAT"
