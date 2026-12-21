@@ -456,7 +456,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'detail', 'collection', 'collection', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'collection', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
@@ -520,6 +520,7 @@ class PortalOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
+		// A map prop keeps its plain values and one level of words; deeper maps are dropped.
 		$blocks = (new PortalOverview())->project(
 			overview: [
 				[
@@ -527,7 +528,13 @@ class PortalOverviewTest extends TestCase {
 					'place'  => 'main',
 					'widget' => [
 						'widgetKey' => 'nlOwnUsage',
-						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq', 'bad key' => 'x', 'nested' => ['a' => 'b']],
+						'props'     => [
+							'label'   => 'Opslag en gebruikers',
+							'app'     => 'stackiq',
+							'bad key' => 'x',
+							'link'    => ['label' => 'Alles', 'labels' => ['en' => 'All', 'deep' => ['x']], 'href' => '/mijn', 'bad key' => 'x'],
+							'deep'    => ['a' => ['b' => ['c' => 'd']]],
+						],
 					],
 				],
 				['type' => 'widget'],
@@ -543,7 +550,11 @@ class PortalOverviewTest extends TestCase {
 					'place'  => 'main',
 					'widget' => [
 						'widgetKey' => 'nlOwnUsage',
-						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq'],
+						'props'     => [
+							'label' => 'Opslag en gebruikers',
+							'app'   => 'stackiq',
+							'link'  => ['label' => 'Alles', 'labels' => ['en' => 'All'], 'href' => '/mijn'],
+						],
 					],
 				],
 			],

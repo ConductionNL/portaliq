@@ -121,7 +121,7 @@ test('a collection block keeps its filters; another block type does not', () => 
 	assert.equal(laid.blocks[1].filters, undefined)
 })
 
-test('Mijn Conduction filters its tickets on app and priority', () => {
+test('Mijn Conduction filters its tickets on app and priority, and on your own', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -133,8 +133,8 @@ test('Mijn Conduction filters its tickets on app and priority', () => {
 		blocks: [{ type: 'collection', collection: 'clientRequests' }],
 	}
 	for (const [locale, words] of [
-		['nl', ['Alle apps', 'Prioriteit']],
-		['en', ['All apps', 'Priority']],
+		['nl', ['Alle apps', 'Prioriteit', 'Gemeld door mij']],
+		['en', ['All apps', 'Priority', 'Reported by me']],
 	]) {
 		const laid = withBlockLayout(
 			page,
@@ -145,6 +145,7 @@ test('Mijn Conduction filters its tickets on app and priority', () => {
 		assert.deepEqual(laid.blocks[0].filters, [
 			{ field: 'category', label: words[0] },
 			{ field: 'priority', label: words[1] },
+			{ field: 'reporterName', label: words[2], mine: true },
 		])
 	}
 })

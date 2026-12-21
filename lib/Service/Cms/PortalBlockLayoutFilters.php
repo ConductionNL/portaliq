@@ -72,7 +72,7 @@ class PortalBlockLayoutFilters {
 	}//end forEntry()
 
 	/**
-	 * One filter as `{field, label, labels?}`, or empty without a field name or a label.
+	 * One filter as `{field, label, mine?, labels?}`, or empty without a field name or a label.
 	 *
 	 * @param mixed $filter The filter as stored.
 	 *
@@ -92,7 +92,13 @@ class PortalBlockLayoutFilters {
 			return [];
 		}
 
-		return array_merge(['field' => $field, 'label' => $label], $this->labels(words: $words, labels: ($filter['labels'] ?? null)));
+		// A chip that keeps the signed-in person's own rows ("Gemeld door mij").
+		$mine = [];
+		if (($filter['mine'] ?? null) === true) {
+			$mine = ['mine' => true];
+		}
+
+		return array_merge(['field' => $field, 'label' => $label], $mine, $this->labels(words: $words, labels: ($filter['labels'] ?? null)));
 	}//end filter()
 
 	/**
