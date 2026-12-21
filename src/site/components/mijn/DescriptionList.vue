@@ -116,7 +116,11 @@ export default {
 	}
 }
 
+/* A long one-word term ("Verwerkersovereenkomst") breaks inside its
+   column instead of running into the value. */
 .pq-description-list__key {
+	overflow-wrap: anywhere;
+	hyphens: auto;
 	font-weight: var(--utrecht-data-list-item-key-font-weight, bold);
 	color: var(
 		--utrecht-data-list-item-key-color,

@@ -1027,6 +1027,14 @@
 									"en": "Since"
 								},
 								"render": "date"
+							},
+							{
+								"field": "processingAgreementSignedOn",
+								"label": "Verwerkersovereenkomst",
+								"labels": {
+									"en": "Processing agreement"
+								},
+								"render": "date"
 							}
 						],
 						"link": {
