@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A detail block words and renders its own fields (blockLayout fieldWords):
+// board conduction/PtTicket reads pipelinq's "Ingediend 18-12-2026" as
+// "Gemeld 9 december, 11:20".
+//
+// @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import {
+	detailFields,
+	fieldsWorded,
+	formatCell,
+	wordedMoment,
+} from '../src/site/components/collections/cells.js'
+import { fieldWordsIn, laidOut } from '../src/site/lib/blockLayout.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const now = new Date(2026, 11, 21, 10, 0)
+
+test('a moment reads its day and month in words and its time', () => {
+	assert.equal(
+		wordedMoment(new Date(2026, 11, 9, 11, 20), { locale: 'nl', now }),
+		'9 december, 11:20',
+	)
+	assert.equal(
+		wordedMoment(new Date(2026, 11, 9, 11, 20), { locale: 'en-GB', now }),
+		'9 December, 11:20',
+	)
+})
+
+test('a moment of another year carries its year', () => {
+	assert.equal(
+		wordedMoment(new Date(2025, 11, 9, 8, 5), { locale: 'nl', now }),
+		'9 december 2025, 08:05',
+	)
+})
+
+test('a value that is no moment reads as written', () => {
+	assert.equal(wordedMoment('soon', { locale: 'nl', now }), 'soon')
+})
+
+test('a cell renders a moment', () => {
+	const text = formatCell(new Date(2026, 11, 9, 11, 20).toISOString(), 'moment', {
+		locale: 'nl',
+		t: (s) => s,
+	})
+	assert.match(text, /^9 december( 2026)?, 11:20$/)
+})
+
+test('a detail entry lays out its field words in the page language', () => {
+	const raw = {
+		occurredAt: {
+			label: 'Gemeld',
+			labels: { en: 'Reported' },
+			render: 'moment',
+		},
+		'not a field': { label: 'X' },
+		status: 'Status',
+		priority: { render: 'html', label: ' ' },
+	}
+	assert.deepEqual(fieldWordsIn(raw, 'nl'), {
+		occurredAt: { label: 'Gemeld', render: 'moment' },
+	})
+	assert.deepEqual(fieldWordsIn(raw, 'en'), {
+		occurredAt: { label: 'Reported', render: 'moment' },
+	})
+	assert.deepEqual(fieldWordsIn(['x'], 'nl'), {})
+})
+
+test('a laid-out detail block carries its field words', () => {
+	const block = { type: 'detail', collection: 'clientRequests' }
+	const entry = {
+		type: 'detail',
+		collection: 'clientRequests',
+		fieldWords: { occurredAt: { label: 'Gemeld', render: 'moment' } },
+	}
+	assert.deepEqual(laidOut(block, entry, 'nl').fieldWords, {
+		occurredAt: { label: 'Gemeld', render: 'moment' },
+	})
+	assert.equal(
+		laidOut(block, { type: 'detail', collection: 'clientRequests' }, 'nl')
+			.fieldWords,
+		undefined,
+	)
+})
+
+test("the block's words lie over the app's column; other fields keep the app's", () => {
+	const collection = {
+		columns: [
+			{ field: 'occurredAt', label: 'Ingediend', render: 'date' },
+			{ field: 'status', label: 'Status' },
+		],
+		detail: { fields: ['occurredAt', 'status'] },
+	}
+	const fields = detailFields(collection, {
+		occurredAt: '2026-12-09T11:20:00',
+		status: 'open',
+	})
+	const worded = fieldsWorded(fields, {
+		occurredAt: { label: 'Gemeld', render: 'moment' },
+	})
+	assert.equal(worded[0].label, 'Gemeld')
+	assert.equal(worded[0].render, 'moment')
+	assert.equal(worded[1].label, fields[1].label)
+	assert.equal(
+		fieldsWorded(fields, { occurredAt: { render: 'html' } })[0].render,
+		'date',
+	)
+	assert.deepEqual(fieldsWorded(fields, undefined), fields)
+})
+
+test('the detail card and the contribution page pass the words through', () => {
+	assert.match(
+		read('src/site/components/collections/DetailCard.vue'),
+		/fieldsWorded\(\s*detailFields\(this\.collection, row\),\s*this\.fieldWords,/,
+	)
+	assert.match(
+		read('src/site/pages/collections/ContributionPage.vue'),
+		/:fieldWords="item\.block\.fieldWords \|\| \{\}"/,
+	)
+})
+
+test('mijn-conduction ticket details read the reported moment as the board words it', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const text = JSON.stringify(site)
+	assert.match(
+		text,
+		/"fieldWords":\{"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}\}/,
+	)
+})
