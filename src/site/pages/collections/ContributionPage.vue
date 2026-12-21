@@ -235,6 +235,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -1099,6 +1100,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
