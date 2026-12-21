@@ -60,8 +60,12 @@ test('mijn-commonground draws diamond counts, yellow for Wacht op jou', () => {
 test('a side or foot note card takes its gap and text size from tokens', () => {
 	const note = read('src/site/components/mijn/BlockNote.vue')
 	assert.match(note, /gap: var\(--nldesign-website-note-aside-gap, 0\.75rem\)/)
-	assert.match(note, /font-size: var\(--nldesign-website-note-aside-text-font-size, inherit\)/)
-	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal.tokens
+	assert.match(
+		note,
+		/font-size: var\(--nldesign-website-note-aside-text-font-size, inherit\)/,
+	)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+		.portal.tokens
 	assert.equal(tokens['--nldesign-website-note-aside-gap'], '0.5rem')
 	assert.equal(tokens['--nldesign-website-note-aside-text-font-size'], '14px')
 })
