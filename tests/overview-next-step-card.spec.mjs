@@ -28,7 +28,7 @@ const ROWS = [
 ]
 
 test('the first row is the card: eyebrow, title, text and link', () => {
-	const card = nextStepOf(ROWS, BLOCK, { layout: LAYOUT, locale: 'nl' })
+	const card = nextStepOf(BLOCK, { rows: ROWS, layout: LAYOUT, locale: 'nl' })
 	assert.equal(card.row, ROWS[0])
 	assert.equal(card.eyebrow, 'Volgende stap')
 	assert.equal(card.title, 'Upgrade naar Nextcloud 32')
@@ -38,26 +38,27 @@ test('the first row is the card: eyebrow, title, text and link', () => {
 
 test('the link reads in the page language, else its base, else the plain one', () => {
 	assert.equal(
-		nextStepOf(ROWS, BLOCK, { layout: LAYOUT, locale: 'en' }).more,
+		nextStepOf(BLOCK, { rows: ROWS, layout: LAYOUT, locale: 'en' }).more,
 		'See the plan',
 	)
 	assert.equal(
-		nextStepOf(ROWS, BLOCK, { layout: LAYOUT, locale: 'en-GB' }).more,
+		nextStepOf(BLOCK, { rows: ROWS, layout: LAYOUT, locale: 'en-GB' }).more,
 		'See the plan',
 	)
 	assert.equal(
-		nextStepOf(ROWS, BLOCK, { layout: LAYOUT, locale: 'de' }).more,
+		nextStepOf(BLOCK, { rows: ROWS, layout: LAYOUT, locale: 'de' }).more,
 		'Bekijk het plan',
 	)
-	assert.equal(nextStepOf(ROWS, { label: 'x' }, { layout: LAYOUT }).more, '')
+	assert.equal(nextStepOf({ label: 'x' }, { rows: ROWS, layout: LAYOUT }).more, '')
 })
 
 test('without a row there is no card; a row without a sub line has no text', () => {
-	assert.equal(nextStepOf([], BLOCK, { layout: LAYOUT }), null)
-	assert.equal(nextStepOf(null, BLOCK, {}), null)
-	assert.equal(nextStepOf([null, 'x'], BLOCK, {}), null)
+	assert.equal(nextStepOf(BLOCK, { rows: [], layout: LAYOUT }), null)
+	assert.equal(nextStepOf(BLOCK, { rows: null }), null)
+	assert.equal(nextStepOf(BLOCK, { rows: [null, 'x'] }), null)
 	assert.equal(
-		nextStepOf([{ title: 'Alleen een titel' }], BLOCK, { layout: LAYOUT }).text,
+		nextStepOf(BLOCK, { rows: [{ title: 'Alleen een titel' }], layout: LAYOUT })
+			.text,
 		'',
 	)
 })

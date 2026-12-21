@@ -12,52 +12,75 @@
 import { subtitleOf, titled } from './displays.js'
 
 /**
- * The block's word for a language: `<plural>[lang]`, else `<plural>[base]`,
- * else the plain field, '' without one.
+ * A trimmed text, '' for anything else.
  *
- * @param {object} block The block.
- * @param {string} field The field (`more`).
- * @param {string} locale The page language.
- * @return {string} The word.
+ * @param {unknown} value The value.
+ * @return {string} The text.
  */
-function wordOf(block, field, locale) {
+function textOf(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * The link under the card in the page language: `mores[lang]`, else
+ * `mores[base]`, else `more`, '' without one.
+ *
+ * @param {object} block The block (`more`, `mores`).
+ * @param {string} locale The page language.
+ * @return {string} The link text.
+ */
+function moreOf(block, locale) {
 	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const per = block?.[`${field}s`]
-	const own = per && typeof per === 'object' ? per[lang] || per[base] : undefined
-	return String(
-		(typeof own === 'string' && own.trim()) || block?.[field] || '',
-	).trim()
+	const per = block?.mores && typeof block.mores === 'object' ? block.mores : {}
+	return (
+		textOf(per[lang]) || textOf(per[lang.split('-')[0]]) || textOf(block?.more)
+	)
+}
+
+/**
+ * The first row that is an object, or null.
+ *
+ * @param {unknown} rows The rows.
+ * @return {object|null} The row.
+ */
+function firstRowOf(rows) {
+	const list = Array.isArray(rows) ? rows : []
+	return list.find((row) => row && typeof row === 'object') || null
+}
+
+/**
+ * The card's title and sentence, filled from the row by the block's rows
+ * layout. A value left out of the context takes the helpers' own default.
+ *
+ * @param {object} row The row.
+ * @param {object} context `{layout, collection, locale, now}`.
+ * @return {{title: string, text: string}} The lines.
+ */
+function linesOf(row, context) {
+	const { layout, collection, locale, now } = context
+	return {
+		title: titled(row, layout || {}, collection, locale),
+		text: subtitleOf(row, layout || {}, collection, locale, now),
+	}
 }
 
 /**
  * What the next-step card shows, or null without a row to show.
  *
- * @param {Array<object>} rows The block's rows, already kept by its `where`.
  * @param {object} block The block (`label`, `more`, `mores`).
- * @param {object} context `{layout, collection, locale, now}`: the block's rows layout (titleTemplate, subtitleTemplate), the collection, the page language and today.
+ * @param {object} context `{rows, layout, collection, locale, now}`: the block's rows, already kept by its `where`; its rows layout (titleTemplate, subtitleTemplate); the collection; the page language; today.
  * @return {{row: object, eyebrow: string, title: string, text: string, more: string}|null} The card.
  * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
  */
-export function nextStepOf(rows, block, context = {}) {
-	const {
-		layout = null,
-		collection = null,
-		locale = '',
-		now = new Date(),
-	} = context
-	const row = (Array.isArray(rows) ? rows : []).find(
-		(candidate) => candidate && typeof candidate === 'object',
-	)
+export function nextStepOf(block, context = {}) {
+	const row = firstRowOf(context.rows)
 	if (!row) {
 		return null
 	}
-	const rowsBlock = layout || {}
 	return {
 		row,
-		eyebrow: String(block?.label || '').trim(),
-		title: titled(row, rowsBlock, collection, locale),
-		text: subtitleOf(row, rowsBlock, collection, locale, now),
-		more: wordOf(block, 'more', locale),
+		eyebrow: textOf(block?.label),
+		...linesOf(row, context),
+		more: moreOf(block, context.locale),
 	}
 }

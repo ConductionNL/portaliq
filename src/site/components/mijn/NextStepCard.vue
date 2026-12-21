@@ -89,7 +89,8 @@ export default {
 		 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
 		 */
 		card() {
-			return nextStepOf(this.rows, this.block, {
+			return nextStepOf(this.block, {
+				rows: this.rows,
 				layout: this.layout,
 				collection: this.collection,
 				locale: this.locale,
