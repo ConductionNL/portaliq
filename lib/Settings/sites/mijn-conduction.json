@@ -1541,6 +1541,14 @@
 					"environment": "/mijn/stackiq/clientEnvironments",
 					"agreement": "/mijn/pipelinq/contracts"
 				},
+				"valueLabels": {
+					"priority": {
+						"urgent": "P1, uitval",
+						"high": "P2, verstoring zonder uitval",
+						"normal": "P3, vraag of klein probleem",
+						"low": "P4, wens"
+					}
+				},
 				"apartFields": [
 					"relations"
 				],
@@ -1846,6 +1854,7 @@
 					}
 				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
+				"moments": ["occurredAt"],
 				"buttons": [
 					{
 						"action": "resolveRequest",

@@ -396,7 +396,8 @@ class PortalSignInText {
 	 *
 	 * @param array<array-key, mixed> $panel The authored panel.
 	 *
-	 * @return array<string, string|list<string>> `eyebrow`, `text`, `tone`, `badges`, `poweredBy` and `motif`, each only when set.
+	 * @return array<string, string|list<string>> The panel's words (`eyebrow`, `text`, `tone`, `badges`, `poweredBy`, `motif`,
+	 *                                           `layout`, `wordmark`, `logo`), each only when set.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
@@ -411,6 +412,8 @@ class PortalSignInText {
 			// `fullBleed`: the panel's ground fills the page (board conduction/PtSignIn).
 			'layout'    => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'layout'), allowed: 'fullBleed'),
 			'wordmark'  => $this->words->text(value: $this->words->part(source: $panel, key: 'wordmark')),
+			// `inverse`: the portal's light logo at the top of the panel (board commonground/PtSignIn).
+			'logo'      => $this->words->oneOf(value: $this->words->part(source: $panel, key: 'logo'), allowed: 'inverse'),
 		];
 
 		return array_filter(array: $words, callback: static fn (string|array $value): bool => $value !== '' && $value !== []);

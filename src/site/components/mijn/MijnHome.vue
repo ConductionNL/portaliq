@@ -971,6 +971,34 @@ export default {
 	);
 }
 
+/*
+ * The card titles of the declared overview's two columns
+ * (overview-card-title-measure, board commonground/PtStart draws every card
+ * head at 20px). Each title keeps its own heading measure when the set does
+ * not name one, so a theme without the tokens draws them as before.
+ */
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-2-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-mijn-home__check > .pq-mijn-home__intro {
 	margin-block-start: var(
 		--nldesign-website-account-check-intro-gap,

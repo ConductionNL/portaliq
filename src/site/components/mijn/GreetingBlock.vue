@@ -560,6 +560,16 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-text-transform,
 		none
 	);
+	color: var(
+		--nldesign-website-account-greeting-eyebrow-color,
+		var(
+			--thematiq-website-text-muted,
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
+		)
+	);
 }
 
 .pq-greeting__date--eyebrow::before {
@@ -597,9 +607,14 @@ export default {
 	margin: 0;
 }
 
-/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
-   Without the token the heading keeps Utrecht's own line height. */
+/* A theme may set the greeting's own size and line box (board kvk/PtHome:
+   36/43.2, commonground/PtStart: 32). Without the tokens the heading keeps
+   Utrecht's own size and line height. */
 h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
 	line-height: var(
 		--nldesign-website-account-greeting-line-height,
 		var(--utrecht-heading-1-line-height, inherit)

@@ -16,7 +16,21 @@
 	<div class="nl-own-facts" data-testid="nl-own-facts">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="items.length > 0">
-			<h2 v-if="label" class="utrecht-heading-2">
+			<div v-if="headLink" class="pq-facts__head">
+				<h2 v-if="label" class="utrecht-heading-2 pq-facts__label">
+					{{ label }}
+				</h2>
+				<!-- Board commonground/PtStart "Contract en facturen": one link
+				     beside the heading, a path in the site. -->
+				<a
+					class="utrecht-link pq-facts__link"
+					:href="headLink.href"
+					data-testid="nl-own-facts-head-link"
+					@click="follow($event, headLink)"
+					>{{ headLink.label }}</a
+				>
+			</div>
+			<h2 v-else-if="label" class="utrecht-heading-2">
 				{{ label }}
 			</h2>
 			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
@@ -56,7 +70,11 @@
 <script>
 import DescriptionList from '../../components/mijn/DescriptionList.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import { textLanguage } from '../../../shared/readingLanguage.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
+import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
+import { cardLink } from '../nlOwnApps/apps.js'
 import ownRows from '../ownRowsMixin.js'
 import { authoredFacts, factItems, factsRecord } from './facts.js'
 
@@ -74,9 +92,13 @@ export default {
 	mixins: [ownRows],
 
 	props: {
-		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`. */
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`; with `itemLabel` (and `itemCount`, `itemAmount`) a list value draws one row per item. */
 		fields: { type: Array, default: () => [] },
+		/** The link beside the heading: `{label, labels?, href}`, href a path in the site; without it the heading stands alone. */
+		link: { type: Object, default: null },
 	},
+
+	emits: ['navigate'],
 
 	computed: {
 		/**
@@ -105,6 +127,17 @@ export default {
 		},
 
 		/**
+		 * @return {{label: string, href: string, route: string}|null} The link beside the heading.
+		 * @spec openspec/changes/own-facts-head-link/specs/client-environment-status/spec.md#requirement-the-facts-block-may-carry-a-link-beside-its-heading
+		 */
+		headLink() {
+			return cardLink(
+				this.link,
+				textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES),
+			)
+		},
+
+		/**
 		 * @return {(key: string) => string} The translator.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
@@ -115,5 +148,40 @@ export default {
 			)
 		},
 	},
+
+	methods: {
+		/**
+		 * Open a link in the site without reloading the page.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The link.
+		 * @return {void}
+		 * @spec openspec/changes/own-facts-head-link/specs/client-environment-status/spec.md#requirement-the-facts-block-may-carry-a-link-beside-its-heading
+		 */
+		follow(event, link) {
+			if (staysInSite(event, link)) {
+				event.preventDefault()
+				this.$emit('navigate', link.route)
+			}
+		},
+	},
 }
 </script>
+
+<style scoped>
+.pq-facts__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.pq-facts__label {
+	margin: 0;
+}
+
+.pq-facts__link {
+	font-size: 0.875rem;
+}
+</style>

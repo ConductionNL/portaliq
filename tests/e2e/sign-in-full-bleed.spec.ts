@@ -77,4 +77,24 @@ test.describe('the full-bleed sign-in', () => {
 		)
 		await expect(page.getByTestId('site-signin-account-help')).toBeVisible()
 	})
+
+	test('mijn-commonground shows its light logo on the panel', async ({ page }) => {
+		// @e2e openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#mijn-commonground-shows-its-light-logo
+		await openSignIn(page, 'mijn-commonground')
+
+		const logo = page.getByTestId('site-signin-panel-logo')
+		await expect(logo).toBeVisible()
+		await expect(logo).toHaveAttribute('aria-label', 'Common Ground')
+	})
+
+	test('mijn-commonground keeps its footer-column legal links on the sign-in', async ({
+		page,
+	}) => {
+		// @e2e openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#legal-links-that-live-in-a-footer-column-reach-the-sign-in-row
+		await openSignIn(page, 'mijn-commonground')
+
+		const legal = page.getByTestId('site-signin-foot-legal')
+		await expect(legal.filter({ hasText: 'Toegankelijkheid' })).toHaveCount(1)
+		await expect(legal.filter({ hasText: 'Privacy' })).toHaveCount(1)
+	})
 })

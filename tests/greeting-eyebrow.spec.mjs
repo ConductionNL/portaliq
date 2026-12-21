@@ -72,6 +72,7 @@ test('the eyebrow reads its look and its mark from tokens, unset none', () => {
 		'mark-width',
 		'mark-height',
 		'mark-color',
+		'color',
 	]) {
 		assert.ok(
 			eyebrow.includes(`--nldesign-website-account-greeting-eyebrow-${token}`),
@@ -113,5 +114,36 @@ test('mijn-conduction names the client over the greeting, in the board look', ()
 	assert.equal(
 		portal.tokens['--nldesign-website-account-greeting-eyebrow-mark-color'],
 		'#f36c21',
+	)
+})
+
+test("the greeting reads its size outside the band too, unset Utrecht's own", () => {
+	const at = style.indexOf('h1.pq-greeting__title {')
+	const rule = style.slice(at, style.indexOf('\n}', at))
+	assert.match(
+		rule,
+		/font-size: var\(\s*--nldesign-website-account-greeting-font-size,\s*var\(--utrecht-heading-1-font-size, inherit\)\s*\);/,
+	)
+})
+
+test('mijn-commonground draws the eyebrow and the greeting after board commonground/PtStart', () => {
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+		.portal.tokens
+	assert.equal(tokens['--nldesign-website-account-greeting-font-size'], '32px')
+	assert.equal(
+		tokens['--nldesign-website-account-greeting-eyebrow-font-size'],
+		'12px',
+	)
+	assert.equal(
+		tokens['--nldesign-website-account-greeting-eyebrow-font-weight'],
+		'800',
+	)
+	assert.equal(
+		tokens['--nldesign-website-account-greeting-eyebrow-text-transform'],
+		'uppercase',
+	)
+	assert.equal(
+		tokens['--nldesign-website-account-greeting-eyebrow-color'],
+		'#006b99',
 	)
 })

@@ -4,4 +4,4 @@
 - [x] 1.2 `PortalBlockLayoutRows` keeps `numbered: true`; register schema documents it.
 - [x] 1.3 mijn-commonground: Open tickets numbered, diamond tokens.
 - [x] 1.4 node spec tests/list-row-numbers.spec.mjs (check:list-row-numbers) and PortalBlockLayoutRowsTest::testNumberedIsKeptOnlyAsTrue.
-- [ ] 2.1 Render check signed in at 1440 and 390 next to board commonground/PtStart.
+- [x] 2.1 Render check signed in at 1440 and 390 next to board commonground/PtStart.
