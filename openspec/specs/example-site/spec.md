@@ -31,6 +31,7 @@ The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places t
 - **GIVEN** an instance without stackiq
 - **WHEN** the example site is installed
 - **THEN** it has no /softwarecatalogus page
+- @e2e exclude covered by ExampleSiteCatalogueTest::testWithoutStackiqTheSoftwareCatalogueIsNotInstalled (phpunit)
 
 ### Requirement: The example site shows the status of the services
 
@@ -277,6 +278,7 @@ the declared `organisation` when no default organisation resolves. The key itsel
 - **GIVEN** OpenRegister cannot name a default organisation
 - **WHEN** the site is installed
 - **THEN** the portal keeps the declared organisation and a warning names why
+- @e2e exclude covered by ExampleSitePortalBindingTest::testAnUnresolvedDefaultKeepsTheDeclaredOrganisation (phpunit)
 
 ### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
 
