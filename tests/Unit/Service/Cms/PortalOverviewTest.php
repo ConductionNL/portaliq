@@ -376,6 +376,39 @@ class PortalOverviewTest extends TestCase {
 	}//end testATilesBlockKeepsHowItsRowsRead()
 
 	/**
+	 * A next-step block keeps how its row reads and the link that opens it; a table keeps no link.
+	 *
+	 * @spec openspec/changes/overview-next-step-card/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-first-row-as-a-next-step-card
+	 *
+	 * @return void
+	 */
+	public function testANextStepBlockKeepsItsRowAndItsLink(): void {
+		$plan   = ['app' => 'stackiq', 'collection' => 'clientMaintenance'];
+		$rows   = ['titleTemplate' => '{title}', 'subtitleTemplate' => '{changes}'];
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'  => 'collection',
+					...$plan,
+					'display' => 'nextStep',
+					'rows'    => $rows,
+					'more'    => 'Bekijk het plan',
+					'mores'   => ['en' => 'See the plan', 'x!' => 'no'],
+				],
+				['type' => 'collection', ...$plan, 'display' => 'table', 'rows' => $rows],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$plan, 'display' => 'nextStep', 'rows' => $rows, 'more' => 'Bekijk het plan', 'mores' => ['en' => 'See the plan']],
+				['type' => 'collection', ...$plan, 'display' => 'table'],
+			],
+			actual: $blocks
+		);
+	}//end testANextStepBlockKeepsItsRowAndItsLink()
+
+	/**
 	 * A collection block keeps the rows it names; a malformed condition, or one on another block type, is dropped.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-keep-only-the-rows-it-names

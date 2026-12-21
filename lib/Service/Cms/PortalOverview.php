@@ -67,7 +67,7 @@ class PortalOverview {
 	public const DISPLAYS = [
 		'greeting'   => ['plain', 'band'],
 		'figures'    => ['row', 'overEdge'],
-		'collection' => ['list', 'table', 'tiles'],
+		'collection' => ['list', 'table', 'tiles', 'nextStep'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
 	];
@@ -275,7 +275,12 @@ class PortalOverview {
 		}
 
 		$display = (string) ($block['display'] ?? '');
-		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+		return [
+			...$this->rowsOf(block: $block, display: $display),
+			...$this->where(block: $block, type: $type),
+			// The link that opens the next step's row ("Bekijk het plan", board conduction/PtHome).
+			...$this->figures->wording(entry: $block, field: 'more'),
+		];
 	}//end collectionKeys()
 
 	/**
@@ -291,7 +296,7 @@ class PortalOverview {
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
 	 */
 	private function rowsOf(array $block, string $display): array {
-		if (in_array($display, ['list', 'tiles'], true) === false) {
+		if (in_array($display, ['list', 'tiles', 'nextStep'], true) === false) {
 			return [];
 		}
 

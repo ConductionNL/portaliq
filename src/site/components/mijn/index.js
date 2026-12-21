@@ -29,6 +29,7 @@ export const blocks = {
 	appointments: () => import('./AppointmentsBlock.vue'),
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
+	nextStep: () => import('./NextStepCard.vue'),
 	bars: () => import('./GradeBars.vue'),
 	chips: () => import('./MarkChips.vue'),
 	segments: () => import('./SegmentedFigure.vue'),

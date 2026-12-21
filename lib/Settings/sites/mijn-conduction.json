@@ -1079,7 +1079,7 @@
 				"empties": {
 					"en": "No maintenance is planned. As soon as something comes up, you see it here."
 				},
-				"display": "list",
+				"display": "nextStep",
 				"place": "aside",
 				"limit": 1,
 				"rows": {
@@ -1091,6 +1091,10 @@
 					"in": [
 						"planned"
 					]
+				},
+				"more": "Bekijk het plan",
+				"mores": {
+					"en": "See the plan"
 				}
 			},
 			{
