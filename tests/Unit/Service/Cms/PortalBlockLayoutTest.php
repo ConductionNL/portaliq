@@ -221,15 +221,19 @@ class PortalBlockLayoutTest extends TestCase {
 	public function testADetailEntryMayNameItsOwnWordsPerValue(): void {
 		$layout = (new PortalBlockLayout())->project(
 			layout: [
-				['type' => 'detail', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval', 'low' => ' '], 'bad field' => ['a' => 'b']]],
-				['type' => 'steps', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2']]],
+				[
+					'type'        => 'detail',
+					'collection'  => 'clientRequests',
+					'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval', 'low' => ' '], 'bad field' => ['a' => 'b']],
+				],
+				['type' => 'steps', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2']], 'order' => 1],
 			],
 		);
 
 		$this->assertSame(
 			expected: [
 				['type' => 'detail', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval']]],
-				['type' => 'steps', 'collection' => 'clientRequests'],
+				['type' => 'steps', 'collection' => 'clientRequests', 'order' => 1],
 			],
 			actual: $layout,
 		);
