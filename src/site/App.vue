@@ -616,7 +616,8 @@
 		     legal links stand in one short row inside it (closed-portal T06). -->
 		<div
 			v-if="
-				fullPageSignIn && (signInLanguages.length > 1 || legalLinks.length)
+				fullPageSignIn
+				&& (signInLanguages.length > 1 || signInLegalLinks.length)
 			"
 			class="pq-site__signin-foot"
 			data-testid="site-signin-foot">
@@ -643,11 +644,11 @@
 				</ul>
 			</nav>
 			<nav
-				v-if="legalLinks.length"
+				v-if="signInLegalLinks.length"
 				:aria-label="t('Legal links')"
 				class="pq-site__signin-foot-nav">
 				<ul class="pq-site__signin-foot-list">
-					<li v-for="item in legalLinks" :key="item.href">
+					<li v-for="item in signInLegalLinks" :key="item.href">
 						<a
 							class="utrecht-link"
 							:href="hrefForRoute(item.href)"
@@ -729,6 +730,7 @@ import {
 	authoredStatement,
 	isStatementRoute,
 	showsGeneratedStatement,
+	signInFootLinks,
 	withStatementLink,
 } from './lib/accessibilityStatement.js'
 import {
@@ -2355,6 +2357,22 @@ export default {
 			// unless a footer column already does.
 			return withStatementLink(
 				legalLinksOf(this.site, this.menus),
+				this.t('Accessibility'),
+				this.footerMenus,
+			)
+		},
+
+		/**
+		 * The full-page sign-in's legal links: it shows no footer, so the
+		 * footer column that links the statement joins the legal links.
+		 *
+		 * @return {Array} `{label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLegalLinks() {
+			return signInFootLinks(
+				this.legalLinks,
 				this.t('Accessibility'),
 				this.footerMenus,
 			)
