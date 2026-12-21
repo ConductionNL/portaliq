@@ -3284,6 +3284,7 @@ designed `single` header SHALL fold its menu behind the Menu button.
 #### Scenario: An action off the site
 - **GIVEN** an `action` with route `https://example.org`
 - **THEN** no action is drawn
+- @e2e exclude covered by tests/brand-action-link.spec.mjs 'anything else draws nothing' (node)
 
 #### Scenario: An action to another site, filled, for visitors
 - **GIVEN** an `action` with no route, `href` `https://commonground.nu/aanvragen`, `appearance` `primary` and `signedOutOnly` `true` (board commonground/PtHeader)
@@ -3291,6 +3292,7 @@ designed `single` header SHALL fold its menu behind the Menu button.
 - **THEN** the masthead shows a filled "Omgeving aanvragen" button that opens that address as an ordinary link
 - **AND** once signed in no action is drawn (board commonground/PtStart)
 - **AND** an `href` that is not an https address draws nothing
+- @e2e exclude covered by tests/brand-action-link.spec.mjs 'an https address on another site is an ordinary link, filled when primary', 'a visitors-only action is gone once signed in' and 'anything else draws nothing', and tests/header-utility-bar.spec.mjs 'an action may lead to another site over https, filled, for visitors only' (node)
 
 #### Scenario: The signed-out way in as a word
 - **GIVEN** a portal whose `headerTools.signIn` is `{nl: "Inloggen", en: "Log in"}` and that names an account label
