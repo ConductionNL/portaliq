@@ -63,3 +63,30 @@ export function peopleOf(record, field = '') {
 			}
 		})
 }
+
+/**
+ * The one line board commonground/PtStart "Je aanspreekpunt" draws: the
+ * first person of the list, in a sentence such as "{name} is je
+ * aanspreekpunt". The sentence goes through the page translator, so the
+ * portal's own words give it another language; `{name}` and `{role}` are the
+ * person's. Without a sentence the line is the name alone.
+ *
+ * @param {Array<object>} people What {@link peopleOf} answered.
+ * @param {string} sentence The authored sentence, '' for the name alone.
+ * @param {(key: string, vars?: object) => string} translate The page translator.
+ * @return {{initials: string, text: string}|null} The line, or null when the list names nobody.
+ * @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+ */
+export function contactLine(people, sentence, translate) {
+	const person = Array.isArray(people) ? people[0] : null
+	if (!person) {
+		return null
+	}
+	const words = textIn(sentence)
+	const vars = { name: person.name, role: person.role }
+	const text =
+		words !== '' && typeof translate === 'function'
+			? translate(words, vars)
+			: person.name
+	return { initials: person.initials, text: textIn(text) || person.name }
+}

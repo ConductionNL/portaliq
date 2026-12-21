@@ -492,7 +492,7 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?",
+					"lostPasswordLabel": "Wachtwoord vergeten?",
 					"resetButtonLabel": "Stuur een link",
 					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
@@ -500,7 +500,7 @@
 			"signInPage": {
 				"eyebrow": "Inloggen",
 				"title": "Log in op Mijn Conduction",
-				"intro": "Voor klanten van Conduction. Log in met je e-mailadres.",
+				"intro": "Voor klanten van Conduction.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -552,7 +552,7 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?",
+							"lostPasswordLabel": "Forgot your password?",
 							"resetButtonLabel": "Send a link",
 							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
@@ -560,7 +560,7 @@
 					"signInPage": {
 						"eyebrow": "Sign in",
 						"title": "Sign in to Mijn Conduction",
-						"intro": "For Conduction clients. Sign in with your email address.",
+						"intro": "For Conduction clients.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
@@ -1134,10 +1134,12 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"askOpen": true,
+				"oldestFirst": true,
 				"askLabel": "Je antwoord",
 				"askLabels": {
 					"en": "Your reply"
-				}
+				},
+				"place": "main"
 			},
 			{
 				"type": "collection",
@@ -1426,6 +1428,14 @@
 				},
 				"apartFields": [
 					"relations"
+				],
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt",
+					"description",
+					"customerMessage"
 				]
 			}
 		],
@@ -1680,6 +1690,46 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"meta": "{reference}",
+				"hint": false,
+				"badgeFields": [
+					"status",
+					"priority",
+					"category"
+				],
+				"badgeLabels": {
+					"status": {
+						"new": {
+							"nl": "Nieuw",
+							"en": "New"
+						},
+						"open": {
+							"nl": "Open",
+							"en": "Open"
+						},
+						"in_progress": {
+							"nl": "In behandeling",
+							"en": "In progress"
+						},
+						"awaiting_customer": {
+							"nl": "Wacht op jou",
+							"en": "Waiting for you"
+						},
+						"resolved": {
+							"nl": "Opgelost",
+							"en": "Resolved"
+						},
+						"closed": {
+							"nl": "Gesloten",
+							"en": "Closed"
+						}
+					},
+					"priority": {
+						"urgent": "P1",
+						"high": "P2",
+						"normal": "P3",
+						"low": "P4"
+					}
+				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
 					{
@@ -1697,7 +1747,25 @@
 					"en": {
 						"intro": "Reported by {reporterName} on {occurredAt}. Handled by {handlerName}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						},
+						"route": "/mijn"
+					},
+					{
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"trailCurrent": "{reference}",
+				"back": false
 			}
 		]
 	},
