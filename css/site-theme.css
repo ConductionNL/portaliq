@@ -4865,15 +4865,20 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 /* The case's own actions stand on one line: "Bericht sturen" the one primary
    button, then "Bezwaar maken" and "Klacht indienen" outlined, all 48px. A
    form one of them opens takes the line under the row. */
+/* A record page with a side column (blockLayout `place: aside`) keeps its
+   two-column grid (ContributionPage .pq-contribution-page--columns, board
+   conduction/PtTicket): the one-line flex row is for a page without one. */
 .pq-site:has(.pq-site__header--designed)
-	.pq-contribution-page:has(> .pq-record__head) {
+	.pq-contribution-page:has(> .pq-record__head):not(
+		.pq-contribution-page--columns
+	) {
 	display: flex;
 	flex-wrap: wrap;
 	column-gap: 12px;
 }
 
 .pq-site:has(.pq-site__header--designed)
-	.pq-contribution-page:has(> .pq-record__head)
+	.pq-contribution-page:has(> .pq-record__head):not(.pq-contribution-page--columns)
 	> * {
 	flex: 0 0 100%;
 	min-inline-size: 0;

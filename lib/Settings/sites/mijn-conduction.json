@@ -1134,7 +1134,8 @@
 				"askLabel": "Je antwoord",
 				"askLabels": {
 					"en": "Your reply"
-				}
+				},
+				"place": "main"
 			},
 			{
 				"type": "collection",
@@ -1423,7 +1424,8 @@
 				},
 				"apartFields": [
 					"relations"
-				]
+				],
+				"place": "aside"
 			}
 		],
 		"blockNotes": [
@@ -1694,7 +1696,25 @@
 					"en": {
 						"intro": "Reported by {reporterName} on {occurredAt}. Handled by {handlerName}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						},
+						"route": "/mijn"
+					},
+					{
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				],
+				"trailCurrent": "{reference}",
+				"back": false
 			}
 		]
 	},
