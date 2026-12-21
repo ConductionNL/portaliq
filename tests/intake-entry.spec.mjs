@@ -210,6 +210,26 @@ test('a form that needs a sign-in, an unknown route, an external form and no for
 	assert.equal((await loadForm({ base: BASE, portal: '', token: '', fetchImpl }, 'r')).state, 'noForm')
 })
 
+test('an external form is read from the portal only: nothing is requested from the external host', async () => {
+	const { fetchImpl, calls } = recorder([
+		{
+			status: 200,
+			body: {
+				kind: 'external',
+				resolvesToNoForm: false,
+				externalUrl: 'https://formulieren.example.org/x',
+				destination: 'formulieren.example.org',
+				settings: {},
+			},
+		},
+	])
+	const view = await loadForm({ base: BASE, portal: '', token: '', fetchImpl }, 'woo')
+	assert.equal(view.state, 'external')
+	assert.equal(calls.length, 1, 'one request: the portal\'s own form route')
+	assert.ok(calls[0].url.startsWith(BASE), 'and it goes to the portal')
+	assert.ok(calls.every((call) => !call.url.includes('formulieren.example.org')))
+})
+
 test('a valid submission answers with a reference, an invalid one with the field errors', async () => {
 	const { fetchImpl, calls } = recorder([
 		{
