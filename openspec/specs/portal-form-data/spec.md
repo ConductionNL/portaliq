@@ -62,6 +62,7 @@ A step that declares `fetch` SHALL call the named integriq source from the serve
 #### Scenario: Ownership from the Kadaster
 - **WHEN** the address step is done and the Kadaster source answers that the building is Sanne's
 - **THEN** the next step shows "Volgens het Kadaster staat dit pand op uw naam."
+- @e2e exclude covered by tests/form-step-fetch-down.spec.mjs 'the step after the fetch shows the check line the source answered' (node)
 
 #### Scenario: The connection is down
 - **WHEN** the source does not answer
