@@ -322,7 +322,10 @@ class PortalBlockNotesTest extends TestCase {
 	public function testAnInverseToneIsKept(): void {
 		$notes = (new PortalBlockNotes())->project(
 			notes: [
-				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest', 'link' => ['label' => 'Meld een storing']],
+				[
+					'collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest',
+					'link' => ['label' => 'Meld een storing'],
+				],
 			]
 		);
 		$this->assertSame(expected: 'inverse', actual: $notes[0]['tone']);
@@ -409,8 +412,8 @@ class PortalBlockNotesTest extends TestCase {
 			],
 		);
 
-		$this->assertSame('top', $notes[0]['at']);
-		$this->assertSame('aside', $notes[0]['place']);
+		$this->assertSame(expected: 'top', actual: $notes[0]['at']);
+		$this->assertSame(expected: 'aside', actual: $notes[0]['place']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testASideNoteMayStandAtTheTop()
 	/**
