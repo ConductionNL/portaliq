@@ -24,6 +24,7 @@ a required reference to exactly one `website`.
 - **GIVEN** a `page` object with no `website` reference
 - **WHEN** it is written
 - **THEN** the write is rejected by schema validation
+- @e2e exclude covered by tests/cms-content-model.spec.mjs 'a page without its site reference is rejected' (node --test, run by check:specs)
 
 #### Scenario: A website declares everything the portal needs to render itself
 
@@ -67,6 +68,7 @@ restated. A `markdown` body SHALL hold markdown source as text.
 - **GIVEN** a page whose `grid` body holds an entry missing `gridWidth`
 - **WHEN** it is written
 - **THEN** the write is rejected naming the missing property
+- @e2e exclude covered by tests/cms-content-model.spec.mjs 'a grid entry without gridWidth is rejected, naming it' (node --test, run by check:specs)
 
 #### Scenario: A markdown body stores source, not rendered output
 
