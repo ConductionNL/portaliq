@@ -337,6 +337,7 @@ SHALL display no source, and the word `local` SHALL never be shown.
 - **GIVEN** results drawn from this portal and from `opencatalogi.nl`
 - **THEN** the row from `opencatalogi.nl` SHALL show "opencatalogi.nl" as its source
 - **AND** the row of this portal SHALL show no source
+- @e2e exclude covered by tests/search-row-source.spec.mjs 'the row from opencatalogi.nl shows opencatalogi.nl as its source' (node)
 
 #### Scenario: A row the API calls local
 @e2e exclude Asserted in `tests/federated-search.spec.mjs`; a pure mapping of the response row.
