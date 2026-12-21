@@ -699,6 +699,28 @@ export default {
 	color: inherit;
 }
 
+/* `tone: tint` in the side column of any page (board commonground/PtInvoices
+   "Factuuradres": a pale yellow card): the set's tint as ground and edge,
+   --nldesign-website-note-tint-background, else the aside tint a record page
+   uses, else the subtle ground. On a record page site-theme.css keeps its own
+   rule (note-tint-tone). */
+.pq-block-note--aside.pq-block-note--tint {
+	border-color: var(
+		--nldesign-website-note-tint-background,
+		var(--nldesign-website-account-aside-tint, transparent)
+	);
+	background: var(
+		--nldesign-website-note-tint-background,
+		var(
+			--nldesign-website-account-aside-tint,
+			var(
+				--nldesign-color-background-subtle,
+				color-mix(in srgb, currentColor 5%, transparent)
+			)
+		)
+	);
+}
+
 /* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card
    on the set's primary colour, radius 10, the title 18px in the primary text colour,
    the sentence a 14px line in the light primary, and the button filled in the

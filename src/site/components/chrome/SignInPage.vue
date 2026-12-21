@@ -335,6 +335,15 @@
 			]"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
+			<!-- The portal's light logo over the panel's words (panel.logo
+			     "inverse", board commonground/PtSignIn). -->
+			<span
+				v-if="panel.logo === 'inverse'"
+				class="pq-signin__panel-logo"
+				role="img"
+				:aria-label="panel.wordmark || undefined"
+				:aria-hidden="panel.wordmark ? undefined : 'true'"
+				data-testid="site-signin-panel-logo" />
 			<p
 				v-if="panel.eyebrow"
 				class="pq-signin__panel-eyebrow"
