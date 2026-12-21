@@ -189,11 +189,12 @@
 						:ref="`headButton-${button.key}`"
 						type="button"
 						class="utrecht-button"
-						:class="
+						:class="[
 							button.primary
 								? 'utrecht-button--primary-action'
-								: 'utrecht-button--secondary-action'
-						"
+								: 'utrecht-button--secondary-action',
+							{ 'pq-record__run': button.row },
+						]"
 						:aria-expanded="
 							String(Boolean(headPick && headPick.key === button.key))
 						"
@@ -759,7 +760,15 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="detailCollectionOf(item)"
+							:collection="
+								withoutHeadActions(
+									detailCollectionOf(item),
+									headRecordCollection
+										? headRecordCollection.id
+										: '',
+									headAttachedIds,
+								)
+							"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -779,6 +788,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -1272,10 +1282,12 @@ import { headOpensBehindButton } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
+	headAttachedActions,
 	headButtons,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../../lib/recordHead.js'
 import {
 	csvFileName,
@@ -2145,11 +2157,36 @@ export default {
 			if (!record || !collection || readUnderMandate(record)) {
 				return []
 			}
-			return rowActionsOf(this.currentContribution, collection).filter(
+			const own = rowActionsOf(this.currentContribution, collection).filter(
 				(action) =>
 					(action.type === 'update' || isEndpointRowAction(action))
 					&& offersRowAction(action, record),
 			)
+			// An action attached to the record's collection (pipelinq's
+			// "Zet op opgelost" on clientRequests) runs from the head too.
+			const ids = own.map((action) => String(action.id))
+			return [
+				...own,
+				...headAttachedActions(collection, record).filter(
+					(action) => !ids.includes(String(action.id)),
+				),
+			]
+		},
+
+		/**
+		 * The attached actions a head button runs: the detail card leaves
+		 * them out, so the board's "Zet op opgelost" stands once.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headAttachedIds() {
+			const attached = this.headRowActions
+				.filter((action) => action.actionApp)
+				.map((action) => String(action.id))
+			return this.ownHeadButtons
+				.filter((button) => button.row && attached.includes(button.action))
+				.map((button) => button.action)
 		},
 
 		backLabel() {
@@ -2698,6 +2735,19 @@ export default {
 		},
 
 		/**
+		 * The detail card's collection without what the head runs.
+		 *
+		 * @param {object} collection The detail card's collection.
+		 * @param {string} headCollection The open record's collection id.
+		 * @param {Array<string>} headActions The attached actions the head runs.
+		 * @return {object} The collection to draw.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		withoutHeadActions(collection, headCollection, headActions) {
+			return withoutHeadActions(collection, headCollection, headActions)
+		},
+
+		/**
 		 * Open the call to action a head button names, in its place on the
 		 * page, under the button's label and with its preset.
 		 *
@@ -2736,16 +2786,14 @@ export default {
 		 */
 		async runFromHead(button, action) {
 			const row = this.activeRecord
-			if (
-				isEndpointRowAction(action)
-				|| (action.type === 'update' && asksInput(action))
-			) {
+			const endpoint = isEndpointRowAction(action) || Boolean(action.actionApp)
+			if (endpoint || (action.type === 'update' && asksInput(action))) {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
 					action,
 					row,
-					dialog: isEndpointRowAction(action) ? dialogFor(action) : 'form',
+					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
 				}
 				return
