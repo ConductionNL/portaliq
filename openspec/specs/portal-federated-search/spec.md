@@ -493,6 +493,7 @@ default six.
 - **GIVEN** an officer marks "Parkeren" featured with order 1 in opencatalogi
 - **WHEN** the home page with a `featuredSubjects` widget is opened
 - **THEN** "Parkeren" SHALL be listed first, linking to `/onderwerp/parkeren`
+- @e2e exclude covered by tests/subject-landing.spec.mjs 'only featured rows are listed, in featuredOrder' and 'the featured widget asks for featured rows anonymously and tells when the catalogue is absent' (node)
 
 ### Requirement: The portal shows live counts, as an anonymous visitor would see them (REQ-HTL-004)
 
@@ -517,6 +518,7 @@ names (`f.<field>`) even when its placement does not offer that field as a facet
 - **GIVEN** a subject with 3 public publications, and a search page whose placement facets on category and organisation only
 - **WHEN** a visitor follows the subject's count on the home page
 - **THEN** the search SHALL list those 3 publications, not every publication
+- @e2e exclude covered by tests/federated-search.spec.mjs 'a filter the address names is added to the placement\'s fields' and 'and read as a filter' (node)
 
 ### Requirement: A document opens in the browser (REQ-PDC-001)
 
