@@ -230,7 +230,12 @@ export default {
 	gap: var(--nldesign-website-own-maintenance-card-gap, 0.75rem);
 	padding-block: var(--nldesign-website-overview-card-padding-block, 1rem);
 	padding-inline: var(--nldesign-website-overview-card-padding-inline, 1rem);
-	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
+	border: var(--nldesign-website-own-maintenance-card-border-width, 0) solid
+		var(--nldesign-website-own-maintenance-card-border-color, transparent);
+	border-radius: var(
+		--nldesign-website-own-maintenance-card-border-radius,
+		var(--nldesign-website-overview-card-border-radius, 0)
+	);
 	background: var(--nldesign-website-own-maintenance-card-background, Canvas);
 	color: var(--nldesign-website-own-maintenance-card-color, CanvasText);
 }
@@ -269,6 +274,28 @@ export default {
 		CanvasText
 	);
 	color: var(--nldesign-website-own-maintenance-card-mark-color, Canvas);
+}
+
+/* On a phone the column has no room left of the card: the hexagon moves
+   inside its corner and the words start below it. */
+@media (max-width: 480px) {
+	.nl-own-maintenance--marked {
+		padding-block-start: var(
+			--nldesign-website-own-maintenance-card-marked-padding-block-start-narrow,
+			2.75rem
+		);
+		padding-inline-start: var(
+			--nldesign-website-overview-card-padding-inline,
+			1rem
+		);
+	}
+
+	.nl-own-maintenance--marked .pq-maintenance__mark {
+		inset-inline-start: var(
+			--nldesign-website-overview-card-padding-inline,
+			1rem
+		);
+	}
 }
 
 .pq-maintenance__eyebrow {
