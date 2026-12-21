@@ -1246,7 +1246,12 @@ import {
 	readUnderMandate,
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
-import { resolveBlocks, rowActionsOf, withoutRecordWrites } from './pageBlocks.js'
+import {
+	addsToTheList,
+	resolveBlocks,
+	rowActionsOf,
+	withoutRecordWrites,
+} from './pageBlocks.js'
 import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
@@ -2116,12 +2121,16 @@ export default {
 			}
 			const isList = (item) =>
 				item.kind === 'table' && item.collection?.id === record.collection
+			const list = this.blocks.find(isList)?.collection
+			// A block that adds a row to the list ("Nieuw ticket") stands
+			// with the list, not on the open record (boards conduction/PtTickets, PtTicket).
+			const withList = (item) => isList(item) || addsToTheList(item, list)
 			if (!this.activeRecord) {
 				return this.blocks.filter(
-					(item) => isList(item) || item.kind === 'richText',
+					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !isList(item))
+			const open = this.blocks.filter((item) => !withList(item))
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
