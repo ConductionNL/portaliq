@@ -724,7 +724,7 @@ export default {
 .pq-block-note--aside {
 	margin: 0;
 	gap: 0.75rem;
-	padding: 1.5rem;
+	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
 			--nldesign-website-account-panel-border-color,

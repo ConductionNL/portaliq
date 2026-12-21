@@ -218,6 +218,7 @@
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
 			"--nldesign-website-note-aside-border-radius": "12px",
+			"--nldesign-website-note-aside-padding": "20px",
 			"--nldesign-website-note-aside-title-font-size": "16px",
 			"--nldesign-website-note-aside-title-line-height": "19.2px",
 			"--nldesign-website-note-tint-background": "#fef3d7",

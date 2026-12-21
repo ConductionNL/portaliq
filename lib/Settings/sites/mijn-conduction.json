@@ -190,6 +190,7 @@
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
 			"--nldesign-website-note-aside-border-radius": "10px",
+			"--nldesign-website-note-aside-padding": "20px",
 			"--nldesign-website-note-aside-title-font-size": "16px",
 			"--nldesign-website-note-aside-title-line-height": "19.2px",
 			"--nldesign-website-account-panel-border-color": "#b6c2dd",

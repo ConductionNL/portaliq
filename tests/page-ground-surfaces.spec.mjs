@@ -135,6 +135,10 @@ test('the side note takes the card radius and title size, by tokens only', () =>
 		note.slice(at, note.indexOf('}', at)),
 		/border-radius: var\(--nldesign-website-note-aside-border-radius, 0\);/,
 	)
+	assert.match(
+		note.slice(at, note.indexOf('}', at)),
+		/padding: var\(--nldesign-website-note-aside-padding, 1\.5rem\);/,
+	)
 	const t = note.indexOf(
 		'.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {',
 	)
@@ -149,6 +153,7 @@ test('the side note takes the card radius and title size, by tokens only', () =>
 		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
 			.tokens
 		assert.equal(tokens['--nldesign-website-note-aside-border-radius'], radius)
+		assert.equal(tokens['--nldesign-website-note-aside-padding'], '20px')
 		assert.equal(
 			tokens['--nldesign-website-collection-table-border-radius'],
 			radius,
