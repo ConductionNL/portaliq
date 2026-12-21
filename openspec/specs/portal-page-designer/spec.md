@@ -93,12 +93,14 @@ that cannot be captured by state another app left on the shared object service.
   pending on the shared object service
 - **WHEN** a portal's content is read
 - **THEN** the read resolves this app's own schema and succeeds
+- @e2e exclude covered by PortalRegisterContextTest::testTheSchemaIsAppliedAsAnEntity and ::testTheSchemaIsSetBeforeTheRegister (phpunit)
 
 #### Scenario: A schema owned by another app is never read
 
 - **GIVEN** another app owns a schema with the same slug
 - **WHEN** this app resolves that slug
 - **THEN** it resolves the schema this app owns, or none at all
+- @e2e exclude covered by PortalRegisterContextTest::testAForeignSchemaIsRefused (phpunit)
 
 ### Requirement: The site MUST offer an editing entry point only to a visitor who may edit
 
