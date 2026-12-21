@@ -1856,6 +1856,22 @@ body:has(.pq-site) {
 	line-height: 1.1;
 }
 
+/* The portal's light logo over the panel's words (panel.logo "inverse",
+   board commonground/PtSignIn: 48px high). Nothing shows when the portal
+   and its set name no light logo. */
+.pq-signin__panel-logo {
+	position: relative;
+	z-index: 1;
+	display: block;
+	block-size: 48px;
+	inline-size: 120px;
+	margin-block-end: 32px;
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
 .pq-signin__panel-eyebrow {
 	position: relative;
 	z-index: 1;
