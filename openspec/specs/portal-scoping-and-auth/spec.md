@@ -184,9 +184,11 @@ carry portal identity, navigation, theme or authentication.
 - **WHEN** the aggregate is built for a portal it targets
 - **THEN** its collections and actions appear, with no provider signature
   changed
+- @e2e exclude covered by PortalContributionFilterTest::testAContributionWithNoTargetAppearsOnEveryPortal (phpunit)
 
 #### Scenario: A contribution does not leak across portals
 
 - **GIVEN** a contribution targeting portal A
 - **WHEN** portal B's manifest is requested
 - **THEN** it does not appear
+- @e2e exclude covered by PortalContributionFilterTest::testADeclaredTargetIncludesTheNamedPortalAndExcludesOthers (phpunit)
