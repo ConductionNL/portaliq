@@ -12,10 +12,12 @@ import { test } from 'node:test'
 import { momentWords } from '../src/site/components/mijn/template.js'
 import {
 	filledHead,
+	headAttachedActions,
 	headButtons,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../src/site/lib/recordHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -224,6 +226,63 @@ test('head buttons: a row action the open record offers runs on the record (boar
 	)
 })
 
+test('an action attached to the open record runs from the head and leaves the detail card (board conduction/PtTicket)', () => {
+	const resolve = {
+		app: 'pipelinq',
+		id: 'resolveRequest',
+		label: 'Zet op opgelost',
+		successMessage: 'Je ticket staat op opgelost.',
+		rowWhen: { field: 'status', in: ['in_progress', 'awaiting_customer'] },
+	}
+	const collection = { id: 'clientRequests', attachedActions: [resolve] }
+	const open = headAttachedActions(collection, {
+		id: 't1',
+		status: 'awaiting_customer',
+	})
+	assert.deepEqual(
+		open.map((a) => [a.id, a.actionApp, a.successText]),
+		[['resolveRequest', 'pipelinq', 'Je ticket staat op opgelost.']],
+	)
+	// A resolved ticket does not offer it, and nothing without a record.
+	assert.deepEqual(
+		headAttachedActions(collection, { id: 't1', status: 'resolved' }),
+		[],
+	)
+	assert.deepEqual(headAttachedActions(collection, null), [])
+	assert.deepEqual(headAttachedActions(null, { id: 't1' }), [])
+	// The head's button names it as one of the record's row actions.
+	const head = {
+		buttons: [
+			{ action: 'resolveRequest', label: 'Zet op opgelost', secondary: true },
+		],
+	}
+	assert.deepEqual(
+		headButtons(
+			head,
+			'nl',
+			[],
+			open.map((a) => a.id),
+		).map((b) => [b.action, b.row]),
+		[['resolveRequest', true]],
+	)
+	// The detail card of that collection leaves out what the head runs.
+	assert.deepEqual(
+		withoutHeadActions(collection, 'clientRequests', ['resolveRequest'])
+			.attachedActions,
+		[],
+	)
+	// Another collection, or a head that runs nothing, keeps its own.
+	assert.equal(
+		withoutHeadActions(collection, 'clientComplaints', ['resolveRequest']),
+		collection,
+	)
+	assert.equal(withoutHeadActions(collection, 'clientRequests', []), collection)
+	assert.equal(
+		withoutHeadActions(collection, 'clientRequests', ['other']),
+		collection,
+	)
+})
+
 test("the ministry case head carries board PtCase's two buttons, and a head button opens the call to action in place", () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const head = recordHeadFor(site.portal.recordHeads, {
@@ -364,6 +423,22 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 		headLinks(caseHead, 'trail', 'en').map((link) => link.label),
 		['Overview', 'Open cases'],
 	)
+})
+
+test('on a phone a head button that runs an action on the record stays (board conduction/PtTicket)', () => {
+	const css = read('css/site-theme.css')
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	// The phone rule of board MobileCase hides the head's buttons, but not one
+	// that runs an action on the record: nothing else on the page offers it.
+	assert.match(
+		css,
+		/\.pq-record__head\s+\.utrecht-button:not\(\.pq-record__run\)\s*\{\s*display: none;/,
+	)
+	assert.doesNotMatch(
+		css,
+		/\.pq-record__head \.utrecht-button \{\s*display: none;/,
+	)
+	assert.match(page, /'pq-record__run': button\.row/)
 })
 
 // A local date-time (no offset), so the time reads the same in every time zone.

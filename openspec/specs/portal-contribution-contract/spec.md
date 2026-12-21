@@ -4003,6 +4003,16 @@ no such call to action (a record read under a mandate) SHALL draw no head button
 - **GIVEN** a case read under a mandate, whose page offers no write
 - **THEN** the head draws no buttons
 
+#### Scenario: An action attached to the open record runs from the head
+- **GIVEN** portal `mijn-conduction`'s `clientRequests` head carries "Zet op opgelost" on `resolveRequest`, an action pipelinq attaches to its own `clientRequests` collection (`attachTo`) with `rowWhen` status in progress or waiting for the client
+- **WHEN** Fatima el Idrissi opens T-2026-0871, which waits for her
+- **THEN** "Zet op opgelost" stands beside the ticket's title as a secondary button, and the ticket's details draw no second "Zet op opgelost" under them
+- **WHEN** she presses it and confirms
+- **THEN** the site forwards it through the row-action route with `actionApp` pipelinq, so the server proves the ticket is her organisation's before pipelinq hears of it
+- **GIVEN** a resolved ticket
+- **THEN** the head draws no "Zet op opgelost"
+- @e2e exclude covered by tests/record-head.spec.mjs 'an action attached to the open record runs from the head and leaves the detail card' and tests/row-action.spec.mjs 'an action attached to the collection forwards with the app that answers it' (node)
+
 ### Requirement: A collection block may show only the rows whose field holds one of its values
 
 A collection block MAY declare `rowsWhen: {field, in}`. It SHALL be kept only when `field` is a
