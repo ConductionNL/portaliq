@@ -170,6 +170,7 @@ The portal account SHALL carry `messageLanguage`, a BCP-47 tag, empty by default
 - WHEN they send `PATCH /portal/api/identity/details` with `messageLanguage: "ar"`
 - THEN the account's `messageLanguage` MUST be `"ar"`
 - AND `GET /portal/api/identity/details` MUST return `messageLanguage: "ar"`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheMessageLanguageIsSetReadBackAndCleared and PortalAccountSelfControllerTest::testTheMessageLanguageIsForwardedToTheService (phpunit)
 
 #### Scenario: A guardian switches translation off
 
