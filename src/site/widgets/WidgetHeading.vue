@@ -85,17 +85,19 @@ export default {
 <style scoped>
 .pq-widget-head {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 0.25rem 1rem;
+	gap: 1rem;
 }
 
 .pq-widget-head__label {
+	flex: 1 1 auto;
+	min-inline-size: 0;
 	margin-block-end: 0;
 }
 
 .pq-widget-head__link {
+	flex: 0 0 auto;
 	font-size: 0.875rem;
 }
 </style>

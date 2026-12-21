@@ -960,6 +960,20 @@ export default {
 	);
 }
 
+/* A live widget on the overview heads its card at the size of the other
+   overview cards (board commonground/PtStart "Opslag en gebruikers",
+   "Apps", "Contract en facturen"), so a link beside it stays on its row. */
+.pq-mijn-home__declared--widget :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-account-widget-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-widget-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-mijn-home__closing-aside h2,
 .pq-mijn-home__closing-aside :deep(h2) {
 	font-size: var(
