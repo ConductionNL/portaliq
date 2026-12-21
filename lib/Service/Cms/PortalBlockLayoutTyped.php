@@ -268,11 +268,11 @@ final class PortalBlockLayoutTyped {
 	}//end headingLink()
 
 	/**
-	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line and picked columns.
+	 * A collection table's rows, tabs, search field, filters, export button, paging, foot line, words per value and picked columns.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The rows, tabs, search, filters, export, paging, foot and columns, each only when kept.
+	 * @return array<string, mixed> The rows, tabs, search, filters, export, paging, foot, words per value and columns, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
@@ -285,6 +285,7 @@ final class PortalBlockLayoutTyped {
 			(new PortalBlockLayoutSearch())->forEntry(entry: $entry, key: 'export'),
 			(new PortalBlockLayoutPaging())->forEntry(entry: $entry),
 			(new PortalBlockLayoutFoot())->forEntry(entry: $entry),
+			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry),
 			$this->pickedColumns(columns: ($entry['columns'] ?? null))
 		);
 	}//end collectionTable()
