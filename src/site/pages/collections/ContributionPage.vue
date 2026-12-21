@@ -1167,6 +1167,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
+	columnValue,
 	deriveColumns,
 	formatCell,
 	rowIdOf,
@@ -3041,7 +3042,7 @@ export default {
 			const csv = tableCsv(rows, {
 				columns: deriveColumns(collection, rows),
 				cellText: (row, column) =>
-					formatCell(row?.[column.field], column.render, {
+					formatCell(columnValue(row, column), column.render, {
 						...options,
 						valueLabels: column.valueLabels,
 					}),

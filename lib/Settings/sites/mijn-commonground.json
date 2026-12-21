@@ -1290,8 +1290,30 @@
 				"page": "salesInvoices",
 				"columns": [
 					"invoiceNumber",
-					"invoiceDate",
-					"grossAmount",
+					{
+						"field": "invoiceDate",
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"render": "month"
+					},
+					{
+						"field": "invoiceLines",
+						"label": "Omschrijving",
+						"labels": {
+							"en": "Description"
+						},
+						"itemField": "itemName"
+					},
+					{
+						"field": "netAmount",
+						"label": "Bedrag (zonder btw)",
+						"labels": {
+							"en": "Amount (excl. VAT)"
+						},
+						"render": "currency"
+					},
 					"lifecycleState"
 				],
 				"foot": {
@@ -1299,7 +1321,7 @@
 					"sentences": {
 						"en": "{count} of {all} invoices"
 					},
-					"sumField": "grossAmount",
+					"sumField": "netAmount",
 					"sumLabel": "Totaal",
 					"sumLabels": {
 						"en": "Total"

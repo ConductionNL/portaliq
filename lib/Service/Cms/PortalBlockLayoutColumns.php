@@ -1,0 +1,210 @@
+<?php
+
+/**
+ * Portaliq Portal Block Layout Columns
+ *
+ * The columns a portal's `collection` table draws, in its order: a field
+ * name picks the collection's column (board conduction/PtTickets), and an
+ * object `{field, label, labels?, render?, itemField?}` draws a column of the
+ * block's own for a field the rows carry (board commonground/PtInvoices:
+ * Periode from the invoice date as a month, Omschrijving from the names of
+ * the invoice lines, Bedrag zonder btw). Each field once, at most twenty;
+ * anything else is left out, never guessed.
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Cms;
+
+/**
+ * Holds a collection table's columns to a fixed shape.
+ *
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+class PortalBlockLayoutColumns {
+
+	/**
+	 * A field name of the rows, or a moment of the record's envelope.
+	 */
+	private const FIELD_NAME = '/^(?:[A-Za-z_][A-Za-z0-9_]{0,79}|@self\.(?:updated|created))$/';
+
+	/**
+	 * A field name of a list item.
+	 */
+	private const ITEM_FIELD = '/^[A-Za-z_][A-Za-z0-9_]{0,79}$/';
+
+	/**
+	 * The renders a block's own column may ask for.
+	 */
+	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number'];
+
+	/**
+	 * The entry's `columns`: names and own columns, each field once, at most twenty.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, array<int, string|array<string, mixed>>> `['columns' => ...]`, or empty.
+	 *
+	 * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+	 */
+	public function forEntry(array $entry): array {
+		$stored = ($entry['columns'] ?? null);
+		if (is_array($stored) === false) {
+			return [];
+		}
+
+		$out    = [];
+		$fields = [];
+		foreach ($stored as $item) {
+			$column = $this->column(item: $item);
+			$field  = $this->fieldOf(column: $column);
+			if ($field === null || in_array($field, $fields, true) === true) {
+				continue;
+			}
+
+			$fields[] = $field;
+			$out[]    = $column;
+		}
+
+		if ($out === []) {
+			return [];
+		}
+
+		return ['columns' => array_slice($out, 0, 20)];
+	}//end forEntry()
+
+	/**
+	 * One stored column: a name as it is, an object as its kept parts.
+	 *
+	 * @param mixed $item The stored column.
+	 *
+	 * @return string|array<string, mixed>|null The column, or null.
+	 */
+	private function column(mixed $item): string|array|null {
+		if (is_string($item) === true) {
+			return $item;
+		}
+
+		if (is_array($item) === false || is_string($item['field'] ?? null) === false) {
+			return null;
+		}
+
+		return array_merge(
+			['field' => $item['field']],
+			$this->words(item: $item),
+			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
+			$this->itemField(item: $item)
+		);
+	}//end column()
+
+	/**
+	 * The column's field when it is a plain field name.
+	 *
+	 * @param string|array<string, mixed>|null $column The column.
+	 *
+	 * @return string|null The field, or null.
+	 */
+	private function fieldOf(string|array|null $column): ?string {
+		$field = $column;
+		if (is_array($column) === true) {
+			$field = $column['field'];
+		}
+
+		if (is_string($field) === false || preg_match(self::FIELD_NAME, $field) !== 1) {
+			return null;
+		}
+
+		return $field;
+	}//end fieldOf()
+
+	/**
+	 * The heading and the headings per language, non-blank and at most 80 characters.
+	 *
+	 * @param array<string, mixed> $item The stored column.
+	 *
+	 * @return array<string, mixed> `label` and `labels`, each only when kept.
+	 */
+	private function words(array $item): array {
+		$out   = [];
+		$label = $this->text(value: ($item['label'] ?? null));
+		if ($label !== '') {
+			$out['label'] = $label;
+		}
+
+		$labels = [];
+		foreach ((array) ($item['labels'] ?? []) as $lang => $word) {
+			$text = $this->text(value: $word);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
+				$labels[$lang] = $text;
+			}
+		}
+
+		if ($labels !== []) {
+			$out['labels'] = $labels;
+		}
+
+		return $out;
+	}//end words()
+
+	/**
+	 * A value when it is one of the allowed words.
+	 *
+	 * @param mixed              $value   The value as stored.
+	 * @param array<int, string> $allowed The allowed words.
+	 * @param string             $key     The key to keep it under.
+	 *
+	 * @return array<string, string> The value under its key, or empty.
+	 */
+	private function picked(mixed $value, array $allowed, string $key): array {
+		if (in_array($value, $allowed, true) === false) {
+			return [];
+		}
+
+		return [$key => $value];
+	}//end picked()
+
+	/**
+	 * The field of each list item the cell shows, when it is a plain name.
+	 *
+	 * @param array<string, mixed> $item The stored column.
+	 *
+	 * @return array<string, string> `itemField`, or empty.
+	 */
+	private function itemField(array $item): array {
+		$field = ($item['itemField'] ?? null);
+		if (is_string($field) === false || preg_match(self::ITEM_FIELD, $field) !== 1) {
+			return [];
+		}
+
+		return ['itemField' => $field];
+	}//end itemField()
+
+	/**
+	 * A trimmed string of at most 80 characters, or ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function text(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return mb_substr(trim($value), 0, 80);
+	}//end text()
+}//end class
