@@ -196,6 +196,14 @@
 			"--nldesign-website-overview-card-border-radius": "6px",
 			"--nldesign-website-overview-card-padding-block": "20px",
 			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-own-maintenance-card-background": "#eef2f8",
+			"--nldesign-website-own-maintenance-card-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#4d69a4",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-text-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-background": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-link-color": "#1b3a75",
 			"--nldesign-website-tab-count-background": "#dce3f0",
 			"--nldesign-website-tab-count-color": "#152d5c",
 			"--nldesign-website-tab-count-font-size": "12px",
@@ -236,6 +244,7 @@
 		},
 		"texts": {
 			"en": {
+				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
 				"Je team staat hier zodra we het voor je hebben samengesteld.": "Your team shows here as soon as we have put it together for you.",
@@ -1071,29 +1080,27 @@
 				}
 			},
 			{
-				"type": "collection",
-				"app": "stackiq",
-				"collection": "clientMaintenance",
-				"label": "Volgende stap",
-				"labels": {
-					"en": "Next step"
-				},
-				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
-				"empties": {
-					"en": "No maintenance is planned. As soon as something comes up, you see it here."
-				},
-				"display": "list",
+				"type": "widget",
 				"place": "aside",
-				"limit": 1,
-				"rows": {
-					"titleTemplate": "{title}",
-					"subtitleTemplate": "{changes}"
-				},
-				"where": {
-					"field": "status",
-					"in": [
-						"planned"
-					]
+				"widget": {
+					"widgetKey": "nlOwnMaintenance",
+					"props": {
+						"label": "Volgende stap",
+						"app": "stackiq",
+						"collection": "clientMaintenance",
+						"display": "card",
+						"mark": "hex",
+						"linkStyle": "link",
+						"actions": [
+							{
+								"label": "Bekijk het plan",
+								"labels": {
+									"en": "See the plan"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							}
+						]
+					}
 				}
 			},
 			{
