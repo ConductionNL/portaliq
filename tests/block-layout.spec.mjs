@@ -11,10 +11,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import {
-	asideNotesFor,
-	blockNoteFor,
-} from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
 	blockValueLabelsIn,
 	columnsPicked,
@@ -42,32 +39,14 @@ const PAGE = {
 }
 
 const LAYOUT = [
-	{
-		type: 'steps',
-		collection: 'mijnZaken',
-		display: 'bars',
-		place: 'top',
-		label: 'Stappen',
-		labels: { en: 'Steps' },
-	},
-	{
-		type: 'detail',
-		collection: 'mijnZaken',
-		label: 'Uw verzoek',
-		labels: { en: 'Your request' },
-	},
+	{ type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen', labels: { en: 'Steps' } },
+	{ type: 'detail', collection: 'mijnZaken', label: 'Uw verzoek', labels: { en: 'Your request' } },
 	{ type: 'tasks', collection: 'vragenAanU', place: 'aside' },
 ]
 
 test('a block the layout names takes its display, heading and place', () => {
 	const page = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl')
-	assert.deepEqual(page.blocks[0], {
-		type: 'steps',
-		collection: 'mijnZaken',
-		display: 'bars',
-		place: 'top',
-		label: 'Stappen',
-	})
+	assert.deepEqual(page.blocks[0], { type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen' })
 	assert.equal(page.blocks[1].label, 'Uw verzoek')
 	assert.equal(page.blocks[3].place, 'aside')
 	// A block no entry names stays as the app wrote it.
@@ -86,18 +65,8 @@ test('an unknown display or place is ignored, and an entry for another app does 
 	const page = withBlockLayout(
 		PAGE,
 		[
-			{
-				type: 'steps',
-				collection: 'mijnZaken',
-				display: 'zigzag',
-				place: 'footer',
-			},
-			{
-				type: 'detail',
-				collection: 'mijnZaken',
-				app: 'pipelinq',
-				place: 'aside',
-			},
+			{ type: 'steps', collection: 'mijnZaken', display: 'zigzag', place: 'footer' },
+			{ type: 'detail', collection: 'mijnZaken', app: 'pipelinq', place: 'aside' },
 			{ type: 'documents', collection: 'mijnZaken', display: 'bars' },
 		],
 		'dossiq',
@@ -107,23 +76,10 @@ test('an unknown display or place is ignored, and an entry for another app does 
 })
 
 test('an entry that names a page lays out the block on that page only', () => {
-	const entry = [
-		{
-			type: 'tasks',
-			collection: 'vragenAanU',
-			page: 'mijnZaken',
-			place: 'aside',
-		},
-	]
-	assert.equal(
-		withBlockLayout(PAGE, entry, 'dossiq', 'nl').blocks[3].place,
-		'aside',
-	)
+	const entry = [{ type: 'tasks', collection: 'vragenAanU', page: 'mijnZaken', place: 'aside' }]
+	assert.equal(withBlockLayout(PAGE, entry, 'dossiq', 'nl').blocks[3].place, 'aside')
 	const overview = { ...PAGE, id: 'overzicht' }
-	assert.deepEqual(
-		withBlockLayout(overview, entry, 'dossiq', 'nl').blocks,
-		PAGE.blocks,
-	)
+	assert.deepEqual(withBlockLayout(overview, entry, 'dossiq', 'nl').blocks, PAGE.blocks)
 })
 
 test('without a layout the page is the same object', () => {
@@ -137,27 +93,16 @@ test('a page that places nothing is one part, so it draws as before', () => {
 })
 
 test('placed blocks stand in top, main and aside, in page order', () => {
-	const items = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl').blocks.map(
-		(block, index) => ({ index, block }),
-	)
+	const items = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl').blocks.map((block, index) => ({ index, block }))
 	const parts = pageParts(items)
-	assert.deepEqual(
-		parts.map((part) => part.place),
-		['top', 'main', 'aside'],
-	)
-	assert.deepEqual(
-		parts[1].items.map((item) => item.index),
-		[1, 2],
-	)
+	assert.deepEqual(parts.map((part) => part.place), ['top', 'main', 'aside'])
+	assert.deepEqual(parts[1].items.map((item) => item.index), [1, 2])
 	assert.equal(placeOf({ block: {} }), 'main')
 })
 
 test('notes for the side column alone still open the side column', () => {
 	const items = PAGE.blocks.map((block, index) => ({ index, block }))
-	assert.deepEqual(
-		pageParts(items, true).map((part) => part.place),
-		['main', 'aside'],
-	)
+	assert.deepEqual(pageParts(items, true).map((part) => part.place), ['main', 'aside'])
 })
 
 const RIGHTS = {
@@ -166,27 +111,15 @@ const RIGHTS = {
 	place: 'aside',
 	title: 'Uw rechten',
 	text: 'Blijft een besluit uit? Dan kunt u het ministerie in gebreke stellen.\nTegen het besluit kunt u binnen zes weken bezwaar maken.',
-	translations: {
-		en: {
-			title: 'Your rights',
-			text: 'No decision in time? Give notice of default.\nYou can object within six weeks.',
-		},
-	},
+	translations: { en: { title: 'Your rights', text: 'No decision in time? Give notice of default.\nYou can object within six weeks.' } },
 }
 
 test('a note placed aside is not drawn under its block', () => {
-	assert.equal(
-		blockNoteFor([RIGHTS], { app: 'dossiq', collection: 'mijnZaken' }, 'nl'),
-		null,
-	)
+	assert.equal(blockNoteFor([RIGHTS], { app: 'dossiq', collection: 'mijnZaken' }, 'nl'), null)
 })
 
 test('aside notes show where their block is on the page, each line a list item', () => {
-	const notes = asideNotesFor(
-		[RIGHTS],
-		{ app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] },
-		'nl',
-	)
+	const notes = asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'nl')
 	assert.equal(notes.length, 1)
 	assert.equal(notes[0].title, 'Uw rechten')
 	assert.deepEqual(notes[0].lines, [
@@ -194,30 +127,9 @@ test('aside notes show where their block is on the page, each line a list item',
 		'Tegen het besluit kunt u binnen zes weken bezwaar maken.',
 	])
 	// Not on the overview, whose case list is another block of the same collection.
-	assert.equal(
-		asideNotesFor(
-			[RIGHTS],
-			{ app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
-			'nl',
-		).length,
-		0,
-	)
-	assert.equal(
-		asideNotesFor(
-			[RIGHTS],
-			{ app: 'dossiq', blocks: [{ type: 'steps', collection: 'berichten' }] },
-			'nl',
-		).length,
-		0,
-	)
-	assert.equal(
-		asideNotesFor(
-			[RIGHTS],
-			{ app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] },
-			'en',
-		)[0].title,
-		'Your rights',
-	)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'berichten' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'en')[0].title, 'Your rights')
 })
 
 test('the ministry portal lays out its case page as board PtCase', () => {
@@ -226,11 +138,7 @@ test('the ministry portal lays out its case page as board PtCase', () => {
 	const steps = layout.find((entry) => entry.type === 'steps')
 	assert.equal(steps.display, 'bars')
 	assert.equal(steps.place, 'top')
-	assert.ok(
-		site.portal.blockNotes.some(
-			(note) => note.place === 'aside' && note.title === 'Uw rechten',
-		),
-	)
+	assert.ok(site.portal.blockNotes.some((note) => note.place === 'aside' && note.title === 'Uw rechten'))
 })
 
 test('the page draws its parts and the side column', () => {
@@ -259,28 +167,9 @@ test('an entry may hide a block, order blocks and tell two blocks on one collect
 		[
 			{ type: 'greeting', collection: '', ...ov, place: 'top' },
 			{ type: 'cta', collection: '', ...ov, hidden: true },
-			{
-				type: 'inbox',
-				collection: 'berichten',
-				...ov,
-				blockDisplay: 'list',
-				order: 1,
-				label: 'Berichtenbox',
-			},
-			{
-				type: 'cases',
-				collection: 'mijnZaken',
-				...ov,
-				display: 'row',
-				order: 2,
-			},
-			{
-				type: 'inbox',
-				collection: 'berichten',
-				...ov,
-				blockDisplay: 'recent',
-				hidden: true,
-			},
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'list', order: 1, label: 'Berichtenbox' },
+			{ type: 'cases', collection: 'mijnZaken', ...ov, display: 'row', order: 2 },
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'recent', hidden: true },
 		],
 		'dossiq',
 		'nl',
@@ -292,12 +181,7 @@ test('an entry may hide a block, order blocks and tell two blocks on one collect
 	assert.equal(page.blocks[0].place, 'top')
 	assert.equal(page.blocks[2].label, 'Berichtenbox')
 	// Another page keeps its blocks: the entries name the overview.
-	const other = withBlockLayout(
-		{ ...overview, id: 'elders' },
-		[{ type: 'cta', collection: '', ...ov, hidden: true }],
-		'dossiq',
-		'nl',
-	)
+	const other = withBlockLayout({ ...overview, id: 'elders' }, [{ type: 'cta', collection: '', ...ov, hidden: true }], 'dossiq', 'nl')
 	assert.equal(other.blocks.length, 7)
 })
 
@@ -310,42 +194,21 @@ test('a portal tells the papers of the shown row from those gathered in one card
 			{ type: 'collection', collection: 'salesInvoices' },
 			{ type: 'detail', collection: 'salesInvoices' },
 			{ type: 'documents', collection: 'salesInvoices', label: 'Documents' },
-			{
-				type: 'documents',
-				collection: 'salesInvoices',
-				eachRecord: true,
-				together: true,
-				label: 'Proofs of payment',
-			},
+			{ type: 'documents', collection: 'salesInvoices', eachRecord: true, together: true, label: 'Proofs of payment' },
 		],
 	}
 	const sq = { app: 'shillinq', page: 'salesInvoices' }
 	const page = withBlockLayout(
 		invoices,
 		[
-			{
-				type: 'collection',
-				collection: 'salesInvoices',
-				...sq,
-				place: 'aside',
-				label: 'Al je facturen',
-			},
-			{
-				type: 'documents',
-				collection: 'salesInvoices',
-				...sq,
-				blockTogether: true,
-				place: 'aside',
-				label: 'Betaalbewijzen',
-			},
+			{ type: 'collection', collection: 'salesInvoices', ...sq, place: 'aside', label: 'Al je facturen' },
+			{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: true, place: 'aside', label: 'Betaalbewijzen' },
 		],
 		'shillinq',
 		'nl',
 	)
 	assert.deepEqual(
-		page.blocks.map(
-			(block) => `${block.type}:${block.place || 'main'}:${block.label || ''}`,
-		),
+		page.blocks.map((block) => `${block.type}:${block.place || 'main'}:${block.label || ''}`),
 		[
 			'collection:aside:Al je facturen',
 			'detail:main:',
@@ -356,22 +219,11 @@ test('a portal tells the papers of the shown row from those gathered in one card
 	// blockTogether: false names the shown row's papers only.
 	const own = withBlockLayout(
 		invoices,
-		[
-			{
-				type: 'documents',
-				collection: 'salesInvoices',
-				...sq,
-				blockTogether: false,
-				hidden: true,
-			},
-		],
+		[{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: false, hidden: true }],
 		'shillinq',
 		'nl',
 	)
-	assert.deepEqual(
-		own.blocks.map((block) => block.label || block.type),
-		['collection', 'detail', 'Proofs of payment'],
-	)
+	assert.deepEqual(own.blocks.map((block) => block.label || block.type), ['collection', 'detail', 'Proofs of payment'])
 	// Without blockTogether the entry names both, as before.
 	const first = withBlockLayout(
 		invoices,
@@ -393,26 +245,14 @@ test('a detail block may open on the first row meeting a condition', () => {
 			],
 		},
 		[
-			{
-				type: 'detail',
-				collection: 'salesInvoices',
-				opensRow: { field: 'lifecycleState', in: ['issued', 'overdue'] },
-			},
-			{
-				type: 'collection',
-				collection: 'salesInvoices',
-				opensRow: { field: 'x', in: ['y'] },
-				place: 'main',
-			},
+			{ type: 'detail', collection: 'salesInvoices', opensRow: { field: 'lifecycleState', in: ['issued', 'overdue'] } },
+			{ type: 'collection', collection: 'salesInvoices', opensRow: { field: 'x', in: ['y'] }, place: 'main' },
 		],
 		'shillinq',
 		'nl',
 	)
 	const detail = page.blocks[1]
-	assert.deepEqual(detail.opensRow, {
-		field: 'lifecycleState',
-		in: ['issued', 'overdue'],
-	})
+	assert.deepEqual(detail.opensRow, { field: 'lifecycleState', in: ['issued', 'overdue'] })
 	assert.equal(page.blocks[0].opensRow, undefined)
 	const rows = [
 		{ id: 'a', lifecycleState: 'paid' },
@@ -423,13 +263,7 @@ test('a detail block may open on the first row meeting a condition', () => {
 	assert.equal(openingRow(detail, [{ id: 'a', lifecycleState: 'paid' }]), null)
 	// No opensRow, or a malformed one: the detail waits for a pick, as before.
 	assert.equal(openingRow({ type: 'detail' }, rows), null)
-	assert.equal(
-		openingRow(
-			{ type: 'detail', opensRow: { field: 'lifecycleState', in: [] } },
-			rows,
-		),
-		null,
-	)
+	assert.equal(openingRow({ type: 'detail', opensRow: { field: 'lifecycleState', in: [] } }, rows), null)
 	assert.equal(openingRow(detail, null), null)
 })
 
@@ -452,19 +286,12 @@ test('a portal may let an open-only cases block list the closed cases too', () =
 	assert.equal(page.blocks[0].open, false)
 	assert.equal(page.blocks[1].open, true, 'open is a cases block setting only')
 	const kept = withBlockLayout(
-		{
-			id: 'overzicht',
-			blocks: [{ type: 'cases', collection: 'mijnZaken', open: true }],
-		},
+		{ id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken', open: true }] },
 		[{ type: 'cases', collection: 'mijnZaken', open: 'no', display: 'row' }],
 		'dossiq',
 		'nl',
 	)
-	assert.equal(
-		kept.blocks[0].open,
-		true,
-		'a value that is not a boolean changes nothing',
-	)
+	assert.equal(kept.blocks[0].open, true, 'a value that is not a boolean changes nothing')
 })
 
 test('a portal may let a tasks block list the unfinished forms too', () => {
@@ -484,11 +311,7 @@ test('a portal may let a tasks block list the unfinished forms too', () => {
 		'nl',
 	)
 	assert.equal(page.blocks[0].drafts, true)
-	assert.equal(
-		page.blocks[1].drafts,
-		undefined,
-		'drafts is a tasks block setting only',
-	)
+	assert.equal(page.blocks[1].drafts, undefined, 'drafts is a tasks block setting only')
 	const kept = withBlockLayout(
 		{ id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU' }] },
 		[{ type: 'tasks', collection: 'vragenAanU', drafts: 'yes' }],
@@ -501,14 +324,7 @@ test('a portal may let a tasks block list the unfinished forms too', () => {
 test('an unknown cases display is ignored', () => {
 	const page = withBlockLayout(
 		{ id: 'p', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
-		[
-			{
-				type: 'cases',
-				collection: 'mijnZaken',
-				display: 'zigzag',
-				place: 'aside',
-			},
-		],
+		[{ type: 'cases', collection: 'mijnZaken', display: 'zigzag', place: 'aside' }],
 		'dossiq',
 		'nl',
 	)
@@ -517,66 +333,30 @@ test('an unknown cases display is ignored', () => {
 
 test('a cases row takes the line the layout gives it, in the page language (board rijkshuisstijl/PtOverview)', async () => {
 	const { filledLine } = await import('../src/site/lib/recordHead.js')
-	const overview = {
-		id: 'overzicht',
-		blocks: [{ type: 'cases', collection: 'mijnZaken' }],
-	}
+	const overview = { id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const layout = site.portal.blockLayout
 	const nl = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
 	const en = withBlockLayout(overview, layout, 'dossiq', 'en').blocks[0]
 	assert.equal(nl.display, 'row')
 	const record = { identifier: 'MVZ-2026-1187', startDate: '2026-11-04' }
-	assert.equal(
-		filledLine(nl.line, record, 'nl'),
-		'MVZ-2026-1187 · ingediend 4 november 2026',
-	)
-	assert.equal(
-		filledLine(en.line, record, 'en'),
-		'MVZ-2026-1187 · submitted 4 November 2026',
-	)
+	assert.equal(filledLine(nl.line, record, 'nl'), 'MVZ-2026-1187 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, record, 'en'), 'MVZ-2026-1187 · submitted 4 November 2026')
 	// The organisation that handles the case leads the line, as the board draws it (dossiq organisationPublicName).
-	const atAgency = {
-		...record,
-		organisationPublicName: 'Dienst Voorbeeldregelingen',
-		identifier: 'DVR-2026-33019',
-	}
-	assert.equal(
-		filledLine(nl.line, atAgency, 'nl'),
-		'Dienst Voorbeeldregelingen · DVR-2026-33019 · ingediend 4 november 2026',
-	)
-	assert.equal(
-		filledLine(en.line, atAgency, 'en'),
-		'Dienst Voorbeeldregelingen · DVR-2026-33019 · submitted 4 November 2026',
-	)
+	const atAgency = { ...record, organisationPublicName: 'Dienst Voorbeeldregelingen', identifier: 'DVR-2026-33019' }
+	assert.equal(filledLine(nl.line, atAgency, 'nl'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, atAgency, 'en'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · submitted 4 November 2026')
 	// The head over the open case names the same organisation, not the ministry for every case.
 	const { filledHead } = await import('../src/site/lib/recordHead.js')
 	const head = site.portal.recordHeads.find((h) => h.collection === 'mijnZaken')
-	assert.equal(
-		filledHead(head, atAgency, 'nl').meta,
-		'Dienst Voorbeeldregelingen · zaaknummer DVR-2026-33019',
-	)
-	assert.equal(
-		filledHead(head, atAgency, 'en').meta,
-		'Dienst Voorbeeldregelingen · case number DVR-2026-33019',
-	)
+	assert.equal(filledHead(head, atAgency, 'nl').meta, 'Dienst Voorbeeldregelingen · zaaknummer DVR-2026-33019')
+	assert.equal(filledHead(head, atAgency, 'en').meta, 'Dienst Voorbeeldregelingen · case number DVR-2026-33019')
 	// A part whose field is empty is left out whole; no line without a record or a template.
-	assert.equal(
-		filledLine(nl.line, { identifier: 'Z-2026-04412' }, 'nl'),
-		'Z-2026-04412',
-	)
+	assert.equal(filledLine(nl.line, { identifier: 'Z-2026-04412' }, 'nl'), 'Z-2026-04412')
 	assert.equal(filledLine('', record, 'nl'), '')
 	assert.equal(filledLine(nl.line, null, 'nl'), '')
 	// Without a line the block carries none, so the row draws as before.
-	assert.equal(
-		withBlockLayout(
-			overview,
-			[{ type: 'cases', collection: 'mijnZaken', display: 'row' }],
-			'dossiq',
-			'nl',
-		).blocks[0].line,
-		undefined,
-	)
+	assert.equal(withBlockLayout(overview, [{ type: 'cases', collection: 'mijnZaken', display: 'row' }], 'dossiq', 'nl').blocks[0].line, undefined)
 })
 
 test('the case card draws the line and the step line only on a lined row, the number without one', () => {
@@ -592,53 +372,26 @@ test('the case card draws the line and the step line only on a lined row, the nu
 
 test('the Berichtenbox rows take the line "sender · day", a square while unread (board rijkshuisstijl/PtOverview)', async () => {
 	const { filledLine } = await import('../src/site/lib/recordHead.js')
-	const overview = {
-		id: 'overzicht',
-		blocks: [{ type: 'inbox', collection: 'berichten', display: 'list' }],
-	}
-	const layout = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
-		.portal.blockLayout
+	const overview = { id: 'overzicht', blocks: [{ type: 'inbox', collection: 'berichten', display: 'list' }] }
+	const layout = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json')).portal.blockLayout
 	const block = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
 	assert.equal(block.line, '{senderRole} · {day}')
-	assert.equal(
-		filledLine(
-			block.line,
-			{ senderRole: 'Ministerie van Voorbeeldzaken', day: 'vandaag' },
-			'nl',
-		),
-		'Ministerie van Voorbeeldzaken · vandaag',
-	)
+	assert.equal(filledLine(block.line, { senderRole: 'Ministerie van Voorbeeldzaken', day: 'vandaag' }, 'nl'), 'Ministerie van Voorbeeldzaken · vandaag')
 	// A message without a sender reads its day alone.
 	assert.equal(filledLine(block.line, { day: '4 november' }, 'nl'), '4 november')
 	const inbox = read('src/site/components/mijn/InboxBlock.vue')
 	assert.match(inbox, /v-else-if="plain && lined"/)
 	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
-	assert.match(
-		inbox,
-		/<span\s*v-if="\s*entry\.unread\s*"\s*class="\s*sr-only\s*"\s*>\s*/,
-	)
+	assert.match(inbox, /<span\s*v-if="\s*entry\.unread\s*"\s*class="\s*sr-only\s*"\s*>\s*/)
 })
 
 // board kvk/PtStatus lists the case's documents without an add button.
 test('a documents block may leave out its add button (record-cards)', () => {
-	const page = {
-		id: 'mijnZaken',
-		blocks: [{ type: 'documents', collection: 'mijnZaken', upload: true }],
-	}
-	const off = withBlockLayout(
-		page,
-		[{ type: 'documents', collection: 'mijnZaken', upload: false }],
-		'dossiq',
-		'nl',
-	)
+	const page = { id: 'mijnZaken', blocks: [{ type: 'documents', collection: 'mijnZaken', upload: true }] }
+	const off = withBlockLayout(page, [{ type: 'documents', collection: 'mijnZaken', upload: false }], 'dossiq', 'nl')
 	assert.equal(off.blocks[0].upload, false)
 	// Only `false` changes it; a layout entry without `upload` keeps the app's.
-	const kept = withBlockLayout(
-		page,
-		[{ type: 'documents', collection: 'mijnZaken', label: 'Documenten' }],
-		'dossiq',
-		'nl',
-	)
+	const kept = withBlockLayout(page, [{ type: 'documents', collection: 'mijnZaken', label: 'Documenten' }], 'dossiq', 'nl')
 	assert.equal(kept.blocks[0].upload, true)
 	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
 	const kvk = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
@@ -648,40 +401,11 @@ test('a documents block may leave out its add button (record-cards)', () => {
 
 // board rijkshuisstijl/PtCase words the right to withdraw inside Uw rechten, not as a button.
 test('a case block may leave out its withdraw button', () => {
-	const page = {
-		id: 'mijnZaken',
-		blocks: [
-			{ type: 'citizenCase', collection: 'mijnZaken', display: 'actions' },
-		],
-	}
-	const off = withBlockLayout(
-		page,
-		[
-			{
-				type: 'citizenCase',
-				collection: 'mijnZaken',
-				blockDisplay: 'actions',
-				withdraw: false,
-			},
-		],
-		'dossiq',
-		'nl',
-	)
+	const page = { id: 'mijnZaken', blocks: [{ type: 'citizenCase', collection: 'mijnZaken', display: 'actions' }] }
+	const off = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: false }], 'dossiq', 'nl')
 	assert.equal(off.blocks[0].withdraw, false)
 	// Only `false` changes it, and only on a case block.
-	const kept = withBlockLayout(
-		page,
-		[
-			{
-				type: 'citizenCase',
-				collection: 'mijnZaken',
-				blockDisplay: 'actions',
-				withdraw: 'no',
-			},
-		],
-		'dossiq',
-		'nl',
-	)
+	const kept = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: 'no' }], 'dossiq', 'nl')
 	assert.equal(kept.blocks[0].withdraw, undefined)
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
@@ -691,49 +415,25 @@ test('a case block may leave out its withdraw button', () => {
 test('a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)', () => {
 	const page = withBlockLayout(
 		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }] },
-		[
-			{
-				type: 'detail',
-				collection: 'mijnZaken',
-				display: 'pairs',
-				link: {
-					label: 'Al je gegevens',
-					labels: { en: 'All your details' },
-					route: '/mijn/details',
-				},
-			},
-		],
+		[{
+			type: 'detail',
+			collection: 'mijnZaken',
+			display: 'pairs',
+			link: { label: 'Al je gegevens', labels: { en: 'All your details' }, route: '/mijn/details' },
+		}],
 		'dossiq',
 		'en',
 	)
 	assert.equal(page.blocks[0].display, 'pairs')
-	assert.deepEqual(page.blocks[0].link, {
-		label: 'All your details',
-		route: '/mijn/details',
-	})
+	assert.deepEqual(page.blocks[0].link, { label: 'All your details', route: '/mijn/details' })
 })
 
 test('a heading link out of the site, or on another block type, is left out', () => {
 	const page = withBlockLayout(
-		{
-			id: 'mijnZaken',
-			blocks: [
-				{ type: 'detail', collection: 'mijnZaken' },
-				{ type: 'steps', collection: 'mijnZaken' },
-			],
-		},
+		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }, { type: 'steps', collection: 'mijnZaken' }] },
 		[
-			{
-				type: 'detail',
-				collection: 'mijnZaken',
-				link: { label: 'Elders', route: '//example.com' },
-			},
-			{
-				type: 'steps',
-				collection: 'mijnZaken',
-				display: 'pairs',
-				link: { label: 'Stappen', route: '/mijn' },
-			},
+			{ type: 'detail', collection: 'mijnZaken', link: { label: 'Elders', route: '//example.com' } },
+			{ type: 'steps', collection: 'mijnZaken', display: 'pairs', link: { label: 'Stappen', route: '/mijn' } },
 		],
 		'dossiq',
 		'nl',
@@ -746,24 +446,9 @@ test('a heading link out of the site, or on another block type, is left out', ()
 // board kvk/PtStatus shows the team in 'Behandeld door', not again in 'Wat KVK heeft vastgelegd'.
 test('a detail block may leave fields out (omit); other blocks and bad names keep nothing', () => {
 	const page = withBlockLayout(
-		{
-			id: 'mijnZaken',
-			blocks: [
-				{ type: 'detail', collection: 'mijnZaken' },
-				{ type: 'steps', collection: 'mijnZaken' },
-			],
-		},
+		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }, { type: 'steps', collection: 'mijnZaken' }] },
 		[
-			{
-				type: 'detail',
-				collection: 'mijnZaken',
-				omit: [
-					'assignedGroupPublicName',
-					'assignedGroupPublicName',
-					'not a field',
-					7,
-				],
-			},
+			{ type: 'detail', collection: 'mijnZaken', omit: ['assignedGroupPublicName', 'assignedGroupPublicName', 'not a field', 7] },
 			{ type: 'steps', collection: 'mijnZaken', omit: ['deadline'] },
 		],
 		'dossiq',
@@ -771,59 +456,29 @@ test('a detail block may leave fields out (omit); other blocks and bad names kee
 	)
 	assert.deepEqual(page.blocks[0].omit, ['assignedGroupPublicName'])
 	assert.equal(page.blocks[1].omit, undefined)
-	assert.deepEqual(
-		omittedFields(Array.from({ length: 30 }, (_, i) => `f${i}`)).length,
-		20,
-	)
+	assert.deepEqual(omittedFields(Array.from({ length: 30 }, (_, i) => `f${i}`)).length, 20)
 	assert.deepEqual(omittedFields('assignedGroupPublicName'), [])
 	const kvk = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
-	const detail = kvk.portal.blockLayout.find(
-		(entry) => entry.type === 'detail' && entry.collection === 'mijnZaken',
-	)
+	const detail = kvk.portal.blockLayout.find((entry) => entry.type === 'detail' && entry.collection === 'mijnZaken')
 	assert.deepEqual(detail.omit, ['assignedGroupPublicName'])
 	const zuid = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
-	assert.equal(
-		(zuid.portal.blockLayout || []).some((entry) => 'omit' in entry),
-		false,
-	)
+	assert.equal((zuid.portal.blockLayout || []).some((entry) => 'omit' in entry), false)
 })
 
 // board kvk/PtStatus draws only the steps taken, with '5 van 5 stappen klaar'.
 test('a steps block may draw only the reached steps with a count line (steps-reached-and-count)', () => {
-	const page = {
-		id: 'mijnZaken',
-		blocks: [{ type: 'steps', collection: 'mijnZaken' }],
-	}
-	const entry = {
-		type: 'steps',
-		collection: 'mijnZaken',
-		reached: true,
-		count: '{done} van {total} stappen klaar',
-		counts: { en: '{done} of {total} steps done' },
-	}
+	const page = { id: 'mijnZaken', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }
+	const entry = { type: 'steps', collection: 'mijnZaken', reached: true, count: '{done} van {total} stappen klaar', counts: { en: '{done} of {total} steps done' } }
 	const nl = withBlockLayout(page, [entry], 'dossiq', 'nl')
 	assert.equal(nl.blocks[0].reached, true)
 	assert.equal(nl.blocks[0].count, '{done} van {total} stappen klaar')
-	assert.equal(
-		withBlockLayout(page, [entry], 'dossiq', 'en-GB').blocks[0].count,
-		'{done} of {total} steps done',
-	)
+	assert.equal(withBlockLayout(page, [entry], 'dossiq', 'en-GB').blocks[0].count, '{done} of {total} steps done')
 	// Without the keys the block is as the app wrote it.
-	const plain = withBlockLayout(
-		page,
-		[{ type: 'steps', collection: 'mijnZaken', label: 'Stappen' }],
-		'dossiq',
-		'nl',
-	)
+	const plain = withBlockLayout(page, [{ type: 'steps', collection: 'mijnZaken', label: 'Stappen' }], 'dossiq', 'nl')
 	assert.equal(plain.blocks[0].reached, undefined)
 	assert.equal(plain.blocks[0].count, undefined)
 	// Another block type does not take them.
-	const tasks = withBlockLayout(
-		{ id: 'x', blocks: [{ type: 'tasks', collection: 'v' }] },
-		[{ type: 'tasks', collection: 'v', reached: true, count: '{done}' }],
-		'dossiq',
-		'nl',
-	)
+	const tasks = withBlockLayout({ id: 'x', blocks: [{ type: 'tasks', collection: 'v' }] }, [{ type: 'tasks', collection: 'v', reached: true, count: '{done}' }], 'dossiq', 'nl')
 	assert.equal(tasks.blocks[0].reached, undefined)
 	assert.equal(tasks.blocks[0].count, undefined)
 	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
@@ -841,14 +496,8 @@ test('the reached steps are those done or current; the count fills {done} and {t
 	]
 	assert.equal(stepsShown(steps, false).length, 5)
 	const shown = stepsShown(steps, true)
-	assert.deepEqual(
-		shown.map((step) => step.label),
-		['Ontvangen', 'In behandeling', 'Beoordeling'],
-	)
-	assert.equal(
-		stepsCount('{done} van {total} stappen klaar', shown),
-		'2 van 3 stappen klaar',
-	)
+	assert.deepEqual(shown.map((step) => step.label), ['Ontvangen', 'In behandeling', 'Beoordeling'])
+	assert.equal(stepsCount('{done} van {total} stappen klaar', shown), '2 van 3 stappen klaar')
 	assert.equal(stepsCount('', shown), '')
 	assert.equal(stepsCount('{done} van {total}', []), '')
 	assert.deepEqual(stepsShown(null, true), [])
@@ -864,57 +513,23 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 			],
 		},
 		[
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				display: 'checklist',
-				doneWhen: { field: 'state', in: ['answered'] },
-			},
-			{
-				type: 'cases',
-				collection: 'mijnZaken',
-				display: 'checklist',
-				doneWhen: { field: 'state', in: ['x'] },
-			},
+			{ type: 'tasks', collection: 'vragenAanU', display: 'checklist', doneWhen: { field: 'state', in: ['answered'] } },
+			{ type: 'cases', collection: 'mijnZaken', display: 'checklist', doneWhen: { field: 'state', in: ['x'] } },
 		],
 		'dossiq',
 		'nl',
 	)
 	assert.equal(page.blocks[0].display, 'checklist')
 	assert.deepEqual(page.blocks[0].doneWhen, { field: 'state', in: ['answered'] })
-	assert.equal(
-		page.blocks[1].display,
-		undefined,
-		'checklist is a tasks display only',
-	)
-	assert.equal(
-		page.blocks[1].doneWhen,
-		undefined,
-		'doneWhen is a tasks block setting only',
-	)
+	assert.equal(page.blocks[1].display, undefined, 'checklist is a tasks display only')
+	assert.equal(page.blocks[1].doneWhen, undefined, 'doneWhen is a tasks block setting only')
 	const loose = withBlockLayout(
 		{ id: 'zaak', blocks: [{ type: 'tasks', collection: 'vragenAanU' }] },
-		[
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				doneWhen: { field: 'state', in: [] },
-			},
-		],
+		[{ type: 'tasks', collection: 'vragenAanU', doneWhen: { field: 'state', in: [] } }],
 	)
-	assert.equal(
-		loose.blocks[0].doneWhen,
-		undefined,
-		'an empty value list is dropped',
-	)
-	assert.equal(
-		rowIsDone({ state: 'answered' }, { field: 'state', in: ['answered'] }),
-		true,
-	)
-	assert.equal(
-		rowIsDone({ state: 'open' }, { field: 'state', in: ['answered'] }),
-		false,
-	)
+	assert.equal(loose.blocks[0].doneWhen, undefined, 'an empty value list is dropped')
+	assert.equal(rowIsDone({ state: 'answered' }, { field: 'state', in: ['answered'] }), true)
+	assert.equal(rowIsDone({ state: 'open' }, { field: 'state', in: ['answered'] }), false)
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
 
@@ -928,12 +543,7 @@ test('a messages block may read as a conversation (board conduction/PtTicket)', 
 			],
 		},
 		[
-			{
-				type: 'messages',
-				collection: 'clientRequests',
-				display: 'conversation',
-				oldestFirst: true,
-			},
+			{ type: 'messages', collection: 'clientRequests', display: 'conversation', oldestFirst: true },
 			{ type: 'tasks', collection: 'vragenAanU', display: 'conversation' },
 		],
 		'pipelinq',
@@ -941,56 +551,18 @@ test('a messages block may read as a conversation (board conduction/PtTicket)', 
 	)
 	assert.equal(page.blocks[0].display, 'conversation')
 	assert.equal(page.blocks[0].oldestFirst, true)
-	assert.equal(
-		page.blocks[1].display,
-		undefined,
-		'conversation is a messages display only',
-	)
+	assert.equal(page.blocks[1].display, undefined, 'conversation is a messages display only')
 })
 
 // board rijkshuisstijl/PtOverview draws the to-do card under the greeting
 // without a heading, its button white with an edge.
 test('a block may stand without its heading and a highlight button may be the secondary one', () => {
-	const page = {
-		id: 'overzicht',
-		blocks: [
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				label: 'Wat u nog moet doen',
-				display: 'highlight',
-			},
-		],
-	}
-	const off = withBlockLayout(
-		page,
-		[
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				heading: false,
-				button: 'secondary',
-			},
-		],
-		'dossiq',
-		'nl',
-	)
+	const page = { id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen', display: 'highlight' }] }
+	const off = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: false, button: 'secondary' }], 'dossiq', 'nl')
 	assert.equal(off.blocks[0].label, '')
 	assert.equal(off.blocks[0].button, 'secondary')
 	// Only `false` and 'secondary' change them.
-	const kept = withBlockLayout(
-		page,
-		[
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				heading: 'no',
-				button: 'tertiary',
-			},
-		],
-		'dossiq',
-		'nl',
-	)
+	const kept = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: 'no', button: 'tertiary' }], 'dossiq', 'nl')
 	assert.equal(kept.blocks[0].label, 'Wat u nog moet doen')
 	assert.equal(kept.blocks[0].button, undefined)
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
@@ -1005,18 +577,9 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 	const page = {
 		id: 'overzicht',
 		blocks: [
-			{
-				type: 'inbox',
-				collection: 'berichten',
-				display: 'list',
-				label: 'Berichten',
-			},
+			{ type: 'inbox', collection: 'berichten', display: 'list', label: 'Berichten' },
 			{ type: 'cases', collection: 'mijnZaken', label: 'Lopende zaken' },
-			{
-				type: 'tasks',
-				collection: 'vragenAanU',
-				label: 'Wat u nog moet doen',
-			},
+			{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen' },
 		],
 	}
 	const on = withBlockLayout(
@@ -1030,16 +593,8 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 		'nl',
 	)
 	const of = (laid, type) => laid.blocks.find((block) => block.type === type)
-	assert.deepEqual(
-		['inbox', 'cases', 'tasks'].map((type) => of(on, type).allCount),
-		[true, true, undefined],
-	)
-	const loose = withBlockLayout(
-		page,
-		[{ type: 'inbox', collection: 'berichten', allCount: 'yes' }],
-		'dossiq',
-		'nl',
-	)
+	assert.deepEqual(['inbox', 'cases', 'tasks'].map((type) => of(on, type).allCount), [true, true, undefined])
+	const loose = withBlockLayout(page, [{ type: 'inbox', collection: 'berichten', allCount: 'yes' }], 'dossiq', 'nl')
 	assert.equal(loose.blocks[0].allCount, undefined)
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
@@ -1049,59 +604,25 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 
 // board conduction/PtTickets: the ticket list first, the new-ticket form behind 'Nieuw ticket'.
 test('an action block may keep its form behind its button', () => {
-	const page = {
-		id: 'organisationRequests',
-		blocks: [{ type: 'action', action: 'createRequest' }],
-	}
-	const behind = withBlockLayout(
-		page,
-		[
-			{
-				type: 'action',
-				page: 'organisationRequests',
-				behindButton: true,
-				label: 'Nieuw ticket',
-			},
-		],
-		'pipelinq',
-		'nl',
-	)
+	const page = { id: 'organisationRequests', blocks: [{ type: 'action', action: 'createRequest' }] }
+	const behind = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: true, label: 'Nieuw ticket' }], 'pipelinq', 'nl')
 	assert.equal(behind.blocks[0].behindButton, true)
 	assert.equal(behind.blocks[0].label, 'Nieuw ticket')
 	// Only `true` changes it, and only on an action block.
-	const kept = withBlockLayout(
-		page,
-		[{ type: 'action', page: 'organisationRequests', behindButton: 'yes' }],
-		'pipelinq',
-		'nl',
-	)
+	const kept = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: 'yes' }], 'pipelinq', 'nl')
 	assert.equal(kept.blocks[0].behindButton, undefined)
-	const other = withBlockLayout(
-		{
-			id: 'organisationRequests',
-			blocks: [{ type: 'collection', collection: 'clientRequests' }],
-		},
-		[{ type: 'collection', collection: 'clientRequests', behindButton: true }],
-		'pipelinq',
-		'nl',
-	)
+	const other = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [{ type: 'collection', collection: 'clientRequests', behindButton: true }], 'pipelinq', 'nl')
 	assert.equal(other.blocks[0].behindButton, undefined)
 	for (const site of ['mijn-conduction', 'mijn-commonground']) {
-		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
-			.blockLayout
-		assert.equal(
-			withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].behindButton,
-			true,
-			site,
-		)
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].behindButton, true, site)
 	}
 })
 
 // Board conduction/PtTickets: tabs over the ticket list (Open, Wacht op jou,
 // Opgelost, Alles), each with its count.
 test('a collection table takes tabs over one field, each with its count', async () => {
-	const { activeTab, rowsInTab, tabCounts, tabsIn } =
-		await import('../src/site/lib/blockLayout.js')
+	const { activeTab, rowsInTab, tabCounts, tabsIn } = await import('../src/site/lib/blockLayout.js')
 	const entry = {
 		type: 'collection',
 		collection: 'clientRequests',
@@ -1109,130 +630,43 @@ test('a collection table takes tabs over one field, each with its count', async 
 			field: 'status',
 			items: [
 				{ id: 'open', label: 'Open', in: ['new', 'open'] },
-				{
-					id: 'waiting',
-					label: 'Wacht op jou',
-					labels: { en: 'Waiting for you' },
-					in: ['awaiting_customer'],
-				},
+				{ id: 'waiting', label: 'Wacht op jou', labels: { en: 'Waiting for you' }, in: ['awaiting_customer'] },
 				{ id: 'all', label: 'Alles' },
 				{ id: 'all', label: 'Twice' },
 				{ label: 'No id' },
 			],
 		},
 	}
-	const page = withBlockLayout(
-		{
-			id: 'organisationRequests',
-			blocks: [{ type: 'collection', collection: 'clientRequests' }],
-		},
-		[entry],
-		'pipelinq',
-		'en',
-	)
+	const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [entry], 'pipelinq', 'en')
 	const tabs = page.blocks[0].tabs
-	assert.deepEqual(
-		tabs.items.map((tab) => [tab.id, tab.label]),
-		[
-			['open', 'Open'],
-			['waiting', 'Waiting for you'],
-			['all', 'Alles'],
-		],
-	)
+	assert.deepEqual(tabs.items.map((tab) => [tab.id, tab.label]), [['open', 'Open'], ['waiting', 'Waiting for you'], ['all', 'Alles']])
 
-	const rows = [
-		{ status: 'open' },
-		{ status: 'new' },
-		{ status: 'awaiting_customer' },
-		{ status: 'closed' },
-	]
-	assert.deepEqual(
-		tabCounts(tabs, rows).map((tab) => tab.count),
-		[2, 1, 4],
-	)
-	assert.equal(
-		rowsInTab(tabs, rows).length,
-		2,
-		'the first tab shows when none is chosen',
-	)
-	assert.deepEqual(rowsInTab(tabs, rows, 'waiting'), [
-		{ status: 'awaiting_customer' },
-	])
-	assert.equal(
-		rowsInTab(tabs, rows, 'gone').length,
-		2,
-		'an unknown tab falls back to the first',
-	)
-	assert.equal(
-		rowsInTab(undefined, rows).length,
-		4,
-		'a table without tabs shows every row',
-	)
+	const rows = [{ status: 'open' }, { status: 'new' }, { status: 'awaiting_customer' }, { status: 'closed' }]
+	assert.deepEqual(tabCounts(tabs, rows).map((tab) => tab.count), [2, 1, 4])
+	assert.equal(rowsInTab(tabs, rows).length, 2, 'the first tab shows when none is chosen')
+	assert.deepEqual(rowsInTab(tabs, rows, 'waiting'), [{ status: 'awaiting_customer' }])
+	assert.equal(rowsInTab(tabs, rows, 'gone').length, 2, 'an unknown tab falls back to the first')
+	assert.equal(rowsInTab(undefined, rows).length, 4, 'a table without tabs shows every row')
 	assert.equal(activeTab(tabs, 'all'), 'all')
 	assert.equal(activeTab(tabs, 'gone'), 'open')
 
-	assert.equal(
-		tabsIn({ items: [{ id: 'a', label: 'A' }] }, 'nl'),
-		null,
-		'tabs name a field',
-	)
-	assert.equal(
-		tabsIn({ field: 'status', items: [] }, 'nl'),
-		null,
-		'tabs need a valid tab',
-	)
-	const action = withBlockLayout(
-		{ id: 'p', blocks: [{ type: 'action', action: 'x' }] },
-		[{ type: 'action', tabs: entry.tabs }],
-		'pipelinq',
-		'nl',
-	)
-	assert.equal(
-		action.blocks[0].tabs,
-		undefined,
-		'only a collection table takes tabs',
-	)
+	assert.equal(tabsIn({ items: [{ id: 'a', label: 'A' }] }, 'nl'), null, 'tabs name a field')
+	assert.equal(tabsIn({ field: 'status', items: [] }, 'nl'), null, 'tabs need a valid tab')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', tabs: entry.tabs }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
 })
 
 // Board conduction/PtTickets: the ticket table draws Ticket, Prioriteit, Status,
 // Afspraak, Laatste update and Behandelaar, without Categorie or Ingediend.
 test('a laid-out collection table picks its columns, in order', async () => {
-	const page = {
-		id: 'organisationRequests',
-		blocks: [{ type: 'collection', collection: 'clientRequests' }],
-	}
-	const entry = {
-		type: 'collection',
-		collection: 'clientRequests',
-		columns: ['status', 'title', 'status', 'bad name', 7],
-	}
-	assert.deepEqual(
-		withBlockLayout(page, [entry], 'pipelinq', 'nl').blocks[0].columns,
-		['status', 'title'],
-	)
-	assert.equal(
-		withBlockLayout(page, [{ ...entry, columns: 'title' }], 'pipelinq', 'nl')
-			.blocks[0].columns,
-		undefined,
-		'a list only',
-	)
-	const action = withBlockLayout(
-		{ id: 'p', blocks: [{ type: 'action', action: 'x' }] },
-		[{ type: 'action', columns: ['title'] }],
-		'pipelinq',
-		'nl',
-	)
-	assert.equal(
-		action.blocks[0].columns,
-		undefined,
-		'only a collection table picks columns',
-	)
-	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-		.blockLayout
-	assert.deepEqual(
-		withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns,
-		['title', 'priority', 'status', 'agreement', '@self.updated', 'handlerName'],
-	)
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const entry = { type: 'collection', collection: 'clientRequests', columns: ['status', 'title', 'status', 'bad name', 7] }
+	assert.deepEqual(withBlockLayout(page, [entry], 'pipelinq', 'nl').blocks[0].columns, ['status', 'title'])
+	assert.equal(withBlockLayout(page, [{ ...entry, columns: 'title' }], 'pipelinq', 'nl').blocks[0].columns, undefined, 'a list only')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', columns: ['title'] }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].columns, undefined, 'only a collection table picks columns')
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', '@self.updated', 'handlerName'])
 })
 
 // Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
@@ -1242,21 +676,9 @@ const boardTabs = {
 }
 for (const [site, labels] of Object.entries(boardTabs)) {
 	test(`${site} draws the ticket list with the board's tabs`, () => {
-		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
-			.blockLayout
-		const page = withBlockLayout(
-			{
-				id: 'organisationRequests',
-				blocks: [{ type: 'collection', collection: 'clientRequests' }],
-			},
-			layout,
-			'pipelinq',
-			'nl',
-		)
-		assert.deepEqual(
-			page.blocks[0].tabs.items.map((tab) => tab.label),
-			labels,
-		)
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+		assert.deepEqual(page.blocks[0].tabs.items.map((tab) => tab.label), labels)
 		assert.equal(page.blocks[0].tabs.field, 'status')
 	})
 }
@@ -1267,137 +689,55 @@ for (const [site, labels] of Object.entries(boardTabs)) {
 const { searchIn, rowsMatching } = await import('../src/site/lib/blockLayout.js')
 
 test('a search field takes its words in the page language, or is left out', () => {
-	assert.deepEqual(
-		searchIn(
-			{ label: 'Zoek in tickets', labels: { en: 'Search tickets' } },
-			'en',
-		),
-		{ label: 'Search tickets' },
-	)
-	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), {
-		label: 'Zoek in tickets',
-	})
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets', labels: { en: 'Search tickets' } }, 'en'), { label: 'Search tickets' })
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
 	assert.equal(searchIn({ label: '' }, 'nl'), null)
 	assert.equal(searchIn(true, 'nl'), null)
 	// The hint inside the field may be worded apart from the label (board commonground/PtTickets).
-	const worded = {
-		label: 'Zoek een ticket',
-		placeholder: 'Zoek op nummer of onderwerp',
-		placeholders: { en: 'Search by number or subject' },
-	}
-	assert.deepEqual(searchIn(worded, 'nl'), {
-		label: 'Zoek een ticket',
-		placeholder: 'Zoek op nummer of onderwerp',
-	})
-	assert.deepEqual(
-		searchIn({ ...worded, labels: { en: 'Find a ticket' } }, 'en'),
-		{ label: 'Find a ticket', placeholder: 'Search by number or subject' },
-	)
-	assert.equal(
-		searchIn({ label: '', placeholder: 'Zoek' }, 'nl'),
-		null,
-		'a placeholder alone does not make a search field',
-	)
+	const worded = { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp', placeholders: { en: 'Search by number or subject' } }
+	assert.deepEqual(searchIn(worded, 'nl'), { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp' })
+	assert.deepEqual(searchIn({ ...worded, labels: { en: 'Find a ticket' } }, 'en'), { label: 'Find a ticket', placeholder: 'Search by number or subject' })
+	assert.equal(searchIn({ label: '', placeholder: 'Zoek' }, 'nl'), null, 'a placeholder alone does not make a search field')
 	const page = withBlockLayout(
-		{
-			id: 'organisationRequests',
-			blocks: [
-				{ type: 'collection', collection: 'clientRequests' },
-				{ type: 'action', action: 'createRequest' },
-			],
-		},
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
 		[
-			{
-				type: 'collection',
-				collection: 'clientRequests',
-				search: { label: 'Zoek in tickets' },
-			},
+			{ type: 'collection', collection: 'clientRequests', search: { label: 'Zoek in tickets' } },
 			{ type: 'action', search: { label: 'Zoek' } },
 		],
 		'pipelinq',
 		'nl',
 	)
-	assert.deepEqual(
-		page.blocks.find((block) => block.type === 'collection').search,
-		{ label: 'Zoek in tickets' },
-	)
-	assert.equal(
-		page.blocks.find((block) => block.type === 'action').search,
-		undefined,
-	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').search, { label: 'Zoek in tickets' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').search, undefined)
 })
 
 test('a search keeps the rows that hold every word, ignoring case and accents', () => {
 	const rows = [
-		{
-			id: 'T-2026-0871',
-			title: 'Woo-publicatie blijft hangen',
-			status: 'awaiting_customer',
-			count: 3,
-		},
-		{
-			id: 'T-2026-0866',
-			title: 'Koppeling met het zaaksysteem geeft 502',
-			status: 'open',
-			nested: { title: 'woo' },
-		},
-		{
-			id: 'T-2026-0859',
-			title: 'Extra opslag voor het documentenregister',
-			status: 'new',
-		},
+		{ id: 'T-2026-0871', title: 'Woo-publicatie blijft hangen', status: 'awaiting_customer', count: 3 },
+		{ id: 'T-2026-0866', title: 'Koppeling met het zaaksysteem geeft 502', status: 'open', nested: { title: 'woo' } },
+		{ id: 'T-2026-0859', title: 'Extra opslag voor het documentenregister', status: 'new' },
 	]
 	assert.deepEqual(rowsMatching(rows, ''), rows)
-	assert.deepEqual(
-		rowsMatching(rows, '  ').map((row) => row.id),
-		rows.map((row) => row.id),
-	)
-	assert.deepEqual(
-		rowsMatching(rows, 'woo').map((row) => row.id),
-		['T-2026-0871'],
-	)
-	assert.deepEqual(
-		rowsMatching(rows, 'KOPPELING 502').map((row) => row.id),
-		['T-2026-0866'],
-	)
-	assert.deepEqual(
-		rowsMatching(rows, '0859').map((row) => row.id),
-		['T-2026-0859'],
-	)
+	assert.deepEqual(rowsMatching(rows, '  ').map((row) => row.id), rows.map((row) => row.id))
+	assert.deepEqual(rowsMatching(rows, 'woo').map((row) => row.id), ['T-2026-0871'])
+	assert.deepEqual(rowsMatching(rows, 'KOPPELING 502').map((row) => row.id), ['T-2026-0866'])
+	assert.deepEqual(rowsMatching(rows, '0859').map((row) => row.id), ['T-2026-0859'])
 	assert.deepEqual(rowsMatching(rows, 'koppeling opslag'), [])
-	assert.deepEqual(
-		rowsMatching([{ title: 'Publicatie geëxporteerd' }], 'geexporteerd').length,
-		1,
-	)
+	assert.deepEqual(rowsMatching([{ title: 'Publicatie geëxporteerd' }], 'geexporteerd').length, 1)
 	assert.deepEqual(rowsMatching(null, 'x'), [])
 })
 
 test('the page draws the search field over its table and filters the rows it shows', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(
-		page,
-		/v-if="item\.block\.search && groupsOf\(item\)\.length === 0"/,
-	)
+	assert.match(page, /v-if="item\.block\.search && groupsOf\(item\)\.length === 0"/)
 	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
 	assert.match(page, /@input="searchTable\(item, \$event\.target\.value\)"/)
 })
 
-for (const [site, label] of [
-	['mijn-conduction', 'Zoek in tickets'],
-	['mijn-commonground', 'Zoek een ticket'],
-]) {
+for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-commonground', 'Zoek een ticket']]) {
 	test(`${site} searches its ticket list`, () => {
-		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
-			.blockLayout
-		const page = withBlockLayout(
-			{
-				id: 'organisationRequests',
-				blocks: [{ type: 'collection', collection: 'clientRequests' }],
-			},
-			layout,
-			'pipelinq',
-			'nl',
-		)
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
 		assert.equal(page.blocks[0].search.label, label)
 	})
 }
@@ -1405,54 +745,23 @@ for (const [site, label] of [
 test('a portal keeps a messages block reply form open, with its own label per language', () => {
 	const page = {
 		id: 'organisationRequests',
-		blocks: [
-			{
-				type: 'messages',
-				collection: 'clientRequests',
-				askAction: 'replyToRequest',
-				askLabel: 'Reageren',
-			},
-		],
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest', askLabel: 'Reageren' }],
 	}
 	const layout = [
-		{
-			type: 'messages',
-			collection: 'clientRequests',
-			askOpen: true,
-			askLabel: 'Je antwoord',
-			askLabels: { en: 'Your reply' },
-		},
+		{ type: 'messages', collection: 'clientRequests', askOpen: true, askLabel: 'Je antwoord', askLabels: { en: 'Your reply' } },
 	]
 	const nl = withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0]
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
-	assert.equal(
-		withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel,
-		'Your reply',
-	)
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
 	// The conversation may read oldest first; only a boolean true says so.
 	assert.equal(nl.oldestFirst, undefined)
-	const oldest = withBlockLayout(
-		page,
-		[{ type: 'messages', collection: 'clientRequests', oldestFirst: true }],
-		'pipelinq',
-		'nl',
-	).blocks[0]
+	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(oldest.oldestFirst, true)
-	const notOldest = withBlockLayout(
-		page,
-		[{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }],
-		'pipelinq',
-		'nl',
-	).blocks[0]
+	const notOldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(notOldest.oldestFirst, undefined)
 	// Only a boolean true opens it; without an entry the app's own label stays.
-	const loose = withBlockLayout(
-		page,
-		[{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }],
-		'pipelinq',
-		'nl',
-	).blocks[0]
+	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(loose.askOpen, undefined)
 	assert.equal(loose.askLabel, 'Reageren')
 	// Another block type does not take the option.
@@ -1467,9 +776,7 @@ test('a portal keeps a messages block reply form open, with its own label per la
 
 test('mijn-conduction keeps the ticket reply form open under the conversation', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
-	const entry = site.portal.blockLayout.find(
-		(e) => e.type === 'messages' && e.page === 'organisationRequests',
-	)
+	const entry = site.portal.blockLayout.find((e) => e.type === 'messages' && e.page === 'organisationRequests')
 	assert.ok(entry, 'a messages entry on organisationRequests')
 	assert.equal(entry.askOpen, true)
 	assert.equal(entry.askLabel, 'Je antwoord')
@@ -1485,16 +792,8 @@ test('a table block picks the collection columns it names, in its order', () => 
 			{ field: 'agreement', label: 'Afspraak' },
 		],
 	}
-	const picked = columnsPicked(collection, [
-		'agreement',
-		'title',
-		'handlerName',
-		'status',
-	])
-	assert.deepEqual(
-		picked.columns.map((column) => column.label),
-		['Afspraak', 'Onderwerp', 'Status'],
-	)
+	const picked = columnsPicked(collection, ['agreement', 'title', 'handlerName', 'status'])
+	assert.deepEqual(picked.columns.map((column) => column.label), ['Afspraak', 'Onderwerp', 'Status'])
 	assert.equal(picked.id, 'clientRequests')
 	assert.equal(collection.columns.length, 4)
 	assert.equal(columnsPicked(collection, undefined), collection)
@@ -1509,88 +808,40 @@ const { tableCsv, csvFileName } = await import('../src/site/lib/tableExport.js')
 
 test('an export button takes its words in the page language, on a collection table only', () => {
 	const page = withBlockLayout(
-		{
-			id: 'organisationRequests',
-			blocks: [
-				{ type: 'collection', collection: 'clientRequests' },
-				{ type: 'action', action: 'createRequest' },
-			],
-		},
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
 		[
-			{
-				type: 'collection',
-				collection: 'clientRequests',
-				export: { label: 'Exporteren', labels: { en: 'Export' } },
-			},
+			{ type: 'collection', collection: 'clientRequests', export: { label: 'Exporteren', labels: { en: 'Export' } } },
 			{ type: 'action', export: { label: 'Exporteren' } },
 		],
 		'pipelinq',
 		'en',
 	)
-	assert.deepEqual(
-		page.blocks.find((block) => block.type === 'collection').export,
-		{ label: 'Export' },
-	)
-	assert.equal(
-		page.blocks.find((block) => block.type === 'action').export,
-		undefined,
-	)
-	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-		.blockLayout
-	const tickets = withBlockLayout(
-		{
-			id: 'organisationRequests',
-			blocks: [{ type: 'collection', collection: 'clientRequests' }],
-		},
-		layout,
-		'pipelinq',
-		'nl',
-	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').export, { label: 'Export' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').export, undefined)
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	const tickets = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
 	assert.deepEqual(tickets.blocks[0].export, { label: 'Exporteren' })
 })
 
 test('a table exports as CSV with its labels, its words and quoted fields', () => {
-	const columns = [
-		{ field: 'title', label: 'Onderwerp' },
-		{ field: 'priority', label: 'Prioriteit' },
-		{ field: 'note' },
-	]
+	const columns = [{ field: 'title', label: 'Onderwerp' }, { field: 'priority', label: 'Prioriteit' }, { field: 'note' }]
 	const words = { high: 'Hoog' }
 	const csv = tableCsv(
-		[
-			{ title: 'Koppeling, 502', priority: 'high', note: 'zegt "nee"' },
-			{ title: 'Opslag\nextra', priority: 'low' },
-		],
-		{
-			columns,
-			cellText: (row, column) =>
-				column.field === 'priority'
-					? (words[row.priority] ?? row.priority)
-					: (row[column.field] ?? ''),
-		},
+		[{ title: 'Koppeling, 502', priority: 'high', note: 'zegt "nee"' }, { title: 'Opslag\nextra', priority: 'low' }],
+		{ columns, cellText: (row, column) => (column.field === 'priority' ? words[row.priority] ?? row.priority : row[column.field] ?? '') },
 	)
-	assert.equal(
-		csv,
-		'\uFEFFOnderwerp,Prioriteit,note\r\n"Koppeling, 502",Hoog,"zegt ""nee"""\r\n"Opslag\nextra",low,\r\n',
-	)
-	assert.equal(
-		tableCsv([], { columns: [{ field: 'a', label: 'A' }], cellText: () => '' }),
-		'\uFEFFA\r\n',
-	)
+	assert.equal(csv, '\uFEFFOnderwerp,Prioriteit,note\r\n"Koppeling, 502",Hoog,"zegt ""nee"""\r\n"Opslag\nextra",low,\r\n')
+	assert.equal(tableCsv([], { columns: [{ field: 'a', label: 'A' }], cellText: () => '' }), '\uFEFFA\r\n')
 	assert.equal(csvFileName('Je tickets'), 'Je tickets.csv')
 	assert.equal(csvFileName('a/b: c?'), 'a b c.csv')
 	assert.equal(csvFileName(''), 'export.csv')
 })
 
 test('the page head may carry Exporteren: it exports the first exporting table, which then draws no button', async () => {
-	const { EXPORT_ACTION, exportableTable, exportOverTable } =
-		await import('../src/site/lib/tableExport.js')
+	const { EXPORT_ACTION, exportableTable, exportOverTable } = await import('../src/site/lib/tableExport.js')
 	const table = { kind: 'table', block: { export: { label: 'Exporteren' } } }
 	const plain = { kind: 'table', block: {} }
-	const parts = [
-		{ items: [{ kind: 'cta', block: { action: 'createRequest' } }, plain] },
-		{ items: [table] },
-	]
+	const parts = [{ items: [{ kind: 'cta', block: { action: 'createRequest' } }, plain] }, { items: [table] }]
 	assert.equal(EXPORT_ACTION, 'export')
 	assert.equal(exportableTable(parts), table)
 	assert.equal(exportableTable([{ items: [plain] }]), null)
@@ -1600,83 +851,41 @@ test('the page head may carry Exporteren: it exports the first exporting table, 
 	assert.equal(exportOverTable(table, ['export', 'createRequest']), false)
 	assert.equal(exportOverTable(plain, []), false)
 	// Mijn Conduction's Tickets head: Exporteren before Nieuw ticket (board conduction/PtTickets).
-	const head = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
-		.pageHeads['pipelinq:organisationRequests']
-	assert.deepEqual(
-		head.actions.map((one) => one.action),
-		['export', 'createRequest'],
-	)
+	const head = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.pageHeads['pipelinq:organisationRequests']
+	assert.deepEqual(head.actions.map((one) => one.action), ['export', 'createRequest'])
 	assert.equal(head.actions[0].label, 'Exporteren')
 	assert.equal(head.actions[0].tone, 'secondary')
 })
 
 // A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
 // @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
-test("a table block lays its own words per value over the app's", () => {
+test('a table block lays its own words per value over the app\'s', () => {
 	const collection = {
 		id: 'clientRequests',
 		columns: [
 			{ field: 'title', label: 'Onderwerp' },
-			{
-				field: 'priority',
-				label: 'Prioriteit',
-				render: 'badge',
-				valueLabels: { urgent: 'Urgent', high: 'Hoog', normal: 'Normaal' },
-			},
+			{ field: 'priority', label: 'Prioriteit', render: 'badge', valueLabels: { urgent: 'Urgent', high: 'Hoog', normal: 'Normaal' } },
 		],
-		fieldConfigs: {
-			priority: { label: 'Prioriteit', valueLabels: { normal: 'Normaal' } },
-		},
+		fieldConfigs: { priority: { label: 'Prioriteit', valueLabels: { normal: 'Normaal' } } },
 	}
-	const words = {
-		priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' },
-		'bad field': { a: 'b' },
-		status: 'Open',
-	}
-	assert.deepEqual(blockValueLabelsIn(words), {
-		priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' },
-	})
+	const words = { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' }, 'bad field': { a: 'b' }, status: 'Open' }
+	assert.deepEqual(blockValueLabelsIn(words), { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' } })
 	const worded = valueLabelsWorded(collection, words)
-	assert.deepEqual(worded.columns[1].valueLabels, {
-		urgent: 'P1',
-		high: 'P2',
-		normal: 'P3',
-		low: 'P4',
-	})
+	assert.deepEqual(worded.columns[1].valueLabels, { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' })
 	assert.equal(worded.columns[1].render, 'badge')
 	assert.equal(worded.columns[0], collection.columns[0])
 	assert.equal(worded.fieldConfigs.priority.valueLabels.normal, 'P3')
 	assert.equal(worded.fieldConfigs.priority.label, 'Prioriteit')
 	assert.equal(collection.columns[1].valueLabels.urgent, 'Urgent')
 	assert.equal(valueLabelsWorded(collection, undefined), collection)
-	assert.equal(
-		valueLabelsWorded(collection, { priority: { urgent: ' ' } }),
-		collection,
-	)
+	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
 	assert.equal(valueLabelsWorded(null, words), null)
 	assert.equal(blockValueLabelsIn(['P1']), null)
 })
 
 test('a layout entry carries its words per value onto the table block', () => {
-	const page = {
-		id: 'organisationRequests',
-		blocks: [
-			{
-				type: 'collection',
-				app: 'pipelinq',
-				collection: 'clientRequests',
-				display: 'table',
-			},
-		],
-	}
-	const layout = [
-		{
-			type: 'collection',
-			app: 'pipelinq',
-			collection: 'clientRequests',
-			valueLabels: { priority: { urgent: 'P1' } },
-		},
-	]
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', display: 'table' }] }
+	const layout = [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { urgent: 'P1' } } }]
 	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
 	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { urgent: 'P1' } })
 })
