@@ -44,12 +44,27 @@ class CaseMessageEntriesTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['id' => 'a', 'subject' => 'Antwoord', 'body' => 'Volgende week.', 'receivedAt' => '2026-11-03T10:00:00+00:00', 'fromResident' => false, 'senderName' => 'Gemeente', 'read' => false],
-				['id' => 'q', 'subject' => 'Vraag', 'body' => 'Wanneer?', 'receivedAt' => '2026-11-01T09:00:00+00:00', 'fromResident' => true, 'senderName' => 'J. Jansen', 'read' => true],
+				['id' => 'a', 'subject' => 'Antwoord', 'body' => 'Volgende week.', 'receivedAt' => '2026-11-03T10:00:00+00:00', 'fromResident' => false, 'senderName' => 'Gemeente', 'senderOrganisation' => '', 'read' => false],
+				['id' => 'q', 'subject' => 'Vraag', 'body' => 'Wanneer?', 'receivedAt' => '2026-11-01T09:00:00+00:00', 'fromResident' => true, 'senderName' => 'J. Jansen', 'senderOrganisation' => '', 'read' => true],
 			],
 			$out
 		);
 	}//end testMessagesAreHeldToOneShapeNewestFirst()
+
+	/**
+	 * The sender's organisation passes through, so a conversation can name it
+	 * after the sender (board conduction/PtTicket).
+	 *
+	 * @return void
+	 */
+	public function testTheSendersOrganisationPassesThrough(): void {
+		$out = (new CaseMessageEntries())->entries(
+			[['id' => 'a', 'body' => 'Dank.', 'direction' => 'handler_to_citizen', 'senderName' => 'Jules Bakker', 'senderOrganisation' => 'Conduction support']]
+		);
+
+		$this->assertSame('Conduction support', $out[0]['senderOrganisation']);
+		$this->assertSame('Jules Bakker', $out[0]['senderName']);
+	}//end testTheSendersOrganisationPassesThrough()
 
 	public function testAnEntryThatSaysNothingOrIsNoMapIsDropped(): void {
 		$out = (new CaseMessageEntries())->entries(['text', null, ['id' => 'x', 'subject' => '', 'body' => ['nested']], ['id' => 7, 'body' => 'Alleen tekst']]);
