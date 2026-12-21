@@ -518,7 +518,7 @@ names (`f.<field>`) even when its placement does not offer that field as a facet
 - **GIVEN** a subject with 3 public publications, and a search page whose placement facets on category and organisation only
 - **WHEN** a visitor follows the subject's count on the home page
 - **THEN** the search SHALL list those 3 publications, not every publication
-- @e2e exclude covered by tests/federated-search.spec.mjs 'a filter the address names is added to the placement\'s fields' and 'and read as a filter' (node)
+- @e2e exclude covered by tests/federated-search.spec.mjs 'a filter the address names is added to the placement's fields' and 'and read as a filter' (node)
 
 ### Requirement: A document opens in the browser (REQ-PDC-001)
 
