@@ -50,6 +50,7 @@ A field of type `familyMembers` SHALL, for a resident signed in with DigiD, list
 #### Scenario: Moving with the family
 - **WHEN** Sanne opens "Wie verhuist er mee" and chooses Henk, Noor and Daan
 - **THEN** the submission names the three as moving with her
+- @e2e exclude covered by PortalSubmissionChecksTest::testTheChosenFamilyMembersMoveWithTheSubmission and PortalFamilyMembersTest::testOnlyMembersOnTheSameAddressComeBackWithTheMinimalFields (phpunit)
 
 #### Scenario: A forged person
 - **WHEN** a submission names a person reference the BRP does not link to the resident
@@ -62,10 +63,12 @@ A step that declares `fetch` SHALL call the named integriq source from the serve
 #### Scenario: Ownership from the Kadaster
 - **WHEN** the address step is done and the Kadaster source answers that the building is Sanne's
 - **THEN** the next step shows "Volgens het Kadaster staat dit pand op uw naam."
+- @e2e exclude covered by PortalFormFetchTest::testTheFetchSendsTheNamedAnswersAndFillsTheDeclaredFields (phpunit) and tests/form-step-fetch.spec.mjs 'the step that fetches runs its fetch before it opens' (node)
 
 #### Scenario: The connection is down
 - **WHEN** the source does not answer
 - **THEN** the step shows "Er is een storing" and "Uw concept blijft bewaard"
+- @e2e exclude covered by tests/form-step-fetch.spec.mjs 'a fetch that does not answer keeps the step and the answers, and a retry opens it' (node) and PortalFormFetchTest::testARefusalAnUnhandledCommandAndAThrowAreUnavailable (phpunit)
 
 ### Requirement: A form can offer the variants of a product with their price (REQ-DIF-006)
 
@@ -92,3 +95,4 @@ A field whose `options.collection` names a collection a contributing app offers 
 #### Scenario: Someone else's installation
 - **WHEN** a submit names an installation that is not one of the account's own
 - **THEN** the field answers "Choose one of the options offered." and nothing is written
+- @e2e exclude covered by AccountRecordChoicesTest::testSomeoneElsesInstallationIsRefusedAndAnOwnOneTaken (phpunit)
