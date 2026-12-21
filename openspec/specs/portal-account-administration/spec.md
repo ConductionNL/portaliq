@@ -32,6 +32,7 @@ accepted; a withdrawn invitation SHALL admit nobody.
 - **GIVEN** an invitation that was sent and not accepted
 - **WHEN** a clerk chooses "Withdraw invitation" and the invitee then follows the link
 - **THEN** the list shows the invitation as withdrawn and the invitee reads "Deze uitnodiging is niet meer geldig." (board PtInvitations)
+- @e2e exclude covered by PortalInvitationServiceTest::testAWithdrawnInvitationAdmitsNobody (phpunit) and tests/ways-in-screens.spec.mjs 'a withdrawn invitation reads "Deze uitnodiging is niet meer geldig." for the invitee' (node)
 
 ### Requirement: Staff issue and withdraw accounts through the validated actions (REQ-ISA-003)
 
