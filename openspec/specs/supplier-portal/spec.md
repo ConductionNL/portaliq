@@ -654,6 +654,7 @@ any user input or confirmation.
 - **WHEN** the portal collects the action's declared fields
 - **THEN** it renders a labelled, keyboard-operable inline form, never
   `window.prompt()`
+- @e2e exclude covered by tests/portal-live-regions.spec.mjs 'the site uses no native prompt, alert or confirm dialog' (node, check:portal-live-regions)
 
 ### Requirement: The signed-in portal MUST meet WCAG 2.2 AA
 
@@ -883,6 +884,7 @@ A receipt `portalMessage` written for a successful create SHALL offer a PDF that
 - **GIVEN** a resident who sent a Woo request and received a receipt with reference WMEBV-2026-0193
 - **WHEN** she opens the receipt in her inbox and chooses the PDF
 - **THEN** a PDF downloads with WMEBV-2026-0193, the moment of receipt and her answers
+- @e2e exclude covered by SubmissionReceiptPdfTest::testTheOwnReceiptRendersItsReferenceMomentAndAnswers and SubmissionReceiptControllerTest::testTheOwnReceiptDownloads (phpunit)
 
 #### Scenario: Another resident asks for it
 - **WHEN** another signed-in resident requests that receipt's PDF
@@ -1024,6 +1026,7 @@ On the Portal Message page the "Gelezen" row SHALL show "nog niet" while the mes
 - **GIVEN** a message to R. Mulder with a receipt request, read at 09.14
 - **WHEN** a case handler opens the message page
 - **THEN** "Gelezen" shows "vandaag, 09.14", "Leesbevestiging" shows "gevraagd", and the history has "Gelezen door R. Mulder"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'the message page shows the read moment, the receipt request and the link to the sending' (node, check:inbox-read-receipt)
 
 ### Requirement: Staff see who read one sending (REQ-IRR-005)
 
@@ -1033,6 +1036,7 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 - **GIVEN** 24 messages with `sendingRef: "brief-groep-5b-2026-10-07"`, 18 of them read
 - **WHEN** a staff member follows "Alle ontvangers van deze verzending"
 - **THEN** the index lists the 24 recipients, each with its read moment or "nog niet", under "18 van 24 gelezen"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'the Portal Messages index counts the read messages of a sending it is filtered on' (node, check:inbox-read-receipt)
 
 #### Scenario: Another organisation's sending stays hidden
 - **GIVEN** a staff member of organisation A and a sending of organisation B
