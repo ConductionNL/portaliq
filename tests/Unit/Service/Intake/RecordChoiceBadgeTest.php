@@ -64,7 +64,7 @@ class RecordChoiceBadgeTest extends TestCase {
 
 	public function testAStateDescriptionBeatsTheGeneralOne(): void {
 		$badge  = new RecordChoiceBadge();
-		$source = ['description' => 'General {x}', 'descriptions' => ['open' => 'Open {x}', 'bad' => 5]];
+		$source = ['description' => 'General {x}', 'descriptions' => ['' => 'Empty state {x}', 'open' => 'Open {x}', 'bad' => 5]];
 
 		$this->assertSame('Open {x}', $badge->descriptionTemplate($source, 'open'));
 		$this->assertSame('General {x}', $badge->descriptionTemplate($source, 'closed'));

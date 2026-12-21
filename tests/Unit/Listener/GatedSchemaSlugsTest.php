@@ -121,15 +121,20 @@ class GatedSchemaSlugsTest extends TestCase {
 	}
 
 	public function testAGatedSchemaAnswersItsSlugAndTheMapIsBuiltOnce(): void {
-		$mapper = $this->mapper();
-		$slugs  = $this->slugs($mapper);
-		$first  = array_key_first(PortalAdminGrantsInterface::GATED);
+		$mapper    = $this->mapper();
+		$fetched   = 0;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(function () use (&$fetched, $mapper): object {
+			$fetched++;
+			return $mapper;
+		});
+		$slugs = new GatedSchemaSlugs($container, $this->createMock(LoggerInterface::class));
+		$first = array_key_first(PortalAdminGrantsInterface::GATED);
 
 		$this->assertSame($first, $slugs->slugOf($this->entity('100')));
-		$lookups = $mapper->lookups;
-		$this->assertGreaterThan(0, $lookups);
 		$this->assertNull($slugs->slugOf($this->entity('555')), 'a schema that is not gated');
-		$this->assertSame($lookups, $mapper->lookups, 'the map is not rebuilt');
+		$this->assertSame($first, $slugs->slugOf($this->entity('100')));
+		$this->assertSame(1, $fetched, 'the map is built once, not on every write');
 	}//end testAGatedSchemaAnswersItsSlugAndTheMapIsBuiltOnce()
 
 	public function testAnotherAppsSchemaIsNoneOfTheGatedOnes(): void {
