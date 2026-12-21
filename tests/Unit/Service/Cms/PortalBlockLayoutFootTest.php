@@ -108,6 +108,6 @@ class PortalBlockLayoutFootTest extends TestCase {
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $found);
-		$this->assertSame(expected: ['salesInvoices', 'grossAmount'], actual: [$found[0]['collection'], $found[0]['foot']['sumField']]);
+		$this->assertSame(expected: ['salesInvoices', 'netAmount'], actual: [$found[0]['collection'], $found[0]['foot']['sumField']]);
 	}//end testTheCommongroundInvoicesTableHasAFoot()
 }//end class

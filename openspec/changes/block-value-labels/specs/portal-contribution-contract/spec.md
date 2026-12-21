@@ -24,3 +24,19 @@ and MUST leave out anything else.
 - GIVEN an entry whose `valueLabels` names a field with a space in its name, a field whose words are a string, and a blank word
 - WHEN the portal keeps the entry
 - THEN none of those is kept
+
+### Requirement: a detail block may name its own words per value
+
+A portal's `detail` blockLayout entry MAY carry `valueLabels` in the same shape and with the same
+limits as a collection table's. The detail card MUST read those words for those values, laid over
+the words the app declares for the field config and for the column of that field, so a record page
+reads the same value as the portal chooses to word it there. Values the block does not name keep the
+app's words, also when the app words the field only on its column.
+
+#### Scenario: the ticket details on Mijn Conduction read the priority as the board words it
+@e2e exclude covered by PortalBlockLayoutTest::testADetailEntryMayNameItsOwnWordsPerValue (phpunit) and tests/block-layout.spec.mjs 'a detail block carries its own words per value onto the card' (node): the entry keeps the words, the laid-out block carries them and the card's field words read them.
+- GIVEN mijn-conduction's ticket detail entry names `priority` word `high` as "P2, verstoring zonder uitval"
+- AND pipelinq names that value Hoog on its column
+- WHEN a client opens a ticket of priority `high`
+- THEN the details read "Prioriteit: P2, verstoring zonder uitval"
+- AND a value the entry does not name still reads pipelinq's word
