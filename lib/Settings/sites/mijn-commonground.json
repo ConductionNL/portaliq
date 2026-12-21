@@ -143,7 +143,20 @@
 			"--nldesign-website-overview-card-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-border-radius": "6px",
 			"--nldesign-website-overview-card-padding-block": "20px",
-			"--nldesign-website-overview-card-padding-inline": "24px"
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-tab-count-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-tab-count-min-width": "22px",
+			"--nldesign-website-tab-count-padding-inline": "0px",
+			"--nldesign-website-tab-count-border-radius": "0px",
+			"--nldesign-website-tab-count-line-height": "22px",
+			"--nldesign-website-tab-count-font-size": "11px",
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-tab-count-background": "#e3e3e3",
+			"--nldesign-website-tab-count-color": "#143462",
+			"--nldesign-website-tab-count-active-background": "#143462",
+			"--nldesign-website-tab-count-active-color": "#ffffff",
+			"--nldesign-website-tab-count-warning-background": "#f6ad00",
+			"--nldesign-website-tab-count-warning-color": "#143462"
 		},
 		"texts": {
 			"en": {
@@ -1075,7 +1088,8 @@
 							},
 							"in": [
 								"awaiting_customer"
-							]
+							],
+							"tone": "warning"
 						},
 						{
 							"id": "closed",

@@ -111,7 +111,7 @@
     "check:federated-search-utrecht-pagination": "node --test tests/federated-search-utrecht-pagination.spec.mjs",
     "check:field-list-form": "node --test tests/field-list-form.spec.mjs tests/portal-widget-registry.spec.mjs tests/portal-widget-miniatures.spec.mjs",
     "check:flow-page-options": "node --test tests/flow-page-options.spec.mjs",
-    "check:foot-notes": "node --test tests/foot-notes.spec.mjs",
+    "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
     "check:form-binding-embed": "node --test tests/form-binding-embed.spec.mjs",
     "check:form-binding-preview": "node --test tests/form-binding-preview.spec.mjs",
     "check:form-confirmation-board": "node --test tests/form-confirmation-board.spec.mjs",

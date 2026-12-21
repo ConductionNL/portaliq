@@ -147,7 +147,7 @@ class PortalBlockLayoutTabs {
 	}//end clear()
 
 	/**
-	 * One tab: an id and a label, its labels per language and its values; null without an id or a label.
+	 * One tab: an id and a label, its labels per language, its values and its count tone; null without an id or a label.
 	 *
 	 * @param mixed $item The tab as stored.
 	 *
@@ -167,6 +167,12 @@ class PortalBlockLayoutTabs {
 		$values = $this->values(values: ($item['in'] ?? null));
 		if ($values !== []) {
 			$out['in'] = $values;
+		}
+
+		// A tab may draw its count in the set's warning colour (board
+		// commonground/PtTickets: the yellow count of "Wacht op jou").
+		if (($item['tone'] ?? null) === 'warning') {
+			$out['tone'] = 'warning';
 		}
 
 		return array_merge($out, $this->sentence(item: $item));

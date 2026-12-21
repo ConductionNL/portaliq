@@ -460,9 +460,15 @@
 								:data-testid="`contribution-page-tab-${tab.id}`"
 								@click="chooseTab(item, tab.id)">
 								{{ tab.label }}
-								<span class="pq-contribution-page__tab-count">{{
-									tab.count
-								}}</span>
+								<span
+									class="pq-contribution-page__tab-count"
+									:class="
+										tab.tone
+											? `pq-contribution-page__tab-count--${tab.tone}`
+											: ''
+									"
+									>{{ tab.count }}</span
+								>
 							</button>
 						</div>
 						<!-- The filters, the table and its pages share one card when
@@ -4032,9 +4038,12 @@ export default {
 }
 
 .pq-contribution-page__tab-count {
-	min-width: 24px;
-	padding: 0 8px;
-	border-radius: 999px;
+	min-width: var(--nldesign-website-tab-count-min-width, 24px);
+	padding: 0 var(--nldesign-website-tab-count-padding-inline, 8px);
+	border-radius: var(--nldesign-website-tab-count-border-radius, 999px);
+	/* A set may give the count its own shape (board commonground/PtTickets:
+	   the diamond). */
+	clip-path: var(--nldesign-website-tab-count-clip-path, none);
 	/* A set may tint the count (board conduction/PtTickets: primary light). */
 	background: var(
 		--nldesign-website-tab-count-background,
@@ -4043,8 +4052,33 @@ export default {
 	color: var(--nldesign-website-tab-count-color, inherit);
 	font-size: var(--nldesign-website-tab-count-font-size, 13px);
 	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
-	line-height: 22px;
+	line-height: var(--nldesign-website-tab-count-line-height, 22px);
 	text-align: center;
+}
+
+/* The open tab's count may stand out (board commonground/PtTickets: navy). */
+.pq-contribution-page__tab--active .pq-contribution-page__tab-count {
+	background: var(
+		--nldesign-website-tab-count-active-background,
+		var(
+			--nldesign-website-tab-count-background,
+			var(--utrecht-color-grey-90, #eef0f3)
+		)
+	);
+	color: var(
+		--nldesign-website-tab-count-active-color,
+		var(--nldesign-website-tab-count-color, inherit)
+	);
+}
+
+/* A tab whose count asks for attention (`tone: warning`, board
+   commonground/PtTickets "Wacht op jou": yellow). */
+.pq-contribution-page__tab-count--warning {
+	background: var(
+		--nldesign-website-tab-count-warning-background,
+		var(--nldesign-color-warning-background, #fff4d6)
+	);
+	color: var(--nldesign-website-tab-count-warning-color, inherit);
 }
 
 /* A text block that says where the record stands today wears that day's tone

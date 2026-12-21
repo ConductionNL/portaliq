@@ -26,3 +26,25 @@ whose notes are all in that row MUST NOT draw a side column for them.
 - **GIVEN** a note with `place: foot` for a block on the page
 - **THEN** it is not among the side-column notes and not drawn under its block
 - @e2e exclude covered by tests/foot-notes.spec.mjs (node)
+
+### Requirement: A tab count may take the set's shape and a warning tone
+
+A collection's tab count MUST read its shape and size from the set's tokens
+(`--nldesign-website-tab-count-clip-path`, `-min-width`, `-padding-inline`,
+`-border-radius`, `-line-height`), the open tab's count its colours from
+`-active-background` and `-active-color`. A tab MAY say `tone: warning`; its
+count then wears `-warning-background` and `-warning-color`. Any other tone
+MUST be left out.
+
+#### Scenario: diamond counts on the ticket tabs
+
+- **GIVEN** mijn-commonground's diamond tokens and `tone: warning` on the tab 'Wacht op jou'
+- **WHEN** Sanne opens the tickets page
+- **THEN** the open tab's count is a navy diamond and the count of 'Wacht op jou' a yellow diamond
+- @e2e exclude covered by tests/tab-count-tone.spec.mjs (node) and the signed-in render in the PR body
+
+#### Scenario: an unknown tone
+
+- **GIVEN** a tab with `tone: loud`
+- **THEN** the projected tab has no tone
+- @e2e exclude covered by PortalBlockLayoutTabsTest::testATabKeepsAWarningToneForItsCount (phpunit)
