@@ -73,6 +73,16 @@
 						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
 					}
 				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -1478,6 +1488,51 @@
 						"title": "Back-ups",
 						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Beheerders van je omgeving.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "The administrators of your environment.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van de omgeving. Het platform heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via platform.commonground.nu.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when the environment started. The platform never had that password and cannot see it. Lost it? Recover it through platform.commonground.nu."
 					}
 				}
 			}
