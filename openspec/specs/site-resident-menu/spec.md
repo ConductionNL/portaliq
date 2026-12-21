@@ -113,7 +113,7 @@ items out of the resident menu and drop a group that is then empty. `overview` M
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'leaving its items out removes the group and nothing else' (node --test, run by check:site-look)
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
@@ -124,7 +124,7 @@ Without the key the menu MUST be built as before.
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
+- @e2e exclude covered by tests/site-look/resident-menu-leave-out.spec.mjs 'without leaveOut the site builds its "Mijn zaken en verzoeken" group' (node --test, run by check:site-look)
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before

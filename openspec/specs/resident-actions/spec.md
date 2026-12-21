@@ -41,3 +41,4 @@ Three days before the end date of an action that is not Klaar, the portal SHALL 
 #### Scenario: One reminder
 - **WHEN** an open action ends on 14 October and the daily job runs on 11 and 12 October
 - **THEN** exactly one reminder is sent, on 11 October
+- @e2e exclude covered by ActionReminderServiceTest::testExactlyOneReminderForTheSameEndDate (phpunit)
