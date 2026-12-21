@@ -1736,6 +1736,7 @@
 					}
 				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
+				"moments": ["occurredAt"],
 				"buttons": [
 					{
 						"action": "resolveRequest",

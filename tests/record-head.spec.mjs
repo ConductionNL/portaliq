@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { momentWords } from '../src/site/components/mijn/template.js'
 import {
 	filledHead,
 	headButtons,
@@ -363,4 +364,63 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 		headLinks(caseHead, 'trail', 'en').map((link) => link.label),
 		['Overview', 'Open cases'],
 	)
+})
+
+// A local date-time (no offset), so the time reads the same in every time zone.
+const THIS_YEAR = new Date().getFullYear()
+
+test('a head writes its moments fields as a moment (board conduction/PtTicket "op 9 december, 11:20")', () => {
+	const head = {
+		collection: 'clientRequests',
+		meta: '{reference} · {occurredAt}',
+		intro: 'Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}. Aangepast {updatedAt}.',
+		moments: ['occurredAt', 7],
+	}
+	const ticket = {
+		reference: 'T-2026-0871',
+		reporterName: 'Fatima el Idrissi',
+		occurredAt: `${THIS_YEAR}-12-09T11:20:00`,
+		handlerName: 'Jules Bakker',
+		updatedAt: `${THIS_YEAR}-12-10T16:12:00`,
+	}
+	const drawn = filledHead(head, ticket, 'nl')
+	assert.equal(drawn.meta, 'T-2026-0871 · 9 december, 11:20')
+	assert.deepEqual(drawn.intro, [
+		'Gemeld door Fatima el Idrissi op 9 december, 11:20.',
+		'Behandeld door Jules Bakker.',
+		`Aangepast 10 december ${THIS_YEAR}.`,
+	])
+	const lastYear = { ...ticket, occurredAt: `${THIS_YEAR - 1}-12-09T11:20:00` }
+	assert.equal(
+		filledHead(head, lastYear, 'nl').intro[0],
+		`Gemeld door Fatima el Idrissi op 9 december ${THIS_YEAR - 1}, 11:20.`,
+	)
+	assert.equal(
+		filledHead(head, ticket, 'en').intro[0],
+		'Gemeld door Fatima el Idrissi op 9 December, 11:20.',
+	)
+	const noMoments = { ...head, moments: undefined }
+	assert.equal(
+		filledHead(noMoments, ticket, 'nl').intro[0],
+		`Gemeld door Fatima el Idrissi op 9 december ${THIS_YEAR}.`,
+	)
+})
+
+test('a moment without a time reads as its date; another year keeps its year', () => {
+	const now = new Date(2026, 11, 21)
+	assert.equal(momentWords('2026-12-09', 'nl', now), '9 december 2026')
+	assert.equal(momentWords('2026-12-09T07:05:00', 'nl', now), '9 december, 07:05')
+	assert.equal(
+		momentWords('2025-03-01T18:30:00', 'nl', now),
+		'1 maart 2025, 18:30',
+	)
+})
+
+test("mijn-conduction names the ticket head's occurredAt as a moment", () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const head = site.portal.recordHeads.find(
+		(one) => one.collection === 'clientRequests',
+	)
+	assert.deepEqual(head.moments, ['occurredAt'])
+	assert.match(head.intro, /\{occurredAt\}/)
 })
