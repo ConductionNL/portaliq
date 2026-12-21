@@ -4669,6 +4669,14 @@
                                     "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
                                     "example": ["status", "priority", "category"]
                                 },
+                                "moments": {
+                                    "title": "Moments",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "Record fields the meta line and the intro write as a moment: day and month in words, the year only when it is not this year, then the time (board conduction/PtTicket: Gemeld door Fatima el Idrissi op 9 december, 11:20). Other date fields keep reading as a date.",
+                                    "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
+                                    "example": ["occurredAt"]
+                                },
                                 "badgeLabels": {
                                     "title": "Badge labels",
                                     "type": "object",

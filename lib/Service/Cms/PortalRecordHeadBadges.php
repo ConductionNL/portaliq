@@ -7,8 +7,9 @@
  * "In behandeling", "P2", "Pipelinq"): the record fields the head reads
  * (`badgeFields`, after `badgeField`), and the words the portal gives their
  * values (`badgeLabels`: per field, per value a label, or a label per
- * language). A value without a word is shown as it is. Held to a fixed
- * shape here.
+ * language). A value without a word is shown as it is. Also the fields
+ * the head's lines write as a moment (`moments`: "9 december, 11:20"), a
+ * list of names like `badgeFields`. Held to a fixed shape here.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -56,9 +57,10 @@ class PortalRecordHeadBadges {
 	 *
 	 * @param array<string, mixed> $head The head as the portal wrote it.
 	 *
-	 * @return array<string, mixed> `badgeFields` and `badgeLabels`, each when it holds something.
+	 * @return array<string, mixed> `badgeFields`, `badgeLabels` and `moments`, each when it holds something.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
+	 * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
 	 */
 	public function project(array $head): array {
 		$out    = [];
@@ -70,6 +72,11 @@ class PortalRecordHeadBadges {
 		$labels = $this->labels(labels: ($head['badgeLabels'] ?? null));
 		if ($labels !== []) {
 			$out['badgeLabels'] = $labels;
+		}
+
+		$moments = $this->fields(fields: ($head['moments'] ?? null));
+		if ($moments !== []) {
+			$out['moments'] = $moments;
 		}
 
 		return $out;
