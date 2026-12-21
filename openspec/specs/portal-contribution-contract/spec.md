@@ -3621,6 +3621,7 @@ page stays generic.
 - **GIVEN** the note names `app` planninq
 - **WHEN** another app contributes a collection `clientInstallations`
 - **THEN** no note is drawn under that block
+- @e2e exclude covered by tests/block-notes.spec.mjs 'another app or another block gets no note' (node --test, run by check:block-notes; mutation-checked)
 
 #### Scenario: A portal without notes
 - **GIVEN** a portal without `blockNotes`
@@ -3981,6 +3982,7 @@ condition narrows what the block draws, never what the subject may read.
 - **GIVEN** planninq's `clientVisits` block over Wilma Brands' appointments with `rowsWhen: {field: status, in: [open, in_progress]}`, sorted by start date and `limit: 1`
 - **WHEN** her project page renders, with the survey and both mounting days done and the commissioning today open
 - **THEN** the block shows the commissioning only
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the next visit block shows the open commissioning only, not the visits already made' (node --test, run by check:site-school-displays; mutation-checked)
 
 ### Requirement: A dated row's sentence writes a list as words
 
