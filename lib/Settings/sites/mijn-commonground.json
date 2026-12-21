@@ -110,6 +110,15 @@
 			"--nldesign-website-own-people-initials-font-size": "14px",
 			"--nldesign-website-own-people-initials-font-weight": "800",
 			"--nldesign-website-own-people-line-gap": "14px",
+			"--nldesign-website-own-maintenance-card-background": "#143462",
+			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-primary-background": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-primary-color": "#143462",
+			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
+			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
 			"--nldesign-color-header-background": "#ffffff",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -179,6 +188,7 @@
 				"Wacht op uw reactie": "Waiting for your reply",
 				"Je aanspreekpunt": "Your contact",
 				"{name} is je aanspreekpunt": "{name} is your contact",
+				"Volgende update": "Next update",
 				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
 				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
 			},
@@ -973,7 +983,24 @@
 					"props": {
 						"label": "Volgende update",
 						"app": "stackiq",
-						"collection": "clientMaintenance"
+						"collection": "clientMaintenance",
+						"display": "card",
+						"actions": [
+							{
+								"label": "Wat verandert er",
+								"labels": {
+									"en": "What changes"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							},
+							{
+								"label": "Verplaatsen",
+								"labels": {
+									"en": "Move"
+								},
+								"href": "/onderhoud-verplaatsen"
+							}
+						]
 					}
 				}
 			},
