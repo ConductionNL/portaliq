@@ -3907,6 +3907,26 @@ messages block without it keeps the newest message on top.
 - **THEN** her description stands first and the latest answer last, just over "Je antwoord"
 - **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
 
+### Requirement: A messages block may read as a conversation
+
+An entry of `blockLayout` for a `messages` block MAY say `display: "conversation"`: each message
+then stands as its own card, with a mark of the sender's initials beside it, the sender's name in
+bold, the sender's organisation after it when the app gives one (`senderOrganisation`), and the
+moment on the right as a conversation reads it ("9 dec, 11:20"; today and yesterday as that day's
+word with the time, "Gisteren, 16:12"; the year only when it is not this year). The resident's own
+message names the resident when the app gives a `senderName`, else "U"; another message without
+one names "De organisatie". The mark is round unless the portal gives its shape as the token
+`--nldesign-website-messages-mark-shape`; the resident's own mark is muted. Below 480px the marks
+are left out. A messages block without the display keeps the "U schreef" lines.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
+- **AND** pipelinq answers the opening message with `senderName` "Fatima el Idrissi" and an answer with `senderName` "Jules Bakker"
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** the first card reads "Fatima el Idrissi" with the mark "FI" and "9 dec, 11:20"
+- **AND** the answer reads "Jules Bakker" with the mark "JB"
+- **AND** a portal without the display still reads "U schreef" and "De organisatie schreef"
+
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
 An entry of `blockLayout` MAY say `heading: false`: the block then draws without its heading, where
@@ -4002,6 +4022,16 @@ no such call to action (a record read under a mandate) SHALL draw no head button
 #### Scenario: Under a mandate
 - **GIVEN** a case read under a mandate, whose page offers no write
 - **THEN** the head draws no buttons
+
+#### Scenario: An action attached to the open record runs from the head
+- **GIVEN** portal `mijn-conduction`'s `clientRequests` head carries "Zet op opgelost" on `resolveRequest`, an action pipelinq attaches to its own `clientRequests` collection (`attachTo`) with `rowWhen` status in progress or waiting for the client
+- **WHEN** Fatima el Idrissi opens T-2026-0871, which waits for her
+- **THEN** "Zet op opgelost" stands beside the ticket's title as a secondary button, and the ticket's details draw no second "Zet op opgelost" under them
+- **WHEN** she presses it and confirms
+- **THEN** the site forwards it through the row-action route with `actionApp` pipelinq, so the server proves the ticket is her organisation's before pipelinq hears of it
+- **GIVEN** a resolved ticket
+- **THEN** the head draws no "Zet op opgelost"
+- @e2e exclude covered by tests/record-head.spec.mjs 'an action attached to the open record runs from the head and leaves the detail card' and tests/row-action.spec.mjs 'an action attached to the collection forwards with the app that answers it' (node)
 
 ### Requirement: A collection block may show only the rows whose field holds one of its values
 

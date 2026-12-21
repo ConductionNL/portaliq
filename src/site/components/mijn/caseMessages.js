@@ -123,3 +123,104 @@ export function askBlockForRow(block, tr, rowId) {
 	const id = rowId === null || rowId === undefined ? '' : String(rowId)
 	return ask && id !== '' ? { ...ask, record: id } : null
 }
+
+/**
+ * The initials of a name, at most two letters ("Fatima el Idrissi" -> "FI",
+ * "Jules Bakker" -> "JB"): the first letter of the first word and of the
+ * last word, skipping lower-case name parts. '' without a name.
+ *
+ * @param {unknown} name The name.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function initialsOf(name) {
+	const words = String(name || '')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
+	if (words.length === 0) {
+		return ''
+	}
+	const capitals = words.filter(
+		(word) => word.charAt(0) !== word.charAt(0).toLowerCase(),
+	)
+	const parts = capitals.length > 0 ? capitals : words
+	const first = parts[0].charAt(0)
+	const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : ''
+	return (first + last).toUpperCase()
+}
+
+/**
+ * Who wrote a message in a conversation: the sender's own name when the app
+ * gives one (also on the resident's own message), else "You" or "The
+ * organisation".
+ *
+ * @param {object} message A message.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function senderOf(message, tr) {
+	const name = String(message?.senderName || '').trim()
+	if (name) {
+		return name
+	}
+	return message?.fromResident === true ? tr('You') : tr('The organisation')
+}
+
+/**
+ * When a message was sent, as a conversation reads it (board
+ * conduction/PtTicket): today or yesterday as that day's word with the time
+ * ("Gisteren, 16:12"), an older moment as day, short month and time
+ * ("9 dec, 11:20"), with the year when it is not this year. '' without a
+ * moment.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function conversationMoment(value, reading) {
+	const date = new Date(String(value || ''))
+	if (!value || Number.isNaN(date.getTime())) {
+		return ''
+	}
+	const locale = reading?.locale || 'nl'
+	const now = reading?.now || new Date()
+	try {
+		const time = date.toLocaleTimeString(locale, {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
+		const days = Math.round((dayStartOf(now) - dayStartOf(date)) / 86400000)
+		if (days === 0 || days === 1) {
+			const word = new Intl.RelativeTimeFormat(locale, {
+				numeric: 'auto',
+			}).format(-days, 'day')
+			return `${word.charAt(0).toLocaleUpperCase(locale)}${word.slice(1)}, ${time}`
+		}
+		const options = { day: 'numeric', month: 'short' }
+		if (date.getFullYear() !== now.getFullYear()) {
+			options.year = 'numeric'
+		}
+		const day = new Intl.DateTimeFormat(locale, options)
+			.formatToParts(date)
+			.map((part) =>
+				part.type === 'month' ? part.value.replace(/\.$/, '') : part.value,
+			)
+			.join('')
+		return `${day}, ${time}`
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * The start of a moment's local day, in milliseconds.
+ *
+ * @param {Date} date The moment.
+ * @return {number}
+ */
+function dayStartOf(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+}

@@ -62,6 +62,8 @@ class PortalBlockLayout {
 		'detail'     => ['pairs'],
 		// The tasks as a checklist with ticked rows (tasks-checklist-display, board kvk/PtStatus).
 		'tasks'      => ['checklist'],
+		// The messages as a conversation, each with its sender's mark, name, organisation and moment (board conduction/PtTicket).
+		'messages'   => ['conversation'],
 	];
 
 	/**
