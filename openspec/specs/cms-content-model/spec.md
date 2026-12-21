@@ -33,6 +33,7 @@ a required reference to exactly one `website`.
 - **THEN** it carries name, logo, theme reference, domains, authentication
   configuration, locales and status — the full set the unimplemented
   white-label requirement enumerated
+- @e2e exclude covered by CmsContentModelTest::testThePortalDeclaresWhatARendererNeeds (phpunit)
 
 ### Requirement: The menu shape MUST be preserved exactly as deployed
 
@@ -48,6 +49,7 @@ levels SHALL be rejected.
   two-level items
 - **WHEN** it is validated against the declared schema
 - **THEN** it is valid, with no property renamed, dropped or defaulted away
+- @e2e exclude covered by CmsContentModelTest::testADeployedMenuValidatesUnchanged (phpunit)
 
 #### Scenario: Three-level nesting is rejected
 
