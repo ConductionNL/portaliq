@@ -482,7 +482,7 @@ function presetOf(own, button) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 export function headButtons(head, locale, actions, rowActions = []) {
-	return headButtonsFor(head, locale, { actions, rowActions })
+	return headButtonsFor(head, { locale, actions, rowActions })
 }
 
 /**
@@ -490,26 +490,36 @@ export function headButtons(head, locale, actions, rowActions = []) {
  * a link button's address (board commonground/PtEnvironment).
  *
  * @param {object|null} head The portal's head for the page.
- * @param {string} locale The page language.
- * @param {{actions: Array<string>, rowActions?: Array<string>, record?: object|null}} offered The actions the page's calls to action run, the row actions the open record offers and the open record.
+ * @param {{locale: string, actions: Array<string>, rowActions?: Array<string>, record?: object|null}} offered The page language, the actions the page's calls to action run, the row actions the open record offers and the open record.
  * @return {Array<object>} The buttons, the first one that is not secondary primary.
  * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
  */
-export function headButtonsFor(head, locale, offered) {
+export function headButtonsFor(head, offered) {
 	if (!Array.isArray(head?.buttons) || !Array.isArray(offered?.actions)) {
 		return []
 	}
-	const where = {
-		locale,
-		actions: offered.actions,
-		onRecord: Array.isArray(offered.rowActions) ? offered.rowActions : [],
-		record: offered.record || null,
-	}
+	const where = offeredWhere(offered)
 	return withPrimary(
 		head.buttons
 			.map((button, i) => oneButton(button, { ...where, i }))
 			.filter((button) => button && button.label !== ''),
 	)
+}
+
+/**
+ * What the page offers, in the shape one button reads.
+ *
+ * @param {{locale: string, actions: Array<string>, rowActions?: Array<string>, record?: object|null}} offered What the page offers.
+ * @return {{locale: string, actions: Array<string>, onRecord: Array<string>, record: object|null}} The same, row actions as `onRecord`.
+ */
+function offeredWhere(offered) {
+	const onRecord = Array.isArray(offered.rowActions) ? offered.rowActions : []
+	return {
+		locale: offered.locale,
+		actions: offered.actions,
+		onRecord,
+		record: offered.record || null,
+	}
 }
 
 /**

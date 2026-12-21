@@ -2127,7 +2127,8 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtonsFor(head, this.lang, {
+			return headButtonsFor(head, {
+				locale: this.lang,
 				actions,
 				rowActions: this.headRowActions.map((action) => String(action.id)),
 				record: this.activeRecord,
