@@ -1418,6 +1418,7 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
 - **THEN** the page is returned
+- @e2e exclude covered by ContentControllerTest::testASessionExactlyAtTheTrustFloorReadsThePage and ::testASessionMeetingTheTrustFloorIsServed (phpunit)
 
 #### Scenario: A portal that allows no anonymous mode serves no content
 - **GIVEN** a portal whose `authentication.modes` allow no anonymous visit
