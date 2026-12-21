@@ -280,7 +280,12 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
-import { filledHead, headIconPath, pageHeadFor } from '../lib/pageHead.js'
+import {
+	filledHead,
+	headIconPath,
+	listHeadOf,
+	pageHeadFor,
+} from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
@@ -414,6 +419,19 @@ export default {
 				nav: this.nav,
 				contributions: this.contributions,
 			})
+		},
+
+		/**
+		 * The portal's head for a page that owns its heading (a record page
+		 * whose record's name is the h1): the page draws these words and
+		 * buttons around its list title itself, or null.
+		 *
+		 * @return {{eyebrow: string, lede: string, actions: Array<object>}|null} The head.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownedListHead() {
+			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			return head ? listHeadOf(head, this.headLede) : null
 		},
 
 		/**
@@ -704,6 +722,10 @@ export default {
 				headActions: this.headButtons
 					.map((button) => button.action)
 					.filter(Boolean),
+
+				// A page that owns its heading draws the portal's head
+				// itself while it lists (board conduction/PtTickets).
+				listHead: this.ownedListHead,
 			}
 		},
 	},
