@@ -1,5 +1,12 @@
 {
     "translations": {
+        "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.",
+        "Badge fields": "Badge fields",
+        "Badge labels": "Badge labels",
+        "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.": "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.",
+        "Oldest first": "Oldest first",
+        "The portal's word per value of a badge field: {field: {value: label}} where a label is a text or a text per language tag. A value without a word shows as it is.": "The portal's word per value of a badge field: {field: {value: label}} where a label is a text or a text per language tag. A value without a word shows as it is.",
+        "Whether the list of the page carries the hint 'Open a name to see everything about it.' false leaves it out where the board draws none (board conduction/PtTicket).": "Whether the list of the page carries the hint 'Open a name to see everything about it.' false leaves it out where the board draws none (board conduction/PtTicket).",
         "Link to the row": "Link to the row",
         "Links to the row per language": "Links to the row per language",
         "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".": "On a collection block drawn as `nextStep`: the link under the card that opens its row, such as \"Bekijk het plan\".",
