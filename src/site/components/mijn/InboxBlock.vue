@@ -433,43 +433,9 @@ export default {
 						(message) => message?.recordLink?.id,
 					)
 				: this.aboutTheRecord
-			return inboxRows(source, this.block, this.app).map((message, index) => {
-				const link = message.recordLink?.id ? message.recordLink : null
-				const recordAt = link ? recordRoute(this.nav, link) : null
-				// Each message opens on its own page
-				// (a-resident-opens-one-message T06).
-				const own = messageRoute(message, INBOX_ROUTE)
-				return {
-					key: String(message.id || message.uuid || index),
-					title: message.subject || '',
-					meta: [
-						senderOf(message),
-						receivedInWords(
-							message.receivedAt,
-							this.today || new Date(),
-							this.tr,
-							this.locale,
-						),
-					]
-						.filter(Boolean)
-						.join(', '),
-					unread: message.read !== true,
-					summary: firstLine(message.body),
-					sender: senderOf(message),
-					initials: senderInitials(senderOf(message)),
-					message,
-					link: !own && recordAt ? link : null,
-					route: own || recordAt || INBOX_ROUTE,
-					day: this.dayOf(message.receivedAt),
-					line: this.lined
-						? filledLine(
-								this.block.line,
-								{ ...message, day: this.dayOf(message.receivedAt) },
-								this.locale,
-							)
-						: '',
-				}
-			})
+			return inboxRows(source, this.block, this.app).map((message, index) =>
+				this.entryOf(message, index),
+			)
 		},
 	},
 
@@ -485,6 +451,86 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One row on screen: the message with its words and where it leads.
+		 *
+		 * @param {object} message The message.
+		 * @param {number} index Its place in the list.
+		 * @return {object} The row.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		entryOf(message, index) {
+			const sender = senderOf(message)
+			return {
+				key: String(message.id || message.uuid || index),
+				title: message.subject || '',
+				meta: this.metaOf(message, sender),
+				unread: message.read !== true,
+				summary: firstLine(message.body),
+				sender,
+				initials: senderInitials(sender),
+				message,
+				...this.whereTo(message),
+				day: this.dayOf(message.receivedAt),
+				line: this.lineOf(message),
+			}
+		},
+
+		/**
+		 * Where a row leads: the message's own page, else the page that shows
+		 * the record it is about, else the inbox (a-resident-opens-one-message
+		 * T06). `link` is the record link only when the row opens the record.
+		 *
+		 * @param {object} message The message.
+		 * @return {{link: object|null, route: string}}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		whereTo(message) {
+			const link = message.recordLink?.id ? message.recordLink : null
+			const recordAt = link ? recordRoute(this.nav, link) : null
+			const own = messageRoute(message, INBOX_ROUTE)
+			return {
+				link: !own && recordAt ? link : null,
+				route: own || recordAt || INBOX_ROUTE,
+			}
+		},
+
+		/**
+		 * The action row's line: the sender and when the message came in.
+		 *
+		 * @param {object} message The message.
+		 * @param {string} sender Its sender line.
+		 * @return {string}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		metaOf(message, sender) {
+			const when = receivedInWords(
+				message.receivedAt,
+				this.today || new Date(),
+				this.tr,
+				this.locale,
+			)
+			return [sender, when].filter(Boolean).join(', ')
+		},
+
+		/**
+		 * The portal's own line under a row's title (blockLayout `line`), or ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		lineOf(message) {
+			if (!this.lined) {
+				return ''
+			}
+			return filledLine(
+				this.block.line,
+				{ ...message, day: this.dayOf(message.receivedAt) },
+				this.locale,
+			)
+		},
+
 		/**
 		 * The day a message came in, as the plain list says it: "vandaag",
 		 * "gisteren", else the day in words.

@@ -31,7 +31,7 @@ the overview aside.
 
 A declared overview `collection` block MAY carry `headLink`: `label`, the `page`
 id it opens and, for another app's page, `app`. The portal SHALL keep it only
-when the label is set (at most 120 characters) and page and app are plain ids.
+when the label is set (at most 80 characters) and page and app are plain ids.
 A table SHALL then draw the label, in the page language, as a link beside its
 heading, and only when the visitor is offered that page; a plain click SHALL
 stay in the site. Board conduction/PtHome draws "Alle tickets" beside "Open

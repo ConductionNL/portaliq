@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\HeadLink;
+
 /**
  * Holds a portal's declared overview to a fixed shape.
  *
@@ -279,7 +281,7 @@ class PortalOverview {
 		return [
 			...$this->rowsOf(block: $block, display: $display),
 			...$this->where(block: $block, type: $type),
-			...(new PortalOverviewHeadLink())->keys(block: $block),
+			...(new HeadLink())->keys(block: $block),
 		];
 	}//end collectionKeys()
 

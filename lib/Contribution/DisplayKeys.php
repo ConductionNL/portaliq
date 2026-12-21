@@ -117,39 +117,12 @@ class DisplayKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
 	 */
 	private function headLink(string $display, array $block): array {
-		$link = ($block['headLink'] ?? null);
-		if ($display !== 'rows' || is_array($link) === false) {
+		if ($display !== 'rows') {
 			return [];
 		}
 
-		$label = trim((string) ($link['label'] ?? ''));
-		$page  = ($link['page'] ?? null);
-		$app   = ($link['app'] ?? null);
-		if ($label === '' || mb_strlen($label) > self::MAX_TEXT
-			|| $this->isLinkId(value: $page) === false
-			|| ($app !== null && $this->isLinkId(value: $app) === false)
-		) {
-			return [];
-		}
-
-		$out = ['label' => $label, 'page' => $page];
-		if ($app !== null) {
-			$out['app'] = $app;
-		}
-
-		return ['headLink' => $out];
+		return (new HeadLink())->keys(block: $block);
 	}//end headLink()
-
-	/**
-	 * Whether a value names a page or an app a head link may point at.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a well-formed id.
-	 */
-	private function isLinkId(mixed $value): bool {
-		return is_string($value) === true && preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $value) === 1;
-	}//end isLinkId()
 
 	/**
 	 * The single-field keys of the block's display that name a field the

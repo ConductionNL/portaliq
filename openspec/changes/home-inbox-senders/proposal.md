@@ -27,7 +27,7 @@ the action rows with a "Nieuw" badge and a link under the list.
   sets the tokens to the board's measures (hexagon, Conduction only).
 
 - A declared overview `collection` block MAY carry `headLink` (`label`, `page`,
-  `app?`; `PortalOverviewHeadLink` keeps it when well formed). A table draws it
+  `app?`; `Contribution\HeadLink`, shared with the rows display, keeps it when well formed). A table draws it
   beside its heading when the visitor is offered that page: mijn-conduction
   "Alle tickets" beside "Open tickets" (board conduction/PtHome).
 
