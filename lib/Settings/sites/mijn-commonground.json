@@ -102,6 +102,23 @@
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
+			"--nldesign-website-own-people-initials-size": "44px",
+			"--nldesign-website-own-people-initials-radius": "0",
+			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-own-people-initials-background": "#ebf8fd",
+			"--nldesign-website-own-people-initials-color": "#143462",
+			"--nldesign-website-own-people-initials-font-size": "14px",
+			"--nldesign-website-own-people-initials-font-weight": "800",
+			"--nldesign-website-own-people-line-gap": "14px",
+			"--nldesign-website-own-maintenance-card-background": "#143462",
+			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-primary-background": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-primary-color": "#143462",
+			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
+			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
 			"--nldesign-color-header-background": "#ffffff",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -170,6 +187,8 @@
 				"Opgeschort": "Suspended",
 				"Wacht op uw reactie": "Waiting for your reply",
 				"Je aanspreekpunt": "Your contact",
+				"{name} is je aanspreekpunt": "{name} is your contact",
+				"Volgende update": "Next update",
 				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
 				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
 			},
@@ -971,7 +990,24 @@
 					"props": {
 						"label": "Volgende update",
 						"app": "stackiq",
-						"collection": "clientMaintenance"
+						"collection": "clientMaintenance",
+						"display": "card",
+						"actions": [
+							{
+								"label": "Wat verandert er",
+								"labels": {
+									"en": "What changes"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							},
+							{
+								"label": "Verplaatsen",
+								"labels": {
+									"en": "Move"
+								},
+								"href": "/onderhoud-verplaatsen"
+							}
+						]
 					}
 				}
 			},
@@ -1057,6 +1093,8 @@
 						"app": "pipelinq",
 						"collection": "clientOrganisation",
 						"field": "portalTeam",
+						"display": "line",
+						"sentence": "{name} is je aanspreekpunt",
 						"note": "Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.",
 						"empty": "Je aanspreekpunt staat hier zodra we die voor je hebben gekozen."
 					}
@@ -2067,10 +2105,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Wat wil je?",
+									"state": "current",
+									"text": "Zet in je aanvraag wat je wilt."
+								},
+								{
+									"label": "Controleren",
+									"state": "upcoming",
+									"text": "Je krijgt een voorstel in je ticket."
+								},
+								{
+									"label": "Bevestigd",
+									"state": "upcoming",
+									"text": "Na je akkoord zetten we het door."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -2081,7 +2147,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2139,7 +2205,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Liever eerst een offerte?",
-							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt.",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt, dan krijg je hem binnen een werkdag.",
 							"buttons": [
 								{
 									"label": "Naar je tickets",
@@ -2186,10 +2252,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "What do you want?",
+									"state": "current",
+									"text": "Say what you want in your request."
+								},
+								{
+									"label": "Check",
+									"state": "upcoming",
+									"text": "You get a proposal in your ticket."
+								},
+								{
+									"label": "Confirmed",
+									"state": "upcoming",
+									"text": "Once you agree, we make the change."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -2200,7 +2294,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2258,7 +2352,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Rather have a quote first?",
-							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote.",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote, and you get it within one working day.",
 							"buttons": [
 								{
 									"label": "To your tickets",
