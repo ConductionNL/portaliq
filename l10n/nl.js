@@ -1,6 +1,8 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Chip": "Label",
+        "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.": "In de zijkolom: een kort woord naast de titel, gelezen uit een veld van de eerste eigen rij van de bezoeker in een collectie van een app (\"SLA Plus\" uit stackiq clientEnvironments.supportTier). Alleen namen; er staat geen label zolang de rij geen woord heeft.",
         "Counted sentence": "Getelde zin",
         "Counted sentences": "Getelde zinnen",
         "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row.": "Het deel van het tabblad in de regel boven de tabbladen, {count} het aantal rijen, zoals {count} open. Weggelaten zolang het tabblad geen rij heeft.",
