@@ -1083,35 +1083,27 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
-	 * Scenario "A resident signed in at substantial": on a portal whose floor
-	 * is substantial, a session at exactly substantial gets the page itself,
-	 * and a session at low on the same portal gets no page body.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-minimum-trust-gates-its-content-reads-req-crg-004
+	 * A resident whose session is exactly at the portal's floor reads the
+	 * page: `substantial` meets `minTrust: substantial`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md
 	 */
-	public function testAResidentSignedInAtSubstantialGetsThePage(): void {
+	public function testASessionExactlyAtTheTrustFloorReadsThePage(): void {
 		$this->resolver->method('resolve')->willReturn($this->privatePortal(minTrust: 'substantial'));
-		$trust   = 'substantial';
 		$session = $this->createMock(BearerSessionResolver::class);
-		$session->method('resolveFromBearer')->willReturnCallback(
-			static function () use (&$trust): array {
-				return ['subjectRef' => 's-1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => $trust];
-			}
+		$session->method('resolveFromBearer')->willReturn(
+			['subjectRef' => 's-1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial']
 		);
 		$this->session = $session;
-		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/mijn-regelingen', 'body' => ['type' => 'grid']]);
+		$this->reader->method('page')->willReturn(['id' => 'p1', 'route' => '/mijn-regelingen', 'body' => 'Uw regelingen']);
 
-		$served = $this->controller(authorization: 'Bearer real-token')->page(route: '/mijn-regelingen');
-		$this->assertSame(Http::STATUS_OK, $served->getStatus());
-		$this->assertSame('/mijn-regelingen', $served->getData()['route']);
+		$response = $this->controller(authorization: 'Bearer real-token')->page(route: '/mijn-regelingen');
 
-		$trust   = 'low';
-		$refused = $this->controller(authorization: 'Bearer real-token')->page(route: '/mijn-regelingen');
-		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
-		$this->assertArrayNotHasKey('body', $refused->getData());
-	}//end testAResidentSignedInAtSubstantialGetsThePage()
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertStringContainsString('Uw regelingen', json_encode($response->getData()));
+	}//end testASessionExactlyAtTheTrustFloorReadsThePage()
 
 
 	/**

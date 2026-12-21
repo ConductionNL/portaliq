@@ -31,6 +31,7 @@ it with `{bsn}`.
 - **WHEN** they open their overview
 - **THEN** the note reads "BSN ****3021"
 - **AND** no answer the browser receives holds the whole BSN
+- @e2e exclude covered by tests/block-notes.spec.mjs 'an overview note fills {bsn} with the masked BSN and drops the line without one' (node), RegisteredDetailsShapeTest::testTheBsnShowsOnlyItsLastFourDigits and PortalRegisteredDetailsServiceTest::testADigidAccountWithAValidBsnSeesItsPersonRecordAndNeverTheBsn (phpunit)
 
 #### Scenario: A request for someone else's details is not possible
 - **GIVEN** a signed-in resident
@@ -74,6 +75,7 @@ that fails SHALL still say so.
 - **GIVEN** Mijn Zuidwaard, where Wilma Brands signs in with an e-mail link that carries no BSN or KvK number, and other apps add her installations, access notes and billing to Mijn gegevens
 - **WHEN** she opens Mijn gegevens
 - **THEN** no line says the portal cannot show registered details, as board zuidwaard/PtAccount; her sections follow the heading and its sentence
+- @e2e exclude covered by tests/registered-details.spec.mjs 'My details leaves the no-identifier line out when other apps fill the page' (node) and PortalRegisteredDetailsServiceTest::testGenericAndDevAccountsHaveNoRegistrationIdentifier (phpunit)
 
 ### Requirement: A resident can ask for a correction (REQ-IRD-004)
 
@@ -140,6 +142,7 @@ rule under its heading, as between its notes.
 #### Scenario: Fenna opens Mijn gegevens
 - **WHEN** Fenna's account is linked to Bakkerij De Gouden Korst's company record and the kvk site sets `detailsRecord`
 - **THEN** the title reads "Bakkerij De Gouden Korst", the cards Onderneming, Vestiging, Activiteiten and Eigenaar en bevoegdheid fill the main column and Contactgegevens, Andere registers, Wat je hier niet wijzigt and Wie gebruikt deze gegevens the side column, and the line above the title says when the record last changed
+- @e2e exclude covered by tests/details-from-linked-record.spec.mjs 'the kvk site draws Fenna's company as board kvk/PtCompany' (node)
 
 #### Scenario: A field the record does not hold
 - **WHEN** the record has no website
@@ -188,10 +191,12 @@ with its space (`|postcode`). `columns: even` draws two equal columns.
   "Kastanjehof 4, 1017 KH Lindenstad" and Gezin "Ava Lindqvist, dochter (12)", each ending in "bevolkingsregister",
   then E-mail "noor@voorbeeld.example" ending in "wijzig"; the side card "Machtigingen" says she acts for Ava;
   the head offers "Exporteren als bestand", "Verbetering vragen" and a red "Verwijdering vragen"
+- @e2e exclude covered by tests/details-own-person-record.spec.mjs 'Mijn Lindenmark draws Noor after board frankendesk/PtMyData' and 'the head asks for the export, links, and draws a danger button' (node)
 
 #### Scenario: An empty contact row is left out
 - **WHEN** the account has no confirmed telephone number and no message language
 - **THEN** the Telefoon and Taal rows are left out
+- @e2e exclude covered by tests/details-own-person-record.spec.mjs 'an account without a telephone number and a language draws neither row' (node)
 
 #### Scenario: Nothing extra for an employee
 - **WHEN** an employee looks a resident up by BSN to fill a form in

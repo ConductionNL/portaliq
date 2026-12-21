@@ -619,6 +619,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - GIVEN a draft owned by `portal:sanne`
 - WHEN another resident saves, reads or sends the same form
 - THEN they see no draft and Sanne's draft is unchanged
+- @e2e exclude covered by DestinationDraftTest::testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly (phpunit)
 
 #### Scenario: A file picked before saving stays with the draft
 - GIVEN a resident picked a file and saved the form as a draft

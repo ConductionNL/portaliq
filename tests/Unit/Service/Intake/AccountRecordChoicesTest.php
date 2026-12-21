@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\Intake\AccountRecordChoices
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Service\Intake\RecordChoiceBadge
+ * @uses   \OCA\Portaliq\Service\Intake\PortalFieldLimits
  *
  * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
  */
@@ -89,6 +90,16 @@ class AccountRecordChoicesTest extends TestCase {
 		$render = $this->choices(rows: $rows)->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
 
 		$this->assertSame('Dijkweg 14 · geplaatst 2024-06-12', $render['fields'][0]['options'][0]['description']);
+	}
+
+	public function testSomeoneElsesInstallationIsRefusedAndAnOwnOneTaken(): void {
+		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+		$l10n   = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$limits = new \OCA\Portaliq\Service\Intake\PortalFieldLimits(l10n: $l10n);
+
+		$this->assertSame('Choose one of the options offered.', $limits->optionsError(field: $render['fields'][0], value: 'inst-of-the-neighbour'));
+		$this->assertNull($limits->optionsError(field: $render['fields'][0], value: 'inst-heatpump'));
 	}
 
 	public function testWithoutASessionTheFieldOffersNothingAndTakesNothing(): void {

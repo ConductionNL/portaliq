@@ -81,6 +81,28 @@ class DestinationDraftTest extends TestCase {
 		$this->assertNull($this->drafts($fake, [], $logger)->findDraft(destination: [], subjectRef: 'sub-1'));
 	}//end testFindingADraftAsksForTheOwnersNewestWithTheMatch()
 
+	/**
+	 * @spec openspec/specs/portal-intake-form/spec.md#scenario-someone-elses-draft-stays-out-of-reach
+	 */
+	public function testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly(): void {
+		$fake        = new FormSubmitFake(outcome: ['id' => 'd-1']);
+		$fake->found = null;
+		$drafts      = $this->drafts($fake);
+		$target      = ['register' => 'a', 'schema' => 'b'];
+
+		$drafts->saveDraft(destination: $target, payload: [], subjectRef: 'sanne');
+		$drafts->findDraft(destination: $target, subjectRef: 'bram');
+		$drafts->sendDraft(destination: $target, payload: [], subjectRef: 'bram', draftId: 'd-1');
+		$drafts->discardDraft(destination: $target, subjectRef: 'bram', draftId: 'd-1');
+
+		$owners = array_map(static fn (array $call): string => $call['owner']->value(), $fake->calls);
+		$this->assertSame('portal:sanne', $owners[0]);
+		$this->assertNotEmpty(array_slice($owners, 1));
+		foreach (array_slice($owners, 1) as $owner) {
+			$this->assertSame('portal:bram', $owner, 'a later call never carries the first resident\'s owner');
+		}
+	}//end testEveryDraftCallIsScopedToTheCallersOwnOwnerOnly()
+
 	public function testSendingADraftSubmitsItWithItsIdAndOwner(): void {
 		$fake   = new FormSubmitFake(outcome: ['reference' => '2026-7', 'id' => 'd-1']);
 		$result = $this->drafts($fake)->sendDraft(destination: ['register' => 'a', 'schema' => 'b'], payload: ['title' => 'Whole'], subjectRef: 'sub-1', draftId: 'd-1', idempotencyKey: 'k');

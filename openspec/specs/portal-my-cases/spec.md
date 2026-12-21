@@ -92,6 +92,7 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - WHEN the resident opens "Mijn zaken"
 - THEN the row shows "Ontvangen"
 - AND the row still carries the raw `status`
+- @e2e exclude covered by CaseStatusLabelFieldTest::testARowIsStampedWithItsLabel and PortalCaseListReaderTest::testEachRowCarriesTheStatusWordsTheCollectionNames (phpunit)
 
 #### Scenario: A label field the rows never carry is dropped
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`
@@ -122,11 +123,13 @@ For a `cases` collection that declares `caseTypeSource`, the case list MUST stam
 - GIVEN dossiq's `mijnZaken` declares `caseTypeSource` and a case of type "Woo-verzoek"
 - WHEN the resident opens "Mijn zaken"
 - THEN the case shows "Woo-verzoek" and no uuid
+- @e2e exclude covered by PortalCaseListReaderTest::testEachRowCarriesItsCaseTypeName (phpunit)
 
 #### Scenario: An unknown type stays silent
 - GIVEN a case whose type id is not in the case type source
 - WHEN "Mijn zaken" renders
 - THEN the case shows no type
+- @e2e exclude covered by PortalCaseListReaderTest::testAnUnknownTypeLeavesNoName (phpunit)
 
 ### Requirement: Mijn zaken lets a representative choose whose cases it lists (REQ-MZC-001)
 Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a mandate, with the options under "Wissel naar": themself by name, each party a mandate names, and everyone they act for. Choosing a party MUST list that party's cases and act for it for the rest of the session. Choosing everyone MUST list the resident's own cases and every mandate's, each case once. A resident without a mandate MUST NOT see the bar.
@@ -195,10 +198,12 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: A task of another case stays away
 - **WHEN** the resident opens case 2026-0082 while her only open task belongs to case 2026-0061
 - **THEN** the case page shows no task banner
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'tasksOfCase keeps the open tasks of this case, soonest first, and no other' and 'site: one open task shows the banner with a link to the task; another case's task shows none' (node)
 
 #### Scenario: The task read fails
 - **WHEN** the tasks collection answers with an error
 - **THEN** the page shows "Uw taken konden niet worden geladen." and never an empty banner
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: a failed task read says so and never shows an empty banner' (node)
 
 ### Requirement: The case page tells the planned and the legal decision date apart (REQ-CPT-002)
 
@@ -212,6 +217,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: Only the legal date is set
 - **WHEN** a case has only `legalDecisionDate`
 - **THEN** Gegevens shows "Uiterlijk klaar op" and no "Verwacht besluit" row
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'decisionDateRows shows each date only when set' and 'site: Gegevens shows both dates, or only the one that is set' (node)
 
 ### Requirement: The current status step offers the next action (REQ-CPT-003)
 
@@ -226,6 +232,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: The task is already done
 - **WHEN** the mapped task type has no open task on the case
 - **THEN** the current step shows no button
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'the button follows the case type: a task that is open, a page, an action that is offered' (node)
 
 ### Requirement: A company session lists the cases filed for its company
 
