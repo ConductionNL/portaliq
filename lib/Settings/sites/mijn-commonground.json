@@ -1034,7 +1034,19 @@
 						"label": "Apps",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"appsField": "apps"
+						"appsField": "apps",
+						"display": "grid",
+						"link": {
+							"label": "Beheren",
+							"labels": {
+								"en": "Manage"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je apps staan hier zodra je omgeving is ingericht.",
+							"en": "Your apps show here as soon as your environment is set up."
+						}
 					}
 				}
 			},
