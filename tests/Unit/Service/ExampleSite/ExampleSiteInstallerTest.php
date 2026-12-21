@@ -111,6 +111,34 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Every shipped site installs whole on a fresh instance: each object is
+	 * created and found afterwards, and nothing is refused. Guards the demo
+	 * image, which installs mijn-conduction and mijn-commonground on a fresh
+	 * register (site-schema-valid.spec.mjs proves the objects against the
+	 * register's schemas).
+	 *
+	 * @return void
+	 */
+	public function testEveryShippedSiteInstallsWholeOnAFreshInstance(): void {
+		$catalogue = new ExampleSiteCatalogue();
+		$this->assertNotSame([], $catalogue->ids());
+		foreach ($catalogue->ids() as $id) {
+			$this->setUp();
+			$site = $catalogue->byId(id: $id);
+			$this->assertNotNull($site, $id);
+
+			$report = $this->installer()->install(site: $site);
+
+			$this->assertTrue($report['ok'], $id . ': ' . implode("\n", array_merge($report['missing'], $report['lost'])));
+			$this->assertSame('', $report['refusal'], $id);
+			foreach ($report['types'] as $schema => $counts) {
+				$this->assertSame($counts['declared'], $counts['created'], $id . ' ' . $schema . ' created');
+				$this->assertSame($counts['declared'], $counts['arrived'], $id . ' ' . $schema . ' arrived');
+			}
+		}
+	}//end testEveryShippedSiteInstallsWholeOnAFreshInstance()
+
+	/**
 	 * A fresh instance gets everything the declaration holds, and the
 	 * counts are the declaration's own.
 	 *
@@ -489,6 +517,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
 		$this->assertSame(52, $report['types']['page']['created']);
 		$this->assertSame('Onze home', $this->rows['page']['mine-home']['title']);
+		$this->assertSame(['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'], $this->rows['portal']['mine']);
 
 		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 		$this->assertSame('kept-not-ours', $removed['portal']);

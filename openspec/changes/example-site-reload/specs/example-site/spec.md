@@ -14,12 +14,14 @@ named, unless the administrator confirms that such objects may be replaced.
 - **WHEN** an administrator posts `/api/sites/{portal}/reload`
 - **THEN** the page has the new title
 - **AND** the answer lists the page under `replaced`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
 
 #### Scenario: An edited page is kept
 - **GIVEN** a page staff retitled in the editor after the install
 - **WHEN** an administrator reloads the site
 - **THEN** the page keeps the title staff gave it
 - **AND** the answer lists the page under `edited`
+- @e2e exclude covered by ExampleSiteInstallerTest::testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes (phpunit)
 
 #### Scenario: A site installed before fingerprints asks for confirmation
 - **GIVEN** a portal installed before the install kept fingerprints
@@ -27,3 +29,4 @@ named, unless the administrator confirms that such objects may be replaced.
 - **THEN** no existing object changes and the answer lists them under `unrecorded`
 - **WHEN** the administrator reloads with `unrecorded=replace`
 - **THEN** every declared object takes its new declaration
+- @e2e exclude covered by ExampleSiteInstallerTest::testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed (phpunit)

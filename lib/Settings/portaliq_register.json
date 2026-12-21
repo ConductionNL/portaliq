@@ -3872,7 +3872,7 @@
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page.",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site.",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
@@ -3881,12 +3881,13 @@
                                 "translations": { "type": "object" },
                                 "actions": {
                                     "title": "Buttons beside the title",
-                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does); tone is the look: primary, secondary or danger.",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
                                     "type": "array",
                                     "items": {
                                         "type": "object",
                                         "properties": {
-                                            "action": { "type": "string" },
+                                            "action": { "type": "string", "title": "Call to action", "description": "The call to action of the page the button opens." },
+                                            "route": { "type": "string", "title": "Route", "description": "Without an action: the page of the site the button opens, a path such as /bestellen.", "maxLength": 200, "pattern": "^/(?!/)[^\\s:]{0,199}$" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
                                             "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },
@@ -5082,7 +5083,8 @@
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
                                 "export": {"type": "object", "title": "Export", "description": "An export button over a collection table (board conduction/PtTickets: Exporteren): `{label, labels?}`. It downloads the rows the chosen tab, the search and the filters keep, every one of them in the table's order, as CSV with the table's columns and words.", "properties": {"label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The words on the export button."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}},
-                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}}}},
+                                "filters": {"type": "array", "maxItems": 5, "title": "Filters", "description": "Choice filters over a collection table (board conduction/PtTickets: Alle apps, Prioriteit): at most five `{field, label, labels?}`. Each draws a select whose first choice, its label, keeps every row; the other choices are the values the table's rows hold in that field, in the collection's words.", "items": {"type": "object", "properties": {"field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field the filter chooses on."}, "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "The first choice, which keeps every row."}, "labels": {"type": "object", "title": "Labels", "description": "The label per language."}, "mine": {"type": "boolean", "title": "Own rows chip", "description": "Draws the filter as a chip that keeps the rows naming the signed-in person in its field (board conduction/PtTickets: Gemeld door mij)."}}}},
+                                "paging": {"type": "object", "title": "Paging", "description": "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.", "properties": {"size": {"type": "integer", "minimum": 2, "maximum": 100, "title": "Rows per page", "description": "How many rows one page shows."}, "line": {"type": "string", "maxLength": 80, "title": "Line under the table", "description": "Which rows show, such as {from} tot {to} van {total} tickets."}, "lines": {"type": "object", "title": "Lines", "description": "The line under the table per language code."}}},
                                 "columns": {"type": "array", "maxItems": 20, "title": "Columns", "description": "A collection table: the collection's columns it draws, in this order (board conduction/PtTickets: Ticket, Prioriteit, Status, Afspraak, Behandelaar). A name the collection has no column for is skipped; without a name left the table draws every column.", "items": {"type": "string", "maxLength": 80}},
                                 "search": {
                                     "title": "Search",
@@ -5102,6 +5104,18 @@
                                          "title": "Placeholders",
                                          "description": "The placeholder per language, keyed by language code."
                                         }
+                                    }
+                                },
+                                "foot": {
+                                    "title": "Foot line",
+                                    "type": "object",
+                                    "description": "The line under a collection table (board commonground/PtInvoices: '7 van 10 facturen' left, 'Totaal: € 12.920,00' right): `sentence` (per language in `sentences`) with {count} for the rows the table shows (after its limit) and {all} for the rows its tab, search and filters hold, and `sumField`, a field of the rows whose values add up to an amount in euros after `sumLabel` (per language in `sumLabels`). The total counts the held rows.",
+                                    "properties": {
+                                        "sentence": {"type": "string", "maxLength": 80, "title": "Sentence", "description": "The sentence on the left, with {count} and {all}."},
+                                        "sentences": {"type": "object", "title": "Sentences", "description": "The sentence per language, keyed by language code."},
+                                        "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
+                                        "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
+                                        "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {
@@ -5125,6 +5139,19 @@
                                                     "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
                                                     "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."}
                                                 }
+                                            }
+                                        },
+                                        "clear": {
+                                            "type": "object",
+                                            "title": "Closing words",
+                                            "description": "Closes the counted line over the tabs: `sentence` when no row of a counted tab holds one of the values `in` names in `field` (a field of a summary such as agreement.state may be named), else `otherwise` with {count} those rows; each per language.",
+                                            "properties": {
+                                                "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The rows' field that flags a row, such as agreement.state."},
+                                                "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Flagged values", "description": "The values that flag a row, such as breached."},
+                                                "sentence": {"type": "string", "maxLength": 80, "title": "Sentence", "description": "The words when no counted row is flagged, such as Alles binnen de afgesproken tijd."},
+                                                "sentences": {"type": "object", "title": "Sentences", "description": "The sentence per language code."},
+                                                "otherwise": {"type": "string", "maxLength": 80, "title": "Otherwise", "description": "The words when some counted rows are flagged, {count} their number."},
+                                                "otherwises": {"type": "object", "title": "Otherwise per language", "description": "The otherwise sentence per language code."}
                                             }
                                         }
                                     }

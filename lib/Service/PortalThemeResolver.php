@@ -99,7 +99,13 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @var array<string, string>
 	 */
-	private const LOGO_VARIANTS = ['' => '', 'dark' => '-dark', 'emblem' => '-emblem', 'emblem-grey' => '-emblem-grey'];
+	private const LOGO_VARIANTS = [
+		''             => '',
+		'dark'         => '-dark',
+		'emblem'       => '-emblem',
+		'emblem-grey'  => '-emblem-grey',
+		'emblem-white' => '-emblem-white',
+	];
 
 	/**
 	 * Constructor.

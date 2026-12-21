@@ -113,9 +113,11 @@ class PortalNoteWidget {
 	}//end project()
 
 	/**
-	 * The props that are plain values under a plain name, or a list of plain
-	 * entries (board commonground/PtInvoices "Je contract": the facts an
-	 * nlOwnFacts names, `{field, label, labels?, render?}`); the rest is dropped.
+	 * The props that are plain values under a plain name, a map of plain
+	 * values and words (board conduction/PtHome: an nlOwnApps `link`), or a
+	 * list of plain entries (board commonground/PtInvoices "Je contract": the
+	 * facts an nlOwnFacts names, `{field, label, labels?, render?}`); the rest
+	 * is dropped.
 	 *
 	 * @param mixed $given The widget's `props`.
 	 *
@@ -134,23 +136,37 @@ class PortalNoteWidget {
 				continue;
 			}
 
-			if (is_array($value) === true && array_is_list($value) === true) {
-				$entries = $this->entries(given: $value);
-				if ($entries !== []) {
-					$props[$name] = $entries;
-				}
-
-				continue;
+			$kept = $this->prop(value: $value);
+			if ($kept !== null && $kept !== []) {
+				$props[$name] = $kept;
 			}
-
-			$plain = $this->plain(value: $value);
-			if ($plain !== null) {
-				$props[$name] = $plain;
-			}
-		}//end foreach
+		}
 
 		return $props;
 	}//end props()
+
+	/**
+	 * One prop's kept value: a list as its entries, a map (`link: {label,
+	 * labels, href}`, `lede: {nl, en}`) as its plain values and words, else
+	 * the plain value; null or empty when nothing is kept.
+	 *
+	 * @param mixed $value The prop's value.
+	 *
+	 * @return mixed The kept value.
+	 *
+	 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+	 */
+	private function prop(mixed $value): mixed {
+		if (is_array($value) === true && array_is_list($value) === true) {
+			return $this->entries(given: $value);
+		}
+
+		if (is_array($value) === true) {
+			return $this->entry(entry: $value);
+		}
+
+		return $this->plain(value: $value);
+	}//end prop()
 
 	/**
 	 * A list prop's entries: at most twelve maps, each holding plain values

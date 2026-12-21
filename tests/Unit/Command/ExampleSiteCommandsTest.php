@@ -78,6 +78,16 @@ class ExampleSiteCommandsTest extends TestCase {
 		$this->assertStringContainsString('Written but not kept: portal zuiddrecht: headerSearch.label', $text);
 		$this->assertStringContainsString('The theme app does not offer the set "zuiddrecht"', $text);
 		$this->assertStringContainsString('occ maintenance:repair', $text);
+		$this->assertStringNotContainsString('OpenRegister refused', $text);
+
+		// With OpenRegister's reason in the report, the reason is printed too.
+		$report['refusal'] = 'create portal: Validation failed';
+		$installer = $this->createMock(ExampleSiteInstaller::class);
+		$installer->method('install')->willReturn($report);
+		$output = new BufferedOutput();
+		$code = (new ExampleSiteInstall(new ExampleSiteCatalogue(), $installer))->run(new ArrayInput(['site' => 'zuiddrecht']), $output);
+		$this->assertSame(2, $code);
+		$this->assertStringContainsString('OpenRegister refused: create portal: Validation failed', $output->fetch());
 	}//end testInstallExitsTwoWhenSomethingDidNotArrive()
 
 	/**

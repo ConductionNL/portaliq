@@ -180,10 +180,10 @@
 			"--nldesign-website-nav-margin-inline-end": "auto",
 			"--nldesign-website-secondary-action-background": "#ffffff",
 			"--nldesign-website-collection-table-background": "#ffffff",
-			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-width": "0",
 			"--nldesign-website-collection-table-border-color": "#b6c2dd",
 			"--nldesign-website-collection-table-border-radius": "6px",
-			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-collection-table-padding-inline": "0",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
 			"--nldesign-website-account-panel-border-color": "#b6c2dd",
@@ -196,7 +196,40 @@
 			"--nldesign-website-tab-count-background": "#dce3f0",
 			"--nldesign-website-tab-count-color": "#152d5c",
 			"--nldesign-website-tab-count-font-size": "12px",
-			"--nldesign-website-tab-count-font-weight": "700"
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-note-row-columns": "1fr auto",
+			"--nldesign-website-note-row-sub-justify": "end",
+			"--nldesign-website-note-row-sub-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-collection-card-background": "#ffffff",
+			"--nldesign-website-collection-card-border-width": "1px",
+			"--nldesign-website-collection-card-border-color": "#b6c2dd",
+			"--nldesign-website-collection-card-border-radius": "6px",
+			"--nldesign-website-collection-card-padding": "16px",
+			"--nldesign-website-table-badge-gap": "6px",
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-color": "#dce3f0",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-priority-border-width": "1px",
+			"--nldesign-website-table-badge-priority-padding-inline": "8px",
+			"--nldesign-website-table-badge-mark-size": "8px",
+			"--nldesign-website-table-badge-mark-block-size": "9px",
+			"--nldesign-website-table-badge-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-table-badge-urgent-color": "#c0392b",
+			"--nldesign-website-table-badge-high-color": "#e35205",
+			"--nldesign-website-table-badge-normal-color": "#21468b",
+			"--nldesign-website-table-badge-low-color": "#8a97b3",
+			"--nldesign-website-table-badge-new-color": "#8a97b3",
+			"--nldesign-website-table-badge-in-progress-color": "#21468b",
+			"--nldesign-website-table-badge-awaiting-customer-color": "#e35205",
+			"--nldesign-website-table-badge-resolved-color": "#2e7d32",
+			"--nldesign-website-table-badge-closed-color": "#2e7d32",
+			"--nldesign-website-own-apps-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-own-apps-mark-size": "34px",
+			"--nldesign-website-own-apps-mark-block-size": "38px",
+			"--nldesign-website-own-apps-mark-border-radius": "0",
+			"--nldesign-website-own-apps-mark-background-color": "#21468b",
+			"--nldesign-website-own-apps-mark-color": "#ffffff",
+			"--nldesign-website-own-apps-lede-font-family": "IBM Plex Mono, monospace"
 		},
 		"texts": {
 			"en": {
@@ -975,35 +1008,33 @@
 				]
 			},
 			{
-				"type": "detail",
-				"app": "stackiq",
-				"collection": "clientEnvironments",
-				"label": "Je omgeving",
-				"labels": {
-					"en": "Your environment"
-				},
-				"empty": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
-				"empties": {
-					"en": "Your environment shows here as soon as we have set it up for you."
-				},
-				"display": "pairs",
+				"type": "widget",
 				"place": "main",
-				"opensRow": {
-					"field": "status",
-					"in": [
-						"active",
-						"suspended"
-					]
-				},
-				"omit": [
-					"kind",
-					"hostingParty",
-					"hostingLocation",
-					"supportTier",
-					"certificateValidUntil",
-					"backupSchedule",
-					"clientSince"
-				]
+				"widget": {
+					"widgetKey": "nlOwnApps",
+					"props": {
+						"label": "Je omgeving",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"appsField": "apps",
+						"display": "card",
+						"lede": {
+							"nl": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} gebruikers",
+							"en": "{host} · Nextcloud {nextcloudVersion} · {usersTotal} users"
+						},
+						"link": {
+							"label": "Alles over je omgeving",
+							"labels": {
+								"en": "All about your environment"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je omgeving staat hier zodra we die voor je hebben ingericht.",
+							"en": "Your environment shows here as soon as we have set it up for you."
+						}
+					}
+				}
 			},
 			{
 				"type": "collection",
@@ -1166,7 +1197,21 @@
 								"en": "All"
 							}
 						}
-					]
+					],
+					"clear": {
+						"field": "agreement.state",
+						"in": [
+							"breached"
+						],
+						"sentence": "Alles binnen de afgesproken tijd.",
+						"sentences": {
+							"en": "All within the agreed time."
+						},
+						"otherwise": "{count} over de afgesproken tijd.",
+						"otherwises": {
+							"en": "{count} past the agreed time."
+						}
+					}
 				},
 				"search": {
 					"label": "Zoek in tickets",
@@ -1209,8 +1254,24 @@
 						"labels": {
 							"en": "Priority"
 						}
+					},
+					{
+						"field": "reporterName",
+						"label": "Gemeld door mij",
+						"labels": {
+							"en": "Reported by me"
+						},
+						"mine": true
 					}
-				]
+				],
+				"paging": {
+					"size": 7,
+					"line": "{from} tot {to} van {total} tickets",
+					"lines": {
+						"en": "{from} to {to} of {total} tickets"
+					}
+				},
+				"heading": false
 			},
 			{
 				"type": "action",

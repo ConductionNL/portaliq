@@ -134,4 +134,41 @@ class PortalPageHeadsTest extends TestCase {
 		);
 		self::assertSame(expected: [], actual: $out);
 	}//end testHeadWithOnlyInvalidButtonsIsLeftOut()
+
+	/**
+	 * A button without an action opens a page of the site by its route; a
+	 * route that is not a path of the site leaves the button out, and an
+	 * action wins over a route.
+	 *
+	 * @return void
+	 */
+	public function testButtonWithoutActionOpensARouteOfTheSite(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'shillinq:salesInvoices' => [
+					'actions' => [
+						['route' => ' /bestellen ', 'label' => 'Pakket wijzigen', 'labels' => ['en' => 'Change package']],
+						['action' => 'createRequest', 'route' => '/bestellen', 'label' => 'Ticket'],
+						['route' => 'https://example.com/x', 'label' => 'Away'],
+						['route' => '//example.com', 'label' => 'Protocol relative'],
+						['route' => 'javascript:alert(1)', 'label' => 'Script'],
+						['route' => '/with space', 'label' => 'Space'],
+						['route' => '/bestellen', 'label' => ' '],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'shillinq:salesInvoices' => [
+					'actions' => [
+						['route' => '/bestellen', 'label' => 'Pakket wijzigen', 'labels' => ['en' => 'Change package']],
+						['action' => 'createRequest', 'label' => 'Ticket'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testButtonWithoutActionOpensARouteOfTheSite()
 }//end class
