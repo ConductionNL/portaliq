@@ -83,6 +83,7 @@ it loaded. A fresh install SHALL load nothing.
 - **THEN** the site is installed and the step reports done
 
 #### Scenario: OpenRegister is missing
+@e2e exclude covered by tests/Unit/Controller/SetupControllerExampleDataTest.php::testASiteWithoutOpenRegisterRecordsNothing (phpunit)
 
 - **GIVEN** OpenRegister is not installed
 - **WHEN** the admin loads an example site
