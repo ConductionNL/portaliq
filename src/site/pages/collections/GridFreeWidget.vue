@@ -26,8 +26,6 @@ import { SIGNED_IN_WIDGETS } from '../../widgets/loaders.js'
 export default {
 	name: 'GridFreeWidget',
 
-	emits: ['navigate'],
-
 	props: {
 		/** The placement: `{id, widgetKey, props}`. */
 		widget: { type: Object, required: true },
@@ -41,6 +39,8 @@ export default {
 		/** The page language. */
 		locale: { type: String, default: '' },
 	},
+
+	emits: ['navigate'],
 
 	computed: {
 		/** @return {object|null} The component, or null when the key is not public. */
