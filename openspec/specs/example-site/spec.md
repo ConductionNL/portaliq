@@ -257,11 +257,13 @@ rerun and on remove.
 - **WHEN** the administrator installs it
 - **THEN** both pages are created
 - **AND** a rerun creates neither again
+- @e2e exclude covered by ExampleSiteRowsTest::testAPageInAnotherLocaleIsToldApartByIt and ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: A site installed before
 - **GIVEN** an installed site whose pages all carry the portal's first locale
 - **WHEN** the administrator reruns the install
 - **THEN** every page is kept and none is created
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 ### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
 

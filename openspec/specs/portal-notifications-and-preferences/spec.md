@@ -429,6 +429,7 @@ true, the page MUST keep the separate lines.
 - **WHEN** the employer opens Berichten
 - **THEN** under the notice's text one line reads 'Rob Maas, administratie · bij inschrijving I-2026-0412', the enrolment a link to its page
 - **AND** no 'Over: inschrijving I-2026-0412' line is shown
+- @e2e exclude covered by tests/site-inbox-fields.spec.mjs 'a portal that asks for inboxFromLine shows sender and record on one line under the text' (node)
 
 #### Scenario: a portal without the setting
 - **GIVEN** a portal without `inboxFromLine`
@@ -457,6 +458,7 @@ collection without `threadField` MUST read as before: every message its own row.
 - **GIVEN** an inbox collection without `threadField`
 - **WHEN** a resident opens Berichten
 - **THEN** every message is its own row, and an opened message shows no earlier messages
+- @e2e exclude covered by tests/inbox-conversations.spec.mjs 'a list without a thread field reads as before' (node) and tests/inbox-conversations.spec.mjs 'a message alone in its conversation shows no earlier block' (node)
 
 ### Requirement: News reaches a resident only after they opt in (REQ-NAP-014)
 
