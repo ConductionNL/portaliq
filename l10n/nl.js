@@ -4755,8 +4755,6 @@ OC.L10N.register(
         "Pages a collection table (board conduction/PtTickets): `size` rows per page, from 2 to 100, and the line under the table, {from}, {to} and {total} its numbers, per language in `lines`.": "Verdeelt een collectietabel over pagina's (bord conduction/PtTickets): `size` rijen per pagina, van 2 tot 100, en de regel onder de tabel, {from}, {to} en {total} de getallen, per taal in `lines`.",
         "Paging": "Pagina's",
         "Rows per page": "Rijen per pagina",
-        "Sentence": "Zin",
-        "Sentences": "Zinnen",
         "The line under the table per language code.": "De regel onder de tabel per taalcode.",
         "The otherwise sentence per language code.": "De anders-zin per taalcode.",
         "The rows' field that flags a row, such as agreement.state.": "Het veld dat een rij markeert, zoals agreement.state.",
