@@ -3621,6 +3621,7 @@ page stays generic.
 - **GIVEN** the note names `app` planninq
 - **WHEN** another app contributes a collection `clientInstallations`
 - **THEN** no note is drawn under that block
+- @e2e exclude covered by tests/block-notes.spec.mjs 'another app or another block gets no note' (node)
 
 #### Scenario: A portal without notes
 - **GIVEN** a portal without `blockNotes`
@@ -3785,6 +3786,7 @@ gegevens") names the person.
 #### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
+- @e2e exclude covered by tests/block-notes.spec.mjs 'the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en' (node)
 
 ### Requirement: A side-column note may name whom the person acts for
 
@@ -4777,6 +4779,7 @@ keys SHALL draw every step, as before.
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN every step of the case type is drawn, without a count line
+- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws every step, without a count line' (node)
 
 ### Requirement: A record card's head takes the set's head type
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), the head's status badge, title line height,
@@ -4881,6 +4884,7 @@ dropped. A tasks block without these keys SHALL draw its action rows, as before.
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN the tasks block draws its action rows, as before
+- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws its task action rows, not a checklist' (node)
 
 ### Requirement: A side-column note may show a person
 A portal's `blockNotes` entry MAY set `display: 'person'`. Filled from the open record, its first line with ` | `
@@ -4909,6 +4913,7 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 - GIVEN zuiddrecht's portal, whose notes set neither key
 - WHEN a resident opens a case
 - THEN its notes draw as before
+- @e2e exclude covered by tests/block-note-person.spec.mjs 'Mijn KVK shows who handles the case as a person with a question button' (node: the other portal's site file places no person note)
 
 ### Requirement: A note figure may draw as a line with a bar of the term
 A portal's `blockNotes` entry filled from the record MAY set `figureDisplay: 'bar'`. The site SHALL then draw the
@@ -4946,6 +4951,7 @@ type `omit` SHALL be dropped. A detail block without `omit` SHALL show every fie
 - GIVEN zuiddrecht's portal, whose layout sets no `omit`
 - WHEN a resident opens a case
 - THEN the detail block shows every field, as before
+- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard shows every detail field' (node)
 
 ### Requirement: A note's button in a record card keeps the note's height
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), a note's action button SHALL take
