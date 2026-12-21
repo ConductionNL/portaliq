@@ -128,8 +128,13 @@ export default {
 	);
 }
 
+/* A long value with no space (an e-mail address, a url) breaks inside its
+   column rather than running past the card (board commonground/PtInvoices
+   "Factuuradres"). */
 .pq-description-list__value {
 	margin: 0;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
 	color: var(
 		--utrecht-data-list-item-value-color,
 		var(--utrecht-document-color, inherit)

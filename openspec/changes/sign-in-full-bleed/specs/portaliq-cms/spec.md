@@ -42,3 +42,17 @@ without a label or with an address that cannot be followed.
 - **GIVEN** account help whose link points at `javascript:alert(1)`
 - **WHEN** the page is projected
 - **THEN** the block keeps its title and text and has no link
+
+### Requirement: The sign-in panel may show the portal's light logo
+
+`signInPage.panel.logo` MAY be `inverse`. The panel SHALL then show the
+portal's light logo (its `logoInverse`, else the set's light logo) over its
+words, named for screen readers by `panel.wordmark`. Any other value SHALL be
+dropped. A portal whose shipped site names `logoInverseAsset` SHALL get that
+file as its light logo, so the same logo also stands on its dark footer band.
+
+#### Scenario: mijn-commonground shows its light logo
+
+- **GIVEN** mijn-commonground's panel with `logo: "inverse"`, `wordmark: "Common Ground"` and `logoInverseAsset` `example-sites/commonground-logo-light.svg`
+- **WHEN** a signed-out visitor reads the sign-in
+- **THEN** the white Common Ground logo stands at the top of the yellow panel, as board commonground/PtSignIn draws it

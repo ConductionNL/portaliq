@@ -79,7 +79,7 @@ export default {
 	mixins: [ownRows],
 
 	props: {
-		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`. */
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`; with `itemLabel` (and `itemCount`, `itemAmount`) a list value draws one row per item. */
 		fields: { type: Array, default: () => [] },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Bekijken"). */
 		link: { type: Object, default: null },
