@@ -9,9 +9,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	filledHead,
 	headActions,
 	headIconPath,
 	headOpensBehindButton,
+	headRows,
 	pageHeadFor,
 } from '../src/site/lib/pageHead.js'
 
@@ -288,18 +290,135 @@ test('the head opens a behind-button form whose action it carries', () => {
 	assert.equal(headOpensBehindButton(block, ['export', 'createRequest']), true)
 	assert.equal(headOpensBehindButton(block, ['export']), false)
 	assert.equal(headOpensBehindButton(block, undefined), false)
-	assert.equal(headOpensBehindButton({ ...block, behindButton: false }, ['createRequest']), false)
-	assert.equal(headOpensBehindButton({ type: 'action', behindButton: true }, ['']), false)
+	assert.equal(
+		headOpensBehindButton({ ...block, behindButton: false }, ['createRequest']),
+		false,
+	)
+	assert.equal(
+		headOpensBehindButton({ type: 'action', behindButton: true }, ['']),
+		false,
+	)
 	assert.equal(headOpensBehindButton(null, ['createRequest']), false)
 
-	const vue = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
+	const vue = readFileSync(
+		new URL('../src/site/components/c/ActionBlock.vue', import.meta.url),
+		'utf8',
+	)
 	assert.match(vue, /v-if="block\.behindButton && !block\.headOpens"/)
-	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	const page = readFileSync(
+		new URL(
+			'../src/site/pages/collections/ContributionPage.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
 	assert.match(page, /headOpensBehindButton\(block, this\.headActions\)/)
 
 	// Mijn Conduction's tickets page carries "Nieuw ticket" in its head and keeps the form behind a button.
-	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url), 'utf8'))
-	const head = site.portal.pageHeads['pipelinq:organisationRequests'].actions.map((one) => one.action)
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const head = site.portal.pageHeads['pipelinq:organisationRequests'].actions.map(
+		(one) => one.action,
+	)
 	assert.ok(head.includes('createRequest'))
-	assert.ok(site.portal.blockLayout.some((entry) => entry.page === 'organisationRequests' && entry.behindButton === true))
+	assert.ok(
+		site.portal.blockLayout.some(
+			(entry) =>
+				entry.page === 'organisationRequests' && entry.behindButton === true,
+		),
+	)
+})
+
+test("a head fills its title and lede from the visitor's own rows (board commonground/PtInvoices)", () => {
+	const invoices = {
+		lede: 'Je factuur komt op de eerste werkdag van de maand.',
+		filledTitle: '€ {valuePerInterval} per maand',
+		filledLede:
+			'Je factuur komt op de eerste werkdag van de maand, naar {email}.',
+		rows: [
+			{ app: 'pipelinq', collection: 'clientContracts' },
+			{ app: 'pipelinq', collection: 'clientOrganisation' },
+		],
+		translations: { en: { filledTitle: '€ {valuePerInterval} a month' } },
+	}
+	const head = pageHeadFor(
+		{ 'shillinq:salesInvoices': invoices },
+		{ key: 'shillinq:salesInvoices' },
+		'nl',
+	)
+	assert.deepEqual(head.rows, invoices.rows)
+	const read = [
+		[{ valuePerInterval: 1340, email: 'contract@x.nl' }],
+		[{ name: 'Gemeente Noorderwaard', email: 'crediteuren@noorderwaard.nl' }],
+	]
+	assert.deepEqual(filledHead(head, read, 'nl'), {
+		title: '€ 1.340 per maand',
+		lede: 'Je factuur komt op de eerste werkdag van de maand, naar contract@x.nl.',
+	})
+	// An earlier collection wins a field both carry; without the contract the organisation's e-mail fills.
+	assert.equal(
+		filledHead(head, [null, read[1]], 'nl').lede,
+		'Je factuur komt op de eerste werkdag van de maand, naar crediteuren@noorderwaard.nl.',
+	)
+	assert.equal(filledHead(head, [null, read[1]], 'nl').title, '')
+	const en = pageHeadFor(
+		{ 'shillinq:salesInvoices': invoices },
+		{ key: 'shillinq:salesInvoices' },
+		'en',
+	)
+	assert.equal(filledHead(en, read, 'en').title, '€ 1,340 a month')
+})
+
+test('a head without rows, or rows without a template, fills nothing', () => {
+	assert.deepEqual(filledHead(null, [], 'nl'), { title: '', lede: '' })
+	assert.deepEqual(filledHead({ filledTitle: '{x}' }, [[]], 'nl'), {
+		title: '',
+		lede: '',
+	})
+	const onlyRows = pageHeadFor(
+		{ a: { rows: [{ app: 'pipelinq', collection: 'clientContracts' }] } },
+		{ key: 'a' },
+		'nl',
+	)
+	assert.equal(onlyRows, null)
+	const onlyTemplate = pageHeadFor(
+		{ a: { filledTitle: '{x}' } },
+		{ key: 'a' },
+		'nl',
+	)
+	assert.equal(onlyTemplate, null)
+})
+
+test('head rows keep at most three app and collection ids', () => {
+	assert.deepEqual(headRows('pipelinq'), [])
+	assert.deepEqual(
+		headRows([
+			{ app: 'pipelinq', collection: 'clientContracts' },
+			{ app: 'Bad App', collection: 'x' },
+			{ app: 'pipelinq', collection: '../etc' },
+			null,
+			{ app: ' shillinq ', collection: 'salesInvoices' },
+			{ app: 'stackiq', collection: 'clientEnvironments' },
+			{ app: 'keepiq', collection: 'credentialHandovers' },
+		]),
+		[
+			{ app: 'pipelinq', collection: 'clientContracts' },
+			{ app: 'shillinq', collection: 'salesInvoices' },
+			{ app: 'stackiq', collection: 'clientEnvironments' },
+		],
+	)
+})
+
+test('the account area titles and ledes the page from the filled head', () => {
+	const area = read('src/site/components/AccountArea.vue')
+	assert.match(area, /\{\{ headTitle \}\}/)
+	assert.match(area, /\{\{ headLede \}\}/)
+	assert.match(
+		area,
+		/filledHead\(this\.pageHead, this\.headRowsRead, this\.locale\)/,
+	)
 })

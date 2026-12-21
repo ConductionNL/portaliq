@@ -10,6 +10,7 @@
 // a call to action of the page by its name.
 // The app's page stays generic. Plain functions without Vue, so node tests them.
 
+import { fillTemplate } from '../components/mijn/template.js'
 import icons from './menuIcons.js'
 
 /** The looks a head button may take; anything else is the secondary look. */
@@ -41,7 +42,89 @@ export function pageHeadFor(heads, entry, locale) {
 	if (actions.length > 0) {
 		words.actions = actions
 	}
-	return words.eyebrow || words.lede || actions.length > 0 ? words : null
+	const filled = filledWords(pick, head.rows)
+	Object.assign(words, filled)
+	return words.eyebrow || words.lede || actions.length > 0 || filled.rows
+		? words
+		: null
+}
+
+/**
+ * The head's templates filled from the visitor's own rows (`filledTitle`,
+ * `filledLede`) and the rows that fill them, only when the head names both
+ * rows and a template.
+ *
+ * @param {(key: string) => string} pick A word of the head in the page language.
+ * @param {unknown} rows The head's `rows`.
+ * @return {{rows?: Array<{app: string, collection: string}>, filledTitle?: string, filledLede?: string}} The templates and rows.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+function filledWords(pick, rows) {
+	const own = headRows(rows)
+	const templates = {}
+	for (const key of ['filledTitle', 'filledLede']) {
+		if (pick(key) !== '') {
+			templates[key] = pick(key)
+		}
+	}
+	return own.length > 0 && Object.keys(templates).length > 0
+		? { ...templates, rows: own }
+		: {}
+}
+
+/** An app id and a collection id, as the server keeps them. */
+const ROW_APP = /^[a-z][a-z0-9_-]{0,63}$/
+const ROW_COLLECTION = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
+
+/**
+ * The collections whose first own row fills a head (board
+ * commonground/PtInvoices: the contract for "€ 1.340 per maand", the
+ * organisation for the billing e-mail): at most three, each an app and a
+ * collection id.
+ *
+ * @param {unknown} rows The head's `rows`.
+ * @return {Array<{app: string, collection: string}>} The collections.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+export function headRows(rows) {
+	if (!Array.isArray(rows)) {
+		return []
+	}
+	return rows
+		.filter(isObject)
+		.map((one) => ({
+			app: String(one.app || '').trim(),
+			collection: String(one.collection || '').trim(),
+		}))
+		.filter(
+			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
+		)
+		.slice(0, 3)
+}
+
+/**
+ * The head's title and lede filled from the visitor's own rows: the first
+ * row of each collection, an earlier collection winning a field both carry.
+ * Each sentence of a template is filled whole or left out whole when a field
+ * it names is empty; a template left without sentences gives ''.
+ *
+ * @param {{filledTitle?: string, filledLede?: string}|null} head The head as pageHeadFor gives it.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of `head.rows`, in order.
+ * @param {string} locale The page language.
+ * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+export function filledHead(head, rowsPerCollection, locale) {
+	const record = {}
+	for (const rows of [...(rowsPerCollection || [])].reverse()) {
+		const first = Array.isArray(rows) ? rows.find(isObject) : null
+		Object.assign(record, first || {})
+	}
+	const fill = (template) =>
+		template && Object.keys(record).length > 0
+			? fillTemplate(template, record, { locale }).join(' ').trim()
+			: ''
+	return { title: fill(head?.filledTitle), lede: fill(head?.filledLede) }
 }
 
 /**

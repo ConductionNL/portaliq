@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalHeadRows;
 use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 #[CoversClass(PortalPageHeads::class)]
+#[CoversClass(PortalHeadRows::class)]
 class PortalPageHeadsTest extends TestCase {
 
 
@@ -171,4 +173,67 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $out
 		);
 	}//end testButtonWithoutActionOpensARouteOfTheSite()
+
+
+	/**
+	 * A head keeps the own rows that fill it (at most three, each an app and a
+	 * collection id) and its filled title and lede, also per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+	 */
+	public function testRowsAndFilledWordsAreKept(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => ' € {valuePerInterval} per maand ',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => ' pipelinq ', 'collection' => 'clientOrganisation'],
+						['app' => 'Bad App', 'collection' => 'x'],
+						['app' => 'pipelinq', 'collection' => '../etc'],
+						'nope',
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'stackiq', 'collection' => 'clientEnvironments'],
+					],
+					'translations' => [
+						'en' => ['filledTitle' => '€ {valuePerInterval} a month'],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => '€ {valuePerInterval} per maand',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'translations' => ['en' => ['filledTitle' => '€ {valuePerInterval} a month']],
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => 'pipelinq', 'collection' => 'clientOrganisation'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testRowsAndFilledWordsAreKept()
+
+
+	/**
+	 * Rows that are no list keep nothing; a head with only rows still projects.
+	 *
+	 * @return void
+	 */
+	public function testRowsThatAreNoListAreLeftOut(): void {
+		$heads = new PortalPageHeads();
+		self::assertSame(expected: [], actual: $heads->project(heads: ['x' => ['rows' => 'pipelinq']]));
+		self::assertSame(
+			expected: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]],
+			actual: $heads->project(heads: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]])
+		);
+	}//end testRowsThatAreNoListAreLeftOut()
 }//end class

@@ -19,6 +19,18 @@
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen en contract",
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"filledTitle": "€ {valuePerInterval} per maand",
+				"filledLede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf, naar {email}.",
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientOrganisation"
+					},
+					{
+						"app": "pipelinq",
+						"collection": "clientContracts"
+					}
+				],
 				"actions": [
 					{
 						"route": "/mijn/details",
@@ -40,7 +52,9 @@
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices and contract",
-						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."
+						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf.",
+						"filledTitle": "€ {valuePerInterval} a month",
+						"filledLede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf, at {email}."
 					}
 				}
 			},
