@@ -101,6 +101,10 @@ test('the contribution page writes the foot under a table and mijn-commonground 
 	)
 	assert.ok(entry, 'mijn-commonground lays out the invoices table')
 	assert.equal(entry.collection, 'salesInvoices')
-	assert.equal(entry.foot.sumField, 'grossAmount')
+	assert.equal(
+		entry.foot.sumField,
+		'netAmount',
+		'the total adds the amounts without VAT (board commonground/PtInvoices)',
+	)
 	assert.ok(entry.foot.sentences.en)
 })

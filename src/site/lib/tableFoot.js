@@ -105,3 +105,30 @@ function euros(amount, locale) {
 		return amount.toFixed(2)
 	}
 }
+
+/**
+ * The collection a table draws, without its own sums when the table's foot
+ * line adds up a field itself: the foot's total stands for them, so a total is
+ * said once (board commonground/PtInvoices has only "Totaal: € 12.920,00"
+ * under the invoices, no "Betaald tot nu toe" lines).
+ *
+ * @param {object} collection The collection as the table would draw it.
+ * @param {{sumField?: string}|null} foot The block's foot (footIn).
+ * @return {object} The collection, without `sums` when the foot has a sum field.
+ * @spec openspec/changes/foot-total-said-once/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-with-a-total-stands-for-the-collections-own-sums
+ */
+export function withoutSumsTheFootSays(collection, foot) {
+	if (!(collection instanceof Object) || !(foot instanceof Object)) {
+		return collection
+	}
+	if (
+		typeof foot.sumField !== 'string'
+		|| foot.sumField === ''
+		|| !('sums' in collection)
+	) {
+		return collection
+	}
+	const rest = { ...collection }
+	delete rest.sums
+	return rest
+}

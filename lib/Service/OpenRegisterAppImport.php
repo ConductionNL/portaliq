@@ -59,7 +59,9 @@ final class OpenRegisterAppImport {
 	 *
 	 * @param mixed $result The importer's answer.
 	 *
-	 * @return array The answer, or an empty array.
+	 * @return array The answer, or an empty array when it is not one.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-003
 	 */
 	private function asArray(mixed $result): array {
 		if (is_array($result) === false) {
