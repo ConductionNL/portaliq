@@ -733,6 +733,12 @@ test('a portal keeps a messages block reply form open, with its own label per la
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
 	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// The conversation may read oldest first; only a boolean true says so.
+	assert.equal(nl.oldestFirst, undefined)
+	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(oldest.oldestFirst, true)
+	const notOldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(notOldest.oldestFirst, undefined)
 	// Only a boolean true opens it; without an entry the app's own label stays.
 	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(loose.askOpen, undefined)

@@ -5082,6 +5082,12 @@
                                     "type": "boolean",
                                     "description": "A messages block's reply form stays open under the conversation, without a button before it (board conduction/PtTicket 'Je antwoord'). Only on a messages block whose app names an askAction."
                                 },
+                                "oldestFirst": {
+                                    "title": "Oldest first",
+                                    "type": "boolean",
+                                    "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.",
+                                    "example": true
+                                },
                                 "askLabel": {
                                     "title": "Ask label",
                                     "type": "string",

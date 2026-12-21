@@ -3894,6 +3894,19 @@ field without a value draws no chip. A head that names neither keeps its one `ba
 - **THEN** the chips "In behandeling", "P2" and "Pipelinq" stand over the ticket's title
 - **AND** in English the first chip reads "In progress"
 
+### Requirement: A portal may list a record's conversation oldest first
+
+An entry of `blockLayout` for a `messages` block MAY say `oldestFirst: true`: the messages about the
+open record then read oldest first, so the conversation runs from top to bottom with the reply form
+under it (board conduction/PtTicket). Undated messages stay last. Only a boolean `true` changes it; a
+messages block without it keeps the newest message on top.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction reads from top to bottom
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `oldestFirst: true`
+- **WHEN** a client contact opens ticket T-2026-0871 with her description of 9 December and two answers after it
+- **THEN** her description stands first and the latest answer last, just over "Je antwoord"
+- **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
+
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
 An entry of `blockLayout` MAY say `heading: false`: the block then draws without its heading, where

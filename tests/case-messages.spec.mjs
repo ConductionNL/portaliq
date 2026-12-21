@@ -23,6 +23,7 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	askBlockForRow,
 	askBlockOf,
+	messagesInOrder,
 	newestMessagesFirst,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
@@ -182,6 +183,24 @@ test('messages run newest first, undated ones last, none dropped or changed', ()
 	assert.deepEqual(given, copy, 'the list handed in is not reordered')
 	assert.deepEqual(newestMessagesFirst(null), [])
 	assert.deepEqual(newestMessagesFirst(['text', null, MESSAGES[0]]), [MESSAGES[0]])
+})
+
+test('a block that reads oldest first turns the dated messages round, undated ones still last', () => {
+	const given = [{ id: 'undated', body: 'x' }, ...MESSAGES]
+	assert.deepEqual(
+		messagesInOrder(given, true).map((m) => m.id),
+		['q1', 'a1', 'undated'],
+	)
+	assert.deepEqual(
+		messagesInOrder(given, false).map((m) => m.id),
+		['a1', 'q1', 'undated'],
+	)
+	assert.deepEqual(
+		messagesInOrder(given, 'yes').map((m) => m.id),
+		['a1', 'q1', 'undated'],
+		'only a boolean true turns it round',
+	)
+	assert.deepEqual(messagesInOrder(null, true), [])
 })
 
 test('each message says who wrote it', () => {

@@ -493,7 +493,8 @@ function applyAction({ changed, entry, locale }) {
 
 /**
  * A messages block whose reply form stays open under the conversation, with
- * its own label in the page language.
+ * its own label in the page language, and that may read oldest first like a
+ * conversation (`oldestFirst: true`).
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -504,6 +505,9 @@ function applyAction({ changed, entry, locale }) {
 function applyMessages({ changed, entry, locale }) {
 	if (entry.askOpen === true) {
 		changed.askOpen = true
+	}
+	if (entry.oldestFirst === true) {
+		changed.oldestFirst = true
 	}
 	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
 	if (askLabel !== '') {

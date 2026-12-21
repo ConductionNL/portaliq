@@ -1131,6 +1131,7 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"askOpen": true,
+				"oldestFirst": true,
 				"askLabel": "Je antwoord",
 				"askLabels": {
 					"en": "Your reply"
@@ -1429,7 +1430,9 @@
 				"omit": [
 					"title",
 					"reporterName",
-					"firstResponseAt"
+					"firstResponseAt",
+					"description",
+					"customerMessage"
 				]
 			}
 		],
