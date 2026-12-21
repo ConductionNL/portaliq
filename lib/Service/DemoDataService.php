@@ -214,14 +214,10 @@ class DemoDataService implements DemoDataServiceInterface {
 	public function install(): array {
 		$data = $this->descriptor();
 		$objects = $this->declaredObjects(data: $data);
+		$importVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 		$result = (new OpenRegisterAppImport())->run(
 			importer: $this->configurationService(),
-			import: [
-				'appId'   => self::CONFIG_APP_ID,
-				'data'    => $data,
-				'version' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
-				'force'   => true,
-			]
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $importVersion, 'force' => true]
 		);
 		$imported = $this->outcome(objects: $objects, result: $result);
 
