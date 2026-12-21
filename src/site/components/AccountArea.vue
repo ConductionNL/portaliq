@@ -417,6 +417,25 @@ export default {
 		},
 
 		/**
+		 * The portal's head for a page that owns its heading (a record page
+		 * whose record's name is the h1): the page draws these words and
+		 * buttons around its list title itself, or null.
+		 *
+		 * @return {{eyebrow: string, lede: string, actions: Array<object>}|null} The head.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownedListHead() {
+			if (!this.ownsHeading || this.pageTitled || !this.pageHead) {
+				return null
+			}
+			return {
+				eyebrow: this.pageHead.eyebrow || '',
+				lede: this.headLede,
+				actions: this.pageHead.actions || [],
+			}
+		},
+
+		/**
 		 * The portal's buttons beside the page title (pageHeads `actions`):
 		 * none where the page draws its own heading.
 		 *
@@ -704,6 +723,10 @@ export default {
 				headActions: this.headButtons
 					.map((button) => button.action)
 					.filter(Boolean),
+
+				// A page that owns its heading draws the portal's head
+				// itself while it lists (board conduction/PtTickets).
+				listHead: this.ownedListHead,
 			}
 		},
 	},
