@@ -46,11 +46,7 @@ final class OpenRegisterAppImport {
 	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-003
 	 */
 	public function run(object $importer, array $import): array {
-		if (class_exists(AppImport::class) === true && method_exists($importer, 'importApp') === true) {
-			$result = $importer->importApp(import: new AppImport(...$import));
-		} else {
-			$result = $importer->importFromApp(...$import);
-		}
+		$result = $this->answer(importer: $importer, import: $import);
 
 		// A test double or an older importer may answer nothing; callers read an array.
 		if (is_array($result) === false) {
@@ -59,4 +55,23 @@ final class OpenRegisterAppImport {
 
 		return $result;
 	}//end run()
+
+	/**
+	 * The importer's answer: the typed call where OpenRegister offers it, the
+	 * flag-based one on an older OpenRegister.
+	 *
+	 * @param object                                                               $importer OpenRegister's ConfigurationService.
+	 * @param array{appId: string, data: array, version: string, force: bool} $import   The import, named as AppImport names it.
+	 *
+	 * @return mixed What the importer answered.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-003
+	 */
+	private function answer(object $importer, array $import): mixed {
+		if (class_exists(AppImport::class) === true && method_exists($importer, 'importApp') === true) {
+			return $importer->importApp(import: new AppImport(...$import));
+		}
+
+		return $importer->importFromApp(...$import);
+	}//end answer()
 }//end class
