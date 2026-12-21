@@ -81,3 +81,18 @@ ticked, and reload with `apply` set to the differing settings of the ticked fiel
 - **WHEN** the administrator ticks `residentMenu` and confirms
 - **THEN** the page reloads with `{"apply": ["residentMenu.onlyDeclared"]}`
 - **AND** `closed` and `title` keep their stored values
+
+### Requirement: A reload updates the portal in place
+
+A reload, in any mode, MUST write over the stored portal object in place: it MUST keep the stored object's id, uuid and slug, and it MUST NOT delete the portal or create it anew. Every portal account that resolved before the reload MUST still resolve after it. When the store does not take the write (for example a locked database), the reload MUST report it as an error (`portal.error`, `success: false`, HTTP 500), not as settings it kept.
+
+#### Scenario: A replace keeps the portal's identity
+- GIVEN a stored portal with id `p-1` and slug `demo`
+- WHEN a reload replaces its settings with a declaration that names another slug
+- THEN the portal is written to id `p-1` and keeps slug `demo`
+
+#### Scenario: A storage error is an error
+- GIVEN the store refuses the portal write
+- WHEN a reload runs
+- THEN `portal.error` names the failure, nothing is reported as applied, and the reload answers `success: false`
+
