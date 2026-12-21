@@ -268,4 +268,7 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	const action = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
 	assert.match(action, /v-if="!block\.headOpens && !alwaysOpen"/)
 	assert.match(action, /v-if="open \|\| alwaysOpen"/)
+	// The open reply form is named by its field: no heading, no cancel.
+	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
+	assert.match(action, /:cancellable="!alwaysOpen"/)
 })
