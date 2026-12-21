@@ -210,6 +210,7 @@ Without `titles` the group MUST read as before.
 - WHEN Esther opens her own area with English chosen
 - THEN the menu's group headings MUST read in English
 - AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'the MijnOverheid (voorbeeld) menu groups read in English with English chosen and in Dutch with Dutch chosen' (node --test, run by check:resident-menu-badges; mutation-checked)
 
 ### Requirement: A portal may draw the resident menu in the header bar
 

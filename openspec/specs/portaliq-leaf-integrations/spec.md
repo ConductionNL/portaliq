@@ -36,6 +36,7 @@ mediated by the portal edge reading OpenRegister objects; a portal bearer sessio
 - GIVEN the portal-edge content endpoints (`ContentController::site/pages/page`, `ContributionController::inbox/collection/object`)
 - WHEN any of them serialises a response for a portal visitor
 - THEN no `integrationId` key and no `{"type": "integration"}` widget MUST appear in the payload
+- @e2e exclude covered by CmsReaderTest::testALeafShapedWidgetIsStrippedFromAVisitorResponse (phpunit); the staff pages sit in src/manifest.json, which the portal edge never reads, and the one authored-data path that could cross is the page widget whitelist this test pins
 
 #### Scenario: A leaf artifact URL cannot reach a visitor
 
