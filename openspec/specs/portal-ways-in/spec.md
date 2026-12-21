@@ -53,6 +53,7 @@ session SHALL NOT read any other case and SHALL NOT write anything.
 - **GIVEN** a reference session for case Z-2026-0042
 - **WHEN** the browser requests case Z-2026-0043 by id
 - **THEN** the answer is not found
+- @e2e exclude covered by PortalIdentityControllerTest::testAReferenceSessionCannotNameAnotherCase and PortalReferenceCaseServiceTest::testAReferenceSessionReadsItsOneCaseAndNoOther (phpunit)
 
 #### Scenario: A link works once
 - **GIVEN** a reference link that was already followed

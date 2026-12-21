@@ -289,6 +289,26 @@ class PortalIntakeControllerTest extends TestCase {
 
 	}//end testAFormRequiringDigidIsNotRenderedToAnAnonymousVisitor()
 
+	/**
+	 * A form needing `substantial` does not open for a Yivi session the broker stated `low` for, and names the level it needs.
+	 *
+	 * @return void
+	 */
+	public function testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel(): void {
+		$controller = $this->controller(
+			render: $this->hostedForm() + ['minTrust' => 'substantial'],
+			subject: ['subjectRef' => 'yivi:abc', 'trust' => 'low']
+		);
+		$this->doubles['prefill']->expects($this->never())->method('forSubject');
+
+		$response = $controller->form(route: 'aanvragen/verhuizing');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('sign_in_required', $response->getData()['error']);
+		$this->assertSame('substantial', $response->getData()['minTrust']);
+
+	}//end testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel()
+
 	public function testAFormRequiringDigidAcceptsNothingFromAnAnonymousVisitor(): void {
 		$controller = $this->controller(render: $this->hostedForm() + ['minTrust' => 'substantial']);
 		$this->forbidSubmit = true;

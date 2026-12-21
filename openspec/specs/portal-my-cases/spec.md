@@ -172,6 +172,7 @@ When the page a case opens on is a record page, choosing a case that "My cases" 
 - GIVEN a record link to a case that is not in the resident's list and carries no mandate
 - WHEN the record page opens
 - THEN no case opens
+- @e2e exclude covered by tests/collection-loader.spec.mjs 'a record page opens a row picked under a mandate, and nothing else outside the list' (node --test, run by check:specs)
 
 ### Requirement: Everyone is the default and reads every active mandate (REQ-RR3-002)
 

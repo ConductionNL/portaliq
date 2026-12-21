@@ -4168,6 +4168,7 @@ A collection MAY declare `openedAtField`, the name of a date-time field the coll
 - WHEN Ahmed Benali opens the quote in Mijn Zuidwaard
 - THEN the quote's `openedAt` holds that moment, and the lead page in Pipelinq reads "door de klant geopend op ...", as boards zuidwaard/PqLead and PtQuoteAccept
 - AND a second open leaves the first moment
+- @e2e exclude covered by FirstOpenMarkTest::testFirstOpenWritesTheMomentThroughTheScopedWriter and FirstOpenMarkTest::testAStoredMomentIsNeverMoved (phpunit); the lead page wording in Pipelinq is pipelinq's own
 
 ### Requirement: A contributed page may add its blocks to the details page
 

@@ -82,10 +82,12 @@ An organisation SHALL be able to route a `yivi` sign-in through its broker. A fo
 #### Scenario: Name and e-mail from Yivi
 - **WHEN** a form asks for full name and e-mail and the resident discloses them in Yivi
 - **THEN** the name and e-mail fields are filled and nothing else about the resident is stored
+- @e2e exclude covered by YiviAttributesTest::testNameAndEmailFillTheirFieldsAndNothingElseIsKept (phpunit)
 
 #### Scenario: Not enough assurance
 - **WHEN** a form needs level substantial and the broker states basic for the Yivi session
 - **THEN** the form does not open and says which sign-in it needs
+- @e2e exclude covered by PortalIntakeControllerTest::testAFormDoesNotOpenForASessionBelowItsLevelAndNamesTheLevel (phpunit)
 
 ### Requirement: An employee can fill in a form for a resident or company (REQ-RIF-005)
 

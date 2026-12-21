@@ -77,9 +77,12 @@ final class FirstOpenMarkTest extends TestCase {
 	public function testAStoredMomentIsNeverMoved(): void {
 		$writer = $this->createMock(PortalObjectWriterInterface::class);
 		$writer->expects($this->never())->method('updateObject');
+		$reader = $this->createMock(PortalObjectReaderInterface::class);
+		// The scope would resolve, so only the stored moment keeps the writer idle.
+		$reader->method('resolveScopeValue')->willReturn('client-ahmed');
 		$object = ['openedAt' => '2026-11-30T18:42:00Z'];
 
-		$out = (new FirstOpenMark(writer: $writer, reader: $this->createMock(PortalObjectReaderInterface::class), logger: $this->createMock(LoggerInterface::class)))
+		$out = (new FirstOpenMark(writer: $writer, reader: $reader, logger: $this->createMock(LoggerInterface::class)))
 			->stamp(subject: self::SUBJECT, match: self::match(), target: self::TARGET, object: $object);
 
 		$this->assertSame($object, $out);
