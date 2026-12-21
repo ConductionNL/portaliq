@@ -104,11 +104,14 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 
 for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${site} puts its agreements and outage card beside the ticket list`, async () => {
-		const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+		const { asideNotesFor, footNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
 		const notes = read(`lib/Settings/sites/${site}.json`).portal.blockNotes
 		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
+		// mijn-commonground stands its cards in a row under the list (board
+		// commonground/PtTickets, notes-in-a-row-under-the-page).
+		const placed = site === 'mijn-commonground' ? footNotesFor : asideNotesFor
 		for (const locale of ['nl', 'en']) {
-			const aside = asideNotesFor(notes, where, locale)
+			const aside = placed(notes, where, locale).sort((a, b) => (b.display === 'rows') - (a.display === 'rows'))
 			// mijn-conduction adds 'Deze maand' (aside-note-counts); mijn-commonground adds
 			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note,
 			// and reports an outage from the page head instead of an outage card (the board draws none).
@@ -123,10 +126,10 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 				assert.match(line, / \| /)
 			}
 		}
-		for (const note of asideNotesFor(notes, where, 'nl')) {
+		for (const note of placed(notes, where, 'nl')) {
 			assert.doesNotMatch(`${note.title} ${note.text}`, formal)
 		}
-		assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
+		assert.deepEqual(placed(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
 	})
 }
 

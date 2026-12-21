@@ -135,7 +135,7 @@ function isNoteObject(candidate) {
  * @return {boolean} Whether it is placed under a block, not aside or as an action.
  */
 function isBlockPlace(candidate) {
-	return candidate.place !== 'aside' && candidate.place !== 'action'
+	return !['aside', 'foot', 'action'].includes(candidate.place)
 }
 
 /**
@@ -197,14 +197,14 @@ function isActionNote(candidate, where) {
 
 /**
  * @param {unknown} candidate A note.
- * @param {{blocks: Array<{type: string, collection: string}>, app: string}} page The blocks on the page and the contributing app.
- * @return {boolean} Whether it is an aside note for a block on the page.
+ * @param {{blocks: Array<{type: string, collection: string}>, app: string, place?: string}} page The blocks on the page, the contributing app and the place asked for (`aside`, else `foot`).
+ * @return {boolean} Whether it is a note in that place for a block on the page.
  */
 function isAsideNote(candidate, page) {
-	const { blocks, app } = page
+	const { blocks, app, place = 'aside' } = page
 	return (
 		isNoteObject(candidate)
-		&& candidate.place === 'aside'
+		&& candidate.place === place
 		&& isOnPage(candidate, blocks)
 		&& namesApp(candidate, app)
 	)
@@ -235,13 +235,41 @@ function isOnPage(candidate, blocks) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function asideNotesFor(notes, where, locale) {
+	return placedNotesFor(notes, where, locale, 'aside')
+}
+
+/**
+ * The portal's notes for the row of cards under the page's blocks
+ * (`place: foot`, board commonground/PtTickets: "Storingen en onderhoud",
+ * "Reactietijden" and "Zelf oplossen" under the ticket box), in the page
+ * language and in the portal's order, matched to the blocks on the page as
+ * side-column notes are.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>}} where The contributing app and the blocks on the page.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The notes.
+ * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+ */
+export function footNotesFor(notes, where, locale) {
+	return placedNotesFor(notes, where, locale, 'foot')
+}
+
+/**
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>}} where The contributing app and the blocks on the page.
+ * @param {string} locale The page language.
+ * @param {string} place `aside` or `foot`.
+ * @return {Array<object>} The notes for that place, in the page language.
+ */
+function placedNotesFor(notes, where, locale, place) {
 	if (!Array.isArray(notes)) {
 		return []
 	}
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
 	return notes
-		.filter((candidate) => isAsideNote(candidate, { blocks, app }))
+		.filter((candidate) => isAsideNote(candidate, { blocks, app, place }))
 		.map((note) => noteIn(note, locale))
 		.filter((note) => note !== null)
 }

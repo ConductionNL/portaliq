@@ -4324,9 +4324,10 @@
                                     "enum": [
                                         "below",
                                         "aside",
+                                        "foot",
                                         "action"
                                     ],
-                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
+                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), `foot`, as a card in a row of cards under the page's blocks (board commonground/PtTickets: three cards under the ticket box), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
                                     "example": "aside"
                                 },
                                 "fromRecord": {
