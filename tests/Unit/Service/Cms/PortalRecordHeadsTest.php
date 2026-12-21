@@ -230,4 +230,34 @@ class PortalRecordHeadsTest extends TestCase {
 		$this->assertSame(expected: [['collection' => 'mijnZaken', 'badgeField' => 'statusPublicLabel']], actual: $shell['recordHeads']);
 		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['recordHeads']);
 	}//end testTheShellServesTheHeads()
+	/**
+	 * Value labels keep their field-to-value-to-word shape, per language too.
+	 *
+	 * @return void
+	 */
+	public function testValueLabelsAreHeldToTheirShape(): void {
+		$heads = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'meta'         => '{hostingLocation}',
+					'valueLabels'  => [
+						'hostingLocation' => ['NL' => ' Nederland ', 'XX' => ' ', 'DE' => 3],
+						'not a name'      => ['NL' => 'dropped'],
+						'packageName'     => 'dropped',
+					],
+					'translations' => [
+						'en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(expected: ['hostingLocation' => ['NL' => 'Nederland']], actual: $heads[0]['valueLabels']);
+		$this->assertSame(
+			expected: ['en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]]],
+			actual: $heads[0]['translations']
+		);
+	}//end testValueLabelsAreHeldToTheirShape()
+
 }//end class

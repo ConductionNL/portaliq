@@ -4655,6 +4655,23 @@
                                     "description": "The trail's last crumb, filled from the record. Empty: the record's name.",
                                     "example": "{identifier}"
                                 },
+                                "valueLabels": {
+                                    "title": "Value labels",
+                                    "type": "object",
+                                    "description": "Words for a field's stored values in the meta line, the intro and the trail's last crumb: field name to value to word (a hosting location 'NL' reads 'Nederland'). A value without a word reads as stored. `translations` gives `valueLabels` per language code, field by field.",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        }
+                                    },
+                                    "example": {
+                                        "hostingLocation": {
+                                            "NL": "Nederland"
+                                        }
+                                    }
+                                },
                                 "back": {
                                     "title": "Back",
                                     "type": "boolean",

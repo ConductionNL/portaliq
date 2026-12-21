@@ -62,7 +62,52 @@ function wordsIn(head, locale) {
 		meta: pick('meta'),
 		intro: pick('intro'),
 		trailCurrent: pick('trailCurrent'),
+		valueLabels: labelsIn(head, own),
 	}
+}
+
+/**
+ * The head's words for stored values, field by field, the page language's
+ * words over the base ones: `{field: {value: word}}`.
+ *
+ * @param {object} head The head.
+ * @param {object} own The head's words in the page language.
+ * @return {Object<string, Object<string, string>>} The labels.
+ */
+function labelsIn(head, own) {
+	const base = isObject(head.valueLabels) ? head.valueLabels : {}
+	const local = isObject(own.valueLabels) ? own.valueLabels : {}
+	const out = {}
+	for (const field of new Set([...Object.keys(base), ...Object.keys(local)])) {
+		out[field] = {
+			...(isObject(base[field]) ? base[field] : {}),
+			...(isObject(local[field]) ? local[field] : {}),
+		}
+	}
+	return out
+}
+
+/**
+ * The record with each labelled field's stored value replaced by its word
+ * ("NL" as "Nederland"); a value without a word stays as stored.
+ *
+ * @param {object} record The record.
+ * @param {Object<string, Object<string, string>>} labels The head's value labels.
+ * @return {object} The record to fill from.
+ */
+function labelled(record, labels) {
+	const out = { ...record }
+	for (const [field, words] of Object.entries(labels || {})) {
+		const value = record[field]
+		if (typeof value !== 'string' && typeof value !== 'number') {
+			continue
+		}
+		const word = words[String(value)]
+		if (typeof word === 'string' && word.trim() !== '') {
+			out[field] = word
+		}
+	}
+	return out
 }
 
 /**
@@ -180,7 +225,8 @@ function badgeOf(head, record) {
  * The head over the open record, filled from it: `badge` (the value of its
  * `badgeField`), `meta` (the meta line's parts joined with ` · `, a part
  * whose field is empty left out) and `intro` (its sentences, a sentence whose
- * field is empty left out). Null without a record or when nothing is left.
+ * field is empty left out); a field the head's `valueLabels` words reads as
+ * that word ("NL" as "Nederland"). Null without a record or when nothing is left.
  *
  * @param {object|null} head The portal's head for the page.
  * @param {object|null} record The open record.
@@ -194,8 +240,9 @@ export function filledHead(head, record, locale) {
 	}
 	const words = wordsIn(head, locale)
 	const badge = badgeOf(head, record)
-	const meta = filledLine(words.meta, record, locale)
-	const intro = fillTemplate(words.intro, record, { locale })
+	const shown = labelled(record, words.valueLabels)
+	const meta = filledLine(words.meta, shown, locale)
+	const intro = fillTemplate(words.intro, shown, { locale })
 	const drawn = { badge, meta, intro }
 	return hasWords(drawn) ? drawn : null
 }
@@ -355,5 +402,10 @@ export function trailCurrentOf(head, record, locale) {
 	if (!head || !record) {
 		return ''
 	}
-	return filledLine(wordsIn(head, locale).trailCurrent, record, locale)
+	const words = wordsIn(head, locale)
+	return filledLine(
+		words.trailCurrent,
+		labelled(record, words.valueLabels),
+		locale,
+	)
 }
