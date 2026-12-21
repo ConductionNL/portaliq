@@ -193,6 +193,7 @@ leaves the page, MUST no longer count.
 - GIVEN Mijn gegevens with shillinq's Contact card offering `contactEdit`
 - WHEN Wilma presses "Gegevens wijzigen" beside the heading
 - THEN the Contact card's edit form opens with her telephone and "Liefst bereikbaar"
+- @e2e exclude covered by tests/details-change-button.spec.mjs 'My details shows the button only while a card offers its change, and it opens that card' and 'a detail card registers its offered change with the page and opens its own form' (node)
 
 #### Scenario: No card offers a change
 - GIVEN My details whose cards offer no update action, or a record read under a mandate
@@ -498,10 +499,12 @@ vanuit de lijst nog doen."; the page's lists SHALL reload either way.
 #### Scenario: Fenna hands in her leesverslag
 - **WHEN** Fenna fills in the hand-in form on Mijn Zuiddrecht and presses "Inleveren"
 - **THEN** the submission is created and handed in, and "Je inleveringen" shows it as Ingeleverd
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'the submit button creates the record and runs the follow-up on it' and 'runFollowUp forwards the row action on the new record through its collection' (node); the Ingeleverd status in the list is learniq's row
 
 #### Scenario: Handing in is refused
 - **WHEN** the follow-up answers with a refusal
 - **THEN** the draft stays and the form says the next step did not go through
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'a follow-up that does not go through keeps the record and says so' (node)
 
 ### Requirement: A form whose create has a follow-up offers a second button that only saves
 
@@ -512,6 +515,7 @@ under the buttons. On a form with steps both SHALL show on the review only.
 #### Scenario: Fenna keeps a concept
 - **WHEN** Fenna presses "Bewaren als concept"
 - **THEN** the submission is created as a draft and nothing is handed in
+- @e2e exclude covered by tests/create-action-follow-up.spec.mjs 'the second button creates the record only' (node)
 
 ### Requirement: An action field may be one tick
 
