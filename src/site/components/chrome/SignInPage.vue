@@ -618,10 +618,8 @@ export default {
 			if (!this.holdsHelp || !this.plainCard) {
 				return null
 			}
-			const card = this.routes[0]?.card
-			return card && card.title
-				? { title: card.title, text: card.text || '' }
-				: null
+			const card = this.routes[0].card || {}
+			return card.title ? { title: card.title, text: card.text } : null
 		},
 
 		/**
