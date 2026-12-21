@@ -168,6 +168,8 @@ export default {
 		'You wrote': 'U schreef',
 		'{name} wrote': '{name} schreef',
 		'The organisation wrote': 'De organisatie schreef',
+		You: 'U',
+		'The organisation': 'De organisatie',
 		Unread: 'Ongelezen',
 		// calendar-timetable-display
 		'Choose a day': 'Kies een dag',
@@ -451,6 +453,8 @@ export default {
 		'You wrote': 'You wrote',
 		'{name} wrote': '{name} wrote',
 		'The organisation wrote': 'The organisation wrote',
+		You: 'You',
+		'The organisation': 'The organisation',
 		Unread: 'Unread',
 		// calendar-timetable-display
 		'Choose a day': 'Choose a day',
@@ -730,6 +734,8 @@ export default {
 		'You wrote': 'Vous avez écrit',
 		'{name} wrote': '{name} a écrit',
 		'The organisation wrote': "L'organisation a écrit",
+		You: 'Vous',
+		'The organisation': "L'organisation",
 		Unread: 'Non lu',
 		'Choose a day': 'Choisissez un jour',
 		'Nothing on the timetable this day.': "Rien à l'emploi du temps ce jour-là.",
@@ -1019,6 +1025,8 @@ export default {
 		'You wrote': 'Sie schrieben',
 		'{name} wrote': '{name} schrieb',
 		'The organisation wrote': 'Die Organisation schrieb',
+		You: 'Sie',
+		'The organisation': 'Die Organisation',
 		Unread: 'Ungelesen',
 		'Choose a day': 'Wählen Sie einen Tag',
 		'Nothing on the timetable this day.':
