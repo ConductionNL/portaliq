@@ -12,7 +12,7 @@ import { test } from 'node:test'
 import {
 	asideNotesFor,
 	blockNoteFor,
-	footNotesFor,
+	notesAt,
 } from '../src/site/components/mijn/blockNotes.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -53,7 +53,9 @@ const NOTES = [
 ]
 
 test('foot notes are the foot notes for blocks on the page, in the portal order', () => {
-	const titles = footNotesFor(NOTES, WHERE, 'nl').map((note) => note.title)
+	const titles = notesAt(NOTES, { ...WHERE, locale: 'nl', place: 'foot' }).map(
+		(note) => note.title,
+	)
 	assert.deepEqual(titles, ['Storingen en onderhoud', 'Zelf oplossen'])
 })
 
@@ -75,12 +77,13 @@ test('a foot note is not drawn under its block', () => {
 })
 
 test('without notes there is no row', () => {
-	assert.deepEqual(footNotesFor(null, WHERE, 'nl'), [])
+	assert.deepEqual(notesAt(null, { ...WHERE, locale: 'nl', place: 'foot' }), [])
 })
 
 test('the page draws the row under its parts as cards', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /v-for="\(note, n\) in footNotes"/)
+	assert.match(page, /return this\.notesFoundBy\('foot'\)/)
 	assert.match(
 		page,
 		/\.pq-contribution-page__foot-notes \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(16rem, 1fr\)\)/,

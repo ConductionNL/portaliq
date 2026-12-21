@@ -1218,12 +1218,11 @@ import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	asideNotesFor,
 	blockNoteFor,
-	footNotesFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
+	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
@@ -1702,7 +1701,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
-			return this.notesFoundBy(asideNotesFor)
+			return this.notesFoundBy('aside')
 		},
 
 		/**
@@ -1714,7 +1713,7 @@ export default {
 		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
 		 */
 		footNotes() {
-			return this.notesFoundBy(footNotesFor)
+			return this.notesFoundBy('foot')
 		},
 
 		/**
@@ -2331,11 +2330,11 @@ export default {
 		 * the page), for the blocks on screen, counted over their rows and
 		 * filled from the open record.
 		 *
-		 * @param {(notes: Array<object>|null, where: object, locale: string) => Array<object>} finder asideNotesFor or footNotesFor.
+		 * @param {string} place `aside` for the side column, `foot` for the row under the page.
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
-		notesFoundBy(finder) {
+		notesFoundBy(place) {
 			const viewer = String(
 				this.session?.displayName || this.session?.name || '',
 			).trim()
@@ -2345,18 +2344,16 @@ export default {
 				(mandate) => mandate?.label || '',
 			)
 			return (
-				finder(
-					this.asideNoteSource,
-					{
-						app: this.currentContribution?.app || '',
-						blocks: this.visibleBlocks.map((item) => ({
-							type: item.block?.type || '',
-							collection:
-								item.collection?.id || item.block?.collection || '',
-						})),
-					},
-					this.lang,
-				)
+				notesAt(this.asideNoteSource, {
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection:
+							item.collection?.id || item.block?.collection || '',
+					})),
+					locale: this.lang,
+					place,
+				})
 					// A note counting the rows of its collection on the page ("Deze maand").
 					.map((note) =>
 						noteWithCounts(

@@ -235,42 +235,32 @@ function isOnPage(candidate, blocks) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function asideNotesFor(notes, where, locale) {
-	return placedNotesFor(notes, where, locale, 'aside')
+	return notesAt(notes, { ...where, locale, place: 'aside' })
 }
 
 /**
- * The portal's notes for the row of cards under the page's blocks
- * (`place: foot`, board commonground/PtTickets: "Storingen en onderhoud",
- * "Reactietijden" and "Zelf oplossen" under the ticket box), in the page
- * language and in the portal's order, matched to the blocks on the page as
- * side-column notes are.
+ * The portal's notes for one place on the page, in the page language and in
+ * the portal's order, matched to the blocks on the page by collection and,
+ * when the note says, block `type`: `place: aside` for the side column,
+ * `place: foot` for the row of cards under the page's blocks (board
+ * commonground/PtTickets: "Storingen en onderhoud", "Reactietijden" and
+ * "Zelf oplossen" under the ticket box).
  *
  * @param {Array<object>|null} notes The portal's `blockNotes`.
- * @param {{app?: string, blocks?: Array<{type: string, collection: string}>}} where The contributing app and the blocks on the page.
- * @param {string} locale The page language.
- * @return {Array<object>} The notes.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>, locale?: string, place?: string}} where The contributing app, the blocks on the page, the page language and the place (`aside` unless said).
+ * @return {Array<object>} The notes for that place.
  * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
  */
-export function footNotesFor(notes, where, locale) {
-	return placedNotesFor(notes, where, locale, 'foot')
-}
-
-/**
- * @param {Array<object>|null} notes The portal's `blockNotes`.
- * @param {{app?: string, blocks?: Array<{type: string, collection: string}>}} where The contributing app and the blocks on the page.
- * @param {string} locale The page language.
- * @param {string} place `aside` or `foot`.
- * @return {Array<object>} The notes for that place, in the page language.
- */
-function placedNotesFor(notes, where, locale, place) {
+export function notesAt(notes, where) {
 	if (!Array.isArray(notes)) {
 		return []
 	}
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
+	const place = where?.place || 'aside'
 	return notes
 		.filter((candidate) => isAsideNote(candidate, { blocks, app, place }))
-		.map((note) => noteIn(note, locale))
+		.map((note) => noteIn(note, where?.locale))
 		.filter((note) => note !== null)
 }
 
