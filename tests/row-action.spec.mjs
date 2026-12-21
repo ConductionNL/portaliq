@@ -290,7 +290,11 @@ test('running the action sends only the row and the action, then goes to the che
 			}
 		},
 	}
-	const outcome = await rowAction.runRowAction(api, { collection: salesInvoices, row: issued, action: pay })
+	const outcome = await rowAction.runRowAction(api, {
+		collection: salesInvoices,
+		row: issued,
+		action: pay,
+	})
 	assert.deepEqual(calls, [
 		{ collection: 'salesInvoices', rowId: 'inv-1', actionId: 'pay' },
 	])
@@ -308,14 +312,28 @@ test('running the action when online payment is off stays on the portal with a m
 			body: { status: 'deferred' },
 		}),
 	}
-	assert.deepEqual(await rowAction.runRowAction(api, { collection: salesInvoices, row: issued, action: pay }), {
-		redirect: null,
-		messageKey: 'This is not available right now. Try again later.',
-	})
-	assert.deepEqual(await rowAction.runRowAction(api, { collection: salesInvoices, row: {}, action: pay }), {
-		redirect: null,
-		messageKey: 'This is not available right now. Try again later.',
-	})
+	assert.deepEqual(
+		await rowAction.runRowAction(api, {
+			collection: salesInvoices,
+			row: issued,
+			action: pay,
+		}),
+		{
+			redirect: null,
+			messageKey: 'This is not available right now. Try again later.',
+		},
+	)
+	assert.deepEqual(
+		await rowAction.runRowAction(api, {
+			collection: salesInvoices,
+			row: {},
+			action: pay,
+		}),
+		{
+			redirect: null,
+			messageKey: 'This is not available right now. Try again later.',
+		},
+	)
 })
 
 test('rowNotice reads the declared field only', () => {
@@ -611,4 +629,58 @@ test('an action block takes the action the page resolved and reports the write a
 		'note',
 		'the written schema goes back to the page',
 	)
+})
+
+test('an action attached to the collection forwards with the app that answers it (board conduction/PtTicket)', async () => {
+	const calls = []
+	const api = {
+		async forwardRowAction(
+			collection,
+			rowId,
+			actionId,
+			answers = {},
+			actionApp = '',
+		) {
+			calls.push({
+				collection: collection.id,
+				rowId,
+				actionId,
+				answers,
+				actionApp,
+			})
+			return { ok: true, status: 200, body: {} }
+		},
+	}
+	const resolve = {
+		id: 'resolveRequest',
+		actionApp: 'pipelinq',
+		label: 'Zet op opgelost',
+	}
+	await rowAction.runRowAction(api, {
+		collection: { id: 'clientRequests' },
+		row: { id: 't1' },
+		action: resolve,
+	})
+	// An own row action still forwards without an app.
+	await rowAction.runRowAction(api, {
+		collection: salesInvoices,
+		row: issued,
+		action: pay,
+	})
+	assert.deepEqual(calls, [
+		{
+			collection: 'clientRequests',
+			rowId: 't1',
+			actionId: 'resolveRequest',
+			answers: {},
+			actionApp: 'pipelinq',
+		},
+		{
+			collection: 'salesInvoices',
+			rowId: 'inv-1',
+			actionId: 'pay',
+			answers: {},
+			actionApp: '',
+		},
+	])
 })

@@ -23,8 +23,11 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	askBlockForRow,
 	askBlockOf,
+	conversationMoment,
+	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
+	senderOf,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
 import { mijnTranslator } from '../src/site/components/mijn/translator.js'
@@ -207,6 +210,47 @@ test('each message says who wrote it', () => {
 	assert.equal(writerOf(MESSAGES[0], nl), 'U schreef')
 	assert.equal(writerOf(MESSAGES[1], nl), 'Gemeente Zuiddrecht schreef')
 	assert.equal(writerOf({ fromResident: false }, nl), 'De organisatie schreef')
+})
+
+test('a conversation names the sender with initials and a short moment (board conduction/PtTicket)', () => {
+	assert.equal(initialsOf('Fatima el Idrissi'), 'FI')
+	assert.equal(initialsOf('Jules Bakker'), 'JB')
+	assert.equal(initialsOf('noor'), 'N')
+	assert.equal(initialsOf(''), '')
+	assert.equal(senderOf(MESSAGES[0], nl), 'J. Jansen', 'the own message names the resident when the app gives a name')
+	assert.equal(senderOf({ fromResident: true }, nl), 'U')
+	assert.equal(senderOf({ fromResident: false }, nl), 'De organisatie')
+	const now = new Date(2026, 11, 21, 10, 0)
+	assert.equal(conversationMoment(new Date(2026, 11, 9, 11, 20).toISOString(), { locale: 'nl', now }), '9 dec, 11:20')
+	assert.equal(conversationMoment(new Date(2026, 11, 20, 16, 12).toISOString(), { locale: 'nl', now }), 'Gisteren, 16:12')
+	assert.equal(conversationMoment(new Date(2025, 11, 9, 11, 20).toISOString(), { locale: 'nl', now }), '9 dec 2025, 11:20')
+	assert.equal(conversationMoment('', { now }), '')
+	assert.equal(conversationMoment('not a date', { now }), '')
+})
+
+test('a messages block with display conversation draws a card per message with mark, name and organisation', async () => {
+	const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
+		block: { type: 'messages', collection: 'mijnZaken', display: 'conversation', oldestFirst: true },
+		collection: ZAKEN,
+		record: { id: 'case-1' },
+		locale: 'nl',
+		initialAnswer: {
+			label: 'Berichten',
+			messages: [
+				{ id: 'o', body: 'Het blijft hangen.', receivedAt: '2026-12-09T10:20:00+00:00', fromResident: true, senderName: 'Fatima el Idrissi', senderOrganisation: 'Gemeente Zuiddrecht', read: true },
+				{ id: 'a', body: 'Ik zie het ook.', receivedAt: '2026-12-09T11:05:00+00:00', fromResident: false, senderName: 'Jules Bakker', senderOrganisation: 'Conduction support', read: true },
+			],
+		},
+	})
+
+	assert.equal((html.match(/class="pq-messages-block__turn/g) || []).length, 2)
+	assert.match(html, /pq-messages-block__turn--own/)
+	assert.match(html, />\s*FI\s*</)
+	assert.match(html, />\s*JB\s*</)
+	assert.match(html, /Gemeente Zuiddrecht/)
+	assert.match(html, /Conduction support/)
+	assert.ok(html.indexOf('Het blijft hangen.') < html.indexOf('Ik zie het ook.'), 'oldest first')
+	assert.doesNotMatch(html, /schreef/, 'no "U schreef" lines in a conversation')
 })
 
 test('the block renders the messages under the heading, newest first, the answer marked unread', async () => {

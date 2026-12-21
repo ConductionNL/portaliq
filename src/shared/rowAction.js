@@ -472,8 +472,22 @@ function refusedOutcome() {
  * @return {Promise<object>} The forward's answer.
  */
 function forwardRow(api, collection, rowId, action, { answers, upload }) {
-	return upload
-		? api.forwardRowAction(collection, rowId, action.id, answers, '', upload)
+	// An action attached to the collection names the app that answers it
+	// (`actionApp`, a record head's "Zet op opgelost"); the server proves the
+	// row through the collection's scope before that app hears of it.
+	const actionApp = typeof action.actionApp === 'string' ? action.actionApp : ''
+	if (upload) {
+		return api.forwardRowAction(
+			collection,
+			rowId,
+			action.id,
+			answers,
+			actionApp,
+			upload,
+		)
+	}
+	return actionApp
+		? api.forwardRowAction(collection, rowId, action.id, answers, actionApp)
 		: api.forwardRowAction(collection, rowId, action.id, answers)
 }
 
