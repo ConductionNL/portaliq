@@ -101,6 +101,7 @@
 			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
+		"logoInverseAsset": "example-sites/commonground-logo-light.svg",
 		"tokens": {
 			"--nldesign-website-own-people-initials-size": "44px",
 			"--nldesign-website-own-people-initials-radius": "0",
@@ -448,6 +449,8 @@
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
+					"logo": "inverse",
+					"wordmark": "Common Ground",
 					"title": "Mijn commonground.nu",
 					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
 					"items": [
@@ -497,6 +500,8 @@
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
+							"logo": "inverse",
+							"wordmark": "Common Ground",
 							"title": "Mijn commonground.nu",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
 							"items": [

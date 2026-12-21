@@ -6705,6 +6705,7 @@
                                             "motif": {"title": "Motif", "type": "string", "enum": ["hex-wave"], "description": "A moving pattern behind the panel's words: hex-wave draws the beating hex grid of the Conduction sign-in. Empty draws none."},
                                             "layout": {"title": "Panel layout", "type": "string", "enum": ["fullBleed"], "description": "fullBleed lets the panel's ground fill the whole sign-in page, with its words low on the left, the form card on the ground at the right and the set's light logo top left. Empty keeps the panel as one half of the page."},
                                             "wordmark": {"title": "Wordmark", "type": "string", "description": "The name the light logo top left reads, for screen readers, such as Conduction. Only with the fullBleed layout."},
+                                            "logo": {"title": "Panel logo", "type": "string", "enum": ["inverse"], "description": "inverse shows the portal's light logo at the top of the panel, as the commonground sign-in draws it. Empty shows none."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",
