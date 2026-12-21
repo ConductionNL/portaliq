@@ -140,11 +140,12 @@
 					:ref="`headButton-${button.key}`"
 					type="button"
 					class="utrecht-button"
-					:class="
+					:class="[
 						button.primary
 							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action'
-					"
+							: 'utrecht-button--secondary-action',
+						{ 'pq-record__run': button.row },
+					]"
 					:aria-expanded="
 						String(Boolean(headPick && headPick.key === button.key))
 					"

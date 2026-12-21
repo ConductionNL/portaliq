@@ -4772,7 +4772,12 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 		content: '‹ ';
 	}
 
-	.pq-site:has(.pq-site__header--designed) .pq-record__head .utrecht-button {
+	/* A head button that runs an action on the record itself (board
+	   conduction/PtTicket "Zet op opgelost") stays: nothing else on the page
+	   offers it. */
+	.pq-site:has(.pq-site__header--designed)
+		.pq-record__head
+		.utrecht-button:not(.pq-record__run) {
 		display: none;
 	}
 
