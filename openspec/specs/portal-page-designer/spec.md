@@ -126,6 +126,7 @@ The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor
 - **GIVEN** a visitor who may not edit
 - **WHEN** the editing context for a route is requested
 - **THEN** the response states only that editing is unavailable, and names no page identifier
+- @e2e exclude covered by CmsEditorControllerTest::testARefusalNamesNoPage (phpunit)
 
 ### Requirement: A page's widget grid MUST be editable by direct manipulation
 
