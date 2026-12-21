@@ -1059,6 +1059,13 @@
 						"label": "Contract en facturen",
 						"app": "pipelinq",
 						"collection": "clientContracts",
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						},
 						"fields": [
 							{
 								"field": "title",

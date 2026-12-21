@@ -33,6 +33,11 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Feiten (field, label, link)',
 		},
+		{
+			name: 'link',
+			kind: 'json',
+			label: 'Link naast de kop (label, labels, href)',
+		},
 	],
 	defaultSize: { gridWidth: 8, gridHeight: 3 },
 	scope: 'signedIn',

@@ -8,7 +8,7 @@ or the conduction/PtHome card (a row per app with version and state).
 ## What changes
 - `nlOwnApps` takes `display: "grid"`: the card's head (label, link) and empty text, then the apps as tiles
   (mark over name, no version or state), the lede line under the tiles. Columns, gap and name size are
-  theme tokens (`--nldesign-website-own-apps-grid-columns` default 4, `-grid-gap`, `-grid-name-font-size`);
+  theme tokens (`--nldesign-website-own-apps-grid-columns` default 4, `-grid-row-gap`, `-grid-column-gap`, `-grid-name-font-size`);
   the mark keeps the card's mark tokens. `card` and the plain list are unchanged.
 - mijn-commonground's Apps widget: `display: "grid"`, link "Beheren" / "Manage" to its environment page,
   an empty text in nl and en.

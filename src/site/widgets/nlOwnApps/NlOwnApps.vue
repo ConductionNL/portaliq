@@ -395,7 +395,8 @@ export default {
 		var(--nldesign-website-own-apps-grid-columns, 4),
 		minmax(0, 1fr)
 	);
-	gap: var(--nldesign-website-own-apps-grid-gap, 0.75rem 0.5rem);
+	row-gap: var(--nldesign-website-own-apps-grid-row-gap, 0.75rem);
+	column-gap: var(--nldesign-website-own-apps-grid-column-gap, 0.5rem);
 	padding-block-start: 0.75rem;
 }
 
