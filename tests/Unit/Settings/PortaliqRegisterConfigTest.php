@@ -454,12 +454,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
 		$this->assertSame(expected: ['below', 'aside', 'action'], actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['place']['enum']);
 		// 0.157.0 (portal 0.53.0): `recordHeads[].buttons`, head buttons that open a call to action of the page (board rijkshuisstijl/PtCase). Additive.
-		// 0.227.0 (portal 0.110.0): a head button may carry `href` in place of `action`, and a head an `eyebrow`
-		// (board commonground/PtEnvironment, record-head-link-buttons). Additive; only `label` stays required.
-		$headItem = self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties'];
-		$this->assertSame(expected: ['label'], actual: $headItem['buttons']['items']['required']);
-		$this->assertSame(expected: 300, actual: $headItem['buttons']['items']['properties']['href']['maxLength']);
-		$this->assertSame(expected: 'string', actual: $headItem['eyebrow']['type']);
+		$this->assertSame(expected: ['action', 'label'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['buttons']['items']['required']);
 		// 0.158.0 (portalFormBinding 0.10.0): `translations`, a form's words per language (form-in-reader-language). Additive.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portalFormBinding']['properties']['translations']['type']);
 		// 0.159.0 (portal 0.54.0): a blockLayout entry's `hidden`, `order` and `blockDisplay`, the displays of a `cases` block, and a note's `terms` display (board rijkshuisstijl/PtOverview). Additive; moved past development's 0.158.0 at merge time.
@@ -626,6 +621,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 'Log in'). Additive; unset, the button reads accountLabel.
 		$this->assertSame(expected: 'string', actual: $portalProps['accountLabels']['additionalProperties']['type']);
 		// 0.218.0 (portal 0.101.0): `hiddenFields`, `clientLink` and `authentication.secondStepTrust` (client-organisation-users, client-environment-status). Additive.
+		// 0.227.0 (portal 0.110.0): `authentication.signInPage.panel.holds` "help" (sign-in-panel-holds-help, board
+		// commonground/PtSignIn). Additive; unset, the card keeps its head and help. portal 0.109.0 was bumped on main
+		// without this pin, which left it red.
 		$this->assertSame(expected: '0.110.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
