@@ -533,6 +533,27 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
 
+test('a messages block may read as a conversation (board conduction/PtTicket)', () => {
+	const page = withBlockLayout(
+		{
+			id: 'ticket',
+			blocks: [
+				{ type: 'messages', collection: 'clientRequests' },
+				{ type: 'tasks', collection: 'vragenAanU' },
+			],
+		},
+		[
+			{ type: 'messages', collection: 'clientRequests', display: 'conversation', oldestFirst: true },
+			{ type: 'tasks', collection: 'vragenAanU', display: 'conversation' },
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, 'conversation')
+	assert.equal(page.blocks[0].oldestFirst, true)
+	assert.equal(page.blocks[1].display, undefined, 'conversation is a messages display only')
+})
+
 // board rijkshuisstijl/PtOverview draws the to-do card under the greeting
 // without a heading, its button white with an edge.
 test('a block may stand without its heading and a highlight button may be the secondary one', () => {
