@@ -4407,14 +4407,20 @@
                                     "properties": {
                                         "app": {
                                             "type": "string",
+                                            "title": "App",
+                                            "description": "The app whose collection holds the row, such as stackiq.",
                                             "pattern": "^[a-z][a-z0-9_]{0,63}$"
                                         },
                                         "collection": {
                                             "type": "string",
+                                            "title": "Collection",
+                                            "description": "The collection of that app the visitor's own first row comes from, such as clientEnvironments.",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                         },
                                         "field": {
                                             "type": "string",
+                                            "title": "Field",
+                                            "description": "The field of that row whose word the chip shows, such as supportTier.",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
                                         }
                                     }
