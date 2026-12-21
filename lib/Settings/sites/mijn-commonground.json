@@ -2076,10 +2076,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Wat wil je?",
+									"state": "current",
+									"text": "Zet in je aanvraag wat je wilt."
+								},
+								{
+									"label": "Controleren",
+									"state": "upcoming",
+									"text": "Je krijgt een voorstel in je ticket."
+								},
+								{
+									"label": "Bevestigd",
+									"state": "upcoming",
+									"text": "Na je akkoord zetten we het door."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -2090,7 +2118,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2148,7 +2176,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Liever eerst een offerte?",
-							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt.",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt, dan krijg je hem binnen een werkdag.",
 							"buttons": [
 								{
 									"label": "Naar je tickets",
@@ -2195,10 +2223,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "What do you want?",
+									"state": "current",
+									"text": "Say what you want in your request."
+								},
+								{
+									"label": "Check",
+									"state": "upcoming",
+									"text": "You get a proposal in your ticket."
+								},
+								{
+									"label": "Confirmed",
+									"state": "upcoming",
+									"text": "Once you agree, we make the change."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -2209,7 +2265,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2267,7 +2323,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Rather have a quote first?",
-							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote.",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote, and you get it within one working day.",
 							"buttons": [
 								{
 									"label": "To your tickets",
