@@ -1236,7 +1236,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine } from '../../lib/tableFoot.js'
+import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -2980,11 +2980,14 @@ export default {
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
 			// the count is said once (board conduction/PtTickets).
+			// The foot line's total stands for the collection's own sums, so a
+			// total is said once (board commonground/PtInvoices).
+			const summed = withoutSumsTheFootSays(shown, item.block.foot)
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
-				const { lead, ...rest } = shown
+				const { lead, ...rest } = summed
 				return rest
 			}
-			return shown
+			return summed
 		},
 
 		/**
