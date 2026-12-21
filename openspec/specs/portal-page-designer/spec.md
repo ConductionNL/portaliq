@@ -229,6 +229,7 @@ Every placed widget SHALL offer Configure and Remove in its bar. Configure SHALL
 - **GIVEN** a placed widget with key `text` and props `{text: 'Welkom'}`
 - **WHEN** the editor chooses Configure on it
 - **THEN** `CnWidgetSettingsModal` opens on the registry's form for `text` with content `{text: 'Welkom'}`, and saving it stores the form's content in `props`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a key with a shared form is configured through it' (node)
 
 #### Scenario: A public block without a form keeps its fields
 - **GIVEN** a placed `nlHeading` widget, whose meta lists fields and no dedicated form
@@ -487,11 +488,13 @@ Portaliq SHALL register every widget its public renderer mounts in nextcloud-vue
 - **GIVEN** a new widget added to the visitor's allow-list without a registration
 - **WHEN** the unit suite runs
 - **THEN** the parity test fails naming the widget key
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'a widget the visitor mounts without a description fails, named' and 'every key the visitor mounts is described, with all gallery fields' (node)
 
 #### Scenario: The visitor bundle registers nothing
 - **GIVEN** the production site build
 - **WHEN** `portaliq-site.js` is searched for the registration module
 - **THEN** it is not there, and it is in `portaliq-site-editor.js`
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'the registration is loaded by the editor and not by the visitor' (node; it also reads js/portaliq-site.js when a build is present)
 
 ### Requirement: A shared configuration MUST map onto the stored placement and back (REQ-PGW-002)
 
