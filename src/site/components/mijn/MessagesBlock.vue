@@ -32,6 +32,60 @@
 		<EmptyState
 			v-else-if="messages.length === 0"
 			:text="tr('There are no messages about this case yet.')" />
+		<ol
+			v-else-if="conversation"
+			class="pq-messages-block__list pq-messages-block__list--conversation"
+			data-testid="case-messages">
+			<li
+				v-for="(message, index) in messages"
+				:key="message.id || index"
+				class="pq-messages-block__turn"
+				:class="{
+					'pq-messages-block__turn--own': message.fromResident === true,
+				}"
+				data-testid="case-message">
+				<span class="pq-messages-block__mark" aria-hidden="true">
+					{{ initialsOf(message.senderName) }}
+				</span>
+				<div class="pq-messages-block__card">
+					<p class="utrecht-paragraph pq-messages-block__sender">
+						<strong class="pq-messages-block__name">{{
+							senderOf(message, tr)
+						}}</strong>
+						<span
+							v-if="message.senderOrganisation"
+							class="pq-messages-block__organisation">
+							{{ message.senderOrganisation }}
+						</span>
+						<time
+							v-if="momentOf(message.receivedAt)"
+							class="pq-messages-block__moment"
+							:datetime="message.receivedAt">
+							{{ momentOf(message.receivedAt) }}
+						</time>
+						<span
+							v-if="
+								message.fromResident !== true
+								&& message.read === false
+							"
+							class="pq-messages-block__unread"
+							data-testid="case-message-unread">
+							{{ tr('Unread') }}
+						</span>
+					</p>
+					<p
+						v-if="message.subject"
+						class="utrecht-paragraph pq-messages-block__subject">
+						<strong>{{ message.subject }}</strong>
+					</p>
+					<p
+						v-if="message.body"
+						class="utrecht-paragraph pq-messages-block__body">
+						{{ message.body }}
+					</p>
+				</div>
+			</li>
+		</ol>
 		<ol v-else class="pq-messages-block__list" data-testid="case-messages">
 			<li
 				v-for="(message, index) in messages"
@@ -74,7 +128,13 @@
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
-import { messagesInOrder, writerOf } from './caseMessages.js'
+import {
+	conversationMoment,
+	initialsOf,
+	messagesInOrder,
+	senderOf,
+	writerOf,
+} from './caseMessages.js'
 import { longDate } from './dates.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './translator.js'
@@ -157,6 +217,14 @@ export default {
 		messages() {
 			return messagesInOrder(this.answer?.messages, this.block?.oldestFirst)
 		},
+
+		/**
+		 * @return {boolean} True when the portal draws the block as a conversation: each message a card with its sender's mark, name, organisation and moment (board conduction/PtTicket).
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+		 */
+		conversation() {
+			return this.block?.display === 'conversation'
+		},
 	},
 
 	watch: {
@@ -194,6 +262,17 @@ export default {
 
 	methods: {
 		writerOf,
+		senderOf,
+		initialsOf,
+
+		/**
+		 * @param {string} value The moment.
+		 * @return {string} "9 dec, 11:20", "Gisteren, 16:12", or ''.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+		 */
+		momentOf(value) {
+			return conversationMoment(value, { locale: this.locale })
+		},
 
 		/**
 		 * @param {string} value The date.
@@ -252,6 +331,95 @@ export default {
 .pq-messages-block__unread {
 	font-weight: bold;
 	color: var(--utrecht-color-blue-35, var(--color-primary-element));
+}
+
+.pq-messages-block__list--conversation {
+	display: grid;
+	gap: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-messages-block__turn {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	gap: var(--utrecht-space-inline-md, 1rem);
+	align-items: start;
+}
+
+/* The mark's shape is a token: round by default, a portal may give its own
+   (--nldesign-website-messages-mark-shape, e.g. a hexagon polygon). */
+.pq-messages-block__mark {
+	display: grid;
+	place-items: center;
+	inline-size: 2.5rem;
+	block-size: 2.75rem;
+	clip-path: var(
+		--nldesign-website-messages-mark-shape,
+		ellipse(50% 46% at 50% 50%)
+	);
+	background-color: var(
+		--nldesign-website-messages-mark-background,
+		var(--utrecht-link-color, LinkText)
+	);
+	color: var(--nldesign-website-messages-mark-color, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.pq-messages-block__turn--own .pq-messages-block__mark {
+	background-color: var(
+		--nldesign-website-messages-own-mark-background,
+		color-mix(in srgb, CanvasText 10%, Canvas)
+	);
+	color: var(--nldesign-website-messages-own-mark-color, CanvasText);
+}
+
+.pq-messages-block__card {
+	padding: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-md, 1.25rem);
+	border: 1px solid
+		var(
+			--nldesign-website-messages-card-border-color,
+			color-mix(in srgb, CanvasText 14%, Canvas)
+		);
+	border-radius: var(--nldesign-website-messages-card-radius, 0.5rem);
+	background-color: var(--nldesign-website-messages-card-background, Canvas);
+}
+
+.pq-messages-block__turn--own .pq-messages-block__card {
+	background-color: var(
+		--nldesign-website-messages-own-card-background,
+		var(--nldesign-website-messages-card-background, Canvas)
+	);
+}
+
+.pq-messages-block__sender {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--utrecht-space-inline-xs, 0.375rem);
+	margin-block: 0 var(--utrecht-space-block-xs, 0.5rem);
+}
+
+.pq-messages-block__organisation {
+	color: var(--utrecht-color-grey-30, var(--color-text-maxcontrast));
+	font-size: 0.875em;
+}
+
+.pq-messages-block__moment {
+	margin-inline-start: auto;
+	color: var(--utrecht-color-grey-30, var(--color-text-maxcontrast));
+	font-family: var(--nldesign-website-messages-moment-font-family, inherit);
+	font-size: 0.8125em;
+}
+
+@media (max-width: 479px) {
+	.pq-messages-block__turn {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pq-messages-block__mark {
+		display: none;
+	}
 }
 
 .pq-messages-block__subject,

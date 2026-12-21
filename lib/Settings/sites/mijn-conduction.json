@@ -126,6 +126,9 @@
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
+			"--nldesign-website-messages-mark-shape": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-messages-moment-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-messages-own-card-background": "#f4f6fa",
 			"--pq-heading-eyebrow-mark-color": "#f36c21",
 			"--nldesign-website-account-greeting-eyebrow-font-family": "IBM Plex Mono, ui-monospace, monospace",
 			"--nldesign-website-account-greeting-eyebrow-font-size": "11px",
@@ -1248,6 +1251,7 @@
 				"collection": "clientRequests",
 				"app": "pipelinq",
 				"page": "organisationRequests",
+				"display": "conversation",
 				"askOpen": true,
 				"oldestFirst": true,
 				"askLabel": "Je antwoord",
@@ -1552,6 +1556,15 @@
 				"apartFields": [
 					"relations"
 				],
+				"fieldWords": {
+					"occurredAt": {
+						"label": "Gemeld",
+						"labels": {
+							"en": "Reported"
+						},
+						"render": "moment"
+					}
+				},
 				"place": "aside",
 				"omit": [
 					"title",

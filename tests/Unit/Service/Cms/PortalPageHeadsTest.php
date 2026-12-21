@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalHeadRows;
 use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 #[CoversClass(PortalPageHeads::class)]
+#[CoversClass(PortalHeadRows::class)]
 class PortalPageHeadsTest extends TestCase {
 
 
@@ -171,4 +173,126 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $out
 		);
 	}//end testButtonWithoutActionOpensARouteOfTheSite()
+
+
+	/**
+	 * A head keeps the own rows that fill it (at most three, each an app and a
+	 * collection id) and its filled title and lede, also per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+	 */
+	public function testRowsAndFilledWordsAreKept(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => ' € {valuePerInterval} per maand ',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => ' pipelinq ', 'collection' => 'clientOrganisation'],
+						['app' => 'Bad App', 'collection' => 'x'],
+						['app' => 'pipelinq', 'collection' => '../etc'],
+						'nope',
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'stackiq', 'collection' => 'clientEnvironments'],
+					],
+					'translations' => [
+						'en' => ['filledTitle' => '€ {valuePerInterval} a month'],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => '€ {valuePerInterval} per maand',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'translations' => ['en' => ['filledTitle' => '€ {valuePerInterval} a month']],
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => 'pipelinq', 'collection' => 'clientOrganisation'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testRowsAndFilledWordsAreKept()
+
+
+	/**
+	 * Rows that are no list keep nothing; a head with only rows still projects.
+	 *
+	 * @return void
+	 */
+	public function testRowsThatAreNoListAreLeftOut(): void {
+		$heads = new PortalPageHeads();
+		self::assertSame(expected: [], actual: $heads->project(heads: ['x' => ['rows' => 'pipelinq']]));
+		self::assertSame(
+			expected: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]],
+			actual: $heads->project(heads: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]])
+		);
+	}//end testRowsThatAreNoListAreLeftOut()
+
+
+	/**
+	 * A template may be a list tried in order, and a row may carry an every rule
+	 * (board commonground/PtInvoices "alles betaald"); half rules are left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+	 */
+	public function testTemplateListsAndEveryRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'inv' => [
+					'filledTitle' => [' € {valuePerInterval} per maand, {allPaid} ', '', 7, '€ {valuePerInterval} per maand', 'c', 'd'],
+					'filledLede'  => [],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid', ' ', 3],
+								'as'     => 'allPaid',
+								'word'   => ' alles betaald ',
+								'words'  => ['en' => 'all paid', 0 => 'x', 'de' => ' '],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'bad field', 'values' => ['a'], 'as' => 'x', 'word' => 'w']],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'state', 'values' => [], 'as' => 'x', 'word' => 'w']],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'inv' => [
+					'filledTitle' => ['€ {valuePerInterval} per maand, {allPaid}', '€ {valuePerInterval} per maand', 'c'],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid'],
+								'as'     => 'allPaid',
+								'word'   => 'alles betaald',
+								'words'  => ['en' => 'all paid'],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testTemplateListsAndEveryRules()
 }//end class

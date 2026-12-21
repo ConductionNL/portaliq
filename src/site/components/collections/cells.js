@@ -390,6 +390,7 @@ const FORMAT_RENDERS = Object.freeze({
 	address: 'address',
 	iban: 'iban',
 	date: 'date',
+	moment: 'moment',
 })
 
 /**
@@ -911,6 +912,7 @@ const RENDERED = {
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	month: (value, { locale }) => monthOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
+	moment: (value, { locale }) => wordedMoment(value, { locale }),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
 	address: (value) => addressLine(value),
 	iban: (value) => ibanGroups(value),
@@ -1047,6 +1049,64 @@ function dayAndMonth(date, reading) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(reading.locale, options)
+}
+
+/**
+ * A moment in words with its time, as a record's details read when it was
+ * reported (board conduction/PtTicket "Gemeld 9 december, 11:20"): the day
+ * and month, the year only when it is not this year, then the time.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function wordedMoment(value, reading) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		const given = readingOf(reading)
+		const time = date.toLocaleTimeString(given.locale || undefined, {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
+		return `${dayAndMonth(date, given)}, ${time}`
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * Detail fields with a block's own words over them: per field its label and
+ * its render (blockLayout `fieldWords`, board conduction/PtTicket reads the
+ * app's "Ingediend 18-12-2026" as "Gemeld 9 december, 11:20").
+ *
+ * @param {Array<object>} fields The fields as the collection words them (`detailFields`).
+ * @param {Record<string, {label?: string, render?: string}>} words The block's words per field.
+ * @return {Array<object>} The fields.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function fieldsWorded(fields, words) {
+	if (!words || typeof words !== 'object') {
+		return fields
+	}
+	return fields.map((field) => {
+		const own = Object.hasOwn(words, field.field) ? words[field.field] : null
+		if (!own) {
+			return field
+		}
+		return {
+			...field,
+			...(typeof own.label === 'string' && own.label.trim() !== ''
+				? { label: own.label.trim() }
+				: {}),
+			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
+				? { render: own.render }
+				: {}),
+		}
+	})
 }
 
 /**
