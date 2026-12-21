@@ -4337,6 +4337,7 @@ not hold.
 - **WHEN** Fatima opens Tickets and chooses "OpenCatalogi" under "Alle apps"
 - **THEN** the table shows only her OpenCatalogi tickets, and "Prioriteit" still offers every priority her tickets hold
 - **AND** choosing "Alle apps" again shows every ticket of the chosen tab
+- @e2e exclude covered by tests/table-filters.spec.mjs 'a chosen value narrows the rows; every filter counts, an empty choice keeps all' (node)
 
 ### Requirement: A collection table may offer an export of its rows
 
@@ -4927,6 +4928,7 @@ be dropped.
 #### Scenario: Another portal draws large figures
 - GIVEN zuiddrecht's portal, whose notes set no `figureDisplay`
 - THEN its figures draw large, as before
+- @e2e exclude covered by tests/note-figure-bar.spec.mjs 'a note without figureDisplay draws its figure as before' (node)
 
 ### Requirement: A portal may leave fields out of a detail block
 A portal's `blockLayout` entry for a `detail` block MAY carry `omit`, a list of at most 20 field names. The site SHALL
@@ -5038,6 +5040,7 @@ set's tint note type. A note without `tone`, or with `plain`, SHALL draw as befo
 #### Scenario: Another portal draws its notes off the tint
 - GIVEN zuiddrecht's portal, whose notes set no `tone`
 - THEN its notes draw as before
+- @e2e exclude covered by tests/note-tint-tone.spec.mjs 'without tone, or with another value, a note is plain' (node)
 
 ### Requirement: A published page grid MUST take the place of blockLayout for its page (REQ-MPG-008)
 
@@ -5102,6 +5105,7 @@ without a name SHALL draw nothing.
 - **GIVEN** the same column
 - **WHEN** a row has no handler
 - **THEN** the cell is empty
+- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell draws the initials beside the name, hidden from assistive technology' (node)
 
 ### Requirement: A field config may read a moment as a date
 
@@ -5205,6 +5209,7 @@ number. A malformed `mean` SHALL leave the count out.
 - **AND** two tickets of this month rated 5 and 4.6 and one not rated
 - **WHEN** a contact opens the ticket list in Dutch
 - **THEN** the note reads "Tevredenheid" over "4,8"
+- @e2e exclude covered by tests/aside-note-counts.spec.mjs "a mean count reads the mean of this month's numbers with one decimal, in the page language" (node)
 
 #### Scenario: Nothing rated yet
 
@@ -5261,6 +5266,7 @@ language.
 - **WHEN** a contact opens the ticket list on mijn-conduction in Dutch (board conduction/PtTickets)
 - **THEN** the "Laatste update" cell reads "Vandaag 09:40"
 - **AND** the row the page receives carries `@self` with `id`, `uuid` and `updated` only
+- @e2e exclude covered by tests/last-update-column.spec.mjs 'a recent moment reads as today, yesterday or its day and month' (node)
 
 #### Scenario: Another envelope member is not kept
 
