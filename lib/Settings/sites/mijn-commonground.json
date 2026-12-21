@@ -519,11 +519,12 @@
 			"signInPage": {
 				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
 					"logo": "inverse",
+					"holds": "help",
 					"wordmark": "Common Ground",
 					"title": "Mijn commonground.nu",
 					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
@@ -570,11 +571,12 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your e-mail address and your account's password.",
+						"intro": "For DAWO users.",
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
 							"logo": "inverse",
+							"holds": "help",
 							"wordmark": "Common Ground",
 							"title": "Mijn commonground.nu",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
