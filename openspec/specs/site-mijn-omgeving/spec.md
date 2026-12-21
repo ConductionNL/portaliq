@@ -273,6 +273,7 @@ A case card on Mijn zaken SHALL link to the case itself: the address is the case
 - GIVEN Sanne opened "Dakkapel Lindelaan 14" from Mijn zaken
 - WHEN she reloads the page, or sends the address to herself and opens it after signing in
 - THEN the address ends in the case's id and the case opens again, not the list of cases
+- @e2e exclude covered by tests/case-opens-on-its-route.spec.mjs 'opened from its route, the page chooses that case in the list it shows' (node)
 
 ### Requirement: The header menu bar may run edge to edge
 A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-padding-inline`,

@@ -52,6 +52,7 @@ Each message in the inbox list MUST link to its own page at `/mijn/<inbox page>/
 - GIVEN the endpoint answered 404
 - WHEN the message page renders
 - THEN it reads "Dit bericht bestaat niet of is niet voor u." with the back link
+- @e2e exclude covered by tests/site-message-page.spec.mjs 'a message that is not theirs reads the same as one that does not exist' (node)
 
 ### Requirement: Opening an unread message MUST mark it read (REQ-ROM-003)
 
@@ -66,6 +67,7 @@ When the page shows an unread message, the site MUST mark it read through the ex
 - GIVEN a message with `readReceiptRequested: true`, not read yet
 - WHEN Sanne opens its page at 09.14
 - THEN `readAt` holds 09.14, and opening it again at 11.02 leaves `readAt` at 09.14
+- @e2e exclude covered by ContributionControllerTest::testMarkReadKeepsTheFirstReadMoment (phpunit)
 
 ### Requirement: The page MUST show the message's details, text and record as drawn (REQ-ROM-004)
 
@@ -100,6 +102,7 @@ For a collection that declares `filesDownload`, the page MUST list each attached
 - WHEN Sanne opens the message
 - THEN "Bijlagen" lists "Besluit Woo-verzoek 2026-0082.pdf, PDF · 412 kB" and "Inventarislijst.pdf, PDF · 86 kB"
 - AND choosing the first downloads it
+- @e2e exclude covered by tests/site-message-page.spec.mjs 'the page shows the decision as drawn: header, case card, details, text and both attachments' and tests/inbox-attachments.spec.mjs 'pressing a file downloads it with the message id and its collection' (node)
 
 #### Scenario: A collection without downloads
 - GIVEN a message from a collection that does not declare `filesDownload`
@@ -119,6 +122,7 @@ The page MUST show the reply form of REQ-IRA-001 below the message when the coll
 - GIVEN a handler's message from a collection that declares its reply action
 - WHEN the resident opens it
 - THEN the reply form shows below the message, and a sent reply lands on the message's case
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'the inbox page offers the reply under a message' (node) and InboxReplyTest::testReplyCarriesTheCaseFromTheMessage (phpunit)
 
 ### Requirement: A message may name the record it is about by a field
 

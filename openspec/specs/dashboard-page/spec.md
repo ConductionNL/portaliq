@@ -111,7 +111,9 @@ The app page SHALL carry the signed-in user's stored preferences as `user_prefer
 - **WHEN** an administrator opens `/index.php/apps/portaliq/`
 - **THEN** the page SHALL carry `user_preferences` and `setup_status`
 - **AND** the page SHALL NOT request `/api/preferences/cn_saved_view_menu` or `/api/setup/status`
+- @e2e exclude covered by DashboardControllerTest::testAnAdministratorsPageCarriesPreferencesAndSetupStatus (phpunit)
 
 #### Scenario: a staff member who is not an administrator
 - **WHEN** a staff member who is not an administrator opens the app
 - **THEN** the page SHALL carry `user_preferences` and no `setup_status`
+- @e2e exclude covered by DashboardControllerTest::testAStaffMembersPageCarriesPreferencesAndNoSetupStatus (phpunit)

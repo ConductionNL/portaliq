@@ -32,6 +32,7 @@ accepted; a withdrawn invitation SHALL admit nobody.
 - **GIVEN** an invitation that was sent and not accepted
 - **WHEN** a clerk chooses "Withdraw invitation" and the invitee then follows the link
 - **THEN** the list shows the invitation as withdrawn and the invitee reads "Deze uitnodiging is niet meer geldig." (board PtInvitations)
+- @e2e exclude covered by PortalInvitationServiceTest::testAWithdrawnInvitationAdmitsNobody (phpunit) and tests/ways-in-screens.spec.mjs 'a withdrawn invitation reads "Deze uitnodiging is niet meer geldig." for the invitee' (node)
 
 ### Requirement: Staff issue and withdraw accounts through the validated actions (REQ-ISA-003)
 
@@ -93,6 +94,7 @@ A clerk holding `portal.provision` SHALL be able to send an invitation that is s
 - **THEN** ans@example.org receives a new link valid for a week
 - **AND** the link from the first mail admits nobody
 - **AND** the clerk reads "Uitnodiging opnieuw verstuurd naar ans@example.org" with the new date
+- @e2e exclude covered by PortalInvitationServiceTest::testResendingReplacesTheSecretAndRestartsTheWindow (phpunit) and tests/invitation-resend.spec.mjs 'sending again posts the resend route with the row organisation and never shows the secret' (node)
 
 #### Scenario: Already accepted
 - **WHEN** a clerk sends an accepted invitation again
@@ -112,6 +114,7 @@ Staff who may manage portal accounts SHALL be able to withdraw an account that i
 - **GIVEN** a pending portal account issued to the wrong e-mail address
 - **WHEN** a staff member chooses "Withdraw this account" and gives the reason "wrong address"
 - **THEN** the account is withdrawn with that reason, and its activation link answers that it no longer works
+- @e2e exclude covered by PortalAccountAdminControllerTest::testWithdrawingAPendingAccountSaysItIsVoid (phpunit) and tests/staff-account-screens.spec.mjs 'only a pending account offers withdrawal, and withdrawing needs a reason' (node)
 @e2e tests/e2e/identity-staff-account-screens.spec.ts (unit: tests/Unit/Controller/PortalAccountAdminControllerTest.php; the link refusal: PortalAccountLookup skips void rows)
 
 #### Scenario: An active account offers no withdraw

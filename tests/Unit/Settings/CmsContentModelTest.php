@@ -106,7 +106,8 @@ class CmsContentModelTest extends TestCase {
 
 	public function testThePortalDeclaresWhatARendererNeeds(): void {
 		$props = array_keys((array)self::$schemas['portal']->properties);
-		foreach (['title', 'domains', 'locales', 'status', 'theme'] as $key) {
+		// The name is the portal's `title`; the theme reference is `theme`.
+		foreach (['title', 'logo', 'theme', 'domains', 'authentication', 'locales', 'status'] as $key) {
 			$this->assertContains($key, $props, 'portal declares ' . $key);
 		}
 	}//end testThePortalDeclaresWhatARendererNeeds()

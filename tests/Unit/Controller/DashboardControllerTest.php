@@ -24,10 +24,12 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\DashboardController;
 use OCA\Portaliq\Controller\PreferencesController;
+use OCA\Portaliq\Controller\SetupController;
 use OCA\Portaliq\Service\PageBootState;
 use OCA\Portaliq\Service\AdminMenuAccess;
 use OCA\Portaliq\Service\Identity\NextcloudRegistrationDoor;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -294,4 +296,77 @@ class DashboardControllerTest extends TestCase {
 		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
 		$this->assertNull($lazy['walkthrough_preferences']());
 	}//end testAFailedPreferencesReadCarriesNoPreferences()
+	/**
+	 * The lazy initial state the page carries for one reader: an administrator
+	 * or a staff member who is not one, with one stored preference and a setup
+	 * controller that answers a status document.
+	 *
+	 * @param bool $admin Whether the reader is an administrator.
+	 *
+	 * @return array<string, \Closure> Key to the lazy value.
+	 */
+	private function bootStateFor(bool $admin): array {
+		$lazy  = [];
+		$state = $this->createMock(IInitialState::class);
+		$state->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$access = $this->createMock(AdminMenuAccess::class);
+		$access->method('isStaff')->willReturn(true);
+		$access->method('forCurrentUser')->willReturn(['admin' => $admin, 'pages' => $admin, 'accounts' => $admin, 'accessRequests' => $admin]);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('medewerker');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserKeys')->willReturn(['pref_cn_saved_view_menu']);
+		$config->method('getUserValue')->willReturn('["mijn-lijst"]');
+		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
+		$setup       = $this->createMock(SetupController::class);
+		$setup->method('status')->willReturn(new JSONResponse(['configured' => true]));
+
+		(new DashboardController(
+			request: $this->createMock(IRequest::class),
+			access: $access,
+			initialState: $state,
+			bootState: new PageBootState(preferences: $preferences, setup: $setup)
+		))->page();
+
+		return $lazy;
+	}//end bootStateFor()
+
+	/**
+	 * An administrator's page carries the stored preferences and the setup
+	 * status, so the shell asks neither `GET /api/preferences/{key}` nor
+	 * `GET /api/setup/status`.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page-req-dash-004
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesPreferencesAndSetupStatus(): void {
+		$lazy = $this->bootStateFor(admin: true);
+
+		$this->assertArrayHasKey('user_preferences', $lazy);
+		$this->assertSame('["mijn-lijst"]', $lazy['user_preferences']()['values']->cn_saved_view_menu);
+		$this->assertArrayHasKey('setup_status', $lazy);
+		$this->assertSame(['configured' => true], $lazy['setup_status']());
+	}//end testAnAdministratorsPageCarriesPreferencesAndSetupStatus()
+
+	/**
+	 * A staff member who is not an administrator gets the preferences and no
+	 * setup status.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page-req-dash-004
+	 *
+	 * @return void
+	 */
+	public function testAStaffMembersPageCarriesPreferencesAndNoSetupStatus(): void {
+		$lazy = $this->bootStateFor(admin: false);
+
+		$this->assertSame('["mijn-lijst"]', $lazy['user_preferences']()['values']->cn_saved_view_menu);
+		$this->assertNull($lazy['setup_status']());
+	}//end testAStaffMembersPageCarriesPreferencesAndNoSetupStatus()
 }//end class

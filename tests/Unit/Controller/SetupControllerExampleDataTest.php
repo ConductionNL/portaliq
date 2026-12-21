@@ -101,6 +101,11 @@ class SetupControllerExampleDataTest extends TestCase {
 		$this->assertSame('site:zuiddrecht', $this->written['demo_dataset']);
 	}
 
+	/**
+	 * Without OpenRegister nothing is written and the pick is not recorded.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-openregister-is-missing
+	 */
 	public function testASiteWithoutOpenRegisterRecordsNothing(): void {
 		$this->siteInstaller->method('install')->willReturn(['available' => false]);
 

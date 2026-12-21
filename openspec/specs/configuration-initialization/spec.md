@@ -67,6 +67,7 @@ appears in Nextcloud's occ repair output.
 - WHEN Nextcloud enumerates repair steps
 - THEN `InitializeSettings::getName()` MUST return a non-empty string identifying this step
 - AND the name MUST mention the app and what the step does ("Initialize Portaliq register and schemas via ConfigurationService" or equivalent after substitution)
+- @e2e exclude covered by InitializeSettingsTest::testTheStepNamesItselfAfterThisAppAndWhatItDoes (phpunit)
 
 ### Requirement: Import configuration on install / upgrade (REQ-INIT-002)
 
@@ -88,6 +89,7 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - THEN the step MUST detect the unavailability via `SettingsService::isOpenRegisterAvailable()`
 - AND it MUST write a warning to `IOutput` and to the logger
 - AND it MUST return normally (no exception) so that subsequent repair steps can run
+- @e2e exclude covered by InitializeSettingsTest::testMissingOpenRegisterWarnsOnBothChannelsAndReturnsNormally (phpunit)
 
 #### Scenario: ConfigurationService throws
 
@@ -97,3 +99,4 @@ The system MUST, when the repair step runs, invoke `SettingsService::loadConfigu
 - AND it MUST log the exception with full context (`$logger->error(message, ['exception' => $e])`)
 - AND it MUST write a user-visible warning to `IOutput`
 - AND the repair step MUST return normally (the surrounding repair pass keeps running)
+- @e2e exclude covered by InitializeSettingsTest::testAThrowingImportIsCaughtLoggedAndDoesNotAbortTheRepairPass and testAThrowingImportLogsTheThrowableInstanceNotItsMessage (phpunit)
