@@ -875,3 +875,16 @@ test('a detail block carries its own words per value onto the card', async () =>
 	assert.equal(fieldValueLabels(worded, 'priority').normal, 'Normaal')
 	assert.equal(fieldValueLabels(collection, 'priority').high, 'Hoog')
 })
+
+test('a table filter offers the block\'s own words per value', async () => {
+	const { filterChoices } = await import('../src/site/lib/tableFilters.js')
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const rows = [{ priority: 'normal' }, { priority: 'high' }]
+	const worded = valueLabelsWorded(collection, { priority: { high: 'P2', normal: 'P3' } })
+	assert.deepEqual(filterChoices({ field: 'priority' }, { rows, collection: worded, locale: 'nl' }), [
+		{ value: 'high', text: 'P2' },
+		{ value: 'normal', text: 'P3' },
+	])
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /filterChoicesOf\(item, filter\) \{\s*return filterChoices\(filter, \{\s*rows: this\.rowsOf\(item\),\s*collection: valueLabelsWorded\(/)
+})

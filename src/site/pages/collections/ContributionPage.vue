@@ -3568,17 +3568,24 @@ export default {
 		},
 
 		/**
-		 * The values a choice filter offers: those the table's rows hold.
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
 		 *
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
 				rows: this.rowsOf(item),
-				collection: item.collection,
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
 				locale: this.lang,
 			})
 		},
