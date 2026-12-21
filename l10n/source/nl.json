@@ -1,5 +1,8 @@
 {
     "translations": {
+        "The app whose collection holds the visitor's own row, such as stackiq.": "De app waarvan de collectie de eigen rij van de bezoeker bevat, zoals stackiq.",
+        "The collection of that app the chip reads its first own row from.": "De collectie van die app waaruit de chip de eerste eigen rij leest.",
+        "The field of that row whose value the chip shows.": "Het veld van die rij waarvan de chip de waarde toont.",
         "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.": "Een berichtenblok toont het gesprek met het oudste bericht eerst, zodat het van boven naar beneden leest met het antwoordformulier eronder (board conduction/PtTicket). Zonder deze instelling staat het nieuwste bericht bovenaan.",
         "Badge fields": "Badgevelden",
         "Badge labels": "Badgelabels",

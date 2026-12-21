@@ -4406,14 +4406,20 @@
                                     ],
                                     "properties": {
                                         "app": {
+                                            "title": "App",
+                                            "description": "The app whose collection holds the visitor's own row, such as stackiq.",
                                             "type": "string",
                                             "pattern": "^[a-z][a-z0-9_]{0,63}$"
                                         },
                                         "collection": {
+                                            "title": "Collection",
+                                            "description": "The collection of that app the chip reads its first own row from.",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                         },
                                         "field": {
+                                            "title": "Field",
+                                            "description": "The field of that row whose value the chip shows.",
                                             "type": "string",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
                                         }

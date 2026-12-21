@@ -1,5 +1,8 @@
 {
     "translations": {
+        "The app whose collection holds the visitor's own row, such as stackiq.": "The app whose collection holds the visitor's own row, such as stackiq.",
+        "The collection of that app the chip reads its first own row from.": "The collection of that app the chip reads its first own row from.",
+        "The field of that row whose value the chip shows.": "The field of that row whose value the chip shows.",
         "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.",
         "Badge fields": "Badge fields",
         "Badge labels": "Badge labels",
