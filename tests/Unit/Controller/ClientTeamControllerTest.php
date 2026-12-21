@@ -156,6 +156,26 @@ class ClientTeamControllerTest extends TestCase {
 		$this->assertSame(401, $this->controller->withdraw('m1')->getStatus());
 	}
 
+	public function testListAndInviteWithoutABearerAreUnauthorised(): void {
+		$this->session->method('resolveFromBearer')->willReturn(null);
+
+		$list   = $this->controller->list();
+		$invite = $this->controller->invite('new@example.org', 'member');
+
+		$this->assertSame([401, ['authenticated' => false]], [$list->getStatus(), $list->getData()]);
+		$this->assertSame([401, ['authenticated' => false]], [$invite->getStatus(), $invite->getData()]);
+	}//end testListAndInviteWithoutABearerAreUnauthorised()
+
+	public function testASessionWhoseAccountIsGoneIsForbidden(): void {
+		$this->session->method('resolveFromBearer')->willReturn(['subjectRef' => 'ghost', 'organisation' => 'conduction']);
+		$this->accounts->method('findBySubjectRef')->willReturn(null);
+		$this->roster->expects($this->never())->method('team');
+
+		$this->assertSame(403, $this->controller->list()->getStatus());
+		$this->assertSame(403, $this->controller->invite('new@example.org', 'member')->getStatus());
+		$this->assertSame(403, $this->controller->withdraw('m1')->getStatus());
+	}//end testASessionWhoseAccountIsGoneIsForbidden()
+
 	public function testAnAdministratorInvitesAColleagueAndTheSecretIsMailed(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);
