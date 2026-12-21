@@ -255,6 +255,27 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertNull(actual: $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: self::ACCOUNT)['clientId']);
 	}//end testAReadThatFailsLinksNothing()
 
+	public function testClaimsThatCannotBeWrittenLeaveTheAccountAsItWasAndAreLogged(): void {
+		$rows = [['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht']];
+
+		$throwing = $this->createMock(PortalAccountServiceInterface::class);
+		$throwing->method('setClaims')->willThrowException(new RuntimeException('write failed'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq could not write the client claims');
+		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $throwing, records: $this->noRecords(), logger: $logger);
+		$this->assertSame(expected: self::ACCOUNT, actual: $link->refresh(portal: self::PORTAL, account: self::ACCOUNT));
+
+		$refusing = $this->createMock(PortalAccountServiceInterface::class);
+		$refusing->method('setClaims')->willReturn(false);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Portaliq could not store the client claims on the account',
+			['portal' => 'mijn-conduction']
+		);
+		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $refusing, records: $this->noRecords(), logger: $logger);
+		$this->assertSame(expected: self::ACCOUNT, actual: $link->refresh(portal: self::PORTAL, account: self::ACCOUNT));
+	}//end testClaimsThatCannotBeWrittenLeaveTheAccountAsItWasAndAreLogged()
+
 	public function testAPortalWithoutALinkLeavesTheAccountAlone(): void {
 		$accounts = $this->createMock(PortalAccountServiceInterface::class);
 		$accounts->expects($this->never())->method('setClaims');
