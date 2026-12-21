@@ -116,7 +116,11 @@
 						:key="column.field"
 						scope="col"
 						role="columnheader"
-						class="utrecht-table__header-cell">
+						class="utrecht-table__header-cell"
+						:class="{
+							'utrecht-table__header-cell--numeric-column':
+								isAmount(column),
+						}">
 						{{ column.label }}
 					</th>
 					<th
@@ -156,6 +160,8 @@
 							'pq-collection-table__cell--moment':
 								column.render === 'date'
 								|| column.render === 'datetime',
+							'utrecht-table__cell--numeric-column utrecht-table__cell--numeric-data':
+								isAmount(column),
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"
@@ -473,6 +479,19 @@ export default {
 
 		keyOf(row, index) {
 			return rowIdOf(row) || `row-${index}`
+		},
+
+		/**
+		 * Whether a column holds amounts (`render: currency`): its cells and its
+		 * heading stand right, in figures of one width, so the amounts line up
+		 * (board commonground/PtInvoices "Bedrag (zonder btw)").
+		 *
+		 * @param {object} column The column.
+		 * @return {boolean} Whether it holds amounts.
+		 * @spec openspec/changes/table-amounts-right/specs/portal-contribution-contract/spec.md#requirement-a-table-column-of-amounts-stands-right
+		 */
+		isAmount(column) {
+			return column?.render === 'currency'
 		},
 
 		isCurrent(row) {
@@ -861,6 +880,18 @@ export default {
 	font-size: 0.875rem;
 }
 
+/* Amounts stand right in figures of one width, so they line up under their
+   heading (board commonground/PtInvoices). */
+.pq-collection-table .utrecht-table__header-cell--numeric-column,
+.pq-collection-table .utrecht-table__cell--numeric-column {
+	text-align: end;
+	white-space: nowrap;
+}
+
+.pq-collection-table .utrecht-table__cell--numeric-data {
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")
    in a narrow column. */
 .pq-collection-table .utrecht-table__cell.pq-collection-table__cell--moment {
@@ -926,6 +957,11 @@ export default {
 
 	.pq-collection-table .utrecht-table__cell:empty {
 		display: none;
+	}
+
+	/* As label-and-value rows an amount reads after its label, at the start. */
+	.pq-collection-table .utrecht-table__cell--numeric-column {
+		text-align: start;
 	}
 
 	.pq-collection-table__actions {
