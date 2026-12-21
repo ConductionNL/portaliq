@@ -184,6 +184,31 @@ class SiteShellTest extends TestCase {
 	}//end testThePageConfigSaysWhetherThePortalIsClosed()
 
 	/**
+	 * The page config names the ground a closed portal's first frame stands
+	 * on: the panel's colour for a full-bleed sign-in, the sign-in ground for
+	 * any other closed sign-in, nothing for an open portal (closed-portal A5).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	public function testThePageConfigNamesTheClosedPortalsFirstGround(): void {
+		$fullBleed = ['signInPage' => ['layout' => 'split', 'panel' => ['layout' => 'fullBleed']]];
+		[$panel] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true, 'authentication' => $fullBleed]);
+		$this->assertSame('panel', $panel->templateParams()['portalConfig']['closedGround']);
+
+		$half = ['signInPage' => ['layout' => 'split', 'panel' => []]];
+		[$ground] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true, 'authentication' => $half]);
+		$this->assertSame('ground', $ground->templateParams()['portalConfig']['closedGround']);
+
+		[$open] = $this->shell([], 'nl', ['slug' => 'mijn', 'authentication' => $fullBleed]);
+		$this->assertSame('', $open->templateParams()['portalConfig']['closedGround']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertSame('', $none->templateParams()['portalConfig']['closedGround']);
+	}//end testThePageConfigNamesTheClosedPortalsFirstGround()
+
+	/**
 	 * The template gets the serving portal's own tab icon (portal-identity-from-the-admin REQ-PIA-002).
 	 *
 	 * @return void
