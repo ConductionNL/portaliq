@@ -4773,7 +4773,14 @@ OC.L10N.register(
         "The state per language.": "De status per taal.",
         "The state while the rule holds, such as Bijna vol or {value} actief.": "De status zolang de regel geldt, zoals Bijna vol of {value} actief.",
         "Words per value": "Woorden per waarde",
-        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel."
+        "A collection table's own words for stored values, by field (board conduction/PtTickets reads priorities as P1 to P4): {field: {value: word}}. They replace the app's words for those values in this table only.": "De eigen woorden van een collectietabel voor opgeslagen waarden, per veld (bord conduction/PtTickets leest prioriteiten als P1 tot P4): {field: {value: word}}. Ze vervangen de woorden van de app voor die waarden, alleen in deze tabel.",
+        "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.": "Een berichtenblok toont het gesprek met het oudste bericht eerst, zodat het van boven naar beneden leest met het antwoordformulier eronder (board conduction/PtTicket). Zonder deze instelling staat het nieuwste bericht bovenaan.",
+        "Badge fields": "Badgevelden",
+        "Badge labels": "Badgelabels",
+        "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.": "Meer velden van het record als labels boven de titel, na badgeField (board conduction/PtTicket: status, prioriteit, app). Een lege waarde toont geen label.",
+        "Oldest first": "Oudste eerst",
+        "The portal's word per value of a badge field: {field: {value: label}} where a label is a text or a text per language tag. A value without a word shows as it is.": "Het woord van het portaal per waarde van een badgeveld: {field: {value: label}}, waarbij een label een tekst is of een tekst per taalcode. Een waarde zonder woord staat er zoals hij is.",
+        "Whether the list of the page carries the hint 'Open a name to see everything about it.' false leaves it out where the board draws none (board conduction/PtTicket).": "Of de lijst op de pagina de hint 'Open a name to see everything about it.' draagt. false laat hem weg waar het board er geen tekent (board conduction/PtTicket)."
     },
     "nplurals=2; plural=(n != 1);"
 )
