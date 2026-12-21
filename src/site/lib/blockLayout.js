@@ -249,6 +249,7 @@ function applyCommon({ changed, block, entry, locale }) {
 	// to-do card under the greeting with none): only a boolean false.
 	if (entry.heading === false) {
 		changed.label = ''
+		changed.heading = false
 	}
 	// One line under each item, filled from its record by the block.
 	const line = labelIn(entry, { locale, one: 'line' })
@@ -381,20 +382,33 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	// The tabs, the search field, the choice filters and the export button over the table.
-	const over = {
-		tabs: tabsIn(entry.tabs, locale),
-		search: searchIn(entry.search, locale),
-		filters: filtersIn(entry.filters, locale),
-		export: searchIn(entry.export, locale),
-	}
-	for (const [key, value] of Object.entries(over)) {
+	for (const [key, value] of Object.entries(aroundTable(entry, locale))) {
 		if (value) {
 			changed[key] = value
 		}
 	}
 	applyColumns({ changed, entry })
 	applyRows({ changed, entry, locale })
+}
+
+/**
+ * What a collection table draws around its rows: the tabs, the search field,
+ * the choice filters and the export button over it, its pages, and the foot
+ * line under it (board commonground/PtInvoices); each null when the entry asks for none.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The parts by key.
+ */
+function aroundTable(entry, locale) {
+	return {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
+		paging: pagingIn(entry.paging, locale),
+		foot: footIn(entry.foot, locale),
+	}
 }
 
 /**
@@ -1014,7 +1028,52 @@ export function tabsIn(raw, locale) {
 			(item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id),
 		)
 		.slice(0, 6)
-	return items.length === 0 ? null : { field: raw.field, items }
+	if (items.length === 0) {
+		return null
+	}
+	const clear = clearIn(raw.clear, locale)
+	return clear ? { field: raw.field, items, clear } : { field: raw.field, items }
+}
+
+/**
+ * A field name, or two joined by a dot for a field of a summary
+ * (`agreement.state`).
+ */
+const FIELD_PATH = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)?$/
+
+/**
+ * The closing words of the counted line (`tabs.clear`, board
+ * conduction/PtTickets "Alles binnen de afgesproken tijd."), in the page
+ * language: `{field, in, sentence, otherwise?}`, where `sentence` stands when
+ * no counted row holds one of the values `in` names in `field`, and
+ * `otherwise` (`{count}` the rows that do) when some do. Null without a
+ * field, values or sentence.
+ *
+ * @param {unknown} raw The tabs' `clear`.
+ * @param {string} locale The page language.
+ * @return {{field: string, in: Array<string>, sentence: string, otherwise?: string}|null} The closing words.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-the-counted-line-may-close-with-whether-every-counted-row-is-in-time
+ */
+export function clearIn(raw, locale) {
+	if (
+		!raw
+		|| typeof raw !== 'object'
+		|| !FIELD_PATH.test(String(raw.field || ''))
+	) {
+		return null
+	}
+	const values = Array.isArray(raw.in) ? raw.in.map(String).filter(Boolean) : []
+	const sentence = labelIn(raw, { locale, one: 'sentence' })
+	if (values.length === 0 || sentence === '') {
+		return null
+	}
+	const otherwise = labelIn(raw, { locale, one: 'otherwise' })
+	return {
+		field: raw.field,
+		in: values,
+		sentence,
+		...(otherwise !== '' ? { otherwise } : {}),
+	}
 }
 
 /**
@@ -1063,15 +1122,112 @@ export function tabCounts(tabs, rows) {
  * every tab that has one and holds at least one row, `{count}` filled, in the
  * tabs' order. Empty when no tab with a sentence holds a row.
  *
+ * With the tabs' `clear` it closes with whether any counted row is late.
+ *
  * @param {Array<{sentence?: string, count: number}>} counted The tabs with their counts (tabCounts).
+ * @param {{clear?: object|null, field?: string, rows?: Array<object>}} [closing] The tabs' `clear`, their field and the rows they count.
  * @return {string} The line.
  * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
  */
-export function tabsLine(counted) {
-	return (Array.isArray(counted) ? counted : [])
+export function tabsLine(counted, closing = {}) {
+	const tabs = Array.isArray(counted) ? counted : []
+	const parts = tabs
 		.filter((tab) => typeof tab?.sentence === 'string' && tab.count > 0)
 		.map((tab) => tab.sentence.split('{count}').join(String(tab.count)))
-		.join(' ')
+	const close = parts.length > 0 ? closingSentence(tabs, closing) : ''
+	return [...parts, close].filter((part) => part !== '').join(' ')
+}
+
+/**
+ * The closing sentence of the counted line: the `clear` sentence when no
+ * row of a tab with a sentence holds a flagged value, else `otherwise` with
+ * `{count}` those rows, else ''.
+ *
+ * @param {Array<object>} tabs The tabs with their counts.
+ * @param {{clear?: object|null, field?: string, rows?: Array<object>}} closing The tabs' `clear`, their field and the rows.
+ * @return {string} The sentence, or ''.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-the-counted-line-may-close-with-whether-every-counted-row-is-in-time
+ */
+function closingSentence(tabs, closing) {
+	const { clear, field, rows } = closing || {}
+	if (!clear) {
+		return ''
+	}
+	const counted = tabs.filter((tab) => typeof tab?.sentence === 'string')
+	const flagged = (Array.isArray(rows) ? rows : []).filter(
+		(row) =>
+			counted.some((tab) => inTab(row, { field, tab }))
+			&& clear.in.includes(String(pathValue(row, clear.field) ?? '')),
+	).length
+	if (flagged === 0) {
+		return clear.sentence
+	}
+	return (clear.otherwise || '').split('{count}').join(String(flagged))
+}
+
+/**
+ * A row's value at a field, or at a field of a summary (`agreement.state`).
+ *
+ * @param {object} row The row.
+ * @param {string} path The field, or two joined by a dot.
+ * @return {unknown} The value.
+ */
+function pathValue(row, path) {
+	return String(path)
+		.split('.')
+		.reduce(
+			(value, key) =>
+				value && typeof value === 'object' ? value[key] : undefined,
+			row,
+		)
+}
+
+/**
+ * How a collection table pages its rows (`paging`, board conduction/PtTickets
+ * "1 tot 7 van 44 tickets"): `{size, line}`, `size` rows per page (2 to 100)
+ * and the line under the table in the page language, `{from}`, `{to}` and
+ * `{total}` its numbers. Null without a usable size.
+ *
+ * @param {unknown} raw The entry's `paging`.
+ * @param {string} locale The page language.
+ * @return {{size: number, line: string}|null} The paging.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+ */
+export function pagingIn(raw, locale) {
+	const size = raw?.size
+	if (!Number.isInteger(size) || size < 2 || size > 100) {
+		return null
+	}
+	return { size, line: labelIn(raw, { locale, one: 'line' }) }
+}
+
+/**
+ * One page of a table's rows: the rows on it, the page (held between the
+ * first and the last), the number of pages and the line under the table.
+ *
+ * @param {Array<object>} rows The rows the tab, the search and the filters keep, in order.
+ * @param {{size: number, line: string}} paging The table's paging.
+ * @param {number} [chosen] The chosen page, 1 the first.
+ * @return {{rows: Array<object>, page: number, pages: number, line: string}} The page.
+ * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+ */
+export function pageOfRows(rows, paging, chosen = 1) {
+	const all = Array.isArray(rows) ? rows : []
+	const pages = Math.max(1, Math.ceil(all.length / paging.size))
+	const page = Math.min(pages, Math.max(1, Math.trunc(Number(chosen)) || 1))
+	const from = (page - 1) * paging.size
+	const shown = all.slice(from, from + paging.size)
+	const line =
+		all.length === 0
+			? ''
+			: paging.line
+					.split('{from}')
+					.join(String(from + 1))
+					.split('{to}')
+					.join(String(from + shown.length))
+					.split('{total}')
+					.join(String(all.length))
+	return { rows: shown, page, pages, line }
 }
 
 /**
@@ -1145,6 +1301,46 @@ export function searchIn(raw, locale) {
 	}
 	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
 	return placeholder === '' ? { label } : { label, placeholder }
+}
+
+/**
+ * A collection table's foot line from a layout entry's `foot` (board
+ * commonground/PtInvoices "7 van 10 facturen · Totaal: € 12.920,00"):
+ * `sentence` in the page language, with `{count}` for the rows the table
+ * shows (after its limit) and `{all}` for the rows its tab, search and
+ * filters hold, and, when the entry names a
+ * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * Null when the entry names neither words nor a sum.
+ *
+ * @param {object|undefined} raw The entry's `foot`.
+ * @param {string} locale The page language.
+ * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+export function footIn(raw, locale) {
+	if (!(raw instanceof Object)) {
+		return null
+	}
+	const sentence = labelIn(raw, { locale, one: 'sentence' })
+	const sumField = sumFieldOf(raw)
+	if (sentence === '' && sumField === '') {
+		return null
+	}
+	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
+	return { sentence, sumLabel, sumField }
+}
+
+/**
+ * A foot's sum field: a well formed field name, else ''.
+ *
+ * @param {object} raw The entry's `foot`.
+ * @return {string} The field name, or ''.
+ */
+function sumFieldOf(raw) {
+	const field = raw.sumField
+	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
+		? field
+		: ''
 }
 
 /**

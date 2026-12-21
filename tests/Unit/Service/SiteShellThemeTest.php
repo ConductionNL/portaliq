@@ -82,7 +82,7 @@ class SiteShellThemeTest extends TestCase {
 		$this->themes->expects($this->once())->method('shippedStylesheets')->willThrowException(new RuntimeException('theme app gone'));
 
 		$this->assertSame(
-			['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''],
+			['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => '', 'emblemInverse' => ''],
 			$this->theme()->appSheets()
 		);
 	}//end testAFailingShippedListGivesNoAppSheets()

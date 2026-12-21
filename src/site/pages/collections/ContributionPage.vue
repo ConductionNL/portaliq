@@ -487,118 +487,163 @@
 								}}</span>
 							</button>
 						</div>
-						<!-- The search and the choice filters stand on one row, the
+						<!-- The filters, the table and its pages share one card when
+						     the set frames it (board conduction/PtTickets); the tabs
+						     stand over it on the page ground. -->
+						<div class="pq-contribution-page__table-card">
+							<!-- The search and the choice filters stand on one row, the
 						     filters after the search (board conduction/PtTickets:
 						     search, Alle apps, Prioriteit); they wrap on a phone. -->
-						<div
-							v-if="
-								(item.block.search || item.block.filters)
-								&& groupsOf(item).length === 0
-							"
-							class="pq-contribution-page__table-tools"
-							data-testid="contribution-page-table-tools">
-							<!-- A search field over the rows (blockLayout `search`, board
-					     conduction/PtTickets 'Zoek in tickets'). -->
 							<div
 								v-if="
-									item.block.search && groupsOf(item).length === 0
+									(item.block.search || item.block.filters)
+									&& groupsOf(item).length === 0
 								"
-								class="pq-contribution-page__search"
-								role="search">
-								<input
-									type="search"
-									class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-									:aria-label="item.block.search.label"
-									:placeholder="
-										item.block.search.placeholder
-										|| item.block.search.label
+								class="pq-contribution-page__table-tools"
+								data-testid="contribution-page-table-tools">
+								<!-- A search field over the rows (blockLayout `search`, board
+					     conduction/PtTickets 'Zoek in tickets'). -->
+								<div
+									v-if="
+										item.block.search
+										&& groupsOf(item).length === 0
 									"
-									:value="searchQueries[item.index] || ''"
-									data-testid="contribution-page-search"
-									@input="
-										searchTable(item, $event.target.value)
-									" />
-							</div>
-							<!-- Choice filters over the rows (blockLayout `filters`, board
+									class="pq-contribution-page__search"
+									role="search">
+									<input
+										type="search"
+										class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+										:aria-label="item.block.search.label"
+										:placeholder="
+											item.block.search.placeholder
+											|| item.block.search.label
+										"
+										:value="searchQueries[item.index] || ''"
+										data-testid="contribution-page-search"
+										@input="
+											searchTable(item, $event.target.value)
+										" />
+								</div>
+								<!-- Choice filters over the rows (blockLayout `filters`, board
 					     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
 					     choice keeps every row, the others are the rows' own values. -->
-							<div
-								v-if="
-									item.block.filters && groupsOf(item).length === 0
-								"
-								class="pq-contribution-page__filters"
-								data-testid="contribution-page-filters">
-								<select
-									v-for="filter in item.block.filters"
-									:key="filter.field"
-									class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
-									:aria-label="filter.label"
-									:value="chosenOf(item, filter.field)"
-									:data-testid="`contribution-page-filter-${filter.field}`"
-									@change="
-										chooseFilter(
-											item,
-											filter.field,
-											$event.target.value,
-										)
-									">
-									<option value="">
+								<div
+									v-if="
+										item.block.filters
+										&& groupsOf(item).length === 0
+									"
+									class="pq-contribution-page__filters"
+									data-testid="contribution-page-filters">
+									<select
+										v-for="filter in choiceFiltersOf(item)"
+										:key="filter.field"
+										class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+										:aria-label="filter.label"
+										:value="chosenOf(item, filter.field)"
+										:data-testid="`contribution-page-filter-${filter.field}`"
+										@change="
+											chooseFilter(
+												item,
+												filter.field,
+												$event.target.value,
+											)
+										">
+										<option value="">
+											{{ filter.label }}
+										</option>
+										<option
+											v-for="choice in filterChoicesOf(
+												item,
+												filter,
+											)"
+											:key="choice.value"
+											:value="choice.value">
+											{{ choice.text }}
+										</option>
+									</select>
+									<!-- A chip that keeps the signed-in person's own rows
+								     (`mine`, board conduction/PtTickets "Gemeld door mij"). -->
+									<button
+										v-for="filter in mineFiltersOf(item)"
+										:key="filter.field"
+										type="button"
+										class="pq-contribution-page__chip"
+										:aria-pressed="
+											chosenOf(item, filter.field) !== ''
+												? 'true'
+												: 'false'
+										"
+										:data-testid="`contribution-page-chip-${filter.field}`"
+										@click="pressMine(item, filter.field)">
 										{{ filter.label }}
-									</option>
-									<option
-										v-for="choice in filterChoicesOf(
-											item,
-											filter,
-										)"
-										:key="choice.value"
-										:value="choice.value">
-										{{ choice.text }}
-									</option>
-								</select>
+									</button>
+								</div>
 							</div>
-						</div>
-						<!-- The rows as a file (blockLayout `export`, board
+							<!-- The rows as a file (blockLayout `export`, board
 				     conduction/PtTickets 'Exporteren'): what the tab, the search
 				     and the filters keep, every row of it. -->
-						<button
-							v-if="
-								exportOverTable(item, headActions)
-								&& groupsOf(item).length === 0
-							"
-							type="button"
-							class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
-							data-testid="contribution-page-export"
-							@click="exportTable(item)">
-							{{ item.block.export.label }}
-						</button>
-						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
-						<PdfDownloadButton
-							v-if="item.collection.exportPdf === true"
-							:collection="item.collection"
-							:api="api"
-							:locale="lang" />
-						<!-- A collection that declares groupByField shows one table per
+							<button
+								v-if="
+									exportOverTable(item, headActions)
+									&& groupsOf(item).length === 0
+								"
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
+								data-testid="contribution-page-export"
+								@click="exportTable(item)">
+								{{ item.block.export.label }}
+							</button>
+							<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
+							<PdfDownloadButton
+								v-if="item.collection.exportPdf === true"
+								:collection="item.collection"
+								:api="api"
+								:locale="lang" />
+							<!-- A collection that declares groupByField shows one table per
 				     child, each named by its own heading
 				     (collection-group-by-field). -->
-						<template
-							v-for="group in groupsOf(item)"
-							:key="group.value || '_rest'">
-							<h3
-								:id="groupHeadingId(item, group)"
-								class="utrecht-heading-4 pq-contribution-page__group"
-								data-testid="contribution-page-group">
-								{{ group.label || tr('Other') }}
-							</h3>
+							<template
+								v-for="group in groupsOf(item)"
+								:key="group.value || '_rest'">
+								<h3
+									:id="groupHeadingId(item, group)"
+									class="utrecht-heading-4 pq-contribution-page__group"
+									data-testid="contribution-page-group">
+									{{ group.label || tr('Other') }}
+								</h3>
+								<CollectionTable
+									:collection="tableCollectionOf(item)"
+									:objects="group.rows"
+									:loading="loadedOf(item.collection).loading"
+									:selectable="true"
+									:selectedRow="selectedOf(item.collection)"
+									:rowActions="item.tableActions"
+									:offers="offers"
+									:busyRow="busyRow"
+									:labelledby="groupHeadingId(item, group)"
+									:t="tr"
+									:locale="lang"
+									:rowsLayout="listLayoutOf(item)"
+									:cellLine="cellLineOf(item)"
+									:tiles="item.block.display === 'tiles'"
+									@select="select(item.collection, $event)"
+									@rowAction="
+										(action, row) =>
+											onRowAction(item, action, row)
+									" />
+							</template>
 							<CollectionTable
+								v-if="groupsOf(item).length === 0"
 								:collection="tableCollectionOf(item)"
-								:objects="group.rows"
+								:objects="tableWindow(item).rows"
+								:leadRows="rowsOf(item)"
 								:loading="loadedOf(item.collection).loading"
 								:selectable="true"
 								:selectedRow="selectedOf(item.collection)"
 								:rowActions="item.tableActions"
 								:offers="offers"
 								:busyRow="busyRow"
-								:labelledby="groupHeadingId(item, group)"
+								:labelledby="labelOf(item)"
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
@@ -608,28 +653,38 @@
 								@rowAction="
 									(action, row) => onRowAction(item, action, row)
 								" />
-						</template>
-						<CollectionTable
-							v-if="groupsOf(item).length === 0"
-							:collection="tableCollectionOf(item)"
-							:objects="tableWindow(item).rows"
-							:leadRows="rowsOf(item)"
-							:loading="loadedOf(item.collection).loading"
-							:selectable="true"
-							:selectedRow="selectedOf(item.collection)"
-							:rowActions="item.tableActions"
-							:offers="offers"
-							:busyRow="busyRow"
-							:labelledby="labelOf(item)"
-							:t="tr"
-							:locale="lang"
-							:rowsLayout="listLayoutOf(item)"
-							:cellLine="cellLineOf(item)"
-							:tiles="item.block.display === 'tiles'"
-							@select="select(item.collection, $event)"
-							@rowAction="
-								(action, row) => onRowAction(item, action, row)
-							" />
+							<!-- The table's pages (`paging`, board conduction/PtTickets
+						     "1 tot 7 van 44 tickets"). -->
+							<TablePager
+								v-if="
+									item.block.paging && groupsOf(item).length === 0
+								"
+								:page="tableWindow(item).page"
+								:pages="tableWindow(item).pages"
+								:line="tableWindow(item).line"
+								:t="tr"
+								@page="choosePage(item, $event)" />
+							<!-- The line under the table: how many rows it shows and their
+							     total (blockLayout `foot`, board commonground/PtInvoices
+							     "7 van 10 facturen · Totaal: € 12.920,00"). -->
+							<p
+								v-if="
+									item.block.foot
+									&& groupsOf(item).length === 0
+									&& (footOf(item).sentence || footOf(item).total)
+								"
+								class="utrecht-paragraph pq-contribution-page__foot"
+								data-testid="contribution-page-foot">
+								<span>{{ footOf(item).sentence }}</span>
+								<span v-if="footOf(item).total"
+									>{{
+										footOf(item).sumLabel
+											? `${footOf(item).sumLabel}: `
+											: ''
+									}}<strong>{{ footOf(item).total }}</strong></span
+								>
+							</p>
+						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
 				     (site-mijn-omgeving-components REQ-SMO-021). -->
@@ -1166,6 +1221,7 @@ import {
 	cellLineIn,
 	columnsPicked,
 	openingRow,
+	pageOfRows,
 	pageParts,
 	rowsIn,
 	rowsInTab,
@@ -1197,7 +1253,8 @@ import {
 	exportOverTable,
 	tableCsv,
 } from '../../lib/tableExport.js'
-import { filterChoices, rowsChosen } from '../../lib/tableFilters.js'
+import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import { footLine } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1253,12 +1310,18 @@ function sessionStore() {
 /**
  * What a resident chose over the page's tables, each by block index: the
  * limited tables to see whole, the tab shown, the words typed in the search
- * field and the value each choice filter keeps, per field.
+ * field, the value each choice filter keeps, per field, and the page shown.
  *
- * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object}}
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object}}
  */
 function tableChoices() {
-	return { expanded: {}, chosenTabs: {}, searchQueries: {}, chosenFilters: {} }
+	return {
+		expanded: {},
+		chosenTabs: {},
+		searchQueries: {},
+		chosenFilters: {},
+		chosenPages: {},
+	}
 }
 
 export default {
@@ -1281,6 +1344,11 @@ export default {
 		NewsBlock,
 		RichTextBlock,
 		SlotHost,
+		// On demand: only a table with `paging` loads it.
+		TablePager: defineAsyncComponent(
+			() => import('../../components/collections/TablePager.vue'),
+		),
+
 		// Each loads with its action rows and Den Haag CSS only when a page
 		// holds one (site-mijn-omgeving-components design D1).
 		TasksBlock: defineAsyncComponent(mijnBlocks.tasks),
@@ -2892,7 +2960,14 @@ export default {
 		tableCollectionOf(item) {
 			const picked = columnsPicked(item.collection, item.block.columns)
 			const text = blockEmptyText(item.block, this.locale)
-			return text ? { ...picked, empty: { text } } : picked
+			const shown = text ? { ...picked, empty: { text } } : picked
+			// The tabs' counted line stands for the collection's own lead, so
+			// the count is said once (board conduction/PtTickets).
+			if (item.block.tabs && this.tabsLineOf(item) !== '') {
+				const { lead, ...rest } = shown
+				return rest
+			}
+			return shown
 		},
 
 		/**
@@ -2983,7 +3058,26 @@ export default {
 					more: false,
 				}
 			}
+			if (item.block.paging) {
+				return pageOfRows(
+					skipRows(sortRows(rows, sort), item.block),
+					item.block.paging,
+					this.chosenPages[item.index],
+				)
+			}
 			return windowRows(rows, { ...item.block, sort })
+		},
+
+		/**
+		 * Show another page of a paged table.
+		 *
+		 * @param {object} item The table block.
+		 * @param {number} page The page, 1 the first.
+		 * @return {void}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+		 */
+		choosePage(item, page) {
+			this.chosenPages = { ...this.chosenPages, [item.index]: page }
 		},
 
 		/**
@@ -2997,6 +3091,22 @@ export default {
 		},
 
 		/**
+		 * The foot line under a table: its sentence and its total, counting
+		 * the rows it shows against the rows its tab, search and filters hold.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
+		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 */
+		footOf(item) {
+			return footLine(item.block.foot, {
+				shown: this.tableWindow(item).rows,
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
+		},
+
+		/**
 		 * The counted line a table's tabs write over themselves, or ''.
 		 *
 		 * @param {object} item The table block.
@@ -3004,7 +3114,11 @@ export default {
 		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
 		 */
 		tabsLineOf(item) {
-			return tabsLine(this.tabsOf(item))
+			return tabsLine(this.tabsOf(item), {
+				clear: item.block.tabs.clear,
+				field: item.block.tabs.field,
+				rows: this.rowsOf(item),
+			})
 		},
 
 		/**
@@ -3031,6 +3145,7 @@ export default {
 				[item.index]: String(query || ''),
 			}
 			this.expanded = { ...this.expanded, [item.index]: false }
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
 		},
 
 		/**
@@ -3043,6 +3158,7 @@ export default {
 		chooseTab(item, id) {
 			this.chosenTabs = { ...this.chosenTabs, [item.index]: id }
 			this.expanded = { ...this.expanded, [item.index]: false }
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
 		},
 
 		/**
@@ -3270,9 +3386,12 @@ export default {
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
-			// Nor when it repeats the app's own name of a page the portal renamed.
+			// Nor when the portal leaves it out (blockLayout `heading: false`,
+			// board conduction/PtTickets: the tabs stand under the page title),
+			// nor when it repeats the app's own name of a page the portal renamed.
 			return (
-				label !== ''
+				item.block.heading !== false
+				&& label !== ''
 				&& label !== (this.entry && this.entry.label)
 				&& label !== (this.entry && this.entry.appLabel)
 			)
@@ -3424,6 +3543,48 @@ export default {
 				...this.chosenFilters,
 				[item.index]: { ...this.chosenFilters[item.index], [field]: value },
 			}
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
+		},
+
+		/**
+		 * Press or release a `mine` chip: keep the rows that name the
+		 * signed-in person in its field, or every row again.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The chip's field.
+		 * @return {void}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		pressMine(item, field) {
+			this.chooseFilter(
+				item,
+				field,
+				mineChoice(this.chosenOf(item, field) !== '', this.session),
+			)
+		},
+
+		/**
+		 * A table's choice filters drawn as a select, without its chips.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		choiceFiltersOf(item) {
+			return (item.block.filters || []).filter((filter) => !filter.mine)
+		},
+
+		/**
+		 * A table's `mine` chips, when the session names the person.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		mineFiltersOf(item) {
+			return mineChoice(false, this.session) === ''
+				? []
+				: (item.block.filters || []).filter((filter) => filter.mine)
 		},
 
 		/**
@@ -3755,6 +3916,46 @@ export default {
 	max-inline-size: 100%;
 }
 
+/* A `mine` chip: outlined while released, filled in the set's colour while
+   pressed (board conduction/PtTickets "Gemeld door mij"). */
+.pq-contribution-page__chip {
+	align-self: center;
+	padding-block: var(--nldesign-website-table-chip-padding-block, 4px);
+	padding-inline: var(--nldesign-website-table-chip-padding-inline, 10px);
+	border: 1px solid
+		var(
+			--nldesign-website-table-chip-border-color,
+			var(--utrecht-color-blue-40, #1d3f8f)
+		);
+	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
+	background: transparent;
+	color: var(
+		--nldesign-website-table-chip-color,
+		var(--utrecht-color-blue-40, #1d3f8f)
+	);
+	font: inherit;
+	font-size: var(--nldesign-website-table-chip-font-size, 0.8125rem);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-contribution-page__chip[aria-pressed='true'] {
+	background: var(
+		--nldesign-website-table-chip-pressed-background-color,
+		var(--utrecht-color-blue-40, #1d3f8f)
+	);
+	color: var(--nldesign-website-table-chip-pressed-color, #fff);
+}
+
+.pq-contribution-page__chip[aria-pressed='true']::after {
+	content: ' \00d7';
+}
+
+.pq-contribution-page__chip:focus-visible {
+	outline: 2px solid var(--utrecht-focus-outline-color, currentColor);
+	outline-offset: 2px;
+}
+
 .pq-contribution-page__search {
 	margin-block: 0 var(--nldesign-spacing-md, 12px);
 }
@@ -3796,6 +3997,27 @@ export default {
 .pq-contribution-page__tab:focus-visible {
 	outline: 2px solid var(--utrecht-focus-outline-color, currentcolor);
 	outline-offset: 2px;
+}
+
+.pq-contribution-page__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: var(--nldesign-website-table-foot-margin, 0);
+	padding: var(--nldesign-website-table-foot-padding, 12px 16px);
+	font-size: var(--nldesign-website-table-foot-font-size, 0.875rem);
+	color: var(
+		--nldesign-website-table-foot-color,
+		var(--utrecht-document-muted-color, inherit)
+	);
+}
+
+.pq-contribution-page__foot strong {
+	color: var(
+		--nldesign-website-table-foot-strong-color,
+		var(--utrecht-document-color, inherit)
+	);
 }
 
 .pq-contribution-page__tabs-line {
@@ -3888,6 +4110,16 @@ export default {
 
 .pq-contribution-page__collection {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* The card around the filters, the table and its pages: no frame unless
+   the set draws one (board conduction/PtTickets). */
+.pq-contribution-page__table-card {
+	padding: var(--nldesign-website-collection-card-padding, 0);
+	border: var(--nldesign-website-collection-card-border-width, 0) solid
+		var(--nldesign-website-collection-card-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-card-border-radius, 0);
+	background: var(--nldesign-website-collection-card-background, transparent);
 }
 
 .pq-record__head {

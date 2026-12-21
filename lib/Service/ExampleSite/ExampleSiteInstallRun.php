@@ -90,9 +90,10 @@ final class ExampleSiteInstallRun {
 	 * whose stored value `differs` from the shipped one before the reload,
 	 * those it `applied`, those still different because the stored value was
 	 * `kept`, and the `apply` paths it `skipped` (not declared, instance
-	 * wiring, or the write failed).
+	 * wiring, or the write failed). `error` is there only when the store did
+	 * not take the portal write.
 	 *
-	 * @var array{differs: array<int, string>, applied: array<int, string>, kept: array<int, string>, skipped: array<int, string>}
+	 * @var array{differs: array<int, string>, applied: array<int, string>, kept: array<int, string>, skipped: array<int, string>, error?: string}
 	 */
 	public array $portalSettings = ['differs' => [], 'applied' => [], 'kept' => [], 'skipped' => []];
 

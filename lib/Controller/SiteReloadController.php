@@ -108,6 +108,15 @@ class SiteReloadController extends Controller {
 			return new JSONResponse(data: ['success' => false, 'message' => 'OpenRegister is not available.'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		// The store did not take the portal write (a locked database): a
+		// failure, not a portal the administrator edited and the reload kept.
+		if (($report['portal']['error'] ?? '') !== '') {
+			return new JSONResponse(
+				data: ['success' => false, 'message' => $report['portal']['error']] + $report,
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}
+
 		return new JSONResponse(data: ['success' => $report['ok']] + $report);
 	}//end reload()
 
