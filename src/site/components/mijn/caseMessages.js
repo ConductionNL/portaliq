@@ -48,6 +48,26 @@ export function newestMessagesFirst(messages) {
 }
 
 /**
+ * The messages in the order a messages block asks for: newest first, or
+ * oldest first (`oldestFirst: true`) so a conversation reads from top to
+ * bottom (board conduction/PtTicket). Undated ones stay last either way.
+ *
+ * @param {Array<object>|unknown} messages The messages.
+ * @param {boolean} [oldestFirst] True for oldest first; else newest first.
+ * @return {Array<object>}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+ */
+export function messagesInOrder(messages, oldestFirst) {
+	const newest = newestMessagesFirst(messages)
+	if (oldestFirst !== true) {
+		return newest
+	}
+	const dated = newest.filter((m) => !Number.isNaN(timeOf(m)))
+	const undated = newest.filter((m) => Number.isNaN(timeOf(m)))
+	return [...dated.reverse(), ...undated]
+}
+
+/**
  * Who wrote a message, in words: "You wrote", "{name} wrote" or "The
  * organisation wrote".
  *

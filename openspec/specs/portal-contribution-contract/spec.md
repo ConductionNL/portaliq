@@ -3865,12 +3865,47 @@ A record head MAY say `back: false`: the open record then draws no way back of t
 `blockLayout` MAY say `withdraw: false`: the case screen then draws no withdraw button, while its
 questions, fields and a withdrawn or closed state stay. Only a boolean `false` changes either; a
 portal that says neither draws both buttons as before.
+A record head MAY say `hint: false`: the page's list then draws no "Open een naam om alles daarover
+te zien." hint, where the board draws none (board conduction/PtTicket). Only a boolean `false` drops it.
 
 #### Scenario: The ministrys case page as board rijkshuisstijl/PtCase names the trail
 - **GIVEN** portal `mijnoverheid-voorbeeld` names the trail Overzicht > Lopende zaken with `trailCurrent` "{identifier}", `back: false`, and its `citizenCase` block `withdraw: false`
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
 - **AND** "Uw rechten" still says she can withdraw her request
+
+#### Scenario: Mijn Conduction's ticket list draws no hint
+- **GIVEN** portal `mijn-conduction` names a head for `clientRequests` with `hint: false`
+- **WHEN** a client contact opens Tickets with more than one ticket
+- **THEN** no "Open een naam om alles daarover te zien." stands over the list
+- **AND** a portal whose head says nothing about `hint` keeps the hint
+
+### Requirement: A record head may show several chips over the title
+
+A record head MAY name `badgeFields`, up to four record fields besides `badgeField`; each field with a
+value draws one chip over the title, `badgeField` first, repeats left out. `badgeLabels` MAY give the
+portal's word per value of a badge field, `{field: {value: label}}`, where a label is a text or a text
+per language tag (the page language, else the first given). A value without a word shows as it is; a
+field without a value draws no chip. A head that names neither keeps its one `badgeField` chip.
+
+#### Scenario: An open ticket on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` names `badgeFields` status, priority and category for `clientRequests`, with words for status and priority
+- **WHEN** a client contact opens ticket T-2026-0412 with status `in_progress`, priority `high` and category `Pipelinq`
+- **THEN** the chips "In behandeling", "P2" and "Pipelinq" stand over the ticket's title
+- **AND** in English the first chip reads "In progress"
+
+### Requirement: A portal may list a record's conversation oldest first
+
+An entry of `blockLayout` for a `messages` block MAY say `oldestFirst: true`: the messages about the
+open record then read oldest first, so the conversation runs from top to bottom with the reply form
+under it (board conduction/PtTicket). Undated messages stay last. Only a boolean `true` changes it; a
+messages block without it keeps the newest message on top.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction reads from top to bottom
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `oldestFirst: true`
+- **WHEN** a client contact opens ticket T-2026-0871 with her description of 9 December and two answers after it
+- **THEN** her description stands first and the latest answer last, just over "Je antwoord"
+- **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
 
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
