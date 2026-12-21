@@ -9,11 +9,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	drawableHeadButtons,
 	filledHead,
 	headActions,
 	headIconPath,
 	headOpensBehindButton,
 	headRows,
+	listHeadOf,
 	pageHeadFor,
 } from '../src/site/lib/pageHead.js'
 
@@ -312,7 +314,7 @@ test('the head opens a behind-button form whose action it carries', () => {
 		),
 		'utf8',
 	)
-	assert.match(page, /headOpensBehindButton\(block, this\.headActions\)/)
+	assert.match(page, /headOpensBehindButton\(block, this\.pageHeadActions\)/)
 
 	// Mijn Conduction's tickets page carries "Nieuw ticket" in its head and keeps the form behind a button.
 	const site = JSON.parse(
@@ -498,4 +500,67 @@ test('an every rule without a field, values or a word is left out', () => {
 		word: 'w',
 		words: {},
 	})
+})
+
+test('a page that owns its heading draws the portal head around its list title (board conduction/PtTickets)', () => {
+	const area = read('src/site/components/AccountArea.vue')
+	// The shell hands the head to a page whose record's name is the h1.
+	assert.match(area, /listHead: this\.ownedListHead/)
+	assert.match(
+		area,
+		/this\.ownsHeading && !this\.pageTitled \? this\.pageHead : null/,
+	)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	// While it lists: eyebrow, title, lede and the buttons, opening the call to action.
+	assert.match(page, /v-if="recordHeads && !activeRecord && listHead"/)
+	assert.match(page, /data-testid="site-account-eyebrow"/)
+	assert.match(page, /@click="pressListHeadButton\(button\)"/)
+	assert.match(
+		page,
+		/pressListHeadButton\(button\) \{\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
+	)
+	// Its buttons count as the head's: the table's export and the form
+	// behind a button are not drawn a second time.
+	assert.match(page, /exportOverTable\(item, pageHeadActions\)/)
+	assert.match(page, /headOpensBehindButton\(block, this\.pageHeadActions\)/)
+	// An open record keeps its own head: no list head buttons then.
+	assert.match(
+		page,
+		/this\.recordHeads && !this\.activeRecord\s*\? drawableHeadButtons\(this\.listHead\)\s*: \[\]/,
+	)
+})
+
+test('a list head carries eyebrow, lede and only the buttons it can draw', () => {
+	assert.deepEqual(
+		listHeadOf(
+			{
+				eyebrow: 'Support',
+				actions: [{ action: 'export', label: 'Exporteren' }],
+			},
+			'Lede',
+		),
+		{
+			eyebrow: 'Support',
+			lede: 'Lede',
+			actions: [{ action: 'export', label: 'Exporteren' }],
+		},
+	)
+	assert.deepEqual(listHeadOf({}, undefined), {
+		eyebrow: '',
+		lede: '',
+		actions: [],
+	})
+	assert.deepEqual(
+		drawableHeadButtons({
+			actions: [
+				{ action: 'export', label: 'Exporteren' },
+				{ route: '/bestellen', label: 'Bestellen' },
+				{ action: 'createRequest', label: '' },
+				{ label: 'Nergens heen' },
+				null,
+			],
+		}).map((button) => button.label),
+		['Exporteren', 'Bestellen'],
+	)
+	assert.deepEqual(drawableHeadButtons(null), [])
 })

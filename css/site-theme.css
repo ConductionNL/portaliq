@@ -2028,6 +2028,14 @@ body:has(.pq-site) {
 	gap: 40px;
 	box-sizing: border-box;
 	padding: 160px 64px 48px;
+	/* The hex wave's origin cell, which holds the set's light emblem, and
+	   the wordmark beside it: the workplace login's numbers (thematiq token
+	   set conduction-new, hex_wave), read by src/site/lib/signInWave.js. */
+	--pq-signin-wave-origin-x: 100px;
+	--pq-signin-wave-origin-y: 84px;
+	--pq-signin-wordmark-gap: 50px;
+	--pq-signin-wordmark-inline-size: 160px;
+	--pq-signin-wordmark-block-size: 28px;
 	background-color: var(
 		--nldesign-website-signin-panel-background,
 		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
@@ -2049,34 +2057,23 @@ body:has(.pq-site) {
 }
 
 .pq-signin__lockup {
+	/* The set's light wordmark beside the origin cell, centred on it, as the
+	   workplace login hangs its wordmark beside the emblem. The emblem itself
+	   is the wave's origin cell (cn-hw-logo), not part of this lockup. */
 	position: absolute;
-	inset-block-start: 56px;
-	inset-inline-start: 64px;
+	inset-block-start: calc(
+		var(--pq-signin-wave-origin-y) - var(--pq-signin-wordmark-block-size) / 2
+	);
+	inset-inline-start: calc(
+		var(--pq-signin-wave-origin-x) + var(--pq-signin-wordmark-gap)
+	);
 	z-index: 1;
-	block-size: var(--nldesign-website-signin-lockup-block-size, 40px);
-	/* Emblem and wordmark side by side, as board conduction/PtSignIn draws
-	   the lockup: the set's white emblem (when it ships one, which also sets
-	   its width) then its light wordmark. A set without a white emblem keeps
-	   the wordmark alone. */
-	padding-inline-start: calc(
-		var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
-	);
-	background-image:
-		var(--nldesign-emblem-inverse-url, none),
-		var(--nldesign-logo-inverse-url, none);
-	background-repeat: no-repeat, no-repeat;
-	background-position:
-		left center,
-		left center;
-	background-size:
-		var(--pq-signin-lockup-emblem-inline-size, 0px) 100%,
-		contain;
-	background-origin: border-box, content-box;
-	box-sizing: border-box;
-	inline-size: calc(
-		var(--nldesign-website-signin-lockup-inline-size, 220px) +
-			var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
-	);
+	inline-size: var(--pq-signin-wordmark-inline-size);
+	block-size: var(--pq-signin-wordmark-block-size);
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
 }
 
 .pq-signin--full-bleed .pq-signin__badges {
@@ -2138,10 +2135,28 @@ body:has(.pq-site) {
 		padding: 28px 20px 16px;
 	}
 
-	.pq-signin__lockup {
-		inset-block-start: 32px;
-		inset-inline-start: 24px;
-		block-size: var(--nldesign-website-signin-lockup-block-size-small, 32px);
+	/* Clear the emblem's cell, which stays top left until the narrow width;
+	   also on a full-page sign-in, whose split otherwise drops its block
+	   padding and set the panel's words over the emblem on a phone. */
+	.pq-signin--full-bleed,
+	.pq-site--full-page-signin .pq-signin--split.pq-signin--full-bleed {
+		padding-block-start: 144px;
+	}
+}
+
+@media (max-width: 719px) {
+	/* the workplace login's narrow origin cell and wordmark */
+	.pq-signin--full-bleed {
+		--pq-signin-wave-origin-x: 48px;
+		--pq-signin-wave-origin-y: 52px;
+		--pq-signin-wordmark-gap: 44px;
+		--pq-signin-wordmark-inline-size: 126px;
+		--pq-signin-wordmark-block-size: 22px;
+	}
+
+	.pq-signin--full-bleed,
+	.pq-site--full-page-signin .pq-signin--split.pq-signin--full-bleed {
+		padding-block-start: 112px;
 	}
 }
 
@@ -2189,9 +2204,16 @@ body:has(.pq-site) {
 	opacity: 0.9;
 }
 
+/* Every line of it in the panel's own text colour: the paragraph and its
+   link too, which otherwise took the document's dark text onto the dark
+   ground. On a light panel (mijn-commonground) that colour is dark. */
+.pq-signin__account-help--panel .pq-signin__account-help-title.utrecht-heading-3,
+.pq-signin__account-help--panel .pq-signin__account-help-text.utrecht-paragraph {
+	color: inherit;
+}
+
 .pq-signin__account-help--panel .pq-signin__account-help-title.utrecht-heading-3 {
 	font-size: 1rem;
-	color: inherit;
 }
 
 .pq-signin__account-help--panel .utrecht-link {
