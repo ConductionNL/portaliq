@@ -29,6 +29,7 @@ A field with `format` set to `bsn`, `iban`, `nl-licence-plate`, `phone-nl`, `pho
 #### Scenario: A BSN that fails the elfproef
 - **WHEN** a submission sends BSN 123456780
 - **THEN** the server refuses it and names the field
+- @e2e exclude covered by PortalFormValidatorTest::testTheSpecsBsnIsRefusedAndItsPlateIsStoredWithoutDashes (phpunit)
 
 #### Scenario: A plate with dashes
 - **WHEN** the resident enters gz-482-k
@@ -54,6 +55,7 @@ A field of type `familyMembers` SHALL, for a resident signed in with DigiD, list
 #### Scenario: A forged person
 - **WHEN** a submission names a person reference the BRP does not link to the resident
 - **THEN** the server refuses it
+- @e2e exclude covered by PortalSubmissionChecksTest::testFamilyRefs (phpunit)
 
 ### Requirement: A step can fetch data from a connection (REQ-DIF-005)
 
@@ -92,3 +94,4 @@ A field whose `options.collection` names a collection a contributing app offers 
 #### Scenario: Someone else's installation
 - **WHEN** a submit names an installation that is not one of the account's own
 - **THEN** the field answers "Choose one of the options offered." and nothing is written
+- @e2e exclude covered by AccountRecordChoicesTest::testASubmitNamingSomeoneElsesInstallationIsRefused (phpunit)

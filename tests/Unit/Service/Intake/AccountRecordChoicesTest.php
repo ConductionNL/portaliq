@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 use OCA\Portaliq\Contribution\ContributionLanguage;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Service\Intake\AccountRecordChoices;
+use OCA\Portaliq\Service\Intake\PortalFormValidator;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -164,6 +165,29 @@ class AccountRecordChoicesTest extends TestCase {
 		$render = $this->choices(rows: $rows)->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
 
 		$this->assertSame([['value' => 'inst-boiler', 'label' => 'inst-boiler', 'description' => 'Dijkweg 14']], $render['fields'][0]['options']);
+	}
+
+	/**
+	 * Scenario "Someone else's installation": a submit naming an installation
+	 * that is not one of the account's own is refused on the server with
+	 * "Choose one of the options offered.", so nothing is written; the
+	 * account's own installation passes.
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+	 */
+	public function testASubmitNamingSomeoneElsesInstallationIsRefused(): void {
+		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
+		$validator = new PortalFormValidator($l10n);
+
+		$foreign = $validator->validate(fields: $render['fields'], answers: ['installation' => 'inst-of-a-neighbour']);
+		$this->assertFalse($foreign['valid']);
+		$this->assertSame(['installation' => 'Choose one of the options offered.'], $foreign['errors']);
+
+		$own = $validator->validate(fields: $render['fields'], answers: ['installation' => 'inst-solar']);
+		$this->assertTrue($own['valid']);
 	}
 
 	private function choices(array $rows): AccountRecordChoices {
