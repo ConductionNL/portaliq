@@ -130,6 +130,17 @@ export default {
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
+/* On a narrow screen the page may have no side gutter: keep the badge on the card. */
+@media (max-width: 480px) {
+	.pq-next-step {
+		margin-block-start: 18px;
+	}
+
+	.pq-next-step__badge {
+		inset-inline-start: 12px;
+	}
+}
+
 .pq-next-step__eyebrow {
 	display: flex;
 	align-items: center;

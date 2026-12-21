@@ -202,7 +202,10 @@ export default {
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	background-color: var(
 		--nldesign-website-account-people-mark-background,
-		var(--utrecht-data-badge-background-color, Canvas)
+		var(
+			--utrecht-data-badge-background-color,
+			color-mix(in srgb, CanvasText 10%, Canvas)
+		)
 	);
 	color: var(
 		--nldesign-website-account-people-mark-color,
