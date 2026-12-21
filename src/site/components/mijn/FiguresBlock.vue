@@ -37,7 +37,11 @@
 				<dd
 					v-if="figure.state"
 					class="pq-figures__state"
-					:class="figure.stateTone ? `pq-figures__state--${figure.stateTone}` : null"
+					:class="
+						figure.stateTone
+							? `pq-figures__state--${figure.stateTone}`
+							: null
+					"
 					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
@@ -294,12 +298,18 @@ export default {
 }
 
 .pq-figures__state--info {
-	background: var(--nldesign-website-account-figure-state-info-background, #ebf8fd);
+	background: var(
+		--nldesign-website-account-figure-state-info-background,
+		#ebf8fd
+	);
 	color: var(--nldesign-website-account-figure-state-info-color, #006b99);
 }
 
 .pq-figures__state--warn {
-	background: var(--nldesign-website-account-figure-state-warn-background, #fff4e5);
+	background: var(
+		--nldesign-website-account-figure-state-warn-background,
+		#fff4e5
+	);
 	color: var(--nldesign-website-account-figure-state-warn-color, #9a3412);
 }
 
