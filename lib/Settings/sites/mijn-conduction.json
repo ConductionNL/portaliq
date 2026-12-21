@@ -489,7 +489,7 @@
 					"userLabel": "E-mailadres",
 					"userPlaceholder": "naam@organisatie.nl",
 					"passwordLabel": "Wachtwoord",
-					"lostPasswordLabel": "Vergeten?",
+					"lostPasswordLabel": "Wachtwoord vergeten?",
 					"resetButtonLabel": "Stuur een link",
 					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
 				}
@@ -497,7 +497,7 @@
 			"signInPage": {
 				"eyebrow": "Inloggen",
 				"title": "Log in op Mijn Conduction",
-				"intro": "Voor klanten van Conduction. Log in met je e-mailadres.",
+				"intro": "Voor klanten van Conduction.",
 				"layout": "split",
 				"panel": {
 					"eyebrow": "Mijn Conduction",
@@ -549,7 +549,7 @@
 							"userLabel": "E-mail address",
 							"userPlaceholder": "name@organisation.nl",
 							"passwordLabel": "Password",
-							"lostPasswordLabel": "Forgot it?",
+							"lostPasswordLabel": "Forgot your password?",
 							"resetButtonLabel": "Send a link",
 							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
 						}
@@ -557,7 +557,7 @@
 					"signInPage": {
 						"eyebrow": "Sign in",
 						"title": "Sign in to Mijn Conduction",
-						"intro": "For Conduction clients. Sign in with your email address.",
+						"intro": "For Conduction clients.",
 						"layout": "split",
 						"panel": {
 							"eyebrow": "Mijn Conduction",
