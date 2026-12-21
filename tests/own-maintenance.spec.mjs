@@ -12,7 +12,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const { nextWindow, plannedLine } = await import('../src/site/widgets/nlOwnMaintenance/maintenance.js')
+const { cardActions, maintenanceCard, nextWindow, plannedLine } = await import('../src/site/widgets/nlOwnMaintenance/maintenance.js')
 const { default: strings } = await import('../src/site/components/mijn/strings.js')
 
 /**
@@ -100,4 +100,104 @@ test('the widget is a public site widget with a loader and a label', () => {
 	assert.match(loaders, /nlOwnMaintenance: \(\) => import\('\.\/nlOwnMaintenance\/NlOwnMaintenance\.vue'\)/)
 	const labels = readFileSync(new URL('../src/lib/widgetLabels.js', import.meta.url), 'utf8')
 	assert.match(labels, /nlOwnMaintenance: 'Gepland onderhoud van je omgeving'/)
+})
+
+// @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+test('the card display names the update and its moment, then what it means (board commonground/PtStart)', () => {
+	const card = maintenanceCard(
+		{
+			startsAt: at(2026, 12, 19, 2, 0),
+			changes: [{ target: 'nextcloud', toVersion: '33.0.2' }],
+			downtimeMinutes: 10,
+			testedOnTestEnvironmentAt: at(2026, 12, 12, 10, 0),
+		},
+		trIn('nl'),
+		'nl',
+		now,
+	)
+	assert.equal(card.title, 'Nextcloud 33.0.2, zaterdag 19 december, 02.00 uur')
+	assert.equal(
+		card.text,
+		'Je omgeving is 10 minuten niet bereikbaar. Je testomgeving kreeg de update al: kijk of je koppelingen nog werken.',
+	)
+	const en = maintenanceCard(
+		{
+			startsAt: at(2026, 12, 19, 2, 0),
+			title: 'Monthly update',
+			downtimeMinutes: 0,
+		},
+		trIn('en'),
+		'en',
+		now,
+	)
+	assert.equal(en.title, 'Monthly update, Saturday 19 December, 02:00')
+	assert.equal(en.text, 'Your environment stays reachable.')
+	assert.equal(maintenanceCard(null, trIn('nl'), 'nl', now), null)
+})
+
+test('a test run still to come says nothing about the test environment', () => {
+	const card = maintenanceCard(
+		{
+			startsAt: at(2026, 12, 19, 2, 0),
+			title: 'Update',
+			testedOnTestEnvironmentAt: at(2026, 12, 18, 2, 0),
+		},
+		trIn('nl'),
+		'nl',
+		now,
+	)
+	assert.equal(card.text, '')
+})
+
+test('the card links keep their words in the page language and only a safe address', () => {
+	const links = cardActions(
+		[
+			{
+				label: 'Wat verandert er',
+				labels: { en: 'What changes' },
+				href: '/mijn/stackiq/clientEnvironments',
+			},
+			{ label: 'Verplaatsen', href: 'javascript:alert(1)' },
+			{ label: 'Elders', href: '//evil.example' },
+			{ label: '', href: '/x' },
+		],
+		'en',
+	)
+	assert.deepEqual(
+		links.map((link) => [link.label, link.href]),
+		[['What changes', '/mijn/stackiq/clientEnvironments']],
+	)
+})
+
+test('mijn-commonground draws its next update as the dark card with two links', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const props = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnMaintenance',
+	).widget.props
+	assert.equal(props.display, 'card')
+	assert.deepEqual(
+		props.actions.map((action) => action.href),
+		['/mijn/stackiq/clientEnvironments', '/onderhoud-verplaatsen'],
+	)
+	assert.equal(site.portal.texts.en['Volgende update'], 'Next update')
+	assert.equal(
+		site.portal.tokens['--nldesign-website-own-maintenance-card-background'],
+		'#143462',
+	)
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		for (const key of [
+			'{day}, {time}',
+			'Nextcloud {version}',
+			'Your environment is unreachable for {count} minutes.',
+			'Your environment stays reachable.',
+			'Your test environment already had this update: check that your connections still work.',
+		]) {
+			assert.equal(typeof strings[lang][key], 'string', `${lang}: ${key}`)
+		}
+	}
 })
