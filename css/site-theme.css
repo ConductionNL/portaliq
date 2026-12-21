@@ -1991,9 +1991,23 @@ body:has(.pq-site) {
 	background: none;
 }
 
+/* The form card ends just under its button (portal-signin card height, both
+ * portals): the last block keeps no margin of its own under it, so the card's
+ * padding is the only space below, as above the eyebrow. */
+.pq-signin--split .pq-signin__main > :last-child,
+.pq-signin--split .pq-signin__card > :last-child {
+	margin-block-end: 0;
+}
+
 @media (max-width: 1023px) {
 	.pq-signin--split {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* A panel that holds the help stands under the form on a phone, so the
+	 * fields come first and the explaining text follows (panel.holds "help"). */
+	.pq-signin--split.pq-signin--holds-help .pq-signin__panel {
+		order: 1;
 	}
 
 	.pq-signin--split .pq-signin__panel {
