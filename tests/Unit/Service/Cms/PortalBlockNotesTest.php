@@ -348,6 +348,29 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAnIconNameIsKept()
 
 	/**
+	 * A note's `chip` keeps the app, collection and field it names, and is
+	 * dropped when one of them is not a plain name (board conduction/PtTickets:
+	 * "SLA Plus" beside "Je afspraken").
+	 *
+	 * @return void
+	 */
+	public function testAChipKeepsOnlyPlainNames(): void {
+		$chip  = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'supportTier'];
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'chip' => $chip + ['value' => 'SLA Plus']],
+				['collection' => 'x', 'text' => 'y', 'chip' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'a.b']],
+				['collection' => 'x', 'text' => 'y', 'chip' => ['app' => '../x', 'collection' => 'c', 'field' => 'f']],
+				['collection' => 'x', 'text' => 'y', 'chip' => 'SLA Plus'],
+			]
+		);
+		$this->assertSame(expected: $chip, actual: $notes[0]['chip']);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[3]);
+	}//end testAChipKeepsOnlyPlainNames()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
