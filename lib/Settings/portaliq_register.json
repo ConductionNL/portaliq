@@ -4974,6 +4974,22 @@
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
                                             "state": {"type": "string", "maxLength": 80, "title": "State", "description": "State for the figures of the portal."},
                                             "states": {"type": "object", "title": "States", "description": "States for the figures of the portal."},
+                                            "stateRules": {
+                                                "title": "State rules",
+                                                "description": "States that follow the figure's value, first match wins: each holds while the figure's number lies from `from` up to (not including) `below`; `{value}` in the state is the shown value; `tone` (ok, info, warn, bad) colours the chip. Without a matching rule the fixed `state` stands.",
+                                                "type": "array",
+                                                "maxItems": 4,
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {"type": "number", "title": "From", "description": "The lowest number the rule holds for, inclusive."},
+                                                        "below": {"type": "number", "title": "Below", "description": "The number the rule stops at, exclusive."},
+                                                        "state": {"type": "string", "maxLength": 80, "title": "State", "description": "The state while the rule holds, such as Bijna vol or {value} actief."},
+                                                        "states": {"type": "object", "title": "States", "description": "The state per language."},
+                                                        "tone": {"type": "string", "enum": ["ok", "info", "warn", "bad"], "title": "Tone", "description": "The colour of the chip: ok, info, warn or bad."}
+                                                    }
+                                                }
+                                            },
                                             "source": {
                                                 "title": "Source",
                                                 "description": "Source for the figures of the portal.",

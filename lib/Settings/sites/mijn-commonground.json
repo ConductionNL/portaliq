@@ -781,6 +781,31 @@
 						"notes": {
 							"en": "available this month"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"from": 95,
+								"state": "Verstoord",
+								"states": {
+									"en": "Disrupted"
+								},
+								"tone": "warn"
+							},
+							{
+								"state": "Storing",
+								"states": {
+									"en": "Outage"
+								},
+								"tone": "bad"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -804,6 +829,16 @@
 						"notes": {
 							"en": "users"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} actief",
+								"states": {
+									"en": "{value} active"
+								},
+								"tone": "ok"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -845,6 +880,16 @@
 						"notes": {
 							"en": "apps on"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} aan",
+								"states": {
+									"en": "{value} on"
+								},
+								"tone": "info"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
