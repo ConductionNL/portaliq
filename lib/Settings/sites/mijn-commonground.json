@@ -21,6 +21,14 @@
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
 				"actions": [
 					{
+						"route": "/mijn/details",
+						"label": "Factuurgegevens wijzigen",
+						"labels": {
+							"en": "Change billing details"
+						},
+						"tone": "secondary"
+					},
+					{
 						"route": "/bestellen",
 						"label": "Pakket wijzigen",
 						"labels": {
