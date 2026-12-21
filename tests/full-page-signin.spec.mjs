@@ -299,3 +299,39 @@ test('a signed-out visitor of a closed portal causes no 401 reads', () => {
 		/if \(this\.skippedSignedOut\) \{\s*await this\.catchUpSignedIn\(\)/,
 	)
 })
+
+const shellTemplate = readFileSync(join(ROOT, 'templates/site.php'), 'utf8')
+
+test("a closed portal's document stands on its sign-in ground from the first frame", () => {
+	// The server names the ground on <html> before any script has run.
+	assert.match(
+		shellTemplate,
+		/'pq-closed-boot pq-closed-boot--' \. \$closedGround/,
+	)
+	assert.match(
+		shellTemplate,
+		/<html lang="<\?php p\(\$locale\); \?>"<\?php if \(\$htmlClass !== ''\)/,
+	)
+	// Before the mount, and while the hold lasts, the document takes that ground.
+	assert.match(
+		css,
+		/html\.pq-closed-boot:not\(:has\(\.pq-site\)\),\s*html\.pq-closed-boot:not\(:has\(\.pq-site\)\) body,\s*html\.pq-closed-boot:has\(\.pq-site--closed-wait\),\s*html\.pq-closed-boot:has\(\.pq-site--closed-wait\) body \{\s*background-color: var\(\s*--nldesign-website-signin-ground,/,
+	)
+	// A full-bleed sign-in's ground is its panel's colour, hold included, so no
+	// light page comes before the cobalt one.
+	assert.match(
+		css,
+		/html\.pq-closed-boot--panel \.pq-site--closed-wait \{\s*background-color: var\(\s*--nldesign-website-signin-panel-background,/,
+	)
+})
+
+test('the skip link stays off screen until focused, before any sheet has loaded', () => {
+	const head = shellTemplate.slice(
+		0,
+		shellTemplate.indexOf('site-stylesheets.php'),
+	)
+	assert.match(
+		head,
+		/<style>\.pq-site__skip:not\(:focus\):not\(:focus-within\)\{position:absolute;[^<]*clip-path:inset\(50%\)/,
+	)
+})

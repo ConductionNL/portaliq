@@ -2186,6 +2186,35 @@ body:has(.pq-site) {
 	visibility: hidden;
 }
 
+/*
+ * The document under a closed portal's hold stands on the same ground as the
+ * hold, so the frames before the bundle has mounted are not white
+ * (`pq-closed-boot`, set by templates/site.php). A full-bleed sign-in's
+ * ground is its panel's colour (`--panel`), so the hold is not a light page
+ * that turns cobalt a moment later. Once the sign-in or the signed-in page
+ * has drawn, the page's own ground rules again.
+ */
+html.pq-closed-boot:not(:has(.pq-site)),
+html.pq-closed-boot:not(:has(.pq-site)) body,
+html.pq-closed-boot:has(.pq-site--closed-wait),
+html.pq-closed-boot:has(.pq-site--closed-wait) body {
+	background-color: var(
+		--nldesign-website-signin-ground,
+		var(--nldesign-color-background-subtle, Canvas)
+	);
+}
+
+html.pq-closed-boot--panel:not(:has(.pq-site)),
+html.pq-closed-boot--panel:not(:has(.pq-site)) body,
+html.pq-closed-boot--panel:has(.pq-site--closed-wait),
+html.pq-closed-boot--panel:has(.pq-site--closed-wait) body,
+html.pq-closed-boot--panel .pq-site--closed-wait {
+	background-color: var(
+		--nldesign-website-signin-panel-background,
+		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
+	);
+}
+
 .pq-site--full-page-signin {
 	position: relative;
 	min-block-size: 100vh;
