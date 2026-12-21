@@ -133,6 +133,7 @@ A session SHALL be valid only on the portal that issued it.
 - **THEN** it is not accepted
 - **AND** the refusal is indistinguishable from an invalid session — it does
   not reveal that the session is valid elsewhere
+- @e2e exclude covered by BearerSessionResolverTest::testAPortalBoundSessionResolvesOnlyWhereItsPortalIsAdmitted and PortalSessionServiceTest::testAPortalSessionStaysOnItsPortalThroughARefresh (phpunit)
 
 #### Scenario: Two portals on one host do not share a session
 
@@ -144,6 +145,7 @@ A session SHALL be valid only on the portal that issued it.
 - **THEN** the session is not accepted
 - **AND** a request that names portal A, or names no portal, keeps the session
   as before
+- @e2e exclude covered by PortalSessionScopeTest::testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal and PortalSessionScopeTest::testOnlyTheServingPortalAdmitsItsSession (phpunit)
 
 ### Requirement: Frame-ancestors MUST be derived per portal
 
