@@ -10,6 +10,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
 
+import { attachedActionsOf } from '../../shared/attachedActions.js'
 import { fillTemplate } from '../components/mijn/template.js'
 
 const NAMES_A_FIELD = /\{[A-Za-z_][A-Za-z0-9_]*\}/
@@ -62,7 +63,52 @@ function wordsIn(head, locale) {
 		meta: pick('meta'),
 		intro: pick('intro'),
 		trailCurrent: pick('trailCurrent'),
+		valueLabels: labelsIn(head, own),
 	}
+}
+
+/**
+ * The head's words for stored values, field by field, the page language's
+ * words over the base ones: `{field: {value: word}}`.
+ *
+ * @param {object} head The head.
+ * @param {object} own The head's words in the page language.
+ * @return {Object<string, Object<string, string>>} The labels.
+ */
+function labelsIn(head, own) {
+	const base = isObject(head.valueLabels) ? head.valueLabels : {}
+	const local = isObject(own.valueLabels) ? own.valueLabels : {}
+	const out = {}
+	for (const field of new Set([...Object.keys(base), ...Object.keys(local)])) {
+		out[field] = {
+			...(isObject(base[field]) ? base[field] : {}),
+			...(isObject(local[field]) ? local[field] : {}),
+		}
+	}
+	return out
+}
+
+/**
+ * The record with each labelled field's stored value replaced by its word
+ * ("NL" as "Nederland"); a value without a word stays as stored.
+ *
+ * @param {object} record The record.
+ * @param {Object<string, Object<string, string>>} labels The head's value labels.
+ * @return {object} The record to fill from.
+ */
+function labelled(record, labels) {
+	const out = { ...record }
+	for (const [field, words] of Object.entries(labels || {})) {
+		const value = record[field]
+		if (typeof value !== 'string' && typeof value !== 'number') {
+			continue
+		}
+		const word = words[String(value)]
+		if (typeof word === 'string' && word.trim() !== '') {
+			out[field] = word
+		}
+	}
+	return out
 }
 
 /**
@@ -223,7 +269,8 @@ function badgesOf(head, record, locale) {
  * The head over the open record, filled from it: `badge` (the value of its
  * `badgeField`), `badges` (every chip, `badgeField` first), `meta` (the meta line's parts joined with ` · `, a part
  * whose field is empty left out) and `intro` (its sentences, a sentence whose
- * field is empty left out). The head's `moments` fields read as a moment
+ * field is empty left out); a field the head's `valueLabels` words reads as
+ * that word ("NL" as "Nederland"). The head's `moments` fields read as a moment
  * ("9 december, 11:20") in both lines. Null without a record or when nothing is left.
  *
  * @param {object|null} head The portal's head for the page.
@@ -238,9 +285,10 @@ export function filledHead(head, record, locale) {
 	}
 	const words = wordsIn(head, locale)
 	const badges = badgesOf(head, record, locale)
+	const shown = labelled(record, words.valueLabels)
 	const moments = momentsOf(head)
-	const meta = filledLine(words.meta, record, locale, moments)
-	const intro = fillTemplate(words.intro, record, { locale, moments })
+	const meta = filledLine(words.meta, shown, locale, moments)
+	const intro = fillTemplate(words.intro, shown, { locale, moments })
 	const drawn = { badge: badges[0] || '', badges, meta, intro }
 	return hasWords(drawn) ? drawn : null
 }
@@ -358,6 +406,65 @@ export function headButtons(head, locale, actions, rowActions = []) {
 }
 
 /**
+ * The actions another app (or the record's own app) attached to the open
+ * record's collection (`attachedActions`, pipelinq's "Zet op opgelost" on
+ * clientRequests) that apply to the record, as row actions a head button may
+ * run (board conduction/PtTicket). Each keeps the app that answers it as
+ * `actionApp`, so the forward goes through the row-action route with it and
+ * the server proves the record first. An entry the record does not meet
+ * (`rowWhen`) is left out.
+ *
+ * @param {object|null} collection The open record's collection.
+ * @param {object|null} record The open record.
+ * @return {Array<object>} The attached actions, each with `actionApp`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+ */
+export function headAttachedActions(collection, record) {
+	if (!collection || !record) {
+		return []
+	}
+	return attachedActionsOf(collection, record).map((entry) => ({
+		...entry,
+		actionApp: entry.app,
+		// The confirm step says the action's own words once it ran.
+		...(typeof entry.successMessage === 'string' && entry.successMessage
+			? { successText: entry.successMessage }
+			: {}),
+	}))
+}
+
+/**
+ * The collection a detail card draws, without the attached actions a head
+ * button already runs: board conduction/PtTicket draws "Zet op opgelost" once,
+ * in the head, not again under the ticket's details. Another collection, or
+ * one the head runs nothing of, is returned as it is.
+ *
+ * @param {object} collection The detail card's collection.
+ * @param {string} headCollection The id of the open record's collection.
+ * @param {Array<string>} headActions The action ids the head's buttons run.
+ * @return {object} The collection to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+ */
+export function withoutHeadActions(collection, headCollection, headActions) {
+	if (
+		!collection
+		|| !Array.isArray(collection.attachedActions)
+		|| !headCollection
+		|| collection.id !== headCollection
+		|| !Array.isArray(headActions)
+		|| headActions.length === 0
+	) {
+		return collection
+	}
+	const kept = collection.attachedActions.filter(
+		(entry) => !headActions.includes(String(entry?.id || '')),
+	)
+	return kept.length === collection.attachedActions.length
+		? collection
+		: { ...collection, attachedActions: kept }
+}
+
+/**
  * Whether a link is an object with an in-site route ('/...', not '//...').
  *
  * @param {unknown} link The link.
@@ -414,5 +521,10 @@ export function trailCurrentOf(head, record, locale) {
 	if (!head || !record) {
 		return ''
 	}
-	return filledLine(wordsIn(head, locale).trailCurrent, record, locale)
+	const words = wordsIn(head, locale)
+	return filledLine(
+		words.trailCurrent,
+		labelled(record, words.valueLabels),
+		locale,
+	)
 }

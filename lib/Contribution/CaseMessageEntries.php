@@ -5,7 +5,7 @@
  *
  * Holds what a contributing app's `messages` provider answers about one record
  * to the shape the case page reads: `{id, subject, body, receivedAt,
- * fromResident, senderName, read}`, newest first. The provider's own order is
+ * fromResident, senderName, senderOrganisation, read}`, newest first. The provider's own order is
  * not trusted; an entry that is not a map, or has neither a subject nor a
  * body, is dropped rather than shown as an empty message.
  *
@@ -90,6 +90,7 @@ class CaseMessageEntries {
 			'receivedAt' => $this->text(value: ($entry['receivedAt'] ?? '')),
 			'fromResident' => in_array(($entry['direction'] ?? null), self::FROM_RESIDENT, true),
 			'senderName' => $this->text(value: ($entry['senderName'] ?? '')),
+			'senderOrganisation' => $this->text(value: ($entry['senderOrganisation'] ?? '')),
 			'read' => (($entry['read'] ?? false) === true),
 		];
 	}//end entry()
