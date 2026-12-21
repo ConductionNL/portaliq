@@ -94,6 +94,93 @@ test('overview blocks in the two columns may be cards, by tokens only', () => {
 	}
 })
 
+test('the overview card titles take the card type size, by tokens only', () => {
+	const home = read('src/site/components/mijn/MijnHome.vue')
+	for (const level of ['2', '3']) {
+		const at = home.indexOf(
+			`.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-${level}) {`,
+		)
+		assert.ok(at > 0, `heading-${level}`)
+		const rule = home.slice(at, home.indexOf('}', at))
+		// Unset, the title reads exactly what the utrecht heading class reads.
+		assert.match(
+			rule,
+			new RegExp(
+				`--nldesign-website-overview-card-heading-font-size,\\s+var\\(--utrecht-heading-${level}-font-size, revert\\)`,
+			),
+		)
+		assert.match(
+			rule,
+			new RegExp(
+				`--nldesign-website-overview-card-heading-line-height,\\s+var\\(--utrecht-heading-${level}-line-height\\)`,
+			),
+		)
+	}
+	const sizes = { 'mijn-conduction': '16px', 'mijn-commonground': '20px' }
+	for (const [site, size] of Object.entries(sizes)) {
+		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.tokens
+		assert.equal(
+			tokens['--nldesign-website-overview-card-heading-font-size'],
+			size,
+			site,
+		)
+	}
+})
+
+test('the side note takes the card radius and title size, by tokens only', () => {
+	const note = read('src/site/components/mijn/BlockNote.vue')
+	const at = note.indexOf('.pq-block-note--aside {')
+	assert.match(
+		note.slice(at, note.indexOf('}', at)),
+		/border-radius: var\(--nldesign-website-note-aside-border-radius, 0\);/,
+	)
+	assert.match(
+		note.slice(at, note.indexOf('}', at)),
+		/padding: var\(--nldesign-website-note-aside-padding, 1\.5rem\);/,
+	)
+	const t = note.indexOf(
+		'.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {',
+	)
+	assert.ok(t > 0)
+	const title = note.slice(t, note.indexOf('}', t))
+	assert.match(
+		title,
+		/--nldesign-website-note-aside-title-font-size,\s+var\(--utrecht-heading-3-font-size, revert\)/,
+	)
+	const radii = { 'mijn-conduction': '10px', 'mijn-commonground': '12px' }
+	for (const [site, radius] of Object.entries(radii)) {
+		const tokens = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.tokens
+		assert.equal(tokens['--nldesign-website-note-aside-border-radius'], radius)
+		assert.equal(tokens['--nldesign-website-note-aside-padding'], '20px')
+		assert.equal(
+			tokens['--nldesign-website-collection-table-border-radius'],
+			radius,
+		)
+		assert.equal(tokens['--nldesign-website-note-aside-title-font-size'], '16px')
+	}
+})
+
+test('the tint note widget may be the set tint card, by tokens only', () => {
+	const note = read('src/site/widgets/nlNote/NlNote.vue')
+	const at = note.indexOf('.nl-note-block--tint {')
+	const rule = note.slice(at, note.indexOf('\n}', at))
+	for (const token of [
+		'--nldesign-website-note-tint-padding',
+		'--nldesign-website-note-tint-border-width, 0',
+		'--nldesign-website-note-tint-border-radius, 0',
+		'--nldesign-website-note-tint-background',
+	]) {
+		assert.ok(rule.includes(token), token)
+	}
+	assert.match(note, /--nldesign-website-note-tint-title-font-size, 18px/)
+	const tokens = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+		.portal.tokens
+	assert.equal(tokens['--nldesign-website-note-tint-border-radius'], '12px')
+	assert.equal(tokens['--nldesign-website-note-tint-title-font-size'], '16px')
+})
+
 test('a page that holds only its aside is one column', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	const at = page.indexOf('hasAside() {')
