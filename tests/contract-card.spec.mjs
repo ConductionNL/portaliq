@@ -205,7 +205,13 @@ test('Mijn commonground.nu puts the billing address beside the invoices (board c
 		assert.equal(note.widget.widgetKey, 'nlOwnFacts')
 		assert.equal(note.widget.props.app, 'pipelinq')
 		assert.equal(note.widget.props.collection, 'clientOrganisation')
+		assert.equal(note.tone, 'tint', 'the billing address is the tinted card')
 	}
+	assert.equal(
+		portal.tokens['--nldesign-website-note-tint-background'],
+		'#fef3d7',
+		'commonground tints the card pale yellow',
+	)
 
 	const own = portal.blockNotes.filter(
 		(note) => note.collection === 'salesInvoices',

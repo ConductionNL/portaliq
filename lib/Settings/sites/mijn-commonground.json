@@ -154,6 +154,7 @@
 			"--nldesign-website-collection-table-padding-inline": "16px",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-note-tint-background": "#fef3d7",
 			"--nldesign-website-account-panel-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-background": "#ffffff",
 			"--nldesign-website-overview-card-border-width": "1px",
@@ -1389,6 +1390,7 @@
 				"place": "aside",
 				"title": "Factuuradres",
 				"text": "Hier sturen we je facturen heen.",
+				"tone": "tint",
 				"widget": [
 					{
 						"widgetKey": "nlOwnFacts",
