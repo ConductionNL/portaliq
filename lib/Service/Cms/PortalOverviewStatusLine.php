@@ -8,8 +8,9 @@
  * op je antwoord en één factuur vervalt deze maand."), held to a fixed shape:
  * at most three sentences of at most four clauses, each clause a `source`
  * (as a key figure's), an optional `inMonth` date field and `when` rules
- * that each name a `text` (per language in `texts`) and the tests of a
- * figure's `stateWhen`.
+ * in the shape of a figure's `stateRules`: a `state` (per language in
+ * `states`) said while the clause's number is `from` or more and `below`
+ * the other bound.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
@@ -23,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 
 declare(strict_types=1);
@@ -33,7 +34,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a greeting block's status line to a fixed shape.
  *
- * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLine {
 
@@ -48,14 +49,19 @@ class PortalOverviewStatusLine {
 	public const MAX_CLAUSES = 4;
 
 	/**
+	 * A clause's `inMonth` date field: identifiers joined by dots.
+	 */
+	private const FIELD_PATTERN = '/^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9_-]{1,64}){0,3}$/';
+
+	/**
 	 * Holds the status line to a fixed shape.
 	 *
-	 * @param PortalOverviewFigures      $figures The figures' source and text rules.
-	 * @param PortalOverviewFigureStates $states  The rules a clause words its rows with.
+	 * @param PortalOverviewFigures  $figures The figures' source rules.
+	 * @param PortalFigureStateRules $rules   The rules a clause words its number with.
 	 */
 	public function __construct(
 		private readonly PortalOverviewFigures $figures=new PortalOverviewFigures(),
-		private readonly PortalOverviewFigureStates $states=new PortalOverviewFigureStates(),
+		private readonly PortalFigureStateRules $rules=new PortalFigureStateRules(),
 	) {
 	}//end __construct()
 
@@ -66,7 +72,7 @@ class PortalOverviewStatusLine {
 	 *
 	 * @return array<string, mixed> `['statusLine' => [...]]`, or [].
 	 *
-	 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+	 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 	 */
 	public function project(array $block): array {
 		$sentences = ($block['statusLine'] ?? null);
@@ -125,14 +131,14 @@ class PortalOverviewStatusLine {
 		}
 
 		$source = $this->figures->source(source: ($clause['source'] ?? null));
-		$when   = $this->states->rules(rules: ($clause['when'] ?? null), texts: $this->figures, field: 'text');
+		$when   = $this->rules->project(rules: ($clause['when'] ?? null));
 		if ($source === null || $when === []) {
 			return null;
 		}
 
 		$one     = ['source' => $source];
 		$inMonth = ($clause['inMonth'] ?? '');
-		if (is_string($inMonth) === true && preg_match(PortalOverviewFigureStates::FIELD_PATTERN, $inMonth) === 1) {
+		if (is_string($inMonth) === true && preg_match(self::FIELD_PATTERN, $inMonth) === 1) {
 			$one['inMonth'] = $inMonth;
 		}
 

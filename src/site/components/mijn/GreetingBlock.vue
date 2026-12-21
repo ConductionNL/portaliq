@@ -370,7 +370,7 @@ export default {
 		 * The block's status line in the page language (board conduction/PtHome).
 		 *
 		 * @return {Array<Array<object>>} Its sentences.
-		 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		statusSentences() {
 			return statusLineIn(this.block?.statusLine, this.locale)
@@ -382,7 +382,7 @@ export default {
 		 * wacht op je antwoord ..."); either alone when the other is empty.
 		 *
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		shownLine() {
 			const status = statusLineOf(this.statusSentences, {
@@ -427,7 +427,7 @@ export default {
 		 * api cannot read, or that no app contributes, stays unsaid.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
 		 */
 		async loadStatus() {
 			if (typeof this.api?.fetchCollection !== 'function') {

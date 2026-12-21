@@ -893,15 +893,16 @@
 							},
 							"when": [
 								{
-									"text": "je omgeving draait",
-									"texts": {
+									"from": 99.5,
+									"state": "je omgeving draait",
+									"states": {
 										"en": "your environment is running"
-									},
-									"atLeast": 99.5
+									}
 								},
 								{
-									"text": "je omgeving had de afgelopen tijd een storing",
-									"texts": {
+									"below": 99.5,
+									"state": "je omgeving had de afgelopen tijd een storing",
+									"states": {
 										"en": "your environment had an outage recently"
 									}
 								}
@@ -922,19 +923,19 @@
 							},
 							"when": [
 								{
-									"text": "één ticket wacht op je antwoord",
-									"texts": {
+									"from": 1,
+									"below": 2,
+									"state": "één ticket wacht op je antwoord",
+									"states": {
 										"en": "one ticket waits for your answer"
-									},
-									"atLeast": 1,
-									"atMost": 1
+									}
 								},
 								{
-									"text": "{count} tickets wachten op je antwoord",
-									"texts": {
+									"from": 2,
+									"state": "{count} tickets wachten op je antwoord",
+									"states": {
 										"en": "{count} tickets wait for your answer"
-									},
-									"atLeast": 2
+									}
 								}
 							]
 						},
@@ -953,19 +954,19 @@
 							"inMonth": "dueDate",
 							"when": [
 								{
-									"text": "één factuur vervalt deze maand",
-									"texts": {
+									"from": 1,
+									"below": 2,
+									"state": "één factuur vervalt deze maand",
+									"states": {
 										"en": "one invoice falls due this month"
-									},
-									"atLeast": 1,
-									"atMost": 1
+									}
 								},
 								{
-									"text": "{count} facturen vervallen deze maand",
-									"texts": {
+									"from": 2,
+									"state": "{count} facturen vervallen deze maand",
+									"states": {
 										"en": "{count} invoices fall due this month"
-									},
-									"atLeast": 2
+									}
 								}
 							]
 						}
@@ -991,21 +992,22 @@
 						"notes": {
 							"en": "uptime in the last 90 days"
 						},
-						"stateWhen": [
+						"stateRules": [
 							{
+								"from": 99.5,
 								"state": "Alles werkt",
 								"states": {
 									"en": "All working"
 								},
-								"tone": "success",
-								"atLeast": 99.5
+								"tone": "ok"
 							},
 							{
+								"below": 99.5,
 								"state": "Let op",
 								"states": {
 									"en": "Attention"
 								},
-								"tone": "attention"
+								"tone": "warn"
 							}
 						],
 						"source": {
@@ -1031,29 +1033,6 @@
 						"notes": {
 							"en": "open tickets"
 						},
-						"stateWhen": [
-							{
-								"state": "Buiten afspraak",
-								"states": {
-									"en": "Outside agreement"
-								},
-								"tone": "warning",
-								"some": {
-									"field": "agreement.state",
-									"in": [
-										"breached"
-									]
-								}
-							},
-							{
-								"state": "Binnen afspraak",
-								"states": {
-									"en": "Within agreement"
-								},
-								"tone": "info",
-								"atLeast": 1
-							}
-						],
 						"source": {
 							"app": "pipelinq",
 							"collection": "clientRequests",
@@ -1082,27 +1061,14 @@
 						"notes": {
 							"en": "open invoices, excl. VAT"
 						},
-						"stateWhen": [
+						"stateRules": [
 							{
-								"state": "Vervallen",
-								"states": {
-									"en": "Overdue"
-								},
-								"tone": "warning",
-								"some": {
-									"field": "lifecycleState",
-									"in": [
-										"overdue"
-									]
-								}
-							},
-							{
+								"from": 0.01,
 								"state": "Open",
 								"states": {
 									"en": "Open"
 								},
-								"tone": "attention",
-								"atLeast": 0.01
+								"tone": "warn"
 							}
 						],
 						"source": {
@@ -1144,7 +1110,6 @@
 						"states": {
 							"en": "Planned"
 						},
-						"stateTone": "neutral",
 						"source": {
 							"app": "stackiq",
 							"collection": "clientMaintenance",

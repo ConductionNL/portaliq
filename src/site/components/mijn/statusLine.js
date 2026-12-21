@@ -6,24 +6,21 @@
 // één factuur vervalt deze maand."). A greeting block declares `statusLine`:
 // sentences, each a list of clauses. A clause reads a collection like a key
 // figure does (`source`, with `where`), may keep only the rows whose date
-// field falls in the current month (`inMonth`), and words what it found with
-// the first of its `when` rules that holds (the rules of a figure's
-// `stateWhen`; `{count}` in the text is the number they tested). A clause
-// whose rows are unknown, could not be read or match no rule says nothing; a
-// sentence without a clause is left out. Plain functions, so node tests them.
+// field falls in the current month (`inMonth`), and words its number with the
+// first of its `when` rules that holds (a figure's `stateRules`: `state`
+// while the number is `from` or more and `below` the other bound; `{count}`
+// in the state is that number). A clause whose rows are unknown, could not
+// be read or match no rule says nothing; a sentence without a clause is left
+// out. Plain functions, so node tests them.
 //
-// @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
-import { matchingRows, sourceOf } from './figures.js'
-import {
-	fieldIn,
-	figureNumberOf,
-	ruleStateOf,
-	stateRulesIn,
-} from './figureStates.js'
+// @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
 import { sentenceOf } from './greeting.js'
 
-/** The most sentences, and clauses in one sentence, a status line says. */
+/** The most sentences a status line says. */
 const MAX_SENTENCES = 3
+
+/** The most clauses one sentence says. */
 const MAX_CLAUSES = 4
 
 /**
@@ -33,7 +30,7 @@ const MAX_CLAUSES = 4
  * @param {unknown} sentences The block's `statusLine`.
  * @param {string} locale The page language.
  * @return {Array<Array<{source: object, inMonth: string, when: Array<object>}>>} The sentences.
- * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineIn(sentences, locale) {
 	return (Array.isArray(sentences) ? sentences : [])
@@ -57,14 +54,7 @@ function clauseIn(clause, locale) {
 		return null
 	}
 	const source = sourceOf(clause.source)
-	const when = stateRulesIn(
-		(Array.isArray(clause.when) ? clause.when : []).map((rule) => ({
-			...rule,
-			state: rule?.text,
-			states: rule?.texts,
-		})),
-		locale,
-	)
+	const when = stateRulesIn(clause.when, locale)
 	if (!source || when.length === 0) {
 		return null
 	}
@@ -85,6 +75,22 @@ export function statusLineSources(sentences) {
 		seen.set(`${app}:${collection}`, { app, collection })
 	}
 	return [...seen.values()]
+}
+
+/**
+ * A field of a row, a dotted name reading inside objects.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @return {unknown} The value, undefined when a step is missing.
+ */
+function fieldIn(row, field) {
+	return field
+		.split('.')
+		.reduce(
+			(at, step) => (at && typeof at === 'object' ? at[step] : undefined),
+			row,
+		)
 }
 
 /**
@@ -115,15 +121,12 @@ function clauseText(clause, { rowsBySource, now }) {
 	if (!Array.isArray(rows)) {
 		return ''
 	}
-	const counted = matchingRows(source, rows).filter(
+	const dated = rows.filter(
 		(row) => inMonth === '' || inMonthOf(fieldIn(row, inMonth), now),
 	)
-	const said = ruleStateOf(when, { source, rows: counted })
-	if (!said) {
-		return ''
-	}
-	const number = figureNumberOf(source, counted)
-	return said.state.replace(/\{count\}/g, number === null ? '' : String(number))
+	const amount = figureAmountOf(source, dated)
+	const rule = stateRuleFor(when, amount)
+	return rule ? rule.state.replace(/\{count\}/g, String(amount)) : ''
 }
 
 /**
@@ -150,7 +153,7 @@ function opening(clauses, lang) {
  * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.
  * @param {{rowsBySource: object, locale: string, now?: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and now.
  * @return {string} The line.
- * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
 	const lang = String(locale || 'nl').split('-')[0] || 'nl'

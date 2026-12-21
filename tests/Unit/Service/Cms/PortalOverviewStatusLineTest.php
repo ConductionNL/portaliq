@@ -12,10 +12,10 @@ use OCA\Portaliq\Service\Cms\PortalOverviewStatusLine;
 use PHPUnit\Framework\TestCase;
 
 /**
- * figure-state-from-data: a greeting block's status line reaches the site
+ * greeting-status-line: a greeting block's status line reaches the site
  * well formed only (sentences of clauses with a source and worded rules).
  *
- * @spec openspec/changes/figure-state-from-data/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
  */
 class PortalOverviewStatusLineTest extends TestCase {
 
@@ -29,13 +29,13 @@ class PortalOverviewStatusLineTest extends TestCase {
 							[
 								'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['awaiting_customer']]],
 								'when'   => [
-									['text' => 'één ticket wacht op je antwoord', 'texts' => ['en' => 'one ticket waits for your answer'], 'atLeast' => 1, 'atMost' => 1],
-									['text' => '{count} tickets wachten op je antwoord', 'atLeast' => 2],
-									['state' => 'x'],
+									['state' => 'één ticket wacht op je antwoord', 'states' => ['en' => 'one ticket waits for your answer'], 'from' => 1, 'below' => 2],
+									['state' => '{count} tickets wachten op je antwoord', 'from' => 2],
+									['tone' => 'ok'],
 								],
 							],
-							['source' => ['app' => 'shillinq', 'collection' => 'salesInvoices'], 'inMonth' => 'dueDate', 'when' => [['text' => 'één factuur vervalt deze maand', 'atLeast' => 1]]],
-							['source' => ['app' => 'shillinq'], 'when' => [['text' => 'x']]],
+							['source' => ['app' => 'shillinq', 'collection' => 'salesInvoices'], 'inMonth' => 'dueDate', 'when' => [['state' => 'één factuur vervalt deze maand', 'from' => 1]]],
+							['source' => ['app' => 'shillinq'], 'when' => [['state' => 'x']]],
 							['source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments'], 'inMonth' => 'a b', 'when' => []],
 						],
 						'x',
@@ -54,11 +54,11 @@ class PortalOverviewStatusLineTest extends TestCase {
 							[
 								'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['awaiting_customer']]],
 								'when'   => [
-									['text' => 'één ticket wacht op je antwoord', 'texts' => ['en' => 'one ticket waits for your answer'], 'atLeast' => 1, 'atMost' => 1],
-									['text' => '{count} tickets wachten op je antwoord', 'atLeast' => 2],
+									['from' => 1, 'below' => 2, 'state' => 'één ticket wacht op je antwoord', 'states' => ['en' => 'one ticket waits for your answer']],
+									['from' => 2, 'state' => '{count} tickets wachten op je antwoord'],
 								],
 							],
-							['source' => ['app' => 'shillinq', 'collection' => 'salesInvoices'], 'inMonth' => 'dueDate', 'when' => [['text' => 'één factuur vervalt deze maand', 'atLeast' => 1]]],
+							['source' => ['app' => 'shillinq', 'collection' => 'salesInvoices'], 'inMonth' => 'dueDate', 'when' => [['from' => 1, 'state' => 'één factuur vervalt deze maand']]],
 						],
 					],
 				],
@@ -70,13 +70,13 @@ class PortalOverviewStatusLineTest extends TestCase {
 	public function testALineThatSaysNothingIsLeftOut(): void {
 		$line = new PortalOverviewStatusLine();
 
-		$this->assertSame(expected: [], actual: $line->project(block: ['statusLine' => [[['source' => ['app' => 'a', 'collection' => 'b'], 'when' => [['tone' => 'success']]]]]]));
+		$this->assertSame(expected: [], actual: $line->project(block: ['statusLine' => [[['source' => ['app' => 'a', 'collection' => 'b'], 'when' => [['tone' => 'ok']]]]]]));
 		$this->assertSame(expected: [], actual: $line->project(block: ['statusLine' => ['a' => []]]));
 		$this->assertSame(expected: [], actual: $line->project(block: []));
 	}//end testALineThatSaysNothingIsLeftOut()
 
 	public function testSentencesAndClausesStopAtTheMost(): void {
-		$clause    = ['source' => ['app' => 'a', 'collection' => 'b'], 'when' => [['text' => 'x']]];
+		$clause    = ['source' => ['app' => 'a', 'collection' => 'b'], 'when' => [['state' => 'x']]];
 		$sentences = array_fill(0, 5, array_fill(0, 6, $clause));
 		$line      = (new PortalOverviewStatusLine())->project(block: ['statusLine' => $sentences]);
 

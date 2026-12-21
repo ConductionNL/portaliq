@@ -143,7 +143,9 @@
 			"--nldesign-website-overview-card-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-border-radius": "6px",
 			"--nldesign-website-overview-card-padding-block": "20px",
-			"--nldesign-website-overview-card-padding-inline": "24px"
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-collection-list-number-radius": "0",
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"
 		},
 		"texts": {
 			"en": {
@@ -781,6 +783,31 @@
 						"notes": {
 							"en": "available this month"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"from": 95,
+								"state": "Verstoord",
+								"states": {
+									"en": "Disrupted"
+								},
+								"tone": "warn"
+							},
+							{
+								"state": "Storing",
+								"states": {
+									"en": "Outage"
+								},
+								"tone": "bad"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -804,6 +831,16 @@
 						"notes": {
 							"en": "users"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} actief",
+								"states": {
+									"en": "{value} active"
+								},
+								"tone": "ok"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -845,6 +882,16 @@
 						"notes": {
 							"en": "apps on"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} aan",
+								"states": {
+									"en": "{value} on"
+								},
+								"tone": "info"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -944,7 +991,8 @@
 						"open": "neutral",
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
-					}
+					},
+					"numbered": true
 				},
 				"where": {
 					"field": "status",
