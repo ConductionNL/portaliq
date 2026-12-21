@@ -2142,6 +2142,33 @@ body:has(.pq-site) {
 	font-size: inherit;
 }
 
+/* In the full-bleed layout the account help is part of the left column
+ * (sign-in-workplace-card, Ruben 21 Dec: "move all the explaining text to the
+ * left"): no box of its own, the panel's light type on the hex ground, its
+ * link in the same colour, underlined. */
+.pq-signin__account-help--panel {
+	position: relative;
+	z-index: 1;
+	max-inline-size: 36rem;
+	margin-block-start: 8px;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font-size: 1rem;
+	opacity: 0.9;
+}
+
+.pq-signin__account-help--panel .pq-signin__account-help-title.utrecht-heading-3 {
+	font-size: 1rem;
+	color: inherit;
+}
+
+.pq-signin__account-help--panel .utrecht-link {
+	color: inherit;
+	text-decoration: underline;
+}
+
 /*
  * A CLOSED PORTAL'S SIGN-IN IS THE WHOLE PAGE (closed-portal T06, boards
  * conduction/PtSignIn and commonground/PtSignIn have no site chrome). The
