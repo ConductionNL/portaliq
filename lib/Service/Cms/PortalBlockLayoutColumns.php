@@ -105,7 +105,7 @@ class PortalBlockLayoutColumns {
 
 		$column = array_merge(
 			['field' => $item['field']],
-			$this->wordAndWords(item: $item, one: 'label', many: 'labels', max: 80),
+			$this->words(item: $item),
 			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
 			$this->itemField(item: $item)
 		);
@@ -129,14 +129,31 @@ class PortalBlockLayoutColumns {
 			return $column;
 		}
 
-		$words = $this->wordAndWords(item: $item, one: 'word', many: 'words', max: 40);
-		if ($words === []) {
+		$open = $this->openWords(item: $item);
+		if ($open === []) {
 			unset($column['render']);
 			return $column;
 		}
 
-		return array_merge($column, $words);
+		return array_merge($column, $open);
 	}//end openWord()
+
+	/**
+	 * An open column's word and its words per language, at most 40 characters each.
+	 *
+	 * @param array<string, mixed> $item The stored column.
+	 *
+	 * @return array<string, mixed> `word` and `words`, each only when kept.
+	 */
+	private function openWords(array $item): array {
+		return array_filter(
+			[
+				'word'  => $this->text(value: ($item['word'] ?? null), max: 40),
+				'words' => $this->perLanguage(map: ($item['words'] ?? null), max: 40),
+			],
+			static fn (mixed $value): bool => $value !== '' && $value !== []
+		);
+	}//end openWords()
 
 	/**
 	 * The column's field when it is a plain field name.
@@ -159,38 +176,46 @@ class PortalBlockLayoutColumns {
 	}//end fieldOf()
 
 	/**
-	 * A text and its texts per language, non-blank and at most `$max`
-	 * characters: a column's heading (`label`, `labels`) or an open column's
-	 * word (`word`, `words`).
+	 * The heading and the headings per language, non-blank and at most 80 characters.
 	 *
 	 * @param array<string, mixed> $item The stored column.
-	 * @param string               $one  The key of the text.
-	 * @param string               $many The key of the texts per language.
-	 * @param int                  $max  The longest text kept.
 	 *
-	 * @return array<string, mixed> The text and the texts, each only when kept.
+	 * @return array<string, mixed> `label` and `labels`, each only when kept.
 	 */
-	private function wordAndWords(array $item, string $one, string $many, int $max): array {
-		$out  = [];
-		$text = $this->text(value: ($item[$one] ?? null), max: $max);
-		if ($text !== '') {
-			$out[$one] = $text;
+	private function words(array $item): array {
+		$out   = [];
+		$label = $this->text(value: ($item['label'] ?? null));
+		if ($label !== '') {
+			$out['label'] = $label;
 		}
 
-		$texts = [];
-		foreach ((array) ($item[$many] ?? []) as $lang => $word) {
-			$word = $this->text(value: $word, max: $max);
-			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $word !== '') {
-				$texts[$lang] = $word;
-			}
-		}
-
-		if ($texts !== []) {
-			$out[$many] = $texts;
+		$labels = $this->perLanguage(map: ($item['labels'] ?? null), max: 80);
+		if ($labels !== []) {
+			$out['labels'] = $labels;
 		}
 
 		return $out;
-	}//end wordAndWords()
+	}//end words()
+
+	/**
+	 * Texts per language code, non-blank and at most `$max` characters.
+	 *
+	 * @param mixed $map The stored texts by language code.
+	 * @param int   $max The longest text kept.
+	 *
+	 * @return array<string, string> The kept texts.
+	 */
+	private function perLanguage(mixed $map, int $max): array {
+		$out = [];
+		foreach ((array) ($map ?? []) as $lang => $word) {
+			$text = $this->text(value: $word, max: $max);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
+				$out[$lang] = $text;
+			}
+		}
+
+		return $out;
+	}//end perLanguage()
 
 	/**
 	 * A value when it is one of the allowed words.
