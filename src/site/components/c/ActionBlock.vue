@@ -79,7 +79,14 @@
 				:id="`pq-action-form-${resolved.id}`"
 				ref="form"
 				class="pq-action-block__form">
-				<h2 ref="formHeading" class="utrecht-heading-3" tabindex="-1">
+				<!-- A form that is always open (a reply form under a
+				     conversation) is named by its own field, without a heading
+				     or a cancel button of its own (board conduction/PtTicket). -->
+				<h2
+					v-if="!alwaysOpen"
+					ref="formHeading"
+					class="utrecht-heading-3"
+					tabindex="-1">
 					{{ formHeading }}
 				</h2>
 				<SchemaForm
@@ -90,8 +97,8 @@
 					:app="(contribution && contribution.app) || ''"
 					:preset="formPreset"
 					:send="!isRecordForm && endpoint ? sendForward : null"
-					cancellable
-					@cancel="alwaysOpen ? clear() : close()"
+					:cancellable="!alwaysOpen"
+					@cancel="close()"
 					@submitted="(object) => submittedOpen(object)" />
 			</div>
 		</template>

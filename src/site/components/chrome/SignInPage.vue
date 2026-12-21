@@ -59,7 +59,10 @@
 					:key="way.key || way.mode"
 					class="pq-signin__card"
 					data-testid="site-signin-card">
-					<div class="pq-signin__card-head">
+					<!-- A full-bleed sign-in with one way in keeps the card as plain as
+					     the workplace login (sign-in-workplace-card): the page title is
+					     the card's heading, the form follows without a head of its own. -->
+					<div v-if="!plainCard" class="pq-signin__card-head">
 						<span
 							v-if="hasMark(way)"
 							class="pq-signin__mark"
@@ -88,7 +91,12 @@
 					</div>
 					<!-- Beside blocks and without a mark the card's line is its own row (sign-in-card-text-own-row). -->
 					<p
-						v-if="way.card && way.card.text && textOwnRow(way)"
+						v-if="
+							way.card
+							&& way.card.text
+							&& textOwnRow(way)
+							&& !plainCard
+						"
 						class="utrecht-paragraph pq-signin__card-text">
 						{{ way.card.text }}
 					</p>
@@ -229,7 +237,7 @@
 			<!-- How to get an account (signInPage.accountHelp, board
 			     conduction/PtSignIn "Nog geen account?"). -->
 			<section
-				v-if="accountHelp"
+				v-if="accountHelp && !helpInPanel"
 				class="pq-signin__account-help"
 				aria-labelledby="pq-signin-account-help"
 				data-testid="site-signin-account-help">
@@ -363,6 +371,36 @@
 					</span>
 				</li>
 			</ul>
+			<!-- In the full-bleed layout the explaining text stands in the left
+			     column, under the points, in the panel's light type; the card on
+			     the right keeps only the form (sign-in-workplace-card). -->
+			<section
+				v-if="helpInPanel"
+				class="pq-signin__account-help pq-signin__account-help--panel"
+				aria-labelledby="pq-signin-account-help"
+				data-testid="site-signin-account-help">
+				<h2
+					id="pq-signin-account-help"
+					class="utrecht-heading-3 pq-signin__account-help-title">
+					{{ accountHelp.title }}
+				</h2>
+				<p
+					v-if="accountHelp.text"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.text }}
+				</p>
+				<p
+					v-if="accountHelp.link"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.link.text }}
+					<a
+						class="utrecht-link"
+						:href="accountHelp.link.href"
+						data-testid="site-signin-account-help-link"
+						>{{ accountHelp.link.label }}</a
+					>
+				</p>
+			</section>
 			<ul
 				v-if="badges.length"
 				class="pq-signin__badges"
@@ -509,6 +547,33 @@ export default {
 		accountHelp() {
 			const help = this.page.accountHelp
 			return help && typeof help === 'object' && help.title ? help : null
+		},
+
+		/**
+		 * Whether the account help stands in the panel's left column rather
+		 * than under the form: in the full-bleed layout, so the card stays as
+		 * small as the workplace login's.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
+		 */
+		helpInPanel() {
+			return this.fullBleed && this.accountHelp !== null
+		},
+
+		/**
+		 * Whether the one way in is drawn without a card head of its own: in
+		 * the full-bleed layout with a single route, where the page's eyebrow,
+		 * title and line already head the card. With more ways in each keeps
+		 * its title, so a visitor can tell them apart.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
+		 */
+		plainCard() {
+			return this.fullBleed && this.routes.length === 1
 		},
 
 		/**

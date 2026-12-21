@@ -23,6 +23,7 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	askBlockForRow,
 	askBlockOf,
+	messagesInOrder,
 	newestMessagesFirst,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
@@ -184,6 +185,24 @@ test('messages run newest first, undated ones last, none dropped or changed', ()
 	assert.deepEqual(newestMessagesFirst(['text', null, MESSAGES[0]]), [MESSAGES[0]])
 })
 
+test('a block that reads oldest first turns the dated messages round, undated ones still last', () => {
+	const given = [{ id: 'undated', body: 'x' }, ...MESSAGES]
+	assert.deepEqual(
+		messagesInOrder(given, true).map((m) => m.id),
+		['q1', 'a1', 'undated'],
+	)
+	assert.deepEqual(
+		messagesInOrder(given, false).map((m) => m.id),
+		['a1', 'q1', 'undated'],
+	)
+	assert.deepEqual(
+		messagesInOrder(given, 'yes').map((m) => m.id),
+		['a1', 'q1', 'undated'],
+		'only a boolean true turns it round',
+	)
+	assert.deepEqual(messagesInOrder(null, true), [])
+})
+
 test('each message says who wrote it', () => {
 	assert.equal(writerOf(MESSAGES[0], nl), 'U schreef')
 	assert.equal(writerOf(MESSAGES[1], nl), 'Gemeente Zuiddrecht schreef')
@@ -249,4 +268,7 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	const action = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
 	assert.match(action, /v-if="!block\.headOpens && !alwaysOpen"/)
 	assert.match(action, /v-if="open \|\| alwaysOpen"/)
+	// The open reply form is named by its field: no heading, no cancel.
+	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
+	assert.match(action, /:cancellable="!alwaysOpen"/)
 })
