@@ -93,12 +93,14 @@ that cannot be captured by state another app left on the shared object service.
   pending on the shared object service
 - **WHEN** a portal's content is read
 - **THEN** the read resolves this app's own schema and succeeds
+- @e2e exclude covered by PortalRegisterContextTest::testTheSchemaIsAppliedAsAnEntity and ::testTheSchemaIsSetBeforeTheRegister (phpunit)
 
 #### Scenario: A schema owned by another app is never read
 
 - **GIVEN** another app owns a schema with the same slug
 - **WHEN** this app resolves that slug
 - **THEN** it resolves the schema this app owns, or none at all
+- @e2e exclude covered by PortalRegisterContextTest::testAForeignSchemaIsRefused (phpunit)
 
 ### Requirement: The site MUST offer an editing entry point only to a visitor who may edit
 
@@ -124,6 +126,7 @@ The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor
 - **GIVEN** a visitor who may not edit
 - **WHEN** the editing context for a route is requested
 - **THEN** the response states only that editing is unavailable, and names no page identifier
+- @e2e exclude covered by CmsEditorControllerTest::testARefusalNamesNoPage (phpunit)
 
 ### Requirement: A page's widget grid MUST be editable by direct manipulation
 
@@ -229,6 +232,7 @@ Every placed widget SHALL offer Configure and Remove in its bar. Configure SHALL
 - **GIVEN** a placed widget with key `text` and props `{text: 'Welkom'}`
 - **WHEN** the editor chooses Configure on it
 - **THEN** `CnWidgetSettingsModal` opens on the registry's form for `text` with content `{text: 'Welkom'}`, and saving it stores the form's content in `props`
+- @e2e exclude covered by tests/page-editor.spec.mjs 'a key with a shared form is configured through it' (node)
 
 #### Scenario: A public block without a form keeps its fields
 - **GIVEN** a placed `nlHeading` widget, whose meta lists fields and no dedicated form
@@ -487,11 +491,13 @@ Portaliq SHALL register every widget its public renderer mounts in nextcloud-vue
 - **GIVEN** a new widget added to the visitor's allow-list without a registration
 - **WHEN** the unit suite runs
 - **THEN** the parity test fails naming the widget key
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'a widget the visitor mounts without a description fails, named' and 'every key the visitor mounts is described, with all gallery fields' (node)
 
 #### Scenario: The visitor bundle registers nothing
 - **GIVEN** the production site build
 - **WHEN** `portaliq-site.js` is searched for the registration module
 - **THEN** it is not there, and it is in `portaliq-site-editor.js`
+- @e2e exclude covered by tests/portal-widget-registry.spec.mjs 'the registration is loaded by the editor and not by the visitor' (node; it also reads js/portaliq-site.js when a build is present)
 
 ### Requirement: A shared configuration MUST map onto the stored placement and back (REQ-PGW-002)
 
