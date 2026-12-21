@@ -2028,14 +2028,25 @@ body:has(.pq-site) {
 	   the lockup: the set's white emblem (when it ships one, which also sets
 	   its width) then its light wordmark. A set without a white emblem keeps
 	   the wordmark alone. */
-	padding-inline-start: calc(var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35);
-	background-image: var(--nldesign-emblem-inverse-url, none), var(--nldesign-logo-inverse-url, none);
+	padding-inline-start: calc(
+		var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
+	);
+	background-image:
+		var(--nldesign-emblem-inverse-url, none),
+		var(--nldesign-logo-inverse-url, none);
 	background-repeat: no-repeat, no-repeat;
-	background-position: left center, left center;
-	background-size: var(--pq-signin-lockup-emblem-inline-size, 0px) 100%, contain;
+	background-position:
+		left center,
+		left center;
+	background-size:
+		var(--pq-signin-lockup-emblem-inline-size, 0px) 100%,
+		contain;
 	background-origin: border-box, content-box;
 	box-sizing: border-box;
-	inline-size: calc(var(--nldesign-website-signin-lockup-inline-size, 220px) + var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35);
+	inline-size: calc(
+		var(--nldesign-website-signin-lockup-inline-size, 220px) +
+			var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
+	);
 }
 
 .pq-signin--full-bleed .pq-signin__badges {
