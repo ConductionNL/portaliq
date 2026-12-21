@@ -66,6 +66,7 @@ For an inbox collection that declares `filesDownload`, the inbox SHALL list each
 - **GIVEN** a handler's message with an attached letter, in a collection that declares `filesDownload`
 - **WHEN** the resident opens their inbox and presses the letter
 - **THEN** the letter downloads
+- @e2e exclude covered by tests/inbox-attachments.spec.mjs 'pressing a file downloads it with the message id and its collection' (node)
 
 ### Requirement: A message may carry the app's own form to answer it
 
@@ -115,3 +116,4 @@ An inbox collection with a `formAction` MAY name `formFields`, the fields of tha
 - **GIVEN** the mentor notice names `formFields: [slotId]` and the booking also has an optional note
 - **WHEN** Fenna opens her Berichten
 - **THEN** the message asks only the time, and the booking page still asks the note
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'formActionOf: formFields hides the other optional fields, never a required one' (node)
