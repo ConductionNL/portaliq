@@ -4661,6 +4661,27 @@
                                     "default": true,
                                     "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
                                 },
+                                "badgeFields": {
+                                    "title": "Badge fields",
+                                    "type": "array",
+                                    "maxItems": 4,
+                                    "description": "More record fields shown as chips over the title, after badgeField (board conduction/PtTicket: status, priority, app). An empty value draws no chip.",
+                                    "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,79}$"},
+                                    "example": ["status", "priority", "category"]
+                                },
+                                "badgeLabels": {
+                                    "title": "Badge labels",
+                                    "type": "object",
+                                    "description": "The portal's word per value of a badge field: {field: {value: label}} where a label is a text or a text per language tag. A value without a word shows as it is.",
+                                    "additionalProperties": {"type": "object"},
+                                    "example": {"priority": {"urgent": "P1", "high": "P2"}, "status": {"in_progress": {"nl": "In behandeling", "en": "In progress"}}}
+                                },
+                                "hint": {
+                                    "title": "Hint",
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "Whether the list of the page carries the hint 'Open a name to see everything about it.' false leaves it out where the board draws none (board conduction/PtTicket)."
+                                },
                                 "foot": {
                                     "title": "Foot",
                                     "type": "array",
@@ -5062,6 +5083,12 @@
                                     "title": "Ask open",
                                     "type": "boolean",
                                     "description": "A messages block's reply form stays open under the conversation, without a button before it (board conduction/PtTicket 'Je antwoord'). Only on a messages block whose app names an askAction."
+                                },
+                                "oldestFirst": {
+                                    "title": "Oldest first",
+                                    "type": "boolean",
+                                    "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.",
+                                    "example": true
                                 },
                                 "askLabel": {
                                     "title": "Ask label",

@@ -23,6 +23,16 @@ export default {
 		'{count} minutes': '{count} minuten',
 		'1 minute': '1 minuut',
 		'without downtime': 'zonder onderbreking',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, {time} uur',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Je omgeving is {count} minuten niet bereikbaar.',
+		'Your environment is unreachable for 1 minute.':
+			'Je omgeving is 1 minuut niet bereikbaar.',
+		'Your environment stays reachable.': 'Je omgeving blijft bereikbaar.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Je testomgeving kreeg de update al: kijk of je koppelingen nog werken.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Een nieuw bericht',
 		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
@@ -296,6 +306,16 @@ export default {
 		'{count} minutes': '{count} minutes',
 		'1 minute': '1 minute',
 		'without downtime': 'without downtime',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, {time}',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Your environment is unreachable for {count} minutes.',
+		'Your environment is unreachable for 1 minute.':
+			'Your environment is unreachable for 1 minute.',
+		'Your environment stays reachable.': 'Your environment stays reachable.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Your test environment already had this update: check that your connections still work.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'A new message',
 		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
@@ -560,6 +580,16 @@ export default {
 		'{count} minutes': '{count} minutes',
 		'1 minute': '1 minute',
 		'without downtime': 'sans interruption',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, à {time}',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Votre environnement est inaccessible pendant {count} minutes.',
+		'Your environment is unreachable for 1 minute.':
+			'Votre environnement est inaccessible pendant 1 minute.',
+		'Your environment stays reachable.': 'Votre environnement reste accessible.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Votre environnement de test a déjà reçu cette mise à jour : vérifiez que vos connexions fonctionnent toujours.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Un nouveau message',
 		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
@@ -830,6 +860,16 @@ export default {
 		'{count} minutes': '{count} Minuten',
 		'1 minute': '1 Minute',
 		'without downtime': 'ohne Unterbrechung',
+		// maintenance-card: nlOwnMaintenance display card (board commonground/PtStart)
+		'{day}, {time}': '{day}, um {time} Uhr',
+		'Nextcloud {version}': 'Nextcloud {version}',
+		'Your environment is unreachable for {count} minutes.':
+			'Ihre Umgebung ist {count} Minuten nicht erreichbar.',
+		'Your environment is unreachable for 1 minute.':
+			'Ihre Umgebung ist 1 Minute nicht erreichbar.',
+		'Your environment stays reachable.': 'Ihre Umgebung bleibt erreichbar.',
+		'Your test environment already had this update: check that your connections still work.':
+			'Ihre Testumgebung hat dieses Update bereits erhalten: Prüfen Sie, ob Ihre Verbindungen noch funktionieren.',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Eine neue Nachricht',
 		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',

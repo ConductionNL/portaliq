@@ -27,10 +27,36 @@
 			<h2
 				v-if="label"
 				class="utrecht-heading-2 pq-people__title"
-				:class="{ 'pq-people__title--card': titleSize === 'card' }">
+				:class="{
+					'pq-people__title--card': titleSize === 'card',
+					'pq-people__title--hidden': line,
+				}">
 				{{ tr(label) }}
 			</h2>
-			<ul v-if="people.length > 0" class="pq-people">
+			<!-- Board commonground/PtStart "Je aanspreekpunt": the first person as
+			     one sentence beside the initials, the line under it; the heading
+			     stays for screen readers only. -->
+			<div
+				v-if="line"
+				class="pq-people__line"
+				data-testid="nl-own-people-line">
+				<span
+					v-if="line.initials"
+					class="pq-people__initials"
+					aria-hidden="true"
+					>{{ line.initials }}</span
+				>
+				<span class="pq-people__who">
+					<strong class="pq-people__name">{{ line.text }}</strong>
+					<span
+						v-if="note.trim()"
+						class="pq-people__role"
+						data-testid="nl-own-people-note"
+						>{{ tr(note.trim()) }}</span
+					>
+				</span>
+			</div>
+			<ul v-else-if="people.length > 0" class="pq-people">
 				<li
 					v-for="(person, index) in people"
 					:key="person.key"
@@ -69,7 +95,7 @@
 				{{ tr(empty.trim()) }}
 			</p>
 			<p
-				v-if="note.trim()"
+				v-if="note.trim() && !line"
 				class="utrecht-paragraph pq-people__note"
 				data-testid="nl-own-people-note">
 				{{ tr(note.trim()) }}
@@ -82,7 +108,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
-import { peopleOf } from './people.js'
+import { contactLine, peopleOf } from './people.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -117,6 +143,10 @@ export default {
 
 		/** `card` sizes the heading as the other cards of a side column do; '' keeps the section heading. */
 		titleSize: { type: String, default: '' },
+		/** `line` draws only the first person, as one sentence with the line under it (board commonground/PtStart "Je aanspreekpunt"); '' draws the list. */
+		display: { type: String, default: '' },
+		/** The sentence of the `line` display, such as "{name} is je aanspreekpunt"; `{name}` and `{role}` are the person's. Goes through the page translator. */
+		sentence: { type: String, default: '' },
 	},
 
 	computed: {
@@ -126,6 +156,17 @@ export default {
 		 */
 		people() {
 			return peopleOf(this.rows[0] || null, this.field)
+		},
+
+		/**
+		 * @return {{initials: string, text: string}|null} The one line of the `line` display, or null.
+		 * @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+		 */
+		line() {
+			if (this.display !== 'line') {
+				return null
+			}
+			return contactLine(this.people, this.sentence, this.tr)
 		},
 
 		/**
@@ -181,18 +222,42 @@ export default {
 	gap: 0.75rem;
 }
 
+.pq-people__line {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-own-people-line-gap, 0.875rem);
+}
+
+/* The mark is round; a portal gives it its own shape and size through its
+   tokens (commonground draws a diamond, board commonground/PtStart). */
 .pq-people__initials {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.25rem;
-	block-size: 2.25rem;
-	border-radius: 50%;
-	background-color: var(--utrecht-data-badge-background-color, Canvas);
-	color: var(--utrecht-data-badge-color, CanvasText);
-	font-size: 0.8125rem;
-	font-weight: 600;
+	inline-size: var(--nldesign-website-own-people-initials-size, 2.25rem);
+	block-size: var(--nldesign-website-own-people-initials-size, 2.25rem);
+	border-radius: var(--nldesign-website-own-people-initials-radius, 50%);
+	clip-path: var(--nldesign-website-own-people-initials-clip-path, none);
+	background-color: var(
+		--nldesign-website-own-people-initials-background,
+		var(--utrecht-data-badge-background-color, Canvas)
+	);
+	color: var(
+		--nldesign-website-own-people-initials-color,
+		var(--utrecht-data-badge-color, CanvasText)
+	);
+	font-size: var(--nldesign-website-own-people-initials-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-own-people-initials-font-weight, 600);
+}
+
+.pq-people__title--hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 /* The house mark (mark: hex): a pointy-top hexagon, the lead in the dark tone. */
