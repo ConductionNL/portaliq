@@ -642,6 +642,26 @@
 								:line="tableWindow(item).line"
 								:t="tr"
 								@page="choosePage(item, $event)" />
+							<!-- The line under the table: how many rows it shows and their
+							     total (blockLayout `foot`, board commonground/PtInvoices
+							     "7 van 10 facturen · Totaal: € 12.920,00"). -->
+							<p
+								v-if="
+									item.block.foot
+									&& groupsOf(item).length === 0
+									&& (footOf(item).sentence || footOf(item).total)
+								"
+								class="utrecht-paragraph pq-contribution-page__foot"
+								data-testid="contribution-page-foot">
+								<span>{{ footOf(item).sentence }}</span>
+								<span v-if="footOf(item).total"
+									>{{
+										footOf(item).sumLabel
+											? `${footOf(item).sumLabel}: `
+											: ''
+									}}<strong>{{ footOf(item).total }}</strong></span
+								>
+							</p>
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
@@ -1212,6 +1232,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import { footLine } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -3048,6 +3069,22 @@ export default {
 		},
 
 		/**
+		 * The foot line under a table: its sentence and its total, counting
+		 * the rows it shows against the rows its tab, search and filters hold.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
+		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 */
+		footOf(item) {
+			return footLine(item.block.foot, {
+				shown: this.tableWindow(item).rows,
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
+		},
+
+		/**
 		 * The counted line a table's tabs write over themselves, or ''.
 		 *
 		 * @param {object} item The table block.
@@ -3915,6 +3952,27 @@ export default {
 .pq-contribution-page__tab:focus-visible {
 	outline: 2px solid var(--utrecht-focus-outline-color, currentcolor);
 	outline-offset: 2px;
+}
+
+.pq-contribution-page__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: var(--nldesign-website-table-foot-margin, 0);
+	padding: var(--nldesign-website-table-foot-padding, 12px 16px);
+	font-size: var(--nldesign-website-table-foot-font-size, 0.875rem);
+	color: var(
+		--nldesign-website-table-foot-color,
+		var(--utrecht-document-muted-color, inherit)
+	);
+}
+
+.pq-contribution-page__foot strong {
+	color: var(
+		--nldesign-website-table-foot-strong-color,
+		var(--utrecht-document-color, inherit)
+	);
 }
 
 .pq-contribution-page__tabs-line {

@@ -382,21 +382,33 @@ function applyCitizenCase({ changed, entry }) {
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
-	// The tabs, the search field, the choice filters and the export button over the table.
-	const over = {
-		tabs: tabsIn(entry.tabs, locale),
-		search: searchIn(entry.search, locale),
-		filters: filtersIn(entry.filters, locale),
-		export: searchIn(entry.export, locale),
-		paging: pagingIn(entry.paging, locale),
-	}
-	for (const [key, value] of Object.entries(over)) {
+	for (const [key, value] of Object.entries(aroundTable(entry, locale))) {
 		if (value) {
 			changed[key] = value
 		}
 	}
 	applyColumns({ changed, entry })
 	applyRows({ changed, entry, locale })
+}
+
+/**
+ * What a collection table draws around its rows: the tabs, the search field,
+ * the choice filters and the export button over it, its pages, and the foot
+ * line under it (board commonground/PtInvoices); each null when the entry asks for none.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The parts by key.
+ */
+function aroundTable(entry, locale) {
+	return {
+		tabs: tabsIn(entry.tabs, locale),
+		search: searchIn(entry.search, locale),
+		filters: filtersIn(entry.filters, locale),
+		export: searchIn(entry.export, locale),
+		paging: pagingIn(entry.paging, locale),
+		foot: footIn(entry.foot, locale),
+	}
 }
 
 /**
@@ -1289,6 +1301,46 @@ export function searchIn(raw, locale) {
 	}
 	const placeholder = labelIn(raw, { locale, one: 'placeholder' })
 	return placeholder === '' ? { label } : { label, placeholder }
+}
+
+/**
+ * A collection table's foot line from a layout entry's `foot` (board
+ * commonground/PtInvoices "7 van 10 facturen · Totaal: € 12.920,00"):
+ * `sentence` in the page language, with `{count}` for the rows the table
+ * shows (after its limit) and `{all}` for the rows its tab, search and
+ * filters hold, and, when the entry names a
+ * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * Null when the entry names neither words nor a sum.
+ *
+ * @param {object|undefined} raw The entry's `foot`.
+ * @param {string} locale The page language.
+ * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+export function footIn(raw, locale) {
+	if (!(raw instanceof Object)) {
+		return null
+	}
+	const sentence = labelIn(raw, { locale, one: 'sentence' })
+	const sumField = sumFieldOf(raw)
+	if (sentence === '' && sumField === '') {
+		return null
+	}
+	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
+	return { sentence, sumLabel, sumField }
+}
+
+/**
+ * A foot's sum field: a well formed field name, else ''.
+ *
+ * @param {object} raw The entry's `foot`.
+ * @return {string} The field name, or ''.
+ */
+function sumFieldOf(raw) {
+	const field = raw.sumField
+	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
+		? field
+		: ''
 }
 
 /**

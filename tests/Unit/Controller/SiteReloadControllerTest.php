@@ -32,6 +32,13 @@ class SiteReloadControllerTest extends TestCase {
 	 */
 	private mixed $apply = [];
 
+	/**
+	 * The portal half of the report the fake installer answers.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $portalSettings = null;
+
 	public function testAReloadAnswersWhatWasReplacedAndWhatWasKept(): void {
 		$response = $this->controller()->reload(portal: 'mijn-conduction');
 
@@ -90,6 +97,18 @@ class SiteReloadControllerTest extends TestCase {
 		$this->assertSame(503, $this->controller()->reload(portal: 'mijn-conduction')->getStatus());
 	}//end testWithoutOpenRegisterNothingIsReloaded()
 
+	public function testAPortalTheStoreDidNotTakeIsAnError(): void {
+		$this->portalSettings = ['differs' => ['closed'], 'applied' => [], 'kept' => ['closed'], 'skipped' => [], 'error' => 'The portal could not be written.'];
+
+		$response = $this->controller()->reload(portal: 'mijn-conduction');
+
+		$this->assertSame(500, $response->getStatus());
+		$data = $response->getData();
+		$this->assertFalse($data['success']);
+		$this->assertSame('The portal could not be written.', $data['message']);
+		$this->assertSame(['closed'], $data['portal']['differs']);
+	}//end testAPortalTheStoreDidNotTakeIsAnError()
+
 	private function controller(): SiteReloadController {
 		$catalogue = $this->createMock(ExampleSiteCatalogueInterface::class);
 		$catalogue->method('ids')->willReturn(['zuiddrecht', 'mijn-conduction']);
@@ -108,7 +127,7 @@ class SiteReloadControllerTest extends TestCase {
 					'replaced'   => ['page' => ['/']],
 					'edited'     => ['page' => ['/contact']],
 					'unrecorded' => [],
-				];
+				] + ($this->portalSettings === null ? [] : ['portalSettings' => $this->portalSettings]);
 			}
 		);
 

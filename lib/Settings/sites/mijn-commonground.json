@@ -1244,6 +1244,29 @@
 				"apartFields": [
 					"relations"
 				]
+			},
+			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"columns": [
+					"invoiceNumber",
+					"invoiceDate",
+					"grossAmount",
+					"lifecycleState"
+				],
+				"foot": {
+					"sentence": "{count} van {all} facturen",
+					"sentences": {
+						"en": "{count} of {all} invoices"
+					},
+					"sumField": "grossAmount",
+					"sumLabel": "Totaal",
+					"sumLabels": {
+						"en": "Total"
+					}
+				}
 			}
 		],
 		"blockNotes": [

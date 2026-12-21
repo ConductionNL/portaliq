@@ -518,20 +518,49 @@ class SiteShell implements SiteShellInterface {
 	}//end siteClosed()
 
 	/**
+	 * The ground a closed portal's first frame stands on: "panel" when its
+	 * sign-in lets the panel fill the page (signInPage.layout "split" with
+	 * panel.layout "fullBleed", board conduction/PtSignIn), "ground" for any
+	 * other closed sign-in, '' when the portal is open. The shell paints the
+	 * document in it before the bundle has read anything, so the visitor sees
+	 * the sign-in's own colour from the first frame to the final layout
+	 * (closed-portal A5).
+	 *
+	 * @return string One of "panel", "ground" or ''.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosedGround(): string {
+		$portal = $this->servingPortal();
+		if ((($portal['closed'] ?? false) === true) === false) {
+			return '';
+		}
+
+		$signInPage = (array)(((array)($portal['authentication'] ?? []))['signInPage'] ?? []);
+		$panel      = (array)($signInPage['panel'] ?? []);
+		if (($signInPage['layout'] ?? '') === 'split' && ($panel['layout'] ?? '') === 'fullBleed') {
+			return 'panel';
+		}
+
+		return 'ground';
+	}//end siteClosedGround()
+
+	/**
 	 * The page config's title and closed flag.
 	 *
 	 * The closed flag is known before any read, so the renderer's first paint
 	 * on a closed portal is its sign-in ground, never the site chrome on its
 	 * way there (closed-portal A5).
 	 *
-	 * @return array{title: string, closed: bool}
+	 * @return array{title: string, closed: bool, closedGround: string}
 	 *
 	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 	 */
 	private function siteTitleAndClosed(): array {
 		return [
-			'title'  => $this->siteTitle(),
-			'closed' => $this->siteClosed(),
+			'title'        => $this->siteTitle(),
+			'closed'       => $this->siteClosed(),
+			'closedGround' => $this->siteClosedGround(),
 		];
 	}//end siteTitleAndClosed()
 
