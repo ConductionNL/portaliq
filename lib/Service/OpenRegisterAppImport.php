@@ -47,16 +47,28 @@ final class OpenRegisterAppImport {
 	 */
 	public function run(object $importer, array $import): array {
 		if (class_exists(AppImport::class) === true && method_exists($importer, 'importApp') === true) {
-			$result = $importer->importApp(import: new AppImport(...$import));
-		} else {
-			$result = $importer->importFromApp(...$import);
+			return $this->asArray(result: $importer->importApp(import: new AppImport(...$import)));
 		}
 
-		// A test double or an older importer may answer nothing; callers read an array.
+		return $this->asArray(result: $importer->importFromApp(...$import));
+	}//end run()
+
+	/**
+	 * The importer's answer as an array.
+	 *
+	 * A test double or an older importer may answer nothing; callers read an array.
+	 *
+	 * @param mixed $result What the importer answered.
+	 *
+	 * @return array The answer, or an empty array when it was not one.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-003
+	 */
+	private function asArray(mixed $result): array {
 		if (is_array($result) === false) {
 			return [];
 		}
 
 		return $result;
-	}//end run()
+	}//end asArray()
 }//end class
