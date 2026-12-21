@@ -1666,9 +1666,23 @@
 				"collection": "clientEnvironments",
 				"app": "stackiq",
 				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"valueLabels": {
+					"hostingLocation": {
+						"NL": "Nederland",
+						"DE": "Duitsland",
+						"EU": "Europese Unie"
+					}
+				},
 				"translations": {
 					"en": {
-						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}",
+						"valueLabels": {
+							"hostingLocation": {
+								"NL": "the Netherlands",
+								"DE": "Germany",
+								"EU": "European Union"
+							}
+						}
 					}
 				}
 			}
