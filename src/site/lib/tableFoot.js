@@ -24,16 +24,27 @@ export function footLine(foot, { shown, all, locale }) {
 		return { sentence: '', sumLabel: '', total: '' }
 	}
 	const held = listOf(all)
-	const counts = {
-		count: listOf(shown).length,
-		all: held.length,
-		year: yearOf(foot, held),
-	}
+	const counts = countsOf(foot, { shown, held })
 	const total = totalOf(foot, { rows: held, locale })
 	return {
 		sentence: filled(String(foot.sentence ?? ''), counts),
 		sumLabel: total === '' ? '' : filled(String(foot.sumLabel ?? ''), counts),
 		total,
+	}
+}
+
+/**
+ * The numbers a foot's words name: the rows shown, the rows held and their year.
+ *
+ * @param {{yearField?: string}} foot The block's foot.
+ * @param {{shown: unknown, held: Array<object>}} rows The rows shown and the rows held.
+ * @return {{count: number, all: number, year: string}} The numbers.
+ */
+function countsOf(foot, { shown, held }) {
+	return {
+		count: listOf(shown).length,
+		all: held.length,
+		year: yearOf(foot, held),
 	}
 }
 

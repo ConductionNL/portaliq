@@ -1610,10 +1610,19 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	const yearField = fieldOf(raw.yearField)
-	return yearField === ''
-		? { sentence, sumLabel, sumField }
-		: { sentence, sumLabel, sumField, yearField }
+	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+}
+
+/**
+ * A foot with its year field, when the stored one is well formed.
+ *
+ * @param {{sentence: string, sumLabel: string, sumField: string}} foot The foot.
+ * @param {unknown} stored The stored `yearField`.
+ * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}} The foot.
+ */
+function withYearField(foot, stored) {
+	const yearField = fieldOf(stored)
+	return yearField === '' ? foot : { ...foot, yearField }
 }
 
 /**
