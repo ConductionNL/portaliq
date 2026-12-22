@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { parseExcluded, selectChecks } from '../scripts/run-spec-checks.mjs'
 import { t } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
 
@@ -87,7 +88,14 @@ test('a newsletter without a labelled translation keeps its title as written and
 
 test('the check runs with the specs', () => {
 	const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-	assert.match(pkg.scripts['check:specs'], /check:newsletter-title-translation/)
+	const excluded = parseExcluded(
+		readFileSync(join(ROOT, 'scripts', 'spec-checks-excluded.txt'), 'utf8'),
+	)
+	assert.ok(
+		selectChecks(pkg.scripts, excluded).includes(
+			'check:newsletter-title-translation',
+		),
+	)
 	assert.equal(
 		pkg.scripts['check:newsletter-title-translation'],
 		'node --test tests/newsletter-title-translation.spec.mjs',

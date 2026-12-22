@@ -146,6 +146,14 @@ npm run lint               # ESLint
 npx stylelint "src/**/*.{css,scss,vue}"  # Stylelint
 ```
 
+### Adding a check to `check:specs`
+
+`npm run check:specs` runs every `check:<name>` script in `package.json`, sorted by name
+(`scripts/run-spec-checks.mjs`), and stops at the first failure. A new check needs only its
+own `check:<name>` script. Never edit the `check:specs` line: it no longer lists the checks,
+so two pull requests that each add one do not conflict. To keep a `check:*` script out of
+the suite, add its name to `scripts/spec-checks-excluded.txt`.
+
 ## App Store Release Process
 
 Releases to the Nextcloud App Store are fully automated via GitHub Actions. They are triggered by merging PRs into `beta` or `main`. Version numbers are calculated automatically from PR labels.

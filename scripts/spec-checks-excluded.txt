@@ -1,0 +1,42 @@
+# check:* scripts that `npm run check:specs` does NOT run, one name per line.
+#
+# `check:specs` runs every `check:<name>` script in package.json, sorted by
+# name, except itself and the names below (scripts/run-spec-checks.mjs). A new
+# check needs only its own `check:<name>` script; never edit `check:specs`.
+#
+# These were defined but absent from the old hand-kept `check:specs` line on
+# 22 Dec 2026, so they stay out to keep the suite's behaviour unchanged. Remove a
+# name here to start running it in check:specs.
+check:dexie
+check:gitignore
+check:reuse
+check:schema-l10n
+check:manifest
+check:l10n-js
+check:backend-l10n
+check:task-on-its-own-weekdays
+check:plan-templates-admin
+check:admin-settings-tabs
+check:admin-entry-catalogue
+check:case-page-follows-the-status
+check:record-page-follows-the-status
+check:not-found-without-breadcrumb
+check:help-settings
+check:account-tables-sort-filter
+check:row-menus-as-drawn
+check:proposal-queue-widget
+check:page-header-view-on-site
+check:site-editor-as-drawn
+check:admin-lists-as-drawn
+check:news-authoring
+check:news-dialog-eyebrow
+check:account-page-one-inset
+check:case-type-visibility
+check:availability-report
+check:sensitive-reveal
+check:slice-c
+check:resident-menu-label-leading
+check:site-i18n-bundles
+check:surfaces
+check:dark-surfaces
+check:app-object-sidebar-lazy
