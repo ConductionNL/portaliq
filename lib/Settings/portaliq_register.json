@@ -5004,6 +5004,11 @@
                                     "type": "object",
                                     "description": "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.",
                                     "properties": {
+                                        "numbered": {
+                                            "title": "Numbered",
+                                            "type": "boolean",
+                                            "description": "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets)."
+                                        },
                                         "titleTemplate": {
                                             "title": "Title template",
                                             "description": "Title template for the rows of the portal.",
@@ -5111,6 +5116,22 @@
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
                                             "state": {"type": "string", "maxLength": 80, "title": "State", "description": "State for the figures of the portal."},
                                             "states": {"type": "object", "title": "States", "description": "States for the figures of the portal."},
+                                            "stateRules": {
+                                                "title": "State rules",
+                                                "description": "States that follow the figure's value, first match wins: each holds while the figure's number lies from `from` up to (not including) `below`; `{value}` in the state is the shown value; `tone` (ok, info, warn, bad) colours the chip. Without a matching rule the fixed `state` stands.",
+                                                "type": "array",
+                                                "maxItems": 4,
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {"type": "number", "title": "From", "description": "The lowest number the rule holds for, inclusive."},
+                                                        "below": {"type": "number", "title": "Below", "description": "The number the rule stops at, exclusive."},
+                                                        "state": {"type": "string", "maxLength": 80, "title": "State", "description": "The state while the rule holds, such as Bijna vol or {value} actief."},
+                                                        "states": {"type": "object", "title": "States", "description": "The state per language."},
+                                                        "tone": {"type": "string", "enum": ["ok", "info", "warn", "bad"], "title": "Tone", "description": "The colour of the chip: ok, info, warn or bad."}
+                                                    }
+                                                }
+                                            },
                                             "source": {
                                                 "title": "Source",
                                                 "description": "Source for the figures of the portal.",
@@ -5306,6 +5327,11 @@
                                     "type": "object",
                                     "description": "On a `collection` block with `display: list`: each row reads a title (`titleTemplate`, `{field}` places; else the first column), a line under it (`subtitleTemplate`, or `subtitleTemplates` per stored status), and on the right the amount of `amountField` over a pill with the status of `statusField` in the collection's words, its tone per status in `statusTones` (neutral, success, warning, error). `translations` gives the sentences per language code. Board zuidwaard/PtInvoices: Al je facturen in the side column. A row opens its record; its actions stay on the record's card.",
                                     "properties": {
+                                        "numbered": {
+                                            "title": "Numbered",
+                                            "type": "boolean",
+                                            "description": "On a list: each row leads with its place (1, 2, 3) in a badge, coloured by the row's status tone (board commonground/PtStart: Open tickets)."
+                                        },
                                         "titleTemplate": {
                                             "title": "Title template",
                                             "description": "Title template for the rows of the portal.",
