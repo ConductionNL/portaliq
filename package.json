@@ -125,6 +125,7 @@
     "check:shared-page-blocks": "node --test tests/shared-page-blocks.spec.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "check:site-location-map": "node --test tests/site-location-map.spec.mjs",
+    "check:table-rows-as-board": "node --test tests/table-rows-as-board.spec.mjs",
     "build:site": "NODE_ENV=production webpack --config webpack.site.js --progress",
     "postbuild:site": "node scripts/check-single-dexie.js && node scripts/check-site-chunks.js",
     "build:traffic": "NODE_ENV=production webpack --config webpack.traffic.js",
