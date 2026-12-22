@@ -250,8 +250,16 @@ final class PortalBlockLayoutTyped {
 
 		$steps = [];
 		$given = ($entry['upcoming'] ?? null);
-		foreach ((is_array($given) === true ? array_slice(array_values($given), 0, 12) : []) as $step) {
-			$label = ($this->text)((is_array($step) === true ? ($step['label'] ?? '') : ''));
+		if (is_array($given) === false) {
+			$given = [];
+		}
+
+		foreach (array_slice(array_values($given), 0, 12) as $step) {
+			if (is_array($step) === false) {
+				continue;
+			}
+
+			$label = ($this->text)(($step['label'] ?? ''));
 			if ($label === '') {
 				continue;
 			}
