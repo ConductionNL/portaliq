@@ -3710,9 +3710,13 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	line-height: 1.6 !important;
 }
 
+/*
+ * A set may draw its tables a step smaller than its body text
+ * (commonground/PtInvoices: 14px cells under a 17px page). Unset keeps 17px.
+ */
 .pq-site:has(.pq-site__header--designed) .pq-site__main .utrecht-table {
 	color: var(--nldesign-color-text, inherit);
-	font-size: 1.0625rem;
+	font-size: var(--nldesign-website-table-font-size, 1.0625rem);
 }
 
 .pq-site:has(.pq-site__header--designed) .nl-lookup-form__label {
