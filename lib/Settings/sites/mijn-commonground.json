@@ -362,11 +362,15 @@
 			"--nldesign-website-head-tab-font-weight": "600",
 			"--nldesign-website-head-tab-current-color": "#143462",
 			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
 			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
 		},
 		"texts": {
 			"en": {
 				"Alle tickets": "All tickets",
+				"Naar de omgeving": "Go to your environment",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -1178,6 +1182,10 @@
 						"failed": "error",
 						"unknown": "neutral"
 					}
+				},
+				"headLink": {
+					"label": "Naar de omgeving",
+					"page": "clientEnvironments"
 				}
 			},
 			{

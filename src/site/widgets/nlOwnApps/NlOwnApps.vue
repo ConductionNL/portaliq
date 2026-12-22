@@ -341,8 +341,21 @@ export default {
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
 }
 
+/* The head link takes the shared head-link tokens, like WidgetHeading. */
 .pq-apps__link {
-	font-size: 0.875rem;
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-head-link-font-weight, inherit);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-apps__link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-apps--card .pq-apps__row {

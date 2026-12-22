@@ -168,9 +168,44 @@ test('mijn-commonground links "Open tickets" to the tickets page (board commongr
 		page: 'organisationRequests',
 	})
 	assert.equal(site.portal.texts.en['Alle tickets'], 'All tickets')
+	const health = site.portal.overview.find(
+		(block) => block.collection === 'clientEnvironmentChecks',
+	)
+	assert.deepEqual(health.headLink, {
+		label: 'Naar de omgeving',
+		page: 'clientEnvironments',
+	})
+	assert.equal(site.portal.texts.en['Naar de omgeving'], 'Go to your environment')
 	assert.match(
 		JSON.stringify(site),
 		/"pipelinq:organisationRequests"/,
 		'the tickets page the link opens is part of the site',
+	)
+})
+
+test('every head link reads the shared head-link tokens; mijn-commonground sets them as its board draws them', () => {
+	for (const file of [
+		'src/site/pages/collections/ContributionPage.vue',
+		'src/site/widgets/WidgetHeading.vue',
+		'src/site/components/mijn/DateRows.vue',
+		'src/site/widgets/nlOwnApps/NlOwnApps.vue',
+	]) {
+		const vue = read(file)
+		for (const token of ['font-size', 'font-weight', 'text-decoration']) {
+			assert.match(
+				vue,
+				new RegExp(`--nldesign-website-head-link-${token}`),
+				`${file} reads --nldesign-website-head-link-${token}`,
+			)
+		}
+	}
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	assert.deepEqual(
+		{
+			size: site.portal.tokens['--nldesign-website-head-link-font-size'],
+			weight: site.portal.tokens['--nldesign-website-head-link-font-weight'],
+			line: site.portal.tokens['--nldesign-website-head-link-text-decoration'],
+		},
+		{ size: '0.875rem', weight: '600', line: 'none' },
 	)
 })
