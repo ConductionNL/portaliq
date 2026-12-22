@@ -100,6 +100,10 @@ class DestinationIntakeTest extends TestCase {
 
 		$this->assertSame([], $intake->check(binding: [], render: ['kind' => 'external']));
 		$this->assertSame(DestinationIntake::NO_DESTINATION, $intake->check(binding: ['portal' => 'x'], render: [])[0]['code']);
+		$this->assertSame(
+			expected: [['property' => '', 'code' => DestinationIntake::NO_DESTINATION, 'message' => 'This form does not say which register and schema its answers go to.']],
+			actual: $intake->check(binding: ['portal' => 'x'], render: [])
+		);
 	}//end testAnExternalBindingHasNothingToCheckAndAMissingDestinationIsAFinding()
 
 	/**
@@ -126,6 +130,8 @@ class DestinationIntakeTest extends TestCase {
 		$findings = $this->intake(fake: new FormSubmitFake())->check(binding: $this->binding(), render: ['fields' => $this->fields()]);
 
 		$this->assertSame(DestinationIntake::UNCHECKED, $findings[0]['code']);
+		$this->assertSame(expected: '', actual: $findings[0]['property']);
+		$this->assertStringContainsString(needle: 'could not be checked', haystack: $findings[0]['message']);
 	}//end testADestinationThatCannotBeCheckedIsNotValid()
 
 	public function testTheRealValidatorAcceptsABindingThatFitsTheDossiqCase(): void {
