@@ -205,6 +205,17 @@
 			"--nldesign-website-overview-card-padding-inline": "20px",
 			"--nldesign-website-overview-card-heading-font-size": "16px",
 			"--nldesign-website-overview-card-heading-line-height": "19.2px",
+			"--nldesign-website-own-maintenance-card-background": "#eef2f8",
+			"--nldesign-website-own-maintenance-card-border-width": "1px",
+			"--nldesign-website-own-maintenance-card-border-color": "#b6c2dd",
+			"--nldesign-website-own-maintenance-card-border-radius": "10px",
+			"--nldesign-website-own-maintenance-card-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#4d69a4",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-text-color": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-background": "#0a172f",
+			"--nldesign-website-own-maintenance-card-mark-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-link-color": "#1b3a75",
 			"--nldesign-website-tab-count-background": "#dce3f0",
 			"--nldesign-website-tab-count-color": "#152d5c",
 			"--nldesign-website-tab-count-font-size": "12px",
@@ -290,6 +301,7 @@
 		},
 		"texts": {
 			"en": {
+				"Volgende stap": "Next step",
 				"Je team bij Conduction": "Your team at Conduction",
 				"Alle tickets": "All tickets",
 				"Support bereikbaar, werkdagen 8:30 tot 17:30. Storingen 24/7.": "Support reachable on working days from 8:30 to 17:30. Incidents 24/7.",
@@ -1130,29 +1142,27 @@
 				}
 			},
 			{
-				"type": "collection",
-				"app": "stackiq",
-				"collection": "clientMaintenance",
-				"label": "Volgende stap",
-				"labels": {
-					"en": "Next step"
-				},
-				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
-				"empties": {
-					"en": "No maintenance is planned. As soon as something comes up, you see it here."
-				},
-				"display": "list",
+				"type": "widget",
 				"place": "aside",
-				"limit": 1,
-				"rows": {
-					"titleTemplate": "{title}",
-					"subtitleTemplate": "{changes}"
-				},
-				"where": {
-					"field": "status",
-					"in": [
-						"planned"
-					]
+				"widget": {
+					"widgetKey": "nlOwnMaintenance",
+					"props": {
+						"label": "Volgende stap",
+						"app": "stackiq",
+						"collection": "clientMaintenance",
+						"display": "card",
+						"mark": "hex",
+						"linkStyle": "link",
+						"actions": [
+							{
+								"label": "Bekijk het plan",
+								"labels": {
+									"en": "See the plan"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							}
+						]
+					}
 				}
 			},
 			{
