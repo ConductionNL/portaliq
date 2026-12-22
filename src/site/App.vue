@@ -1471,7 +1471,10 @@ export default {
 		 */
 		menuRoute() {
 			// A tab of a head's row marks the row's own item (page-head-tabs).
-			const route = tabRowMenuRoute(menuRouteOf(this.route, this.subject), this.site?.pageHeads)
+			const route = tabRowMenuRoute(
+				menuRouteOf(this.route, this.subject),
+				this.site?.pageHeads,
+			)
 			if (!this.ownBarMenu) {
 				return route
 			}

@@ -435,11 +435,14 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
-			return menuCurrentRoute(tabRowMenuRoute(this.currentRoute, this.portal?.pageHeads), {
-				groups: this.menuGroups,
-				nav: this.nav,
-				contributions: this.contributions,
-			})
+			return menuCurrentRoute(
+				tabRowMenuRoute(this.currentRoute, this.portal?.pageHeads),
+				{
+					groups: this.menuGroups,
+					nav: this.nav,
+					contributions: this.contributions,
+				},
+			)
 		},
 
 		/**
