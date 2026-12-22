@@ -409,6 +409,7 @@
     "check:app-object-sidebar-lazy": "node --test tests/app-object-sidebar-lazy.spec.mjs",
     "check:admin-entry-lazy": "node --test tests/admin-entry-lazy.spec.mjs",
     "check:client-portal-chrome": "node --test tests/client-portal-chrome.spec.mjs",
+    "check:site-overview-preload": "node --test tests/site-overview-preload.spec.mjs",
     "check:own-notices": "node --test tests/own-notices.spec.mjs",
     "check:own-account": "node --test tests/own-account.spec.mjs",
     "check:own-people": "node --test tests/own-people.spec.mjs",
