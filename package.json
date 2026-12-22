@@ -354,6 +354,7 @@
     "check:case-type-portal-header": "node --test tests/case-type-portal-header.spec.mjs",
     "check:editor-text-toolbar": "node --test tests/editor-text-toolbar.spec.mjs",
     "check:widget-tokens": "node --test tests/widget-tokens.spec.mjs",
+    "check:record-rows-tokens": "node --test tests/record-rows-tokens.spec.mjs",
     "check:form-widget-fields": "node --test tests/form-widget-fields.spec.mjs",
     "check:form-file-upload": "node --test tests/form-file-upload.spec.mjs",
     "check:form-row-fields": "node --test tests/form-row-fields.spec.mjs",
