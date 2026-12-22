@@ -780,6 +780,34 @@ test('mijn-conduction keeps the ticket reply form open under the conversation', 
 	assert.ok(entry, 'a messages entry on organisationRequests')
 	assert.equal(entry.askOpen, true)
 	assert.equal(entry.askLabel, 'Je antwoord')
+	// The reply field carries the board's placeholder (conduction/PtTicket).
+	assert.match(entry.askForm.fields.description.placeholder, /^Schrijf je antwoord\./)
+	assert.ok(entry.askForm.fields.description.placeholders.en)
+})
+
+test('a messages block reply form takes the portal words per field and language', () => {
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest' }],
+	}
+	const layout = [
+		{
+			type: 'messages',
+			collection: 'clientRequests',
+			askForm: { fields: { description: { placeholder: 'Schrijf je antwoord.', placeholders: { en: 'Write your answer.' } } } },
+		},
+	]
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].askForm.fields.description.placeholder, 'Schrijf je antwoord.')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askForm.fields.description.placeholder, 'Write your answer.')
+	// Without words there is no form; another block type does not take it.
+	assert.equal(withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askForm: { fields: {} } }], 'pipelinq', 'nl').blocks[0].askForm, undefined)
+	const other = withBlockLayout(
+		{ id: 'x', blocks: [{ type: 'detail', collection: 'clientRequests' }] },
+		[{ type: 'detail', collection: 'clientRequests', askForm: layout[0].askForm }],
+		'pipelinq',
+		'nl',
+	).blocks[0]
+	assert.equal(other.askForm, undefined)
 })
 
 test('a table block picks the collection columns it names, in its order', () => {

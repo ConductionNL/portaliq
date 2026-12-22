@@ -4951,7 +4951,9 @@
         "The field of that row whose word the chip shows.": "Het veld van die rij waarvan de chip het woord toont.",
         "Word": "Woord",
         "For an open column: the word every row draws.": "Voor een open-kolom: het woord dat elke rij tekent.",
-        "For an open column: the word per language code.": "Voor een open-kolom: het woord per taalcode."
+        "For an open column: the word per language code.": "Voor een open-kolom: het woord per taalcode.",
+        "Ask form": "Antwoordformulier",
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
