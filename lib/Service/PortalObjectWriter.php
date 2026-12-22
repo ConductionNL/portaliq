@@ -131,8 +131,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		string $organisation,
 		array $data,
 	): ?array {
-		$this->lastFailure = '';
-		$this->lastRefusedByOwner = false;
+		$this->forgetOutcome();
 		$objectService = $this->actingObjectService(organisation: $organisation);
 		if ($objectService === null) {
 			return null;
@@ -278,9 +277,8 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		string $id,
 		array|\Closure $data,
 	): ?array {
-		$this->lastFailure = '';
-		$this->lastRefusedByOwner = false;
-		$objectService     = $this->updateService(id: $id, organisation: $organisation);
+		$this->forgetOutcome();
+		$objectService = $this->updateService(id: $id, organisation: $organisation);
 		if ($objectService === null) {
 			return null;
 		}
@@ -303,9 +301,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		// A callable decides the fields from the row just verified as the
 		// subject's own, so a write that depends on the stored value (the
 		// first read moment) cannot race a second read.
-		if ($data instanceof \Closure) {
-			$data = (array)$data($existing);
-		}
+		$data = $this->fieldsOf(data: $data, existing: $existing);
 
 		$saved = $this->saveMerged(
 			objectService: $objectService,
@@ -427,6 +423,32 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 
 		return $merged;
 	}//end mergedUpdate()
+
+	/**
+	 * The fields to write: the array as given, or what the closure decides from the verified row.
+	 *
+	 * @param array<string, mixed>|\Closure $data     The fields, or a closure that returns them.
+	 * @param array<string, mixed>          $existing The row just verified as the subject's own.
+	 *
+	 * @return array<string, mixed> The fields to merge.
+	 */
+	private function fieldsOf(array|\Closure $data, array $existing): array {
+		if ($data instanceof \Closure) {
+			return (array)$data($existing);
+		}
+
+		return $data;
+	}//end fieldsOf()
+
+	/**
+	 * Clear what the last write reported, so a read of it never describes an earlier call.
+	 *
+	 * @return void
+	 */
+	private function forgetOutcome(): void {
+		$this->lastFailure        = '';
+		$this->lastRefusedByOwner = false;
+	}//end forgetOutcome()
 
 	/**
 	 * Why the last create or update was refused, as the store said it, or ''

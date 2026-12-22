@@ -123,15 +123,9 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		string $displayName = '',
 		bool $verifiedEmail = false,
 	): array|string {
-		if ($organisation === '' && $portal !== '') {
-			$organisation = $this->portalOrganisation(slug: $portal);
-			if ($organisation === null) {
-				return 'unknown_portal';
-			}
-
-			if ($organisation === '') {
-				return 'no_organisation';
-			}
+		$organisation = $this->organisationAsked(portal: $portal, organisation: $organisation);
+		if (in_array($organisation, ['unknown_portal', 'no_organisation'], true) === true) {
+			return $organisation;
 		}
 
 		$asked = $this->askRefusal(required: [$appId, $uid, $portal, $audience, $organisation], uid: $uid);
@@ -169,6 +163,33 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 			verifiedEmail: $verifiedEmail
 		);
 	}//end provision()
+
+	/**
+	 * The tenant to provision in: the one asked for, else the portal's; a refusal word when the portal has none.
+	 *
+	 * @param string $portal       The portal slug, or ''.
+	 * @param string $organisation The tenant asked for, or ''.
+	 *
+	 * @return string The organisation, `unknown_portal` or `no_organisation`.
+	 *
+	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 */
+	private function organisationAsked(string $portal, string $organisation): string {
+		if ($organisation !== '' || $portal === '') {
+			return $organisation;
+		}
+
+		$own = $this->portalOrganisation(slug: $portal);
+		if ($own === null) {
+			return 'unknown_portal';
+		}
+
+		if ($own === '') {
+			return 'no_organisation';
+		}
+
+		return $own;
+	}//end organisationAsked()
 
 	/**
 	 * Why the ask itself is refused: a required field is empty or the user is unknown; null when it holds.
