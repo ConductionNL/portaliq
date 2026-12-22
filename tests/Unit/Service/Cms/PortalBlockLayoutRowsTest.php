@@ -108,4 +108,19 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 		$this->assertArrayHasKey('s20', $out['statusTones']);
 		$this->assertArrayNotHasKey('s21', $out['statusTones']);
 	}//end testStopsAtTwentyStatuses()
+
+	/**
+	 * A list keeps `numbered` only as true; anything else is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+	 */
+	public function testNumberedIsKeptOnlyAsTrue(): void {
+		$rows = new PortalBlockLayoutRows();
+
+		$this->assertSame(['statusField' => 'status', 'numbered' => true], $rows->project(['statusField' => 'status', 'numbered' => true]));
+		$this->assertSame(['statusField' => 'status'], $rows->project(['statusField' => 'status', 'numbered' => 'yes']));
+		$this->assertSame(['statusField' => 'status'], $rows->project(['statusField' => 'status', 'numbered' => false]));
+	}//end testNumberedIsKeptOnlyAsTrue()
 }//end class
