@@ -174,6 +174,36 @@ class PortalPageHeadsTest extends TestCase {
 		);
 	}//end testButtonWithoutActionOpensARouteOfTheSite()
 
+	/**
+	 * A head keeps its tabs to sibling pages: a route of the site and words,
+	 * at most six; a tab without either is left out, and a head with only
+	 * tabs is still a head.
+	 *
+	 * @return void
+	 */
+	public function testHeadKeepsTabsToSiblingPages(): void {
+		$tabs = [
+			['route' => ' /mijn/shillinq/salesInvoices ', 'label' => 'Facturen', 'labels' => ['en' => 'Invoices', 'de' => ' ']],
+			['route' => 'https://example.com', 'label' => 'Away'],
+			['route' => '/mijn/usage', 'label' => ' '],
+			'not a tab',
+		];
+		for ($i = 0; $i < 7; $i++) {
+			$tabs[] = ['route' => '/p'.$i, 'label' => 'P'.$i];
+		}
+
+		$out = (new PortalPageHeads())->project(heads: ['pipelinq:contracts' => ['tabs' => $tabs]]);
+
+		$kept = $out['pipelinq:contracts']['tabs'];
+		self::assertCount(expectedCount: 6, haystack: $kept);
+		self::assertSame(
+			expected: ['route' => '/mijn/shillinq/salesInvoices', 'label' => 'Facturen', 'labels' => ['en' => 'Invoices']],
+			actual: $kept[0]
+		);
+		self::assertSame(expected: ['route' => '/p0', 'label' => 'P0'], actual: $kept[1]);
+		self::assertSame(expected: [], actual: (new PortalPageHeads())->project(heads: ['x' => ['tabs' => 'nope']]));
+	}//end testHeadKeepsTabsToSiblingPages()
+
 
 	/**
 	 * A head keeps the own rows that fill it (at most three, each an app and a
