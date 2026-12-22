@@ -456,6 +456,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['fieldWords']['additionalProperties']['properties']['note']['type']);
 		// 0.238.0 (portal 0.121.0): a detail block's fieldWords `values`, the portal's word per stored value of a field, per language (board conduction/PtTicket 'Wacht op jou'). Additive; past 0.237.0 (#4916) and 0.236.0 (#4933, #4934).
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['fieldWords']['additionalProperties']['properties']['values']['type']);
+		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
+		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['askForm']['type']);
 		// 0.235.0 (portal 0.118.0): pageHeads `tabs`, links to sibling pages under a page head (board commonground/PtInvoices Facturen, Contract en afspraken). Additive; moved past main's 0.234.0 at merge time.

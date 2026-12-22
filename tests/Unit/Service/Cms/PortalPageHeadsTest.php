@@ -325,4 +325,60 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $out
 		);
 	}//end testTemplateListsAndEveryRules()
+
+
+	/**
+	 * A row may carry count rules (board commonground/PtTickets "4 open, 1
+	 * wacht op jou"): whole ones only, at most three.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+	 */
+	public function testCountRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'tickets' => [
+					'filledTitle' => '{openCount} open',
+					'rows'        => [
+						[
+							'app'        => 'pipelinq',
+							'collection' => 'clientRequests',
+							'counts'     => [
+								['field' => 'status', 'values' => [], 'as' => 'a'],
+								['field' => 'bad field', 'values' => ['x'], 'as' => 'b'],
+								'no rule',
+								['field' => 'status', 'values' => [' open ', 3, ' '], 'as' => 'openCount'],
+								['field' => 'status', 'values' => ['awaiting_customer'], 'as' => 'waitingCount'],
+								['field' => 'status', 'values' => ['closed'], 'as' => 'closedCount'],
+								['field' => 'status', 'values' => ['new'], 'as' => 'newCount'],
+							],
+						],
+						['app' => 'pipelinq', 'collection' => 'clientRequests', 'counts' => 'all'],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'tickets' => [
+					'filledTitle' => '{openCount} open',
+					'rows'        => [
+						[
+							'app'        => 'pipelinq',
+							'collection' => 'clientRequests',
+							'counts'     => [
+								['field' => 'status', 'values' => ['open'], 'as' => 'openCount'],
+								['field' => 'status', 'values' => ['awaiting_customer'], 'as' => 'waitingCount'],
+								['field' => 'status', 'values' => ['closed'], 'as' => 'closedCount'],
+							],
+						],
+						['app' => 'pipelinq', 'collection' => 'clientRequests'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testCountRules()
 }//end class
