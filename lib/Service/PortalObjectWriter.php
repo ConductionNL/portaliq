@@ -307,22 +307,47 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			$data = (array)$data($existing);
 		}
 
-		// (2)-(4) Merge the fields onto the verified row, keeping the stored
-		// organisation and re-stamping the scope field.
-		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef);
+		$saved = $this->saveMerged(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			row: $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef),
+			written: $data,
+			id: $id
+		);
+		if ($saved === null) {
+			return null;
+		}
 
-		// A text property the store read back as a structure goes back as
-		// text, or the store refuses the whole row
-		// (case-write-keeps-text-properties-as-text).
+		return $this->normalise(row: $saved);
+	}//end updateObject()
+
+	/**
+	 * Save a merged row under the id it came from, so OR updates that row.
+	 * A text property the store read back as a structure goes back as text,
+	 * or the store refuses the whole row (case-write-keeps-text-properties-as-text).
+	 *
+	 * @param object               $objectService The service the write goes through.
+	 * @param string               $register      The register slug.
+	 * @param string               $schema        The schema slug.
+	 * @param array<string, mixed> $row           The merged object.
+	 * @param array<string, mixed> $written       The fields the client wrote.
+	 * @param string               $id            The row id, kept so OR updates it.
+	 *
+	 * @return mixed The saved row, or null when the store refused it.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
+	 */
+	private function saveMerged(object $objectService, string $register, string $schema, array $row, array $written, string $id): mixed {
 		$merged = $this->textPropertiesAsText(
 			schema: $this->schemaReader?->readSchema(slug: $schema),
-			row: $merged,
-			written: $data
+			row: $row,
+			written: $written
 		);
 
-		// (5) Save with the id preserved (`uuid`) so OR UPDATES this row.
 		try {
-			$saved = $this->insideWriteContext(write: static fn () => $objectService->saveObject(
+			return $this->insideWriteContext(write: static fn () => $objectService->saveObject(
 				object: $merged,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $register, schema: $schema),
@@ -336,9 +361,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			$this->recordFailure(failure: $e);
 			return null;
 		}
-
-		return $this->normalise(row: $saved);
-	}//end updateObject()
+	}//end saveMerged()
 
 	/**
 	 * The ObjectService an update writes through, acting for the tenant, or
