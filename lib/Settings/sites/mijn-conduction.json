@@ -1651,6 +1651,12 @@
 					"relations"
 				],
 				"fieldWords": {
+					"category": {
+						"label": "App",
+						"labels": {
+							"en": "App"
+						}
+					},
 					"occurredAt": {
 						"label": "Gemeld",
 						"labels": {

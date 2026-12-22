@@ -124,11 +124,11 @@ test('the detail card and the contribution page pass the words through', () => {
 	)
 })
 
-test('mijn-conduction ticket details read the reported moment as the board words it', () => {
+test('mijn-conduction ticket details read the reported moment and the app as the board words them', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const text = JSON.stringify(site)
 	assert.match(
 		text,
-		/"fieldWords":\{"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}\}/,
+		/"fieldWords":\{"category":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}\}/,
 	)
 })
