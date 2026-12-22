@@ -3369,7 +3369,10 @@ export default {
 			const collection = this.tableCollectionOf(item)
 			const options = { locale: this.lang, t: this.tr }
 			const csv = tableCsv(rows, {
-				columns: deriveColumns(collection, rows),
+				// An open column is a button, not data: the export leaves it out.
+				columns: deriveColumns(collection, rows).filter(
+					(column) => column.render !== 'open',
+				),
 				cellText: (row, column) =>
 					formatCell(columnValue(row, column), column.render, {
 						...options,

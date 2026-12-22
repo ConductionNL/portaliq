@@ -50,7 +50,7 @@ class PortalBlockLayoutColumns {
 	/**
 	 * The renders a block's own column may ask for.
 	 */
-	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number'];
+	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number', 'open'];
 
 	/**
 	 * The entry's `columns`: names and own columns, each field once, at most twenty.
@@ -103,13 +103,57 @@ class PortalBlockLayoutColumns {
 			return null;
 		}
 
-		return array_merge(
+		$column = array_merge(
 			['field' => $item['field']],
 			$this->words(item: $item),
 			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
 			$this->itemField(item: $item)
 		);
+
+		return $this->openWord(column: $column, item: $item);
 	}//end column()
+
+	/**
+	 * The column, and for an `open` column the one word it draws in every row
+	 * (board commonground/PtInvoices "pdf · UBL"); without a word it reads as text.
+	 *
+	 * @param array<string, mixed> $column The column kept so far.
+	 * @param array<string, mixed> $item   The stored column.
+	 *
+	 * @return array<string, mixed> The column.
+	 *
+	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 */
+	private function openWord(array $column, array $item): array {
+		if (($column['render'] ?? null) !== 'open') {
+			return $column;
+		}
+
+		$open = $this->openWords(item: $item);
+		if ($open === []) {
+			unset($column['render']);
+			return $column;
+		}
+
+		return array_merge($column, $open);
+	}//end openWord()
+
+	/**
+	 * An open column's word and its words per language, at most 40 characters each.
+	 *
+	 * @param array<string, mixed> $item The stored column.
+	 *
+	 * @return array<string, mixed> `word` and `words`, each only when kept.
+	 */
+	private function openWords(array $item): array {
+		return array_filter(
+			[
+				'word'  => $this->text(value: ($item['word'] ?? null), max: 40),
+				'words' => $this->perLanguage(map: ($item['words'] ?? null), max: 40),
+			],
+			static fn (mixed $value): bool => $value !== '' && $value !== []
+		);
+	}//end openWords()
 
 	/**
 	 * The column's field when it is a plain field name.
@@ -145,20 +189,33 @@ class PortalBlockLayoutColumns {
 			$out['label'] = $label;
 		}
 
-		$labels = [];
-		foreach ((array) ($item['labels'] ?? []) as $lang => $word) {
-			$text = $this->text(value: $word);
-			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
-				$labels[$lang] = $text;
-			}
-		}
-
+		$labels = $this->perLanguage(map: ($item['labels'] ?? null), max: 80);
 		if ($labels !== []) {
 			$out['labels'] = $labels;
 		}
 
 		return $out;
 	}//end words()
+
+	/**
+	 * Texts per language code, non-blank and at most `$max` characters.
+	 *
+	 * @param mixed $map The stored texts by language code.
+	 * @param int   $max The longest text kept.
+	 *
+	 * @return array<string, string> The kept texts.
+	 */
+	private function perLanguage(mixed $map, int $max): array {
+		$out = [];
+		foreach ((array) ($map ?? []) as $lang => $word) {
+			$text = $this->text(value: $word, max: $max);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}(?:[-_][A-Za-z]{2})?$/', $lang) === 1 && $text !== '') {
+				$out[$lang] = $text;
+			}
+		}
+
+		return $out;
+	}//end perLanguage()
 
 	/**
 	 * A value when it is one of the allowed words.
@@ -194,17 +251,18 @@ class PortalBlockLayoutColumns {
 	}//end itemField()
 
 	/**
-	 * A trimmed string of at most 80 characters, or ''.
+	 * A trimmed string of at most `$max` characters, or ''.
 	 *
 	 * @param mixed $value The value.
+	 * @param int   $max   The longest text kept.
 	 *
 	 * @return string The text.
 	 */
-	private function text(mixed $value): string {
+	private function text(mixed $value, int $max=80): string {
 		if (is_string($value) === false) {
 			return '';
 		}
 
-		return mb_substr(trim($value), 0, 80);
+		return mb_substr(trim($value), 0, $max);
 	}//end text()
 }//end class

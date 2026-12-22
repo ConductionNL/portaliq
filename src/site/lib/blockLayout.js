@@ -883,6 +883,7 @@ const OWN_COLUMN_RENDERS = new Set([
 	'currency',
 	'badge',
 	'number',
+	'open',
 ])
 
 /**
@@ -941,7 +942,43 @@ function ownColumnOf(item, locale) {
 	) {
 		column.itemField = item.itemField
 	}
-	return column
+	return withOpenWord(column, ownColumnWord(item, locale))
+}
+
+/**
+ * The column, and for an `open` column the one word it draws in every row;
+ * without a word it reads as text.
+ *
+ * @param {object} column The column kept so far.
+ * @param {string} word The column's word in the page language, or ''.
+ * @return {object} The column.
+ * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ */
+function withOpenWord(column, word) {
+	if (column.render !== 'open') {
+		return column
+	}
+	if (word === '') {
+		const rest = { ...column }
+		delete rest.render
+		return rest
+	}
+	return { ...column, word }
+}
+
+/**
+ * The word an `open` column draws in every row, in the page language:
+ * `words[locale]`, else `word` (board commonground/PtInvoices "pdf · UBL").
+ *
+ * @param {object} item The stored column.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ */
+function ownColumnWord(item, locale) {
+	const own = isPlainObject(item.words) ? item.words[locale] : undefined
+	const word = typeof own === 'string' && own.trim() !== '' ? own : item.word
+	return typeof word === 'string' ? word.trim().slice(0, 40) : ''
 }
 
 /**

@@ -1517,6 +1517,18 @@
 							"en": "Status"
 						},
 						"render": "badge"
+					},
+					{
+						"field": "id",
+						"label": "Documenten",
+						"labels": {
+							"en": "Documents"
+						},
+						"render": "open",
+						"word": "pdf · UBL",
+						"words": {
+							"en": "pdf · UBL"
+						}
 					}
 				],
 				"foot": {

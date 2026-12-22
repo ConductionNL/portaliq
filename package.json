@@ -50,6 +50,7 @@
     "check:list-status-words": "node --test tests/list-status-words.spec.mjs",
     "check:own-record-list": "node --test tests/own-record-list.spec.mjs",
     "check:table-own-columns": "node --test tests/table-own-columns.spec.mjs",
+    "check:table-open-column": "node --test tests/table-open-column.spec.mjs",
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
