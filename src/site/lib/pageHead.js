@@ -10,6 +10,7 @@
 // a call to action of the page by its name.
 // The app's page stays generic. Plain functions without Vue, so node tests them.
 
+import { fillTemplate } from '../components/mijn/template.js'
 import icons from './menuIcons.js'
 
 /** The looks a head button may take; anything else is the secondary look. */
@@ -41,7 +42,209 @@ export function pageHeadFor(heads, entry, locale) {
 	if (actions.length > 0) {
 		words.actions = actions
 	}
-	return words.eyebrow || words.lede || actions.length > 0 ? words : null
+	const raw = (key) => own[key] ?? head[key] ?? ''
+	const filled = filledWords(raw, head.rows)
+	Object.assign(words, filled)
+	return words.eyebrow || words.lede || actions.length > 0 || filled.rows
+		? words
+		: null
+}
+
+/**
+ * The head's templates filled from the visitor's own rows (`filledTitle`,
+ * `filledLede`) and the rows that fill them, only when the head names both
+ * rows and a template.
+ *
+ * @param {(key: string) => unknown} pick A template of the head in the page language.
+ * @param {unknown} rows The head's `rows`.
+ * @return {{rows?: Array<{app: string, collection: string}>, filledTitle?: Array<string>, filledLede?: Array<string>}} The templates and rows.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+function filledWords(pick, rows) {
+	const own = headRows(rows)
+	const templates = {}
+	for (const key of ['filledTitle', 'filledLede']) {
+		const alternatives = templateList(pick(key))
+		if (alternatives.length > 0) {
+			templates[key] = alternatives
+		}
+	}
+	return own.length > 0 && Object.keys(templates).length > 0
+		? { ...templates, rows: own }
+		: {}
+}
+
+/**
+ * A filled template as its alternatives: one template, or a list of them
+ * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
+ * betaald", else "€ 1.340 per maand"); at most three, each trimmed.
+ *
+ * @param {unknown} given The template or the list.
+ * @return {Array<string>} The alternatives.
+ */
+function templateList(given) {
+	const list = Array.isArray(given) ? given : [given]
+	return list
+		.filter((one) => typeof one === 'string')
+		.map((one) => one.trim())
+		.filter(Boolean)
+		.slice(0, 3)
+}
+
+/** An app id and a collection id, as the server keeps them. */
+const ROW_APP = /^[a-z][a-z0-9_-]{0,63}$/
+const ROW_COLLECTION = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
+
+/**
+ * The collections whose first own row fills a head (board
+ * commonground/PtInvoices: the contract for "€ 1.340 per maand", the
+ * organisation for the billing e-mail): at most three, each an app and a
+ * collection id.
+ *
+ * @param {unknown} rows The head's `rows`.
+ * @return {Array<{app: string, collection: string}>} The collections.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+export function headRows(rows) {
+	if (!Array.isArray(rows)) {
+		return []
+	}
+	return rows
+		.filter(isObject)
+		.map((one) => ({
+			app: String(one.app || '').trim(),
+			collection: String(one.collection || '').trim(),
+			...rowEvery(one.every),
+		}))
+		.filter(
+			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
+		)
+		.slice(0, 3)
+}
+
+/** A field name a template may carry as a placeholder. */
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+/**
+ * A head row's `every`: a word set under the field `as` when every own row
+ * of the collection holds one of `values` in `field` (board
+ * commonground/PtInvoices "alles betaald" when every invoice is paid).
+ *
+ * @param {unknown} every The row's `every`.
+ * @return {{every?: {field: string, values: Array<string>, as: string, word: string, words: object}}} The rule, or nothing.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+ */
+function rowEvery(every) {
+	if (!isObject(every)) {
+		return {}
+	}
+	const values = (Array.isArray(every.values) ? every.values : [])
+		.filter((one) => typeof one === 'string' && one.trim() !== '')
+		.map((one) => one.trim())
+		.slice(0, 10)
+	const word = String(every.word || '').trim()
+	const words = {}
+	for (const [lang, text] of Object.entries(
+		isObject(every.words) ? every.words : {},
+	)) {
+		if (typeof text === 'string' && text.trim() !== '') {
+			words[lang] = text.trim()
+		}
+	}
+	const field = String(every.field || '').trim()
+	const as = String(every.as || '').trim()
+	return FIELD_NAME.test(field)
+		&& FIELD_NAME.test(as)
+		&& values.length > 0
+		&& word !== ''
+		? { every: { field, values, as, word, words } }
+		: {}
+}
+
+/**
+ * The words the head rows' `every` rules set: per rule whose collection has
+ * rows and whose every row holds one of its values, its word in the page
+ * language under its field `as`.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
+ * @param {string} locale The page language.
+ * @return {object} The words by field.
+ */
+function everyWords(sources, rowsPerCollection, locale) {
+	const out = {}
+	const lang = String(locale || '')
+	sources.forEach((source, index) => {
+		const rule = source?.every
+		const rows = (rowsPerCollection || [])[index]
+		if (!rule || !Array.isArray(rows) || rows.length === 0) {
+			return
+		}
+		const holds = rows.every(
+			(row) =>
+				isObject(row) && rule.values.includes(String(row[rule.field] ?? '')),
+		)
+		if (holds) {
+			out[rule.as] =
+				rule.words[lang] || rule.words[lang.split('-')[0]] || rule.word
+		}
+	})
+	return out
+}
+
+/**
+ * One template filled, or '' when nothing filled. Unless it is the last one
+ * tried, an alternative counts only when every sentence of it filled.
+ *
+ * @param {string} template The template.
+ * @param {object} record The record.
+ * @param {{locale: string, last: boolean}} how The page language and whether it is the last alternative.
+ * @return {string} The filled words, or ''.
+ */
+function filledAlternative(template, record, { locale, last }) {
+	const sentences = template
+		.split(/(?<=[.!?])\s+/)
+		.filter((one) => one.trim() !== '')
+	const filled = fillTemplate(template, record, { locale })
+	return last || filled.length === sentences.length ? filled.join(' ').trim() : ''
+}
+
+/**
+ * The head's title and lede filled from the visitor's own rows: the first
+ * row of each collection, an earlier collection winning a field both carry.
+ * Each sentence of a template is filled whole or left out whole when a field
+ * it names is empty; a template left without sentences gives ''.
+ *
+ * @param {{filledTitle?: Array<string>, filledLede?: Array<string>, rows?: Array<object>}|null} head The head as pageHeadFor gives it.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of `head.rows`, in order.
+ * @param {string} locale The page language.
+ * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+export function filledHead(head, rowsPerCollection, locale) {
+	const record = {}
+	for (const rows of [...(rowsPerCollection || [])].reverse()) {
+		const first = Array.isArray(rows) ? rows.find(isObject) : null
+		Object.assign(record, first || {})
+	}
+	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
+	const fill = (given) => {
+		const alternatives = templateList(given)
+		if (Object.keys(record).length === 0) {
+			return ''
+		}
+		for (const [index, template] of alternatives.entries()) {
+			const words = filledAlternative(template, record, {
+				locale,
+				last: index === alternatives.length - 1,
+			})
+			if (words !== '') {
+				return words
+			}
+		}
+		return ''
+	}
+	return { title: fill(head?.filledTitle), lede: fill(head?.filledLede) }
 }
 
 /**
@@ -157,4 +360,66 @@ function ownWords(head, locale) {
 export function headIconPath(button) {
 	const name = String(button?.icon || '')
 	return Object.hasOwn(icons, name) ? icons[name] : ''
+}
+
+/**
+ * Whether the page head opens a form kept behind a button: the block keeps
+ * its form behind a button (`behindButton`) and a head button names the same
+ * call to action. The block then draws no button of its own, so the page
+ * offers it once (board conduction/PtTickets: "Nieuw ticket" sits beside the
+ * title, not again under the tickets card).
+ *
+ * @param {object|null} block The action block.
+ * @param {Array<string>} headActions The actions of the page head's buttons.
+ * @return {boolean} True when the head opens it.
+ * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
+ */
+export function headOpensBehindButton(block, headActions) {
+	const action = String(block?.action || '')
+	return (
+		block?.behindButton === true
+		&& action !== ''
+		&& (Array.isArray(headActions) ? headActions : []).includes(action)
+	)
+}
+
+/**
+ * The portal's head as a page that owns its heading draws it around its
+ * list title (board conduction/PtTickets): eyebrow, lede and buttons.
+ *
+ * @param {{eyebrow?: string, actions?: Array<object>}} head The page head.
+ * @param {string} lede The head's lede, filled where the head fills it.
+ * @return {{eyebrow: string, lede: string, actions: Array<object>}} The list head.
+ * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ */
+export function listHeadOf(head, lede) {
+	return {
+		eyebrow: head.eyebrow || '',
+		lede: String(lede || ''),
+		actions: Array.isArray(head.actions) ? head.actions : [],
+	}
+}
+
+/**
+ * The buttons of a list head that can be drawn: with words and an action or
+ * a route.
+ *
+ * @param {{actions?: Array<object>}|null} listHead The list head.
+ * @return {Array<object>} The buttons.
+ * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ */
+export function drawableHeadButtons(listHead) {
+	const actions = Array.isArray(listHead?.actions) ? listHead.actions : []
+	return actions.filter(drawableHeadButton)
+}
+
+/**
+ * Whether a head button can be drawn: words, and an action or a route.
+ *
+ * @param {object} button The button.
+ * @return {boolean}
+ */
+function drawableHeadButton(button) {
+	const words = typeof button?.label === 'string' ? button.label : ''
+	return words !== '' && Boolean(button.action || button.route)
 }

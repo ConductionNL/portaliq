@@ -35,8 +35,66 @@
 		     the way back once one is open, a hint while the list shows. -->
 		<!-- A page whose record is its heading, while no record is open
 		     (zuiddrecht-resident-pages-match-the-boards). -->
+		<!-- The portal's eyebrow, lede and buttons around that title
+		     (pageHeads, board conduction/PtTickets "Support · Gemeente
+		     Zuiddrecht", Exporteren, Nieuw ticket): the shell leaves them
+		     to this page, which owns its heading. -->
+		<div
+			v-if="recordHeads && !activeRecord && listHead"
+			class="pq-account__head"
+			:class="{ 'pq-account__head--actions': listHeadButtons.length > 0 }"
+			data-testid="contribution-list-head">
+			<div class="pq-account__head-words">
+				<p
+					v-if="listHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="site-account-eyebrow">
+					{{ listHead.eyebrow }}
+				</p>
+				<h1
+					id="site-account-title"
+					class="utrecht-heading-2"
+					data-testid="site-account-title">
+					{{ entry ? entry.label : '' }}
+				</h1>
+				<p
+					v-if="listHead.lede"
+					class="utrecht-paragraph pq-account__lede"
+					data-testid="site-account-lede">
+					{{ listHead.lede }}
+				</p>
+			</div>
+			<div
+				v-if="listHeadButtons.length > 0"
+				class="pq-account__head-actions"
+				data-testid="site-account-head-actions">
+				<button
+					v-for="button in listHeadButtons"
+					:key="(button.action || button.route) + button.label"
+					type="button"
+					class="utrecht-button"
+					:class="[
+						button.tone === 'primary'
+							? 'utrecht-button--primary-action'
+							: 'utrecht-button--secondary-action',
+						{ 'utrecht-button--danger': button.tone === 'danger' },
+					]"
+					@click="pressListHeadButton(button)">
+					<svg
+						v-if="headIconPath(button)"
+						class="pq-account__head-action-icon"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false"
+						data-testid="site-account-head-action-icon">
+						<path :d="headIconPath(button)" />
+					</svg>
+					{{ button.label }}
+				</button>
+			</div>
+		</div>
 		<h1
-			v-if="recordHeads && !activeRecord"
+			v-else-if="recordHeads && !activeRecord"
 			id="site-account-title"
 			class="utrecht-heading-2"
 			data-testid="site-account-title">
@@ -97,15 +155,25 @@
 				<!-- The portal's own head over the record (recordHeads): the
 				     status as a badge and a meta line in place of the eyebrow,
 				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<!-- The portal's own eyebrow (recordHeads `eyebrow`, board
+				     commonground/PtEnvironment): the meta line then stands
+				     under the title. -->
 				<p
-					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					v-if="ownHead && ownHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="record-head-eyebrow">
+					{{ ownHead.eyebrow }}
+				</p>
+				<p
+					v-else-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-if="ownHead.badge"
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-${i}`"
 						class="pq-record__badge"
 						data-testid="record-head-badge"
-						>{{ ownHead.badge }}</span
+						>{{ chip }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -121,6 +189,21 @@
 					{{ recordName }}
 				</h1>
 				<p
+					v-if="
+						ownHead && ownHead.eyebrow && (ownHead.badge || ownHead.meta)
+					"
+					class="pq-record__meta pq-record__meta--under"
+					data-testid="record-head-meta">
+					<span
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-under-${i}`"
+						class="pq-record__badge"
+						data-testid="record-head-badge"
+						>{{ chip }}</span
+					>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p
 					v-if="ownHead && ownHead.intro.length"
 					class="utrecht-paragraph pq-record__intro"
 					data-testid="record-head-intro">
@@ -134,24 +217,50 @@
 				v-if="ownHeadButtons.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
-				<button
-					v-for="button in ownHeadButtons"
-					:key="button.key"
-					:ref="`headButton-${button.key}`"
-					type="button"
-					class="utrecht-button"
-					:class="
-						button.primary
-							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action'
-					"
-					:aria-expanded="
-						String(Boolean(headPick && headPick.key === button.key))
-					"
-					:data-testid="`record-head-button-${button.action}`"
-					@click="openFromHead(button)">
-					{{ button.label }}
-				</button>
+				<template v-for="button in ownHeadButtons">
+					<!-- A link button opens an address filled from the record
+				     (board commonground/PtEnvironment "Open de werkplek"). -->
+					<a
+						v-if="button.href"
+						:key="button.key"
+						:href="button.href"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:target="
+							button.href.startsWith('https://') ? '_blank' : null
+						"
+						:rel="
+							button.href.startsWith('https://')
+								? 'noopener noreferrer'
+								: null
+						"
+						:data-testid="`record-head-link-${button.key}`"
+						>{{ button.label }}</a
+					>
+					<button
+						v-else
+						:key="button.key"
+						:ref="`headButton-${button.key}`"
+						type="button"
+						class="utrecht-button"
+						:class="[
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action',
+							{ 'pq-record__run': button.row },
+						]"
+						:aria-expanded="
+							String(Boolean(headPick && headPick.key === button.key))
+						"
+						:data-testid="`record-head-button-${button.action}`"
+						@click="openFromHead(button)">
+						{{ button.label }}
+					</button>
+				</template>
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -196,7 +305,7 @@
 			</button>
 		</div>
 		<p
-			v-else-if="recordPage && recordRows.length > 1 && !switching"
+			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
 			class="utrecht-paragraph"
 			data-testid="record-hint">
 			{{ tr('Open a name to see everything about it.') }}
@@ -233,6 +342,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -408,9 +518,34 @@
 						<!-- One heading per title: a collection named like the page it
 				     is on is already titled by the shell's h1, whose id it then
 				     takes as its label. -->
+						<!-- A table may carry a link beside its heading to the page it
+						     comes from (overview `headLink`, board conduction/PtHome
+						     "Alle tickets" over "Open tickets"). -->
+						<div
+							v-if="showsHeading(item) && tableHeadLinkOf(item)"
+							class="pq-contribution-page__table-head">
+							<component
+								:is="`h${sectionLevel}`"
+								:id="headingId(item)"
+								class="utrecht-heading-3">
+								{{ headingOf(item) }}
+							</component>
+							<a
+								class="utrecht-link pq-contribution-page__table-head-link"
+								:href="tableHeadLinkOf(item).href"
+								data-testid="contribution-page-table-head-link"
+								@click="
+									followTableHeadLink(
+										$event,
+										tableHeadLinkOf(item),
+									)
+								"
+								>{{ tableHeadLinkOf(item).label }}</a
+							>
+						</div>
 						<component
 							:is="`h${sectionLevel}`"
-							v-if="showsHeading(item)"
+							v-else-if="showsHeading(item)"
 							:id="headingId(item)"
 							class="utrecht-heading-3">
 							{{ headingOf(item) }}
@@ -562,7 +697,7 @@
 				     and the filters keep, every row of it. -->
 							<button
 								v-if="
-									exportOverTable(item, headActions)
+									exportOverTable(item, pageHeadActions)
 									&& groupsOf(item).length === 0
 								"
 								type="button"
@@ -709,7 +844,15 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="
+								withoutHeadActions(
+									detailCollectionOf(item),
+									headRecordCollection
+										? headRecordCollection.id
+										: '',
+									headAttachedIds,
+								)
+							"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
 							:emptyText="detailEmptyText(item)"
@@ -729,6 +872,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -1088,6 +1232,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -1166,6 +1311,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import {
+	columnValue,
 	deriveColumns,
 	formatCell,
 	rowIdOf,
@@ -1207,6 +1353,7 @@ import {
 	rowsWhere,
 	tabCounts,
 	tabsLine,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1216,13 +1363,20 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import {
+	drawableHeadButtons,
+	headIconPath,
+	headOpensBehindButton,
+} from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
-	headButtons,
+	headAttachedActions,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../../lib/recordHead.js'
 import {
 	csvFileName,
@@ -1232,7 +1386,7 @@ import {
 	tableCsv,
 } from '../../lib/tableExport.js'
 import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
-import { footLine } from '../../lib/tableFoot.js'
+import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1244,7 +1398,12 @@ import {
 	readUnderMandate,
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
-import { resolveBlocks, rowActionsOf, withoutRecordWrites } from './pageBlocks.js'
+import {
+	addsToTheList,
+	resolveBlocks,
+	rowActionsOf,
+	withoutRecordWrites,
+} from './pageBlocks.js'
 import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
@@ -1366,6 +1525,12 @@ export default {
 		 * 'export' there takes the table's export button over the title.
 		 */
 		headActions: { type: Array, default: () => [] },
+		/**
+		 * The portal's head for this page while it lists, on a page that
+		 * owns its heading (`record.heading: record`): `eyebrow`, `lede` and
+		 * the `actions` buttons, drawn around the list's title.
+		 */
+		listHead: { type: Object, default: null },
 		/** The session, for a greeting's first name (site-school-blocks). */
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
@@ -1437,6 +1602,35 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's head buttons this page draws itself while it lists
+		 * (listHead `actions`): only those with words and an action or route.
+		 *
+		 * @return {Array<{action?: string, route?: string, label: string, tone: string, icon?: string}>} The buttons.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		listHeadButtons() {
+			return this.recordHeads && !this.activeRecord
+				? drawableHeadButtons(this.listHead)
+				: []
+		},
+
+		/**
+		 * The actions the page head runs, whoever draws its buttons: the
+		 * shell's, and this page's own while it lists. An 'export' there is
+		 * the table's export, drawn once; a form behind a button opens from
+		 * the head (board conduction/PtTickets).
+		 *
+		 * @return {Array<string>} The actions.
+		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 */
+		pageHeadActions() {
+			const own = this.listHeadButtons
+				.map((button) => button.action)
+				.filter(Boolean)
+			return [...new Set([...(this.headActions || []), ...own])]
+		},
+
 		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
@@ -1977,6 +2171,21 @@ export default {
 		},
 
 		/**
+		 * Whether the list keeps the hint to open a name: not when the
+		 * portal's head says `hint: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-drop-a-button-it-words-elsewhere-on-a-record-page
+		 */
+		ownHint() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.hint === false)
+		},
+
+		/**
 		 * The calls to action a note's line may open now: the head's buttons
 		 * and what the case screen offers.
 		 *
@@ -1985,7 +2194,9 @@ export default {
 		 */
 		openableActions() {
 			return [
-				...this.ownHeadButtons.map((button) => button.action),
+				...this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
 		},
@@ -2009,11 +2220,22 @@ export default {
 				)
 				.map((item) => String(item.block.action))
 			return {
-				head: this.ownHeadButtons.map((button) => button.action),
+				head: this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
+
 				forms,
 			}
 		},
 
+		/**
+		 * The head's buttons in the page language: those whose action a call
+		 * to action or row action of this page runs, and link buttons filled
+		 * from the open record; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+		 */
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2029,12 +2251,12 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(
-				head,
-				this.lang,
+			return headButtonsFor(head, {
+				locale: this.lang,
 				actions,
-				this.headRowActions.map((action) => String(action.id)),
-			)
+				rowActions: this.headRowActions.map((action) => String(action.id)),
+				record: this.activeRecord,
+			})
 		},
 
 		/**
@@ -2066,11 +2288,36 @@ export default {
 			if (!record || !collection || readUnderMandate(record)) {
 				return []
 			}
-			return rowActionsOf(this.currentContribution, collection).filter(
+			const own = rowActionsOf(this.currentContribution, collection).filter(
 				(action) =>
 					(action.type === 'update' || isEndpointRowAction(action))
 					&& offersRowAction(action, record),
 			)
+			// An action attached to the record's collection (pipelinq's
+			// "Zet op opgelost" on clientRequests) runs from the head too.
+			const ids = own.map((action) => String(action.id))
+			return [
+				...own,
+				...headAttachedActions(collection, record).filter(
+					(action) => !ids.includes(String(action.id)),
+				),
+			]
+		},
+
+		/**
+		 * The attached actions a head button runs: the detail card leaves
+		 * them out, so the board's "Zet op opgelost" stands once.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headAttachedIds() {
+			const attached = this.headRowActions
+				.filter((action) => action.actionApp)
+				.map((action) => String(action.id))
+			return this.ownHeadButtons
+				.filter((button) => button.row && attached.includes(button.action))
+				.map((button) => button.action)
 		},
 
 		backLabel() {
@@ -2114,12 +2361,16 @@ export default {
 			}
 			const isList = (item) =>
 				item.kind === 'table' && item.collection?.id === record.collection
+			const list = this.blocks.find(isList)?.collection
+			// A block that adds a row to the list ("Nieuw ticket") stands
+			// with the list, not on the open record (boards conduction/PtTickets, PtTicket).
+			const withList = (item) => isList(item) || addsToTheList(item, list)
 			if (!this.activeRecord) {
 				return this.blocks.filter(
-					(item) => isList(item) || item.kind === 'richText',
+					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !isList(item))
+			const open = this.blocks.filter((item) => !withList(item))
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
@@ -2258,6 +2509,27 @@ export default {
 	},
 
 	methods: {
+		headIconPath,
+
+		/**
+		 * A head button this page draws: one with a call to action opens it,
+		 * one with only a route opens that page of the site, as the shell's
+		 * head buttons do.
+		 *
+		 * @param {{action?: string, route?: string}} button The head button.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		pressListHeadButton(button) {
+			if (button.action) {
+				this.openFromAction(button.action)
+				return
+			}
+			if (button.route) {
+				this.$emit('navigate', button.route)
+			}
+		},
+
 		/**
 		 * On a record page, read the record collection again every few seconds
 		 * when the portal asks for it (`caseRefreshSeconds`), so the record's
@@ -2577,12 +2849,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.pageHeadActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
@@ -2606,6 +2884,19 @@ export default {
 				return withRecord
 			}
 			return { ...withRecord, label: recordLabel(block, this.labelRecord) }
+		},
+
+		/**
+		 * The detail card's collection without what the head runs.
+		 *
+		 * @param {object} collection The detail card's collection.
+		 * @param {string} headCollection The open record's collection id.
+		 * @param {Array<string>} headActions The attached actions the head runs.
+		 * @return {object} The collection to draw.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		withoutHeadActions(collection, headCollection, headActions) {
+			return withoutHeadActions(collection, headCollection, headActions)
 		},
 
 		/**
@@ -2647,16 +2938,14 @@ export default {
 		 */
 		async runFromHead(button, action) {
 			const row = this.activeRecord
-			if (
-				isEndpointRowAction(action)
-				|| (action.type === 'update' && asksInput(action))
-			) {
+			const endpoint = isEndpointRowAction(action) || Boolean(action.actionApp)
+			if (endpoint || (action.type === 'update' && asksInput(action))) {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
 					action,
 					row,
-					dialog: isEndpointRowAction(action) ? dialogFor(action) : 'form',
+					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
 				}
 				return
@@ -2929,23 +3218,43 @@ export default {
 		},
 
 		/**
-		 * The collection a table block draws, with the columns the block picks.
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
+		},
+
+		/**
+		 * The collection a table block draws, with the columns the block picks
+		 * and the block's own words per value.
 		 *
 		 * @param {object} item The table block.
 		 * @return {object} The collection.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		tableCollectionOf(item) {
-			const picked = columnsPicked(item.collection, item.block.columns)
+			const picked = valueLabelsWorded(
+				columnsPicked(item.collection, item.block.columns),
+				item.block.valueLabels,
+			)
 			const text = blockEmptyText(item.block, this.locale)
 			const shown = text ? { ...picked, empty: { text } } : picked
 			// The tabs' counted line stands for the collection's own lead, so
 			// the count is said once (board conduction/PtTickets).
+			// The foot line's total stands for the collection's own sums, so a
+			// total is said once (board commonground/PtInvoices).
+			const summed = withoutSumsTheFootSays(shown, item.block.foot)
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
-				const { lead, ...rest } = shown
+				const { lead, ...rest } = summed
 				return rest
 			}
-			return shown
+			return summed
 		},
 
 		/**
@@ -3003,7 +3312,7 @@ export default {
 			const csv = tableCsv(rows, {
 				columns: deriveColumns(collection, rows),
 				cellText: (row, column) =>
-					formatCell(row?.[column.field], column.render, {
+					formatCell(columnValue(row, column), column.render, {
 						...options,
 						valueLabels: column.valueLabels,
 					}),
@@ -3543,17 +3852,24 @@ export default {
 		},
 
 		/**
-		 * The values a choice filter offers: those the table's rows hold.
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
 		 *
 		 * @param {object} item The table block.
 		 * @param {{field: string}} filter The filter.
 		 * @return {Array<{value: string, text: string}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
 		 */
 		filterChoicesOf(item, filter) {
 			return filterChoices(filter, {
 				rows: this.rowsOf(item),
-				collection: item.collection,
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
 				locale: this.lang,
 			})
 		},
@@ -3567,6 +3883,51 @@ export default {
 		 */
 		cellLineOf(item) {
 			return cellLineIn(item.block, this.lang)
+		},
+
+		/**
+		 * The link a table draws beside its heading (`headLink`), in the page
+		 * language, when the visitor is offered the page it opens; null
+		 * otherwise.
+		 *
+		 * @param {object} item The page block.
+		 * @return {{label: string, route: string, href: string}|null}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		tableHeadLinkOf(item) {
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || item.block?.app || '',
+			)
+			if (!head) {
+				return null
+			}
+			const route = routeForNav(head.entry)
+			return { label: this.tr(head.label), route, href: this.hrefOf(route) }
+		},
+
+		/**
+		 * A plain click on a table's head link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The head link.
+		 * @return {void}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		followTableHeadLink(event, link) {
+			if (
+				event.defaultPrevented
+				|| event.button !== 0
+				|| event.metaKey
+				|| event.ctrlKey
+				|| event.shiftKey
+				|| event.altKey
+			) {
+				return
+			}
+			event.preventDefault()
+			this.$emit('navigate', link.route)
 		},
 
 		rowsProps(item) {
@@ -3975,6 +4336,23 @@ export default {
 	);
 }
 
+.pq-contribution-page__table-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-contribution-page__table-head > :is(h2, h3, h4, h5) {
+	margin-block-end: 0;
+}
+
+.pq-contribution-page__table-head-link {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
 .pq-contribution-page__tabs-line {
 	margin: var(--nldesign-website-tabs-line-margin, 0 0 16px);
 	color: var(--nldesign-website-tabs-line-color, inherit);
@@ -4076,6 +4454,15 @@ export default {
 
 .pq-record__title {
 	margin: 0;
+}
+
+/* A long record name (a host such as noorderwaard.commonground.nu) breaks
+   inside the column on a phone instead of widening the page; the titles
+   may shrink beside the head's buttons. */
+.pq-record__titles,
+.pq-record__meta {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /* The board's case head: the eyebrow in the muted colour over a large

@@ -130,6 +130,59 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testButtonsAreHeldToTheirShape()
 
 	/**
+	 * A head may carry a fixed eyebrow over the title, translated like its
+	 * other words (board commonground/PtEnvironment "Omgeving en apps").
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsEyebrow(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'eyebrow'      => ' Omgeving en apps ',
+					'translations' => ['en' => ['eyebrow' => 'Environment and apps']],
+				],
+			]
+		);
+
+		$this->assertSame(expected: 'Omgeving en apps', actual: $out[0]['eyebrow']);
+		$this->assertSame(expected: ['en' => ['eyebrow' => 'Environment and apps']], actual: $out[0]['translations']);
+	}//end testAHeadKeepsItsEyebrow()
+
+	/**
+	 * A button may open an address in place of an action: a path in the site
+	 * or an https address, either naming record fields; any other address is
+	 * left out (board commonground/PtEnvironment "Open de werkplek").
+	 *
+	 * @return void
+	 */
+	public function testALinkButtonKeepsOnlyASafeAddress(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection' => 'clientEnvironments',
+					'buttons'    => [
+						['href' => 'https://{testHost}', 'label' => 'Open de testomgeving', 'secondary' => true],
+						['href' => 'javascript:alert(1)', 'label' => 'Script'],
+						['href' => '//evil.example', 'label' => 'Other host'],
+						['href' => 'http://{host}', 'label' => 'Plain http'],
+						['href' => '/mijn/pipelinq/organisationRequests', 'label' => 'Tickets'],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['href' => 'https://{testHost}', 'label' => 'Open de testomgeving', 'secondary' => true],
+				['href' => '/mijn/pipelinq/organisationRequests', 'label' => 'Tickets'],
+			],
+			actual: $out[0]['buttons']
+		);
+	}//end testALinkButtonKeepsOnlyASafeAddress()
+
+	/**
 	 * An entry that is no button is left out, a preset value that is no text
 	 * is dropped, and a preset holds at most five fields.
 	 *
@@ -219,6 +272,81 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadMayDropTheWayBack()
 
 	/**
+	 * A head may drop the list's hint; only an explicit false does.
+	 *
+	 * @return void
+	 */
+	public function testAHeadMayDropTheListHint(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => false]]);
+		$this->assertFalse(condition: $out[0]['hint']);
+		$kept = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => '{reference}', 'hint' => 0]]);
+		$this->assertArrayNotHasKey(key: 'hint', array: $kept[0], message: 'only a boolean false drops it');
+		$alone = $heads->project(heads: [['collection' => 'clientRequests', 'hint' => false]]);
+		$this->assertSame(
+			expected: [['collection' => 'clientRequests', 'hint' => false]],
+			actual: $alone,
+			message: 'a head that only drops the hint still stands'
+		);
+	}//end testAHeadMayDropTheListHint()
+
+	/**
+	 * A head keeps its badge fields and their words, held to their shape.
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsBadgeFieldsAndWords(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection'  => 'clientRequests',
+					'badgeFields' => ['status', 'priority', 'status', 'bad name', 7, 'category', 'a', 'b'],
+					'badgeLabels' => [
+						'priority'  => ['urgent' => 'P1', 'high' => 'P2', 'low' => '', 'odd' => ['x']],
+						'status'    => ['in_progress' => ['nl' => 'In behandeling', 'en' => 'In progress', 'xx-long' => 'no']],
+						'bad name'  => ['a' => 'b'],
+						'empty'     => ['a' => ''],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['status', 'priority', 'category', 'a'], actual: $out[0]['badgeFields']);
+		$this->assertSame(
+			expected: [
+				'priority' => ['urgent' => 'P1', 'high' => 'P2'],
+				'status'   => ['in_progress' => ['nl' => 'In behandeling', 'en' => 'In progress']],
+			],
+			actual: $out[0]['badgeLabels']
+		);
+		$none = $heads->project(heads: [['collection' => 'clientRequests', 'meta' => 'x', 'badgeFields' => 'status']]);
+		$this->assertArrayNotHasKey(key: 'badgeFields', array: $none[0], message: 'a list only');
+		$alone = $heads->project(heads: [['collection' => 'clientRequests', 'badgeFields' => ['status']]]);
+		$this->assertSame(expected: ['status'], actual: $alone[0]['badgeFields'], message: 'chips alone keep the head');
+	}//end testAHeadKeepsItsBadgeFieldsAndWords()
+
+	/**
+	 * A head keeps the fields it writes as a moment as plain names, a list only.
+	 *
+	 * @return void
+	 */
+	public function testMomentsAreKeptAsFieldNames(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection' => 'clientRequests',
+					'intro'      => 'Gemeld op {occurredAt}.',
+					'moments'    => ['occurredAt', 'occurredAt', 'bad name', 3, 'updatedAt', 'a', 'b', 'c'],
+				],
+			]
+		);
+		$this->assertSame(expected: ['occurredAt', 'updatedAt', 'a', 'b'], actual: $out[0]['moments']);
+		$none = $heads->project(heads: [['collection' => 'clientRequests', 'intro' => 'x', 'moments' => 'occurredAt']]);
+		$this->assertArrayNotHasKey(key: 'moments', array: $none[0], message: 'a list only');
+	}//end testMomentsAreKeptAsFieldNames()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void
@@ -230,4 +358,34 @@ class PortalRecordHeadsTest extends TestCase {
 		$this->assertSame(expected: [['collection' => 'mijnZaken', 'badgeField' => 'statusPublicLabel']], actual: $shell['recordHeads']);
 		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['recordHeads']);
 	}//end testTheShellServesTheHeads()
+	/**
+	 * Value labels keep their field-to-value-to-word shape, per language too.
+	 *
+	 * @return void
+	 */
+	public function testValueLabelsAreHeldToTheirShape(): void {
+		$heads = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'meta'         => '{hostingLocation}',
+					'valueLabels'  => [
+						'hostingLocation' => ['NL' => ' Nederland ', 'XX' => ' ', 'DE' => 3],
+						'not a name'      => ['NL' => 'dropped'],
+						'packageName'     => 'dropped',
+					],
+					'translations' => [
+						'en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(expected: ['hostingLocation' => ['NL' => 'Nederland']], actual: $heads[0]['valueLabels']);
+		$this->assertSame(
+			expected: ['en' => ['valueLabels' => ['hostingLocation' => ['NL' => 'the Netherlands']]]],
+			actual: $heads[0]['translations']
+		);
+	}//end testValueLabelsAreHeldToTheirShape()
+
 }//end class

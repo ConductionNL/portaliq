@@ -14,3 +14,7 @@
 - [x] 7. A source may name an `amount` field (euros, own column only when a row has one); the
   documents page gets the 'Facturen' card with the three latest invoices (shillinq `grossAmount`)
   above 'Alle documenten' (REQ-CDO-004, board conduction/PtDocuments).
+- [x] 8. A placement may set `search: true`: 'Zoek in documenten' above the table narrows the rows
+  to those holding every word typed (title, note, folder, status; case and accents ignored), with
+  its own no-match sentence; mijn-conduction's 'Alle documenten' (nl, en) sets it (REQ-CDO-005,
+  board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.

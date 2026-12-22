@@ -22,27 +22,34 @@
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
 		     title is a heading there (a-portal-lays-out-contributed-blocks). -->
-		<component
-			:is="aside ? `h${level}` : 'p'"
-			v-if="note.title"
-			class="pq-block-note__title"
-			:class="{
-				'utrecht-heading-3': aside,
-				'pq-block-note__title--icon': iconPath !== '',
-			}">
-			<!-- An optional icon before the title, by its Material Design
+		<!-- The title, and beside it a chip read from the visitor's own row
+		     when the note names one; without a chip the row adds no box. -->
+		<div
+			class="pq-block-note__head"
+			:class="{ 'pq-block-note__head--chip': Boolean(note.chip) }">
+			<component
+				:is="aside ? `h${level}` : 'p'"
+				v-if="note.title"
+				class="pq-block-note__title"
+				:class="{
+					'utrecht-heading-3': aside,
+					'pq-block-note__title--icon': iconPath !== '',
+				}">
+				<!-- An optional icon before the title, by its Material Design
 			     Icons name; decorative, the title carries the meaning. -->
-			<svg
-				v-if="iconPath"
-				class="pq-block-note__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false"
-				data-testid="mijn-block-note-icon">
-				<path :d="iconPath" />
-			</svg>
-			{{ note.title }}
-		</component>
+				<svg
+					v-if="iconPath"
+					class="pq-block-note__icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false"
+					data-testid="mijn-block-note-icon">
+					<path :d="iconPath" />
+				</svg>
+				{{ note.title }}
+			</component>
+			<NoteChip v-if="note.chip" :chip="note.chip" :mijn="mijn" />
+		</div>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
 		     with its own short line under it ("uiterlijk 30 december"). -->
 		<p
@@ -224,6 +231,7 @@
 </template>
 
 <script>
+import NoteChip from './NoteChip.vue'
 import icons from '../../lib/menuIcons.js'
 import { lineParts, meterPercent } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
@@ -234,6 +242,8 @@ import { siteHref } from './siteHref.js'
 export default {
 	name: 'BlockNote',
 
+	components: { NoteChip },
+
 	props: {
 		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */
 		note: { type: Object, required: true },
@@ -243,6 +253,8 @@ export default {
 		level: { type: Number, default: 2 },
 		/** The calls to action the page can open now: a line's `action:` link to another reads as its words. */
 		actions: { type: Array, default: () => [] },
+		/** The shell's signed-in data, for a chip read from the visitor's own row. */
+		mijn: { type: Object, default: null },
 	},
 
 	emits: ['navigate', 'action'],
@@ -365,6 +377,39 @@ export default {
 
 .pq-block-note__title {
 	font-weight: 700;
+}
+
+/* Without a chip the head row is no box of its own, so the note lays out as
+   before; with one the title and the chip share a line (aside-note-chip). */
+.pq-block-note__head {
+	display: contents;
+}
+
+.pq-block-note__head--chip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-block-note__chip {
+	flex: none;
+	padding-block: 0.125rem;
+	padding-inline: 0.5rem;
+	border-radius: var(--nldesign-website-note-chip-radius, 999px);
+	background: var(
+		--nldesign-website-note-chip-background,
+		var(
+			--nldesign-color-primary-light,
+			color-mix(in srgb, currentColor 10%, transparent)
+		)
+	);
+	color: var(--nldesign-website-note-chip-color, inherit);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
 }
 
 /* A title with an icon: the icon in the title's colour, before it. Size and
@@ -679,12 +724,13 @@ export default {
 .pq-block-note--aside {
 	margin: 0;
 	gap: 0.75rem;
-	padding: 1.5rem;
+	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
 			--nldesign-website-account-panel-border-color,
 			var(--utrecht-color-grey-90, #e6e6e6)
 		);
+	border-radius: var(--nldesign-website-note-aside-border-radius, 0);
 	background: var(
 		--nldesign-website-note-aside-background,
 		var(
@@ -694,9 +740,45 @@ export default {
 	);
 }
 
+/* The side note's title at the card's own size (boards conduction/PtTickets,
+   PtEnvironment and commonground/PtInvoices: 16/19.2), where the aside draws
+   a page heading-3. Unset, it reads what the utrecht class reads. */
+.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {
+	font-size: var(
+		--nldesign-website-note-aside-title-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-note-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-block-note--aside .pq-block-note__text {
 	font-size: inherit;
 	color: inherit;
+}
+
+/* `tone: tint` in the side column of any page (board commonground/PtInvoices
+   "Factuuradres": a pale yellow card): the set's tint as ground and edge,
+   --nldesign-website-note-tint-background, else the aside tint a record page
+   uses, else the subtle ground. On a record page site-theme.css keeps its own
+   rule (note-tint-tone). */
+.pq-block-note--aside.pq-block-note--tint {
+	border-color: var(
+		--nldesign-website-note-tint-background,
+		var(--nldesign-website-account-aside-tint, transparent)
+	);
+	background: var(
+		--nldesign-website-note-tint-background,
+		var(
+			--nldesign-website-account-aside-tint,
+			var(
+				--nldesign-color-background-subtle,
+				color-mix(in srgb, currentColor 5%, transparent)
+			)
+		)
+	);
 }
 
 /* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card

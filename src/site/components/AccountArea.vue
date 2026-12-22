@@ -194,18 +194,13 @@
 							id="site-account-title"
 							class="utrecht-heading-2"
 							data-testid="site-account-title">
-							{{ entry.label }}
+							{{ headTitle }}
 						</h1>
 						<p
-							v-if="
-								!ownsHeading
-								&& !pageTitled
-								&& pageHead
-								&& pageHead.lede
-							"
+							v-if="!ownsHeading && !pageTitled && headLede"
 							class="utrecht-paragraph pq-account__lede"
 							data-testid="site-account-lede">
-							{{ pageHead.lede }}
+							{{ headLede }}
 						</p>
 					</div>
 					<div
@@ -285,11 +280,17 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
-import { headIconPath, pageHeadFor } from '../lib/pageHead.js'
+import {
+	filledHead,
+	headIconPath,
+	listHeadOf,
+	pageHeadFor,
+} from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
 import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
+import { ownCollection, ownRows } from '../widgets/ownData.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
 
@@ -398,6 +399,9 @@ export default {
 			// Whether the page on screen shows its own h1 (an open item's
 			// title), so the area's heading and help stay out.
 			pageTitled: false,
+			// The visitor's own rows per collection a page head names
+			// (pageHeads `rows`), read once per page and visitor.
+			headRowsRead: [],
 		}
 	},
 
@@ -415,6 +419,19 @@ export default {
 				nav: this.nav,
 				contributions: this.contributions,
 			})
+		},
+
+		/**
+		 * The portal's head for a page that owns its heading (a record page
+		 * whose record's name is the h1): the page draws these words and
+		 * buttons around its list title itself, or null.
+		 *
+		 * @return {{eyebrow: string, lede: string, actions: Array<object>}|null} The head.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownedListHead() {
+			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			return head ? listHeadOf(head, this.headLede) : null
 		},
 
 		/**
@@ -449,6 +466,50 @@ export default {
 						),
 					}
 				: head
+		},
+
+		/**
+		 * The page head's title and lede filled from the visitor's own rows
+		 * (board commonground/PtInvoices "€ 1.340 per maand").
+		 *
+		 * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headFilled() {
+			return filledHead(this.pageHead, this.headRowsRead, this.locale)
+		},
+
+		/**
+		 * The page title: the head's filled title, else the entry's label.
+		 *
+		 * @return {string} The title.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headTitle() {
+			return this.headFilled.title || this.entry?.label || ''
+		},
+
+		/**
+		 * The lede: the head's filled lede, else its plain lede, else ''.
+		 *
+		 * @return {string} The lede.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headLede() {
+			return this.headFilled.lede || this.pageHead?.lede || ''
+		},
+
+		/**
+		 * What reads the head's rows: the page key, the collections and
+		 * whether the contributions are in, so a change reads again.
+		 *
+		 * @return {string} The key.
+		 */
+		headRowsKey() {
+			const rows = this.pageHead?.rows || []
+			return rows.length > 0 && this.api && this.contributions
+				? JSON.stringify([this.entry?.key || '', rows])
+				: ''
 		},
 
 		/**
@@ -661,6 +722,10 @@ export default {
 				headActions: this.headButtons
 					.map((button) => button.action)
 					.filter(Boolean),
+
+				// A page that owns its heading draws the portal's head
+				// itself while it lists (board conduction/PtTickets).
+				listHead: this.ownedListHead,
 			}
 		},
 	},
@@ -694,9 +759,46 @@ export default {
 				this.loadPage()
 			},
 		},
+
+		headRowsKey: {
+			immediate: true,
+			handler() {
+				this.loadHeadRows()
+			},
+		},
 	},
 
 	methods: {
+		/**
+		 * Read the first own rows of each collection the page head names,
+		 * through the subject-scoped api; a collection the visitor has no
+		 * contribution for, or a failed read, gives no rows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		async loadHeadRows() {
+			const key = this.headRowsKey
+			this.headRowsRead = []
+			if (key === '') {
+				return
+			}
+			const all = this.contributions
+			const mijn = {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+			}
+			const read = await Promise.all(
+				this.pageHead.rows.map((one) => {
+					const collection = ownCollection(mijn, one.app, one.collection)
+					return collection ? ownRows(mijn, collection) : null
+				}),
+			)
+			if (key === this.headRowsKey) {
+				this.headRowsRead = read
+			}
+		},
+
 		/**
 		 * The path of a head button's icon, empty when it names none or one
 		 * the portal does not know.
