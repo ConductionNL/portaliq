@@ -48,9 +48,15 @@ export function pageLocale(locale) {
  */
 export function collectionsTranslator(t, locale) {
 	const own = strings[locale] || strings.en
-	return function translate(key, vars) {
+	const translate = (key, vars) => {
 		const site = typeof t === 'function' ? t(key) : key
 		const text = site !== key || !Object.hasOwn(own, key) ? site : own[key]
 		return fill(text, vars)
 	}
+	// The portal's own words travel along, so a block that words what an app
+	// wrote (a timeline entry) can still read them.
+	if (typeof t === 'function' && t.portalWords) {
+		translate.portalWords = t.portalWords
+	}
+	return translate
 }

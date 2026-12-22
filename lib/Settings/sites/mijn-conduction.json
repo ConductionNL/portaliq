@@ -340,10 +340,12 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
-				"Wacht op uw reactie": "Waiting for your reply"
+				"Wacht op uw reactie": "Waiting for your reply",
+				"Wacht op je reactie": "Waiting for your answer"
 			},
 			"nl": {
 				"Wacht op uw reactie": "Wacht op je reactie",
+				"Wacht op je reactie": "Wacht op jouw antwoord",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
 				"Klachten van uw organisatie": "Klachten van je organisatie",
 				"Namens uw organisatie": "Namens je organisatie",

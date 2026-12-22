@@ -39,6 +39,7 @@ import ContactTimeline from './ContactTimeline.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { withOwnEntryWords } from '../collections/timeline.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './translator.js'
 
@@ -116,7 +117,13 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		entries() {
-			return Array.isArray(this.answer?.entries) ? this.answer.entries : []
+			const entries = Array.isArray(this.answer?.entries)
+				? this.answer.entries
+				: []
+			return withOwnEntryWords(
+				entries,
+				typeof this.t === 'function' ? this.t.portalWords : null,
+			)
 		},
 	},
 

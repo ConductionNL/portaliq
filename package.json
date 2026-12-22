@@ -290,6 +290,7 @@
     "check:site-editor-as-drawn": "node --test tests/site-editor-as-drawn.spec.mjs",
     "check:site-page-tree": "node --test tests/site-page-tree.spec.mjs",
     "check:case-timeline": "node --test tests/case-timeline.spec.mjs",
+    "check:timeline-entry-words": "node --test tests/timeline-entry-words.spec.mjs",
     "check:collection-table": "node --test tests/collection-table-keyboard.spec.mjs",
     "check:translated-message-notice": "node --test tests/translated-message-notice.spec.mjs",
     "check:schema-form-file-field": "node --test tests/schema-form-file-field.spec.mjs",

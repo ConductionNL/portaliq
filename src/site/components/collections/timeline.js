@@ -35,6 +35,44 @@ export function newestFirst(entries) {
 }
 
 /**
+ * The entries with the portal's own words for what the app wrote: an entry's
+ * `message`, `label` or `title` whose text, exactly as the app sent it, is a
+ * key of the portal's `texts` for the page language reads the portal's words
+ * (board conduction/PtTicket Tijdlijn reads pipelinq's 'Wacht op je reactie'
+ * as 'Wacht op jouw antwoord'). The list it was given is not changed; without
+ * own words it is returned as is.
+ *
+ * @param {Array<object>} entries The entries as returned.
+ * @param {Record<string, string>|null|undefined} words The portal's words for the page language.
+ * @return {Array<object>} The entries with the portal's words.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portals-own-words-reach-what-an-app-writes-on-its-pages-req-ptx-002
+ */
+export function withOwnEntryWords(entries, words) {
+	const list = Array.isArray(entries) ? entries : []
+	if (!words || typeof words !== 'object' || Object.keys(words).length === 0) {
+		return list
+	}
+	const own = (text) =>
+		typeof text === 'string'
+		&& typeof words[text] === 'string'
+		&& words[text] !== ''
+			? words[text]
+			: text
+	return list.map((entry) => {
+		if (!entry || typeof entry !== 'object') {
+			return entry
+		}
+		const worded = { ...entry }
+		for (const field of ['message', 'label', 'title']) {
+			if (field in worded) {
+				worded[field] = own(worded[field])
+			}
+		}
+		return worded
+	})
+}
+
+/**
  * The icon path for the channel a contact came in by: a phone, a message,
  * a desk or a letter, else a speech bubble. The words stay beside it, so the
  * icon is never the only signal.
