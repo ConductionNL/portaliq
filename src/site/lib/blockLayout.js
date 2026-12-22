@@ -206,6 +206,7 @@ const APPLIERS = {
 	collection: applyCollection,
 	action: applyAction,
 	messages: applyMessages,
+	timeline: applyTimeline,
 	detail: applyDetail,
 }
 
@@ -521,6 +522,37 @@ function applyMessages({ changed, entry, locale }) {
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
 		changed.askForm = askForm
+	}
+}
+
+/**
+ * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
+ * true`), and the steps still to come after what happened (`upcoming`, each
+ * `{label, labels?}`), with the word that stands where their moment would
+ * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
+ * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyTimeline({ changed, entry, locale }) {
+	if (entry.oldestFirst === true) {
+		changed.oldestFirst = true
+	}
+	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
+		.map((step) =>
+			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
+		)
+		.filter((label) => label !== '')
+	if (upcoming.length > 0) {
+		changed.upcoming = upcoming
+	}
+	const notYet = labelIn(entry, { locale, one: 'notYet' })
+	if (notYet !== '') {
+		changed.notYet = notYet
 	}
 }
 
