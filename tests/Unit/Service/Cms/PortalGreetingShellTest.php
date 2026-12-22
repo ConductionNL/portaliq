@@ -28,46 +28,71 @@ use PHPUnit\Framework\TestCase;
  */
 class PortalGreetingShellTest extends TestCase {
 
+	/**
+	 * An empty portal gets the default greeting fields.
+	 *
+	 * @return void
+	 */
 	public function testAnEmptyPortalGetsTheDefaults(): void {
 		$out = (new PortalGreetingShell())->project(portal: []);
 
-		$this->assertSame('', $out['greetingLine']);
-		$this->assertSame([], $out['greetingLines']);
-		$this->assertSame('today', $out['greetingDateLine']);
-		$this->assertTrue($out['greetingComma']);
-		$this->assertTrue($out['greetingDateCapitalised']);
-		$this->assertFalse($out['greetingSalutation']);
-		$this->assertSame([], $out['greetingLineStrong']);
+		$this->assertSame(expected: '', actual: $out['greetingLine']);
+		$this->assertSame(expected: [], actual: $out['greetingLines']);
+		$this->assertSame(expected: 'today', actual: $out['greetingDateLine']);
+		$this->assertTrue(condition: $out['greetingComma']);
+		$this->assertTrue(condition: $out['greetingDateCapitalised']);
+		$this->assertFalse(condition: $out['greetingSalutation']);
+		$this->assertSame(expected: [], actual: $out['greetingLineStrong']);
 	}
 
+	/**
+	 * A greeting line is trimmed and cut at 300 characters.
+	 *
+	 * @return void
+	 */
 	public function testALineIsTrimmedAndCutAt300(): void {
 		$out = (new PortalGreetingShell())->project(portal: ['greetingLine' => '  '.str_repeat('x', 400)]);
 
-		$this->assertSame(300, mb_strlen($out['greetingLine']));
+		$this->assertSame(expected: 300, actual: mb_strlen($out['greetingLine']));
 	}
 
+	/**
+	 * Only valid language tags with a non-empty line pass.
+	 *
+	 * @return void
+	 */
 	public function testOnlyValidLanguageTagsAndNonEmptyLinesPass(): void {
 		$lines = (new PortalGreetingShell())->lines(lines: ['en' => ' Hi ', 'en-GB' => 'Hello', 'EN' => 'no', 'fr' => '', 'de' => ['x']]);
 
-		$this->assertSame(['en' => 'Hi', 'en-GB' => 'Hello'], $lines);
-		$this->assertSame([], (new PortalGreetingShell())->lines(lines: 'x'));
+		$this->assertSame(expected: ['en' => 'Hi', 'en-GB' => 'Hello'], actual: $lines);
+		$this->assertSame(expected: [], actual: (new PortalGreetingShell())->lines(lines: 'x'));
 	}
 
+	/**
+	 * Bold names are unique, valid and at most ten.
+	 *
+	 * @return void
+	 */
 	public function testStrongNamesAreUniqueValidAndAtMostTen(): void {
 		$names = ['a', 'a', '1bad', 'b-c', 'ok_2', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
 		$out   = (new PortalGreetingShell())->project(portal: ['greetingLineStrong' => $names])['greetingLineStrong'];
 
-		$this->assertSame(['a', 'ok_2', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'], $out);
+		$this->assertSame(expected: ['a', 'ok_2', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'], actual: $out);
 	}
 
+	/**
+	 * The date line and the styling flags follow the portal.
+	 *
+	 * @return void
+	 */
 	public function testTheDateLineAndFlagsFollowThePortal(): void {
 		$out = (new PortalGreetingShell())->project(portal: [
 			'greetingDateLine' => 'lastLogin', 'greetingComma' => false, 'greetingDateCapitalised' => false, 'greetingSalutation' => true,
 		]);
 
-		$this->assertSame('lastLogin', $out['greetingDateLine']);
-		$this->assertFalse($out['greetingComma']);
-		$this->assertFalse($out['greetingDateCapitalised']);
-		$this->assertTrue($out['greetingSalutation']);
+		$this->assertSame(expected: 'lastLogin', actual: $out['greetingDateLine']);
+		$this->assertFalse(condition: $out['greetingComma']);
+		$this->assertFalse(condition: $out['greetingDateCapitalised']);
+		$this->assertTrue(condition: $out['greetingSalutation']);
 	}
 }
