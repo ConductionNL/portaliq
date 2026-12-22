@@ -1593,34 +1593,49 @@ export function searchIn(raw, locale) {
  * shows (after its limit) and `{all}` for the rows its tab, search and
  * filters hold, and, when the entry names a
  * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * A `yearField` (a date field of the rows) fills `{year}` in the sentence and
+ * the sum label ("7 van 10 facturen in 2026", "Totaal 2026").
  * Null when the entry names neither words nor a sum.
  *
  * @param {object|undefined} raw The entry's `foot`.
  * @param {string} locale The page language.
- * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
 	if (!(raw instanceof Object)) {
 		return null
 	}
 	const sentence = labelIn(raw, { locale, one: 'sentence' })
-	const sumField = sumFieldOf(raw)
+	const sumField = fieldOf(raw.sumField)
 	if (sentence === '' && sumField === '') {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return { sentence, sumLabel, sumField }
+	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
 }
 
 /**
- * A foot's sum field: a well formed field name, else ''.
+ * A foot with its year field, when the stored one is well formed.
  *
- * @param {object} raw The entry's `foot`.
+ * @param {{sentence: string, sumLabel: string, sumField: string}} foot The foot.
+ * @param {unknown} stored The stored `yearField`.
+ * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}} The foot.
+ */
+function withYearField(foot, stored) {
+	const yearField = fieldOf(stored)
+	return yearField === '' ? foot : { ...foot, yearField }
+}
+
+/**
+ * A foot's field (its sum field or its year field): a well formed field
+ * name, else ''.
+ *
+ * @param {unknown} field The field as stored.
  * @return {string} The field name, or ''.
  */
-function sumFieldOf(raw) {
-	const field = raw.sumField
+function fieldOf(field) {
 	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
 		? field
 		: ''

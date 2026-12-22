@@ -1520,16 +1520,24 @@
 					}
 				],
 				"foot": {
-					"sentence": "{count} van {all} facturen",
+					"sentence": "{count} van {all} facturen in {year}",
 					"sentences": {
-						"en": "{count} of {all} invoices"
+						"en": "{count} of {all} invoices in {year}"
 					},
 					"sumField": "netAmount",
-					"sumLabel": "Totaal",
+					"sumLabel": "Totaal {year}",
 					"sumLabels": {
-						"en": "Total"
-					}
+						"en": "Total {year}"
+					},
+					"yearField": "invoiceDate"
 				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"hidden": true
 			}
 		],
 		"blockNotes": [
