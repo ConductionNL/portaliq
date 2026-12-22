@@ -304,6 +304,7 @@ import {
 	headIconPath,
 	listHeadOf,
 	pageHeadFor,
+	tabRowMenuRoute,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
@@ -434,7 +435,7 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
-			return menuCurrentRoute(this.currentRoute, {
+			return menuCurrentRoute(tabRowMenuRoute(this.currentRoute, this.portal?.pageHeads), {
 				groups: this.menuGroups,
 				nav: this.nav,
 				contributions: this.contributions,

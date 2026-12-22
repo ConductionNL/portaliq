@@ -786,6 +786,7 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
 import { withPortalTexts } from './lib/portalTexts.js'
@@ -1454,7 +1455,8 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md
 		 */
 		menuRoute() {
-			const route = menuRouteOf(this.route, this.subject)
+			// A tab of a head's row marks the row's own item (page-head-tabs).
+			const route = tabRowMenuRoute(menuRouteOf(this.route, this.subject), this.site?.pageHeads)
 			if (!this.ownBarMenu) {
 				return route
 			}

@@ -5,4 +5,5 @@
 - [x] 1.3 Register schema: `tabs` on a page head; register 0.233.0, portal 0.116.0.
 - [x] 1.4 site-theme.css `--nldesign-website-head-tab-*` tokens; mijn-commonground tabs and tokens.
 - [x] 1.5 node spec in tests/page-heads.spec.mjs.
-- [ ] 2.1 Render check on Mijn commonground.nu next to board commonground/PtInvoices.
+- [x] 2.1 Render check on Mijn commonground.nu next to board commonground/PtInvoices.
+- [x] 2.2 The menu keeps the row's first tab item marked on every tab of the row (`tabRowMenuRoute`).

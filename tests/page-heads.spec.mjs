@@ -18,6 +18,7 @@ import {
 	headTabs,
 	listHeadOf,
 	pageHeadFor,
+	tabRowMenuRoute,
 } from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -641,4 +642,36 @@ test('Mijn commonground.nu draws Facturen and Contract en afspraken under both h
 		)
 		assert.equal(tabs.find((tab) => tab.current).route, `/mijn/${app}/${page}`)
 	}
+})
+
+test("a tab of a head row keeps the row's own menu item marked", () => {
+	const row = [
+		{ route: '/mijn/shillinq/salesInvoices', label: 'Facturen' },
+		{ route: '/mijn/pipelinq/contracts', label: 'Contract en afspraken' },
+	]
+	const heads = {
+		'shillinq:salesInvoices': { tabs: row },
+		'pipelinq:contracts': { tabs: row },
+	}
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', heads),
+		'/mijn/shillinq/salesInvoices',
+	)
+	assert.equal(
+		tabRowMenuRoute('/mijn/shillinq/salesInvoices', heads),
+		'/mijn/shillinq/salesInvoices',
+	)
+	assert.equal(tabRowMenuRoute('/mijn/tickets', heads), '/mijn/tickets')
+	// One tab is no row: nothing to keep marked.
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', {
+			x: { tabs: [{ route: '/mijn/pipelinq/contracts', label: 'Contract' }] },
+		}),
+		'/mijn/pipelinq/contracts',
+	)
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', null),
+		'/mijn/pipelinq/contracts',
+	)
+	assert.equal(tabRowMenuRoute('', heads), '')
 })
