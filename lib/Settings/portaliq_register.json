@@ -5254,8 +5254,45 @@
                                 "oldestFirst": {
                                     "title": "Oldest first",
                                     "type": "boolean",
-                                    "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). Without it the newest message stands on top.",
+                                    "description": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
                                     "example": true
+                                },
+                                "upcoming": {
+                                    "title": "Upcoming steps",
+                                    "type": "array",
+                                    "maxItems": 12,
+                                    "description": "A timeline block's steps still to come, drawn after what happened with `notYet` where their moment would stand (board conduction/PtTicket 'Tijdlijn': Oplossing, Gesloten). A step whose words are already among the entries is not drawn twice. Each `{label, labels?}`.",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "label": {
+                                                "title": "Label",
+                                                "type": "string",
+                                                "maxLength": 120,
+                                                "description": "The step in the portal's own words.",
+                                                "example": "Oplossing"
+                                            },
+                                            "labels": {
+                                                "title": "Labels",
+                                                "type": "object",
+                                                "description": "The step per language.",
+                                                "example": {"en": "Solution"}
+                                            }
+                                        }
+                                    }
+                                },
+                                "notYet": {
+                                    "title": "Not yet",
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "description": "The word where a timeline step still to come has no moment; per language in `notYets`.",
+                                    "example": "nog niet"
+                                },
+                                "notYets": {
+                                    "title": "Not yet per language",
+                                    "type": "object",
+                                    "description": "The not-yet word per language.",
+                                    "example": {"en": "not yet"}
                                 },
                                 "askLabel": {
                                     "title": "Ask label",
