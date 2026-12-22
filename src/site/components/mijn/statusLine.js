@@ -1,0 +1,174 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The status line under the greeting, said from the client's own rows (board
+// conduction/PtHome: "Je omgeving draait. Eén ticket wacht op je antwoord en
+// één factuur vervalt deze maand."). A greeting block declares `statusLine`:
+// sentences, each a list of clauses. A clause reads a collection like a key
+// figure does (`source`, with `where`), may keep only the rows whose date
+// field falls in the current month (`inMonth`), and words its number with the
+// first of its `when` rules that holds (a figure's `stateRules`: `state`
+// while the number is `from` or more and `below` the other bound; `{count}`
+// in the state is that number). A clause whose rows are unknown, could not
+// be read or match no rule says nothing; a sentence without a clause is left
+// out. Plain functions, so node tests them.
+//
+// @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+import { figureAmountOf, sourceOf, stateRuleFor, stateRulesIn } from './figures.js'
+import { sentenceOf } from './greeting.js'
+
+/** The most sentences a status line says. */
+const MAX_SENTENCES = 3
+
+/** The most clauses one sentence says. */
+const MAX_CLAUSES = 4
+
+/**
+ * A greeting's `statusLine` in the page language: sentences of clauses, each
+ * with a readable source and at least one rule.
+ *
+ * @param {unknown} sentences The block's `statusLine`.
+ * @param {string} locale The page language.
+ * @return {Array<Array<{source: object, inMonth: string, when: Array<object>}>>} The sentences.
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ */
+export function statusLineIn(sentences, locale) {
+	return (Array.isArray(sentences) ? sentences : [])
+		.slice(0, MAX_SENTENCES)
+		.map((clauses) =>
+			(Array.isArray(clauses) ? clauses : [])
+				.slice(0, MAX_CLAUSES)
+				.map((clause) => clauseIn(clause, locale))
+				.filter(Boolean),
+		)
+		.filter((clauses) => clauses.length > 0)
+}
+
+/**
+ * @param {unknown} clause A declared clause.
+ * @param {string} locale The page language.
+ * @return {object|null} The clause, or null without a source or a rule.
+ */
+function clauseIn(clause, locale) {
+	if (!clause || typeof clause !== 'object') {
+		return null
+	}
+	const source = sourceOf(clause.source)
+	const when = stateRulesIn(clause.when, locale)
+	if (!source || when.length === 0) {
+		return null
+	}
+	const inMonth = typeof clause.inMonth === 'string' ? clause.inMonth : ''
+	return { source, inMonth, when }
+}
+
+/**
+ * The collections a status line reads, once each.
+ *
+ * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.
+ * @return {Array<{app: string, collection: string}>} The sources.
+ */
+export function statusLineSources(sentences) {
+	const seen = new Map()
+	for (const clause of sentences.flat()) {
+		const { app, collection } = clause.source
+		seen.set(`${app}:${collection}`, { app, collection })
+	}
+	return [...seen.values()]
+}
+
+/**
+ * A field of a row, a dotted name reading inside objects.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @return {unknown} The value, undefined when a step is missing.
+ */
+function fieldIn(row, field) {
+	return field
+		.split('.')
+		.reduce(
+			(at, step) => (at && typeof at === 'object' ? at[step] : undefined),
+			row,
+		)
+}
+
+/**
+ * @param {unknown} value A date field's value.
+ * @param {Date} now The moment that counts as now.
+ * @return {boolean} Whether it is a date in the month of now.
+ */
+function inMonthOf(value, now) {
+	const at = typeof value === 'string' && value !== '' ? new Date(value) : null
+	return (
+		at !== null
+		&& !Number.isNaN(at.getTime())
+		&& at.getFullYear() === now.getFullYear()
+		&& at.getMonth() === now.getMonth()
+	)
+}
+
+/**
+ * One clause in words, or '' when it says nothing.
+ *
+ * @param {object} clause A clause from {@link statusLineIn}.
+ * @param {{rowsBySource: object, now: Date}} context Rows per `app:collection` and now.
+ * @return {string} The clause.
+ */
+function clauseText(clause, { rowsBySource, now }) {
+	const { source, inMonth, when } = clause
+	const rows = (rowsBySource || {})[`${source.app}:${source.collection}`]
+	if (!Array.isArray(rows)) {
+		return ''
+	}
+	const dated = rows.filter(
+		(row) => inMonth === '' || inMonthOf(fieldIn(row, inMonth), now),
+	)
+	const amount = figureAmountOf(source, dated)
+	const rule = stateRuleFor(when, amount)
+	return rule ? rule.state.replace(/\{count\}/g, String(amount)) : ''
+}
+
+/**
+ * Dutch writes "één" at the start of a sentence as "Eén", not "Één": the
+ * first clause loses the accent on its first letter before it is
+ * capitalised.
+ *
+ * @param {Array<string>} clauses The clauses of one sentence.
+ * @param {string} lang The language.
+ * @return {Array<string>} The clauses.
+ */
+function opening(clauses, lang) {
+	if (lang !== 'nl' || clauses.length === 0) {
+		return clauses
+	}
+	const [first, ...rest] = clauses
+	return [first.replace(/^één\b/u, 'eén'), ...rest]
+}
+
+/**
+ * The status line: each sentence's clauses as one closed sentence, the
+ * sentences after each other; '' when nothing is said.
+ *
+ * @param {Array<Array<object>>} sentences The sentences from {@link statusLineIn}.
+ * @param {{rowsBySource: object, locale: string, now?: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and now.
+ * @return {string} The line.
+ * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+ */
+export function statusLineOf(sentences, { rowsBySource, locale, now = new Date() }) {
+	const lang = String(locale || 'nl').split('-')[0] || 'nl'
+	return sentences
+		.map((clauses) =>
+			sentenceOf(
+				opening(
+					clauses
+						.map((clause) => clauseText(clause, { rowsBySource, now }))
+						.filter((text) => text !== ''),
+					lang,
+				),
+				lang,
+			),
+		)
+		.filter((sentence) => sentence !== '')
+		.join(' ')
+}

@@ -147,7 +147,7 @@ class PortalBlockLayoutTabs {
 	}//end clear()
 
 	/**
-	 * One tab: an id and a label, its labels per language and its values; null without an id or a label.
+	 * One tab: an id and a label, its labels per language, its values and its count tone; null without an id or a label.
 	 *
 	 * @param mixed $item The tab as stored.
 	 *
@@ -169,8 +169,25 @@ class PortalBlockLayoutTabs {
 			$out['in'] = $values;
 		}
 
-		return array_merge($out, $this->sentence(item: $item));
+		return array_merge($out, $this->sentence(item: $item), $this->tone(item: $item));
 	}//end tab()
+
+	/**
+	 * A tab's count tone: `warning` draws the count in the set's warning colour
+	 * (board commonground/PtTickets: the yellow count of "Wacht op jou"); any
+	 * other value is left out.
+	 *
+	 * @param mixed $item The tab as stored.
+	 *
+	 * @return array<string, string> `tone` when it is `warning`, else empty.
+	 */
+	private function tone(mixed $item): array {
+		if (($item['tone'] ?? null) === 'warning') {
+			return ['tone' => 'warning'];
+		}
+
+		return [];
+	}//end tone()
 
 	/**
 	 * A tab's part of the counted line over the tabs (`sentence`, `{count}` its rows) and its words per language.
