@@ -287,3 +287,91 @@ test('a closed portal reads its glossary and contributions once there is a sessi
 		'the contributions are asked after the session',
 	)
 })
+
+test('a closed portal opens the account beside its glossary and contributions, not after them', async () => {
+	const closed = { ...SITE, closed: true }
+	browser({ ...PORTAL, '/site': closed, '/glossary': { terms: [{ term: 'SLA' }] }, '/session': SESSION })
+	globalThis.window.PORTALIQ_SITE_CONFIG = { closed: true }
+	const answer = globalThis.fetch
+	let release
+	const held = new Promise((resolve) => { release = resolve })
+	globalThis.fetch = async (url) => {
+		if (String(url).includes('/glossary')) {
+			await held
+		}
+		return answer(url)
+	}
+	const vm = shell()
+	const booted = vm.loadSite()
+	for (let i = 0; i < 50 && vm.steps.every((s) => s[0] !== 'loadAccount'); i++) {
+		await new Promise((resolve) => setImmediate(resolve))
+	}
+	assert.ok(vm.steps.some((s) => s[0] === 'loadAccount'), 'the account opens while the glossary is still on its way')
+	let settled = false
+	booted.then(() => { settled = true })
+	await new Promise((resolve) => setImmediate(resolve))
+	assert.equal(settled, false, 'the boot still waits for the glossary')
+	release()
+	await booted
+	assert.deepEqual(vm.glossary, [{ term: 'SLA' }])
+})
+
+/**
+ * The shell with a session and an API whose account reads answer at once.
+ *
+ * @param {Promise<void>} counts What the menu's counts resolve to.
+ * @return {object} The stand-in shell.
+ */
+function accountShell(counts) {
+	const api = {
+		getContributions: async () => ({ contributions: [] }),
+		fetchThreads: async () => [{ id: 't' }],
+		fetchNewsFeed: async () => [],
+	}
+	const vm = {
+		session: SESSION,
+		account: {},
+		api,
+		portalApiReady: async () => api,
+		loadResidentMenu: async () => {},
+		followAccountRoute: () => {},
+		loadAccountCounts: () => counts,
+	}
+	vm.loadAccount = App.methods.loadAccount.bind(vm)
+	return vm
+}
+
+test('at boot the account settles before the menu counts, which fill in after', async () => {
+	browser({})
+	const never = new Promise(() => {})
+	const vm = accountShell(never)
+	await vm.loadAccount({ countsLater: true })
+	assert.equal(vm.account.loading, false)
+	assert.deepEqual(vm.account.threads, [{ id: 't' }])
+
+	// Elsewhere (a code claimed, a sign-in) the counts are awaited.
+	let counted = false
+	const later = accountShell(Promise.resolve().then(() => { counted = true }))
+	await later.loadAccount()
+	assert.equal(counted, true)
+})
+
+test('menu counts that arrive after the session changed are dropped', async () => {
+	browser({})
+	const vm = instance(App, { portalSlug: 'demo' })
+	vm.session = SESSION
+	vm.residentMenuLib = null
+	vm.recordRows = {}
+	vm.openTasks = 0
+	vm.myTasksCount = async () => {
+		vm.session = null
+		return 7
+	}
+	vm.learnHeldMandates = async () => {}
+	await vm.loadAccountCounts({})
+	assert.equal(vm.openTasks, 0)
+	vm.session = SESSION
+	vm.myTasksCount = async () => 3
+	await vm.loadAccountCounts({})
+	assert.equal(vm.openTasks, 3)
+})
