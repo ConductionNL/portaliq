@@ -183,7 +183,7 @@
     "check:mijn-components": "node --test tests/mijn-components.spec.mjs",
     "check:mijn-cases": "node --test tests/mijn-cases.spec.mjs",
     "check:mijn-home": "node --test tests/mijn-home.spec.mjs",
-    "check:mijn-figures": "node --test tests/mijn-figures.spec.mjs",
+    "check:mijn-figures": "node --test tests/mijn-figures.spec.mjs tests/greeting-status-line.spec.mjs",
     "check:mijn-lists": "node --test tests/mijn-lists.spec.mjs",
     "check:mijn-wave6": "node --test tests/mijn-wave6.spec.mjs",
     "check:mijn-documents": "node --test tests/mijn-documents.spec.mjs",

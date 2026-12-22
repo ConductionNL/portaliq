@@ -87,7 +87,7 @@ test('the eyebrow reads its look and its mark from tokens, unset none', () => {
 test('the projector keeps the eyebrow on a greeting block', () => {
 	assert.match(
 		read('lib/Service/Cms/PortalOverview.php'),
-		/'greeting' => \[\.\.\.\$one, \.\.\.\$this->figures->wording\(entry: \$block, field: 'eyebrow'\)\]/,
+		/'greeting' => \[\s*\.\.\.\$one,\s*\.\.\.\$this->figures->wording\(entry: \$block, field: 'eyebrow'\),/,
 	)
 })
 

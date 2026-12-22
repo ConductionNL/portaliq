@@ -951,7 +951,97 @@
 				"eyebrow": "{organisationName} · klant sinds {clientSince}",
 				"eyebrows": {
 					"en": "{organisationName} · client since {clientSince}"
-				}
+				},
+				"statusLine": [
+					[
+						{
+							"source": {
+								"app": "stackiq",
+								"collection": "clientEnvironmentAvailability",
+								"field": "uptimePercent",
+								"aggregate": "mean"
+							},
+							"when": [
+								{
+									"from": 99.5,
+									"state": "je omgeving draait",
+									"states": {
+										"en": "your environment is running"
+									}
+								},
+								{
+									"below": 99.5,
+									"state": "je omgeving had de afgelopen tijd een storing",
+									"states": {
+										"en": "your environment had an outage recently"
+									}
+								}
+							]
+						}
+					],
+					[
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "clientRequests",
+								"where": {
+									"field": "status",
+									"in": [
+										"awaiting_customer"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één ticket wacht op je antwoord",
+									"states": {
+										"en": "one ticket waits for your answer"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} tickets wachten op je antwoord",
+									"states": {
+										"en": "{count} tickets wait for your answer"
+									}
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "shillinq",
+								"collection": "salesInvoices",
+								"where": {
+									"field": "lifecycleState",
+									"in": [
+										"issued",
+										"overdue"
+									]
+								}
+							},
+							"inMonth": "dueDate",
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één factuur vervalt deze maand",
+									"states": {
+										"en": "one invoice falls due this month"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} facturen vervallen deze maand",
+									"states": {
+										"en": "{count} invoices fall due this month"
+									}
+								}
+							]
+						}
+					]
+				]
 			},
 			{
 				"type": "figures",
@@ -972,6 +1062,24 @@
 						"notes": {
 							"en": "uptime in the last 90 days"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"below": 99.5,
+								"state": "Let op",
+								"states": {
+									"en": "Attention"
+								},
+								"tone": "warn"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -1023,6 +1131,16 @@
 						"notes": {
 							"en": "open invoices, excl. VAT"
 						},
+						"stateRules": [
+							{
+								"from": 0.01,
+								"state": "Open",
+								"states": {
+									"en": "Open"
+								},
+								"tone": "warn"
+							}
+						],
 						"source": {
 							"app": "shillinq",
 							"collection": "salesInvoices",
