@@ -2331,6 +2331,34 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame(['message' => $row + ['_source' => ['appId' => 'portaliq']]], $response->getData());
 	}//end testMessageReadsNothingBeforeTheChecks()
 
+	/**
+	 * The message read is narrowed by the collection's own declared filter,
+	 * fields, scope claim and via, as the inbox list is.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageReadCarriesTheCollectionsOwnNarrowing(): void {
+		$collection = ['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'ownerRef', 'scopeClaim' => 'ownerRef', 'via' => 'case', 'fields' => ['subject'], 'filter' => ['kind' => 'letter']];
+		$aggregate  = $this->aggregate(collections: [$collection]);
+
+		$received = [];
+		$reader   = $this->createMock(PortalObjectReader::class);
+		$reader->method('resolveScopeValue')->willReturn('c-9');
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (...$args) use (&$received) {
+				$received = $args;
+				return null;
+			}
+		);
+
+		$this->controller(aggregate: $aggregate, reader: $reader)->message('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertSame('ownerRef', $received[6]);
+		$this->assertSame('case', $received[8]);
+		$this->assertSame(['subject'], $received[10]);
+		$this->assertSame(['kind' => 'letter'], $received[11]);
+	}//end testMessageReadCarriesTheCollectionsOwnNarrowing()
+
 	public function testMarkReadUnauthenticatedIs401(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->markRead('r1', 'a', 'id-1')->getStatus());

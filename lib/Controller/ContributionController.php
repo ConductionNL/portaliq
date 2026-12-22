@@ -648,22 +648,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return $notFound;
 		}
 
-		// The same scoped single-object read as object(), narrowed by the
-		// collection's own filter as the inbox list is.
-		$row = $this->reader->readObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
-		);
+		$row = $this->inboxRow(register: $register, schema: $schema, id: $id, subject: $subject, match: $match);
 		if ($row === null) {
 			return $notFound;
 		}
@@ -680,6 +665,36 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['message' => $message]);
 	}//end message()
+
+	/**
+	 * One inbox row, read through the same scoped single-object read as
+	 * object(), narrowed by the collection's own filter as the inbox list is.
+	 *
+	 * @param string               $register The register of the inbox collection.
+	 * @param string               $schema   The schema of the inbox collection.
+	 * @param string               $id       The message id.
+	 * @param array<string, mixed> $subject  The portal subject.
+	 * @param array<string, mixed> $match    The authorised inbox collection and its app.
+	 *
+	 * @return array<string, mixed>|null The row, or null when it is not the subject's.
+	 */
+	private function inboxRow(string $register, string $schema, string $id, array $subject, array $match): ?array {
+		$collection = $match['collection'];
+		return $this->reader->readObject(
+			register: $register,
+			schema: $schema,
+			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			id: $id,
+			organisation: (string)($subject['organisation'] ?? ''),
+			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
+			contributingApp: $match['app'],
+			via: ($collection['via'] ?? null),
+			audience: (string)($subject['audience'] ?? ''),
+			fields: ($collection['fields'] ?? null),
+			filter: (array)($collection['filter'] ?? [])
+		);
+	}//end inboxRow()
 
 	/**
 	 * Whether the session's trust meets the collection's minTrust.
@@ -2252,31 +2267,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
 		$action = $match['action'];
-		$data   = $this->createBodyOf(action: $action, carried: $carried);
-
-		// The body's own checks, before the stamp and any write. First the
-		// action's required fields (REQ-SMF-024): an empty one answers 400
-		// before anything reads the store. Then the cross-reference guard
-		// (portal-create-cross-refs): every field the action declares as a
-		// reference has to resolve inside the subject's own scope, else a uuid
-		// in a create body is accepted as typed, which is how a citizen could
-		// file an objection against somebody else's case.
-		$refused = ($this->requiredFieldsGuard->refusal(action: $action, body: $data)
-			?? $this->crossRefGuard()->refusal(action: $action, data: $data, subject: $subject, app: $match['app']));
-		if ($refused !== null) {
-			return $refused;
-		}
-
-		// A resident the body names by citizen service number reaches the
-		// write as their portal subject only; the number never does.
-		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
+		$data   = $this->checkedBody(subject: $subject, match: $match, carried: $carried);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
-
-		// Each answer moves to where the action says it lands, after the
-		// checks that read it by its own name (create-action-field-map).
-		$data = (new FieldMap())->apply(action: $action, body: $data);
 
 		// The party the session files for lands in the field the action names,
 		// over the client's body (session-party-reaches-the-case-app).
@@ -2314,16 +2308,7 @@ class ContributionController extends Controller implements PortalProtected {
 		));
 
 		if ($created === null) {
-			// The record's own app refused it before it was stored (a reaction
-			// on a closed consultation): no longer possible, not a store
-			// failure. Its text stays on the server.
-			if ($this->writer->lastRefusedByOwner() === true) {
-				return new JSONResponse(['error' => 'refused'], Http::STATUS_CONFLICT);
-			}
-
-			// A value the store refused names its field (site-action-forms).
-			return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $data)
-				?? new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
+			return $this->failedCreate(data: $data);
 		}
 
 		$this->afterCreate(
@@ -2335,6 +2320,65 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['object' => $created]);
 	}//end createFrom()
+
+	/**
+	 * The answer for a create the store did not take.
+	 *
+	 * @param array<string, mixed> $data The body that was refused.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function failedCreate(array $data): JSONResponse {
+		// The record's own app refused it before it was stored (a reaction
+		// on a closed consultation): no longer possible, not a store
+		// failure. Its text stays on the server.
+		if ($this->writer->lastRefusedByOwner() === true) {
+			return new JSONResponse(['error' => 'refused'], Http::STATUS_CONFLICT);
+		}
+
+		// A value the store refused names its field (site-action-forms).
+		return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $data)
+			?? new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
+	}//end failedCreate()
+
+	/**
+	 * The create body after its own checks: the required fields, the
+	 * cross-reference guard, the named resident and the field map.
+	 *
+	 * @param array<string, mixed>                             $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match   The matched create action.
+	 * @param array<string, mixed>                             $carried Fields set on the server over the client's body.
+	 *
+	 * @return array<string, mixed>|JSONResponse The body, or the refusal.
+	 */
+	private function checkedBody(array $subject, array $match, array $carried): array|JSONResponse {
+		$action = $match['action'];
+		$data   = $this->createBodyOf(action: $action, carried: $carried);
+
+		// The body's own checks, before the stamp and any write. First the
+		// action's required fields (REQ-SMF-024): an empty one answers 400
+		// before anything reads the store. Then the cross-reference guard
+		// (portal-create-cross-refs): every field the action declares as a
+		// reference has to resolve inside the subject's own scope, else a uuid
+		// in a create body is accepted as typed, which is how a citizen could
+		// file an objection against somebody else's case.
+		$refused = ($this->requiredFieldsGuard->refusal(action: $action, body: $data)
+			?? $this->crossRefGuard()->refusal(action: $action, data: $data, subject: $subject, app: $match['app']));
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		// A resident the body names by citizen service number reaches the
+		// write as their portal subject only; the number never does.
+		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		// Each answer moves to where the action says it lands, after the
+		// checks that read it by its own name (create-action-field-map).
+		return (new FieldMap())->apply(action: $action, body: $data);
+	}//end checkedBody()
 
 	/**
 	 * The body a create action writes: the whitelisted client fields minus the
