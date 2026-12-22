@@ -455,7 +455,13 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.229.0 (portal 0.112.0) adds `foot`: a card in a row of cards under the page's blocks (board commonground/PtTickets). Additive; moved past main's 0.227.0 at merge time.
 		$this->assertSame(expected: ['below', 'aside', 'foot', 'action'], actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['place']['enum']);
 		// 0.157.0 (portal 0.53.0): `recordHeads[].buttons`, head buttons that open a call to action of the page (board rijkshuisstijl/PtCase). Additive.
-		$this->assertSame(expected: ['action', 'label'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['buttons']['items']['required']);
+		// 0.228.0 (portal 0.111.0): a head button may carry `href` in place of `action`, and a head an `eyebrow`
+		// (board commonground/PtEnvironment, record-head-link-buttons). Additive; only `label` stays required.
+		// Moved past main's 0.227.0 (sign-in-panel-holds-help) at merge time.
+		$headItem = self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties'];
+		$this->assertSame(expected: ['label'], actual: $headItem['buttons']['items']['required']);
+		$this->assertSame(expected: 300, actual: $headItem['buttons']['items']['properties']['href']['maxLength']);
+		$this->assertSame(expected: 'string', actual: $headItem['eyebrow']['type']);
 		// 0.158.0 (portalFormBinding 0.10.0): `translations`, a form's words per language (form-in-reader-language). Additive.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portalFormBinding']['properties']['translations']['type']);
 		// 0.159.0 (portal 0.54.0): a blockLayout entry's `hidden`, `order` and `blockDisplay`, the displays of a `cases` block, and a note's `terms` display (board rijkshuisstijl/PtOverview). Additive; moved past development's 0.158.0 at merge time.

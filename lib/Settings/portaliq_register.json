@@ -3786,7 +3786,10 @@
                             "fromLine": {"type": "boolean", "description": "True: the open message is headed by one line, Van <sender> · <moment> · hoort bij <the record, linked>, instead of the sender, received line, top buttons and facts.", "title": "From line"},
                             "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble.", "title": "Body bubble"},
                             "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord).", "title": "Reply"},
-                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them.", "title": "End actions"}
+                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them.", "title": "End actions"},
+                            "search": {"type": "boolean", "description": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).", "title": "Search"},
+                            "itemAvatar": {"type": "string", "enum": ["", "round", "hex"], "description": "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.", "title": "Item avatar"},
+                            "itemHead": {"type": "string", "enum": ["", "sender"], "description": "sender: a listed conversation starts with a line holding its sender on the left and when it came in on the right, the subject under it; the grey line then keeps only the record. Empty keeps the subject first.", "title": "Item head"}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
@@ -4672,6 +4675,13 @@
                                     "maxLength": 80,
                                     "example": "statusPublicLabel"
                                 },
+                                "eyebrow": {
+                                    "title": "Eyebrow",
+                                    "description": "A fixed line over the record's title; the meta line then stands under the title (board commonground/PtEnvironment).",
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "example": "Omgeving en apps"
+                                },
                                 "meta": {
                                     "title": "Meta line",
                                     "description": "Meta line for the record heads of the portal.",
@@ -4821,11 +4831,10 @@
                                     "title": "Buttons",
                                     "type": "array",
                                     "maxItems": 3,
-                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. `translations` gives `label` and `preset` per language code.",
+                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. A button may carry `href` in place of `action`: a site path or an https address whose `{field}` names are filled from the record (board commonground/PtEnvironment \"Open de werkplek\" opens `https://{host}`); it is drawn as a link and left out when a named field is empty. `translations` gives `label` and `preset` per language code.",
                                     "items": {
                                         "type": "object",
                                         "required": [
-                                            "action",
                                             "label"
                                         ],
                                         "properties": {
@@ -4835,6 +4844,14 @@
                                                 "type": "string",
                                                 "maxLength": 80,
                                                 "example": "replyToMessage"
+                                            },
+                                            "href": {
+                                                "title": "Address",
+                                                "description": "Address the button opens in place of an action: a site path or an https address, with `{field}` names filled from the record.",
+                                                "type": "string",
+                                                "maxLength": 300,
+                                                "pattern": "^(https://|/(?!/))",
+                                                "example": "https://{host}"
                                             },
                                             "label": {
                                                 "title": "Label",

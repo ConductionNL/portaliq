@@ -7,7 +7,8 @@
  * PortalShell already projects (board frankendesk/PtMessages): the list's own
  * heading with the unread count, which fixed tabs it shows and under which
  * names, a filter per record with an unread message, round filters instead
- * of tabs, the sender in each row, one line heading the open message, the
+ * of tabs, the sender in each row, the sender's initials before each row,
+ * one line heading the open message, the
  * text in a bubble, the answer form in the open message and whether the
  * read buttons stand at its end. Held to a fixed shape here.
  *
@@ -50,7 +51,7 @@ class PortalInboxSplitLayout {
 	/**
 	 * The keys that are on only when the portal says true.
 	 */
-	private const OPT_IN = ['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply'];
+	private const OPT_IN = ['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply', 'search'];
 
 	/**
 	 * The keys that are on unless the portal says false.
@@ -58,11 +59,21 @@ class PortalInboxSplitLayout {
 	private const OPT_OUT = ['tabCounts', 'endActions'];
 
 	/**
+	 * The keys that take one of a few named looks; anything else is '' (the plain look).
+	 */
+	private const LOOKS = [
+		'tabStyle'   => ['pills'],
+		'itemAvatar' => ['round', 'hex'],
+		'itemHead'   => ['sender'],
+	];
+
+	/**
 	 * The layout keys of a split inbox.
 	 *
 	 * @param array<array-key, mixed> $split The portal's `inboxSplit`.
 	 *
-	 * @return array<string, mixed> `listTitle(s)`, `listUnread(s)`, `tabs`, `tabNames`, `tabNamesByLanguage`, `tabStyle` and the switches.
+	 * @return array<string, mixed> `listTitle(s)`, `listUnread(s)`, `tabs`, `tabNames`, `tabNamesByLanguage`,
+	 *                               `tabStyle`, `itemAvatar`, `itemHead` and the switches.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-filter-by-record-and-answer-in-the-open-message
 	 */
@@ -85,10 +96,7 @@ class PortalInboxSplitLayout {
 			}
 		}
 
-		$out['tabStyle'] = '';
-		if (($split['tabStyle'] ?? '') === 'pills') {
-			$out['tabStyle'] = 'pills';
-		}
+		$out += $this->looks(split: $split);
 
 		foreach (self::OPT_IN as $key) {
 			$out[$key] = (($split[$key] ?? false) === true);
@@ -100,6 +108,28 @@ class PortalInboxSplitLayout {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * The keys that take a named look (`tabStyle`, `itemAvatar`, `itemHead`): the look
+	 * when the portal names a known one, else ''.
+	 *
+	 * @param array<array-key, mixed> $split The portal's `inboxSplit`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/inbox-split-avatars/tasks.md#t1
+	 */
+	private function looks(array $split): array {
+		$out = [];
+		foreach (self::LOOKS as $key => $looks) {
+			$out[$key] = '';
+			if (in_array(($split[$key] ?? ''), $looks, true) === true) {
+				$out[$key] = $split[$key];
+			}
+		}
+
+		return $out;
+	}//end looks()
 
 	/**
 	 * The fixed tabs the portal names, each once, in its order; [] keeps all three.
