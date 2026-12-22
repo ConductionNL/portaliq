@@ -77,7 +77,23 @@
 						],
 						"filledLede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf, at {email}."
 					}
-				}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				]
 			},
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Tickets",
@@ -124,6 +140,30 @@
 					"en": {
 						"eyebrow": "Environment and apps",
 						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+					}
+				}
+			},
+			"pipelinq:contracts": {
+				"eyebrow": "Facturen en contract",
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract"
 					}
 				}
 			}
@@ -280,7 +320,15 @@
 			"--nldesign-website-note-aside-gap": "0.5rem",
 			"--nldesign-website-note-aside-text-font-size": "14px",
 			"--nldesign-website-collection-list-number-radius": "0",
-			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-head-tab-gap": "24px",
+			"--nldesign-website-head-tab-padding-block": "11px",
+			"--nldesign-website-head-tab-rule-color": "#e3e3e3",
+			"--nldesign-website-head-tab-color": "#262d30",
+			"--nldesign-website-head-tab-font-weight": "600",
+			"--nldesign-website-head-tab-current-color": "#143462",
+			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
 		},
 		"texts": {
 			"en": {
@@ -1256,14 +1304,7 @@
 								},
 								"render": "date"
 							}
-						],
-						"link": {
-							"label": "Bekijken",
-							"labels": {
-								"en": "View"
-							},
-							"href": "/mijn/pipelinq/contracts"
-						}
+						]
 					}
 				}
 			},

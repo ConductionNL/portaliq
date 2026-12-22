@@ -8502,6 +8502,54 @@ button.pq-password-signin__lost {
 	fill: currentColor;
 }
 
+/* The tabs under a page head (pageHeads `tabs`, board commonground/PtInvoices
+   "Facturen", "Contract en afspraken"): links to sibling pages on one line
+   over a rule, the current one underlined in the accent. A set names the
+   look with --nldesign-website-head-tab-*; a phone scrolls the row. */
+.pq-account__tabs {
+	display: flex;
+	gap: var(--nldesign-website-head-tab-gap, 8px);
+	margin-block: 0 24px;
+	overflow-x: auto;
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-head-tab-rule-color,
+			var(--nldesign-color-border, GrayText)
+		);
+}
+
+.pq-account__tab {
+	flex: none;
+	padding-block: var(--nldesign-website-head-tab-padding-block, 10px);
+	padding-inline: var(--nldesign-website-head-tab-padding-inline, 4px);
+	border-block-end: var(--nldesign-website-head-tab-current-border-width, 3px)
+		solid transparent;
+	margin-block-end: -1px;
+	color: var(--nldesign-website-head-tab-color, CanvasText);
+	font-size: var(--nldesign-website-head-tab-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-head-tab-font-weight, 500);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-account__tab:hover {
+	text-decoration: underline;
+}
+
+.pq-account__tab:focus-visible {
+	outline: 2px solid var(--nldesign-color-focus, Highlight);
+	outline-offset: 2px;
+}
+
+.pq-account__tab--current {
+	border-block-end-color: var(
+		--nldesign-website-head-tab-current-border-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(--nldesign-website-head-tab-current-color, CanvasText);
+	font-weight: var(--nldesign-website-head-tab-current-font-weight, 600);
+}
+
 /*
  * THE PHONE HEADER'S SIGNED-IN ROW (board conduction/PtHeader at 390 px).
  * The bell and the account menu were grid items without an area, because the

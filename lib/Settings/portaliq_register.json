@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.232.0"
+        "version": "0.233.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.232.0",
+                "version": "0.233.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.115.0",
+                "version": "0.116.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3875,7 +3875,7 @@
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
@@ -3925,6 +3925,21 @@
                                     }
                                 },
                                 "translations": { "type": "object" },
+                                "tabs": {
+                                    "type": "array",
+                                    "title": "Tabs to sibling pages",
+                                    "description": "Up to six tabs under the head, each a route of the site (a path, one slash first) and its words (label, labels per language); the tab whose route is the page on screen is marked current. Board commonground/PtInvoices: Facturen, Contract en afspraken.",
+                                    "maxItems": 6,
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "route": { "type": "string", "title": "Route", "description": "The page of the site the tab opens." },
+                                            "label": { "type": "string", "title": "Label", "description": "The tab's words." },
+                                            "labels": { "type": "object", "title": "Labels per language", "description": "The tab's words per language tag.", "additionalProperties": { "type": "string" } }
+                                        },
+                                        "required": ["route", "label"]
+                                    }
+                                },
                                 "actions": {
                                     "title": "Buttons beside the title",
                                     "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
