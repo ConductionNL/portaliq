@@ -382,3 +382,44 @@ export function headOpensBehindButton(block, headActions) {
 		&& (Array.isArray(headActions) ? headActions : []).includes(action)
 	)
 }
+
+/**
+ * The portal's head as a page that owns its heading draws it around its
+ * list title (board conduction/PtTickets): eyebrow, lede and buttons.
+ *
+ * @param {{eyebrow?: string, actions?: Array<object>}} head The page head.
+ * @param {string} lede The head's lede, filled where the head fills it.
+ * @return {{eyebrow: string, lede: string, actions: Array<object>}} The list head.
+ * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ */
+export function listHeadOf(head, lede) {
+	return {
+		eyebrow: head.eyebrow || '',
+		lede: String(lede || ''),
+		actions: Array.isArray(head.actions) ? head.actions : [],
+	}
+}
+
+/**
+ * The buttons of a list head that can be drawn: with words and an action or
+ * a route.
+ *
+ * @param {{actions?: Array<object>}|null} listHead The list head.
+ * @return {Array<object>} The buttons.
+ * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ */
+export function drawableHeadButtons(listHead) {
+	const actions = Array.isArray(listHead?.actions) ? listHead.actions : []
+	return actions.filter(drawableHeadButton)
+}
+
+/**
+ * Whether a head button can be drawn: words, and an action or a route.
+ *
+ * @param {object} button The button.
+ * @return {boolean}
+ */
+function drawableHeadButton(button) {
+	const words = typeof button?.label === 'string' ? button.label : ''
+	return words !== '' && Boolean(button.action || button.route)
+}

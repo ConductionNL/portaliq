@@ -382,17 +382,33 @@ ul.nl-note-block__list--emblem {
 	color: var(--utrecht-document-color, CanvasText);
 }
 
+/* A set may draw the tint card as its boards do (commonground/PtOrder
+   "Liever eerst een offerte?": the set's tint as ground and edge, its card
+   radius, a 20px padding, a 16px title). Unset, as before. */
 .nl-note-block--tint {
-	padding: var(--nldesign-website-card-padding, 24px);
+	padding: var(
+		--nldesign-website-note-tint-padding,
+		var(--nldesign-website-card-padding, 24px)
+	);
+	border: var(--nldesign-website-note-tint-border-width, 0) solid
+		var(--nldesign-website-note-tint-background, transparent);
+	border-radius: var(--nldesign-website-note-tint-border-radius, 0);
 	background: var(
-		--nldesign-color-primary-light,
-		var(--nldesign-color-background-darker, Canvas)
+		--nldesign-website-note-tint-background,
+		var(
+			--nldesign-color-primary-light,
+			var(--nldesign-color-background-darker, Canvas)
+		)
 	);
 	color: var(--utrecht-document-color, CanvasText);
 }
 
-.nl-note-block--card .nl-note-block__heading,
 .nl-note-block--tint .nl-note-block__heading {
+	font-size: var(--nldesign-website-note-tint-title-font-size, 18px);
+	line-height: var(--nldesign-website-note-tint-title-line-height, 24px);
+}
+
+.nl-note-block--card .nl-note-block__heading {
 	font-size: 18px;
 	line-height: 24px;
 }

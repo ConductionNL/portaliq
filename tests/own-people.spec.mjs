@@ -206,3 +206,50 @@ test('mijn-commonground draws its contact as one line under a diamond mark', () 
 	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
 	assert.match(vue, /--nldesign-website-own-people-initials-clip-path, none/)
 })
+
+// @spec openspec/changes/own-people-board-marks/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-take-the-portals-own-marks-and-sizes
+test('mijn-conduction draws its team as board conduction/PtHome draws it', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const tokens = site.portal.tokens
+	const hexagon = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)'
+	assert.equal(tokens['--nldesign-website-own-people-initials-clip-path'], hexagon)
+	assert.equal(tokens['--nldesign-website-own-people-initials-size'], '36px')
+	assert.equal(tokens['--nldesign-website-own-people-initials-block-size'], '41px')
+	assert.equal(
+		tokens['--nldesign-website-own-people-lead-initials-background'],
+		'#21468b',
+	)
+	assert.equal(
+		tokens['--nldesign-website-own-people-initials-background'],
+		'#dce3f0',
+	)
+	assert.equal(tokens['--nldesign-website-own-people-title-font-size'], '16px')
+	assert.equal(tokens['--nldesign-website-own-people-note-mark-display'], 'block')
+	assert.equal(
+		tokens['--nldesign-website-own-people-note-mark-clip-path'],
+		hexagon,
+	)
+})
+
+test('without the portal tokens the people block keeps its plain look', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	const style = vue.slice(vue.indexOf('<style'))
+	// The heading falls back to the theme's level-2 heading.
+	assert.match(
+		style,
+		/--nldesign-website-own-people-title-font-size,\s*var\(--utrecht-heading-2-font-size\)/,
+	)
+	// The mark is square unless a block size is given, and the lead mark
+	// falls back to the ordinary mark's colours.
+	assert.match(
+		style,
+		/--nldesign-website-own-people-initials-block-size,\s*var\(--nldesign-website-own-people-initials-size, 2\.25rem\)/,
+	)
+	assert.match(
+		style,
+		/\.pq-people__row:first-child \.pq-people__initials[\s\S]*?--nldesign-website-own-people-lead-initials-background,\s*var\(\s*--nldesign-website-own-people-initials-background/,
+	)
+	// The note's rule and mark stay off by default.
+	assert.match(style, /--nldesign-website-own-people-note-border, none/)
+	assert.match(style, /--nldesign-website-own-people-note-mark-display, none/)
+})

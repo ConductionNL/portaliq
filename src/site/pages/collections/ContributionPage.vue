@@ -35,8 +35,66 @@
 		     the way back once one is open, a hint while the list shows. -->
 		<!-- A page whose record is its heading, while no record is open
 		     (zuiddrecht-resident-pages-match-the-boards). -->
+		<!-- The portal's eyebrow, lede and buttons around that title
+		     (pageHeads, board conduction/PtTickets "Support · Gemeente
+		     Zuiddrecht", Exporteren, Nieuw ticket): the shell leaves them
+		     to this page, which owns its heading. -->
+		<div
+			v-if="recordHeads && !activeRecord && listHead"
+			class="pq-account__head"
+			:class="{ 'pq-account__head--actions': listHeadButtons.length > 0 }"
+			data-testid="contribution-list-head">
+			<div class="pq-account__head-words">
+				<p
+					v-if="listHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="site-account-eyebrow">
+					{{ listHead.eyebrow }}
+				</p>
+				<h1
+					id="site-account-title"
+					class="utrecht-heading-2"
+					data-testid="site-account-title">
+					{{ entry ? entry.label : '' }}
+				</h1>
+				<p
+					v-if="listHead.lede"
+					class="utrecht-paragraph pq-account__lede"
+					data-testid="site-account-lede">
+					{{ listHead.lede }}
+				</p>
+			</div>
+			<div
+				v-if="listHeadButtons.length > 0"
+				class="pq-account__head-actions"
+				data-testid="site-account-head-actions">
+				<button
+					v-for="button in listHeadButtons"
+					:key="(button.action || button.route) + button.label"
+					type="button"
+					class="utrecht-button"
+					:class="[
+						button.tone === 'primary'
+							? 'utrecht-button--primary-action'
+							: 'utrecht-button--secondary-action',
+						{ 'utrecht-button--danger': button.tone === 'danger' },
+					]"
+					@click="pressListHeadButton(button)">
+					<svg
+						v-if="headIconPath(button)"
+						class="pq-account__head-action-icon"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false"
+						data-testid="site-account-head-action-icon">
+						<path :d="headIconPath(button)" />
+					</svg>
+					{{ button.label }}
+				</button>
+			</div>
+		</div>
 		<h1
-			v-if="recordHeads && !activeRecord"
+			v-else-if="recordHeads && !activeRecord"
 			id="site-account-title"
 			class="utrecht-heading-2"
 			data-testid="site-account-title">
@@ -430,9 +488,34 @@
 						<!-- One heading per title: a collection named like the page it
 				     is on is already titled by the shell's h1, whose id it then
 				     takes as its label. -->
+						<!-- A table may carry a link beside its heading to the page it
+						     comes from (overview `headLink`, board conduction/PtHome
+						     "Alle tickets" over "Open tickets"). -->
+						<div
+							v-if="showsHeading(item) && tableHeadLinkOf(item)"
+							class="pq-contribution-page__table-head">
+							<component
+								:is="`h${sectionLevel}`"
+								:id="headingId(item)"
+								class="utrecht-heading-3">
+								{{ headingOf(item) }}
+							</component>
+							<a
+								class="utrecht-link pq-contribution-page__table-head-link"
+								:href="tableHeadLinkOf(item).href"
+								data-testid="contribution-page-table-head-link"
+								@click="
+									followTableHeadLink(
+										$event,
+										tableHeadLinkOf(item),
+									)
+								"
+								>{{ tableHeadLinkOf(item).label }}</a
+							>
+						</div>
 						<component
 							:is="`h${sectionLevel}`"
-							v-if="showsHeading(item)"
+							v-else-if="showsHeading(item)"
 							:id="headingId(item)"
 							class="utrecht-heading-3">
 							{{ headingOf(item) }}
@@ -584,7 +667,7 @@
 				     and the filters keep, every row of it. -->
 							<button
 								v-if="
-									exportOverTable(item, headActions)
+									exportOverTable(item, pageHeadActions)
 									&& groupsOf(item).length === 0
 								"
 								type="button"
@@ -1250,7 +1333,11 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
-import { headOpensBehindButton } from '../../lib/pageHead.js'
+import {
+	drawableHeadButtons,
+	headIconPath,
+	headOpensBehindButton,
+} from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
@@ -1409,6 +1496,12 @@ export default {
 		 * 'export' there takes the table's export button over the title.
 		 */
 		headActions: { type: Array, default: () => [] },
+		/**
+		 * The portal's head for this page while it lists, on a page that
+		 * owns its heading (`record.heading: record`): `eyebrow`, `lede` and
+		 * the `actions` buttons, drawn around the list's title.
+		 */
+		listHead: { type: Object, default: null },
 		/** The session, for a greeting's first name (site-school-blocks). */
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
@@ -1480,6 +1573,35 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's head buttons this page draws itself while it lists
+		 * (listHead `actions`): only those with words and an action or route.
+		 *
+		 * @return {Array<{action?: string, route?: string, label: string, tone: string, icon?: string}>} The buttons.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		listHeadButtons() {
+			return this.recordHeads && !this.activeRecord
+				? drawableHeadButtons(this.listHead)
+				: []
+		},
+
+		/**
+		 * The actions the page head runs, whoever draws its buttons: the
+		 * shell's, and this page's own while it lists. An 'export' there is
+		 * the table's export, drawn once; a form behind a button opens from
+		 * the head (board conduction/PtTickets).
+		 *
+		 * @return {Array<string>} The actions.
+		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 */
+		pageHeadActions() {
+			const own = this.listHeadButtons
+				.map((button) => button.action)
+				.filter(Boolean)
+			return [...new Set([...(this.headActions || []), ...own])]
+		},
+
 		/**
 		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
 		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
@@ -2345,6 +2467,27 @@ export default {
 	},
 
 	methods: {
+		headIconPath,
+
+		/**
+		 * A head button this page draws: one with a call to action opens it,
+		 * one with only a route opens that page of the site, as the shell's
+		 * head buttons do.
+		 *
+		 * @param {{action?: string, route?: string}} button The head button.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		pressListHeadButton(button) {
+			if (button.action) {
+				this.openFromAction(button.action)
+				return
+			}
+			if (button.route) {
+				this.$emit('navigate', button.route)
+			}
+		},
+
 		/**
 		 * The rows a next-step card picks its first from: the block's rows
 		 * that hold its `where`.
@@ -2685,7 +2828,7 @@ export default {
 					pageTitle: (this.entry && this.entry.label) || '',
 					// The page head's button opens a form kept behind a
 					// button, so the block draws no button of its own.
-					...(headOpensBehindButton(block, this.headActions)
+					...(headOpensBehindButton(block, this.pageHeadActions)
 						? { headOpens: true }
 						: {}),
 				}
@@ -3712,6 +3855,51 @@ export default {
 			return cellLineIn(item.block, this.lang)
 		},
 
+		/**
+		 * The link a table draws beside its heading (`headLink`), in the page
+		 * language, when the visitor is offered the page it opens; null
+		 * otherwise.
+		 *
+		 * @param {object} item The page block.
+		 * @return {{label: string, route: string, href: string}|null}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		tableHeadLinkOf(item) {
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || item.block?.app || '',
+			)
+			if (!head) {
+				return null
+			}
+			const route = routeForNav(head.entry)
+			return { label: this.tr(head.label), route, href: this.hrefOf(route) }
+		},
+
+		/**
+		 * A plain click on a table's head link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The head link.
+		 * @return {void}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		followTableHeadLink(event, link) {
+			if (
+				event.defaultPrevented
+				|| event.button !== 0
+				|| event.metaKey
+				|| event.ctrlKey
+				|| event.shiftKey
+				|| event.altKey
+			) {
+				return
+			}
+			event.preventDefault()
+			this.$emit('navigate', link.route)
+		},
+
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}
@@ -4116,6 +4304,23 @@ export default {
 		--nldesign-website-table-foot-strong-color,
 		var(--utrecht-document-color, inherit)
 	);
+}
+
+.pq-contribution-page__table-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-contribution-page__table-head > :is(h2, h3, h4, h5) {
+	margin-block-end: 0;
+}
+
+.pq-contribution-page__table-head-link {
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-contribution-page__tabs-line {
