@@ -193,11 +193,13 @@ final class PortalBlockLayoutTyped {
 	 * What a messages block takes (board conduction/PtTicket): its reply form
 	 * open under the conversation (`askOpen`), the conversation oldest first
 	 * (`oldestFirst`), each kept only as true, and the reply form's own label
-	 * (`askLabel`, `askLabels` per language).
+	 * (`askLabel`, `askLabels` per language) and its words per field
+	 * (`askForm`, the shape of an action block's `form`: the placeholder in
+	 * 'Je antwoord').
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel and askLabels, each only when kept.
+	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels and askForm, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
 	 */
@@ -217,6 +219,12 @@ final class PortalBlockLayoutTyped {
 		$labels = ($this->labels)(($entry['askLabels'] ?? null));
 		if ($labels !== []) {
 			$out['askLabels'] = $labels;
+		}
+
+		// The reply form in the portal's own words, the same shape as an action block's form.
+		$form = (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ($entry['askForm'] ?? null)]);
+		if ($form !== []) {
+			$out['askForm'] = $form['form'];
 		}
 
 		return $out;

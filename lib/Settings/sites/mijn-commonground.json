@@ -224,6 +224,7 @@
 			"--nldesign-website-collection-table-border-color": "#e3e3e3",
 			"--nldesign-website-collection-table-border-radius": "12px",
 			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-table-font-size": "0.875rem",
 			"--utrecht-table-header-cell-font-size": "0.6875rem",
 			"--utrecht-table-header-cell-font-weight": "600",
 			"--utrecht-table-header-cell-text-transform": "uppercase",
@@ -1315,7 +1316,8 @@
 							"in": [
 								"new",
 								"open",
-								"in_progress"
+								"in_progress",
+								"awaiting_customer"
 							]
 						},
 						{
@@ -1846,6 +1848,7 @@
 			{
 				"collection": "clientRequests",
 				"app": "pipelinq",
+				"hint": false,
 				"meta": "{reference}",
 				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [

@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.233.0"
+        "version": "0.235.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.233.0",
+                "version": "0.235.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.116.0",
+                "version": "0.118.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5279,6 +5279,11 @@
                                         "type": "string",
                                         "maxLength": 120
                                     }
+                                },
+                                "askForm": {
+                                    "title": "Ask form",
+                                    "type": "object",
+                                    "description": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares."
                                 },
                                 "behindButton": {
                                     "title": "Behind button",
