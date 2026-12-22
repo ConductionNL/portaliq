@@ -648,22 +648,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return $notFound;
 		}
 
-		// The same scoped single-object read as object(), narrowed by the
-		// collection's own filter as the inbox list is.
-		$row = $this->reader->readObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
-		);
+		$row = $this->inboxRow(register: $register, schema: $schema, id: $id, subject: $subject, match: $match);
 		if ($row === null) {
 			return $notFound;
 		}
@@ -680,6 +665,36 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['message' => $message]);
 	}//end message()
+
+	/**
+	 * One inbox row, read through the same scoped single-object read as
+	 * object(), narrowed by the collection's own filter as the inbox list is.
+	 *
+	 * @param string               $register The register of the inbox collection.
+	 * @param string               $schema   The schema of the inbox collection.
+	 * @param string               $id       The message id.
+	 * @param array<string, mixed> $subject  The portal subject.
+	 * @param array<string, mixed> $match    The authorised inbox collection and its app.
+	 *
+	 * @return array<string, mixed>|null The row, or null when it is not the subject's.
+	 */
+	private function inboxRow(string $register, string $schema, string $id, array $subject, array $match): ?array {
+		$collection = $match['collection'];
+		return $this->reader->readObject(
+			register: $register,
+			schema: $schema,
+			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			id: $id,
+			organisation: (string)($subject['organisation'] ?? ''),
+			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
+			contributingApp: $match['app'],
+			via: ($collection['via'] ?? null),
+			audience: (string)($subject['audience'] ?? ''),
+			fields: ($collection['fields'] ?? null),
+			filter: (array)($collection['filter'] ?? [])
+		);
+	}//end inboxRow()
 
 	/**
 	 * Whether the session's trust meets the collection's minTrust.
