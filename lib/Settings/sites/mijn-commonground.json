@@ -197,6 +197,15 @@
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-padding-block": "24px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-overview-card-title-font-size": "20px",
+			"--nldesign-website-overview-card-title-line-height": "24px",
+			"--nldesign-website-account-greeting-font-size": "32px",
+			"--nldesign-website-account-greeting-line-height": "38.4px",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "12px",
+			"--nldesign-website-account-greeting-eyebrow-font-weight": "800",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.12em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
+			"--nldesign-website-account-greeting-eyebrow-color": "#006b99",
 			"--nldesign-website-footer-cta-background": "#f6ad00",
 			"--nldesign-website-footer-cta-border-color": "#f6ad00",
 			"--nldesign-website-footer-cta-border-width": "1px",
@@ -235,7 +244,9 @@
 			"--nldesign-website-overview-card-padding-block": "24px",
 			"--nldesign-website-overview-card-padding-inline": "24px",
 			"--nldesign-website-overview-card-heading-font-size": "20px",
-			"--nldesign-website-overview-card-heading-line-height": "24px"
+			"--nldesign-website-overview-card-heading-line-height": "24px",
+			"--nldesign-website-collection-list-number-radius": "0",
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"
 		},
 		"texts": {
 			"en": {
@@ -881,6 +892,31 @@
 						"notes": {
 							"en": "available this month"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"from": 95,
+								"state": "Verstoord",
+								"states": {
+									"en": "Disrupted"
+								},
+								"tone": "warn"
+							},
+							{
+								"state": "Storing",
+								"states": {
+									"en": "Outage"
+								},
+								"tone": "bad"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -904,6 +940,16 @@
 						"notes": {
 							"en": "users"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} actief",
+								"states": {
+									"en": "{value} active"
+								},
+								"tone": "ok"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -945,6 +991,16 @@
 						"notes": {
 							"en": "apps on"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} aan",
+								"states": {
+									"en": "{value} on"
+								},
+								"tone": "info"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -1044,7 +1100,8 @@
 						"open": "neutral",
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
-					}
+					},
+					"numbered": true
 				},
 				"where": {
 					"field": "status",
@@ -1094,7 +1151,19 @@
 						"label": "Apps",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"appsField": "apps"
+						"appsField": "apps",
+						"display": "grid",
+						"link": {
+							"label": "Beheren",
+							"labels": {
+								"en": "Manage"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je apps staan hier zodra je omgeving is ingericht.",
+							"en": "Your apps show here as soon as your environment is set up."
+						}
 					}
 				}
 			},
@@ -1107,6 +1176,13 @@
 						"label": "Contract en facturen",
 						"app": "pipelinq",
 						"collection": "clientContracts",
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						},
 						"fields": [
 							{
 								"field": "title",

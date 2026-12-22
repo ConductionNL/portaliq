@@ -29,7 +29,11 @@ export const metaOf = {
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{ name: 'appsField', kind: 'string', label: 'Veld met de apps' },
-		{ name: 'display', kind: 'string', label: 'Weergave (card voor een kaart)' },
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Weergave (card voor een kaart, grid voor tegels)',
+		},
 		{
 			name: 'lede',
 			kind: 'json',
