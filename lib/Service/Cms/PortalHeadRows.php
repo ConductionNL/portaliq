@@ -44,7 +44,7 @@ class PortalHeadRows {
 	 *
 	 * @param mixed $rows The head's `rows`.
 	 *
-	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule when it has a whole one.
+	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule and `counts` rules when it has whole ones.
 	 *
 	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
 	 */
@@ -64,7 +64,11 @@ class PortalHeadRows {
 			if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) === 1
 				&& preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) === 1
 			) {
-				$out[] = array_merge(['app' => $app, 'collection' => $collection], $this->every(every: ($one['every'] ?? null)));
+				$out[] = array_merge(
+					['app' => $app, 'collection' => $collection],
+					$this->every(every: ($one['every'] ?? null)),
+					$this->counts(counts: ($one['counts'] ?? null))
+				);
 			}
 
 			if (count($out) === 3) {
@@ -136,6 +140,48 @@ class PortalHeadRows {
 		$words = $this->words(given: ($every['words'] ?? null));
 		return ['every' => ['field' => $field, 'values' => $values, 'as' => $as, 'word' => $word, 'words' => $words]];
 	}//end every()
+
+	/**
+	 * A row's `counts` rules: per rule the number of own rows whose `field`
+	 * holds one of `values` (at most ten), which the site sets under the
+	 * field `as` (board commonground/PtTickets "4 open, 1 wacht op jou");
+	 * at most three, a rule that is not whole is left out.
+	 *
+	 * @param mixed $counts The row's `counts`.
+	 *
+	 * @return array<string, list<array<string, mixed>>> `['counts' => rules]`, or empty.
+	 *
+	 * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+	 */
+	private function counts(mixed $counts): array {
+		if (is_array($counts) === false) {
+			return [];
+		}
+
+		$rules = [];
+		foreach ($counts as $one) {
+			if (is_array($one) === false) {
+				continue;
+			}
+
+			$field  = $this->trimmed(value: ($one['field'] ?? ''));
+			$as     = $this->trimmed(value: ($one['as'] ?? ''));
+			$values = array_slice($this->texts(given: (array) ($one['values'] ?? [])), 0, 10);
+			if (preg_match(self::FIELD, $field) === 1 && preg_match(self::FIELD, $as) === 1 && $values !== []) {
+				$rules[] = ['field' => $field, 'values' => $values, 'as' => $as];
+			}
+
+			if (count($rules) === 3) {
+				break;
+			}
+		}
+
+		if ($rules === []) {
+			return [];
+		}
+
+		return ['counts' => $rules];
+	}//end counts()
 
 	/**
 	 * The texts of a list, trimmed, without empty ones or non-strings.
