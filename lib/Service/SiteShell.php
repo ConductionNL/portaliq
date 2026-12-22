@@ -26,8 +26,6 @@ namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
 use OCA\Portaliq\Service\Cms\SiteIcon;
-use OCA\Portaliq\Service\Theme\PortalHouseStyle;
-use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
@@ -61,8 +59,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalNoticeReaderInterface          $notices        The notices running on the signed-in surface now.
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
-	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
-	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
+	 * @param SiteDressing|null           $dressing       The portal's organisation, the house style and the reader's language.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -73,8 +70,7 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalNoticeReaderInterface $notices,
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
-		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
-		private readonly ?PortalHouseStyle $houseStyle=null,
+		private readonly ?SiteDressing $dressing=null,
 	) {
 	}//end __construct()
 
@@ -88,7 +84,7 @@ class SiteShell implements SiteShellInterface {
 			$this->siteRequest = (new SiteShellRequest(request: $this->request))
 				->withPortals(portalResolver: $this->portalResolver, themeResolver: $this->themeResolver)
 				->withUrls(urlGenerator: $this->urlGenerator)
-				->withDressing(siteOrganisation: $this->siteOrganisation, houseStyle: $this->houseStyle);
+				->withDressing(siteOrganisation: $this->dressing?->organisation, houseStyle: $this->dressing?->houseStyle);
 		}
 
 		return $this->siteRequest;
@@ -130,6 +126,9 @@ class SiteShell implements SiteShellInterface {
 				// (site-at-the-root-of-a-portal-host). Read from the verified
 				// domain the host matches, so an unknown host gets neither.
 				'addressing' => $this->site()->addressingOfRequest(),
+				// The signed-in reader's language, so the site never asks the
+				// instance for it (portal-signed-in-load-1222).
+				...$this->siteUserLanguage(),
 			],
 			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
 			// Everything else this renderer shows is fetched after boot,
@@ -376,7 +375,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
@@ -399,7 +398,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			// Each is kept as soon as it resolves, so a failing light logo leaves the logo.
 			$logos['portalLogoUrl']      = $this->siteIcon->logoForPortal(portal: $portal);
 			$logos['portalLightLogoUrl'] = $this->siteIcon->lightLogoForPortal(portal: $portal);
@@ -429,6 +428,20 @@ class SiteShell implements SiteShellInterface {
 			return '';
 		}
 	}//end siteCreator()
+
+	/**
+	 * The signed-in reader's language as `userLanguage`, or nothing when the dressing cannot read it.
+	 *
+	 * @return array<string, string>
+	 */
+	private function siteUserLanguage(): array {
+		$language = $this->dressing?->userLanguage();
+		if ($language === null) {
+			return [];
+		}
+
+		return ['userLanguage' => $language];
+	}//end siteUserLanguage()
 
 	/**
 	 * The sign-in settings the site needs at boot, from the same resolver
