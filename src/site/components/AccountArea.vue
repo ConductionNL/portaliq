@@ -238,6 +238,25 @@
 						</button>
 					</div>
 				</div>
+				<!-- The portal's tabs to the page's sibling pages (pageHeads
+				     `tabs`, board commonground/PtInvoices "Facturen",
+				     "Contract en afspraken"); the current one is marked. -->
+				<nav
+					v-if="headTabs.length > 0 && !ownsHeading && !pageTitled"
+					class="pq-account__tabs"
+					:aria-label="t('Pages')"
+					data-testid="site-account-head-tabs">
+					<a
+						v-for="tab in headTabs"
+						:key="tab.route"
+						class="pq-account__tab"
+						:class="{ 'pq-account__tab--current': tab.current }"
+						:href="tabHref(tab.route)"
+						:aria-current="tab.current ? 'page' : null"
+						@click.prevent="$emit('navigate', tab.route)">
+						{{ tab.label }}
+					</a>
+				</nav>
 				<PageHelp
 					v-if="sectionHelpText && !pageTitled"
 					:text="sectionHelpText" />
@@ -293,6 +312,7 @@ import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { ownCollection, ownRows } from '../widgets/ownData.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
+import { siteHref } from './mijn/siteHref.js'
 
 // The sign-in links are button links. Without this stylesheet their classes
 // name nothing and the browser draws its own blue link.
@@ -446,6 +466,16 @@ export default {
 				return []
 			}
 			return this.pageHead?.actions || []
+		},
+
+		/**
+		 * The portal's tabs under the page head (pageHeads `tabs`, board
+		 * commonground/PtInvoices), or none.
+		 *
+		 * @return {Array<{route: string, label: string, current: boolean}>}
+		 */
+		headTabs() {
+			return this.pageHead?.tabs || []
 		},
 
 		/**
@@ -820,6 +850,16 @@ export default {
 		 * @return {void}
 		 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
 		 */
+		/**
+		 * A tab's real address, so it opens in a new tab as well.
+		 *
+		 * @param {string} route The tab's route.
+		 * @return {string} The address.
+		 */
+		tabHref(route) {
+			return siteHref(route)
+		},
+
 		pressHeadButton(button) {
 			if (button.action) {
 				this.openHeadAction(button.action)

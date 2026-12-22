@@ -15,6 +15,7 @@ import {
 	headIconPath,
 	headOpensBehindButton,
 	headRows,
+	headTabs,
 	listHeadOf,
 	pageHeadFor,
 } from '../src/site/lib/pageHead.js'
@@ -163,6 +164,7 @@ for (const [site, keys] of [
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
 			'keepiq:credentialHandovers',
+			'pipelinq:contracts',
 		],
 	],
 ]) {
@@ -563,4 +565,80 @@ test('a list head carries eyebrow, lede and only the buttons it can draw', () =>
 		['Exporteren', 'Bestellen'],
 	)
 	assert.deepEqual(drawableHeadButtons(null), [])
+})
+
+test('a head draws tabs to its sibling pages, the page on screen current', () => {
+	const tabs = [
+		{
+			route: ' /mijn/shillinq/salesInvoices ',
+			label: 'Facturen',
+			labels: { en: 'Invoices' },
+		},
+		{ route: '/mijn/pipelinq/contracts', label: 'Contract en afspraken' },
+		{ route: 'https://example.com', label: 'Away' },
+		{ route: '//example.com', label: 'Protocol relative' },
+		{ route: '/mijn/usage', label: '' },
+		'not a tab',
+	]
+	assert.deepEqual(headTabs(tabs, 'nl', { key: 'shillinq:salesInvoices' }), [
+		{ route: '/mijn/shillinq/salesInvoices', label: 'Facturen', current: true },
+		{
+			route: '/mijn/pipelinq/contracts',
+			label: 'Contract en afspraken',
+			current: false,
+		},
+	])
+	assert.equal(
+		headTabs(tabs, 'en-GB', { key: 'pipelinq:contracts' })[0].label,
+		'Invoices',
+	)
+	assert.equal(
+		headTabs(tabs, 'en', { key: 'pipelinq:contracts' })[1].current,
+		true,
+	)
+	assert.equal(
+		headTabs([{ route: '/mijn/details', label: 'Details' }], 'nl', {
+			special: 'details',
+		})[0].current,
+		true,
+	)
+	assert.deepEqual(headTabs('nope', 'nl', null), [])
+	const many = Array.from({ length: 8 }, (_, i) => ({
+		route: `/p${i}`,
+		label: `P${i}`,
+	}))
+	assert.equal(headTabs(many, 'nl', null).length, 6)
+})
+
+test('a head with only tabs is still a head', () => {
+	const head = pageHeadFor(
+		{
+			'pipelinq:contracts': {
+				tabs: [{ route: '/mijn/pipelinq/contracts', label: 'Contract' }],
+			},
+		},
+		{ key: 'pipelinq:contracts' },
+		'nl',
+	)
+	assert.deepEqual(head.tabs, [
+		{ route: '/mijn/pipelinq/contracts', label: 'Contract', current: true },
+	])
+})
+
+test('Mijn commonground.nu draws Facturen and Contract en afspraken under both heads', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	for (const key of ['shillinq:salesInvoices', 'pipelinq:contracts']) {
+		const [app, page] = key.split(':')
+		const tabs = headTabs(site.portal.pageHeads[key].tabs, 'nl', { key })
+		assert.deepEqual(
+			tabs.map((tab) => tab.label),
+			['Facturen', 'Contract en afspraken'],
+		)
+		assert.equal(tabs.find((tab) => tab.current).route, `/mijn/${app}/${page}`)
+	}
 })

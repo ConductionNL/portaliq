@@ -26,7 +26,8 @@ namespace OCA\Portaliq\Service\Cms;
  * Per page key an eyebrow and a lede, with their translations, as trimmed
  * text, and the buttons beside the title (`actions`: the call to action each
  * opens, its words and look), and the own rows that fill its title and lede
- * (`rows`, `filledTitle`, `filledLede`); anything else the portal record
+ * (`rows`, `filledTitle`, `filledLede`), and the tabs to its sibling pages
+ * (`tabs`); anything else the portal record
  * holds under `pageHeads` is left out.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-content-api-must-be-sufficient-without-the-built-in-renderer
@@ -63,6 +64,11 @@ class PortalPageHeads {
 			$actions = $this->headActions(actions: ($head['actions'] ?? []));
 			if ($actions !== []) {
 				$entry['actions'] = $actions;
+			}
+
+			$tabs = $this->headTabs(tabs: ($head['tabs'] ?? []));
+			if ($tabs !== []) {
+				$entry['tabs'] = $tabs;
 			}
 
 			$rows = (new PortalHeadRows())->project(rows: ($head['rows'] ?? null));
@@ -205,6 +211,49 @@ class PortalPageHeads {
 
 		return null;
 	}//end headTarget()
+
+	/**
+	 * The head's tabs (board commonground/PtInvoices "Facturen", "Contract en
+	 * afspraken"): links to sibling pages of the site, each a route and its
+	 * words; a tab without either is left out, at most six.
+	 *
+	 * @param mixed $tabs The head's `tabs`.
+	 *
+	 * @return list<array<string, mixed>> The tabs.
+	 *
+	 * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+	 */
+	private function headTabs(mixed $tabs): array {
+		if (is_array($tabs) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($tabs as $one) {
+			if (is_array($one) === false) {
+				continue;
+			}
+
+			$route = $this->headRoute(route: ($one['route'] ?? null));
+			$label = $this->trimmed(value: ($one['label'] ?? null));
+			if ($route === '' || $label === '') {
+				continue;
+			}
+
+			$tab    = ['route' => $route, 'label' => $label];
+			$labels = $this->headLabels(given: ($one['labels'] ?? null));
+			if ($labels !== []) {
+				$tab['labels'] = $labels;
+			}
+
+			$out[] = $tab;
+			if (count($out) === 6) {
+				break;
+			}
+		}
+
+		return $out;
+	}//end headTabs()
 
 	/**
 	 * A head button's `route`: a path of the site (one slash first, no

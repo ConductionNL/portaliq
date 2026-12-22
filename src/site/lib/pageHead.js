@@ -42,10 +42,18 @@ export function pageHeadFor(heads, entry, locale) {
 	if (actions.length > 0) {
 		words.actions = actions
 	}
+	const tabs = headTabs(head.tabs, locale, entry)
+	if (tabs.length > 0) {
+		words.tabs = tabs
+	}
 	const raw = (key) => own[key] ?? head[key] ?? ''
 	const filled = filledWords(raw, head.rows)
 	Object.assign(words, filled)
-	return words.eyebrow || words.lede || actions.length > 0 || filled.rows
+	return words.eyebrow
+		|| words.lede
+		|| actions.length > 0
+		|| tabs.length > 0
+		|| filled.rows
 		? words
 		: null
 }
@@ -279,6 +287,62 @@ export function headActions(actions, locale) {
 			}
 		})
 		.filter((one) => (one.action !== '' || one.route) && one.label !== '')
+}
+
+/** At most this many tabs under a head. */
+const HEAD_TABS_MAX = 6
+
+/**
+ * The head's tabs in the page language (board commonground/PtInvoices
+ * "Facturen", "Contract en afspraken"): links to sibling pages of the site,
+ * each a route and its words (`label`, `labels[locale]` wins); a tab without
+ * either is left out, at most six. The tab whose route is the page on screen
+ * is the current one.
+ *
+ * @param {unknown} tabs The head's `tabs`.
+ * @param {string} locale The page language.
+ * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
+ * @return {Array<{route: string, label: string, current: boolean}>} The tabs.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+export function headTabs(tabs, locale, entry) {
+	if (!Array.isArray(tabs)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const here = entryRoute(entry)
+	return tabs
+		.filter(isObject)
+		.map((one) => {
+			const labels = isObject(one.labels) ? one.labels : {}
+			const label = labels[lang] || labels[lang.split('-')[0]] || one.label
+			const route = headRoute(one.route)
+			return {
+				route,
+				label: String(label || '').trim(),
+				current: route !== '' && route === here,
+			}
+		})
+		.filter((one) => one.route !== '' && one.label !== '')
+		.slice(0, HEAD_TABS_MAX)
+}
+
+/**
+ * The route of the page an entry names: `/mijn/<section>` for a special
+ * section, `/mijn/<app>/<page>` for an `app:page` key, else empty.
+ *
+ * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
+ * @return {string} The route, or empty.
+ */
+function entryRoute(entry) {
+	if (!isObject(entry)) {
+		return ''
+	}
+	if (entry.special) {
+		return `/mijn/${entry.special}`
+	}
+	const [app, page] = String(entry.key || '').split(':')
+	return app && page ? `/mijn/${app}/${page}` : ''
 }
 
 /** A path of the site: one slash first, no scheme, no spaces, at most 200 characters. */
