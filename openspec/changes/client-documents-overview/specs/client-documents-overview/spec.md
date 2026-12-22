@@ -64,3 +64,26 @@ conduction/PtDocuments ('Facturen').
 - GIVEN Gemeente Zuiddrecht has invoices 2026-118 of EUR 4.840 (open) and 2026-107 (paid)
 - WHEN Fatima opens Documenten
 - THEN the 'Facturen' card lists 2026-118 first with EUR 4.840,00 and its status, then 2026-107
+
+### Requirement: The table may search its documents (REQ-CDO-005)
+
+A placement of the own-record list MAY set `search: true`. With it, and once the table holds a row,
+a labelled search field MUST stand above the table, and the table MUST keep only the rows whose
+title, note, folder or status holds every word typed, ignoring case and accents, among the newest
+rows the table can show (at most 50). An empty search MUST keep every row. A search that matches
+nothing MUST say so in its own sentence and MUST NOT show the empty table's sentence or action. The
+count in the line under the heading MUST stay the count of all documents. Without `search` no field
+is drawn. Board: conduction/PtDocuments ('Zoek in documenten').
+
+#### Scenario: A search keeps the documents that hold every word
+@e2e exclude render check in the conduction demo first; the unit specs cover the search
+- GIVEN Gemeente Zuiddrecht has contract CON-2024-018 and invoices 2026-118 (open) and 2026-107 (paid)
+- WHEN Fatima types "factuur betaald" in 'Zoek in documenten'
+- THEN only invoice 2026-107 is listed
+- AND the line under the heading still reads '3 documenten, nieuwste eerst'
+
+#### Scenario: A search without a match says so
+@e2e exclude render check in the conduction demo first; the unit specs cover the search
+- GIVEN the same documents
+- WHEN Fatima types "offerte"
+- THEN the card says 'Geen documenten gevonden met deze zoekterm.' and offers no ticket

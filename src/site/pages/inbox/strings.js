@@ -183,6 +183,9 @@ export default {
 		'Mark all as read': 'Alles als gelezen markeren',
 		'Your answer has been sent.': 'Uw antwoord is verstuurd.',
 		'Filter messages': 'Berichten filteren',
+		'Search messages': 'Zoek in berichten',
+		'No messages match your search.':
+			'Geen berichten gevonden met deze zoekterm.',
 		'Back to messages': 'Terug naar berichten',
 		'Earlier in this conversation': 'Eerder in dit gesprek',
 		Reply: 'Reageren',
@@ -374,6 +377,8 @@ export default {
 		'Mark all as read': 'Mark all as read',
 		'Your answer has been sent.': 'Your answer has been sent.',
 		'Filter messages': 'Filter messages',
+		'Search messages': 'Search messages',
+		'No messages match your search.': 'No messages match your search.',
 		'Back to messages': 'Back to messages',
 		'Earlier in this conversation': 'Earlier in this conversation',
 		Reply: 'Reply',

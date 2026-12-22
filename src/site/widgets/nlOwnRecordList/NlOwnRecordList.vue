@@ -24,6 +24,23 @@
 				data-testid="nl-own-record-list-lede">
 				{{ shownLede }}
 			</p>
+			<label
+				v-if="search && allRows.length > 0"
+				class="nl-own-record-list__search"
+				data-testid="nl-own-record-list-search">
+				<span class="sr-only">{{ tr('Search documents') }}</span>
+				<input
+					v-model="query"
+					type="search"
+					class="utrecht-textbox nl-own-record-list__search-field"
+					:placeholder="tr('Search documents')" />
+			</label>
+			<p
+				v-if="allRows.length > 0 && rows.length === 0"
+				class="utrecht-paragraph"
+				data-testid="nl-own-record-list-no-match">
+				{{ tr('No documents match your search.') }}
+			</p>
 			<table
 				v-if="rows.length > 0"
 				class="utrecht-table nl-own-record-list__table">
@@ -96,7 +113,7 @@
 				{{ tr('Not available right now.') }}
 			</p>
 			<div
-				v-else-if="!loading"
+				v-else-if="!loading && allRows.length === 0"
 				class="nl-own-record-list__empty"
 				data-testid="nl-own-record-list-none">
 				<p class="utrecht-paragraph">
@@ -127,6 +144,8 @@ import {
 	hasAmounts,
 	recordCount,
 	recordRows,
+	rowLimit,
+	rowsMatching,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -152,6 +171,8 @@ export default {
 		emptyAction: { type: Object, default: null },
 		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
 		sources: { type: Array, default: () => [] },
+		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
+		search: { type: Boolean, default: false },
 		/** How many rows, at most. */
 		limit: { type: [Number, String], default: 50 },
 		/** The shell's signed-in data; handed down by the grid, never authored. */
@@ -165,7 +186,7 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false }
+		return { store: {}, loading: false, failed: false, query: '' }
 	},
 
 	computed: {
@@ -198,12 +219,21 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			return recordRows(
-				this.ownSources,
-				this.store,
-				this.pageLocale,
-				this.limit,
+			if (!this.search) {
+				return this.allRows.slice(0, rowLimit(this.limit))
+			}
+			return rowsMatching(this.allRows, this.query).slice(
+				0,
+				rowLimit(this.limit),
 			)
+		},
+
+		/**
+		 * @return {Array<object>} Every row the sources hold, newest first, before the search and the limit.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+		 */
+		allRows() {
+			return recordRows(this.ownSources, this.store, this.pageLocale)
 		},
 
 		/**
