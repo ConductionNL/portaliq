@@ -67,3 +67,8 @@ test('a head with one badgeField keeps its one chip', () => {
 test('the ticket list draws no hint', () => {
 	assert.equal(head.hint, false)
 })
+
+test('the ticket head names no reference beside its chips: the trail already ends in it (board conduction/PtTicket)', () => {
+	assert.equal(head.meta ?? '', '')
+	assert.equal(head.trailCurrent, '{reference}')
+})

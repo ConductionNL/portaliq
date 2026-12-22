@@ -68,6 +68,57 @@ export default {
 	border-block-end: 1px solid var(--utrecht-color-grey-90, #e6e6e6);
 }
 
+/* Rows: a set may draw the facts as its boards do (record-rows-tokens, board
+   conduction/PtTicket "Details": a 120px label column, rows 10 apart with 12
+   between label and value, no rule, the label 11px mono in capitals with
+   0.88px between letters, the value 14px of weight 500). Without the tokens
+   the rows keep the look above. */
+.pq-description-list:not(.pq-description-list--pairs) {
+	.pq-description-list__item {
+		grid-template-columns:
+			minmax(
+				var(--nldesign-website-record-rows-key-min-width, 8rem),
+				var(--nldesign-website-record-rows-key-max-width, 1fr)
+			)
+			minmax(0, 2fr);
+		gap: var(
+			--nldesign-website-record-rows-gap,
+			var(--utrecht-space-inline-md, 1rem)
+		);
+		padding-block: var(
+			--nldesign-website-record-rows-padding-block,
+			var(--utrecht-space-block-sm, 0.5rem)
+		);
+		border-block-end-width: var(--nldesign-website-record-rows-rule-width, 1px);
+	}
+
+	.pq-description-list__key {
+		font-family: var(--nldesign-website-record-rows-key-font-family, inherit);
+		font-size: var(--nldesign-website-record-rows-key-font-size, inherit);
+		text-transform: var(--nldesign-website-record-rows-key-text-transform, none);
+		letter-spacing: var(
+			--nldesign-website-record-rows-key-letter-spacing,
+			normal
+		);
+		font-weight: var(
+			--nldesign-website-record-rows-key-font-weight,
+			var(--utrecht-data-list-item-key-font-weight, bold)
+		);
+		color: var(
+			--nldesign-website-record-rows-key-color,
+			var(
+				--utrecht-data-list-item-key-color,
+				var(--utrecht-document-color, inherit)
+			)
+		);
+	}
+
+	.pq-description-list__value {
+		font-size: var(--nldesign-website-record-rows-value-font-size, inherit);
+		font-weight: var(--nldesign-website-record-rows-value-font-weight, inherit);
+	}
+}
+
 /* Pairs: the label small over its value, two to a row, a light rule under
    each fact (detail-facts-as-pairs, board kvk/PtStatus: 16 under the
    heading, rows 12 apart, 10 above each rule of #efefef, label 13 over a
