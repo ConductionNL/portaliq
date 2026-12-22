@@ -171,8 +171,10 @@ class PortalOverviewFigures {
 	 * @param mixed $source The figure's `source`.
 	 *
 	 * @return array<string, mixed>|null The source.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
-	private function source(mixed $source): ?array {
+	public function source(mixed $source): ?array {
 		if (is_array($source) === false) {
 			return null;
 		}
