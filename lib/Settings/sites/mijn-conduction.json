@@ -2097,6 +2097,36 @@
 							"en": "Closed"
 						}
 					},
+					"category": {
+						"opencatalogi": {
+							"nl": "OpenCatalogi",
+							"en": "OpenCatalogi"
+						},
+						"openregister": {
+							"nl": "OpenRegister",
+							"en": "OpenRegister"
+						},
+						"integriq": {
+							"nl": "Integriq",
+							"en": "Integriq"
+						},
+						"dossiq": {
+							"nl": "Dossiq",
+							"en": "Dossiq"
+						},
+						"filinq": {
+							"nl": "Filinq",
+							"en": "Filinq"
+						},
+						"thematiq": {
+							"nl": "Thematiq",
+							"en": "Thematiq"
+						},
+						"omgeving": {
+							"nl": "Omgeving",
+							"en": "Environment"
+						}
+					},
 					"priority": {
 						"urgent": "P1",
 						"high": "P2",
