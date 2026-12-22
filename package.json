@@ -121,6 +121,7 @@
     "check:password-reset-link": "node --test tests/password-reset-link.spec.mjs",
     "check:no-translate": "node --test tests/no-translate.spec.mjs",
     "check:admin-entry-catalogue": "node --test tests/admin-entry-library-catalogue.spec.mjs",
+    "check:when-library-translated": "node --test tests/when-library-translated.spec.mjs",
     "check:site-inbox-fields": "node --test tests/site-inbox-fields.spec.mjs",
     "check:news-choice": "node --test tests/news-choice.spec.mjs",
     "check:site-today-line": "node --test tests/site-today-line.spec.mjs",
