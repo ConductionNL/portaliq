@@ -284,6 +284,23 @@ export function startRedirect(site, route) {
 }
 
 /**
+ * Whether a route opens on the signed-in overview (`/mijn` itself), also
+ * when it gets there through the start redirect of a portal without a public
+ * start. The shell then loads the overview's module beside the account reads
+ * instead of after them, so the first signed-in frame waits on one read tier
+ * less.
+ *
+ * @param {object|null} site The site shell.
+ * @param {string} route The route on screen.
+ * @return {boolean} True when the route lands on the overview.
+ *
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+ */
+export function opensOnOverview(site, route) {
+	return (startRedirect(site, route) || route) === ACCOUNT_ROUTE
+}
+
+/**
  * Whether a move to an own-area route keeps the bare address in the address
  * bar: a portal without a public start (`startsInOwnArea` or `closed`) shows
  * its sign-in, and once signed in its overview, at its root itself, so the

@@ -738,6 +738,7 @@ import {
 	accountRedirect,
 	keepsStartAddress,
 	loggedInAs,
+	opensOnOverview,
 	pillLabel,
 	startRedirect,
 } from './lib/accountArea.js'
@@ -923,6 +924,20 @@ function preloadClosedSignIn() {
 }
 
 const AccountArea = defineAsyncComponent(loadAccountArea)
+
+/**
+ * Start loading the signed-in overview's module (`/mijn` itself). The area
+ * imports the same module once it mounts; started at the session, it loads
+ * beside the account reads instead of after them. A failure is the area's to
+ * show when it imports it itself.
+ *
+ * @return {void}
+ *
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+ */
+function preloadOverview() {
+	import('./components/mijn/MijnHome.vue').catch(() => undefined)
+}
 
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
@@ -2842,6 +2857,11 @@ export default {
 				?? fetchSession(authBaseFrom(resolveApiBase())))
 			this.sessionRead = null
 			if (session) {
+				// The overview's module loads beside the account, not after it
+				// (portal-signed-in-load).
+				if (opensOnOverview(this.site, this.route)) {
+					preloadOverview()
+				}
 				// Everything a session shows reads through the portal API, so it
 				// is in before the session is (portalApiLoader.js).
 				await this.portalApiReady()
