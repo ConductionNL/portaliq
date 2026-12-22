@@ -10,24 +10,62 @@
  * `{all}` (the rows it holds for its tab, search and filters) filled, and the
  * total of the sum field over those held rows as an amount in euros. A part without words
  * or without a number to add is empty, so the line never shows a guess.
+ * `{year}` in the sentence or the total's label is the year of the newest
+ * value of the foot's `yearField` ("7 van 10 facturen in 2026", "Totaal 2026").
  *
- * @param {{sentence: string, sumLabel: string, sumField: string}|null} foot The block's foot (footIn).
+ * @param {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} foot The block's foot (footIn).
  * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The rows shown, the rows held and the page language.
  * @return {{sentence: string, sumLabel: string, total: string}} The parts of the line: the sentence, the total's label and the total.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footLine(foot, { shown, all, locale }) {
 	if (!(foot instanceof Object)) {
 		return { sentence: '', sumLabel: '', total: '' }
 	}
 	const held = listOf(all)
-	const counts = { count: listOf(shown).length, all: held.length }
+	const counts = countsOf(foot, { shown, held })
 	const total = totalOf(foot, { rows: held, locale })
 	return {
 		sentence: filled(String(foot.sentence ?? ''), counts),
-		sumLabel: total === '' ? '' : String(foot.sumLabel ?? ''),
+		sumLabel: total === '' ? '' : filled(String(foot.sumLabel ?? ''), counts),
 		total,
 	}
+}
+
+/**
+ * The numbers a foot's words name: the rows shown, the rows held and their year.
+ *
+ * @param {{yearField?: string}} foot The block's foot.
+ * @param {{shown: unknown, held: Array<object>}} rows The rows shown and the rows held.
+ * @return {{count: number, all: number, year: string}} The numbers.
+ */
+function countsOf(foot, { shown, held }) {
+	return {
+		count: listOf(shown).length,
+		all: held.length,
+		year: yearOf(foot, held),
+	}
+}
+
+/**
+ * The year the held rows belong to, for `{year}`: the year of the newest
+ * value of the foot's year field (a date such as "2026-03-01"), else ''.
+ *
+ * @param {{yearField?: string}} foot The block's foot.
+ * @param {Array<object>} rows The held rows.
+ * @return {string} Such as "2026", or ''.
+ * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ */
+function yearOf(foot, rows) {
+	if (typeof foot.yearField !== 'string' || foot.yearField === '') {
+		return ''
+	}
+	const years = rows
+		.map((row) => /^(\d{4})-\d{2}/.exec(String(row?.[foot.yearField] ?? '')))
+		.filter((match) => match !== null)
+		.map((match) => match[1])
+	return years.length === 0 ? '' : years.sort()[years.length - 1]
 }
 
 /**
@@ -41,14 +79,20 @@ function listOf(rows) {
 }
 
 /**
- * A sentence with `{count}` and `{all}` filled.
+ * A sentence with `{count}`, `{all}` and `{year}` filled. Words that ask for
+ * a year no row gives are left out whole, so they never read "facturen in".
  *
  * @param {string} sentence The sentence.
- * @param {{count: number, all: number}} counts The numbers.
- * @return {string} The sentence.
+ * @param {{count: number, all: number, year: string}} counts The numbers.
+ * @return {string} The sentence, or ''.
  */
 function filled(sentence, counts) {
+	if (sentence.includes('{year}') && counts.year === '') {
+		return ''
+	}
 	return sentence
+		.split('{year}')
+		.join(counts.year)
 		.split('{count}')
 		.join(String(counts.count))
 		.split('{all}')

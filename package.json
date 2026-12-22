@@ -50,6 +50,7 @@
     "check:list-status-words": "node --test tests/list-status-words.spec.mjs",
     "check:own-record-list": "node --test tests/own-record-list.spec.mjs",
     "check:table-own-columns": "node --test tests/table-own-columns.spec.mjs",
+    "check:table-open-column": "node --test tests/table-open-column.spec.mjs",
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
@@ -70,6 +71,7 @@
     "check:tabs-counted-line": "node --test tests/tabs-counted-line.spec.mjs",
     "check:table-foot-line": "node --test tests/table-foot-line.spec.mjs",
     "check:foot-total-said-once": "node --test tests/foot-total-said-once.spec.mjs",
+    "check:foot-line-year": "node --test tests/foot-line-year.spec.mjs",
     "check:table-amounts-right": "node --test tests/table-amounts-right.spec.mjs",
     "check:table-badge-fill": "node --test tests/table-badge-fill.spec.mjs",
     "check:figure-state-from-value": "node --test tests/figure-state-from-value.spec.mjs",
@@ -422,7 +424,7 @@
     "check:last-update-column": "node --test tests/last-update-column.spec.mjs",
     "check:own-maintenance": "node --test tests/own-maintenance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs",
-    "check:table-open-column": "node --test tests/table-open-column.spec.mjs",
+    "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs"
   },
   "browserslist": [

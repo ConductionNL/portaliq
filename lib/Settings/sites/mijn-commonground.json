@@ -1087,7 +1087,14 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen"
+						"extendHref": "/bestellen",
+						"link": {
+							"label": "Uitbreiden",
+							"labels": {
+								"en": "Extend"
+							},
+							"href": "/bestellen"
+						}
 					}
 				}
 			},
@@ -1221,8 +1228,23 @@
 									"en": "Since"
 								},
 								"render": "date"
+							},
+							{
+								"field": "processingAgreementSignedOn",
+								"label": "Verwerkersovereenkomst",
+								"labels": {
+									"en": "Processing agreement"
+								},
+								"render": "date"
 							}
-						]
+						],
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						}
 					}
 				}
 			},
@@ -1510,16 +1532,24 @@
 					}
 				],
 				"foot": {
-					"sentence": "{count} van {all} facturen",
+					"sentence": "{count} van {all} facturen in {year}",
 					"sentences": {
-						"en": "{count} of {all} invoices"
+						"en": "{count} of {all} invoices in {year}"
 					},
 					"sumField": "netAmount",
-					"sumLabel": "Totaal",
+					"sumLabel": "Totaal {year}",
 					"sumLabels": {
-						"en": "Total"
-					}
+						"en": "Total {year}"
+					},
+					"yearField": "invoiceDate"
 				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"hidden": true
 			}
 		],
 		"blockNotes": [
