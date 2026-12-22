@@ -185,6 +185,8 @@
 								|| column.render === 'datetime',
 							'utrecht-table__cell--numeric-column utrecht-table__cell--numeric-data':
 								isAmount(column),
+							'pq-collection-table__cell--strong':
+								column.emphasis === 'strong',
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"

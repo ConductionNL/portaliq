@@ -922,7 +922,7 @@ export function blockColumnsIn(raw, locale = '') {
  *
  * @param {unknown} item The stored column.
  * @param {string} locale The page language.
- * @return {object|null} `{field, label?, render?, itemField?}`.
+ * @return {object|null} `{field, label?, render?, itemField?, emphasis?}`.
  */
 function ownColumnOf(item, locale) {
 	if (!isPlainObject(item) || typeof item.field !== 'string') {
@@ -941,6 +941,10 @@ function ownColumnOf(item, locale) {
 		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(item.itemField)
 	) {
 		column.itemField = item.itemField
+	}
+	// Board commonground/PtInvoices: Periode and Bedrag stand out in bold.
+	if (item.emphasis === 'strong') {
+		column.emphasis = 'strong'
 	}
 	return withOpenWord(column, ownColumnWord(item, locale))
 }
