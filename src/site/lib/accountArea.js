@@ -301,6 +301,23 @@ export function opensOnOverview(site, route) {
 }
 
 /**
+ * Whether the portal's declared overview places a live widget block, so the
+ * shell also loads the widget module beside the account reads instead of
+ * after the overview mounts. Anything but an array of blocks places none.
+ *
+ * @param {object|null} site The site shell.
+ * @return {boolean} True when a block of the overview is a widget.
+ *
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+ */
+export function overviewPlacesWidget(site) {
+	const overview = site?.overview
+	return (
+		Array.isArray(overview) && overview.some((block) => block?.type === 'widget')
+	)
+}
+
+/**
  * Whether a move to an own-area route keeps the bare address in the address
  * bar: a portal without a public start (`startsInOwnArea` or `closed`) shows
  * its sign-in, and once signed in its overview, at its root itself, so the

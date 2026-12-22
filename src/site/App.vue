@@ -324,6 +324,7 @@
 							:entry="accountEntry"
 							:contributions="account.contributions"
 							:api="api"
+							:takeTasks="takeOverviewTasks"
 							:signInRoutes="signInRoutes"
 							:ways="waysIn"
 							:waysT="waysInT"
@@ -739,6 +740,7 @@ import {
 	keepsStartAddress,
 	loggedInAs,
 	opensOnOverview,
+	overviewPlacesWidget,
 	pillLabel,
 	startRedirect,
 } from './lib/accountArea.js'
@@ -882,6 +884,7 @@ function bootState() {
 		sessionKnown: false,
 		bootSettled: false,
 		sessionRead: null,
+		overviewTasksRead: null,
 		skippedSignedOut: false,
 	}
 }
@@ -925,17 +928,24 @@ function preloadClosedSignIn() {
 const AccountArea = defineAsyncComponent(loadAccountArea)
 
 /**
- * Start loading the signed-in overview's module (`/mijn` itself). The area
- * imports the same module once it mounts; started at the session, it loads
- * beside the account reads instead of after them. A failure is the area's to
- * show when it imports it itself.
+ * Start loading the signed-in overview's modules (`/mijn` itself): the
+ * overview, the block page it draws its blocks with and, when the portal's
+ * overview places one, the live widget. The overview imports the same
+ * modules once it mounts; started at the session, they load beside the
+ * account reads instead of one tier after another. A failure is the
+ * overview's to show when it imports them itself.
  *
+ * @param {object|null} site The site shell.
  * @return {void}
  *
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
  */
-function preloadOverview() {
+function preloadOverview(site) {
 	import('./components/mijn/MijnHome.vue').catch(() => undefined)
+	import('./pages/collections/ContributionPage.vue').catch(() => undefined)
+	if (overviewPlacesWidget(site)) {
+		import('./pages/collections/GridFreeWidget.vue').catch(() => undefined)
+	}
 }
 
 // The acting-for chooser in the header, only for a portal that puts it there
@@ -2857,18 +2867,40 @@ export default {
 			if (session) {
 				// The overview's module loads beside the account, not after it
 				// (portal-signed-in-load).
-				if (opensOnOverview(this.site, this.route)) {
-					preloadOverview()
+				const onOverview = opensOnOverview(this.site, this.route)
+				if (onOverview) {
+					preloadOverview(this.site)
 				}
 				// Everything a session shows reads through the portal API, so it
 				// is in before the session is (portalApiLoader.js).
-				await this.portalApiReady()
+				const api = await this.portalApiReady()
+				// The overview's open tasks are read beside the account, not
+				// after the overview mounts; it takes this read once.
+				this.overviewTasksRead =
+					onOverview && typeof api?.fetchTasks === 'function'
+						? api.fetchTasks().catch(() => null)
+						: null
 			}
 			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
 			this.applyDocumentTitle()
+		},
+
+		/**
+		 * The open tasks read at the session for the overview, handed out
+		 * once: the overview that mounts first takes it, a later visit to the
+		 * overview reads its tasks afresh. Null when none was started.
+		 *
+		 * @return {Promise<object|null>|null} The read, or null.
+		 *
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+		 */
+		takeOverviewTasks() {
+			const read = this.overviewTasksRead
+			this.overviewTasksRead = null
+			return read
 		},
 
 		/**
@@ -3239,6 +3271,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		forgetAccount() {
+			this.overviewTasksRead = null
 			this.account = {
 				loading: false,
 				contributions: null,
