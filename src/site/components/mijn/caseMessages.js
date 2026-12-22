@@ -88,7 +88,7 @@ export function writerOf(message, tr) {
  * The cta block that opens the ask action for the open record, or null
  * when the messages block names none.
  *
- * @param {object} block The messages block: `askAction?`, `askLabel?`.
+ * @param {object} block The messages block: `askAction?`, `askLabel?`, `askForm?`.
  * @param {(key: string) => string} tr The translator.
  * @return {object|null}
  * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
@@ -102,6 +102,8 @@ export function askBlockOf(block, tr) {
 		action: block.askAction,
 		withRecord: true,
 		label: block.askLabel || tr('Ask a question about this case'),
+		// The reply form in the portal's own words (blockLayout `askForm`).
+		...(block.askForm ? { form: block.askForm } : {}),
 		// The form stays open under the messages (blockLayout `askOpen`).
 		...(block.askOpen === true ? { open: true } : {}),
 	}

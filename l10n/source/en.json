@@ -4794,7 +4794,9 @@
         "The field of that row whose word the chip shows.": "The field of that row whose word the chip shows.",
         "Word": "Word",
         "For an open column: the word every row draws.": "For an open column: the word every row draws.",
-        "For an open column: the word per language code.": "For an open column: the word per language code."
+        "For an open column: the word per language code.": "For an open column: the word per language code.",
+        "Ask form": "Ask form",
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

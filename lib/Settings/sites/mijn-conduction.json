@@ -1342,6 +1342,16 @@
 				"askLabels": {
 					"en": "Your reply"
 				},
+				"askForm": {
+					"fields": {
+						"description": {
+							"placeholder": "Schrijf je antwoord. Je behandelaar leest het in het ticket.",
+							"placeholders": {
+								"en": "Write your answer. Your handler reads it in the ticket."
+							}
+						}
+					}
+				},
 				"place": "main"
 			},
 			{
