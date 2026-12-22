@@ -3621,7 +3621,7 @@ page stays generic.
 - **GIVEN** the note names `app` planninq
 - **WHEN** another app contributes a collection `clientInstallations`
 - **THEN** no note is drawn under that block
-- @e2e exclude covered by tests/block-notes.spec.mjs 'another app or another block gets no note' (node)
+- @e2e exclude covered by tests/block-notes.spec.mjs 'another app or another block gets no note' (node --test, run by check:block-notes; mutation-checked)
 
 #### Scenario: A portal without notes
 - **GIVEN** a portal without `blockNotes`
@@ -3786,7 +3786,6 @@ gegevens") names the person.
 #### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
-- @e2e exclude covered by tests/block-notes.spec.mjs 'the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en' (node)
 
 ### Requirement: A side-column note may name whom the person acts for
 
@@ -3983,6 +3982,7 @@ condition narrows what the block draws, never what the subject may read.
 - **GIVEN** planninq's `clientVisits` block over Wilma Brands' appointments with `rowsWhen: {field: status, in: [open, in_progress]}`, sorted by start date and `limit: 1`
 - **WHEN** her project page renders, with the survey and both mounting days done and the commissioning today open
 - **THEN** the block shows the commissioning only
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the next visit block shows the open commissioning only, not the visits already made' (node --test, run by check:site-school-displays; mutation-checked)
 
 ### Requirement: A dated row's sentence writes a list as words
 
@@ -4168,6 +4168,7 @@ A collection MAY declare `openedAtField`, the name of a date-time field the coll
 - WHEN Ahmed Benali opens the quote in Mijn Zuidwaard
 - THEN the quote's `openedAt` holds that moment, and the lead page in Pipelinq reads "door de klant geopend op ...", as boards zuidwaard/PqLead and PtQuoteAccept
 - AND a second open leaves the first moment
+- @e2e exclude covered by FirstOpenMarkTest::testFirstOpenWritesTheMomentThroughTheScopedWriter and FirstOpenMarkTest::testAStoredMomentIsNeverMoved (phpunit); the lead page wording in Pipelinq is pipelinq's own
 
 ### Requirement: A contributed page may add its blocks to the details page
 
@@ -4779,7 +4780,6 @@ keys SHALL draw every step, as before.
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN every step of the case type is drawn, without a count line
-- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws every step, without a count line' (node)
 
 ### Requirement: A record card's head takes the set's head type
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), the head's status badge, title line height,
@@ -4884,7 +4884,6 @@ dropped. A tasks block without these keys SHALL draw its action rows, as before.
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN the tasks block draws its action rows, as before
-- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws its task action rows, not a checklist' (node)
 
 ### Requirement: A side-column note may show a person
 A portal's `blockNotes` entry MAY set `display: 'person'`. Filled from the open record, its first line with ` | `
@@ -4913,7 +4912,6 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 - GIVEN zuiddrecht's portal, whose notes set neither key
 - WHEN a resident opens a case
 - THEN its notes draw as before
-- @e2e exclude covered by tests/block-note-person.spec.mjs 'Mijn KVK shows who handles the case as a person with a question button' (node: the other portal's site file places no person note)
 
 ### Requirement: A note figure may draw as a line with a bar of the term
 A portal's `blockNotes` entry filled from the record MAY set `figureDisplay: 'bar'`. The site SHALL then draw the
@@ -4951,7 +4949,6 @@ type `omit` SHALL be dropped. A detail block without `omit` SHALL show every fie
 - GIVEN zuiddrecht's portal, whose layout sets no `omit`
 - WHEN a resident opens a case
 - THEN the detail block shows every field, as before
-- @e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard shows every detail field' (node)
 
 ### Requirement: A note's button in a record card keeps the note's height
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), a note's action button SHALL take
@@ -5111,7 +5108,7 @@ without a name SHALL draw nothing.
 - **GIVEN** the same column
 - **WHEN** a row has no handler
 - **THEN** the cell is empty
-- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell draws the initials beside the name, hidden from assistive technology' (node)
+- @e2e exclude covered by tests/user-render.spec.mjs 'a user cell without a handler is empty: no mark, no person' (node --test, run by check:specs)
 
 ### Requirement: A field config may read a moment as a date
 
@@ -5124,6 +5121,7 @@ the contribution normaliser SHALL keep the format.
 - **GIVEN** `clientRequests` declares `fieldConfigs.firstResponseAt: {label: "Eerste antwoord", format: "date"}` and no column for it
 - **WHEN** a ticket with `firstResponseAt` `2026-12-02T11:30:00+00:00` opens
 - **THEN** its card reads "Eerste antwoord" over the date, not the ISO string
+- @e2e exclude covered by tests/collection-cells-columns-and-values.spec.mjs 'a field config date format with no column of its own reads as a date under its label' (node --test, run by check:specs)
 
 ### Requirement: A detail field may read as link rows
 

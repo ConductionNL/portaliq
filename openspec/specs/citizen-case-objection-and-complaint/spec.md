@@ -56,6 +56,7 @@ When `onCase.window` is declared, the action SHALL be open from the day after th
 - **GIVEN** a running case with no `decisionSentAt`
 - **WHEN** the resident opens the case page
 - **THEN** "Bezwaar maken" is not shown
+- @e2e exclude covered by CaseActionsResolverTest::testAnActionWhoseWindowHasNotStartedIsNotListed (phpunit)
 
 ### Requirement: An action whose window has not started is not listed
 

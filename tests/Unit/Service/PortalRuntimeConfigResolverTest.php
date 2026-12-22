@@ -95,6 +95,36 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 
 
 	/**
+	 * Two portals with different names and themes each get their own, and neither gets the shipped literal.
+	 *
+	 * @return void
+	 */
+	public function testTwoPortalsRenderWithDifferentIdentity(): void {
+		$resolver = $this->resolver(themeStylesheet: 'tokens/any');
+
+		$first = $resolver->runtimeConfigFor(
+			portal: ['slug' => 'alpha', 'title' => 'Gemeente Alpha', 'theme' => 'alpha-theme'],
+			orgValue: '',
+			locale: 'nl'
+		);
+		$second = $resolver->runtimeConfigFor(
+			portal: ['slug' => 'beta', 'title' => 'Gemeente Beta', 'theme' => 'beta-theme'],
+			orgValue: '',
+			locale: 'nl'
+		);
+
+		$this->assertSame('Gemeente Alpha', $first['organisationName']);
+		$this->assertSame('alpha-theme', $first['theme']);
+		$this->assertSame('Gemeente Beta', $second['organisationName']);
+		$this->assertSame('beta-theme', $second['theme']);
+		foreach ([$first, $second] as $config) {
+			$this->assertNotSame(self::NEUTRAL['organisationName'], $config['organisationName']);
+			$this->assertNotSame(self::NEUTRAL['theme'], $config['theme']);
+		}
+	}//end testTwoPortalsRenderWithDifferentIdentity()
+
+
+	/**
 	 * A portal with a blank title leaves the neutral name standing.
 	 *
 	 * An empty header is not more honest than a generic one, it is just

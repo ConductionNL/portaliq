@@ -61,6 +61,7 @@ SHALL NOT proxy or embed that form.
 - **GIVEN** the same external binding
 - **WHEN** the request page is rendered
 - **THEN** no request is made to the external host by the portal
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'an external form is read from the portal only: nothing is requested from the external host' (node --test, run by check:intake-entry; mutation-checked)
 
 ### Requirement: The applicant block is prefilled from the signed-in identity only (REQ-PIFO-003)
 

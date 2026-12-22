@@ -84,6 +84,7 @@ An instance administrator SHALL be able to revoke one portal session by its toke
 #### Scenario: From the session to its account
 - **WHEN** a clerk chooses "Naar het account" on a session row
 - **THEN** the account the session was issued for opens
+- @e2e exclude covered by tests/session-row-actions.spec.mjs 'the account link opens the account the session was issued for' (node --test, run by check:specs)
 
 ### Requirement: Staff send an invitation again (REQ-ISA-011)
 

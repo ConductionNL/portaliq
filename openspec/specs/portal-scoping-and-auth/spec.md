@@ -84,6 +84,7 @@ runtime configuration. A hard-coded default SHALL NOT be served.
 - **THEN** each response carries its own name and theme reference
 - **AND** neither carries the literal fallback the portal shipped before this
   change
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTwoPortalsRenderWithDifferentIdentity (phpunit)
 
 #### Scenario: A portal with no resolvable theme renders unstyled, not misbranded
 
@@ -164,6 +165,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** a portal permitting one origin
 - **WHEN** its page is served
 - **THEN** `frame-ancestors` names that origin and no other
+- @e2e exclude covered by PortalEmbedControllerTest::testOnlyTheDeclaredEmbedderMayFrameTheForm (phpunit)
 
 #### Scenario: The wildcard is gone
 

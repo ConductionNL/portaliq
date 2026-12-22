@@ -813,6 +813,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **WHEN** the subject invokes `requestRenewal` with a `contractId`, a `note` and a smuggled `subjectRef`
 - **THEN** Portaliq forwards only `contractId` and `note`, with its own server-derived `subjectRef` and `organisation` in the signed assertion (never the client value), to the declared endpoint, and the domain app's own bearer-guarded logic decides whether to act on it
 - **AND** the site shows the domain app's answer in a status region, or follows its redirect
+- @e2e exclude covered by ContributionControllerTest::testARenewalForwardsOnlyItsDeclaredFieldsAndNeverTheSmuggledSubject and ContributionControllerTest::testActionForwardsWithAssertionAndRelaysResponse (phpunit)
 
 #### Scenario: A subject cannot invoke an action outside their own contributions
 
@@ -1148,6 +1149,7 @@ declared, bearer-guarded endpoints.
 - **GIVEN** an authenticated supplier with `supplierRef = S1` in Organisation `O1`
 - **WHEN** Portaliq reads the `supplierContract` collection via OpenRegister
 - **THEN** only contracts where `supplierRef == S1` and `organisation == O1` are returned (subject and tenant isolation), and never another supplier's or another tenant's records
+- @e2e exclude covered by PortalObjectReaderTest::testASupplierSeesOnlyTheirOwnContractsInTheirOwnOrganisation (phpunit)
 
 ### Requirement: The portal MUST be organisation-agnostic and white-label
 
@@ -1160,6 +1162,7 @@ organisation-specific literals (no "municipality"/"gemeente").
 - **GIVEN** two Organisations `O1` and `O2` with different name/logo/theme
 - **WHEN** a supplier of each opens the same Portaliq build
 - **THEN** each sees their own Organisation's name, logo, and theme, from the runtime config, with no rebuild
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testTwoPortalsRenderWithDifferentIdentity and PortalRuntimeConfigResolverTest::testThePortalsLogoReachesTheConfig (phpunit)
 
 ### Requirement: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)
 
