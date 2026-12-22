@@ -89,7 +89,8 @@ class PortalBlockLayoutFieldWords {
 	}//end forWords()
 
 	/**
-	 * One field's label, labels per language and render, each only when usable.
+	 * One field's label, labels per language, render and the note under a
+	 * paused meter (`note`, `notes` per language), each only when usable.
 	 *
 	 * @param array<mixed> $own The field's words as stored.
 	 *
@@ -107,6 +108,16 @@ class PortalBlockLayoutFieldWords {
 		$labels = $this->perLanguage(texts: ($own['labels'] ?? null));
 		if ($labels !== []) {
 			$out['labels'] = $labels;
+		}
+
+		$note = $this->text(value: ($own['note'] ?? ''));
+		if ($note !== '') {
+			$out['note'] = $note;
+		}
+
+		$notes = $this->perLanguage(texts: ($own['notes'] ?? null));
+		if ($notes !== []) {
+			$out['notes'] = $notes;
 		}
 
 		$render = ($own['render'] ?? null);

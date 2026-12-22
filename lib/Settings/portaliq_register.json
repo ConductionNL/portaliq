@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.234.0"
+        "version": "0.236.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.234.0",
+                "version": "0.236.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.117.0",
+                "version": "0.119.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5705,7 +5705,19 @@
                                         "properties": {
                                             "label": {"type": "string", "maxLength": 120},
                                             "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}},
-                                            "render": {"type": "string", "enum": ["text", "date", "datetime", "moment"]}
+                                            "render": {"type": "string", "enum": ["text", "date", "datetime", "moment"]},
+                                            "note": {
+                                                "type": "string",
+                                                "maxLength": 120,
+                                                "description": "The sentence under this field's meter while it is paused, in the portal's own words (board conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.'). Unset, the site's default sentence stays."
+                                            },
+                                            "notes": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string",
+                                                    "maxLength": 120
+                                                }
+                                            }
                                         }
                                     },
                                     "example": {"occurredAt": {"label": "Gemeld", "labels": {"en": "Reported"}, "render": "moment"}}

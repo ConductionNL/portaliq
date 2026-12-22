@@ -96,6 +96,7 @@
 				<MeterValue
 					:value="detailRow[field.field]"
 					:label="field.label || ''"
+					:pausedNote="field.note || ''"
 					:locale="locale" />
 			</template>
 			<!-- A `links` field draws its rows, each a title over one line

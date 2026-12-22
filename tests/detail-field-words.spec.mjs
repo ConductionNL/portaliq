@@ -129,6 +129,50 @@ test('mijn-conduction ticket details read the reported moment and the app as the
 	const text = JSON.stringify(site)
 	assert.match(
 		text,
-		/"fieldWords":\{"category":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}\}/,
+		/"fieldWords":\{"category":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}/,
+	)
+})
+
+test('a meter field carries the portal sentence under a pause in the page language', () => {
+	const raw = {
+		agreement: {
+			note: 'De klok staat stil zolang het ticket op jou wacht.',
+			notes: { en: 'The clock stands still while the ticket waits on you.' },
+		},
+		status: { note: '   ' },
+	}
+	assert.deepEqual(fieldWordsIn(raw, 'nl'), {
+		agreement: { note: 'De klok staat stil zolang het ticket op jou wacht.' },
+	})
+	assert.deepEqual(fieldWordsIn(raw, 'en'), {
+		agreement: { note: 'The clock stands still while the ticket waits on you.' },
+	})
+	const [field] = fieldsWorded(
+		[{ field: 'agreement', label: 'Afspraak', render: 'meter' }],
+		{
+			agreement: {
+				note: 'De klok staat stil zolang het ticket op jou wacht.',
+			},
+		},
+	)
+	assert.equal(field.note, 'De klok staat stil zolang het ticket op jou wacht.')
+	assert.equal(field.render, 'meter')
+})
+
+test('the meter draws the portal sentence only while paused, and the detail card hands it over', () => {
+	const meter = read('src/site/components/collections/MeterValue.vue')
+	assert.match(meter, /pausedNote: \{ type: String, default: '' \}/)
+	assert.match(meter, /note !== '' && this\.pausedNote\.trim\(\) !== ''/)
+	assert.match(
+		read('src/site/components/collections/DetailCard.vue'),
+		/:pausedNote="field\.note \|\| ''"/,
+	)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const detail = site.portal.blockLayout.find(
+		(e) => e.type === 'detail' && e.collection === 'clientRequests',
+	)
+	assert.equal(
+		detail.fieldWords.agreement.note,
+		'De klok staat stil zolang het ticket op jou wacht.',
 	)
 })
