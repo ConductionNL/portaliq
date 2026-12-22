@@ -723,7 +723,9 @@ export default {
    --nldesign-website-note-aside-border-width, the edge in the panel colour. */
 .pq-block-note--aside {
 	margin: 0;
-	gap: 0.75rem;
+	/* A set may close the card up (board commonground/PtTickets: the three
+	   cards under the ticket box). */
+	gap: var(--nldesign-website-note-aside-gap, 0.75rem);
 	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
@@ -755,7 +757,7 @@ export default {
 }
 
 .pq-block-note--aside .pq-block-note__text {
-	font-size: inherit;
+	font-size: var(--nldesign-website-note-aside-text-font-size, inherit);
 	color: inherit;
 }
 

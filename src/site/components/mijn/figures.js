@@ -408,7 +408,7 @@ const STATE_TONES = ['ok', 'info', 'warn', 'bad']
  * @param {string} locale The page language.
  * @return {Array<{from: number|null, below: number|null, state: string, tone: string}>} The rules, in order.
  */
-function stateRulesIn(rules, locale) {
+export function stateRulesIn(rules, locale) {
 	return (Array.isArray(rules) ? rules : [])
 		.map((rule) => ({
 			from: finiteNumber(rule?.from),
@@ -457,7 +457,7 @@ export function figureAmountOf(source, rows) {
  * @param {number|null} amount The figure's number.
  * @return {object|null} The rule.
  */
-function stateRuleFor(rules, amount) {
+export function stateRuleFor(rules, amount) {
 	if (amount === null || !Array.isArray(rules)) {
 		return null
 	}
@@ -511,7 +511,7 @@ function figureKey(figure, i) {
  * @param {Array<object>} rows The source's rows.
  * @return {Array<object>} The matching rows.
  */
-function matchingRows(source, rows) {
+export function matchingRows(source, rows) {
 	if (!source.where) {
 		return rows
 	}

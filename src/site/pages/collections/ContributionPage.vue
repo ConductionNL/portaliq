@@ -405,6 +405,12 @@
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
 						:organisation="greetingOrganisation"
+						:api="api"
+						:contributions="
+							Array.isArray(contributions)
+								? contributions
+								: contributions?.contributions || []
+						"
 						:t="tr"
 						:locale="lang"
 						@navigate="$emit('navigate', $event)">
@@ -595,9 +601,15 @@
 								:data-testid="`contribution-page-tab-${tab.id}`"
 								@click="chooseTab(item, tab.id)">
 								{{ tab.label }}
-								<span class="pq-contribution-page__tab-count">{{
-									tab.count
-								}}</span>
+								<span
+									class="pq-contribution-page__tab-count"
+									:class="
+										tab.tone
+											? `pq-contribution-page__tab-count--${tab.tone}`
+											: ''
+									"
+									>{{ tab.count }}</span
+								>
 							</button>
 						</div>
 						<!-- The filters, the table and its pages share one card when
@@ -1247,6 +1259,30 @@
 				</template>
 			</div>
 		</PartsFrame>
+		<!-- The portal's notes in a row of cards under the page's blocks
+		     (`place: foot`, board commonground/PtTickets). -->
+		<div
+			v-if="footNotes.length"
+			class="pq-contribution-page__foot-notes"
+			data-testid="contribution-page-foot-notes">
+			<BlockNote
+				v-for="(note, n) in footNotes"
+				:key="`foot-note-${n}`"
+				:note="withOpenableAction(note)"
+				aside
+				:level="sectionLevel"
+				:actions="openableActions"
+				@navigate="$emit('navigate', $event)"
+				@action="openFromAction">
+				<GridFreeWidget
+					v-for="widget in note.widgets || []"
+					:key="widget.id"
+					:widget="widget"
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
+			</BlockNote>
+		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
 		<p
@@ -1320,11 +1356,11 @@ import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	asideNotesFor,
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
+	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
@@ -1842,49 +1878,19 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
-			const viewer = String(
-				this.session?.displayName || this.session?.name || '',
-			).trim()
-			// Whom the person acts for ("Machtigingen"), from the mandates the
-			// site learned at sign-in.
-			const mandates = (actingFor.mandates || []).map(
-				(mandate) => mandate?.label || '',
-			)
-			return (
-				asideNotesFor(
-					this.asideNoteSource,
-					{
-						app: this.currentContribution?.app || '',
-						blocks: this.visibleBlocks.map((item) => ({
-							type: item.block?.type || '',
-							collection:
-								item.collection?.id || item.block?.collection || '',
-						})),
-					},
-					this.lang,
-				)
-					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) =>
-						noteWithCounts(
-							note,
-							this.countedRowsOf(note),
-							new Date(),
-							this.lang,
-						),
-					)
-					.filter((note) => note !== null)
-					// A note filled from the open record: the term, who sees the case.
-					.map((note) =>
-						noteForRecord(note, this.activeRecord, {
-							locale: this.lang,
-							viewer,
-							mandates,
-							address: this.registeredAddress,
-							bsn: this.registeredBsn,
-						}),
-					)
-					.filter((note) => note !== null)
-			)
+			return this.notesFoundBy('aside')
+		},
+
+		/**
+		 * The portal's notes for the row of cards under the page's blocks
+		 * (`place: foot`, board commonground/PtTickets: "Storingen en
+		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 */
+		footNotes() {
+			return this.notesFoundBy('foot')
 		},
 
 		/**
@@ -2528,6 +2534,59 @@ export default {
 			if (button.route) {
 				this.$emit('navigate', button.route)
 			}
+		},
+
+		/**
+		 * The page's notes one finder picks (the side column or the row under
+		 * the page), for the blocks on screen, counted over their rows and
+		 * filled from the open record.
+		 *
+		 * @param {string} place `aside` for the side column, `foot` for the row under the page.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		notesFoundBy(place) {
+			const viewer = String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
+			// Whom the person acts for ("Machtigingen"), from the mandates the
+			// site learned at sign-in.
+			const mandates = (actingFor.mandates || []).map(
+				(mandate) => mandate?.label || '',
+			)
+			return (
+				notesAt(this.asideNoteSource, {
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection:
+							item.collection?.id || item.block?.collection || '',
+					})),
+					locale: this.lang,
+					place,
+				})
+					// A note counting the rows of its collection on the page ("Deze maand").
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
+					.filter((note) => note !== null)
+					// A note filled from the open record: the term, who sees the case.
+					.map((note) =>
+						noteForRecord(note, this.activeRecord, {
+							locale: this.lang,
+							viewer,
+							mandates,
+							address: this.registeredAddress,
+							bsn: this.registeredBsn,
+						}),
+					)
+					.filter((note) => note !== null)
+			)
 		},
 
 		/**
@@ -4363,9 +4422,12 @@ export default {
 }
 
 .pq-contribution-page__tab-count {
-	min-width: 24px;
-	padding: 0 8px;
-	border-radius: 999px;
+	min-width: var(--nldesign-website-tab-count-min-width, 24px);
+	padding: 0 var(--nldesign-website-tab-count-padding-inline, 8px);
+	border-radius: var(--nldesign-website-tab-count-border-radius, 999px);
+	/* A set may give the count its own shape (board commonground/PtTickets:
+	   the diamond). */
+	clip-path: var(--nldesign-website-tab-count-clip-path, none);
 	/* A set may tint the count (board conduction/PtTickets: primary light). */
 	background: var(
 		--nldesign-website-tab-count-background,
@@ -4374,8 +4436,33 @@ export default {
 	color: var(--nldesign-website-tab-count-color, inherit);
 	font-size: var(--nldesign-website-tab-count-font-size, 13px);
 	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
-	line-height: 22px;
+	line-height: var(--nldesign-website-tab-count-line-height, 22px);
 	text-align: center;
+}
+
+/* The open tab's count may stand out (board commonground/PtTickets: navy). */
+.pq-contribution-page__tab--active .pq-contribution-page__tab-count {
+	background: var(
+		--nldesign-website-tab-count-active-background,
+		var(
+			--nldesign-website-tab-count-background,
+			var(--utrecht-color-grey-90, #eef0f3)
+		)
+	);
+	color: var(
+		--nldesign-website-tab-count-active-color,
+		var(--nldesign-website-tab-count-color, inherit)
+	);
+}
+
+/* A tab whose count asks for attention (`tone: warning`, board
+   commonground/PtTickets "Wacht op jou": yellow). */
+.pq-contribution-page__tab-count--warning {
+	background: var(
+		--nldesign-website-tab-count-warning-background,
+		var(--nldesign-color-warning-background, #fff4d6)
+	);
+	color: var(--nldesign-website-tab-count-warning-color, inherit);
 }
 
 /* A text block that says where the record stands today wears that day's tone
@@ -4569,6 +4656,17 @@ export default {
 	gap: 12px;
 	margin: 0;
 	padding-block-start: 8px;
+}
+
+/* The portal's notes in a row of cards under the page's blocks
+   (board commonground/PtTickets): as many side by side as fit, one under
+   the other on a phone. */
+.pq-contribution-page__foot-notes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: var(--utrecht-space-block-md, 1rem);
+	align-items: stretch;
+	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
 }
 
 /* The head's buttons beside the titles, wrapping under them when narrow
