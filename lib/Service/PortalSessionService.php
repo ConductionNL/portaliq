@@ -272,11 +272,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		// (signin-eherkenning-branch D1); a malformed one is never signed.
 		$branchNumber = (new BranchNumber())->normalise(value: $branch);
 		$issued = $this->mintSession(
-			subjectRef: $subjectRef,
-			audience: $audience,
-			organisation: $organisation,
-			trust: $trust,
-			roles: $roles,
+			identity: ['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation],
+			claims: ['trust' => $trust, 'roles' => $roles],
 			authTime: null,
 			context: [
 				'number' => $branchNumber,
@@ -322,11 +319,9 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * Fails closed when no dedicated signing secret is configured yet — never
 	 * signs with a placeholder.
 	 *
-	 * @param string $subjectRef Server-derived subject reference.
-	 * @param string $audience External audience ("supplier"|"client").
-	 * @param string $organisation Tenant the session is scoped to.
-	 * @param string $trust Assurance level (e.g. "EH3").
-	 * @param array<int, string> $roles Roles carried in the session.
+	 * @param array{subjectRef: string, audience: string, organisation: string} $identity The server-derived subject
+	 *        reference, the external audience ("supplier"|"client") and the tenant the session is scoped to.
+	 * @param array{trust: string, roles: array<int, string>} $claims The assurance level (e.g. "EH3") and the roles carried.
 	 * @param int|null $authTime The ORIGIN login's unix timestamp to carry
 	 *                           forward unchanged (a refresh rotation); null
 	 *                           mints a fresh origin (a genuine new login).
@@ -342,15 +337,10 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T01
 	 */
-	private function mintSession(
-		string $subjectRef,
-		string $audience,
-		string $organisation,
-		string $trust,
-		array $roles,
-		?int $authTime,
-		array $context = [],
-	): ?array {
+	private function mintSession(array $identity, array $claims, ?int $authTime, array $context = []): ?array {
+		['subjectRef' => $subjectRef, 'audience' => $audience, 'organisation' => $organisation] = $identity;
+		['trust' => $trust, 'roles' => $roles] = $claims;
+
 		if ($this->jwt === null) {
 			$this->logger->warning('Portaliq: session issuance refused — no dedicated jwt_signing_secret configured');
 			return null;
@@ -382,22 +372,11 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			scopeField: '',
 			subjectRef: $subjectRef,
 			organisation: $organisation,
-			data: [
-				'subjectRef' => $subjectRef,
-				'audience' => $audience,
-				'organisation' => $organisation,
-				'jti' => $jti,
-				'trustLevel' => $trust,
-				'issuedAt' => $now->format(DATE_ATOM),
-				'expiresAt' => (new DateTimeImmutable('@' . $expiresAt))->format(DATE_ATOM),
-				'revoked' => false,
-				'authTime' => (new DateTimeImmutable('@' . $originAuthTime))->format(DATE_ATOM),
-				// The device it runs on, so the resident can tell her sessions
-				// apart on Mijn gegevens (sign-out-on-a-device).
-				'device' => (new DeviceLabel())->forUserAgent(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
-				// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
-				'way' => (string)($context['provider'] ?? ''),
-			]
+			data: $this->sessionRow(
+				identity: $identity + ['trust' => $trust, 'jti' => $jti],
+				times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime],
+				way: (string)($context['provider'] ?? '')
+			)
 		);
 
 		return [
@@ -408,6 +387,34 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			'idleTimeout' => $idleTimeout,
 		];
 	}//end mintSession()
+
+	/**
+	 * The stored row of a freshly minted session.
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string} $identity The subject, tenant and token id.
+	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
+	 * @param string $way The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sessionRow(array $identity, array $times, string $way): array {
+		$iso = static fn (int $timestamp): string => (new DateTimeImmutable('@' . $timestamp))->format(DATE_ATOM);
+
+		$who = array_intersect_key($identity, array_flip(['subjectRef', 'audience', 'organisation', 'jti']));
+
+		return $who + [
+			'trustLevel' => $identity['trust'],
+			'issuedAt' => $times['issuedAt'],
+			'expiresAt' => $iso($times['expiresAt']),
+			'revoked' => false,
+			'authTime' => $iso($times['authTime']),
+			// The device it runs on, so the resident can tell her sessions
+			// apart on Mijn gegevens (sign-out-on-a-device).
+			'device' => (new DeviceLabel())->forUserAgent(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
+			// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+			'way' => $way,
+		];
+	}//end sessionRow()
 
 	/**
 	 * Whether this instance may open the idle warning on request: app flag
@@ -756,11 +763,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		$identity = $this->identityOf(subject: $subject);
 
 		return $this->mintSession(
-			subjectRef: $identity['subjectRef'],
-			audience: $identity['audience'],
-			organisation: $identity['organisation'],
-			trust: (string)($subject['trust'] ?? ''),
-			roles: (array)($subject['roles'] ?? []),
+			identity: $identity,
+			claims: ['trust' => (string)($subject['trust'] ?? ''), 'roles' => (array)($subject['roles'] ?? [])],
 			authTime: (int)($subject['authTime'] ?? 0),
 			context: $context
 		);
