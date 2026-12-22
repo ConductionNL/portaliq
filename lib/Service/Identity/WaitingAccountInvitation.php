@@ -341,19 +341,31 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 		}
 
 		$this->attempts->clear(account: $account, accountId: $accountId);
-		// Who took over which waiting account, in which session, and when.
+		$this->recordTakeover(account: $account, waitingId: $waitingId, jti: $jti);
+
+		return self::CLAIMED;
+	}//end redeemLocked()
+
+	/**
+	 * Audit who took over which waiting account, in which session, and when.
+	 *
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $waitingId The waiting account taken over.
+	 * @param string               $jti       The session's token id.
+	 *
+	 * @return void
+	 */
+	private function recordTakeover(array $account, string $waitingId, string $jti): void {
 		$this->auditor->record(
 			verb: self::AUDIT_VERB,
 			subjectRef: (string)$account['subjectRef'],
-			organisation: $organisation,
+			organisation: (string)$account['organisation'],
 			register: self::REGISTER,
 			schema: self::SCHEMA,
 			id: $waitingId,
 			jti: $jti
 		);
-
-		return self::CLAIMED;
-	}//end redeemLocked()
+	}//end recordTakeover()
 
 	/**
 	 * The audience the session's own account holds now, or '' when it has
