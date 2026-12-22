@@ -15,11 +15,14 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const widget = read('src/site/widgets/nlOwnFacts/NlOwnFacts.vue')
 
 test('the facts widget draws the link beside its heading and follows it inside the site', () => {
-	assert.match(widget, /<div v-if="headLink" class="pq-facts__head">/)
-	assert.match(widget, /<h2 v-else-if="label" class="utrecht-heading-2">/)
-	assert.match(widget, /@click="follow\(\$event, headLink\)"/)
-	assert.match(widget, /return cardLink\(\s*this\.link,/)
+	// The heading and its link are the shared WidgetHeading (widget-head-link),
+	// which follows a path in the site without reloading the page.
+	const heading = read('src/site/widgets/WidgetHeading.vue')
+	assert.match(widget, /<WidgetHeading\s+:label="label"\s+:link="link"/)
+	assert.match(widget, /@navigate="\$emit\('navigate', \$event\)"/)
 	assert.match(widget, /link: \{ type: Object, default: null \}/)
+	assert.match(heading, /return cardLink\(this\.link, this\.language\)/)
+	assert.match(heading, /@click="follow"/)
 })
 
 test('the link is a path in the site in the page language, else none', () => {

@@ -20,6 +20,11 @@ export const metaOf = {
 	sampleContent: {
 		label: 'Je omgeving',
 		fields: [
+			{
+				name: 'link',
+				kind: 'json',
+				label: 'Link naast de kop (label, labels, href)',
+			},
 			{ field: 'url', label: 'Adres', link: 'Open de omgeving' },
 			{ field: 'nextcloudVersion', label: 'Nextcloud-versie' },
 		],

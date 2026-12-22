@@ -422,6 +422,7 @@
     "check:last-update-column": "node --test tests/last-update-column.spec.mjs",
     "check:own-maintenance": "node --test tests/own-maintenance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs",
+    "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
     "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs"
   },
   "browserslist": [

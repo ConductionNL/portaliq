@@ -1087,7 +1087,14 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen"
+						"extendHref": "/bestellen",
+						"link": {
+							"label": "Uitbreiden",
+							"labels": {
+								"en": "Extend"
+							},
+							"href": "/bestellen"
+						}
 					}
 				}
 			},
@@ -1221,8 +1228,23 @@
 									"en": "Since"
 								},
 								"render": "date"
+							},
+							{
+								"field": "processingAgreementSignedOn",
+								"label": "Verwerkersovereenkomst",
+								"labels": {
+									"en": "Processing agreement"
+								},
+								"render": "date"
 							}
-						]
+						],
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						}
 					}
 				}
 			},
