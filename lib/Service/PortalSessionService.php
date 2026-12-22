@@ -381,17 +381,10 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		);
 		$expiresAt = (int)($this->jwt->validate($token)['exp'] ?? 0);
 
-		$this->writer->createObject(
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			scopeField: '',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			data: $this->sessionRow(
-				identity: $identity + ['trust' => $trust, 'jti' => $jti],
-				times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime],
-				way: (string)($context['provider'] ?? '')
-			)
+		$this->storeSession(
+			identity: $identity + ['trust' => $trust, 'jti' => $jti],
+			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime],
+			way: (string)($context['provider'] ?? '')
 		);
 
 		return [
@@ -402,6 +395,26 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			'idleTimeout' => $idleTimeout,
 		];
 	}//end mintSession()
+
+	/**
+	 * Persist the row of a freshly minted session.
+	 *
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string} $identity The subject, tenant and token id.
+	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
+	 * @param string $way The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+	 *
+	 * @return void
+	 */
+	private function storeSession(array $identity, array $times, string $way): void {
+		$this->writer->createObject(
+			register: self::SESSION_REGISTER,
+			schema: self::SESSION_SCHEMA,
+			scopeField: '',
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
+			data: $this->sessionRow(identity: $identity, times: $times, way: $way)
+		);
+	}//end storeSession()
 
 	/**
 	 * The stored row of a freshly minted session.

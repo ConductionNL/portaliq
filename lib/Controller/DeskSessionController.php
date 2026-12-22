@@ -141,17 +141,28 @@ class DeskSessionController extends Controller {
 			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$target = '/apps/portaliq/site?portal=' . rawurlencode((string)($site['slug'] ?? ''));
-		if (self::isLocalPath(path: $returnTo) === true) {
-			$target = $returnTo;
-		}
-
 		// The bearer travels in the fragment, which never reaches a server or a log.
 		return new RedirectResponse(
-			$this->urlGenerator->getAbsoluteURL($target) . '#token=' . rawurlencode((string)$issued['token']),
+			$this->urlGenerator->getAbsoluteURL($this->landingPath(site: $site, returnTo: $returnTo)) . '#token=' . rawurlencode((string)$issued['token']),
 			Http::STATUS_FOUND
 		);
 	}//end start()
+
+	/**
+	 * Where the desk session lands: the local return address, else the portal's site.
+	 *
+	 * @param array<string, mixed> $site The resolved portal.
+	 * @param string $returnTo The requested return address.
+	 *
+	 * @return string
+	 */
+	private function landingPath(array $site, string $returnTo): string {
+		if (self::isLocalPath(path: $returnTo) === true) {
+			return $returnTo;
+		}
+
+		return '/apps/portaliq/site?portal=' . rawurlencode((string)($site['slug'] ?? ''));
+	}//end landingPath()
 
 	/**
 	 * Whether a return address is a path on this instance, not another host.
