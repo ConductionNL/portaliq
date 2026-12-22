@@ -80,6 +80,34 @@ class PortalBlockLayoutTabsTest extends TestCase {
 	}//end testTabsKeepTheirShape()
 
 	/**
+	 * A tab keeps `tone: warning` for its count (board commonground/PtTickets:
+	 * the yellow count of "Wacht op jou"); any other tone is left out.
+	 *
+	 * @return void
+	 */
+	public function testATabKeepsAWarningToneForItsCount(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'clientRequests',
+					'tabs'       => [
+						'field' => 'status',
+						'items' => [
+							['id' => 'waiting', 'label' => 'Wacht op jou', 'tone' => 'warning'],
+							['id' => 'open', 'label' => 'Open', 'tone' => 'loud'],
+						],
+					],
+				],
+			]
+		);
+
+		$items = $out[0]['tabs']['items'];
+		$this->assertSame(expected: 'warning', actual: $items[0]['tone']);
+		$this->assertArrayNotHasKey(key: 'tone', array: $items[1]);
+	}//end testATabKeepsAWarningToneForItsCount()
+
+	/**
 	 * Both client portals' ticket pages keep their tabs and their form behind 'Nieuw ticket'.
 	 *
 	 * @return void

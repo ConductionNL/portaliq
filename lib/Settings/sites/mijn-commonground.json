@@ -245,6 +245,21 @@
 			"--nldesign-website-overview-card-padding-inline": "24px",
 			"--nldesign-website-overview-card-heading-font-size": "20px",
 			"--nldesign-website-overview-card-heading-line-height": "24px",
+			"--nldesign-website-tab-count-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-tab-count-min-width": "22px",
+			"--nldesign-website-tab-count-padding-inline": "0px",
+			"--nldesign-website-tab-count-border-radius": "0px",
+			"--nldesign-website-tab-count-line-height": "22px",
+			"--nldesign-website-tab-count-font-size": "11px",
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-tab-count-background": "#e3e3e3",
+			"--nldesign-website-tab-count-color": "#143462",
+			"--nldesign-website-tab-count-active-background": "#143462",
+			"--nldesign-website-tab-count-active-color": "#ffffff",
+			"--nldesign-website-tab-count-warning-background": "#f6ad00",
+			"--nldesign-website-tab-count-warning-color": "#143462",
+			"--nldesign-website-note-aside-gap": "0.5rem",
+			"--nldesign-website-note-aside-text-font-size": "14px",
 			"--nldesign-website-collection-list-number-radius": "0",
 			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"
 		},
@@ -1270,7 +1285,8 @@
 							},
 							"in": [
 								"awaiting_customer"
-							]
+							],
+							"tone": "warning"
 						},
 						{
 							"id": "closed",
@@ -1294,7 +1310,8 @@
 					"placeholders": {
 						"en": "Search by number or subject"
 					}
-				}
+				},
+				"heading": false
 			},
 			{
 				"type": "action",
@@ -1631,22 +1648,7 @@
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
-				"place": "aside",
-				"display": "rows",
-				"title": "Reactietijden",
-				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
-				"translations": {
-					"en": {
-						"title": "Response times",
-						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
-					}
-				}
-			},
-			{
-				"app": "pipelinq",
-				"collection": "clientRequests",
-				"type": "collection",
-				"place": "aside",
+				"place": "foot",
 				"title": "Storingen en onderhoud",
 				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
 				"widget": [
@@ -1677,7 +1679,22 @@
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
-				"place": "aside",
+				"place": "foot",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "foot",
 				"title": "Zelf oplossen",
 				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
 				"translations": {

@@ -232,6 +232,29 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteForTheActionCardKeepsItsPlace()
 
 	/**
+	 * A note for the row of cards under the page keeps `place: foot` (board
+	 * commonground/PtTickets: three cards under the ticket box).
+	 *
+	 * @return void
+	 */
+	public function testANoteForTheRowUnderThePageKeepsItsPlace(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'        => 'pipelinq',
+					'collection' => 'clientRequests',
+					'place'      => 'foot',
+					'title'      => 'Zelf oplossen',
+					'text'       => 'Een app aan- of uitzetten.',
+				],
+			],
+		);
+
+		$this->assertSame(expected: 'foot', actual: $notes[0]['place']);
+		$this->assertSame(expected: 'Zelf oplossen', actual: $notes[0]['title']);
+	}//end testANoteForTheRowUnderThePageKeepsItsPlace()
+
+	/**
 	 * A person note keeps its display, and a label without a route names the
 	 * button that opens a call to action when the note names a well-formed
 	 * action (board kvk/PtStatus "Behandeld door").
@@ -425,6 +448,9 @@ class PortalBlockNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
+		// Mijn-commonground stands its three cards in a row under the list (board
+		// commonground/PtTickets, notes-in-a-row-under-the-page).
+		$places = ['mijn-conduction' => 'aside', 'mijn-commonground' => 'foot'];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -441,7 +467,7 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertCount(expectedCount: 3, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
-					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
+					expected: ['pipelinq', 'clientRequests', 'collection', $places[$site]],
 					actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
 					message: $site,
 				);
@@ -449,7 +475,8 @@ class PortalBlockNotesTest extends TestCase {
 				$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text'], message: $site);
 			}
 
-			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
+			$agreed = array_values(array_filter($notes, static fn (array $note): bool => $note['title'] === $agreements));
+			$this->assertSame(expected: 'rows', actual: ($agreed[0]['display'] ?? null), message: $site);
 			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
 			if ($site === 'mijn-commonground') {
 				$this->assertCount(expectedCount: 0, haystack: $outages, message: $site);

@@ -124,6 +124,8 @@ Every pull request triggers our automated quality pipeline. **All checks must pa
 | **JavaScript** | ESLint    | Enforces JS/Vue coding standards   |
 | **CSS**        | Stylelint | Enforces CSS/SCSS coding standards |
 
+`npm run check:specs` runs every `check:*` script in `package.json` (except the names in `scripts/spec-checks-exclude.txt`). A new check needs only its own `check:<name>` script. Never edit the `check:specs` line.
+
 ### Dependency Checks
 
 | Check                         | What It Does                                               |
