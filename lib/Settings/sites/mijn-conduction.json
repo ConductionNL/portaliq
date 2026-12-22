@@ -1657,6 +1657,36 @@
 					"description",
 					"customerMessage"
 				]
+			},
+			{
+				"type": "timeline",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Tijdlijn",
+				"labels": {
+					"en": "Timeline"
+				},
+				"oldestFirst": true,
+				"upcoming": [
+					{
+						"label": "Oplossing",
+						"labels": {
+							"en": "Solution"
+						}
+					},
+					{
+						"label": "Gesloten",
+						"labels": {
+							"en": "Closed"
+						}
+					}
+				],
+				"notYet": "nog niet",
+				"notYets": {
+					"en": "not yet"
+				},
+				"place": "aside"
 			}
 		],
 		"blockNotes": [

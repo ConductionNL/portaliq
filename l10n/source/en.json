@@ -1,6 +1,15 @@
 {
     "translations": {
         "Count tone": "Count tone",
+        "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.": "A messages block lists the conversation oldest first, so it reads from top to bottom with the reply form under it (board conduction/PtTicket). A timeline block draws what happened oldest first, as a lifecycle. Without it the newest stands on top.",
+        "A timeline block's steps still to come, drawn after what happened with `notYet` where their moment would stand (board conduction/PtTicket 'Tijdlijn': Oplossing, Gesloten). A step whose words are already among the entries is not drawn twice. Each `{label, labels?}`.": "A timeline block's steps still to come, drawn after what happened with `notYet` where their moment would stand (board conduction/PtTicket 'Tijdlijn': Oplossing, Gesloten). A step whose words are already among the entries is not drawn twice. Each `{label, labels?}`.",
+        "Not yet": "Not yet",
+        "Not yet per language": "Not yet per language",
+        "The not-yet word per language.": "The not-yet word per language.",
+        "The step in the portal's own words.": "The step in the portal's own words.",
+        "The step per language.": "The step per language.",
+        "The word where a timeline step still to come has no moment; per language in `notYets`.": "The word where a timeline step still to come has no moment; per language in `notYets`.",
+        "Upcoming steps": "Upcoming steps",
         "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets.": "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets.",
         "Chip": "Chip",
         "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.": "In the side column: a short word beside the title, read from a field of the visitor's own first row in a collection of an app (\"SLA Plus\" from stackiq clientEnvironments.supportTier). Names only; no chip draws while the row holds no word.",

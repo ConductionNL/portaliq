@@ -172,6 +172,10 @@ final class PortalBlockLayoutTyped {
 			return $this->conversation(entry: $entry);
 		}
 
+		if ($type === 'timeline') {
+			return $this->lifecycle(entry: $entry);
+		}
+
 		if ($type !== 'action') {
 			return [];
 		}
@@ -217,6 +221,58 @@ final class PortalBlockLayoutTyped {
 
 		return $out;
 	}//end conversation()
+
+	/**
+	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest
+	 * first (`oldestFirst`, kept only as true), the steps still to come after
+	 * what happened (`upcoming`, at most twelve `{label, labels?}`) and the word
+	 * where their moment would stand (`notYet`, `notYets` per language).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The oldestFirst, upcoming, notYet and notYets, each only when kept.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+	 */
+	private function lifecycle(array $entry): array {
+		$out = [];
+		if (($entry['oldestFirst'] ?? null) === true) {
+			$out['oldestFirst'] = true;
+		}
+
+		$steps = [];
+		$given = ($entry['upcoming'] ?? null);
+		foreach ((is_array($given) === true ? array_slice(array_values($given), 0, 12) : []) as $step) {
+			$label = ($this->text)((is_array($step) === true ? ($step['label'] ?? '') : ''));
+			if ($label === '') {
+				continue;
+			}
+
+			$kept   = ['label' => $label];
+			$labels = ($this->labels)(($step['labels'] ?? null));
+			if ($labels !== []) {
+				$kept['labels'] = $labels;
+			}
+
+			$steps[] = $kept;
+		}
+
+		if ($steps !== []) {
+			$out['upcoming'] = $steps;
+		}
+
+		$notYet = ($this->text)(($entry['notYet'] ?? ''));
+		if ($notYet !== '') {
+			$out['notYet'] = $notYet;
+		}
+
+		$notYets = ($this->labels)(($entry['notYets'] ?? null));
+		if ($notYets !== []) {
+			$out['notYets'] = $notYets;
+		}
+
+		return $out;
+	}//end lifecycle()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it
