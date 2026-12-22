@@ -704,6 +704,16 @@
 }
 
 /*
+ * A block's own column with `emphasis: strong` stands out from the others
+ * (board commonground/PtInvoices: Periode bold in the primary blue, Bedrag
+ * bold). Unset, it is bold in the text's own ink.
+ */
+.pq-site .pq-collection-table__cell--strong {
+	font-weight: var(--nldesign-website-table-strong-font-weight, 700);
+	color: var(--nldesign-website-table-strong-color, inherit);
+}
+
+/*
  * An open column draws a button per row (CollectionTable.vue
  * `.pq-collection-table__open`). Unset, it keeps the button's 44px height and
  * side padding, which made every row of a table with such a column 68px or
@@ -753,6 +763,9 @@
 	font-family: var(--nldesign-website-table-head-font-family, inherit);
 	letter-spacing: var(--nldesign-website-table-head-letter-spacing, normal);
 	line-height: var(--nldesign-website-table-head-line-height, inherit);
+	/* A set may give the head row its own ground (board
+	   commonground/PtInvoices: pale grey under a white card); unset, none. */
+	background-color: var(--utrecht-table-header-background-color, transparent);
 }
 
 .pq-site .utrecht-table__caption {

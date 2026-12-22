@@ -22,3 +22,21 @@ A collection table's row-title button SHALL take its block padding and wrapping 
 - **GIVEN** mijn-conduction sets none of the open tokens
 - **WHEN** a client opens a table with an open column
 - **THEN** the open button keeps the 44px button height
+
+### Requirement: A table block column may stand out in bold
+
+A block's own column MAY carry `emphasis: "strong"`; its cells SHALL then draw in bold, in the colour `--nldesign-website-table-strong-color` gives (unset: the text's own ink). Any other emphasis value SHALL be dropped when the block is stored.
+
+#### Scenario: Periode and Bedrag on the commonground invoices
+- **GIVEN** mijn-commonground's invoices table marks Periode and Bedrag `emphasis: "strong"` and sets the strong colour to #143462
+- **WHEN** a client opens the invoices page
+- **THEN** the months and amounts read bold in the primary blue, the other cells in the text's ink
+
+### Requirement: A set may give a table's head row its own ground
+
+A table's header cells SHALL take their background from `--utrecht-table-header-background-color` (unset: transparent).
+
+#### Scenario: The grey head row of the commonground invoices
+- **GIVEN** mijn-commonground sets `--utrecht-table-header-background-color` to #f5f7fa
+- **WHEN** a client opens the invoices page
+- **THEN** the column heads stand on a pale grey row inside the white card
