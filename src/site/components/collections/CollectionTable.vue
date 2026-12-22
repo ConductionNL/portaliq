@@ -62,6 +62,17 @@
 					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
 					aria-hidden="true"
 					data-testid="collection-tile-mark" />
+				<!-- With `rows.numbered` a list row leads with its place in a
+				     badge in the row's tone (board commonground/PtStart: Open
+				     tickets); the shape is a theme token. -->
+				<span
+					v-else-if="numbered"
+					class="pq-collection-table__item-number"
+					:class="`pq-collection-table__item-number--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-list-number"
+					>{{ rowIndex + 1 }}</span
+				>
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -410,6 +421,16 @@ export default {
 		},
 
 		/**
+		 * Whether a list's rows lead with their place (`rows.numbered`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 */
+		numbered() {
+			return this.rowsLayout?.numbered === true
+		},
+
+		/**
 		 * The rows as list entries: title (else the first column's text), the
 		 * line under it, the amount and the status in words with its tone.
 		 *
@@ -729,6 +750,30 @@ export default {
 	.pq-collection-table__list--tiles {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.pq-collection-table__item-number {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	border-radius: var(--nldesign-website-collection-list-number-radius, 50%);
+	clip-path: var(--nldesign-website-collection-list-number-clip-path, none);
+	background: var(--nldesign-color-primary, #143462);
+	color: var(--nldesign-color-primary-inverse, #ffffff);
+	font-size: 0.6875rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.pq-collection-table__item-number--warning {
+	background: var(
+		--nldesign-website-collection-list-number-warning-background,
+		#f6ad00
+	);
+	color: var(--nldesign-website-collection-list-number-warning-color, #143462);
 }
 
 .pq-collection-table__item-mark {
