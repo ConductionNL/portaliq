@@ -159,6 +159,12 @@ test('the ask button is a cta that carries the open case, worded per language', 
 	assert.equal(askBlockOf(null, nl), null)
 })
 
+test('the ask cta carries the messages block reply form words', () => {
+	const form = { steps: [], fields: { description: { placeholder: 'Schrijf je antwoord.' } } }
+	assert.deepEqual(askBlockOf({ askAction: 'replyToRequest', askForm: form }, nl).form, form)
+	assert.equal('form' in askBlockOf({ askAction: 'replyToRequest' }, nl), false)
+})
+
 test('on a list page the ask button follows the picked row, and waits for one', () => {
 	const block = { askAction: 'replyToRequest', askLabel: 'Reageren' }
 	assert.deepEqual(askBlockForRow(block, nl, 'T-2026-0871'), {

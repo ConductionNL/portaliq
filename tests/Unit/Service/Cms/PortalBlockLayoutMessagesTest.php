@@ -101,4 +101,50 @@ class PortalBlockLayoutMessagesTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'askLabel', array: $entry);
 		}
 	}//end testOnlyTrueOnAMessagesBlockIsKept()
+
+	/**
+	 * A messages block keeps its reply form's words per field, in the shape of an
+	 * action block's form, and drops an empty one (board conduction/PtTicket).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	public function testAMessagesBlockKeepsItsReplyFormWords(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'messages',
+					'collection' => 'clientRequests',
+					'app'        => 'pipelinq',
+					'place'      => 'main',
+					'askForm'    => [
+						'fields' => [
+							'description' => [
+								'placeholder'  => 'Schrijf je antwoord.',
+								'placeholders' => ['en' => 'Write your answer.'],
+							],
+						],
+					],
+				],
+				[
+					'type'       => 'messages',
+					'collection' => 'clientRequests',
+					'app'        => 'pipelinq',
+					'place'      => 'main',
+					'askForm'    => 'loose',
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: 'Schrijf je antwoord.',
+			actual: $layout[0]['askForm']['fields']['description']['placeholder']
+		);
+		$this->assertSame(
+			expected: ['en' => 'Write your answer.'],
+			actual: $layout[0]['askForm']['fields']['description']['placeholders']
+		);
+		$this->assertArrayNotHasKey(key: 'askForm', array: $layout[1]);
+	}//end testAMessagesBlockKeepsItsReplyFormWords()
 }//end class

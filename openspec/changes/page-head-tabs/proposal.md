@@ -20,8 +20,8 @@ draw the board's row and a client found the contract page only through the menu.
   "Contract en afspraken", and the board's look (15px, 600, the current one 700 navy over a 3px
   #f6ad00 line, a 1px #e3e3e3 rule).
 - "Verbruik per maand" stays off: no page draws the usage per month yet (no tab without a page).
-- Register 0.233.0, portal schema 0.116.0, so an installed portal imports `tabs` (0.231.0 is held by
-  portaliq#4916).
+- Register 0.235.0, portal schema 0.118.0, so an installed portal imports `tabs` (main was at 0.234.0
+  when this merged it in).
 
 ## Boards
 
