@@ -1083,6 +1083,27 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * A caller without a session on a portal with `minTrust: substantial`
+	 * gets no page body: the answer says authentication is required.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md
+	 */
+	public function testAnAnonymousCallerOnASubstantialPortalGetsNoPageBody(): void {
+		$this->resolver->method('resolve')->willReturn($this->privatePortal(minTrust: 'substantial'));
+		$this->reader->expects($this->never())->method('page');
+
+		$response = $this->controller()->page(route: '/mijn-regelingen');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('authentication_required', $response->getData()['error']);
+		$this->assertArrayNotHasKey('body', $response->getData());
+		$this->assertStringNotContainsString('Uw regelingen', json_encode($response->getData()));
+	}//end testAnAnonymousCallerOnASubstantialPortalGetsNoPageBody()
+
+
+	/**
 	 * A resident whose session is exactly at the portal's floor reads the
 	 * page: `substantial` meets `minTrust: substantial`.
 	 *

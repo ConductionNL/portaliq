@@ -1413,7 +1413,8 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 #### Scenario: An anonymous caller on a DigiD portal
 - **GIVEN** a portal with `minTrust: substantial` and a published page `/mijn-regelingen`
 - **WHEN** a caller without a session requests that page through the content API
-- **THEN** the answer carries no page body and says the trust is insufficient
+- **THEN** the answer is 401 `authentication_required` and carries no page body (a caller with a session below the floor gets 403 `insufficient_trust`)
+- @e2e exclude covered by ContentControllerTest::testAnAnonymousCallerOnASubstantialPortalGetsNoPageBody and ::testASessionBelowTheTrustFloorIsRefusedAsForbidden (phpunit)
 
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
