@@ -658,11 +658,12 @@ function applyDetailFieldWords({ changed, entry, locale }) {
 /**
  * A detail block's words per field in the page language: per plain field
  * name its label (`labels[<language>]`, else `label`) and its render (text,
- * date, datetime or moment), each only when usable; at most twenty fields.
+ * date, datetime or moment) and the note under a paused meter (`notes[<language>]`,
+ * else `note`), each only when usable; at most twenty fields.
  *
  * @param {unknown} raw The entry's `fieldWords`.
  * @param {string} locale The page language.
- * @return {Record<string, {label?: string, render?: string}>} The words.
+ * @return {Record<string, {label?: string, render?: string, note?: string}>} The words.
  * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
  */
 export function fieldWordsIn(raw, locale) {
@@ -688,6 +689,15 @@ export function fieldWordsIn(raw, locale) {
 		}
 		if (FIELD_RENDERS.has(own.render)) {
 			words.render = own.render
+		}
+		// The sentence under a paused meter in the portal's own words (board
+		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+		const note = inLanguage(own.notes, {
+			fallback: typeof own.note === 'string' ? own.note : '',
+			locale,
+		})
+		if (note !== '') {
+			words.note = note.slice(0, 120)
 		}
 		if (Object.keys(words).length > 0) {
 			out[field] = words

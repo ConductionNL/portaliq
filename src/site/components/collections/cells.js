@@ -1105,6 +1105,9 @@ export function fieldsWorded(fields, words) {
 			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
 				? { render: own.render }
 				: {}),
+			...(typeof own.note === 'string' && own.note.trim() !== ''
+				? { note: own.note.trim() }
+				: {}),
 		}
 	})
 }

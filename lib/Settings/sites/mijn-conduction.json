@@ -1663,6 +1663,12 @@
 							"en": "Reported"
 						},
 						"render": "moment"
+					},
+					"agreement": {
+						"note": "De klok staat stil zolang het ticket op jou wacht.",
+						"notes": {
+							"en": "The clock stands still while the ticket waits on you."
+						}
 					}
 				},
 				"place": "aside",

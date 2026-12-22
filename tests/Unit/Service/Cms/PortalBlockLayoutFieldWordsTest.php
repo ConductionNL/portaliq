@@ -103,4 +103,47 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testBadFieldWordsAreLeftOut()
+
+	/**
+	 * A meter field keeps the portal's own sentence under a pause, per language
+	 * (board conduction/PtTicket Afspraak); a blank or overlong note is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 */
+	public function testAMeterFieldKeepsItsPausedNote(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'agreement' => [
+							'note'  => 'De klok staat stil zolang het ticket op jou wacht.',
+							'notes' => ['en' => 'The clock stands still while the ticket waits on you.'],
+						],
+						'status'    => ['note' => '   '],
+						'priority'  => ['note' => str_repeat(string: 'x', times: 121)],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'agreement' => [
+							'note'  => 'De klok staat stil zolang het ticket op jou wacht.',
+							'notes' => ['en' => 'The clock stands still while the ticket waits on you.'],
+						],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAMeterFieldKeepsItsPausedNote()
 }//end class

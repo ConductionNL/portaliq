@@ -27,3 +27,11 @@ MUST leave out anything else.
 - GIVEN a detail entry whose `fieldWords` names a field with a space in its name, words that are a string, an unknown render, a blank label and a label per language that is no text
 - WHEN the portal keeps the entry
 - THEN none of those is kept
+
+#### Scenario: a meter field reads the portal's own sentence under a pause
+@e2e exclude covered by PortalBlockLayoutFieldWordsTest::testAMeterFieldKeepsItsPausedNote (phpunit) and tests/detail-field-words.spec.mjs (node): the entry keeps the note per language and the card hands it to the meter.
+- GIVEN mijn-conduction's ticket detail entry gives `agreement` the note "De klok staat stil zolang het ticket op jou wacht." (en "The clock stands still while the ticket waits on you.")
+- WHEN a client opens a ticket that waits on them, its agreement meter paused
+- THEN the meter reads that sentence under it (board conduction/PtTicket Afspraak)
+- AND a meter that runs carries no sentence
+- AND a portal without a note keeps the site's own sentence
