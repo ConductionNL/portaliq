@@ -150,4 +150,33 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 		);
 	}//end testOpenColumnKeepsItsWord()
 
+	/**
+	 * A column keeps `emphasis: strong` and drops any other emphasis.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-rows-as-board/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-stand-out-in-bold
+	 */
+	public function testColumnKeepsStrongEmphasisOnly(): void {
+		$out = (new PortalBlockLayoutColumns())->forEntry(
+			entry: [
+				'columns' => [
+					['field' => 'invoiceDate', 'render' => 'month', 'emphasis' => 'strong'],
+					['field' => 'netAmount', 'emphasis' => '<b>'],
+					['field' => 'code', 'emphasis' => true],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['columns' => [
+				['field' => 'invoiceDate', 'render' => 'month', 'emphasis' => 'strong'],
+				['field' => 'netAmount'],
+				['field' => 'code'],
+			],
+			],
+			actual: $out
+		);
+	}//end testColumnKeepsStrongEmphasisOnly()
+
 }//end class
