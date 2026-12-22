@@ -629,31 +629,22 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		mixed $fields = null,
 		array $filter = [],
 	): ?array {
-		$objectService = $this->actingServiceForId(id: $id, organisation: $organisation);
-		if ($objectService === null) {
-			return null;
-		}
-
-		// Resolve the scoping value the SAME way readCollection does: an
-		// absent/malformed claim fails closed to null (→ 404), never an
-		// unscoped fetch.
-		$scopeValue = $this->scopeValueFor(
-			objectService: $objectService,
+		// An absent or malformed claim fails closed to null (→ 404), never an unscoped fetch.
+		$scope = $this->readScope(
+			id: $id,
 			subjectRef: $subjectRef,
 			scopeClaim: $scopeClaim,
 			contributingApp: $contributingApp,
 			audience: $audience,
 			organisation: $organisation
 		);
-		if ($scopeValue === null) {
+		if ($scope === null) {
 			return null;
 		}
 
+		[$objectService, $scopeValue] = $scope;
 		$row = $this->fetchById(objectService: $objectService, register: $register, schema: $schema, id: $id);
 		$row = $this->withinFilter(row: $row, filter: $filter, scopeField: $scopeField);
-		if ($row === null) {
-			return null;
-		}
 
 		$verified = $this->verifiedObject(
 			objectService: $objectService,
@@ -667,6 +658,48 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->projectedRow(row: $verified, fields: $fields);
 	}//end readObject()
+
+	/**
+	 * The acting service and the scoping value for a read by id, resolved the same way readCollection does.
+	 *
+	 * @param string $id              The client-supplied object id/uuid.
+	 * @param string $subjectRef      The server-derived subject reference.
+	 * @param string $scopeClaim      Optional claim address.
+	 * @param string $contributingApp The app the contribution came from.
+	 * @param string $audience        The subject's audience.
+	 * @param string $organisation    The tenant to constrain to (may be empty).
+	 *
+	 * @return array{0: object, 1: mixed}|null The service and the scope value, or null (→ 404).
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function readScope(
+		string $id,
+		string $subjectRef,
+		string $scopeClaim,
+		string $contributingApp,
+		string $audience,
+		string $organisation
+	): ?array {
+		$objectService = $this->actingServiceForId(id: $id, organisation: $organisation);
+		if ($objectService === null) {
+			return null;
+		}
+
+		$scopeValue = $this->scopeValueFor(
+			objectService: $objectService,
+			subjectRef: $subjectRef,
+			scopeClaim: $scopeClaim,
+			contributingApp: $contributingApp,
+			audience: $audience,
+			organisation: $organisation
+		);
+		if ($scopeValue === null) {
+			return null;
+		}
+
+		return [$objectService, $scopeValue];
+	}//end readScope()
 
 	/**
 	 * The verified row shaped down to the field whitelist, or null when nothing was verified.
@@ -720,7 +753,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @param string $scopeValue The resolved scoping value.
 	 * @param string $organisation The tenant to constrain to.
 	 * @param string $schema The schema slug.
-	 * @param array<string, mixed> $row The fetched row.
+	 * @param array<string, mixed>|null $row The fetched row, or null when none passed the filter.
 	 *
 	 * @return array<string, mixed>|null The verified row, or null.
 	 *
@@ -733,8 +766,12 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		string $scopeValue,
 		string $organisation,
 		string $schema,
-		array $row,
+		?array $row,
 	): ?array {
+		if ($row === null) {
+			return null;
+		}
+
 		if ($via !== null) {
 			return $this->verifyViaObject(
 				objectService: $objectService,

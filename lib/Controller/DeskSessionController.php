@@ -101,10 +101,7 @@ class DeskSessionController extends Controller {
 	public function start(string $portal = '', string $route = '', string $returnTo = ''): Response {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new RedirectResponse(
-				$this->urlGenerator->linkToRoute('core.login.showLoginForm', ['redirect_url' => $this->request->getRequestUri()]),
-				Http::STATUS_FOUND
-			);
+			return $this->loginRedirect();
 		}
 
 		$slug = null;
@@ -147,6 +144,18 @@ class DeskSessionController extends Controller {
 			Http::STATUS_FOUND
 		);
 	}//end start()
+
+	/**
+	 * Send a signed-out visitor to the login form, back to this request afterwards.
+	 *
+	 * @return RedirectResponse
+	 */
+	private function loginRedirect(): RedirectResponse {
+		return new RedirectResponse(
+			$this->urlGenerator->linkToRoute('core.login.showLoginForm', ['redirect_url' => $this->request->getRequestUri()]),
+			Http::STATUS_FOUND
+		);
+	}//end loginRedirect()
 
 	/**
 	 * Where the desk session lands: the local return address, else the portal's site.
