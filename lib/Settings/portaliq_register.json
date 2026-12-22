@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.228.0"
+        "version": "0.229.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.228.0",
+                "version": "0.229.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.111.0",
+                "version": "0.112.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4370,9 +4370,10 @@
                                     "enum": [
                                         "below",
                                         "aside",
+                                        "foot",
                                         "action"
                                     ],
-                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
+                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), `foot`, as a card in a row of cards under the page's blocks (board commonground/PtTickets: three cards under the ticket box), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
                                     "example": "aside"
                                 },
                                 "fromRecord": {
@@ -5303,7 +5304,8 @@
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
                                                     "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
                                                     "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
-                                                    "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."}
+                                                    "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."},
+                                                    "tone": {"type": "string", "enum": ["warning"], "title": "Count tone", "description": "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets."}
                                                 }
                                             }
                                         },

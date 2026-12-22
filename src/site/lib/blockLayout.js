@@ -1298,6 +1298,9 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// The count in the set's warning colour (board
+			// commonground/PtTickets: the yellow count of "Wacht op jou").
+			...(item.tone === 'warning' ? { tone: 'warning' } : {}),
 			// The tab's part of the counted line under the page title, with
 			// {count} for its rows (board conduction/PtTickets "3 open.").
 			...(labelIn(item, { locale, one: 'sentence' }) !== ''
