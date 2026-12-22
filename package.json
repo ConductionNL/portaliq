@@ -54,6 +54,7 @@
     "check:home-inbox-senders": "node --test tests/home-inbox-senders.spec.mjs",
     "check:inbox-split": "node --test tests/inbox-split-search.spec.mjs tests/inbox-split-avatars.spec.mjs tests/inbox-split-item-head.spec.mjs",
     "check:specs": "node scripts/run-spec-checks.mjs",
+    "check:host-relative-urls": "node --test tests/site-host-relative-urls.spec.mjs",
     "check:run-spec-checks": "node --test tests/run-spec-checks.spec.mjs",
     "check:organisation-card": "node --test tests/organisation-card.spec.mjs",
     "check:vendored-font-urls": "node --test tests/vendored-font-urls.spec.mjs",
