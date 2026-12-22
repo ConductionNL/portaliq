@@ -103,4 +103,94 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testBadFieldWordsAreLeftOut()
+
+	/**
+	 * A meter field keeps the portal's own sentence under a pause, per language
+	 * (board conduction/PtTicket Afspraak); a blank or overlong note is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 */
+	public function testAMeterFieldKeepsItsPausedNote(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'agreement' => [
+							'note'  => 'De klok staat stil zolang het ticket op jou wacht.',
+							'notes' => ['en' => 'The clock stands still while the ticket waits on you.'],
+						],
+						'status'    => ['note' => '   '],
+						'priority'  => ['note' => str_repeat(string: 'x', times: 121)],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'agreement' => [
+							'note'  => 'De klok staat stil zolang het ticket op jou wacht.',
+							'notes' => ['en' => 'The clock stands still while the ticket waits on you.'],
+						],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAMeterFieldKeepsItsPausedNote()
+
+	/**
+	 * A field keeps the portal's word per stored value, a text or texts per
+	 * language (board conduction/PtTicket 'Wacht op jou'); a blank word, a
+	 * word that is a list and a language tag that is none are left out.
+	 *
+	 * @return void
+	 */
+	public function testAFieldKeepsItsWordsPerValue(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'status'   => [
+							'values' => [
+								'awaiting_customer' => ['nl' => 'Wacht op jou', 'en' => 'Waiting for you', 'not a tag' => 'x'],
+								'resolved'          => 'Opgelost',
+								'closed'            => '   ',
+								'new'               => ['en' => ''],
+							],
+						],
+						'priority' => ['values' => ['P1', 'P2']],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'status' => [
+							'values' => [
+								'awaiting_customer' => ['nl' => 'Wacht op jou', 'en' => 'Waiting for you'],
+								'resolved'          => 'Opgelost',
+							],
+						],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAFieldKeepsItsWordsPerValue()
 }//end class

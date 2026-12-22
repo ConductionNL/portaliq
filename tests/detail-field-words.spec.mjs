@@ -16,7 +16,7 @@ import {
 	formatCell,
 	wordedMoment,
 } from '../src/site/components/collections/cells.js'
-import { fieldWordsIn, laidOut } from '../src/site/lib/blockLayout.js'
+import { fieldWordsIn, laidOut, valueWordsIn } from '../src/site/lib/blockLayout.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const now = new Date(2026, 11, 21, 10, 0)
@@ -129,6 +129,115 @@ test('mijn-conduction ticket details read the reported moment and the app as the
 	const text = JSON.stringify(site)
 	assert.match(
 		text,
-		/"fieldWords":\{"category":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}\}/,
+		/"fieldWords":\{"category":\{"label":"App","labels":\{"en":"App"\}\},"occurredAt":\{"label":"Gemeld","labels":\{"en":"Reported"\},"render":"moment"\}/,
+	)
+})
+
+test('a meter field carries the portal sentence under a pause in the page language', () => {
+	const raw = {
+		agreement: {
+			note: 'De klok staat stil zolang het ticket op jou wacht.',
+			notes: { en: 'The clock stands still while the ticket waits on you.' },
+		},
+		status: { note: '   ' },
+	}
+	assert.deepEqual(fieldWordsIn(raw, 'nl'), {
+		agreement: { note: 'De klok staat stil zolang het ticket op jou wacht.' },
+	})
+	assert.deepEqual(fieldWordsIn(raw, 'en'), {
+		agreement: { note: 'The clock stands still while the ticket waits on you.' },
+	})
+	const [field] = fieldsWorded(
+		[{ field: 'agreement', label: 'Afspraak', render: 'meter' }],
+		{
+			agreement: {
+				note: 'De klok staat stil zolang het ticket op jou wacht.',
+			},
+		},
+	)
+	assert.equal(field.note, 'De klok staat stil zolang het ticket op jou wacht.')
+	assert.equal(field.render, 'meter')
+})
+
+test('the meter draws the portal sentence only while paused, and the detail card hands it over', () => {
+	const meter = read('src/site/components/collections/MeterValue.vue')
+	assert.match(meter, /pausedNote: \{ type: String, default: '' \}/)
+	assert.match(meter, /note !== '' && this\.pausedNote\.trim\(\) !== ''/)
+	assert.match(
+		read('src/site/components/collections/DetailCard.vue'),
+		/:pausedNote="field\.note \|\| ''"/,
+	)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const detail = site.portal.blockLayout.find(
+		(e) => e.type === 'detail' && e.collection === 'clientRequests',
+	)
+	assert.equal(
+		detail.fieldWords.agreement.note,
+		'De klok staat stil zolang het ticket op jou wacht.',
+	)
+})
+
+test('a field reads the portal word per stored value in the page language', () => {
+	const raw = {
+		awaiting_customer: { nl: 'Wacht op jou', en: 'Waiting for you' },
+		resolved: 'Opgelost',
+		closed: '   ',
+		new: { en: 'Received' },
+	}
+	assert.deepEqual(valueWordsIn(raw, 'nl'), {
+		awaiting_customer: 'Wacht op jou',
+		resolved: 'Opgelost',
+		new: 'Received',
+	})
+	assert.deepEqual(valueWordsIn(raw, 'en'), {
+		awaiting_customer: 'Waiting for you',
+		resolved: 'Opgelost',
+		new: 'Received',
+	})
+	assert.deepEqual(valueWordsIn(['x'], 'nl'), {})
+	assert.deepEqual(fieldWordsIn({ status: { values: raw } }, 'en').status, {
+		valueLabels: {
+			awaiting_customer: 'Waiting for you',
+			resolved: 'Opgelost',
+			new: 'Received',
+		},
+	})
+	const [field] = fieldsWorded(
+		[
+			{
+				field: 'status',
+				label: 'Status',
+				render: 'text',
+				valueLabels: {
+					awaiting_customer: 'Wacht op je reactie',
+					in_progress: 'In behandeling',
+				},
+			},
+		],
+		{ status: { valueLabels: { awaiting_customer: 'Wacht op jou' } } },
+	)
+	assert.equal(
+		formatCell('awaiting_customer', field.render, {
+			locale: 'nl',
+			t: (key) => key,
+			valueLabels: field.valueLabels,
+		}),
+		'Wacht op jou',
+	)
+	assert.equal(
+		formatCell('in_progress', field.render, {
+			locale: 'nl',
+			t: (key) => key,
+			valueLabels: field.valueLabels,
+		}),
+		'In behandeling',
+	)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const detail = site.portal.blockLayout.find(
+		(e) => e.type === 'detail' && e.collection === 'clientRequests',
+	)
+	assert.equal(
+		detail.fieldWords.status.values.awaiting_customer.nl,
+		'Wacht op jou',
 	)
 })

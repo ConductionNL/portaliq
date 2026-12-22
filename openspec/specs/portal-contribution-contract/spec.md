@@ -3907,6 +3907,24 @@ messages block without it keeps the newest message on top.
 - **THEN** her description stands first and the latest answer last, just over "Je antwoord"
 - **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
 
+### Requirement: A portal may draw a record's timeline as a lifecycle
+
+An entry of `blockLayout` for a `timeline` block MAY say `oldestFirst: true`, MAY name the steps
+still to come (`upcoming`, at most twelve `{label, labels?}`) and MAY word what stands where their
+moment would (`notYet`, per language in `notYets`). What happened then reads oldest first, each
+step marked done and the newest marked as the current one (`aria-current="step"`), followed by every
+upcoming step whose words are not already among the entries, marked as still to come with the
+not-yet word (board conduction/PtTicket 'Tijdlijn'). The marks take the tokens
+`--nldesign-website-timeline-done-color`, `-current-color`, `-upcoming-color` and
+`-upcoming-text-color`. A timeline block without these keys draws newest first as before.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction shows where it stands
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` timeline block with `oldestFirst: true`, upcoming steps "Oplossing" and "Gesloten" and `notYet` "nog niet"
+- **WHEN** a client contact opens ticket T-2026-0871, received on 9 December and now waiting for her answer
+- **THEN** "Ontvangen" stands first and "Wacht op jou" last of what happened, marked as the current step
+- **AND** "Oplossing" and "Gesloten" follow with "nog niet" in place of a moment
+- **AND** a portal that says nothing about these keys lists the newest status first
+
 ### Requirement: A messages block may read as a conversation
 
 An entry of `blockLayout` for a `messages` block MAY say `display: "conversation"`: each message

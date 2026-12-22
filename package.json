@@ -26,6 +26,7 @@
     "check:gitignore": "bash scripts/check-gitignore.sh",
     "check:reuse": "node scripts/check-reuse.js",
     "check:schema-l10n": "node scripts/check-schema-l10n.js",
+    "check:timeline-lifecycle": "node --test tests/timeline-lifecycle.spec.mjs",
     "check:manifest": "node tests/validate-manifest.js",
     "check:portal-overview-no-object-tables": "node --test tests/portal-overview-no-object-tables.spec.mjs",
     "check:manifest-library-widgets": "node --test tests/validate-manifest-library-widgets.spec.mjs",

@@ -30,7 +30,14 @@
 		<EmptyState
 			v-else-if="entries.length === 0"
 			:text="tr('Nothing has happened yet.')" />
-		<ContactTimeline v-else :entries="entries" :tr="tr" :locale="locale" />
+		<ContactTimeline
+			v-else
+			:entries="entries"
+			:tr="tr"
+			:locale="locale"
+			:oldestFirst="block.oldestFirst === true"
+			:upcoming="Array.isArray(block.upcoming) ? block.upcoming : []"
+			:notYet="block.notYet || ''" />
 	</section>
 </template>
 
@@ -51,7 +58,7 @@ export default {
 	components: { ContactTimeline, EmptyState, LoadError, Skeleton },
 
 	props: {
-		/** The normalised block: `collection`, `label?`. */
+		/** The normalised block: `collection`, `label?`, `oldestFirst?`, `upcoming?`, `notYet?`. */
 		block: { type: Object, required: true },
 		/** The collection, with its `timeline` declaration. */
 		collection: { type: Object, default: null },

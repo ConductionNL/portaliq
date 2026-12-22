@@ -206,6 +206,7 @@ const APPLIERS = {
 	collection: applyCollection,
 	action: applyAction,
 	messages: applyMessages,
+	timeline: applyTimeline,
 	detail: applyDetail,
 }
 
@@ -525,6 +526,37 @@ function applyMessages({ changed, entry, locale }) {
 }
 
 /**
+ * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
+ * true`), and the steps still to come after what happened (`upcoming`, each
+ * `{label, labels?}`), with the word that stands where their moment would
+ * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
+ * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyTimeline({ changed, entry, locale }) {
+	if (entry.oldestFirst === true) {
+		changed.oldestFirst = true
+	}
+	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
+		.map((step) =>
+			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
+		)
+		.filter((label) => label !== '')
+	if (upcoming.length > 0) {
+		changed.upcoming = upcoming
+	}
+	const notYet = labelIn(entry, { locale, one: 'notYet' })
+	if (notYet !== '') {
+		changed.notYet = notYet
+	}
+}
+
+/**
  * A detail block: the row it opens on, one heading link, the fields it
  * leaves out or sets apart, the order and joins of its facts, where its
  * link rows lead and its own words per value.
@@ -626,11 +658,13 @@ function applyDetailFieldWords({ changed, entry, locale }) {
 /**
  * A detail block's words per field in the page language: per plain field
  * name its label (`labels[<language>]`, else `label`) and its render (text,
- * date, datetime or moment), each only when usable; at most twenty fields.
+ * date, datetime or moment) and the note under a paused meter (`notes[<language>]`,
+ * else `note`) and the word per stored value (`values`, as `valueLabels`),
+ * each only when usable; at most twenty fields.
  *
  * @param {unknown} raw The entry's `fieldWords`.
  * @param {string} locale The page language.
- * @return {Record<string, {label?: string, render?: string}>} The words.
+ * @return {Record<string, {label?: string, render?: string, note?: string, valueLabels?: Record<string, string>}>} The words.
  * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
  */
 export function fieldWordsIn(raw, locale) {
@@ -657,8 +691,55 @@ export function fieldWordsIn(raw, locale) {
 		if (FIELD_RENDERS.has(own.render)) {
 			words.render = own.render
 		}
+		// The sentence under a paused meter in the portal's own words (board
+		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+		const note = inLanguage(own.notes, {
+			fallback: typeof own.note === 'string' ? own.note : '',
+			locale,
+		})
+		if (note !== '') {
+			words.note = note.slice(0, 120)
+		}
+		const valueLabels = valueWordsIn(own.values, locale)
+		if (Object.keys(valueLabels).length > 0) {
+			words.valueLabels = valueLabels
+		}
 		if (Object.keys(words).length > 0) {
 			out[field] = words
+		}
+	}
+	return out
+}
+
+/**
+ * A field's words per stored value in the page language (board
+ * conduction/PtTicket reads pipelinq's 'Wacht op je reactie' as 'Wacht op
+ * jou'): per value a label, or labels per language (the page language, else
+ * the first one given); at most thirty values.
+ *
+ * @param {unknown} raw The field's `values`.
+ * @param {string} locale The page language.
+ * @return {Record<string, string>} Per value its word.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function valueWordsIn(raw, locale) {
+	const out = {}
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+		return out
+	}
+	for (const [value, word] of Object.entries(raw).slice(0, 30)) {
+		const key = value.trim()
+		let text = ''
+		if (typeof word === 'string') {
+			text = word.trim()
+		} else if (word && typeof word === 'object' && !Array.isArray(word)) {
+			const first = Object.values(word).find(
+				(one) => typeof one === 'string' && one.trim() !== '',
+			)
+			text = inLanguage(word, { fallback: first || '', locale })
+		}
+		if (key !== '' && text !== '') {
+			out[key] = text.slice(0, 120)
 		}
 	}
 	return out

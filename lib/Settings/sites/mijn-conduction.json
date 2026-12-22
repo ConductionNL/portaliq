@@ -1663,6 +1663,44 @@
 							"en": "Reported"
 						},
 						"render": "moment"
+					},
+					"agreement": {
+						"note": "De klok staat stil zolang het ticket op jou wacht.",
+						"notes": {
+							"en": "The clock stands still while the ticket waits on you."
+						}
+					},
+					"status": {
+						"values": {
+							"new": {
+								"nl": "Ontvangen",
+								"en": "Received"
+							},
+							"in_progress": {
+								"nl": "In behandeling",
+								"en": "In progress"
+							},
+							"awaiting_customer": {
+								"nl": "Wacht op jou",
+								"en": "Waiting for you"
+							},
+							"resolved": {
+								"nl": "Opgelost",
+								"en": "Resolved"
+							},
+							"completed": {
+								"nl": "Afgerond",
+								"en": "Completed"
+							},
+							"rejected": {
+								"nl": "Afgewezen",
+								"en": "Rejected"
+							},
+							"closed": {
+								"nl": "Gesloten",
+								"en": "Closed"
+							}
+						}
 					}
 				},
 				"place": "aside",
@@ -1673,6 +1711,36 @@
 					"description",
 					"customerMessage"
 				]
+			},
+			{
+				"type": "timeline",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Tijdlijn",
+				"labels": {
+					"en": "Timeline"
+				},
+				"oldestFirst": true,
+				"upcoming": [
+					{
+						"label": "Oplossing",
+						"labels": {
+							"en": "Solution"
+						}
+					},
+					{
+						"label": "Gesloten",
+						"labels": {
+							"en": "Closed"
+						}
+					}
+				],
+				"notYet": "nog niet",
+				"notYets": {
+					"en": "not yet"
+				},
+				"place": "aside"
 			}
 		],
 		"blockNotes": [
