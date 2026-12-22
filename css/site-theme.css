@@ -646,6 +646,16 @@
 }
 
 /*
+ * The line under a row runs unbroken from the first cell to the last, as
+ * Utrecht's own table CSS draws it (border-collapse). The portal does not load
+ * that CSS, so a table kept the browser's 2px gap between cells and every row
+ * line stood in pieces (board commonground/PtInvoices).
+ */
+.pq-site .utrecht-table {
+	border-collapse: collapse;
+}
+
+/*
  * A selectable table opens a row from its first cell, a subtle button
  * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
  * subtle button's own size, weight, ink, height and side padding. A set may
@@ -672,12 +682,58 @@
 		--nldesign-website-table-title-min-block-size,
 		var(--utrecht-button-min-block-size, 44px)
 	);
+	padding-block: var(
+			--nldesign-website-table-title-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 	padding-inline: var(
 			--nldesign-website-table-title-padding-inline,
 			var(--utrecht-button-padding-inline-start)
 		)
 		var(
 			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+	/* A set may keep a short title such as an invoice number on one line
+	   (board commonground/PtInvoices: CD-NW-009); unset, it wraps. */
+	white-space: var(--nldesign-website-table-title-white-space, normal);
+}
+
+/*
+ * An open column draws a button per row (CollectionTable.vue
+ * `.pq-collection-table__open`). Unset, it keeps the button's 44px height and
+ * side padding, which made every row of a table with such a column 68px or
+ * taller. A set may draw it as the board's inline link instead (board
+ * commonground/PtInvoices 'pdf · UBL': 13px/700, no padding, rows of ~45px)
+ * with --nldesign-website-table-open-*. Hover and focus are untouched.
+ */
+.pq-site .pq-collection-table__open {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-open-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	min-block-size: var(
+		--nldesign-website-table-open-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-block: var(
+			--nldesign-website-table-open-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
+		var(
+			--nldesign-website-table-open-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
+	padding-inline: var(
+			--nldesign-website-table-open-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-open-padding-inline,
 			var(--utrecht-button-padding-inline-end)
 		);
 }
