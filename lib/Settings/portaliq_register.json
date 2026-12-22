@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.227.0"
+        "version": "0.228.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.227.0",
+                "version": "0.228.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.110.0",
+                "version": "0.111.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4674,6 +4674,13 @@
                                     "maxLength": 80,
                                     "example": "statusPublicLabel"
                                 },
+                                "eyebrow": {
+                                    "title": "Eyebrow",
+                                    "description": "A fixed line over the record's title; the meta line then stands under the title (board commonground/PtEnvironment).",
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "example": "Omgeving en apps"
+                                },
                                 "meta": {
                                     "title": "Meta line",
                                     "description": "Meta line for the record heads of the portal.",
@@ -4823,11 +4830,10 @@
                                     "title": "Buttons",
                                     "type": "array",
                                     "maxItems": 3,
-                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. `translations` gives `label` and `preset` per language code.",
+                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. A button may carry `href` in place of `action`: a site path or an https address whose `{field}` names are filled from the record (board commonground/PtEnvironment \"Open de werkplek\" opens `https://{host}`); it is drawn as a link and left out when a named field is empty. `translations` gives `label` and `preset` per language code.",
                                     "items": {
                                         "type": "object",
                                         "required": [
-                                            "action",
                                             "label"
                                         ],
                                         "properties": {
@@ -4837,6 +4843,14 @@
                                                 "type": "string",
                                                 "maxLength": 80,
                                                 "example": "replyToMessage"
+                                            },
+                                            "href": {
+                                                "title": "Address",
+                                                "description": "Address the button opens in place of an action: a site path or an https address, with `{field}` names filled from the record.",
+                                                "type": "string",
+                                                "maxLength": 300,
+                                                "pattern": "^(https://|/(?!/))",
+                                                "example": "https://{host}"
                                             },
                                             "label": {
                                                 "title": "Label",
