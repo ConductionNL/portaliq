@@ -4,12 +4,13 @@
  *
  * The own-record list and the documents page of the Conduction client portal
  * (board conduction/PtDocuments 'Alle documenten', client-documents-overview
- * REQ-CDO-001, REQ-CDO-002).
+ * REQ-CDO-001 to REQ-CDO-005).
  */
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import strings from '../src/site/components/mijn/strings.js'
 import {
 	authoredSources,
 	countedLede,
@@ -17,6 +18,8 @@ import {
 	hasAmounts,
 	recordCount,
 	recordRows,
+	rowLimit,
+	rowsMatching,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
 const SOURCES = [
@@ -354,5 +357,82 @@ test('the documents page shows the three latest invoices with their amount above
 			card.props.sources.map((source) => [source.collection, source.amount]),
 			[['salesInvoices', 'grossAmount']],
 		)
+	}
+})
+
+const SEARCHED = [
+	{
+		key: 'a',
+		title: 'Hoofdovereenkomst',
+		meta: 'CON-2024-018',
+		folder: 'Contracten',
+		status: 'Lopend',
+	},
+	{
+		key: 'b',
+		title: 'Factuur 2026-118',
+		meta: '',
+		folder: 'Facturen',
+		status: 'Open',
+	},
+	{
+		key: 'c',
+		title: 'Factuur 2026-107',
+		meta: '',
+		folder: 'Facturen',
+		status: 'Betaald',
+	},
+	{ key: 'd', title: 'Verwerkersovereenkomst', folder: 'Privé', status: '' },
+]
+
+// Scenario: a-search-keeps-the-documents-that-hold-every-word
+test('a search keeps the rows that hold every word in title, note, folder or status (REQ-CDO-005)', () => {
+	const keys = (query) => rowsMatching(SEARCHED, query).map((row) => row.key)
+	assert.deepEqual(keys(''), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys('   '), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys(undefined), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys('factuur betaald'), ['c'])
+	assert.deepEqual(keys('FACTUREN'), ['b', 'c'])
+	assert.deepEqual(keys('con-2024'), ['a'])
+	assert.deepEqual(keys('overeenkomst'), ['a', 'd'])
+	assert.deepEqual(keys('prive'), ['d'])
+	assert.deepEqual(rowsMatching(null, 'x'), [])
+})
+
+// Scenario: a-search-without-a-match-says-so
+test('a search without a match keeps nothing and says so in every language (REQ-CDO-005)', () => {
+	assert.deepEqual(rowsMatching(SEARCHED, 'offerte'), [])
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		assert.ok(strings[lang]['Search documents'], lang)
+		assert.ok(strings[lang]['No documents match your search.'], lang)
+	}
+	assert.equal(strings.nl['Search documents'], 'Zoek in documenten')
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(widget, /v-if="search && allRows\.length > 0"/)
+	assert.match(widget, /v-else-if="!loading && allRows\.length === 0"/)
+	assert.equal(rowLimit(3), 3)
+	assert.equal(rowLimit(500), 50)
+	assert.equal(rowLimit('x'), 50)
+})
+
+test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const tables = site.pages
+		.filter((page) => page.route === '/documenten')
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
+	assert.equal(tables.length, 2)
+	for (const table of tables) {
+		assert.equal(table.props.search, true)
 	}
 })

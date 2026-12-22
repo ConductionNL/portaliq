@@ -130,6 +130,59 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testButtonsAreHeldToTheirShape()
 
 	/**
+	 * A head may carry a fixed eyebrow over the title, translated like its
+	 * other words (board commonground/PtEnvironment "Omgeving en apps").
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsEyebrow(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'clientEnvironments',
+					'eyebrow'      => ' Omgeving en apps ',
+					'translations' => ['en' => ['eyebrow' => 'Environment and apps']],
+				],
+			]
+		);
+
+		$this->assertSame(expected: 'Omgeving en apps', actual: $out[0]['eyebrow']);
+		$this->assertSame(expected: ['en' => ['eyebrow' => 'Environment and apps']], actual: $out[0]['translations']);
+	}//end testAHeadKeepsItsEyebrow()
+
+	/**
+	 * A button may open an address in place of an action: a path in the site
+	 * or an https address, either naming record fields; any other address is
+	 * left out (board commonground/PtEnvironment "Open de werkplek").
+	 *
+	 * @return void
+	 */
+	public function testALinkButtonKeepsOnlyASafeAddress(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection' => 'clientEnvironments',
+					'buttons'    => [
+						['href' => 'https://{testHost}', 'label' => 'Open de testomgeving', 'secondary' => true],
+						['href' => 'javascript:alert(1)', 'label' => 'Script'],
+						['href' => '//evil.example', 'label' => 'Other host'],
+						['href' => 'http://{host}', 'label' => 'Plain http'],
+						['href' => '/mijn/pipelinq/organisationRequests', 'label' => 'Tickets'],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['href' => 'https://{testHost}', 'label' => 'Open de testomgeving', 'secondary' => true],
+				['href' => '/mijn/pipelinq/organisationRequests', 'label' => 'Tickets'],
+			],
+			actual: $out[0]['buttons']
+		);
+	}//end testALinkButtonKeepsOnlyASafeAddress()
+
+	/**
 	 * An entry that is no button is left out, a preset value that is no text
 	 * is dropped, and a preset holds at most five fields.
 	 *
