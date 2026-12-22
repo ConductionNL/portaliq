@@ -69,6 +69,7 @@ class PortalShell {
 	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
+	 * @param PortalGreetingShell   $greeting        The greeting, account label and details intro fields.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -78,6 +79,7 @@ class PortalShell {
 		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
+		private readonly PortalGreetingShell $greeting=new PortalGreetingShell(),
 	) {
 	}//end __construct()
 
@@ -112,17 +114,7 @@ class PortalShell {
 			// The messages as a list beside the open message (board kvk/PtMessages); null keeps the cards.
 			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
-			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
-			// That label in the site's other languages (board kvk/PtStart: "Inloggen", "Log in").
-			'accountLabels'  => $this->greetingLines(lines: ($portal['accountLabels'] ?? null)),
-			// The line under the overview's greeting, with the company's claims as {placeholders}
-			// (greeting-line-names-the-account); the site fills it from the session.
-			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
-			// That line in the site's other languages (greeting-line-in-the-page-language).
-			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
-			// The sentence under the heading of My details, per language (board zuidwaard/PtAccount).
-			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
-			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
+			...$this->greeting->project(portal: $portal),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
 			'detailsCards' => $overview['detailsCards'],
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
@@ -131,16 +123,6 @@ class PortalShell {
 			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $overview['greetingActions'],
-			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
-			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
-			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
-			// Greet by the session's salutation and name the previous sign-in over it
-			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
-			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => self::greetingDateLine(portal: $portal),
-			// The line's values in bold and the organisation button under it
-			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
-			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
 			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
 			'greetingCounts' => $overview['greetingCounts'],
@@ -177,22 +159,6 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
-
-	/**
-	 * Which line the greeting's date shows: the previous sign-in, or today.
-	 *
-	 * @param array<string, mixed> $portal The portal record.
-	 *
-	 * @return string `lastLogin` or `today`.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
-	 */
-	private static function greetingDateLine(array $portal): string {
-		return match ($portal['greetingDateLine'] ?? '') {
-			'lastLogin' => 'lastLogin',
-			default     => 'today',
-		};
-	}//end greetingDateLine()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
@@ -397,58 +363,6 @@ class PortalShell {
 	}//end publicRegions()
 
 	/**
-	 * The placeholder names a portal sets in bold in the greeting line: names
-	 * as the line's braces take them, each once, at most ten.
-	 *
-	 * @param mixed $names The portal's `greetingLineStrong`.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
-	 */
-	private function placeholderNames(mixed $names): array {
-		if (is_array($names) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($names as $name) {
-			if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) === 1 && in_array($name, $out, true) === false) {
-				$out[] = $name;
-			}
-		}
-
-		return array_slice($out, 0, 10);
-	}//end placeholderNames()
-
-	/**
-	 * The greeting line per language: keys are language tags (`en`, `en-GB`),
-	 * values the line with its braces, at most 300 characters; anything else
-	 * is left out.
-	 *
-	 * @param mixed $lines The portal's `greetingLines`.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
-	 */
-	private function greetingLines(mixed $lines): array {
-		if (is_array($lines) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($lines as $locale => $line) {
-			$text = mb_substr($this->text(value: $line), 0, 300);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
-	}//end greetingLines()
-
-	/**
 	 * A config tree as plain data: objects and lists of at most 40 entries,
 	 * texts trimmed to 600 characters, numbers and booleans as they are,
 	 * nothing deeper than six levels; anything else is left out. Null when
@@ -507,7 +421,7 @@ class PortalShell {
 		$out = [];
 		foreach (['intro', 'listNote', 'detailNote'] as $key) {
 			$out[$key]       = mb_substr($this->text(value: ($split[$key] ?? '')), 0, 300);
-			$out[$key.'s']   = $this->greetingLines(lines: ($split[$key.'s'] ?? null));
+			$out[$key.'s']   = $this->greeting->lines(lines: ($split[$key.'s'] ?? null));
 		}
 
 		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
