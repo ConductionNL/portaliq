@@ -305,6 +305,7 @@ import {
 	headIconPath,
 	listHeadOf,
 	pageHeadFor,
+	tabRowMenuRoute,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
@@ -437,11 +438,14 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
-			return menuCurrentRoute(this.currentRoute, {
-				groups: this.menuGroups,
-				nav: this.nav,
-				contributions: this.contributions,
-			})
+			return menuCurrentRoute(
+				tabRowMenuRoute(this.currentRoute, this.portal?.pageHeads),
+				{
+					groups: this.menuGroups,
+					nav: this.nav,
+					contributions: this.contributions,
+				},
+			)
 		},
 
 		/**
@@ -449,12 +453,14 @@ export default {
 		 * whose record's name is the h1): the page draws these words and
 		 * buttons around its list title itself, or null.
 		 *
-		 * @return {{eyebrow: string, lede: string, actions: Array<object>}|null} The head.
+		 * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}|null} The head.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		ownedListHead() {
 			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
-			return head ? listHeadOf(head, this.headLede) : null
+			return head
+				? listHeadOf(head, this.headLede, this.headFilled.title)
+				: null
 		},
 
 		/**

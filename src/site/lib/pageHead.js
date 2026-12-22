@@ -123,6 +123,7 @@ export function headRows(rows) {
 			app: String(one.app || '').trim(),
 			collection: String(one.collection || '').trim(),
 			...rowEvery(one.every),
+			...rowCounts(one.counts),
 		}))
 		.filter(
 			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
@@ -167,6 +168,72 @@ function rowEvery(every) {
 		&& word !== ''
 		? { every: { field, values, as, word, words } }
 		: {}
+}
+
+/**
+ * A head row's `counts`: per rule the number of own rows whose `field` holds
+ * one of `values` (at most ten), set under the field `as` (board
+ * commonground/PtTickets "4 open, 1 wacht op jou"); at most three rules,
+ * a rule without a field, values or `as` is left out.
+ *
+ * @param {unknown} counts The row's `counts`.
+ * @return {{counts?: Array<{field: string, values: Array<string>, as: string}>}} The rules, or nothing.
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+ */
+function rowCounts(counts) {
+	if (!Array.isArray(counts)) {
+		return {}
+	}
+	const rules = counts
+		.filter(isObject)
+		.map((one) => ({
+			field: String(one.field || '').trim(),
+			values: (Array.isArray(one.values) ? one.values : [])
+				.filter((value) => typeof value === 'string' && value.trim() !== '')
+				.map((value) => value.trim())
+				.slice(0, 10),
+			as: String(one.as || '').trim(),
+		}))
+		.filter(
+			(one) =>
+				FIELD_NAME.test(one.field)
+				&& FIELD_NAME.test(one.as)
+				&& one.values.length > 0,
+		)
+		.slice(0, 3)
+	return rules.length > 0 ? { counts: rules } : {}
+}
+
+/**
+ * The numbers the head rows' `counts` rules set: per rule the number of
+ * own rows of its collection whose field holds one of its values, under its
+ * field `as`; a count of nought is left unset, so a sentence naming it is
+ * left out whole.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
+ * @return {object} The numbers by field, as text.
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+ */
+function countWords(sources, rowsPerCollection) {
+	const out = {}
+	sources.forEach((source, index) => {
+		const rows = (rowsPerCollection || [])[index]
+		if (!Array.isArray(source?.counts) || !Array.isArray(rows)) {
+			return
+		}
+		for (const rule of source.counts) {
+			const count = rows.filter(
+				(row) =>
+					isObject(row)
+					&& rule.values.includes(String(row[rule.field] ?? '')),
+			).length
+			if (count > 0) {
+				out[rule.as] = String(count)
+			}
+		}
+	})
+	return out
 }
 
 /**
@@ -236,6 +303,7 @@ export function filledHead(head, rowsPerCollection, locale) {
 		Object.assign(record, first || {})
 	}
 	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
+	Object.assign(record, countWords(head?.rows || [], rowsPerCollection))
 	const fill = (given) => {
 		const alternatives = templateList(given)
 		if (Object.keys(record).length === 0) {
@@ -325,6 +393,33 @@ export function headTabs(tabs, locale, entry) {
 		})
 		.filter((one) => one.route !== '' && one.label !== '')
 		.slice(0, HEAD_TABS_MAX)
+}
+
+/**
+ * The route the menu marks while a tab of a page head's row is on screen: the
+ * row's first tab, so "Facturen en contract" stays marked on its "Contract en
+ * afspraken" tab (board commonground/PtInvoices draws the row as one place).
+ * Any other route is returned unchanged.
+ *
+ * @param {string} route The route on screen.
+ * @param {unknown} heads The portal's `pageHeads`.
+ * @return {string} The route the menu marks.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+export function tabRowMenuRoute(route, heads) {
+	const here = String(route || '')
+	if (here === '' || !isObject(heads)) {
+		return here
+	}
+	for (const head of Object.values(heads)) {
+		const routes = headTabs(isObject(head) ? head.tabs : null, '', null).map(
+			(tab) => tab.route,
+		)
+		if (routes.length > 1 && routes.includes(here)) {
+			return routes[0]
+		}
+	}
+	return here
 }
 
 /**
@@ -449,17 +544,22 @@ export function headOpensBehindButton(block, headActions) {
 
 /**
  * The portal's head as a page that owns its heading draws it around its
- * list title (board conduction/PtTickets): eyebrow, lede and buttons.
+ * list title (board conduction/PtTickets): eyebrow, lede, buttons and the
+ * title the head fills from own rows (board commonground/PtTickets "4 open, 1
+ * wacht op jou"), '' when it fills none.
  *
  * @param {{eyebrow?: string, actions?: Array<object>}} head The page head.
  * @param {string} lede The head's lede, filled where the head fills it.
- * @return {{eyebrow: string, lede: string, actions: Array<object>}} The list head.
+ * @param {string} [title] The head's filled title, or ''.
+ * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}} The list head.
  * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
  */
-export function listHeadOf(head, lede) {
+export function listHeadOf(head, lede, title = '') {
 	return {
 		eyebrow: head.eyebrow || '',
 		lede: String(lede || ''),
+		title: String(title || ''),
 		actions: Array.isArray(head.actions) ? head.actions : [],
 	}
 }

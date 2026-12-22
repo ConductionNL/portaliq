@@ -18,6 +18,7 @@ import {
 	headTabs,
 	listHeadOf,
 	pageHeadFor,
+	tabRowMenuRoute,
 } from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -504,6 +505,111 @@ test('an every rule without a field, values or a word is left out', () => {
 	})
 })
 
+test('a head counts the own rows per state into its title (board commonground/PtTickets "4 open, 1 wacht op jou")', () => {
+	const heads = {
+		tickets: {
+			filledTitle: [
+				'{openCount} open, {waitingCount} wacht op jou',
+				'{openCount} open',
+			],
+			rows: [
+				{
+					app: 'pipelinq',
+					collection: 'clientRequests',
+					counts: [
+						{
+							field: 'status',
+							values: ['new', 'open', 'awaiting_customer'],
+							as: 'openCount',
+						},
+						{
+							field: 'status',
+							values: ['awaiting_customer'],
+							as: 'waitingCount',
+						},
+					],
+				},
+			],
+			translations: {
+				en: {
+					filledTitle: [
+						'{openCount} open, {waitingCount} waiting for you',
+						'{openCount} open',
+					],
+				},
+			},
+		},
+	}
+	const rows = [
+		{ status: 'open' },
+		{ status: 'new' },
+		{ status: 'awaiting_customer' },
+		{ status: 'open' },
+		{ status: 'closed' },
+	]
+	const nl = pageHeadFor(heads, { key: 'tickets' }, 'nl')
+	assert.equal(filledHead(nl, [rows], 'nl').title, '4 open, 1 wacht op jou')
+	const none = rows.filter((row) => row.status !== 'awaiting_customer')
+	assert.equal(filledHead(nl, [none], 'nl').title, '3 open')
+	assert.equal(filledHead(nl, [[{ status: 'closed' }]], 'nl').title, '')
+	assert.equal(filledHead(nl, [[]], 'nl').title, '')
+	const en = pageHeadFor(heads, { key: 'tickets' }, 'en')
+	assert.equal(filledHead(en, [rows], 'en').title, '4 open, 1 waiting for you')
+})
+
+test('a count rule without a field, values or as is left out, at most three are kept', () => {
+	const [row] = headRows([
+		{
+			app: 'pipelinq',
+			collection: 'clientRequests',
+			counts: [
+				{ field: 'status', values: [], as: 'a' },
+				{ field: 'bad field', values: ['x'], as: 'b' },
+				{ field: 'status', values: ['x', 3, ' '], as: '' },
+				{ field: 'status', values: [' x ', 3], as: 'c' },
+				{ field: 'status', values: ['y'], as: 'd' },
+				{ field: 'status', values: ['z'], as: 'e' },
+				{ field: 'status', values: ['w'], as: 'f' },
+			],
+		},
+		{ app: 'pipelinq', collection: 'clientRequests', counts: 'all' },
+	])
+	assert.deepEqual(row.counts, [
+		{ field: 'status', values: ['x'], as: 'c' },
+		{ field: 'status', values: ['y'], as: 'd' },
+		{ field: 'status', values: ['z'], as: 'e' },
+	])
+	assert.equal(
+		headRows([
+			{ app: 'pipelinq', collection: 'clientRequests', counts: 'all' },
+		])[0].counts,
+		undefined,
+	)
+})
+
+test('a page that owns its heading titles its list with the filled title, else the entry label', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(
+		page,
+		/\{\{ listHead\.title \|\| \(entry \? entry\.label : ''\) \}\}/,
+	)
+	const area = read('src/site/components/AccountArea.vue')
+	assert.match(area, /listHeadOf\(head, this\.headLede, this\.headFilled\.title\)/)
+})
+
+test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const head = site.portal.pageHeads['pipelinq:organisationRequests']
+	assert.deepEqual(head.filledTitle, [
+		'{openCount} open, {waitingCount} wacht op jou',
+		'{openCount} open',
+	])
+	assert.deepEqual(
+		head.rows[0].counts.map((rule) => rule.as),
+		['openCount', 'waitingCount'],
+	)
+})
+
 test('a page that owns its heading draws the portal head around its list title (board conduction/PtTickets)', () => {
 	const area = read('src/site/components/AccountArea.vue')
 	// The shell hands the head to a page whose record's name is the h1.
@@ -544,14 +650,20 @@ test('a list head carries eyebrow, lede and only the buttons it can draw', () =>
 		{
 			eyebrow: 'Support',
 			lede: 'Lede',
+			title: '',
 			actions: [{ action: 'export', label: 'Exporteren' }],
 		},
 	)
 	assert.deepEqual(listHeadOf({}, undefined), {
 		eyebrow: '',
 		lede: '',
+		title: '',
 		actions: [],
 	})
+	assert.equal(
+		listHeadOf({}, '', '4 open, 1 wacht op jou').title,
+		'4 open, 1 wacht op jou',
+	)
 	assert.deepEqual(
 		drawableHeadButtons({
 			actions: [
@@ -641,4 +753,36 @@ test('Mijn commonground.nu draws Facturen and Contract en afspraken under both h
 		)
 		assert.equal(tabs.find((tab) => tab.current).route, `/mijn/${app}/${page}`)
 	}
+})
+
+test("a tab of a head row keeps the row's own menu item marked", () => {
+	const row = [
+		{ route: '/mijn/shillinq/salesInvoices', label: 'Facturen' },
+		{ route: '/mijn/pipelinq/contracts', label: 'Contract en afspraken' },
+	]
+	const heads = {
+		'shillinq:salesInvoices': { tabs: row },
+		'pipelinq:contracts': { tabs: row },
+	}
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', heads),
+		'/mijn/shillinq/salesInvoices',
+	)
+	assert.equal(
+		tabRowMenuRoute('/mijn/shillinq/salesInvoices', heads),
+		'/mijn/shillinq/salesInvoices',
+	)
+	assert.equal(tabRowMenuRoute('/mijn/tickets', heads), '/mijn/tickets')
+	// One tab is no row: nothing to keep marked.
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', {
+			x: { tabs: [{ route: '/mijn/pipelinq/contracts', label: 'Contract' }] },
+		}),
+		'/mijn/pipelinq/contracts',
+	)
+	assert.equal(
+		tabRowMenuRoute('/mijn/pipelinq/contracts', null),
+		'/mijn/pipelinq/contracts',
+	)
+	assert.equal(tabRowMenuRoute('', heads), '')
 })
