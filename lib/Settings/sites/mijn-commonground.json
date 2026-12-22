@@ -1846,6 +1846,7 @@
 			{
 				"collection": "clientRequests",
 				"app": "pipelinq",
+				"hint": false,
 				"meta": "{reference}",
 				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
