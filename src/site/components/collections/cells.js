@@ -1079,12 +1079,13 @@ export function wordedMoment(value, reading) {
 }
 
 /**
- * Detail fields with a block's own words over them: per field its label and
- * its render (blockLayout `fieldWords`, board conduction/PtTicket reads the
- * app's "Ingediend 18-12-2026" as "Gemeld 9 december, 11:20").
+ * Detail fields with a block's own words over them: per field its label, its
+ * render and its words per stored value (blockLayout `fieldWords`, board
+ * conduction/PtTicket reads the app's "Ingediend 18-12-2026" as "Gemeld 9
+ * december, 11:20" and "Wacht op je reactie" as "Wacht op jou").
  *
  * @param {Array<object>} fields The fields as the collection words them (`detailFields`).
- * @param {Record<string, {label?: string, render?: string}>} words The block's words per field.
+ * @param {Record<string, {label?: string, render?: string, valueLabels?: object}>} words The block's words per field.
  * @return {Array<object>} The fields.
  * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
  */
@@ -1104,6 +1105,16 @@ export function fieldsWorded(fields, words) {
 				: {}),
 			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
 				? { render: own.render }
+				: {}),
+			// The portal's words per stored value lie over the app's (board
+			// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+			...(own.valueLabels && typeof own.valueLabels === 'object'
+				? {
+						valueLabels: {
+							...(field.valueLabels || {}),
+							...own.valueLabels,
+						},
+					}
 				: {}),
 			...(typeof own.note === 'string' && own.note.trim() !== ''
 				? { note: own.note.trim() }

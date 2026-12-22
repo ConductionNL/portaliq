@@ -146,4 +146,51 @@ class PortalBlockLayoutFieldWordsTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testAMeterFieldKeepsItsPausedNote()
+
+	/**
+	 * A field keeps the portal's word per stored value, a text or texts per
+	 * language (board conduction/PtTicket 'Wacht op jou'); a blank word, a
+	 * word that is a list and a language tag that is none are left out.
+	 *
+	 * @return void
+	 */
+	public function testAFieldKeepsItsWordsPerValue(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'status'   => [
+							'values' => [
+								'awaiting_customer' => ['nl' => 'Wacht op jou', 'en' => 'Waiting for you', 'not a tag' => 'x'],
+								'resolved'          => 'Opgelost',
+								'closed'            => '   ',
+								'new'               => ['en' => ''],
+							],
+						],
+						'priority' => ['values' => ['P1', 'P2']],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'fieldWords' => [
+						'status' => [
+							'values' => [
+								'awaiting_customer' => ['nl' => 'Wacht op jou', 'en' => 'Waiting for you'],
+								'resolved'          => 'Opgelost',
+							],
+						],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAFieldKeepsItsWordsPerValue()
 }//end class
