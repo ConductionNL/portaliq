@@ -396,6 +396,33 @@ export function headTabs(tabs, locale, entry) {
 }
 
 /**
+ * The route the menu marks while a tab of a page head's row is on screen: the
+ * row's first tab, so "Facturen en contract" stays marked on its "Contract en
+ * afspraken" tab (board commonground/PtInvoices draws the row as one place).
+ * Any other route is returned unchanged.
+ *
+ * @param {string} route The route on screen.
+ * @param {unknown} heads The portal's `pageHeads`.
+ * @return {string} The route the menu marks.
+ * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+ */
+export function tabRowMenuRoute(route, heads) {
+	const here = String(route || '')
+	if (here === '' || !isObject(heads)) {
+		return here
+	}
+	for (const head of Object.values(heads)) {
+		const routes = headTabs(isObject(head) ? head.tabs : null, '', null).map(
+			(tab) => tab.route,
+		)
+		if (routes.length > 1 && routes.includes(here)) {
+			return routes[0]
+		}
+	}
+	return here
+}
+
+/**
  * The route of the page an entry names: `/mijn/<section>` for a special
  * section, `/mijn/<app>/<page>` for an `app:page` key, else empty.
  *
