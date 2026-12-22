@@ -3920,6 +3920,21 @@
                                                     "word": { "type": "string" },
                                                     "words": { "type": "object" }
                                                 }
+                                            },
+                                            "counts": {
+                                                "type": "array",
+                                                "title": "Own rows counted per state",
+                                                "description": "Up to three counts: the number of own rows of the collection whose field holds one of values fills the placeholder named as; a count of nought leaves the sentence naming it out.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "values", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "values": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+                                                    }
+                                                }
                                             }
                                         }
                                     }

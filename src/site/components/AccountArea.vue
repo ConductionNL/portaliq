@@ -446,12 +446,14 @@ export default {
 		 * whose record's name is the h1): the page draws these words and
 		 * buttons around its list title itself, or null.
 		 *
-		 * @return {{eyebrow: string, lede: string, actions: Array<object>}|null} The head.
+		 * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}|null} The head.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		ownedListHead() {
 			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
-			return head ? listHeadOf(head, this.headLede) : null
+			return head
+				? listHeadOf(head, this.headLede, this.headFilled.title)
+				: null
 		},
 
 		/**

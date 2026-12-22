@@ -452,7 +452,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.156.0 (portal 0.52.0): `recordHeads`, the portal's own head over an open record (board rijkshuisstijl/PtCase). Additive.
 		$this->assertSame(expected: ['collection'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['required']);
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
-		// 0.237.0 (portal 0.120.0): a blockLayout timeline entry's `oldestFirst`, `upcoming` and `notYet`/`notYets`, a timeline drawn as a lifecycle (board conduction/PtTicket Tijdlijn). Additive; moved past main's 0.235.0 (#4924) and #4934's 0.236.0 at merge time (#4916 held 0.231.0, 0.233.0, then 0.235.0).
+		// 0.237.0 (portal 0.120.0): a blockLayout timeline entry's `oldestFirst`, `upcoming` and `notYet`/`notYets`, a timeline drawn as a lifecycle (board conduction/PtTicket Tijdlijn). Additive; moved past main's 0.236.0 (#4933) at merge time; #4934 takes 0.238.0 (#4916 held 0.231.0, 0.233.0, then 0.235.0).
+		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
+		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['askForm']['type']);
 		// 0.235.0 (portal 0.118.0): pageHeads `tabs`, links to sibling pages under a page head (board commonground/PtInvoices Facturen, Contract en afspraken). Additive; moved past main's 0.234.0 at merge time.
