@@ -155,6 +155,26 @@
 					<h2 v-else id="pq-inbox-split-list" class="sr-only">
 						{{ tr('All messages') }}
 					</h2>
+					<label
+						v-if="splitConfig.search === true"
+						class="pq-inbox-split__search"
+						data-testid="inbox-split-search">
+						<span class="sr-only">{{ tr('Search messages') }}</span>
+						<svg
+							class="pq-inbox-split__search-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+								fill="currentColor" />
+						</svg>
+						<input
+							v-model="searchQuery"
+							type="search"
+							class="pq-inbox-split__search-field"
+							:placeholder="tr('Search messages')" />
+					</label>
 					<div
 						class="pq-inbox-split__tabs"
 						:class="{
@@ -191,7 +211,11 @@
 						<p
 							v-if="shownMessages.length === 0"
 							class="utrecht-paragraph pq-inbox-split__empty">
-							{{ tr('No messages.') }}
+							{{
+								searchQuery.trim() !== ''
+									? tr('No messages match your search.')
+									: tr('No messages.')
+							}}
 						</p>
 						<ul v-else class="pq-inbox-split__items">
 							<li
@@ -203,6 +227,8 @@
 									:class="{
 										'pq-inbox-split__item--unread':
 											message.read !== true,
+										'pq-inbox-split__item--avatar':
+											avatarOf(message) !== '',
 									}"
 									:aria-current="
 										chosen === message ? 'true' : 'false'
@@ -212,7 +238,33 @@
 									<span
 										class="pq-inbox-split__dot"
 										aria-hidden="true" />
+									<!-- The sender's initials (inboxSplit.itemAvatar,
+									     board conduction/PtMessages): decorative,
+									     the row's words name the sender. -->
+									<span
+										v-if="avatarOf(message) !== ''"
+										class="pq-inbox-split__avatar"
+										:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+										aria-hidden="true"
+										data-testid="inbox-split-avatar"
+										>{{ avatarOf(message) }}</span
+									>
 									<span class="pq-inbox-split__item-text">
+										<!-- Sender left, moment right, the subject under it
+										     (inboxSplit.itemHead, board conduction/PtMessages). -->
+										<span
+											v-if="headOf(message)"
+											class="pq-inbox-split__item-head"
+											data-testid="inbox-split-item-head">
+											<span
+												class="pq-inbox-split__item-sender"
+												>{{ headOf(message).sender }}</span
+											>
+											<span
+												class="pq-inbox-split__item-moment"
+												>{{ headOf(message).moment }}</span
+											>
+										</span>
 										<span class="pq-inbox-split__item-title">
 											{{ message.subject || ''
 											}}<span
@@ -348,17 +400,33 @@
 						</template>
 					</dl>
 					<div
-						class="pq-inbox-split__body"
+						class="pq-inbox-split__said"
 						:class="{
-							'pq-inbox-split__body--bubble':
-								splitConfig.bodyBubble === true,
+							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
 						}">
-						<p
-							v-for="(paragraph, p) in paragraphs(chosen)"
-							:key="p"
-							class="utrecht-paragraph pq-inbox-split__paragraph">
-							{{ paragraph }}
-						</p>
+						<!-- The sender's initials beside the text (board
+						     conduction/PtMessages: a hex avatar per bubble). -->
+						<span
+							v-if="avatarOf(chosen) !== ''"
+							class="pq-inbox-split__avatar"
+							:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+							aria-hidden="true"
+							data-testid="inbox-split-open-avatar"
+							>{{ avatarOf(chosen) }}</span
+						>
+						<div
+							class="pq-inbox-split__body"
+							:class="{
+								'pq-inbox-split__body--bubble':
+									splitConfig.bodyBubble === true,
+							}">
+							<p
+								v-for="(paragraph, p) in paragraphs(chosen)"
+								:key="p"
+								class="utrecht-paragraph pq-inbox-split__paragraph">
+								{{ paragraph }}
+							</p>
+						</div>
 					</div>
 					<div
 						v-if="attachments(chosen).length > 0"
@@ -785,14 +853,17 @@ import {
 	inboxTabs,
 	keepRecordToOpen,
 	keepTaskToOpen,
+	listHead,
 	markedRead,
 	markedUnread,
+	messagesMatching,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
+	senderInitials,
 	senderRecordLine,
 	sessionStore,
 	splitTabs,
@@ -855,6 +926,7 @@ export default {
 	data() {
 		return {
 			loading: true,
+			searchQuery: '',
 			messages: [],
 			busyId: null,
 			downloadingId: null,
@@ -864,7 +936,6 @@ export default {
 			deleting: false,
 			notice: '',
 			failed: false,
-			origin: pageOrigin(),
 			activeTab: 'all',
 			markingAll: false,
 			lastUnread: null,
@@ -873,6 +944,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} This page's origin, to tell links into the site from others.
+		 * @spec openspec/changes/inbox-split-search/tasks.md#t2
+		 */
+		origin() {
+			return pageOrigin()
+		},
+
 		/**
 		 * The message the route opens, or null on the list.
 		 *
@@ -1119,9 +1198,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		shownMessages() {
-			return this.tabsOn
+			const onTab = this.tabsOn
 				? messagesOnTab(this.conversations, this.activeTab)
 				: this.conversations
+			return this.split && this.splitConfig?.search === true
+				? messagesMatching(onTab, this.searchQuery)
+				: onTab
 		},
 
 		/**
@@ -1314,13 +1396,46 @@ export default {
 		},
 
 		/**
+		 * The initials before a listed message when the portal draws them
+		 * (inboxSplit.itemAvatar round or hex), else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The sender's initials, or ''.
+		 * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+		 */
+		avatarOf(message) {
+			return ['round', 'hex'].includes(this.splitConfig?.itemAvatar)
+				? senderInitials(message?.senderRole || message?._source?.label)
+				: ''
+		},
+
+		/**
+		 * The head line of a listed message when the portal draws one
+		 * (inboxSplit.itemHead "sender"): its sender and when it came in.
+		 *
+		 * @param {object} message The message.
+		 * @return {{sender: string, moment: string}|null} The head, or null.
+		 * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+		 */
+		headOf(message) {
+			return this.splitConfig?.itemHead === 'sender'
+				? listHead(message, this.listMoment(message?.receivedAt))
+				: null
+		},
+
+		/**
 		 * The grey line under a listed message: its record and when it came in.
+		 * With a head line (inboxSplit.itemHead) the sender and moment stand
+		 * there, so this line keeps only the record.
 		 *
 		 * @param {object} message The message.
 		 * @return {string} The line.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
+			if (this.headOf(message) !== null) {
+				return typeof message.about === 'string' ? message.about : ''
+			}
 			const sender =
 				this.splitConfig?.itemSender === true ? message.senderRole : ''
 			return [sender, message.about, this.listMoment(message.receivedAt)]

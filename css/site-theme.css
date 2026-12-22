@@ -6857,6 +6857,38 @@ button.pq-password-signin__lost {
 	color: var(--nldesign-color-text, inherit);
 }
 
+/* The search over the conversation list (inboxSplit.search; board
+   conduction/PtMessages: a field with a magnifier above the filters). */
+.pq-inbox-split__search {
+	position: relative;
+	display: block;
+	padding: 14px 16px 10px;
+}
+
+.pq-inbox-split__search-icon {
+	position: absolute;
+	inset-block-start: 26px;
+	inset-inline-start: 28px;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.pq-inbox-split__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 40px;
+	margin: 0;
+	padding: 0 12px 0 38px;
+	border: 1px solid var(--_pq-split-border);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
 .pq-inbox-split__tabs {
 	display: flex;
 	gap: 4px;
@@ -6952,6 +6984,71 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The search over the own-record list (nlOwnRecordList `search`; board
+   conduction/PtDocuments 'Zoek in documenten' above the table). */
+.nl-own-record-list__search {
+	display: block;
+	margin-block: 8px 12px;
+}
+
+.nl-own-record-list__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 360px;
+	block-size: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
+/* The sender's initials before each row (inboxSplit.itemAvatar; board
+   conduction/PtMessages). Hex is the Conduction motif, so only a portal that
+   asks for it gets one; round is the neutral look. */
+.pq-inbox-split__item--avatar {
+	grid-template-columns: 14px 36px minmax(0, 1fr);
+}
+
+.pq-inbox-split__avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 36px;
+	background-color: var(--nldesign-color-primary, currentcolor);
+	color: var(--nldesign-color-primary-text, Canvas);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+/* The open message's text beside its sender's badge. */
+.pq-inbox-split__said--avatar {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+}
+
+/* A read conversation's badge is pale; only unread ones stand out (board
+   conduction/PtMessages: NV and CS cobalt, the read rows grey). */
+.pq-inbox-split__item:not(.pq-inbox-split__item--unread) .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+}
+
+.pq-inbox-split__avatar--round {
+	border-radius: 50%;
+}
+
+.pq-inbox-split__avatar--hex {
+	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
 .pq-inbox-split__item-text {
 	display: flex;
 	flex-direction: column;
@@ -6962,6 +7059,32 @@ button.pq-password-signin__lost {
 .pq-inbox-split__item-title {
 	font-size: 16px;
 	line-height: 1.35;
+}
+
+/* The head line of a listed conversation (inboxSplit.itemHead; board
+   conduction/PtMessages): sender left, when it came in right. */
+.pq-inbox-split__item-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__item-sender {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pq-inbox-split__item-moment {
+	flex: none;
+	color: var(--_pq-split-muted);
+	font-size: 13px;
+	font-weight: 300;
+	white-space: nowrap;
 }
 
 .pq-inbox-split__item--unread .pq-inbox-split__item-title {

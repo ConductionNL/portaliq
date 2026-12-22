@@ -1443,3 +1443,103 @@ export function detailRowsOf(message) {
 			value: row.value,
 		}))
 }
+
+/**
+ * The messages whose subject, sender, record or text holds every word of a
+ * search, ignoring case and accents (board conduction/PtMessages: "Zoek in
+ * berichten" over the conversation list). An empty search keeps them all.
+ *
+ * @param {Array<object>} messages The messages on the active tab.
+ * @param {string} query What the visitor typed.
+ * @return {Array<object>} The messages that match, in their order.
+ * @spec openspec/changes/inbox-split-search/tasks.md#t2
+ */
+export function messagesMatching(messages, query) {
+	const list = messages || []
+	const words = foldedText(query)
+		.split(/\s+/)
+		.filter((w) => w !== '')
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((message) => {
+		const haystack = foldedText(
+			[message?.subject, message?.senderRole, message?.about, message?.body]
+				.filter((part) => typeof part === 'string')
+				.join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Zoë" is found by "zoe".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return String(typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
+}
+
+/**
+ * The initials a listed conversation shows for its sender (board
+ * conduction/PtMessages: a badge with the sender's initials before each
+ * row): the first letter of the first word and of the last, in capitals.
+ * Empty when the sender has no letters to show.
+ *
+ * @param {unknown} sender The sender's name or role.
+ * @return {string} At most two capitals.
+ * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+ */
+export function senderInitials(sender) {
+	const words = String(typeof sender === 'string' ? sender : '')
+		.split(/\s+/)
+		.map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return ''
+	}
+	const last = words.length > 1 ? words[words.length - 1][0] : ''
+	return (words[0][0] + last).toUpperCase()
+}
+
+/**
+ * The head line a listed conversation starts with when the portal asks for
+ * one (inboxSplit.itemHead "sender", board conduction/PtMessages): the
+ * sender on the left and when it came in on the right, the subject under it.
+ * Null when there is neither a sender nor a moment. The caller checks
+ * itemHead.
+ *
+ * @param {object} message The message.
+ * @param {string} moment When it came in, already written for the list.
+ * @return {{sender: string, moment: string}|null} The head, or null.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listHead(message, moment) {
+	const sender = listSender(message)
+	const when = typeof moment === 'string' ? moment : ''
+	if (sender === '' && when === '') {
+		return null
+	}
+	return { sender, moment: when }
+}
+
+/**
+ * Who a listed message is from: its sender's role, else the label of the app
+ * it came from, trimmed; '' when neither is filled.
+ *
+ * @param {object} message The message.
+ * @return {string} The sender.
+ * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+ */
+export function listSender(message) {
+	const named = [message?.senderRole, message?._source?.label].find(
+		(value) => typeof value === 'string' && value.trim() !== '',
+	)
+	return named ? named.trim() : ''
+}
