@@ -155,8 +155,17 @@
 				<!-- The portal's own head over the record (recordHeads): the
 				     status as a badge and a meta line in place of the eyebrow,
 				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<!-- The portal's own eyebrow (recordHeads `eyebrow`, board
+				     commonground/PtEnvironment): the meta line then stands
+				     under the title. -->
 				<p
-					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					v-if="ownHead && ownHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="record-head-eyebrow">
+					{{ ownHead.eyebrow }}
+				</p>
+				<p
+					v-else-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
@@ -180,6 +189,21 @@
 					{{ recordName }}
 				</h1>
 				<p
+					v-if="
+						ownHead && ownHead.eyebrow && (ownHead.badge || ownHead.meta)
+					"
+					class="pq-record__meta pq-record__meta--under"
+					data-testid="record-head-meta">
+					<span
+						v-for="(chip, i) in ownHead.badges"
+						:key="`chip-under-${i}`"
+						class="pq-record__badge"
+						data-testid="record-head-badge"
+						>{{ chip }}</span
+					>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p
 					v-if="ownHead && ownHead.intro.length"
 					class="utrecht-paragraph pq-record__intro"
 					data-testid="record-head-intro">
@@ -193,25 +217,50 @@
 				v-if="ownHeadButtons.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
-				<button
-					v-for="button in ownHeadButtons"
-					:key="button.key"
-					:ref="`headButton-${button.key}`"
-					type="button"
-					class="utrecht-button"
-					:class="[
-						button.primary
-							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action',
-						{ 'pq-record__run': button.row },
-					]"
-					:aria-expanded="
-						String(Boolean(headPick && headPick.key === button.key))
-					"
-					:data-testid="`record-head-button-${button.action}`"
-					@click="openFromHead(button)">
-					{{ button.label }}
-				</button>
+				<template v-for="button in ownHeadButtons">
+					<!-- A link button opens an address filled from the record
+				     (board commonground/PtEnvironment "Open de werkplek"). -->
+					<a
+						v-if="button.href"
+						:key="button.key"
+						:href="button.href"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:target="
+							button.href.startsWith('https://') ? '_blank' : null
+						"
+						:rel="
+							button.href.startsWith('https://')
+								? 'noopener noreferrer'
+								: null
+						"
+						:data-testid="`record-head-link-${button.key}`"
+						>{{ button.label }}</a
+					>
+					<button
+						v-else
+						:key="button.key"
+						:ref="`headButton-${button.key}`"
+						type="button"
+						class="utrecht-button"
+						:class="[
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action',
+							{ 'pq-record__run': button.row },
+						]"
+						:aria-expanded="
+							String(Boolean(headPick && headPick.key === button.key))
+						"
+						:data-testid="`record-head-button-${button.action}`"
+						@click="openFromHead(button)">
+						{{ button.label }}
+					</button>
+				</template>
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -1329,7 +1378,7 @@ import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts
 import {
 	filledHead,
 	headAttachedActions,
-	headButtons,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
@@ -2151,7 +2200,9 @@ export default {
 		 */
 		openableActions() {
 			return [
-				...this.ownHeadButtons.map((button) => button.action),
+				...this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
 		},
@@ -2175,11 +2226,22 @@ export default {
 				)
 				.map((item) => String(item.block.action))
 			return {
-				head: this.ownHeadButtons.map((button) => button.action),
+				head: this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
+
 				forms,
 			}
 		},
 
+		/**
+		 * The head's buttons in the page language: those whose action a call
+		 * to action or row action of this page runs, and link buttons filled
+		 * from the open record; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+		 */
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2195,12 +2257,12 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(
-				head,
-				this.lang,
+			return headButtonsFor(head, {
+				locale: this.lang,
 				actions,
-				this.headRowActions.map((action) => String(action.id)),
-			)
+				rowActions: this.headRowActions.map((action) => String(action.id)),
+				record: this.activeRecord,
+			})
 		},
 
 		/**
@@ -4398,6 +4460,15 @@ export default {
 
 .pq-record__title {
 	margin: 0;
+}
+
+/* A long record name (a host such as noorderwaard.commonground.nu) breaks
+   inside the column on a phone instead of widening the page; the titles
+   may shrink beside the head's buttons. */
+.pq-record__titles,
+.pq-record__meta {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /* The board's case head: the eyebrow in the muted colour over a large
