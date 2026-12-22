@@ -157,3 +157,20 @@ test('mijn-conduction links "Open tickets" to the tickets page', () => {
 	const vue = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(vue, /data-testid="contribution-page-table-head-link"/)
 })
+
+test('mijn-commonground links "Open tickets" to the tickets page (board commonground/PtStart)', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const tickets = site.portal.overview.find(
+		(block) => block.collection === 'clientRequests',
+	)
+	assert.deepEqual(tickets.headLink, {
+		label: 'Alle tickets',
+		page: 'organisationRequests',
+	})
+	assert.equal(site.portal.texts.en['Alle tickets'], 'All tickets')
+	assert.match(
+		JSON.stringify(site),
+		/"pipelinq:organisationRequests"/,
+		'the tickets page the link opens is part of the site',
+	)
+})

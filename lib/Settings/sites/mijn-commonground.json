@@ -366,6 +366,7 @@
 		},
 		"texts": {
 			"en": {
+				"Alle tickets": "All tickets",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -1234,6 +1235,10 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
 				}
 			},
 			{
