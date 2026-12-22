@@ -119,29 +119,60 @@ class WaitingAccountClaim {
 		// address; a code came on paper and proves only the letter. The
 		// address then arrives unverified (security review L2).
 		$byLink = $this->secrets->isCode(secret: $secret) === false;
-		$joined = $join->joinWaiting(
-			account: $account,
-			waiting: $waiting,
-			reason: WaitingAccountInvitation::VOID_REASON,
-			addressProven: $byLink,
-			unbound: $rules
-		);
-		if ($joined === null) {
+		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
+		if ($this->joinSpent(join: $join, context: $context, rules: $rules, byLink: $byLink) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
 		if ($moving === true) {
-			$this->moves->record(
-				account: $account,
-				accountId: (string)$lookup->identifierOf(row: $account),
-				waiting: $waiting,
-				jti: (string)($subject['jti'] ?? ''),
-				moment: $moment
-			);
+			$this->recordMove(context: $context);
 		}
 
 		return WaitingAccountInvitation::CLAIMED;
 	}//end claim()
+
+	/**
+	 * Join the waiting account the secret was spent on.
+	 *
+	 * @param WaitingAccountJoin  $join    The join.
+	 * @param WaitingClaimContext $context The claim.
+	 * @param UnboundAccount|null $rules   The rules, or null when no move may happen.
+	 * @param bool                $byLink  Whether the mailed link, not a paper code, opened it.
+	 *
+	 * @return bool Whether the account joined.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	private function joinSpent(WaitingAccountJoin $join, WaitingClaimContext $context, ?UnboundAccount $rules, bool $byLink): bool {
+		$joined = $join->joinWaiting(
+			account: $context->account,
+			waiting: $context->waiting,
+			reason: WaitingAccountInvitation::VOID_REASON,
+			addressProven: $byLink,
+			unbound: $rules
+		);
+
+		return $joined !== null;
+	}//end joinSpent()
+
+	/**
+	 * Leave the traces of an audience move.
+	 *
+	 * @param WaitingClaimContext $context The claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	private function recordMove(WaitingClaimContext $context): void {
+		$this->moves->record(
+			account: $context->account,
+			accountId: (string)$context->lookup->identifierOf(row: $context->account),
+			waiting: $context->waiting,
+			jti: (string)($context->subject['jti'] ?? ''),
+			moment: $context->moment
+		);
+	}//end recordMove()
 
 	/**
 	 * The rules an account is held to when it would take on the invitation's

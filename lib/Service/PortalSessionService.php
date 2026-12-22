@@ -288,9 +288,26 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			return null;
 		}
 
-		// The way in rides with the login entry, so an e-mail link sign-in
-		// is an audit entry with the account, the method and the moment
-		// (sign-in-with-an-email-link REQ-IWI-012).
+		$this->recordLogin(subjectRef: $subjectRef, organisation: $organisation, jti: $issued['jti'], provider: $provider);
+
+		return $issued;
+	}//end issueSession()
+
+	/**
+	 * Record the login entry; the way in rides with it, so an e-mail link
+	 * sign-in is an audit entry with the account, the method and the moment
+	 * (sign-in-with-an-email-link REQ-IWI-012).
+	 *
+	 * @param string $subjectRef   The account's subject reference.
+	 * @param string $organisation The organisation.
+	 * @param string $jti          The new session's token id.
+	 * @param string $provider     The way in, or an empty string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#11
+	 */
+	private function recordLogin(string $subjectRef, string $organisation, string $jti, string $provider): void {
 		$detail = [];
 		if ($provider !== '') {
 			$detail = ['method' => $provider];
@@ -302,13 +319,11 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			organisation: $organisation,
 			register: self::SESSION_REGISTER,
 			schema: self::SESSION_SCHEMA,
-			id: $issued['jti'],
-			jti: $issued['jti'],
+			id: $jti,
+			jti: $jti,
 			detail: $detail
 		);
-
-		return $issued;
-	}//end issueSession()
+	}//end recordLogin()
 
 	/**
 	 * Sign a new bearer + persist its `portalSession` row, WITHOUT recording
