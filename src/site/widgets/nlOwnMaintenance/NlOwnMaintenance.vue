@@ -317,17 +317,18 @@ export default {
 	);
 }
 
-/* The portal's eyebrow mark, as on the greeting; none without the tokens. */
+/* The portal's eyebrow mark, as on the greeting; none without the tokens.
+   The board's mark is 5:6 (10 x 12). */
 .pq-maintenance__eyebrow::before {
-	content: '';
-	flex: 0 0 auto;
+	flex: none;
+	aspect-ratio: 5 / 6;
 	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
-	block-size: var(--nldesign-website-account-greeting-eyebrow-mark-height, 0);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	background-color: var(
+	background: var(
 		--nldesign-website-account-greeting-eyebrow-mark-color,
 		currentColor
 	);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	content: '';
 }
 
 .pq-maintenance__title {
