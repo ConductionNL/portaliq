@@ -452,10 +452,12 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.156.0 (portal 0.52.0): `recordHeads`, the portal's own head over an open record (board rijkshuisstijl/PtCase). Additive.
 		$this->assertSame(expected: ['collection'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['required']);
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
-		// 0.236.0 (portal 0.119.0): a detail block's fieldWords `note`/`notes`, the sentence under a paused meter in the portal's own words (board conduction/PtTicket Afspraak). Additive; past 0.235.0, which #4916 holds.
+		// 0.236.0 (portal 0.119.0): a detail block's fieldWords `note`/`notes`, the sentence under a paused meter in the portal's own words (board conduction/PtTicket Afspraak). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['fieldWords']['additionalProperties']['properties']['note']['type']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['askForm']['type']);
+		// 0.235.0 (portal 0.118.0): pageHeads `tabs`, links to sibling pages under a page head (board commonground/PtInvoices Facturen, Contract en afspraken). Additive; moved past main's 0.234.0 at merge time.
+		$this->assertSame(expected: ['route', 'label'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['tabs']['items']['required']);
 		// 0.232.0 (portal 0.115.0): a blockLayout column's `emphasis` strong (board commonground/PtInvoices Periode and Bedrag). Additive; landed in #4918 under 0.230.0, which installed registers already carried; 0.231.0 is held by #4916.
 		// 0.230.0 (portal 0.113.0): a blockLayout column's `render` open with `word`/`words` (board commonground/PtInvoices pdf · UBL). Additive; landed in #4886 under 0.229.0, which an installed register never re-imported.
 		// 0.229.0 (portal 0.112.0) adds `foot`: a card in a row of cards under the page's blocks (board commonground/PtTickets). Additive; moved past main's 0.227.0 at merge time.
