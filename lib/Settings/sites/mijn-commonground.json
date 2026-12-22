@@ -228,6 +228,8 @@
 			"--utrecht-table-header-cell-font-weight": "600",
 			"--utrecht-table-header-cell-text-transform": "uppercase",
 			"--utrecht-table-header-cell-color": "#5c6b7a",
+			"--utrecht-table-header-background-color": "#f5f7fa",
+			"--nldesign-website-table-head-letter-spacing": "0.04em",
 			"--nldesign-website-table-cell-padding-inline": "16px",
 			"--utrecht-table-row-border-block-end-color": "#e3e3e3",
 			"--nldesign-website-table-title-white-space": "nowrap",
@@ -236,6 +238,7 @@
 			"--nldesign-website-table-title-padding-block": "0px",
 			"--nldesign-website-table-title-font-weight": "400",
 			"--nldesign-website-table-title-color": "#5a6469",
+			"--nldesign-website-table-strong-color": "#143462",
 			"--nldesign-website-table-open-font-size": "0.8125rem",
 			"--nldesign-website-table-open-min-block-size": "24px",
 			"--nldesign-website-table-open-padding-inline": "0px",
@@ -1508,7 +1511,8 @@
 						"labels": {
 							"en": "Period"
 						},
-						"render": "month"
+						"render": "month",
+						"emphasis": "strong"
 					},
 					{
 						"field": "invoiceLines",
@@ -1524,7 +1528,8 @@
 						"labels": {
 							"en": "Amount (excl. VAT)"
 						},
-						"render": "currency"
+						"render": "currency",
+						"emphasis": "strong"
 					},
 					{
 						"field": "lifecycleState",

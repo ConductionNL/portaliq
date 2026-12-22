@@ -14,6 +14,9 @@ Three causes, none of them the set's:
 - The open column button (`.pq-collection-table__open`) reads `--nldesign-website-table-open-font-size`, `-min-block-size`, `-padding-block` and `-padding-inline` (unset: as before).
 - mijn-commonground sets the cell padding 16px, the row line #e3e3e3, the invoice number as muted one-line text (24px target) and 'pdf · UBL' at 13px with a 24px target, as the board.
 
+- A block's own column may carry `emphasis: "strong"` (PortalBlockLayoutColumns keeps only that value; register schema gains the property, no version bump: the column object is not closed, so an installed register accepts it). The cell draws bold in `--nldesign-website-table-strong-color`. mijn-commonground marks Periode and Bedrag, colour #143462, as the board.
+- Header cells read `--utrecht-table-header-background-color`; mijn-commonground sets #f5f7fa and head letter-spacing 0.04em, as the board's `.g-th`.
+
 ## Impact
-- `css/site-theme.css`, `lib/Settings/sites/mijn-commonground.json`. Portal-level fields on an installed portal: `portal.tokens` gains the 12 tokens named in tasks.md (a site reload applies them since beta.19).
+- `css/site-theme.css`, `lib/Settings/sites/mijn-commonground.json`. Portal-level fields on an installed portal: `portal.tokens` gains the 15 tokens named in tasks.md, and the invoices page block's columns gain `emphasis` (a site reload applies them since beta.19).
 - 24px stays at the WCAG 2.2 target size minimum (2.5.8).

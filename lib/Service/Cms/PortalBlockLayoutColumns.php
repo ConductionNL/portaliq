@@ -53,6 +53,12 @@ class PortalBlockLayoutColumns {
 	private const RENDERS = ['text', 'date', 'month', 'currency', 'badge', 'number', 'open'];
 
 	/**
+	 * How a block's own column may stand out from the others (board
+	 * commonground/PtInvoices: Periode and Bedrag in bold).
+	 */
+	private const EMPHASES = ['strong'];
+
+	/**
 	 * The entry's `columns`: names and own columns, each field once, at most twenty.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -107,6 +113,7 @@ class PortalBlockLayoutColumns {
 			['field' => $item['field']],
 			$this->words(item: $item),
 			$this->picked(value: ($item['render'] ?? null), allowed: self::RENDERS, key: 'render'),
+			$this->picked(value: ($item['emphasis'] ?? null), allowed: self::EMPHASES, key: 'emphasis'),
 			$this->itemField(item: $item)
 		);
 
