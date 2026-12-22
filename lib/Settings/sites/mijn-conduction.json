@@ -1659,7 +1659,7 @@
 					"collection": "clientEnvironments",
 					"field": "supportTier"
 				},
-				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
+				"text": "Eerste reactie | < 4 uur | Gemiddeld {replyTime} deze maand | {onTime}\nOplossing P1 | < 8 uur | Gemiddeld {p1Time} deze maand | {p1OnTime}\nOplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}\nBeschikbaarheid | 99,9%",
 				"counts": {
 					"replyTime": {
 						"since": {
@@ -1681,6 +1681,72 @@
 							"to": "firstResponseAt",
 							"minutes": 240
 						}
+					},
+					"p1Time": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"urgent"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "resolvedAt"
+						}
+					},
+					"p1OnTime": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"urgent"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "resolvedAt",
+							"minutes": 480
+						}
+					},
+					"p2Time": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"high"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "resolvedAt"
+						}
+					},
+					"p2OnTime": {
+						"where": {
+							"field": "priority",
+							"in": [
+								"high"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"within": {
+							"from": "occurredAt",
+							"to": "resolvedAt",
+							"minutes": 2880
+						}
 					}
 				},
 				"link": {
@@ -1690,7 +1756,7 @@
 				"translations": {
 					"en": {
 						"title": "Your agreements",
-						"text": "First response | < 4 hours | Average {replyTime} this month | {onTime}\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%",
+						"text": "First response | < 4 hours | Average {replyTime} this month | {onTime}\nP1 resolved | < 8 hours | Average {p1Time} this month | {p1OnTime}\nP2 resolved | < 2 days | Average {p2Time} this month | {p2OnTime}\nAvailability | 99.9%",
 						"label": "Read the full SLA"
 					}
 				}

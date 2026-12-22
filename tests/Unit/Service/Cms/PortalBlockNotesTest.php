@@ -493,6 +493,14 @@ class PortalBlockNotesTest extends TestCase {
 				$this->assertSame(expected: ['Lees de volledige SLA', '/mijn/pipelinq/contracts'], actual: $sla, message: $site);
 				$this->assertSame(expected: 'Read the full SLA', actual: $notes[0]['translations']['en']['label'], message: $site);
 				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
+				// Board conduction/PtTickets: 'Oplossing P1 < 8 uur' and 'Oplossing P2 < 2 dagen' are
+				// measured from occurredAt to resolvedAt per priority, each with its meter.
+				$counts = $notes[0]['counts'];
+				$this->assertSame(expected: ['replyTime', 'onTime', 'p1Time', 'p1OnTime', 'p2Time', 'p2OnTime'], actual: array_keys($counts), message: $site);
+				$this->assertSame(expected: ['field' => 'priority', 'in' => ['urgent']], actual: $counts['p1OnTime']['where'], message: $site);
+				$this->assertSame(expected: ['from' => 'occurredAt', 'to' => 'resolvedAt', 'minutes' => 480], actual: $counts['p1OnTime']['within'], message: $site);
+				$this->assertSame(expected: ['from' => 'occurredAt', 'to' => 'resolvedAt', 'minutes' => 2880], actual: $counts['p2OnTime']['within'], message: $site);
+				$this->assertStringContainsString(needle: 'Oplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}', haystack: $notes[0]['text'], message: $site);
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()

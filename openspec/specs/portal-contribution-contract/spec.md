@@ -5349,6 +5349,14 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'mijn-conduction fills the first response line from this month\'s tickets' (node)
 
+#### Scenario: A resolution time with nothing measured this month
+
+- **GIVEN** mijn-conduction's "Je afspraken" line `Oplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}`
+- **AND** no ticket of priority high was resolved this month
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`

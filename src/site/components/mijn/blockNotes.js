@@ -1953,5 +1953,47 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
 			(all, name) => values[name] ?? all,
 		)
-	return filledNote(note, fill)
+	const source =
+		note.display === 'rows'
+			? { ...note, text: withoutUnmeasuredRowLines(note.text, values) }
+			: note
+	return filledNote(source, fill)
+}
+
+/**
+ * A `rows` note's text with the line under a row left out when a count it
+ * names measured nothing ('–'), so the row reads "Oplossing P2 | < 2 dagen"
+ * rather than "Gemiddeld – deze maand" (board conduction/PtTickets "Je
+ * afspraken"). The meter after it stays in its place; '–' draws no bar.
+ *
+ * @param {string|undefined} text The note text with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
+ */
+export function withoutUnmeasuredRowLines(text, values) {
+	return String(text || '')
+		.split('\n')
+		.map((line) => {
+			const parts = line.split(' | ')
+			if (parts.length < 3 || !namesUnmeasured(parts[2], values)) {
+				return line
+			}
+			parts[2] = ''
+			return parts.length > 3
+				? parts.join(' | ')
+				: parts.slice(0, 2).join(' | ')
+		})
+		.join('\n')
+}
+
+/**
+ * @param {string} part A part of a line with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {boolean} Whether a count it names measured nothing.
+ */
+function namesUnmeasured(part, values) {
+	return [...part.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].some(
+		([, name]) => values[name] === '–',
+	)
 }
