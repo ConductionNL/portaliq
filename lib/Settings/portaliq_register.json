@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.236.0"
+        "version": "0.238.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.236.0",
+                "version": "0.238.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.119.0",
+                "version": "0.121.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5773,6 +5773,7 @@
                                             "label": {"type": "string", "maxLength": 120},
                                             "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}},
                                             "render": {"type": "string", "enum": ["text", "date", "datetime", "moment"]},
+                                            "values": {"type": "object", "maxProperties": 30, "description": "The portal's word per stored value of the field, a text or a text per language tag, laid over the app's value labels (board conduction/PtTicket reads 'Wacht op je reactie' as 'Wacht op jou').", "additionalProperties": {"oneOf": [{"type": "string", "maxLength": 120}, {"type": "object", "additionalProperties": {"type": "string", "maxLength": 120}}]}},
                                             "note": {
                                                 "type": "string",
                                                 "maxLength": 120,

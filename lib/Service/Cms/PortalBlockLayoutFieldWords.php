@@ -57,6 +57,11 @@ class PortalBlockLayoutFieldWords {
 	private const FIELD_RENDERS = ['text', 'date', 'datetime', 'moment'];
 
 	/**
+	 * The most stored values one field words.
+	 */
+	private const MAX_VALUES = 30;
+
+	/**
 	 * A detail block's own label and render per field (board conduction/PtTicket
 	 * 'Gemeld 9 december, 11:20'): per plain field name a `label`, `labels` per
 	 * language and a `render` of text, date, datetime or moment, each only when
@@ -89,8 +94,9 @@ class PortalBlockLayoutFieldWords {
 	}//end forWords()
 
 	/**
-	 * One field's label, labels per language, render and the note under a
-	 * paused meter (`note`, `notes` per language), each only when usable.
+	 * One field's label, labels per language, render, the note under a
+	 * paused meter (`note`, `notes` per language) and the words per stored
+	 * value (`values`), each only when usable.
 	 *
 	 * @param array<mixed> $own The field's words as stored.
 	 *
@@ -125,8 +131,54 @@ class PortalBlockLayoutFieldWords {
 			$out['render'] = $render;
 		}
 
+		$values = $this->valueWords(values: ($own['values'] ?? null));
+		if ($values !== []) {
+			$out['values'] = $values;
+		}
+
 		return $out;
 	}//end oneFieldWords()
+
+	/**
+	 * The portal's word per stored value of a field (board conduction/PtTicket
+	 * reads pipelinq's 'Wacht op je reactie' as 'Wacht op jou'): per value a
+	 * label, or labels per language, at most MAX_VALUES values.
+	 *
+	 * @param mixed $values The values as stored.
+	 *
+	 * @return array<string, mixed> Per value its label, or its labels per language.
+	 *
+	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 */
+	private function valueWords(mixed $values): array {
+		if (is_array($values) === false || array_is_list($values) === true) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($values as $value => $word) {
+			$key = $this->text(value: (string) $value);
+			if ($key === '') {
+				continue;
+			}
+
+			if (is_array($word) === true) {
+				$word = $this->perLanguage(texts: $word);
+			} else {
+				$word = $this->text(value: $word);
+			}
+
+			if ($word !== '' && $word !== []) {
+				$out[$key] = $word;
+			}
+
+			if (count($out) === self::MAX_VALUES) {
+				break;
+			}
+		}
+
+		return $out;
+	}//end valueWords()
 
 	/**
 	 * Texts per language ('en', 'en-GB'), each kept only when it is usable text.
