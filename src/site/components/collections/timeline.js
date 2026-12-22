@@ -104,3 +104,43 @@ export function channelIcon(channel) {
 export function textOf(entry) {
 	return String(entry?.message || entry?.label || entry?.title || '')
 }
+
+/**
+ * A timeline drawn as a lifecycle (board conduction/PtTicket 'Tijdlijn'): what
+ * happened oldest first or newest first, each marked `done`, the newest one
+ * `current`, then every step still to come (`upcoming` words not already among
+ * the entries) marked `upcoming`, with `notYet` where its moment would stand.
+ * Without upcoming steps and oldestFirst the entries keep the newest-first
+ * order and get no state, so a plain history draws as before.
+ *
+ * @param {Array<object>} entries The entries as the app returned them.
+ * @param {object} [ask] How to draw them.
+ * @param {boolean} [ask.oldestFirst] True for oldest first.
+ * @param {Array<string>} [ask.upcoming] The steps still to come, in order.
+ * @param {string} [ask.notYet] The word for a step not reached yet.
+ * @return {Array<object>} The entries in order, each with its `state` when drawn as a lifecycle.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+ */
+export function lifecycleOf(entries, ask = {}) {
+	const newest = newestFirst(entries)
+	const upcoming = Array.isArray(ask.upcoming)
+		? ask.upcoming.filter((step) => typeof step === 'string' && step !== '')
+		: []
+	if (ask.oldestFirst !== true && upcoming.length === 0) {
+		return newest
+	}
+	const happened = newest.map((entry, index) => ({
+		...entry,
+		state: index === 0 ? 'current' : 'done',
+	}))
+	const said = new Set(happened.map((entry) => textOf(entry).toLowerCase()))
+	const toCome = upcoming
+		.filter((step) => !said.has(step.toLowerCase()))
+		.map((step, index) => ({
+			id: `upcoming-${index}`,
+			message: step,
+			state: 'upcoming',
+			notYet: String(ask.notYet || ''),
+		}))
+	return [...(ask.oldestFirst === true ? happened.reverse() : happened), ...toCome]
+}
