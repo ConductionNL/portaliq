@@ -55,7 +55,7 @@
 					id="site-account-title"
 					class="utrecht-heading-2"
 					data-testid="site-account-title">
-					{{ entry ? entry.label : '' }}
+					{{ listHead.title || (entry ? entry.label : '') }}
 				</h1>
 				<p
 					v-if="listHead.lede"
