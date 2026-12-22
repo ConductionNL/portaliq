@@ -117,17 +117,8 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 			record: (string)($asked['record'] ?? '')
 		);
 		$route = '/' . trim($route, '/');
-		$slug = (string)($portal['slug'] ?? '');
-		$view = [
-			'status' => 200,
-			'portalTitle' => (string)($portal['title'] ?? ''),
-			'homeUrl' => $address->plain(route: '/'),
-			'menuLabel' => $this->l10n->t('Main menu'),
-			'menu' => [],
-			'fullUrl' => $address->full(route: $route, extra: $asked->params()),
-			'fullLabel' => $this->l10n->t('Open the full page'),
-			'plainNote' => $this->l10n->t('This is the plain version of this page.'),
-		];
+		$slug  = (string)($portal['slug'] ?? '');
+		$view  = $this->frame(portal: $portal, route: $route, asked: $asked, address: $address);
 		if ($slug === '') {
 			return $this->notFound(view: $view);
 		}
@@ -147,17 +138,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 			menu: $view['menu']
 		);
 		$blocks = $this->blocks(page: $found, context: $context);
-		foreach ($blocks as $block) {
-			if (($block['kind'] ?? '') === 'publication' && ($block['state'] ?? '') === 'not-found') {
-				// A missing and a withheld publication answer the same 404.
-				$view['status'] = 404;
-			}
-
-			if (($block['kind'] ?? '') === 'records' && ($block['mode'] ?? '') === 'record' && ($block['state'] ?? '') === 'gone') {
-				// A record its list does not hold answers 404 (REQ-SCR-006).
-				$view['status'] = 404;
-			}
-		}
+		$view['status'] = $this->statusOf(blocks: $blocks);
 
 		return $view + [
 			'title' => (string)($found['title'] ?? ''),
@@ -165,6 +146,49 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 			'blocks' => $blocks,
 		];
 	}//end render()
+
+	/**
+	 * The parts of a plain page that do not depend on the page found.
+	 *
+	 * @param array<string, mixed>|null $portal  The portal, or null when none matched.
+	 * @param string                    $route   The route, with its leading slash.
+	 * @param PlainQuery                $asked   What the visitor asked.
+	 * @param PlainAddress              $address The plain-address builder.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function frame(?array $portal, string $route, PlainQuery $asked, PlainAddress $address): array {
+		return [
+			'status' => 200,
+			'portalTitle' => (string)($portal['title'] ?? ''),
+			'homeUrl' => $address->plain(route: '/'),
+			'menuLabel' => $this->l10n->t('Main menu'),
+			'menu' => [],
+			'fullUrl' => $address->full(route: $route, extra: $asked->params()),
+			'fullLabel' => $this->l10n->t('Open the full page'),
+			'plainNote' => $this->l10n->t('This is the plain version of this page.'),
+		];
+	}//end frame()
+
+	/**
+	 * The HTTP status of a page: a missing or withheld publication, and a
+	 * record its list does not hold, answer 404 (REQ-SCR-006).
+	 *
+	 * @param array<int, array<string, mixed>> $blocks The page's blocks.
+	 *
+	 * @return int
+	 */
+	private function statusOf(array $blocks): int {
+		foreach ($blocks as $block) {
+			$kind = (string)($block['kind'] ?? '');
+			$gone = (string)($block['state'] ?? '');
+			if (($kind === 'publication' && $gone === 'not-found') || ($kind === 'records' && ($block['mode'] ?? '') === 'record' && $gone === 'gone')) {
+				return 404;
+			}
+		}
+
+		return 200;
+	}//end statusOf()
 
 	/**
 	 * The page at a route, else its parent with the trailing segment.

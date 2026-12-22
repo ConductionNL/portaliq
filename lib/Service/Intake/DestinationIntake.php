@@ -105,15 +105,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		}
 
 		$schema   = $this->schemas->readSchema(slug: $destination['schema']);
-		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
-		// Answers the destination has no place for become one summary (summaryAt),
-		// and a file bound for a file property travels as its data address.
-		$gathered = (new DestinationAnswerFit())->fitted(
-			binding: $binding,
-			fields: $gathered['fields'],
-			answers: $gathered['answers'],
-			properties: (array)($schema['properties'] ?? [])
-		);
+		$gathered = $this->gatheredFor(binding: $binding, render: $render, answers: $answers, schema: $schema);
 		$mapping  = $this->mapping->mappingFor(
 			binding: $binding,
 			fields: $gathered['fields'],
@@ -122,31 +114,66 @@ class DestinationIntake implements DestinationIntakeInterface {
 			server: $server
 		);
 
-		$scope = (string)($binding['portal'] ?? '') . '/' . (string)($binding['route'] ?? '');
 		$result = $this->submitter->submit(
 			destination: $destination,
 			mapping: $mapping,
 			payload: $gathered['answers'],
 			idempotencyKey: $idempotencyKey,
-			scope: $scope
+			scope: (string)($binding['portal'] ?? '') . '/' . (string)($binding['route'] ?? '')
 		);
 
+		return $this->failed(binding: $binding, result: $this->answerOf(result: $result, mapping: $mapping));
+	}//end submit()
+
+	/**
+	 * The fields and answers a submit carries: answers the destination has no
+	 * place for become one summary (summaryAt), and a file bound for a file
+	 * property travels as its data address.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param array<string, mixed> $render  What the binding renders to (its `fields`).
+	 * @param array<string, mixed> $answers The answers the portal's own checks accepted.
+	 * @param array<string, mixed> $schema  The destination schema.
+	 *
+	 * @return array{fields: array, answers: array}
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 */
+	private function gatheredFor(array $binding, array $render, array $answers, array $schema): array {
+		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
+		return (new DestinationAnswerFit())->fitted(
+			binding: $binding,
+			fields: $gathered['fields'],
+			answers: $gathered['answers'],
+			properties: (array)($schema['properties'] ?? [])
+		);
+	}//end gatheredFor()
+
+	/**
+	 * The answer to the caller: what the destination said, with a message per
+	 * refused field on a 422.
+	 *
+	 * @param array<string, mixed> $result  What the destination submit answered.
+	 * @param array<string, mixed> $mapping The mapping the submit used.
+	 *
+	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, errors: array<string, string>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
+	 */
+	private function answerOf(array $result, array $mapping): array {
 		$errors = [];
 		if ($result['ok'] === false && $result['status'] === 422) {
 			$errors = $this->mapping->fieldErrors(findings: $result['findings'], mapping: $mapping);
 		}
 
-		return $this->failed(
-			binding: $binding,
-			result: [
-				'ok' => $result['ok'],
-				'status' => $result['status'],
-				'answer' => $result['answer'],
-				'message' => $result['message'],
-				'errors' => $errors,
-			]
-		);
-	}//end submit()
+		return [
+			'ok' => $result['ok'],
+			'status' => $result['status'],
+			'answer' => $result['answer'],
+			'message' => $result['message'],
+			'errors' => $errors,
+		];
+	}//end answerOf()
 
 	/**
 	 * The binding with the values its destination stamps from the signed-in account.
