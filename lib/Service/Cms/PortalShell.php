@@ -37,11 +37,6 @@ use stdClass;
 class PortalShell {
 
 	/**
-	 * The notice kinds a resident chooses for (portal-notifications-and-preferences).
-	 */
-	private const NOTICE_KINDS = ['case.updated', 'message.created', 'news'];
-
-	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
 	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
@@ -70,6 +65,7 @@ class PortalShell {
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
 	 * @param PortalGreetingShell   $greeting        The greeting, account label and details intro fields.
+	 * @param PortalInboxShell      $inbox           The inbox fields and the notice kinds My details sums up.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -80,6 +76,7 @@ class PortalShell {
 		private readonly PortalTexts $texts=new PortalTexts(),
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
 		private readonly PortalGreetingShell $greeting=new PortalGreetingShell(),
+		private readonly PortalInboxShell $inbox=new PortalInboxShell(),
 	) {
 	}//end __construct()
 
@@ -107,20 +104,13 @@ class PortalShell {
 			'headerVariant'  => $this->headerVariant(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
-			// Filter chips above the messages (board zuidwaard/PtMessages).
-			'inboxTabs'      => (($portal['inboxTabs'] ?? false) === true),
-			// Sender and record on one line under the text (board warmtepompacademie/Berichten).
-			'inboxFromLine'  => (($portal['inboxFromLine'] ?? false) === true),
-			// The messages as a list beside the open message (board kvk/PtMessages); null keeps the cards.
-			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
+			...$this->inbox->project(portal: $portal),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			...$this->greeting->project(portal: $portal),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
 			'detailsCards' => $overview['detailsCards'],
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
 			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
-			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
-			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $overview['greetingActions'],
 			'greetingOrganisation' => $overview['greetingOrganisation'],
@@ -402,93 +392,6 @@ class PortalShell {
 
 		return $out;
 	}//end plainTree()
-
-	/**
-	 * The inbox drawn as a list beside the open message, or null for the
-	 * list of cards: its texts trimmed and capped, per language.
-	 *
-	 * @param mixed $split The portal's `inboxSplit`.
-	 *
-	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark`, `detailNoteIconPath` and their language maps.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
-	 */
-	private function inboxSplit(mixed $split): ?array {
-		if (is_array($split) === false) {
-			return null;
-		}
-
-		$out = [];
-		foreach (['intro', 'listNote', 'detailNote'] as $key) {
-			$out[$key]       = mb_substr($this->text(value: ($split[$key] ?? '')), 0, 300);
-			$out[$key.'s']   = $this->greeting->lines(lines: ($split[$key.'s'] ?? null));
-		}
-
-		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
-
-		// A mark before the note: an SVG path only, anything else draws none.
-		// inbox-message-details: marks on the file, the download buttons and
-		// the notice settings, each an SVG path only.
-		foreach (['detailNoteIconPath', 'fileIconPath', 'downloadIconPath', 'settingsIconPath'] as $key) {
-			$out[$key] = $this->svgPath(value: ($split[$key] ?? ''));
-		}
-
-		// Inbox-mark-unread: opt-in, off unless the portal says true.
-		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
-		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
-		// Inbox-open-file: an Open button beside Download, opt-in.
-		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
-		// Inbox-message-details: the letter's download again at the end, and
-		// the attachment's buttons at the set's compact height; opt-in.
-		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
-		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
-
-		// The list head, tabs and open message layout (inbox-split-record-filters).
-		return $out + (new PortalInboxSplitLayout())->project(split: $split);
-	}//end inboxSplit()
-
-	/**
-	 * An SVG path on a 24 px grid, or '' for anything else.
-	 *
-	 * @param mixed $value The configured path.
-	 *
-	 * @return string The path, capped at 2000 characters, or ''.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-mark-its-file-download-and-settings-with-an-icon
-	 */
-	private function svgPath(mixed $value): string {
-		$icon = substr($this->text(value: $value), 0, 2000);
-		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $icon) === 1) {
-			return $icon;
-		}
-
-		return '';
-	}//end svgPath()
-
-	/**
-	 * The notice kinds My details sums up, in the portal's order: only kinds
-	 * the resident can choose for, each once.
-	 *
-	 * @param mixed $notices The portal's `detailsNotices`.
-	 *
-	 * @return array<int, string> The kinds; empty shows no summary.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
-	 */
-	private function detailsNotices(mixed $notices): array {
-		if (is_array($notices) === false || array_is_list($notices) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($notices as $kind) {
-			if (in_array($kind, self::NOTICE_KINDS, true) === true && in_array($kind, $out, true) === false) {
-				$out[] = $kind;
-			}
-		}
-
-		return $out;
-	}//end detailsNotices()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.
