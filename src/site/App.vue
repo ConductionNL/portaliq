@@ -2705,11 +2705,14 @@ export default {
 			if (!(await this.loadPortal())) {
 				return
 			}
+			let caughtUp = null
 			if (this.closedPortal) {
 				// A closed portal reads nothing more for a visitor without a
-				// session: the contributions would only answer 401.
+				// session: the contributions would only answer 401. With a
+				// session they are read beside the account, not before it, so
+				// the first signed-in frame waits on the slower of the two.
 				await this.readSession()
-				await this.catchUpSignedIn()
+				caughtUp = this.catchUpSignedIn()
 			} else {
 				await this.loadContributions()
 				await this.readSession()
@@ -2728,7 +2731,8 @@ export default {
 			})
 
 			await this.redeemKeptInvitations()
-			await this.enterAccount()
+			await this.enterAccount({ countsLater: true })
+			await caughtUp
 		},
 
 		/**
@@ -2931,11 +2935,15 @@ export default {
 		/**
 		 * Open the account with a session, else try a silent sign-in.
 		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to fill the
+		 *     menu's counts and record rows after the account settled.
 		 * @return {Promise<void>} Resolves when the account loaded.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
-		async enterAccount() {
+		async enterAccount({ countsLater = false } = {}) {
 			if (this.session) {
-				await this.loadAccount()
+				await this.loadAccount({ countsLater })
 			} else {
 				this.trySilentSignIn()
 			}
@@ -3069,23 +3077,30 @@ export default {
 		 * news feed, each fail-closed. Then follow the route the navigation
 		 * implies (the default page for a bare `/mijn`).
 		 *
+		 * The menu's counts and record rows come after: at boot they fill in
+		 * once the frame is drawn (`countsLater`), so the first signed-in
+		 * frame waits on one round of reads, not on four.
+		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to leave
+		 *     the counts unawaited.
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
-		async loadAccount() {
+		async loadAccount({ countsLater = false } = {}) {
 			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
-			const [contributions, threads, news] = await Promise.all([
+			const [contributions, threads, news, contactPrompt] = await Promise.all([
 				this.api.getContributions(),
 				this.api.fetchThreads(),
 				this.api.fetchNewsFeed(),
+				contactPromptWanted(this.session),
 				this.loadResidentMenu(),
 			])
 			this.unreadOverride = null
-			this.contactPrompt = await contactPromptWanted(this.session)
+			this.contactPrompt = contactPrompt
 			this.account = {
 				loading: false,
 				contributions,
@@ -3093,29 +3108,69 @@ export default {
 				news: news || [],
 			}
 			this.followAccountRoute()
-			this.recordRows = this.residentMenuLib
-				? await this.residentMenuLib.loadPerRecordRows(
-						this.residentMenuLib.withPortalBadges(
-							contributions?.contributions,
-							this.site?.residentMenu?.badges,
-						),
-						this.api,
-					)
-				: {}
-			// The count beside "My tasks", from the same reads that page lists:
-			// the portal's tasks and what the apps ask in their tasks blocks.
-			this.openTasks = await this.myTasksCount(contributions)
-			// The mandates the resident holds, so the acting-for bar can name
-			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
-			// the portal lists cases: that answer carries the mandates.
-			// The acting-for state loads with it, out of the public entry.
-			if (contributions?.cases?.enabled === true) {
-				const [{ learnMandates }, answer] = await Promise.all([
-					import('./components/e/actingFor.js'),
-					this.api.fetchMyCases().catch(() => null),
-				])
-				learnMandates(answer)
+			const counts = this.loadAccountCounts(contributions)
+			if (countsLater) {
+				counts.catch(() => {})
+				return
 			}
+			await counts
+		},
+
+		/**
+		 * The menu's record rows, the open-task count and the mandates the
+		 * resident holds, read after the account; a session that changed in
+		 * the meantime keeps what it has.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		async loadAccountCounts(contributions) {
+			const session = this.session
+			const [rows, openTasks] = await Promise.all([
+				this.residentMenuLib
+					? this.residentMenuLib.loadPerRecordRows(
+							this.residentMenuLib.withPortalBadges(
+								contributions?.contributions,
+								this.site?.residentMenu?.badges,
+							),
+							this.api,
+						)
+					: {},
+				// The count beside "My tasks", from the same reads that page
+				// lists: the portal's tasks and what the apps ask in their
+				// tasks blocks.
+				this.myTasksCount(contributions),
+				this.learnHeldMandates(contributions),
+			])
+			if (this.session !== session) {
+				return
+			}
+			this.recordRows = rows
+			this.openTasks = openTasks
+		},
+
+		/**
+		 * The mandates the resident holds, so the acting-for bar can name its
+		 * party before Mijn zaken was opened (REQ-SMO-008). Only when the
+		 * portal lists cases: that answer carries the mandates. The acting-for
+		 * state loads with it, out of the public entry.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when learned.
+		 *
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		async learnHeldMandates(contributions) {
+			if (contributions?.cases?.enabled !== true) {
+				return
+			}
+			const [{ learnMandates }, answer] = await Promise.all([
+				import('./components/e/actingFor.js'),
+				this.api.fetchMyCases().catch(() => null),
+			])
+			learnMandates(answer)
 		},
 
 		/**

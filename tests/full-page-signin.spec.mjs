@@ -282,7 +282,7 @@ test('a signed-out visitor of a closed portal causes no 401 reads', () => {
 	// The contributions are read only after the session, and only with one.
 	assert.match(
 		app,
-		/if \(this\.closedPortal\) \{[\s\S]*?await this\.readSession\(\)\s*await this\.catchUpSignedIn\(\)/,
+		/if \(this\.closedPortal\) \{[\s\S]*?await this\.readSession\(\)\s*caughtUp = this\.catchUpSignedIn\(\)/,
 	)
 	assert.match(
 		app,
