@@ -110,6 +110,11 @@ class PortalOverviewFigures {
 				...$this->wordings(figure: $figure),
 			];
 
+			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
+			if ($rules !== []) {
+				$one['stateRules'] = $rules;
+			}
+
 			$source = $this->source(source: ($figure['source'] ?? null));
 			if ($source !== null) {
 				$one['source'] = $source;

@@ -391,8 +391,105 @@ function figureIn(figure, at) {
 		noteFrom: text('noteFrom', 'noteFroms'),
 		emptyNote: text('emptyNote', 'emptyNotes'),
 		state: text('state', 'states'),
+		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
 	}
+}
+
+/** The tones a value-driven state chip may take. */
+const STATE_TONES = ['ok', 'info', 'warn', 'bad']
+
+/**
+ * A figure's `stateRules` in the page language: each a state that holds
+ * while the figure's number lies in `[from, below)`, with an optional tone.
+ * A rule without a state is left out; a bound that is not a number is open.
+ *
+ * @param {unknown} rules The declared rules.
+ * @param {string} locale The page language.
+ * @return {Array<{from: number|null, below: number|null, state: string, tone: string}>} The rules, in order.
+ */
+function stateRulesIn(rules, locale) {
+	return (Array.isArray(rules) ? rules : [])
+		.map((rule) => ({
+			from: finiteNumber(rule?.from),
+			below: finiteNumber(rule?.below),
+			state: textIn(rule?.state, { texts: rule?.states, locale }),
+			tone: STATE_TONES.includes(rule?.tone) ? rule.tone : '',
+		}))
+		.filter((rule) => rule.state !== '')
+}
+
+/**
+ * The number a figure's value stands for, for its state rules: the count of
+ * the matching rows, the folded number (`mean`, `sum`) or the first row's
+ * field (a list as its length); null for a date (`soonest`) or no number.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The source's rows.
+ * @return {number|null} The number.
+ */
+export function figureAmountOf(source, rows) {
+	if (!source || !Array.isArray(rows)) {
+		return null
+	}
+	const matching = matchingRows(source, rows)
+	if (!source.field) {
+		return matching.length
+	}
+	if (source.aggregate === 'soonest') {
+		return null
+	}
+	if (source.aggregate === 'sum' || source.aggregate === 'mean') {
+		const numbers = numbersIn(matching, source.field)
+		if (numbers.length === 0) {
+			return null
+		}
+		const total = numbers.reduce((sum, value) => sum + value, 0)
+		return source.aggregate === 'sum' ? total : total / numbers.length
+	}
+	return finiteNumber(countedValue(rows[0]?.[source.field]))
+}
+
+/**
+ * The first state rule whose bounds hold the number, or null.
+ *
+ * @param {Array<object>} rules The figure's rules from {@link figuresIn}.
+ * @param {number|null} amount The figure's number.
+ * @return {object|null} The rule.
+ */
+function stateRuleFor(rules, amount) {
+	if (amount === null || !Array.isArray(rules)) {
+		return null
+	}
+	return (
+		rules.find(
+			(rule) =>
+				(rule.from === null || amount >= rule.from)
+				&& (rule.below === null || amount < rule.below),
+		) || null
+	)
+}
+
+/**
+ * The state chip a figure shows for its value: the first `stateRules` rule
+ * that holds its number ("Bijna vol" from 90%), `{value}` filled with the
+ * shown value ("412 actief"), with that rule's tone; else its fixed `state`.
+ * None while the figure is empty.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{known: boolean, amount: number|null, value: string}} shown Whether the value is real, its number and its text.
+ * @return {{state: string, tone: string}} The state and its tone, possibly empty.
+ * @spec openspec/changes/figure-state-from-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-state-may-follow-its-value
+ */
+export function figureStateFor(figure, { known, amount, value }) {
+	if (!known) {
+		return { state: '', tone: '' }
+	}
+	const rule = stateRuleFor(figure?.stateRules, amount)
+	if (rule === null) {
+		return { state: figureStateOf(figure, known), tone: '' }
+	}
+	return { state: rule.state.replace(/\{value\}/g, value), tone: rule.tone }
 }
 
 /**
@@ -789,7 +886,7 @@ function figureNoteFromRow(figure, { rows, known, locale, now }) {
  *
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {{rowsBySource: object, locale: string, now: Date}} context Rows per `app:collection` (null while unknown, 'failed' on a failed read), the page language and the moment that counts as now (default now).
- * @return {object} The figure with `value`, `known`, `note` and `state`; the note filled from the value's row (`noteFrom`) when it can be.
+ * @return {object} The figure with `value`, `known`, `note`, `state` and `stateTone`; the note filled from the value's row (`noteFrom`) when it can be.
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
 export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }) {
@@ -799,5 +896,7 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	const { value, known } = figureValueOf(figure, read, failed, locale, now)
 	const fromRow = figureNoteFromRow(figure, { rows: read, known, locale, now })
 	const note = fromRow || figureNoteOf(figure, known)
-	return { ...figure, value, known, note, state: figureStateOf(figure, known) }
+	const amount = known ? figureAmountOf(figure?.source, read) : null
+	const { state, tone } = figureStateFor(figure, { known, amount, value })
+	return { ...figure, value, known, note, state, stateTone: tone }
 }
