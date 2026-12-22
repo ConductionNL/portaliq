@@ -284,12 +284,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		}
 
 		if ($destination === null) {
-			return [[
-				'property' => '',
-				'code' => self::NO_DESTINATION,
-				'message' => 'This form does not say which register and schema its answers go to.',
-			],
-			];
+			return $this->single(code: self::NO_DESTINATION, message: 'This form does not say which register and schema its answers go to.');
 		}
 
 		$schema  = $this->schemas->readSchema(slug: $destination['schema']);
@@ -315,14 +310,24 @@ class DestinationIntake implements DestinationIntakeInterface {
 			audience: $this->submitter->audienceFor(destination: $destination)
 		);
 		if ($findings === null) {
-			return [[
-				'property' => '',
-				'code' => self::UNCHECKED,
-				'message' => sprintf('The destination %s/%s could not be checked. Is its app installed?', $destination['register'], $destination['schema']),
-			],
-			];
+			return $this->single(
+				code: self::UNCHECKED,
+				message: sprintf('The destination %s/%s could not be checked. Is its app installed?', $destination['register'], $destination['schema'])
+			);
 		}
 
 		return $findings;
 	}//end checkOne()
+
+	/**
+	 * One finding that belongs to no property.
+	 *
+	 * @param string $code    The finding's code.
+	 * @param string $message What it says.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function single(string $code, string $message): array {
+		return [['property' => '', 'code' => $code, 'message' => $message]];
+	}//end single()
 }//end class

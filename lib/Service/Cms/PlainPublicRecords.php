@@ -182,11 +182,7 @@ class PlainPublicRecords {
 		}
 
 		$title = (string)($record['title'] ?? '');
-		$heading = str_replace('{title}', $title, $this->string(value: $props['recordHeading'] ?? null));
-		if ($heading === '') {
-			$heading = $title;
-		}
-
+		$heading = $this->headingOf(props: $props, title: $title);
 		$columns = array_values(array_filter((array)($record['columns'] ?? []), 'is_array'));
 		$rows = array_values(array_filter((array)($record['rows'] ?? []), 'is_array'));
 		$paged = $this->pager->page(rows: $rows, page: $context->page, size: $this->pageSize(value: $props['pageSize'] ?? null));
@@ -208,6 +204,23 @@ class PlainPublicRecords {
 			'links' => $this->links(links: $props['links'] ?? null, address: $context->address),
 		] + $this->pager->links(paged: $paged, context: $context);
 	}//end record()
+
+	/**
+	 * A record page's heading: the configured one with its title filled in, else the title.
+	 *
+	 * @param array<string, mixed> $props The block's properties.
+	 * @param string               $title The record's title.
+	 *
+	 * @return string
+	 */
+	private function headingOf(array $props, string $title): string {
+		$heading = str_replace('{title}', $title, $this->string(value: $props['recordHeading'] ?? null));
+		if ($heading === '') {
+			return $title;
+		}
+
+		return $heading;
+	}//end headingOf()
 
 	/**
 	 * What a list or record that is no longer there shows.

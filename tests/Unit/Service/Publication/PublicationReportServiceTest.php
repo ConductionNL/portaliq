@@ -120,6 +120,50 @@ class PublicationReportServiceTest extends TestCase {
 	}//end testARefusedStoreIsAFailure()
 
 	/**
+	 * A report stores only the declared fields, trimmed and cut to length, with
+	 * the publication's title, the owner, status new and the receive time.
+	 *
+	 * @return void
+	 */
+	public function testAReportStoresOnlyTheDeclaredFields(): void {
+		$stored = null;
+		$writer = $this->createMock(PortalObjectWriterInterface::class);
+		$writer->method('createAnonymousObject')->willReturnCallback(
+			static function (string $register, string $schema, array $data) use (&$stored): array {
+				$stored = $data;
+				return $data;
+			}
+		);
+
+		$result = $this->service(writer: $writer)->submit(
+			portal: self::PORTAL,
+			input: [
+				'description'  => '  Het besluit mist een bijlage  ',
+				'contactEmail' => ' jan@example.nl ',
+				'publication'  => 'pub-1',
+				'document'     => str_repeat('d', 300),
+				'ipAddress'    => '203.0.113.9',
+			]
+		);
+
+		$this->assertSame(expected: PublicationReportService::OK, actual: $result['outcome']);
+		$this->assertSame(
+			expected: [
+				'portal'           => 'zuiddrecht',
+				'publication'      => 'pub-1',
+				'publicationTitle' => 'Besluit',
+				'document'         => str_repeat('d', 255),
+				'description'      => 'Het besluit mist een bijlage',
+				'contactEmail'     => 'jan@example.nl',
+				'reportOwner'      => 'anna',
+				'status'           => 'new',
+				'receivedAt'       => '2026-10-02T10:00:00+00:00',
+			],
+			actual: $stored
+		);
+	}//end testAReportStoresOnlyTheDeclaredFields()
+
+	/**
 	 * A description that is not text is no description.
 	 *
 	 * @return void

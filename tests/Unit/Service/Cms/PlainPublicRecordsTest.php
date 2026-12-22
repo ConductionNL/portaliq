@@ -160,6 +160,28 @@ class PlainPublicRecordsTest extends TestCase {
 	}//end testARecordRendersAsTheBoardDrawsIt()
 
 	/**
+	 * A record page without a configured heading is headed by the record's title,
+	 * and its rows link through the `subject` column when no link key is set.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutAHeadingSentenceIsHeadedByItsTitle(): void {
+		$props = ['app' => 'decidiq', 'list' => 'memberVotingRecords'];
+		$record = [
+			'title' => 'Sanne Mulder',
+			'columns' => [['key' => 'subject', 'label' => 'Onderwerp']],
+			'rows' => [['subject' => 'Begroting', 'subjectUrl' => '/publicatie/p2']],
+		];
+
+		$block = $this->records(record: $record)->build($props, $this->context(record: 'm1'));
+
+		$this->assertSame(expected: 'Sanne Mulder', actual: $block['heading']);
+		$this->assertSame(expected: 'Back to the overview', actual: $block['backLabel']);
+		$this->assertSame(expected: 'Begroting', actual: $block['rows'][0][0]['text']);
+		$this->assertStringContainsString(needle: 'route=/publicatie/p2', haystack: $block['rows'][0][0]['href']);
+	}//end testARecordWithoutAHeadingSentenceIsHeadedByItsTitle()
+
+	/**
 	 * With a page size the rows show one page at a time; previous and next
 	 * keep the record, a page past the end shows the last one.
 	 *
