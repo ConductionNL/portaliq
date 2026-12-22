@@ -1980,7 +1980,6 @@
 			{
 				"collection": "clientRequests",
 				"app": "pipelinq",
-				"meta": "{reference}",
 				"hint": false,
 				"badgeFields": [
 					"status",
