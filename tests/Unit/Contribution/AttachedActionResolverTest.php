@@ -213,10 +213,10 @@ class AttachedActionResolverTest extends TestCase {
 		$resolver = new AttachedActionResolver();
 		$out = $resolver->resolve(contributions: $this->contributions(action: $this->ask()));
 
-		$found = $resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][0], actionApp: 'pipelinq', actionId: 'askAboutDossier');
+		$found = $resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][0]], actionApp: 'pipelinq', actionId: 'askAboutDossier');
 		self::assertSame('askAboutDossier', $found['id'] ?? null);
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][1], actionApp: 'pipelinq', actionId: 'askAboutDossier'));
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'opencatalogi', collection: $out[0]['collections'][0], actionApp: 'dossiq', actionId: 'askAboutDossier'));
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][1]], actionApp: 'pipelinq', actionId: 'askAboutDossier'));
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'opencatalogi', 'collection' => $out[0]['collections'][0]], actionApp: 'dossiq', actionId: 'askAboutDossier'));
 	}//end testFindsTheAttachedActionForAForward()
 
 	/**
@@ -295,8 +295,8 @@ class AttachedActionResolverTest extends TestCase {
 		// A forged listing on the other collection still finds nothing.
 		$requests['attachedActions'] = [['app' => 'pipelinq', 'id' => 'replyToQuestion']];
 
-		self::assertSame('replyToQuestion', $resolver->attachedAction(contributions: $out, collectionApp: 'pipelinq', collection: $questions, actionApp: 'pipelinq', actionId: 'replyToQuestion')['id'] ?? null);
-		self::assertNull($resolver->attachedAction(contributions: $out, collectionApp: 'pipelinq', collection: $requests, actionApp: 'pipelinq', actionId: 'replyToQuestion'));
+		self::assertSame('replyToQuestion', $resolver->attachedAction(contributions: $out, target: ['app' => 'pipelinq', 'collection' => $questions], actionApp: 'pipelinq', actionId: 'replyToQuestion')['id'] ?? null);
+		self::assertNull($resolver->attachedAction(contributions: $out, target: ['app' => 'pipelinq', 'collection' => $requests], actionApp: 'pipelinq', actionId: 'replyToQuestion'));
 	}//end testTheForwardLookupHonoursTheCollection()
 
 	/**
