@@ -115,6 +115,7 @@ export function headRows(rows) {
 			app: String(one.app || '').trim(),
 			collection: String(one.collection || '').trim(),
 			...rowEvery(one.every),
+			...rowCounts(one.counts),
 		}))
 		.filter(
 			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
@@ -159,6 +160,72 @@ function rowEvery(every) {
 		&& word !== ''
 		? { every: { field, values, as, word, words } }
 		: {}
+}
+
+/**
+ * A head row's `counts`: per rule the number of own rows whose `field` holds
+ * one of `values` (at most ten), set under the field `as` (board
+ * commonground/PtTickets "4 open, 1 wacht op jou"); at most three rules,
+ * a rule without a field, values or `as` is left out.
+ *
+ * @param {unknown} counts The row's `counts`.
+ * @return {{counts?: Array<{field: string, values: Array<string>, as: string}>}} The rules, or nothing.
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+ */
+function rowCounts(counts) {
+	if (!Array.isArray(counts)) {
+		return {}
+	}
+	const rules = counts
+		.filter(isObject)
+		.map((one) => ({
+			field: String(one.field || '').trim(),
+			values: (Array.isArray(one.values) ? one.values : [])
+				.filter((value) => typeof value === 'string' && value.trim() !== '')
+				.map((value) => value.trim())
+				.slice(0, 10),
+			as: String(one.as || '').trim(),
+		}))
+		.filter(
+			(one) =>
+				FIELD_NAME.test(one.field)
+				&& FIELD_NAME.test(one.as)
+				&& one.values.length > 0,
+		)
+		.slice(0, 3)
+	return rules.length > 0 ? { counts: rules } : {}
+}
+
+/**
+ * The numbers the head rows' `counts` rules set: per rule the number of
+ * own rows of its collection whose field holds one of its values, under its
+ * field `as`; a count of nought is left unset, so a sentence naming it is
+ * left out whole.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
+ * @return {object} The numbers by field, as text.
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+ */
+function countWords(sources, rowsPerCollection) {
+	const out = {}
+	sources.forEach((source, index) => {
+		const rows = (rowsPerCollection || [])[index]
+		if (!Array.isArray(source?.counts) || !Array.isArray(rows)) {
+			return
+		}
+		for (const rule of source.counts) {
+			const count = rows.filter(
+				(row) =>
+					isObject(row)
+					&& rule.values.includes(String(row[rule.field] ?? '')),
+			).length
+			if (count > 0) {
+				out[rule.as] = String(count)
+			}
+		}
+	})
+	return out
 }
 
 /**
@@ -228,6 +295,7 @@ export function filledHead(head, rowsPerCollection, locale) {
 		Object.assign(record, first || {})
 	}
 	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
+	Object.assign(record, countWords(head?.rows || [], rowsPerCollection))
 	const fill = (given) => {
 		const alternatives = templateList(given)
 		if (Object.keys(record).length === 0) {

@@ -502,6 +502,101 @@ test('an every rule without a field, values or a word is left out', () => {
 	})
 })
 
+test('a head counts the own rows per state into its title (board commonground/PtTickets "4 open, 1 wacht op jou")', () => {
+	const heads = {
+		tickets: {
+			filledTitle: [
+				'{openCount} open, {waitingCount} wacht op jou',
+				'{openCount} open',
+			],
+			rows: [
+				{
+					app: 'pipelinq',
+					collection: 'clientRequests',
+					counts: [
+						{
+							field: 'status',
+							values: ['new', 'open', 'awaiting_customer'],
+							as: 'openCount',
+						},
+						{
+							field: 'status',
+							values: ['awaiting_customer'],
+							as: 'waitingCount',
+						},
+					],
+				},
+			],
+			translations: {
+				en: {
+					filledTitle: [
+						'{openCount} open, {waitingCount} waiting for you',
+						'{openCount} open',
+					],
+				},
+			},
+		},
+	}
+	const rows = [
+		{ status: 'open' },
+		{ status: 'new' },
+		{ status: 'awaiting_customer' },
+		{ status: 'open' },
+		{ status: 'closed' },
+	]
+	const nl = pageHeadFor(heads, { key: 'tickets' }, 'nl')
+	assert.equal(filledHead(nl, [rows], 'nl').title, '4 open, 1 wacht op jou')
+	const none = rows.filter((row) => row.status !== 'awaiting_customer')
+	assert.equal(filledHead(nl, [none], 'nl').title, '3 open')
+	assert.equal(filledHead(nl, [[{ status: 'closed' }]], 'nl').title, '')
+	assert.equal(filledHead(nl, [[]], 'nl').title, '')
+	const en = pageHeadFor(heads, { key: 'tickets' }, 'en')
+	assert.equal(filledHead(en, [rows], 'en').title, '4 open, 1 waiting for you')
+})
+
+test('a count rule without a field, values or as is left out, at most three are kept', () => {
+	const [row] = headRows([
+		{
+			app: 'pipelinq',
+			collection: 'clientRequests',
+			counts: [
+				{ field: 'status', values: [], as: 'a' },
+				{ field: 'bad field', values: ['x'], as: 'b' },
+				{ field: 'status', values: ['x', 3, ' '], as: '' },
+				{ field: 'status', values: [' x ', 3], as: 'c' },
+				{ field: 'status', values: ['y'], as: 'd' },
+				{ field: 'status', values: ['z'], as: 'e' },
+				{ field: 'status', values: ['w'], as: 'f' },
+			],
+		},
+		{ app: 'pipelinq', collection: 'clientRequests', counts: 'all' },
+	])
+	assert.deepEqual(row.counts, [
+		{ field: 'status', values: ['x'], as: 'c' },
+		{ field: 'status', values: ['y'], as: 'd' },
+		{ field: 'status', values: ['z'], as: 'e' },
+	])
+	assert.equal(
+		headRows([
+			{ app: 'pipelinq', collection: 'clientRequests', counts: 'all' },
+		])[0].counts,
+		undefined,
+	)
+})
+
+test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const head = site.portal.pageHeads['pipelinq:organisationRequests']
+	assert.deepEqual(head.filledTitle, [
+		'{openCount} open, {waitingCount} wacht op jou',
+		'{openCount} open',
+	])
+	assert.deepEqual(
+		head.rows[0].counts.map((rule) => rule.as),
+		['openCount', 'waitingCount'],
+	)
+})
+
 test('a page that owns its heading draws the portal head around its list title (board conduction/PtTickets)', () => {
 	const area = read('src/site/components/AccountArea.vue')
 	// The shell hands the head to a page whose record's name is the h1.

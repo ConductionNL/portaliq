@@ -82,6 +82,35 @@
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Tickets",
 				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"filledTitle": [
+					"{openCount} open, {waitingCount} wacht op jou",
+					"{openCount} open"
+				],
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientRequests",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								],
+								"as": "openCount"
+							},
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						]
+					}
+				],
 				"actions": [
 					{
 						"action": "createRequest",
@@ -103,7 +132,11 @@
 				"translations": {
 					"en": {
 						"eyebrow": "Tickets",
-						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
+						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once.",
+						"filledTitle": [
+							"{openCount} open, {waitingCount} waiting for you",
+							"{openCount} open"
+						]
 					}
 				}
 			},

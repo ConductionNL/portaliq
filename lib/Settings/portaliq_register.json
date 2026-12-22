@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.234.0"
+        "version": "0.236.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.234.0",
+                "version": "0.236.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.117.0",
+                "version": "0.119.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3919,6 +3919,21 @@
                                                     "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                                     "word": { "type": "string" },
                                                     "words": { "type": "object" }
+                                                }
+                                            },
+                                            "counts": {
+                                                "type": "array",
+                                                "title": "Own rows counted per state",
+                                                "description": "Up to three counts: the number of own rows of the collection whose field holds one of values fills the placeholder named as; a count of nought leaves the sentence naming it out.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "values", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "values": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+                                                    }
                                                 }
                                             }
                                         }
