@@ -997,6 +997,27 @@ class PortalSessionServiceTest extends TestCase {
 
 	}//end testAReferenceSessionReadsOnlyAsAReferenceSession()
 
+	/**
+	 * The row a reference session leaves behind is low trust, client audience and unrevoked.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceSessionRowIsLowTrustClientAndUnrevoked(): void {
+		$store = [];
+		$service = $this->service(store: $store);
+
+		$issued = $service->issueReferenceSession(linkId: 'link-1', caseReference: 'Z-1', organisation: 'gemeente-x', register: 'dossiq', schema: 'case');
+		$row = array_values($store)[0];
+
+		$this->assertSame('low', $row['trustLevel']);
+		$this->assertSame('client', $row['audience']);
+		$this->assertFalse($row['revoked']);
+		$this->assertSame($issued['jti'], $row['jti']);
+		$this->assertSame('gemeente-x', $row['organisation']);
+		$this->assertSame($row['issuedAt'], $row['authTime']);
+
+	}//end testAReferenceSessionRowIsLowTrustClientAndUnrevoked()
+
 	public function testAPortalSessionIsNotAReferenceSession(): void {
 		$store = [];
 		$service = $this->service(store: $store);

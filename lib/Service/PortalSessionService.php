@@ -562,17 +562,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			scopeField: '',
 			subjectRef: $subjectRef,
 			organisation: $organisation,
-			data: [
-				'subjectRef' => $subjectRef,
-				'audience' => 'client',
-				'organisation' => $organisation,
-				'jti' => $jti,
-				'trustLevel' => 'low',
-				'issuedAt' => $now->format(DATE_ATOM),
-				'expiresAt' => $expiresAt->format(DATE_ATOM),
-				'revoked' => false,
-				'authTime' => $now->format(DATE_ATOM),
-			]
+			data: $this->referenceRow(subjectRef: $subjectRef, organisation: $organisation, jti: $jti, times: [$now, $expiresAt])
 		);
 
 		$this->auditor->record(
@@ -587,6 +577,30 @@ class PortalSessionService implements PortalSessionServiceInterface {
 
 		return ['token' => $token, 'jti' => $jti, 'expiresAt' => $expiresAt->format(DATE_ATOM)];
 	}//end issueReferenceSession()
+
+	/**
+	 * The stored row of a freshly minted reference session (low trust, client audience).
+	 *
+	 * @param string                                     $subjectRef   The subject reference of the spent link.
+	 * @param string                                     $organisation The tenant.
+	 * @param string                                     $jti          The new session's token id.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $times The issue and expiry moments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function referenceRow(string $subjectRef, string $organisation, string $jti, array $times): array {
+		return [
+			'subjectRef' => $subjectRef,
+			'audience' => 'client',
+			'organisation' => $organisation,
+			'jti' => $jti,
+			'trustLevel' => 'low',
+			'issuedAt' => $times[0]->format(DATE_ATOM),
+			'expiresAt' => $times[1]->format(DATE_ATOM),
+			'revoked' => false,
+			'authTime' => $times[0]->format(DATE_ATOM),
+		];
+	}//end referenceRow()
 
 	/**
 	 * Resolve a reference session, and only a reference session. FAILS
