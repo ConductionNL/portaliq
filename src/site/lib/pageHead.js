@@ -453,17 +453,22 @@ export function headOpensBehindButton(block, headActions) {
 
 /**
  * The portal's head as a page that owns its heading draws it around its
- * list title (board conduction/PtTickets): eyebrow, lede and buttons.
+ * list title (board conduction/PtTickets): eyebrow, lede, buttons and the
+ * title the head fills from own rows (board commonground/PtTickets "4 open, 1
+ * wacht op jou"), '' when it fills none.
  *
  * @param {{eyebrow?: string, actions?: Array<object>}} head The page head.
  * @param {string} lede The head's lede, filled where the head fills it.
- * @return {{eyebrow: string, lede: string, actions: Array<object>}} The list head.
+ * @param {string} [title] The head's filled title, or ''.
+ * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}} The list head.
  * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+ * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
  */
-export function listHeadOf(head, lede) {
+export function listHeadOf(head, lede, title = '') {
 	return {
 		eyebrow: head.eyebrow || '',
 		lede: String(lede || ''),
+		title: String(title || ''),
 		actions: Array.isArray(head.actions) ? head.actions : [],
 	}
 }

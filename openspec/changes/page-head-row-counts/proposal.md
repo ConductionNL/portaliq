@@ -10,5 +10,5 @@ The board commonground/PtTickets titles the tickets page "4 open, 1 wacht op jou
 - Register 0.236.0, portal schema 0.119.0 (main 0.234.0; 0.235.0 is held by portaliq#4924), so an installed portal imports `counts`.
 
 ## Impact
-- `lib/Service/Cms/PortalHeadRows.php`, `src/site/lib/pageHead.js`, `lib/Settings/portaliq_register.json`, `lib/Settings/sites/mijn-commonground.json`.
+- `lib/Service/Cms/PortalHeadRows.php`, `src/site/lib/pageHead.js` (`listHeadOf` carries the filled title, which `ContributionPage` draws as its h1), `AccountArea.vue`, `ContributionPage.vue`, `lib/Settings/portaliq_register.json`, `lib/Settings/sites/mijn-commonground.json`.
 - Portal-level field on an installed portal: `portal.pageHeads['pipelinq:organisationRequests']` (`filledTitle`, `rows`, `translations.en.filledTitle`).

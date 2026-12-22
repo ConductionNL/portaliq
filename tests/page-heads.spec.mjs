@@ -584,6 +584,16 @@ test('a count rule without a field, values or as is left out, at most three are 
 	)
 })
 
+test('a page that owns its heading titles its list with the filled title, else the entry label', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(
+		page,
+		/\{\{ listHead\.title \|\| \(entry \? entry\.label : ''\) \}\}/,
+	)
+	const area = read('src/site/components/AccountArea.vue')
+	assert.match(area, /listHeadOf\(head, this\.headLede, this\.headFilled\.title\)/)
+})
+
 test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	const head = site.portal.pageHeads['pipelinq:organisationRequests']
@@ -637,14 +647,20 @@ test('a list head carries eyebrow, lede and only the buttons it can draw', () =>
 		{
 			eyebrow: 'Support',
 			lede: 'Lede',
+			title: '',
 			actions: [{ action: 'export', label: 'Exporteren' }],
 		},
 	)
 	assert.deepEqual(listHeadOf({}, undefined), {
 		eyebrow: '',
 		lede: '',
+		title: '',
 		actions: [],
 	})
+	assert.equal(
+		listHeadOf({}, '', '4 open, 1 wacht op jou').title,
+		'4 open, 1 wacht op jou',
+	)
 	assert.deepEqual(
 		drawableHeadButtons({
 			actions: [
