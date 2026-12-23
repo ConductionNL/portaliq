@@ -49,6 +49,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-09-30-consume-or-audit-trail-proof-records/tasks.md#T02
  */
 class MovePortalAuditEntries implements IRepairStep {
+	use PagedSchemaRead;
+
 	/**
 	 * The retired schema the old records live in.
 	 */
@@ -63,6 +65,16 @@ class MovePortalAuditEntries implements IRepairStep {
 	 * OpenRegister's object service.
 	 */
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
+
+	/**
+	 * The schema PagedSchemaRead reads.
+	 */
+	private const SCHEMA = self::OLD_SCHEMA;
+
+	/**
+	 * Logged when the old schema cannot be read.
+	 */
+	private const EMPTY_PAGE_LOG = 'Portaliq: no old proof records to move';
 
 	/**
 	 * Records read per page.
@@ -115,9 +127,9 @@ class MovePortalAuditEntries implements IRepairStep {
 		$pages = 0;
 		do {
 			$pages++;
-			$page = $this->page(offset: $kept);
-			$read = count($page);
-			foreach ($page as $row) {
+			$page = $this->oldRecords(offset: $kept);
+			$read = $page['read'];
+			foreach ($page['rows'] as $row) {
 				if ($this->move(row: $row) === true) {
 					$moved++;
 					continue;
@@ -168,46 +180,19 @@ class MovePortalAuditEntries implements IRepairStep {
 	 *
 	 * @param int $offset Records to skip (the ones that could not be moved).
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array{read: int, rows: list<array<string, mixed>>}
 	 */
-	private function page(int $offset): array {
+	private function oldRecords(int $offset): array {
 		try {
 			$objectService = $this->objectService();
-			if ($this->context->apply(objectService: $objectService, schemaSlug: self::OLD_SCHEMA) === false) {
-				return [];
-			}
-
-			$rows = $objectService->findAll(config: ['limit' => self::PAGE, 'offset' => $offset], _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->info('Portaliq: no old proof records to move', ['reason' => $e->getMessage()]);
+			$this->logger->info(self::EMPTY_PAGE_LOG, ['reason' => $e->getMessage()]);
 
-			return [];
+			return ['read' => 0, 'rows' => []];
 		}
 
-		return $this->rowsAsArrays(rows: (array)$rows);
-	}//end page()
-
-	/**
-	 * The rows as arrays; an object row is serialised, anything else left out.
-	 *
-	 * @param array $rows The rows as read.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function rowsAsArrays(array $rows): array {
-		$out = [];
-		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$out[] = $row;
-			}
-		}
-
-		return $out;
-	}//end rowsAsArrays()
+		return $this->page(objectService: $objectService, offset: $offset);
+	}//end oldRecords()
 
 	/**
 	 * OpenRegister's object service.
