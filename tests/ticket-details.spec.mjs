@@ -42,11 +42,14 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			)
 			const card = laid.blocks.find((block) => block.type === 'detail')
 			assert.equal(card.label, label)
+			// Mijn Conduction reads the app with its installed version (pipelinq
+			// appName, board 'OpenCatalogi 2.4.0') in place of the bare category.
+			const app = name === 'mijn-conduction' ? 'appName' : 'category'
 			assert.deepEqual(card.fieldOrder, [
 				'reference',
 				'status',
 				'priority',
-				'category',
+				app,
 				'occurredAt',
 				'handlerName',
 				'followerNames',
@@ -105,8 +108,9 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 
 	// The card leaves out what the page already says: the title is the
 	// page's h1, the reporter stands in the head's intro, and the
-	// description and the answers to the client open the Gesprek.
+	// description and the answers to the client open the Gesprek. The bare
+	// category gives way to the app with its version (pipelinq appName).
 	const card = laid.blocks.find((block) => block.type === 'detail')
-	assert.deepEqual(card.omit, ['title', 'reporterName', 'firstResponseAt', 'description', 'customerMessage'])
+	assert.deepEqual(card.omit, ['title', 'reporterName', 'firstResponseAt', 'description', 'customerMessage', 'category'])
 	assert.equal(head.back, false)
 })

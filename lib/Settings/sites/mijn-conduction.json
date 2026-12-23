@@ -1631,7 +1631,7 @@
 					"reference",
 					"status",
 					"priority",
-					"category",
+					"appName",
 					"occurredAt",
 					"handlerName",
 					"followerNames",
@@ -1653,7 +1653,7 @@
 					"relations"
 				],
 				"fieldWords": {
-					"category": {
+					"appName": {
 						"label": "App",
 						"labels": {
 							"en": "App"
@@ -1711,7 +1711,8 @@
 					"reporterName",
 					"firstResponseAt",
 					"description",
-					"customerMessage"
+					"customerMessage",
+					"category"
 				]
 			},
 			{
