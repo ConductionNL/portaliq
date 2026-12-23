@@ -96,7 +96,7 @@
 					:t="t"
 					:app="(contribution && contribution.app) || ''"
 					:preset="formPreset"
-					:send="!isRecordForm && endpoint ? sendForward : null"
+					:send="endpoint ? sendForward : null"
 					:cancellable="!alwaysOpen"
 					@cancel="close()"
 					@submitted="(object) => submittedOpen(object)" />
@@ -122,7 +122,12 @@ import { withActionForm } from '../../lib/actionForm.js'
 import { forwardApi } from '../../lib/residentActions.js'
 import { residentAuthBase, residentToken } from '../../lib/residentSession.js'
 import { siteHref } from '../mijn/siteHref.js'
-import { asksInput, forwardResult, isEndpointAction } from './forms.js'
+import {
+	asksInput,
+	forwardResult,
+	isEndpointAction,
+	recordFieldOf,
+} from './forms.js'
 
 /**
  * Sets `window.location` to a checked https URL.
@@ -324,9 +329,7 @@ export default {
 		 */
 		recordPreset() {
 			return this.isRecordForm
-				? Object.fromEntries([
-						[this.resolved.recordField, this.block.record],
-					])
+				? Object.fromEntries([[this.recordFieldName, this.block.record]])
 				: undefined
 		},
 
@@ -339,15 +342,28 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		isRecordForm() {
+			const field = this.recordFieldName
 			return (
 				this.block.type === 'cta'
 				&& this.block.withRecord === true
 				&& typeof this.block.record === 'string'
 				&& this.block.record !== ''
-				&& this.resolved.type === 'create'
-				&& typeof this.resolved.recordField === 'string'
-				&& (this.resolved.fields || []).includes(this.resolved.recordField)
+				&& field !== ''
+				&& (this.resolved.fields || []).includes(field)
 			)
+		},
+
+		/**
+		 * The field that carries the open record: a create action's
+		 * `recordField`, an endpoint action's `rowField` (board
+		 * commonground/PtTickets: the answer with files on the open ticket).
+		 * '' when the action names none.
+		 *
+		 * @return {string} The field name.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-form-may-send-to-an-endpoint-action
+		 */
+		recordFieldName() {
+			return recordFieldOf(this.resolved)
 		},
 	},
 
