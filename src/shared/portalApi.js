@@ -1042,6 +1042,61 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The organisations the signed-in person reads for, the active one
+		 * marked (client-organisation-switch REQ-CSW-002); an empty list when
+		 * there is none or it cannot be read, so no switch is drawn.
+		 *
+		 * @return {Promise<Array<{clientId: string, organisationName: string, active: boolean}>>}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async listOrganisations() {
+			try {
+				const res = await fetch(`${base}/organisations`, {
+					headers: {
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+				})
+				if (!res.ok) {
+					return []
+				}
+				const body = await jsonOf(res, null)
+				return Array.isArray(body?.organisations) ? body.organisations : []
+			} catch {
+				return []
+			}
+		},
+
+		/**
+		 * Read for another of the person's organisations; the server checks
+		 * it is one of theirs (client-organisation-switch REQ-CSW-002).
+		 *
+		 * @param {string} clientId The organisation's client id.
+		 * @return {Promise<boolean>} True when the server took the choice.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async chooseOrganisation(clientId) {
+			try {
+				const res = await fetch(`${base}/organisations/active`, {
+					method: 'PUT',
+					headers: {
+						Accept: 'application/json',
+						'Content-Type': 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+					body: JSON.stringify({ clientId: String(clientId) }),
+				})
+				return res.ok
+			} catch {
+				return false
+			}
+		},
+
+		/**
 		 * The signed-in person's own read-only card: name and e-mail from the
 		 * organisation's account, job and the phone for outages from the
 		 * operator's contact person (client-organisation-users REQ-COU-005).

@@ -81,6 +81,12 @@
 						:languageMenu="languageMenuEntries"
 						:languageCurrent="languages.current || ''"
 						:languageLabel="languageLabel"
+						:organisations="
+							headerTools.organisationSwitch === true
+								? organisations
+								: []
+						"
+						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -91,6 +97,7 @@
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
@@ -325,6 +332,12 @@
 						:languageMenu="languageMenuEntries"
 						:languageCurrent="languages.current || ''"
 						:languageLabel="languageLabel"
+						:organisations="
+							headerTools.organisationSwitch === true
+								? organisations
+								: []
+						"
+						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -335,6 +348,7 @@
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 				</template>
 				<div
@@ -568,6 +582,10 @@ export default {
 		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
 		/** The language switch's accessible name. */
 		languageLabel: { type: String, default: 'Taal' },
+		/** The person's organisations (`{clientId, organisationName, active}`) for the account menu's switch; fewer than two draws none. */
+		organisations: { type: Array, default: () => [] },
+		/** The organisation switch's accessible name. */
+		organisationLabel: { type: String, default: 'Organisatie' },
 		/**
 		 * The utility bar's line, as text or per language (`{nl, en}`); empty
 		 * draws no utility bar (header-utility-bar).
@@ -633,7 +651,7 @@ export default {
 		hrefFor: { type: Function, default: (route) => route },
 	},
 
-	emits: ['navigate', 'signout', 'search'],
+	emits: ['navigate', 'signout', 'search', 'chooseOrganisation'],
 
 	data() {
 		return { menuOpen: false }

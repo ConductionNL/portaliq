@@ -106,6 +106,9 @@ function optionalToolsOf(config, ctx) {
 			? { accountEntryFirst: true }
 			: {}),
 		...(config.languageMenu === true ? { languageMenu: true } : {}),
+		...(config.accountMenu === true && config.organisationSwitch === true
+			? { organisationSwitch: true }
+			: {}),
 	}
 }
 

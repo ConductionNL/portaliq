@@ -681,7 +681,8 @@ class PortalShell {
 			$out,
 			self::languagesInMenu(tools: $tools),
 			self::accountEntryFirst(tools: $tools),
-			self::languageMenu(tools: $tools)
+			self::languageMenu(tools: $tools),
+			self::organisationSwitch(tools: $tools)
 		);
 	}//end headerMenuTools()
 
@@ -736,6 +737,24 @@ class PortalShell {
 
 		return ['languageMenu' => true];
 	}//end languageMenu()
+
+	/**
+	 * The organisation switch at the top of the account menu: only with the menu itself (board
+	 * conduction/PtChrome). The site reads the person's organisations itself.
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['organisationSwitch' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+	 */
+	private static function organisationSwitch(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true || ($tools['organisationSwitch'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['organisationSwitch' => true];
+	}//end organisationSwitch()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other

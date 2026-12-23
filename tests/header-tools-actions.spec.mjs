@@ -231,3 +231,55 @@ test('with languageMenu the header draws the globe button beside the bell and no
 	assert.match(menu, /role="menuitemradio"[\s\S]*:aria-checked="String\(isCurrent\(entry\)\)"[\s\S]*:hreflang="entry\.locale"[\s\S]*:lang="entry\.locale"/)
 	assert.match(menu, /@keydown\.esc="close"/)
 })
+
+// Board conduction/PtChrome: a person at several clients switches the organisation in the account menu.
+test('organisationSwitch only holds with the account menu, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, organisationSwitch: true }, {}).organisationSwitch, true)
+	assert.equal(headerToolsOf({ organisationSwitch: true }, {}).organisationSwitch, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, organisationSwitch: 'yes' }, {}).organisationSwitch, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).organisationSwitch, true)
+})
+
+test('the account menu starts with the organisations as radio items, only with two or more', () => {
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const group = tools.indexOf('v-if="organisations.length > 1"')
+	const ownArea = tools.indexOf('accountLink && accountEntryFirst')
+	assert.ok(group > 0 && group < ownArea)
+	assert.match(tools, /role="group"\s+:aria-label="organisationLabel"/)
+	assert.match(tools, /role="menuitemradio"[\s\S]*?:aria-checked="String\(organisation\.active === true\)"/)
+	assert.match(tools, /<li role="separator"/)
+	assert.match(tools, /chooseOrganisation\(organisation\) \{[\s\S]*?if \(organisation\.active !== true\) \{\s*this\.\$emit\('chooseOrganisation', organisation\.clientId\)/)
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal((header.match(/:organisations="headerTools\.organisationSwitch === true \? organisations : \[\]"/g) || []).length, 2)
+	const app = read('src/site/App.vue')
+	assert.match(app, /@chooseOrganisation="chooseOrganisation"/)
+	assert.match(app, /if \(await this\.api\.chooseOrganisation\(clientId\)\) \{\s*window\.location\.reload\(\)/)
+})
+
+test('the portal api reads and chooses organisations, an unreadable list draws nothing', async () => {
+	const { createPortalApi } = await import('../src/shared/portalApi.js')
+	const calls = []
+	const realFetch = globalThis.fetch
+	globalThis.fetch = async (url, init = {}) => {
+		calls.push({ url: String(url), method: init.method || 'GET', body: init.body })
+		if (String(url).endsWith('/organisations')) {
+			return new Response(JSON.stringify({ organisations: [{ clientId: 'c1', organisationName: 'Conduction', active: true }, { clientId: 'c2', organisationName: 'Noorderwaard', active: false }] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+		}
+		return new Response('{}', { status: String(url).includes('/active') && JSON.parse(init.body).clientId === 'c2' ? 200 : 403 })
+	}
+	try {
+		const api = createPortalApi({ base: '/portal/api' })
+		const list = await api.listOrganisations()
+		assert.equal(list.length, 2)
+		assert.equal(await api.chooseOrganisation('c2'), true)
+		assert.equal(await api.chooseOrganisation('other'), false)
+		const put = calls.find((c) => c.method === 'PUT')
+		assert.match(put.url, /\/organisations\/active$/)
+		assert.deepEqual(JSON.parse(put.body), { clientId: 'c2' })
+		globalThis.fetch = async () => new Response('', { status: 500 })
+		assert.deepEqual(await api.listOrganisations(), [])
+	} finally {
+		globalThis.fetch = realFetch
+	}
+})

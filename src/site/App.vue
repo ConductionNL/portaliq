@@ -99,9 +99,12 @@
 				:menuLabel="t('Menu')"
 				:languages="languages"
 				:languageLabel="t('Language')"
+				:organisations="organisations"
+				:organisationLabel="t('Organisation')"
 				@navigate="go"
 				@search="goSearch"
-				@signout="signOut">
+				@signout="signOut"
+				@chooseOrganisation="chooseOrganisation">
 				<!-- For whom the resident acts, beside the name when the portal
 				     puts the chooser there (residentMenu.actingForInHeader,
 				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
@@ -1148,6 +1151,8 @@ export default {
 
 			// The inbox's unread count after a page changed it, else null.
 			unreadOverride: null,
+			// The person's organisations for the account menu's switch (headerTools.organisationSwitch).
+			organisations: [],
 			devError: '',
 			// The page on screen is behind the portal's sign-in.
 			signInNeeded: false,
@@ -3149,6 +3154,7 @@ export default {
 				return
 			}
 			this.account = { ...this.account, loading: true }
+			this.loadOrganisations().catch(() => {})
 			const [contributions, threads, news, contactPrompt] = await Promise.all([
 				this.api.getContributions(),
 				this.api.fetchThreads(),
@@ -3277,6 +3283,7 @@ export default {
 		 */
 		forgetAccount() {
 			this.overviewTasksRead = null
+			this.organisations = []
 			this.account = {
 				loading: false,
 				contributions: null,
@@ -3593,6 +3600,44 @@ export default {
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 		 */
+		/**
+		 * The person's organisations for the account menu's switch, only when
+		 * the portal asks for it (headerTools.organisationSwitch, board
+		 * conduction/PtChrome).
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async loadOrganisations() {
+			if (
+				this.headerTools.organisationSwitch !== true
+				|| !this.api?.listOrganisations
+			) {
+				this.organisations = []
+				return
+			}
+			this.organisations = await this.api.listOrganisations()
+		},
+
+		/**
+		 * Read for another organisation: the server checks and stores the
+		 * choice, then the page loads again so every read takes it.
+		 *
+		 * @param {string} clientId The chosen organisation's client id.
+		 * @return {Promise<void>} Resolves when chosen.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async chooseOrganisation(clientId) {
+			if (!this.api?.chooseOrganisation) {
+				return
+			}
+			if (await this.api.chooseOrganisation(clientId)) {
+				window.location.reload()
+			}
+		},
+
 		async signOut() {
 			const token = adoptSessionToken()
 			let answer = null

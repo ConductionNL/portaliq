@@ -394,6 +394,25 @@ class PortalShellTest extends TestCase {
 	}//end testTheLanguageButtonHoldsOnlyAsTrue()
 
 	/**
+	 * The organisation switch reaches the site only with the account menu and only as true (board
+	 * conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'organisationSwitch' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['organisationSwitch']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['organisationSwitch' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'organisationSwitch', array: $noMenu);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'organisationSwitch' => 1]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'organisationSwitch', array: $notTrue);
+	}//end testTheOrganisationSwitchHoldsOnlyWithTheAccountMenu()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

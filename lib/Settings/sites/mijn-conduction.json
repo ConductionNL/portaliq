@@ -142,6 +142,7 @@
 			"accountMenu": true,
 			"accountEntryFirst": true,
 			"languageMenu": true,
+			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{

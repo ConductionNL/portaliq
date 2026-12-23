@@ -1216,6 +1216,52 @@ body:has(.pq-site) {
 	block-size: 16px;
 }
 
+/* The organisation switch at the top of the account menu (board conduction/PtChrome). */
+.pq-header-tools__organisations {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-header-tools__menu-list .pq-header-tools__organisation {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pq-header-tools__organisation-initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background-color: var(--nldesign-color-background-hover, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.pq-header-tools__organisation-name {
+	flex: 1;
+}
+
+.pq-header-tools__organisation[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-header-tools__organisation-check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-header-tools__separator {
+	margin-block: 4px;
+	border-block-start: 1px solid var(--nldesign-color-border, GrayText);
+}
+
 /* The languages as one button beside the bell (board conduction/PtChrome): a
    globe, the current code and a chevron; the list opens under it. */
 .pq-language-menu {
