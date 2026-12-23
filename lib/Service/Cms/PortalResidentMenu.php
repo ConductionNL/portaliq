@@ -48,7 +48,8 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, onlyDeclared?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, descriptions?, badges?,
+	 *                              onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -72,6 +73,8 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
+				// A one-line description under a dropdown item, per language (PtChrome).
+				'descriptions' => (new ResidentMenuDescriptions())->project(declared: ($menu['descriptions'] ?? null)),
 				// A count beside a contributed page whose app declares none.
 				'badges'    => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
 			],

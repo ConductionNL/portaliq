@@ -1954,6 +1954,10 @@ export default {
 			return lib.residentBarMenu(
 				lib.residentMenuGroups(this.nav, this.residentMenuSource),
 				this.accountLabel || this.t('My area'),
+				{
+					descriptions: this.site?.residentMenu?.descriptions,
+					locale: this.locale,
+				},
 			)
 		},
 

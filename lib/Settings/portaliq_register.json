@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.244.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.244.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.127.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6452,6 +6452,23 @@
                                     "shillinq:salesInvoices": {
                                         "nl": "Facturen",
                                         "en": "Invoices"
+                                    }
+                                }
+                            },
+                            "descriptions": {
+                                "title": "Item descriptions",
+                                "type": "object",
+                                "description": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "nl": "Je meldingen en vragen",
+                                        "en": "Your reports and questions"
                                     }
                                 }
                             },

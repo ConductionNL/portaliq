@@ -96,6 +96,14 @@
 							@click.prevent="select(child.link)">
 							<div class="ac-c-navigation__label">
 								{{ child.name }}
+								<!-- The portal's one-line description under the
+								     name (board conduction/PtChrome flyout). -->
+								<span
+									v-if="child.description"
+									class="pq-menu__description"
+									data-testid="site-menu-description"
+									>{{ child.description }}</span
+								>
 							</div>
 							<span
 								v-if="child.badge"
@@ -323,5 +331,14 @@ export default {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* The one-line description under a dropdown item's name (PtChrome). */
+.pq-menu__description {
+	display: block;
+	margin-block-start: 2px;
+	font-size: 0.875em;
+	font-weight: normal;
+	color: var(--nldesign-color-text-muted, var(--color-text-maxcontrast, #545454));
 }
 </style>

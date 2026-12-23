@@ -1337,13 +1337,14 @@ export function pageGroupOf(entry) {
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
  * @param {string} title The menu's accessible name.
+ * @param {{descriptions?: object, locale?: string}|null} [describe] The portal's one-line descriptions of dropdown items (`residentMenu.descriptions`) and the page language.
  * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
-export function residentBarMenu(groups, title) {
+export function residentBarMenu(groups, title, describe = null) {
 	const items = listOf(groups)
 		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
-		.map(barEntry)
+		.map((group) => barEntry(group, describe))
 	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
 	// is that sibling's neighbour in the bar, not its section: it marks only
 	// its own page.
@@ -1369,16 +1370,48 @@ function badgeFields(item) {
  * One item of a group as a dropdown item of the bar.
  *
  * @param {object} item The item.
+ * @param {{descriptions?: object, locale?: string}|null} [describe] The descriptions and the page language.
  * @return {object} The dropdown item.
  */
-function barSubItem(item) {
+function barSubItem(item, describe = null) {
+	const description = descriptionOf(item, describe)
 	return {
 		key: item.key,
 		name: item.name,
 		link: item.link,
 		href: item.href,
+		...(description === '' ? {} : { description }),
 		...badgeFields(item),
 	}
+}
+
+/**
+ * The portal's one-line description of a dropdown item in the page language
+ * (`residentMenu.descriptions`), by the item's name (`app:page`, a section)
+ * or, for a plain link, its route; '' when it names none (board
+ * conduction/PtChrome: the Tickets flyout).
+ *
+ * @param {{key?: string, link?: string}} item The item.
+ * @param {{descriptions?: object, locale?: string}|null} describe The descriptions and the page language.
+ * @return {string} The description, or ''.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function descriptionOf(item, describe) {
+	const descriptions = describe?.descriptions
+	if (!descriptions || typeof descriptions !== 'object' || !item) {
+		return ''
+	}
+	const lang = String(describe.locale || '')
+	const langs = [lang, lang.split('-')[0]]
+	for (const name of [item.key, item.link]) {
+		if (typeof name === 'string' && Object.hasOwn(descriptions, name)) {
+			const text = nameIn(descriptions[name], langs)
+			if (text !== '') {
+				return text
+			}
+		}
+	}
+	return ''
 }
 
 /**
@@ -1402,16 +1435,17 @@ function groupTotalBadge(items) {
  * One group as an entry of the bar.
  *
  * @param {{key: string, title: string, items: Array<object>}} group The group.
+ * @param {{descriptions?: object, locale?: string}|null} [describe] The dropdown items' descriptions and the page language.
  * @return {object} The entry.
  */
-function barEntry(group) {
+function barEntry(group, describe = null) {
 	const entry = entryOf(group)
 	if (group.items.length === 1) {
 		return { ...entry, ...badgeFields(group.items[0]) }
 	}
 	return {
 		...entry,
-		items: group.items.map(barSubItem),
+		items: group.items.map((item) => barSubItem(item, describe)),
 		...groupTotalBadge(group.items),
 	}
 }
