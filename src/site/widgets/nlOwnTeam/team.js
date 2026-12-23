@@ -133,3 +133,55 @@ export function inviteMessage(result, tr) {
 		text: tr(texts[result] || 'The invitation could not be sent.'),
 	}
 }
+
+/**
+ * The counted line under the team heading (board conduction/PtTeam: "Zes
+ * mensen uit je organisatie. Een beheerder nodigt uit en kent rollen toe.").
+ *
+ * @param {object|null} team The reader's answer.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The line, or '' when the team is empty.
+ */
+export function teamLede(team, tr) {
+	const count = Array.isArray(team?.people) ? team.people.length : 0
+	if (count === 0) {
+		return ''
+	}
+	return count === 1
+		? tr(
+				'One person from your organisation. An administrator invites and assigns roles.',
+			)
+		: tr(
+				'{count} people from your organisation. An administrator invites and assigns roles.',
+				{ count },
+			)
+}
+
+/**
+ * The roles card under the table (board conduction/PtTeam "Rollen"): each
+ * role the portal knows, what it may and how many people hold it.
+ *
+ * @param {object|null} team The reader's answer.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {Array<{key: string, label: string, may: string, count: string}>} One line per role, administrator first; [] when the team is empty.
+ */
+export function roleLines(team, tr) {
+	const people = Array.isArray(team?.people) ? team.people : []
+	if (people.length === 0) {
+		return []
+	}
+	return Object.keys(ROLE_LABELS).map((roleKey) => {
+		const held = people.filter(
+			(person) =>
+				(person.role === 'administrator' ? 'administrator' : 'member')
+				=== roleKey,
+		).length
+		return {
+			key: roleKey,
+			label: tr(ROLE_LABELS[roleKey]),
+			may: tr(ROLE_MAY[roleKey]),
+			count:
+				held === 1 ? tr('1 person') : tr('{count} people', { count: held }),
+		}
+	})
+}

@@ -924,6 +924,32 @@ test('the own team block lists the people with role, last activity and seats in 
 	assert.deepEqual(own.map((line) => line.self), [true, false])
 })
 
+test('the own team block counts its people and sums up the roles (board conduction/PtTeam)', async () => {
+	const { roleLines, teamLede } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), key)
+	const team = {
+		people: [
+			{ subjectRef: 'a1', name: 'Fatima el Idrissi', role: 'administrator' },
+			{ subjectRef: 'b2', name: 'Bram Kok', role: 'member' },
+			{ subjectRef: 'c3', name: 'Daan Mulder' },
+		],
+	}
+
+	// The counted line under the heading.
+	assert.equal(teamLede(team, tr), '3 people from your organisation. An administrator invites and assigns roles.')
+	assert.equal(teamLede({ people: [team.people[0]] }, tr), 'One person from your organisation. An administrator invites and assigns roles.')
+	assert.equal(teamLede({ people: [] }, tr), '')
+	assert.equal(teamLede(null, tr), '')
+
+	// The roles card: administrator first, what each may, how many hold it; no role counts as member.
+	assert.deepEqual(roleLines(team, tr).map((line) => [line.key, line.label, line.may, line.count]), [
+		['administrator', 'Administrator', 'Everything, the team too', '1 person'],
+		['member', 'Member', 'Everything except the team', '2 people'],
+	])
+	assert.deepEqual(roleLines({ people: [team.people[1]] }, tr).map((line) => line.count), ['0 people', '1 person'])
+	assert.deepEqual(roleLines(null, tr), [])
+})
+
 test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {
 	const { initialsOf } = await import('../src/site/widgets/nlOwnTeam/team.js')
 	assert.equal(initialsOf('Fatima el Idrissi'), 'FI')

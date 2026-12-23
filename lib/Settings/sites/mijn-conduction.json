@@ -2794,7 +2794,7 @@
 		{
 			"route": "/team",
 			"title": "Team van je organisatie",
-			"summary": "Wie van je organisatie toegang heeft tot het portaal, met rol en licenties.",
+			"summary": "Wie uit je organisatie het portaal gebruikt, met rol en wat die mag.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -2808,9 +2808,9 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account en team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account en team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
 						}
 					},
 					{
@@ -2834,7 +2834,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder nodigt uit en kent rollen toe.",
+							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder ziet het team.",
 							"lead": true
 						}
 					},
@@ -2846,67 +2846,50 @@
 						"gridWidth": 3,
 						"gridHeight": 4,
 						"props": {
-							"heading": "Instellingen",
+							"heading": "Op deze pagina",
 							"display": "side",
 							"links": [
 								{
-									"label": "Mijn account",
-									"href": "#mc-team-account"
-								},
-								{
-									"label": "Team",
+									"label": "Mensen",
 									"href": "#mc-team-03"
 								},
 								{
-									"label": "Meldingen",
-									"href": "#mc-team-notices"
+									"label": "Rollen",
+									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
+								},
+								{
+									"label": "Je account",
+									"href": "#mc-team-account"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-team-notices"
 								}
 							]
-						}
-					},
-					{
-						"id": "mc-team-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Je account"
 						}
 					},
 					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 6,
+						"gridHeight": 8,
 						"props": {
-							"label": "Team"
-						}
-					},
-					{
-						"id": "mc-team-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Meldingen"
+							"label": "Team",
+							"roles": true
 						}
 					},
 					{
 						"id": "mc-team-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisatie",
@@ -2931,6 +2914,28 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 13,
+						"gridWidth": 6,
+						"gridHeight": 3,
+						"props": {
+							"label": "Je account"
+						}
+					},
+					{
+						"id": "mc-team-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 9,
+						"gridY": 13,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
 					}
 				]
 			}
@@ -2938,7 +2943,7 @@
 		{
 			"route": "/team",
 			"title": "Your organisation's team",
-			"summary": "Who in your organisation has access to the portal, with role and seats.",
+			"summary": "Who in your organisation uses the portal, with their role and what it may do.",
 			"status": "published",
 			"locale": "en",
 			"body": {
@@ -2952,9 +2957,9 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Account and team",
+							"text": "Team",
 							"level": 1,
-							"eyebrow": "Account and team · {organisationName}"
+							"eyebrow": "Team · {organisationName}"
 						}
 					},
 					{
@@ -2978,7 +2983,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Who in your organisation uses the portal and what they may do. Only an administrator invites people and assigns roles.",
+							"text": "Who in your organisation uses the portal and what they may do. Only an administrator sees the team.",
 							"lead": true
 						}
 					},
@@ -2990,67 +2995,50 @@
 						"gridWidth": 3,
 						"gridHeight": 4,
 						"props": {
-							"heading": "Settings",
+							"heading": "On this page",
 							"display": "side",
 							"links": [
 								{
-									"label": "My account",
-									"href": "#mc-team-en-account"
-								},
-								{
-									"label": "Team",
+									"label": "People",
 									"href": "#mc-team-en-03"
 								},
 								{
-									"label": "Notifications",
-									"href": "#mc-team-en-notices"
+									"label": "Roles",
+									"href": "#nl-own-team-roles"
 								},
 								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
+								},
+								{
+									"label": "Your account",
+									"href": "#mc-team-en-account"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-team-en-notices"
 								}
 							]
-						}
-					},
-					{
-						"id": "mc-team-en-account",
-						"widgetKey": "nlOwnAccount",
-						"gridX": 3,
-						"gridY": 2,
-						"gridWidth": 9,
-						"gridHeight": 3,
-						"props": {
-							"label": "Your account"
 						}
 					},
 					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 3,
-						"gridY": 5,
+						"gridY": 2,
 						"gridWidth": 9,
-						"gridHeight": 6,
+						"gridHeight": 8,
 						"props": {
-							"label": "Team"
-						}
-					},
-					{
-						"id": "mc-team-en-notices",
-						"widgetKey": "nlOwnNotices",
-						"gridX": 3,
-						"gridY": 11,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"label": "Notifications"
+							"label": "Team",
+							"roles": true
 						}
 					},
 					{
 						"id": "mc-team-en-organisation",
 						"widgetKey": "nlOwnFacts",
-						"gridX": 8,
-						"gridY": 11,
-						"gridWidth": 4,
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
 						"gridHeight": 3,
 						"props": {
 							"label": "Organisation",
@@ -3074,6 +3062,28 @@
 									"label": "Email address"
 								}
 							]
+						}
+					},
+					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 13,
+						"gridWidth": 6,
+						"gridHeight": 3,
+						"props": {
+							"label": "Your account"
+						}
+					},
+					{
+						"id": "mc-team-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 9,
+						"gridY": 13,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
 						}
 					}
 				]

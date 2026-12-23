@@ -139,6 +139,16 @@ export default {
 		'Last active': 'Laatst actief',
 		Action: 'Actie',
 		'Everything, the team too': 'Alles, ook het team',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Eén persoon uit je organisatie. Een beheerder nodigt uit en kent rollen toe.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} mensen uit je organisatie. Een beheerder nodigt uit en kent rollen toe.',
+		'Only for administrators': 'Alleen voor beheerders',
+		Roles: 'Rollen',
+		'Every colleague has one role. Change it in the table above.':
+			'Elke collega heeft één rol. Wijzig die in de tabel hierboven.',
+		'1 person': '1 persoon',
+		'{count} people': '{count} mensen',
 		'Everything except the team': 'Alles behalve het team',
 		'Not signed in yet': 'Nog niet ingelogd',
 		"That's you": 'Dat ben jij',
@@ -426,6 +436,16 @@ export default {
 		'Last active': 'Last active',
 		Action: 'Action',
 		'Everything, the team too': 'Everything, the team too',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'One person from your organisation. An administrator invites and assigns roles.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} people from your organisation. An administrator invites and assigns roles.',
+		'Only for administrators': 'Only for administrators',
+		Roles: 'Roles',
+		'Every colleague has one role. Change it in the table above.':
+			'Every colleague has one role. Change it in the table above.',
+		'1 person': '1 person',
+		'{count} people': '{count} people',
 		'Everything except the team': 'Everything except the team',
 		'Not signed in yet': 'Not signed in yet',
 		"That's you": "That's you",
@@ -706,6 +726,16 @@ export default {
 		'Last active': 'Dernière activité',
 		Action: 'Action',
 		'Everything, the team too': "Tout, l'équipe aussi",
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Une personne de votre organisation. Un administrateur invite et attribue les rôles.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} personnes de votre organisation. Un administrateur invite et attribue les rôles.',
+		'Only for administrators': 'Réservé aux administrateurs',
+		Roles: 'Rôles',
+		'Every colleague has one role. Change it in the table above.':
+			'Chaque collègue a un rôle. Modifiez-le dans le tableau ci-dessus.',
+		'1 person': '1 personne',
+		'{count} people': '{count} personnes',
 		'Everything except the team': "Tout sauf l'équipe",
 		'Not signed in yet': 'Pas encore connecté',
 		"That's you": "C'est vous",
@@ -994,6 +1024,16 @@ export default {
 		'Last active': 'Zuletzt aktiv',
 		Action: 'Aktion',
 		'Everything, the team too': 'Alles, auch das Team',
+		'One person from your organisation. An administrator invites and assigns roles.':
+			'Eine Person aus Ihrer Organisation. Ein Administrator lädt ein und vergibt Rollen.',
+		'{count} people from your organisation. An administrator invites and assigns roles.':
+			'{count} Personen aus Ihrer Organisation. Ein Administrator lädt ein und vergibt Rollen.',
+		'Only for administrators': 'Nur für Administratoren',
+		Roles: 'Rollen',
+		'Every colleague has one role. Change it in the table above.':
+			'Jede Kollegin und jeder Kollege hat eine Rolle. Ändern Sie sie in der Tabelle oben.',
+		'1 person': '1 Person',
+		'{count} people': '{count} Personen',
 		'Everything except the team': 'Alles außer dem Team',
 		'Not signed in yet': 'Noch nicht angemeldet',
 		"That's you": 'Das bist du',

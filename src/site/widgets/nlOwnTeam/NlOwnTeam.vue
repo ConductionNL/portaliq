@@ -19,13 +19,26 @@
 				<h2 v-if="label" class="utrecht-heading-2 pq-team__title">
 					{{ label }}
 				</h2>
-				<span
-					v-if="seats"
-					class="pq-team__chip"
-					data-testid="nl-own-team-seats"
-					>{{ seats }}</span
-				>
+				<span class="pq-team__chips">
+					<span
+						class="pq-team__chip pq-team__chip--admin"
+						data-testid="nl-own-team-admin-only"
+						>{{ tr('Only for administrators') }}</span
+					>
+					<span
+						v-if="seats"
+						class="pq-team__chip"
+						data-testid="nl-own-team-seats"
+						>{{ seats }}</span
+					>
+				</span>
 			</div>
+			<p
+				v-if="lede"
+				class="utrecht-paragraph pq-team__lede"
+				data-testid="nl-own-team-lede">
+				{{ lede }}
+			</p>
 			<p
 				v-if="actionFailed"
 				class="utrecht-paragraph"
@@ -128,6 +141,35 @@
 					</tbody>
 				</table>
 			</div>
+			<section
+				v-if="roles && roleSummary.length > 0"
+				id="nl-own-team-roles"
+				class="pq-team__roles"
+				data-testid="nl-own-team-roles">
+				<h3 class="utrecht-heading-3 pq-team__roles-title">
+					{{ tr('Roles') }}
+				</h3>
+				<p class="utrecht-paragraph pq-team__lede">
+					{{
+						tr(
+							'Every colleague has one role. Change it in the table above.',
+						)
+					}}
+				</p>
+				<ul class="pq-team__role-list">
+					<li
+						v-for="role in roleSummary"
+						:key="role.key"
+						class="pq-team__role"
+						data-testid="nl-own-team-role-line">
+						<span class="pq-team__person">
+							<strong class="pq-team__name">{{ role.label }}</strong>
+							<span class="pq-team__email">{{ role.may }}</span>
+						</span>
+						<span class="pq-team__chip">{{ role.count }}</span>
+					</li>
+				</ul>
+			</section>
 			<form
 				id="nl-own-team-invite"
 				class="pq-team__invite"
@@ -196,7 +238,7 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { inviteMessage, seatsText, teamLines } from './team.js'
+import { inviteMessage, roleLines, seatsText, teamLede, teamLines } from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -209,6 +251,11 @@ export default {
 	components: { DataBadge, SignInPrompt },
 
 	mixins: [ownRowsMixin],
+
+	props: {
+		/** Show the roles card under the table: each role, what it may and how many hold it. */
+		roles: { type: Boolean, default: false },
+	},
 
 	data() {
 		return {
@@ -229,6 +276,22 @@ export default {
 		 */
 		lines() {
 			return teamLines(this.team, this.tr, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {string} The counted line under the heading.
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 */
+		lede() {
+			return teamLede(this.team, this.tr)
+		},
+
+		/**
+		 * @return {Array<object>} One line per role with its count.
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 */
+		roleSummary() {
+			return roleLines(this.team, this.tr)
 		},
 
 		/**
@@ -376,6 +439,48 @@ export default {
 
 .pq-team__title {
 	margin: 0;
+}
+
+.pq-team__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.pq-team__chip--admin {
+	background-color: transparent;
+	border: 1px solid currentcolor;
+}
+
+/* Board conduction/PtTeam: the counted line under the heading, muted. */
+.pq-team__lede {
+	margin-block: 0 0.75rem;
+	color: var(--utrecht-document-muted-color, inherit);
+}
+
+/* Board conduction/PtTeam "Rollen": one line per role with its count. */
+.pq-team__roles {
+	margin-block-start: 1.5rem;
+}
+
+.pq-team__roles-title {
+	margin-block: 0 0.25rem;
+}
+
+.pq-team__role-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-team__role {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.75rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-team__chip {

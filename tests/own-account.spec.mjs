@@ -64,7 +64,9 @@ test('the widget is registered, signed-in only, and draws the board card', () =>
 	)
 })
 
-test('Mijn Conduction puts the account card above the team on /team in both languages', () => {
+test('Mijn Conduction shows the team first and the account card below it on /team', () => {
+	// Board conduction/PtTeam: the team table and its roles lead the page; the
+	// visitor's own account card and notice switches follow below them.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const pages = (site.pages || []).filter((page) => page.route === '/team')
 	assert.ok(pages.length >= 2)
@@ -73,7 +75,7 @@ test('Mijn Conduction puts the account card above the team on /team in both lang
 		const account = widgets.find((w) => w.widgetKey === 'nlOwnAccount')
 		const team = widgets.find((w) => w.widgetKey === 'nlOwnTeam')
 		assert.ok(account, page.locale)
-		assert.ok(account.gridY < team.gridY, page.locale)
+		assert.ok(team.gridY < account.gridY, page.locale)
 	}
 })
 
@@ -96,8 +98,9 @@ test('Mijn Conduction heads /team with a button that jumps to the invite form', 
 })
 
 test('Mijn Conduction /team has a settings rail that jumps to each card', () => {
-	// Board conduction/PtTeam: the rail left of the account, team, notices
-	// and organisation cards.
+	// Board conduction/PtTeam: the rail left of the team, roles and
+	// organisation cards, then the account and notices cards that stay on
+	// this page. The roles card stands inside the team block.
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	for (const page of site.pages.filter((p) => p.route === '/team')) {
 		const widgets = page.body.widgets
@@ -107,10 +110,19 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		assert.ok(rail, page.locale)
 		assert.equal(rail.gridX, 0)
 		const ids = new Set(widgets.map((w) => w.id))
+		ids.add('nl-own-team-roles')
 		for (const link of rail.props.links) {
 			assert.ok(ids.has(link.href.replace(/^#/, '')), link.href)
 		}
-		assert.equal(rail.props.links.length, 4)
+		assert.equal(rail.props.links.length, 5)
+		assert.equal(
+			widgets.find((w) => w.widgetKey === 'nlOwnTeam').props.roles,
+			true,
+		)
+		assert.match(
+			read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue'),
+			/id="nl-own-team-roles"/,
+		)
 		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
 			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
 		}

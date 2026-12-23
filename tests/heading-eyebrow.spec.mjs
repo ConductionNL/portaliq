@@ -44,8 +44,10 @@ test('Mijn Conduction heads its team page with the board eyebrow in both languag
 				page.body.widgets.find((w) => w.widgetKey === 'nlHeading').props
 					.eyebrow,
 		)
+	// The board heads the page "Team · Gemeente Zuiddrecht": the visitor's
+	// own details moved to the account page, so the eyebrow names the team only.
 	assert.deepEqual(heads.sort(), [
-		'Account and team · {organisationName}',
-		'Account en team · {organisationName}',
+		'Team · {organisationName}',
+		'Team · {organisationName}',
 	])
 })

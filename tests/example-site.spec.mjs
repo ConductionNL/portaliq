@@ -274,7 +274,7 @@ const { default: taskIcons } = await import(
 )
 
 /** The anchors a widget carries, for a fragment link on its page to jump to. */
-const WIDGET_ANCHORS = { nlOwnTeam: 'nl-own-team-invite' }
+const WIDGET_ANCHORS = { nlOwnTeam: ['nl-own-team-invite', 'nl-own-team-roles'] }
 
 /**
  * Every address a declaration links to, with where it stands.
@@ -726,7 +726,9 @@ for (const { file, site } of sites) {
 						&& page.body.widgets.some(
 							(w) =>
 								w.id === href.slice(1)
-								|| WIDGET_ANCHORS[w.widgetKey] === href.slice(1),
+								|| (WIDGET_ANCHORS[w.widgetKey] || []).includes(
+									href.slice(1),
+								),
 						)
 					),
 			)
