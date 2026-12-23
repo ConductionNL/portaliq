@@ -94,6 +94,61 @@ class ExampleSiteStoreTest extends TestCase {
 	}//end testCreateAnswersWithTheId()
 
 	/**
+	 * A refused write keeps OpenRegister's reason, the first one wins, and a
+	 * schema missing from the register is named on read: an install that
+	 * creates nothing says why.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstRefusalIsKeptWithItsReason(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createAnonymousObject')->willReturnCallback(
+			static function (string $register, string $schema, array $data, ?callable $onRefusal = null): ?array {
+				$onRefusal('Validation failed: signIn.panel.layout');
+				return null;
+			}
+		);
+		$store = $this->store(service: $this->objectService(), writer: $writer);
+		$this->assertSame('', $store->refusal());
+
+		$this->assertNull($store->create(schema: 'portal', data: ['slug' => 'mijn-conduction']));
+		$this->assertNull($store->create(schema: 'menu', data: ['title' => 'Hoofdmenu']));
+		$this->assertSame('create portal: Validation failed: signIn.panel.layout', $store->refusal());
+
+		$missing = $this->createMock(PortalRegisterContext::class);
+		$missing->method('apply')->willReturn(false);
+		$reading = $this->store(service: $this->objectService(), context: $missing);
+		$reading->find(schema: 'page', filters: []);
+		$this->assertStringStartsWith('read page: the schema is not in the portaliq register', $reading->refusal());
+
+		$failing = $this->objectService();
+		$failing->fail = true;
+		$broken = $this->store(service: $failing);
+		$broken->find(schema: 'menu', filters: []);
+		$this->assertSame('read menu: read failed', $broken->refusal());
+	}//end testTheFirstRefusalIsKeptWithItsReason()
+
+	/**
+	 * A write OpenRegister answers without a row or without an id is a
+	 * refusal too, named as such.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutARowOrIdIsNamed(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createAnonymousObject')->willReturnOnConsecutiveCalls(null, ['route' => '/']);
+		$store = $this->store(service: $this->objectService(), writer: $writer);
+		$store->create(schema: 'page', data: ['route' => '/']);
+		$this->assertSame('create page: OpenRegister saved nothing', $store->refusal());
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createAnonymousObject')->willReturn(['route' => '/']);
+		$store = $this->store(service: $this->objectService(), writer: $writer);
+		$store->create(schema: 'page', data: ['route' => '/']);
+		$this->assertSame('create page: OpenRegister answered without an id', $store->refusal());
+	}//end testAWriteWithoutARowOrIdIsNamed()
+
+	/**
 	 * A delete names the row, the register and the schema.
 	 *
 	 * @return void

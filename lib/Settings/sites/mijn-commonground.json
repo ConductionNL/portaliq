@@ -19,7 +19,45 @@
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen en contract",
 				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"filledTitle": [
+					"€ {valuePerInterval} per maand, {allPaid}",
+					"€ {valuePerInterval} per maand"
+				],
+				"filledLede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf, naar {email}.",
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientOrganisation"
+					},
+					{
+						"app": "pipelinq",
+						"collection": "clientContracts"
+					},
+					{
+						"app": "shillinq",
+						"collection": "salesInvoices",
+						"every": {
+							"field": "lifecycleState",
+							"values": [
+								"paid"
+							],
+							"as": "allPaid",
+							"word": "alles betaald",
+							"words": {
+								"en": "all paid"
+							}
+						}
+					}
+				],
 				"actions": [
+					{
+						"route": "/mijn/details",
+						"label": "Factuurgegevens wijzigen",
+						"labels": {
+							"en": "Change billing details"
+						},
+						"tone": "secondary"
+					},
 					{
 						"route": "/bestellen",
 						"label": "Pakket wijzigen",
@@ -32,13 +70,63 @@
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices and contract",
-						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."
+						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf.",
+						"filledTitle": [
+							"€ {valuePerInterval} a month, {allPaid}",
+							"€ {valuePerInterval} a month"
+						],
+						"filledLede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf, at {email}."
 					}
-				}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				]
 			},
 			"pipelinq:organisationRequests": {
 				"eyebrow": "Tickets",
 				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"filledTitle": [
+					"{openCount} open, {waitingCount} wacht op jou",
+					"{openCount} open"
+				],
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientRequests",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								],
+								"as": "openCount"
+							},
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						]
+					}
+				],
 				"actions": [
 					{
 						"action": "createRequest",
@@ -60,7 +148,11 @@
 				"translations": {
 					"en": {
 						"eyebrow": "Tickets",
-						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
+						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once.",
+						"filledTitle": [
+							"{openCount} open, {waitingCount} waiting for you",
+							"{openCount} open"
+						]
 					}
 				}
 			},
@@ -71,6 +163,40 @@
 					"en": {
 						"eyebrow": "Environment and apps",
 						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+					}
+				}
+			},
+			"pipelinq:contracts": {
+				"eyebrow": "Facturen en contract",
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract"
 					}
 				}
 			}
@@ -101,7 +227,35 @@
 			}
 		},
 		"logoAsset": "example-sites/commonground-logo.svg",
+		"logoInverseAsset": "example-sites/commonground-logo-light.svg",
 		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-lifecyclestate-padding-inline": "10px",
+			"--nldesign-website-table-badge-paid-background": "#e3f4e8",
+			"--nldesign-website-table-badge-paid-text-color": "#1d6b36",
+			"--nldesign-website-table-badge-issued-background": "#fff3d1",
+			"--nldesign-website-table-badge-issued-text-color": "#6b4e00",
+			"--nldesign-website-table-badge-overdue-background": "#fde4e1",
+			"--nldesign-website-table-badge-overdue-text-color": "#a3261b",
+			"--nldesign-website-own-people-initials-size": "44px",
+			"--nldesign-website-own-people-initials-radius": "0",
+			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-own-people-initials-background": "#ebf8fd",
+			"--nldesign-website-own-people-initials-color": "#143462",
+			"--nldesign-website-own-people-initials-font-size": "14px",
+			"--nldesign-website-own-people-initials-font-weight": "800",
+			"--nldesign-website-own-people-line-gap": "14px",
+			"--nldesign-website-own-maintenance-card-background": "#143462",
+			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-primary-background": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-primary-color": "#143462",
+			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
+			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
 			"--nldesign-color-header-background": "#ffffff",
 			"--nldesign-color-header-text": "#262d30",
 			"--nldesign-color-page-background": "#f5f7fa",
@@ -117,6 +271,15 @@
 			"--nldesign-website-account-figure-box-shadow": "none",
 			"--nldesign-website-account-figure-padding-block": "24px",
 			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-overview-card-title-font-size": "20px",
+			"--nldesign-website-overview-card-title-line-height": "24px",
+			"--nldesign-website-account-greeting-font-size": "32px",
+			"--nldesign-website-account-greeting-line-height": "38.4px",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "12px",
+			"--nldesign-website-account-greeting-eyebrow-font-weight": "800",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.12em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
+			"--nldesign-website-account-greeting-eyebrow-color": "#006b99",
 			"--nldesign-website-footer-cta-background": "#f6ad00",
 			"--nldesign-website-footer-cta-border-color": "#f6ad00",
 			"--nldesign-website-footer-cta-border-width": "1px",
@@ -133,20 +296,82 @@
 			"--nldesign-website-collection-table-background": "#ffffff",
 			"--nldesign-website-collection-table-border-width": "1px",
 			"--nldesign-website-collection-table-border-color": "#e3e3e3",
-			"--nldesign-website-collection-table-border-radius": "6px",
+			"--nldesign-website-collection-table-border-radius": "12px",
 			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-table-font-size": "0.875rem",
+			"--utrecht-table-header-cell-font-size": "0.6875rem",
+			"--utrecht-table-header-cell-font-weight": "600",
+			"--utrecht-table-header-cell-text-transform": "uppercase",
+			"--utrecht-table-header-cell-color": "#5c6b7a",
+			"--utrecht-table-header-background-color": "#f5f7fa",
+			"--nldesign-website-table-head-letter-spacing": "0.04em",
+			"--nldesign-website-table-cell-padding-inline": "16px",
+			"--utrecht-table-row-border-block-end-color": "#e3e3e3",
+			"--nldesign-website-table-title-white-space": "nowrap",
+			"--nldesign-website-table-title-min-block-size": "24px",
+			"--nldesign-website-table-title-padding-inline": "0px",
+			"--nldesign-website-table-title-padding-block": "0px",
+			"--nldesign-website-table-title-font-weight": "400",
+			"--nldesign-website-table-title-color": "#5a6469",
+			"--nldesign-website-table-strong-color": "#143462",
+			"--nldesign-website-table-open-font-size": "0.8125rem",
+			"--nldesign-website-table-open-min-block-size": "24px",
+			"--nldesign-website-table-open-padding-inline": "0px",
+			"--nldesign-website-table-open-padding-block": "0px",
 			"--nldesign-website-note-aside-background": "#ffffff",
 			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-note-aside-border-radius": "12px",
+			"--nldesign-website-note-aside-padding": "20px",
+			"--nldesign-website-note-aside-title-font-size": "16px",
+			"--nldesign-website-note-aside-title-line-height": "19.2px",
+			"--nldesign-website-note-tint-background": "#fef3d7",
+			"--nldesign-website-note-tint-border-width": "1px",
+			"--nldesign-website-note-tint-border-radius": "12px",
+			"--nldesign-website-note-tint-padding": "20px",
+			"--nldesign-website-note-tint-title-font-size": "16px",
+			"--nldesign-website-note-tint-title-line-height": "19.2px",
 			"--nldesign-website-account-panel-border-color": "#e3e3e3",
 			"--nldesign-website-overview-card-background": "#ffffff",
 			"--nldesign-website-overview-card-border-width": "1px",
 			"--nldesign-website-overview-card-border-color": "#e3e3e3",
-			"--nldesign-website-overview-card-border-radius": "6px",
-			"--nldesign-website-overview-card-padding-block": "20px",
-			"--nldesign-website-overview-card-padding-inline": "24px"
+			"--nldesign-website-overview-card-border-radius": "12px",
+			"--nldesign-website-overview-card-padding-block": "24px",
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-overview-card-heading-font-size": "20px",
+			"--nldesign-website-overview-card-heading-line-height": "24px",
+			"--nldesign-website-tab-count-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-tab-count-min-width": "22px",
+			"--nldesign-website-tab-count-padding-inline": "0px",
+			"--nldesign-website-tab-count-border-radius": "0px",
+			"--nldesign-website-tab-count-line-height": "22px",
+			"--nldesign-website-tab-count-font-size": "11px",
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-tab-count-background": "#e3e3e3",
+			"--nldesign-website-tab-count-color": "#143462",
+			"--nldesign-website-tab-count-active-background": "#143462",
+			"--nldesign-website-tab-count-active-color": "#ffffff",
+			"--nldesign-website-tab-count-warning-background": "#f6ad00",
+			"--nldesign-website-tab-count-warning-color": "#143462",
+			"--nldesign-website-note-aside-gap": "0.5rem",
+			"--nldesign-website-note-aside-text-font-size": "14px",
+			"--nldesign-website-collection-list-number-radius": "0",
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-head-tab-gap": "24px",
+			"--nldesign-website-head-tab-padding-block": "11px",
+			"--nldesign-website-head-tab-rule-color": "#e3e3e3",
+			"--nldesign-website-head-tab-color": "#262d30",
+			"--nldesign-website-head-tab-font-weight": "600",
+			"--nldesign-website-head-tab-current-color": "#143462",
+			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
+			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
 		},
 		"texts": {
 			"en": {
+				"Alle tickets": "All tickets",
+				"Naar de omgeving": "Go to your environment",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -168,7 +393,12 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
-				"Wacht op uw reactie": "Waiting for your reply"
+				"Wacht op uw reactie": "Waiting for your reply",
+				"Je aanspreekpunt": "Your contact",
+				"{name} is je aanspreekpunt": "{name} is your contact",
+				"Volgende update": "Next update",
+				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
+				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
 			},
 			"nl": {
 				"Wacht op uw reactie": "Wacht op je reactie",
@@ -422,10 +652,13 @@
 			"signInPage": {
 				"eyebrow": "platform.commonground.nu",
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+				"intro": "Voor gebruikers van DAWO.",
 				"layout": "split",
 				"panel": {
 					"tone": "accent",
+					"logo": "inverse",
+					"holds": "help",
+					"wordmark": "Common Ground",
 					"title": "Mijn commonground.nu",
 					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
 					"items": [
@@ -471,10 +704,13 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your e-mail address and your account's password.",
+						"intro": "For DAWO users.",
 						"layout": "split",
 						"panel": {
 							"tone": "accent",
+							"logo": "inverse",
+							"holds": "help",
+							"wordmark": "Common Ground",
 							"title": "Mijn commonground.nu",
 							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
 							"items": [
@@ -753,7 +989,11 @@
 		},
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"eyebrow": "Overzicht",
+				"eyebrows": {
+					"en": "Overview"
+				}
 			},
 			{
 				"type": "figures",
@@ -774,6 +1014,31 @@
 						"notes": {
 							"en": "available this month"
 						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"from": 95,
+								"state": "Verstoord",
+								"states": {
+									"en": "Disrupted"
+								},
+								"tone": "warn"
+							},
+							{
+								"state": "Storing",
+								"states": {
+									"en": "Outage"
+								},
+								"tone": "bad"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironmentAvailability",
@@ -793,14 +1058,41 @@
 						"empties": {
 							"en": "Not known yet"
 						},
-						"note": "gebruikers actief",
+						"note": "gebruikers",
 						"notes": {
-							"en": "active users"
+							"en": "users"
 						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} actief",
+								"states": {
+									"en": "{value} active"
+								},
+								"tone": "ok"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
-							"field": "usersActive30d"
+							"field": "usersTotal"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedSeats",
+							"aggregate": "sum",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
 						}
 					},
 					{
@@ -817,11 +1109,40 @@
 						"notes": {
 							"en": "storage in use"
 						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn",
+								"share": true
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "storageUsedBytes",
 							"format": "bytes"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedStorageBytes",
+							"aggregate": "sum",
+							"format": "bytes",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
 						}
 					},
 					{
@@ -838,6 +1159,16 @@
 						"notes": {
 							"en": "apps on"
 						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} aan",
+								"states": {
+									"en": "{value} on"
+								},
+								"tone": "info"
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
@@ -898,6 +1229,10 @@
 						"failed": "error",
 						"unknown": "neutral"
 					}
+				},
+				"headLink": {
+					"label": "Naar de omgeving",
+					"page": "clientEnvironments"
 				}
 			},
 			{
@@ -909,7 +1244,14 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen"
+						"extendHref": "/bestellen",
+						"link": {
+							"label": "Uitbreiden",
+							"labels": {
+								"en": "Extend"
+							},
+							"href": "/bestellen"
+						}
 					}
 				}
 			},
@@ -927,16 +1269,30 @@
 				},
 				"display": "list",
 				"place": "main",
-				"limit": 5,
+				"limit": 3,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName}",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
+					"subtitleTemplates": {
+						"new": "{reference} · vraag van {reporterName}",
+						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+					},
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
 						"open": "neutral",
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
+					},
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
+							"subtitleTemplates": {
+								"new": "{reference} · asked by {reporterName}",
+								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							}
+						}
 					}
 				},
 				"where": {
@@ -947,42 +1303,82 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
 				}
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnMaintenance",
 					"props": {
 						"label": "Volgende update",
 						"app": "stackiq",
-						"collection": "clientMaintenance"
+						"collection": "clientMaintenance",
+						"display": "card",
+						"actions": [
+							{
+								"label": "Wat verandert er",
+								"labels": {
+									"en": "What changes"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							},
+							{
+								"label": "Verplaatsen",
+								"labels": {
+									"en": "Move"
+								},
+								"href": "/onderhoud-verplaatsen"
+							}
+						]
 					}
 				}
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnApps",
 					"props": {
 						"label": "Apps",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"appsField": "apps"
+						"appsField": "apps",
+						"display": "grid",
+						"link": {
+							"label": "Beheren",
+							"labels": {
+								"en": "Manage"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je apps staan hier zodra je omgeving is ingericht.",
+							"en": "Your apps show here as soon as your environment is set up."
+						}
 					}
 				}
 			},
 			{
 				"type": "widget",
-				"place": "main",
+				"place": "aside",
 				"widget": {
 					"widgetKey": "nlOwnFacts",
 					"props": {
 						"label": "Contract en facturen",
 						"app": "pipelinq",
 						"collection": "clientContracts",
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						},
 						"fields": [
 							{
 								"field": "title",
@@ -997,17 +1393,61 @@
 								"labels": {
 									"en": "Per month"
 								},
-								"render": "currency"
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
 							},
 							{
-								"field": "startDate",
-								"label": "Sinds",
+								"field": "invoiceDate",
+								"label": "Laatste factuur",
 								"labels": {
-									"en": "Since"
+									"en": "Latest invoice"
 								},
-								"render": "date"
+								"render": "month",
+								"from": {
+									"app": "shillinq",
+									"collection": "salesInvoices"
+								},
+								"chip": "lifecycleState",
+								"chipTones": {
+									"paid": "success",
+									"issued": "warning",
+									"disputed": "warning",
+									"overdue": "error"
+								}
+							},
+							{
+								"field": "processingAgreementSignedOn",
+								"label": "Verwerkersovereenkomst",
+								"labels": {
+									"en": "Processing agreement"
+								},
+								"render": "shortDate",
+								"prefix": "getekend",
+								"prefixes": {
+									"en": "signed"
+								}
 							}
 						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Je aanspreekpunt",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"display": "line",
+						"sentence": "{name} is je aanspreekpunt",
+						"note": "Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.",
+						"empty": "Je aanspreekpunt staat hier zodra we die voor je hebben gekozen."
 					}
 				}
 			}
@@ -1042,7 +1482,8 @@
 							"in": [
 								"new",
 								"open",
-								"in_progress"
+								"in_progress",
+								"awaiting_customer"
 							]
 						},
 						{
@@ -1053,7 +1494,8 @@
 							},
 							"in": [
 								"awaiting_customer"
-							]
+							],
+							"tone": "warning"
 						},
 						{
 							"id": "closed",
@@ -1077,7 +1519,8 @@
 					"placeholders": {
 						"en": "Search by number or subject"
 					}
-				}
+				},
+				"heading": false
 			},
 			{
 				"type": "action",
@@ -1222,6 +1665,80 @@
 				"apartFields": [
 					"relations"
 				]
+			},
+			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"columns": [
+					"invoiceNumber",
+					{
+						"field": "invoiceDate",
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"render": "month",
+						"emphasis": "strong"
+					},
+					{
+						"field": "invoiceLines",
+						"label": "Omschrijving",
+						"labels": {
+							"en": "Description"
+						},
+						"itemField": "itemName"
+					},
+					{
+						"field": "netAmount",
+						"label": "Bedrag (zonder btw)",
+						"labels": {
+							"en": "Amount (excl. VAT)"
+						},
+						"render": "currency",
+						"emphasis": "strong"
+					},
+					{
+						"field": "lifecycleState",
+						"label": "Status",
+						"labels": {
+							"en": "Status"
+						},
+						"render": "badge"
+					},
+					{
+						"field": "id",
+						"label": "Documenten",
+						"labels": {
+							"en": "Documents"
+						},
+						"render": "open",
+						"word": "pdf · UBL",
+						"words": {
+							"en": "pdf · UBL"
+						}
+					}
+				],
+				"foot": {
+					"sentence": "{count} van {all} facturen in {year}",
+					"sentences": {
+						"en": "{count} of {all} invoices in {year}"
+					},
+					"sumField": "netAmount",
+					"sumLabel": "Totaal {year}",
+					"sumLabels": {
+						"en": "Total {year}"
+					},
+					"yearField": "invoiceDate"
+				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"hidden": true
 			}
 		],
 		"blockNotes": [
@@ -1247,12 +1764,41 @@
 									}
 								},
 								{
+									"field": "lineItems",
+									"itemLabel": "description",
+									"itemCount": "quantity",
+									"itemAmount": "unitValue"
+								},
+								{
 									"field": "valuePerInterval",
 									"label": "Per maand",
 									"labels": {
 										"en": "Per month"
 									},
-									"render": "currency"
+									"render": "currency",
+									"suffix": "zonder btw",
+									"suffixes": {
+										"en": "excl. VAT"
+									}
+								},
+								{
+									"field": "billingInterval",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									},
+									"valueLabels": {
+										"monthly": "per maand, opzegbaar per maand",
+										"quarterly": "per kwartaal",
+										"annual": "per jaar"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"monthly": "monthly, cancel any month",
+											"quarterly": "per quarter",
+											"annual": "per year"
+										}
+									}
 								},
 								{
 									"field": "startDate",
@@ -1263,18 +1809,33 @@
 									"render": "date"
 								},
 								{
-									"field": "endDate",
-									"label": "Loopt tot",
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
 									"labels": {
-										"en": "Runs until"
-									},
-									"render": "date"
+										"en": "Purchase order"
+									}
 								},
 								{
-									"field": "contractNumber",
-									"label": "Contractnummer",
+									"field": "hostingLocation",
+									"label": "Data",
 									"labels": {
-										"en": "Contract number"
+										"en": "Data"
+									},
+									"from": {
+										"app": "stackiq",
+										"collection": "clientEnvironments"
+									},
+									"valueLabels": {
+										"NL": "Nederland",
+										"DE": "Duitsland",
+										"EU": "Europese Unie"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"NL": "the Netherlands",
+											"DE": "Germany",
+											"EU": "European Union"
+										}
 									}
 								}
 							]
@@ -1300,6 +1861,7 @@
 				"place": "aside",
 				"title": "Factuuradres",
 				"text": "Hier sturen we je facturen heen.",
+				"tone": "tint",
 				"widget": [
 					{
 						"widgetKey": "nlOwnFacts",
@@ -1343,22 +1905,7 @@
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
-				"place": "aside",
-				"display": "rows",
-				"title": "Reactietijden",
-				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
-				"translations": {
-					"en": {
-						"title": "Response times",
-						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
-					}
-				}
-			},
-			{
-				"app": "pipelinq",
-				"collection": "clientRequests",
-				"type": "collection",
-				"place": "aside",
+				"place": "foot",
 				"title": "Storingen en onderhoud",
 				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
 				"widget": [
@@ -1389,7 +1936,22 @@
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
-				"place": "aside",
+				"place": "foot",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "foot",
 				"title": "Zelf oplossen",
 				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
 				"translations": {
@@ -1435,12 +1997,58 @@
 						"label": "Restore a file or folder"
 					}
 				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Beheerders van je omgeving.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "The administrators of your environment.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van de omgeving. Het platform heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via platform.commonground.nu.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when the environment started. The platform never had that password and cannot see it. Lost it? Recover it through platform.commonground.nu."
+					}
+				}
 			}
 		],
 		"recordHeads": [
 			{
 				"collection": "clientRequests",
 				"app": "pipelinq",
+				"hint": false,
 				"meta": "{reference}",
 				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
 				"buttons": [
@@ -1464,12 +2072,70 @@
 			{
 				"collection": "clientEnvironments",
 				"app": "stackiq",
+				"eyebrow": "Omgeving en apps",
 				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"buttons": [
+					{
+						"href": "https://{testHost}",
+						"label": "Open de testomgeving",
+						"secondary": true,
+						"translations": {
+							"en": {
+								"label": "Open the test environment"
+							}
+						}
+					},
+					{
+						"href": "https://{host}",
+						"label": "Open de werkplek",
+						"translations": {
+							"en": {
+								"label": "Open the workplace"
+							}
+						}
+					}
+				],
+				"valueLabels": {
+					"hostingLocation": {
+						"NL": "Nederland",
+						"DE": "Duitsland",
+						"EU": "Europese Unie"
+					}
+				},
 				"translations": {
 					"en": {
-						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
+						"eyebrow": "Environment and apps",
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}",
+						"valueLabels": {
+							"hostingLocation": {
+								"NL": "the Netherlands",
+								"DE": "Germany",
+								"EU": "European Union"
+							}
+						}
 					}
 				}
+			}
+		],
+		"greetingLine": "DAWO van {organisationName}",
+		"greetingLines": {
+			"en": "DAWO of {organisationName}"
+		},
+		"greetingActions": [
+			{
+				"label": "Gebruiker uitnodigen",
+				"labels": {
+					"en": "Invite a user"
+				},
+				"route": "/gebruikers-en-groepen"
+			},
+			{
+				"label": "Ticket aanmaken",
+				"labels": {
+					"en": "Create a ticket"
+				},
+				"route": "/mijn/pipelinq/organisationRequests",
+				"primary": true
 			}
 		]
 	},
@@ -1972,10 +2638,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Wat wil je?",
+									"state": "current",
+									"text": "Zet in je aanvraag wat je wilt."
+								},
+								{
+									"label": "Controleren",
+									"state": "upcoming",
+									"text": "Je krijgt een voorstel in je ticket."
+								},
+								{
+									"label": "Bevestigd",
+									"state": "upcoming",
+									"text": "Na je akkoord zetten we het door."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -1986,7 +2680,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2044,7 +2738,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Liever eerst een offerte?",
-							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt.",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt, dan krijg je hem binnen een werkdag.",
 							"buttons": [
 								{
 									"label": "Naar je tickets",
@@ -2091,10 +2785,38 @@
 						}
 					},
 					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "What do you want?",
+									"state": "current",
+									"text": "Say what you want in your request."
+								},
+								{
+									"label": "Check",
+									"state": "upcoming",
+									"text": "You get a proposal in your ticket."
+								},
+								{
+									"label": "Confirmed",
+									"state": "upcoming",
+									"text": "Once you agree, we make the change."
+								}
+							]
+						}
+					},
+					{
 						"id": "cg-order-03",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
@@ -2105,7 +2827,7 @@
 						"id": "cg-order-04",
 						"widgetKey": "contactForm",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -2163,7 +2885,7 @@
 						"props": {
 							"tone": "tint",
 							"heading": "Rather have a quote first?",
-							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote.",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote, and you get it within one working day.",
 							"buttons": [
 								{
 									"label": "To your tickets",

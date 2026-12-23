@@ -22,12 +22,15 @@
 			'pq-signin--with-panel': panel,
 			'pq-signin--split': split,
 			'pq-signin--full-bleed': fullBleed,
+			'pq-signin--holds-help': holdsHelp,
 			'pq-signin--with-blocks': blocks.length > 0,
 			'pq-signin--ground': page.ground === 'primary-light',
 		}"
 		data-testid="site-signin-page">
 		<!-- Full bleed (panel.layout "fullBleed", board conduction/PtSignIn):
-		     the set's light logo top left, where the hex wave beats from. -->
+		     the set's light wordmark top left, beside the hex wave's origin
+		     cell, which holds the set's light emblem (as on the workplace
+		     login). -->
 		<span
 			v-if="fullBleed"
 			class="pq-signin__lockup"
@@ -59,7 +62,10 @@
 					:key="way.key || way.mode"
 					class="pq-signin__card"
 					data-testid="site-signin-card">
-					<div class="pq-signin__card-head">
+					<!-- A full-bleed sign-in with one way in keeps the card as plain as
+					     the workplace login (sign-in-workplace-card): the page title is
+					     the card's heading, the form follows without a head of its own. -->
+					<div v-if="!plainCard" class="pq-signin__card-head">
 						<span
 							v-if="hasMark(way)"
 							class="pq-signin__mark"
@@ -88,7 +94,12 @@
 					</div>
 					<!-- Beside blocks and without a mark the card's line is its own row (sign-in-card-text-own-row). -->
 					<p
-						v-if="way.card && way.card.text && textOwnRow(way)"
+						v-if="
+							way.card
+							&& way.card.text
+							&& textOwnRow(way)
+							&& !plainCard
+						"
 						class="utrecht-paragraph pq-signin__card-text">
 						{{ way.card.text }}
 					</p>
@@ -229,7 +240,7 @@
 			<!-- How to get an account (signInPage.accountHelp, board
 			     conduction/PtSignIn "Nog geen account?"). -->
 			<section
-				v-if="accountHelp"
+				v-if="accountHelp && !helpInPanel"
 				class="pq-signin__account-help"
 				aria-labelledby="pq-signin-account-help"
 				data-testid="site-signin-account-help">
@@ -327,6 +338,15 @@
 			]"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
+			<!-- The portal's light logo over the panel's words (panel.logo
+			     "inverse", board commonground/PtSignIn). -->
+			<span
+				v-if="panel.logo === 'inverse'"
+				class="pq-signin__panel-logo"
+				role="img"
+				:aria-label="panel.wordmark || undefined"
+				:aria-hidden="panel.wordmark ? undefined : 'true'"
+				data-testid="site-signin-panel-logo" />
 			<p
 				v-if="panel.eyebrow"
 				class="pq-signin__panel-eyebrow"
@@ -363,6 +383,56 @@
 					</span>
 				</li>
 			</ul>
+			<!-- A panel that holds the help (panel.holds "help", board
+			     commonground/PtSignIn) also says who the one way in is for,
+			     under the points; the card keeps only the form
+			     (sign-in-panel-holds-help). -->
+			<section
+				v-if="routeInPanel"
+				class="pq-signin__account-help pq-signin__account-help--panel"
+				aria-labelledby="pq-signin-route-help"
+				data-testid="site-signin-route-help">
+				<h2
+					id="pq-signin-route-help"
+					class="utrecht-heading-3 pq-signin__account-help-title">
+					{{ routeInPanel.title }}
+				</h2>
+				<p
+					v-if="routeInPanel.text"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ routeInPanel.text }}
+				</p>
+			</section>
+			<!-- In the full-bleed layout the explaining text stands in the left
+			     column, under the points, in the panel's light type; the card on
+			     the right keeps only the form (sign-in-workplace-card). -->
+			<section
+				v-if="helpInPanel"
+				class="pq-signin__account-help pq-signin__account-help--panel"
+				aria-labelledby="pq-signin-account-help"
+				data-testid="site-signin-account-help">
+				<h2
+					id="pq-signin-account-help"
+					class="utrecht-heading-3 pq-signin__account-help-title">
+					{{ accountHelp.title }}
+				</h2>
+				<p
+					v-if="accountHelp.text"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.text }}
+				</p>
+				<p
+					v-if="accountHelp.link"
+					class="utrecht-paragraph pq-signin__account-help-text">
+					{{ accountHelp.link.text }}
+					<a
+						class="utrecht-link"
+						:href="accountHelp.link.href"
+						data-testid="site-signin-account-help-link"
+						>{{ accountHelp.link.label }}</a
+					>
+				</p>
+			</section>
 			<ul
 				v-if="badges.length"
 				class="pq-signin__badges"
@@ -385,6 +455,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import icons from '../../lib/menuIcons.js'
+import { NARROW, waveOptions } from '../../lib/signInWave.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -461,6 +532,8 @@ export default {
 		return {
 			// The mounted hex wave's handle, or null.
 			wave: null,
+			// The narrow-width query the wave's origin follows, while a wave is up.
+			narrow: null,
 			icons,
 			// Material Design Icons (Apache 2.0): information-outline, check.
 			INFO: 'M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z',
@@ -509,6 +582,64 @@ export default {
 		accountHelp() {
 			const help = this.page.accountHelp
 			return help && typeof help === 'object' && help.title ? help : null
+		},
+
+		/**
+		 * Whether the account help stands in the panel's left column rather
+		 * than under the form: in the full-bleed layout, so the card stays as
+		 * small as the workplace login's.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
+		 */
+		helpInPanel() {
+			return (this.fullBleed || this.holdsHelp) && this.accountHelp !== null
+		},
+
+		/**
+		 * Whether the split panel holds the explaining text (`panel.holds:
+		 * "help"`, board commonground/PtSignIn): the card keeps only the form,
+		 * as in the full-bleed layout, and the panel's column also says who
+		 * the one way in is for.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+		 */
+		holdsHelp() {
+			return this.split && this.panel?.holds === 'help'
+		},
+
+		/**
+		 * The one way in's card title and line, shown in the panel when the
+		 * panel holds the help and the card is plain.
+		 *
+		 * @return {object|null} `{title, text?}`.
+		 *
+		 * @spec openspec/changes/sign-in-panel-holds-help/specs/portaliq-cms/spec.md#requirement-a-split-sign-in-panel-may-hold-the-explaining-text
+		 */
+		routeInPanel() {
+			if (!this.holdsHelp || !this.plainCard) {
+				return null
+			}
+			const card = this.routes[0].card || {}
+			return card.title ? { title: card.title, text: card.text } : null
+		},
+
+		/**
+		 * Whether the one way in is drawn without a card head of its own: in
+		 * the full-bleed layout with a single route, where the page's eyebrow,
+		 * title and line already head the card; likewise when the split panel
+		 * holds the help. With more ways in each keeps its title, so a visitor
+		 * can tell them apart.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/sign-in-workplace-card/specs/portaliq-cms/spec.md#requirement-a-full-bleed-sign-in-keeps-its-card-as-plain-as-the-workplace-login
+		 */
+		plainCard() {
+			return (this.fullBleed || this.holdsHelp) && this.routes.length === 1
 		},
 
 		/**
@@ -629,6 +760,26 @@ export default {
 				return
 			}
 			this.wave = mountHexWave(host, this.waveOrigin())
+			this.followNarrow()
+		},
+
+		/**
+		 * Lay the wave out again when the page crosses the narrow width, so the
+		 * origin cell (and the emblem in it) moves with the wordmark beside it.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
+		 */
+		followNarrow() {
+			const win = this.$el?.ownerDocument?.defaultView
+			if (this.narrow || !win || typeof win.matchMedia !== 'function') {
+				return
+			}
+			const query = win.matchMedia(NARROW)
+			const onChange = () => this.wave?.update(this.waveOrigin())
+			query.addEventListener?.('change', onChange)
+			this.narrow = () => query.removeEventListener?.('change', onChange)
 		},
 
 		/**
@@ -644,17 +795,23 @@ export default {
 		},
 
 		/**
-		 * The wave's origin cell: behind the logo top left in the full-bleed
-		 * layout (board conduction/SignInAnimated), else high in the panel.
+		 * The wave's origin cell: in the full-bleed layout the set's light
+		 * emblem takes that cell top left, as on the workplace login (board
+		 * conduction/SignInAnimated), at the origin the stylesheet names;
+		 * else the cell sits high in the panel.
 		 *
-		 * @return {{originX: string, originY: string}}
+		 * @return {{originX: string, originY: string, emblem?: string}}
 		 *
 		 * @spec openspec/changes/sign-in-full-bleed/specs/portaliq-cms/spec.md#requirement-the-split-sign-in-may-fill-the-page-with-its-panel
 		 */
 		waveOrigin() {
-			return this.fullBleed
-				? { originX: '84px', originY: '76px' }
-				: { originX: '18%', originY: '16%' }
+			const el = this.$el
+			const win = el?.ownerDocument?.defaultView
+			const style =
+				this.fullBleed && win && typeof win.getComputedStyle === 'function'
+					? win.getComputedStyle(el)
+					: null
+			return waveOptions(style, this.fullBleed)
 		},
 
 		/**
@@ -665,6 +822,8 @@ export default {
 		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-the-conduction-sign-in-panel-may-carry-the-hex-wave
 		 */
 		dropWave() {
+			this.narrow?.()
+			this.narrow = null
 			this.wave?.destroy()
 			this.wave = null
 		},

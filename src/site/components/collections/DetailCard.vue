@@ -96,6 +96,7 @@
 				<MeterValue
 					:value="detailRow[field.field]"
 					:label="field.label || ''"
+					:pausedNote="field.note || ''"
 					:locale="locale" />
 			</template>
 			<!-- A `links` field draws its rows, each a title over one line
@@ -323,19 +324,24 @@
 			:locale="locale" />
 
 		<!-- Link rows drawn apart, after the timeline (blockLayout
-		     `apartFields`, board conduction/PtTicket 'Hoort bij'). -->
-		<section
-			v-for="field in apartLinks"
-			:key="`apart-${field.field}`"
-			class="pq-detail__apart"
-			data-testid="detail-card-apart">
-			<h3 v-if="field.label" class="utrecht-heading-4">
-				{{ field.label }}
-			</h3>
-			<LinkRowsValue
-				:rows="field.rows"
-				@navigate="$emit('navigate', $event)" />
-		</section>
+		     `apartFields`, board conduction/PtTicket 'Hoort bij'). Where the
+		     timeline is a block of its own, `apartTarget` is the place after
+		     it and the rows are a card of their own there. -->
+		<Teleport defer :to="apartTarget || 'body'" :disabled="!apartTarget">
+			<section
+				v-for="field in apartLinks"
+				:key="`apart-${field.field}`"
+				class="pq-detail__apart"
+				:class="{ 'pq-detail__apart--own': !!apartTarget }"
+				data-testid="detail-card-apart">
+				<h3 v-if="field.label" class="utrecht-heading-4">
+					{{ field.label }}
+				</h3>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
+			</section>
+		</Teleport>
 	</div>
 </template>
 
@@ -352,7 +358,13 @@ import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/siteHref.js'
-import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
+import {
+	detailFields,
+	fieldsWorded,
+	formatCell,
+	rowIdOf,
+	templated,
+} from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import {
 	factEntries,
@@ -474,6 +486,10 @@ export default {
 		kindRoutes: { type: Object, default: () => ({}) },
 		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
 		apartFields: { type: Array, default: () => [] },
+		/** Where the apart link rows go instead of the card: the selector of the place after the page's own timeline block ('' keeps them in the card). */
+		apartTarget: { type: String, default: '' },
+		/** The block's own label and render per field (blockLayout `fieldWords`, board conduction/PtTicket 'Gemeld 9 december, 11:20'). */
+		fieldWords: { type: Object, default: () => ({}) },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -581,7 +597,10 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			const context = { locale: this.locale, t: this.t }
-			const entries = detailFields(this.collection, row)
+			const entries = fieldsWorded(
+				detailFields(this.collection, row),
+				this.fieldWords,
+			)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among
@@ -933,6 +952,16 @@ export default {
    omgeving', a white card with a cobalt-200 border on the grey ground).
    Every look is a set token; unset, the card draws flat as before. */
 .pq-detail--card {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
+/* Apart link rows after a timeline block of their own: a card like the
+   detail card (board conduction/PtTicket 'Hoort bij'). */
+.pq-detail__apart--own {
 	padding: var(--nldesign-website-detail-card-padding, 0);
 	border: var(--nldesign-website-detail-card-border-width, 0) solid
 		var(--nldesign-website-detail-card-border-color, transparent);

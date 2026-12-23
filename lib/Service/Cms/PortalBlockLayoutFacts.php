@@ -107,6 +107,11 @@ class PortalBlockLayoutFacts {
 			$out['apartFields'] = $apart;
 		}
 
+		$words = (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null));
+		if ($words !== []) {
+			$out['fieldWords'] = $words;
+		}
+
 		return $out;
 	}//end forEntry()
 

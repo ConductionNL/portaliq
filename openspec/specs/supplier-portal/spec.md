@@ -77,6 +77,27 @@ opted in MUST return the identical 404 as any other refusal.
 - **THEN** the normaliser has set `filesDownload` to `false` and the request returns 404 — no file is served
 - @e2e exclude opt-in gate — covered by PHPUnit (`PortalManifestNormaliserTest::testFilesDownloadIsCoercedToAStrictBoolean`, `ContributionControllerTest::testDownloadRequiresTheCollectionToOptIntoFileDownloads`); no UI surface.
 
+### Requirement: A collection may list and serve only the files shared with the subject
+
+A collection that declares `filesDownload: true` MAY also declare
+`filesShared: true` (normalised like `filesDownload`, absent or malformed means
+false). Such a collection SHALL list on its objects, and SHALL serve, only the
+files shared with the subject: the subject's own uploads (tag
+`portal:from-applicant`) and the files the organisation released (OpenRegister
+holds a share for them). A file a handler keeps on the same object without
+releasing it SHALL NOT be listed, and a download of it SHALL return the
+identical 404 of a file that does not exist. A ticket carries the client's own
+screenshot and the handler's internal notes in one folder; only the first
+reaches the client (board conduction/PtTicket).
+
+#### Scenario: The client sees their own screenshot, not the handler's note
+@e2e exclude covered by ContributionControllerTest::testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles and ::testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404 (phpunit)
+
+- **GIVEN** a collection with `filesDownload` and `filesShared`, and an owned object holding the client's upload `schermafbeelding-indexeren.png` and an unreleased handler note
+- **WHEN** the client opens the object
+- **THEN** `_files` lists the screenshot only
+- **AND** a download of the handler note returns the identical 404 and streams nothing
+
 ### Requirement: Identical-404 discipline (no existence oracle)
 
 The server MUST return the IDENTICAL 404 (same body) for a file that does not

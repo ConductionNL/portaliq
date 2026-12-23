@@ -89,7 +89,12 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
 		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
 		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
-		assert.equal(page.blocks[0].label, 'Je tickets')
+		// Both portals draw their tabs under the page title, so the table
+		// carries no heading of its own (boards conduction/PtTickets and
+		// commonground/PtTickets, heading: false).
+		const untitled = page.blocks[0].heading === false
+		assert.equal(untitled, true)
+		assert.equal(page.blocks[0].label, untitled ? '' : 'Je tickets')
 		assert.equal(page.blocks[1].label, 'Nieuw ticket')
 		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
 		for (const block of page.blocks) {
@@ -100,11 +105,14 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 
 for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${site} puts its agreements and outage card beside the ticket list`, async () => {
-		const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+		const { notesAt } = await import('../src/site/components/mijn/blockNotes.js')
 		const notes = read(`lib/Settings/sites/${site}.json`).portal.blockNotes
 		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
+		// mijn-commonground stands its cards in a row under the list (board
+		// commonground/PtTickets, notes-in-a-row-under-the-page).
+		const place = site === 'mijn-commonground' ? 'foot' : 'aside'
 		for (const locale of ['nl', 'en']) {
-			const aside = asideNotesFor(notes, where, locale)
+			const aside = notesAt(notes, { ...where, locale, place }).sort((a, b) => (b.display === 'rows') - (a.display === 'rows'))
 			// mijn-conduction adds 'Deze maand' (aside-note-counts); mijn-commonground adds
 			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note,
 			// and reports an outage from the page head instead of an outage card (the board draws none).
@@ -119,10 +127,10 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 				assert.match(line, / \| /)
 			}
 		}
-		for (const note of asideNotesFor(notes, where, 'nl')) {
+		for (const note of notesAt(notes, { ...where, locale: 'nl', place })) {
 			assert.doesNotMatch(`${note.title} ${note.text}`, formal)
 		}
-		assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
+		assert.deepEqual(notesAt(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }], locale: 'nl', place }), [])
 	})
 }
 
@@ -130,8 +138,8 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 	const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
 	const notes = read('lib/Settings/sites/mijn-conduction.json').portal.blockNotes
 	const pages = [
-		['shillinq', 'salesInvoices', '/mijn/shillinq/salesInvoices'],
-		['pipelinq', 'contracts', '/mijn/pipelinq/contracts'],
+		['shillinq', 'salesInvoices', '/documenten/facturen'],
+		['pipelinq', 'contracts', '/documenten/contracten'],
 	]
 	for (const [app, collection, route] of pages) {
 		const where = { app, blocks: [{ type: 'collection', collection }] }
@@ -143,8 +151,10 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 		assert.equal(nl.widget.widgetKey, 'nlLinkList')
 		assert.equal(nl.widget.props.display, 'side')
 		const links = nl.widget.props.links
-		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page.
-		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/mijn/pipelinq/contracts', '/mijn/shillinq/salesInvoices'])
+		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page,
+		// each folder its own Documenten page (a /mijn route no contribution
+		// offers falls back to Mijn zaken).
+		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen'])
 		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
 		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices'])
 		const [en] = asideNotesFor(notes, where, 'en')

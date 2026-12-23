@@ -36,6 +36,11 @@ export const metaOf = {
 		extendHref: '',
 	},
 	fields: [
+		{
+			name: 'link',
+			kind: 'json',
+			label: 'Link naast de kop (label, labels, href)',
+		},
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },

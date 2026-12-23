@@ -80,6 +80,34 @@ class PortalBlockLayoutTabsTest extends TestCase {
 	}//end testTabsKeepTheirShape()
 
 	/**
+	 * A tab keeps `tone: warning` for its count (board commonground/PtTickets:
+	 * the yellow count of "Wacht op jou"); any other tone is left out.
+	 *
+	 * @return void
+	 */
+	public function testATabKeepsAWarningToneForItsCount(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'clientRequests',
+					'tabs'       => [
+						'field' => 'status',
+						'items' => [
+							['id' => 'waiting', 'label' => 'Wacht op jou', 'tone' => 'warning'],
+							['id' => 'open', 'label' => 'Open', 'tone' => 'loud'],
+						],
+					],
+				],
+			]
+		);
+
+		$items = $out[0]['tabs']['items'];
+		$this->assertSame(expected: 'warning', actual: $items[0]['tone']);
+		$this->assertArrayNotHasKey(key: 'tone', array: $items[1]);
+	}//end testATabKeepsAWarningToneForItsCount()
+
+	/**
 	 * Both client portals' ticket pages keep their tabs and their form behind 'Nieuw ticket'.
 	 *
 	 * @return void
@@ -145,4 +173,83 @@ class PortalBlockLayoutTabsTest extends TestCase {
 		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => ['x', 5, ['id' => '1bad', 'label' => 'A'], ['id' => 'ok', 'label' => ' ']]]]));
 		$this->assertSame([], $tabs->forEntry(['tabs' => ['field' => 'status', 'items' => []]]));
 	}//end testNoUsableTabYieldsNoTabs()
-}
+
+	/**
+	 * The tabs keep the closing words of their counted line, a summary's field included; an unusable `clear` is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-the-counted-line-may-close-with-whether-every-counted-row-is-in-time
+	 */
+	public function testTheTabsKeepTheClosingWordsOfTheirLine(): void {
+		$tabs  = new \OCA\Portaliq\Service\Cms\PortalBlockLayoutTabs();
+		$items = [['id' => 'open', 'label' => 'Open', 'in' => ['open']]];
+		$clear = [
+			'field'      => 'agreement.state',
+			'in'         => ['breached', ''],
+			'sentence'   => 'Alles binnen de afgesproken tijd.',
+			'sentences'  => ['en' => 'All within the agreed time.'],
+			'otherwise'  => '{count} over de afgesproken tijd.',
+			'otherwises' => ['en' => '{count} past the agreed time.'],
+		];
+
+		$out = $tabs->forEntry(entry: ['tabs' => ['field' => 'status', 'items' => $items, 'clear' => $clear]]);
+		$this->assertSame(
+			expected: [
+				'field'      => 'agreement.state',
+				'in'         => ['breached'],
+				'sentence'   => 'Alles binnen de afgesproken tijd.',
+				'sentences'  => ['en' => 'All within the agreed time.'],
+				'otherwises' => ['en' => '{count} past the agreed time.'],
+				'otherwise'  => '{count} over de afgesproken tijd.',
+			],
+			actual: $out['tabs']['clear'],
+		);
+
+		$bads = [
+			['field' => 'a.b.c', 'in' => ['x'], 'sentence' => 'S'],
+			['field' => 'state', 'in' => [], 'sentence' => 'S'],
+			['field' => 'state', 'in' => ['x']],
+			'clear',
+		];
+		foreach ($bads as $bad) {
+			$kept = $tabs->forEntry(entry: ['tabs' => ['field' => 'status', 'items' => $items, 'clear' => $bad]]);
+			$this->assertArrayNotHasKey(key: 'clear', array: $kept['tabs']);
+		}
+	}//end testTheTabsKeepTheClosingWordsOfTheirLine()
+
+	/**
+	 * A collection table keeps its paging: a whole size from two to a hundred and its line per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+	 */
+	public function testACollectionTableKeepsItsPaging(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'a',
+					'paging'     => [
+						'size'  => 7,
+						'line'  => '{from} tot {to} van {total} tickets',
+						'lines' => ['en' => '{from} to {to} of {total} tickets', 'xx-long' => 'x'],
+						'other' => 1,
+					],
+				],
+				['type' => 'collection', 'collection' => 'b', 'paging' => ['size' => 1]],
+				['type' => 'collection', 'collection' => 'c', 'paging' => ['size' => '7']],
+				['type' => 'collection', 'collection' => 'd', 'paging' => ['size' => 101]],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['size' => 7, 'line' => '{from} tot {to} van {total} tickets', 'lines' => ['en' => '{from} to {to} of {total} tickets']],
+			actual: $out[0]['paging'],
+		);
+		foreach ([1, 2, 3] as $index) {
+			$this->assertArrayNotHasKey(key: 'paging', array: ($out[$index] ?? []));
+		}
+	}//end testACollectionTableKeepsItsPaging()
+}//end class

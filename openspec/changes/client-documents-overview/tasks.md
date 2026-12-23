@@ -14,3 +14,13 @@
 - [x] 7. A source may name an `amount` field (euros, own column only when a row has one); the
   documents page gets the 'Facturen' card with the three latest invoices (shillinq `grossAmount`)
   above 'Alle documenten' (REQ-CDO-004, board conduction/PtDocuments).
+- [x] 8. A placement may set `search: true`: 'Zoek in documenten' above the table narrows the rows
+  to those holding every word typed (title, note, folder, status; case and accents ignored), with
+  its own no-match sentence; mijn-conduction's 'Alle documenten' (nl, en) sets it (REQ-CDO-005,
+  board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+- [x] 9. Each folder opens its own Documenten page: `/documenten/contracten` and
+  `/documenten/facturen` (nl, en) list one folder each, and every 'Mappen' card links to them
+  instead of `/mijn/pipelinq/contracts` and `/mijn/shillinq/salesInvoices`, which opened Mijn zaken
+  on cloud while the contribution did not offer the page (REQ-CDO-006). Guarded by
+  `tests/mijn-conduction-site-links.spec.mjs`: no link opens Mijn zaken, every in-site link names a
+  page of the site, a shell section or a menu page.

@@ -54,7 +54,10 @@ class ZuidwaardWilmaCustomerAccountTest extends TestCase {
 		$this->assertSame([], $messages);
 
 		$accounts = array_values(array_filter($set['objects'], static fn (array $object): bool => $object['key'] === 'portaalaccount-wilma'));
-		$this->assertSame('{{lookup:klant}}', $accounts[0]['data']['claims']['pipelinq']['clientRef']);
+		// pipelinq's one client claim: the name its myMessages and myQuotes scope on and
+		// the client link writes; a second name (clientRef) left Berichten empty.
+		$this->assertSame('{{lookup:klant}}', $accounts[0]['data']['claims']['pipelinq']['clientId']);
+		$this->assertArrayNotHasKey('clientRef', $accounts[0]['data']['claims']['pipelinq']);
 		$this->assertContains('pipelinq', $set['after']);
 	}//end testWilmasMessagesComeFromPipelinqNotFromThisFragment()
 }//end class

@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalHeadButtons;
+use OCA\Portaliq\Service\Cms\PortalHeadRows;
 use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 #[CoversClass(PortalPageHeads::class)]
+#[CoversClass(PortalHeadRows::class)]
+#[CoversClass(PortalHeadButtons::class)]
 class PortalPageHeadsTest extends TestCase {
 
 
@@ -171,4 +175,212 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $out
 		);
 	}//end testButtonWithoutActionOpensARouteOfTheSite()
+
+	/**
+	 * A head keeps its tabs to sibling pages: a route of the site and words,
+	 * at most six; a tab without either is left out, and a head with only
+	 * tabs is still a head.
+	 *
+	 * @return void
+	 */
+	public function testHeadKeepsTabsToSiblingPages(): void {
+		$tabs = [
+			['route' => ' /mijn/shillinq/salesInvoices ', 'label' => 'Facturen', 'labels' => ['en' => 'Invoices', 'de' => ' ']],
+			['route' => 'https://example.com', 'label' => 'Away'],
+			['route' => '/mijn/usage', 'label' => ' '],
+			'not a tab',
+		];
+		for ($i = 0; $i < 7; $i++) {
+			$tabs[] = ['route' => '/p'.$i, 'label' => 'P'.$i];
+		}
+
+		$out = (new PortalPageHeads())->project(heads: ['pipelinq:contracts' => ['tabs' => $tabs]]);
+
+		$kept = $out['pipelinq:contracts']['tabs'];
+		self::assertCount(expectedCount: 6, haystack: $kept);
+		self::assertSame(
+			expected: ['route' => '/mijn/shillinq/salesInvoices', 'label' => 'Facturen', 'labels' => ['en' => 'Invoices']],
+			actual: $kept[0]
+		);
+		self::assertSame(expected: ['route' => '/p0', 'label' => 'P0'], actual: $kept[1]);
+		self::assertSame(expected: [], actual: (new PortalPageHeads())->project(heads: ['x' => ['tabs' => 'nope']]));
+	}//end testHeadKeepsTabsToSiblingPages()
+
+
+	/**
+	 * A head keeps the own rows that fill it (at most three, each an app and a
+	 * collection id) and its filled title and lede, also per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+	 */
+	public function testRowsAndFilledWordsAreKept(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => ' € {valuePerInterval} per maand ',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => ' pipelinq ', 'collection' => 'clientOrganisation'],
+						['app' => 'Bad App', 'collection' => 'x'],
+						['app' => 'pipelinq', 'collection' => '../etc'],
+						'nope',
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'stackiq', 'collection' => 'clientEnvironments'],
+					],
+					'translations' => [
+						'en' => ['filledTitle' => '€ {valuePerInterval} a month'],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'shillinq:salesInvoices' => [
+					'filledTitle'  => '€ {valuePerInterval} per maand',
+					'filledLede'   => 'Je factuur gaat naar {email}.',
+					'translations' => ['en' => ['filledTitle' => '€ {valuePerInterval} a month']],
+					'rows'         => [
+						['app' => 'pipelinq', 'collection' => 'clientContracts'],
+						['app' => 'pipelinq', 'collection' => 'clientOrganisation'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testRowsAndFilledWordsAreKept()
+
+
+	/**
+	 * Rows that are no list keep nothing; a head with only rows still projects.
+	 *
+	 * @return void
+	 */
+	public function testRowsThatAreNoListAreLeftOut(): void {
+		$heads = new PortalPageHeads();
+		self::assertSame(expected: [], actual: $heads->project(heads: ['x' => ['rows' => 'pipelinq']]));
+		self::assertSame(
+			expected: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]],
+			actual: $heads->project(heads: ['x' => ['rows' => [['app' => 'pipelinq', 'collection' => 'clientOrganisation']]]])
+		);
+	}//end testRowsThatAreNoListAreLeftOut()
+
+
+	/**
+	 * A template may be a list tried in order, and a row may carry an every rule
+	 * (board commonground/PtInvoices "alles betaald"); half rules are left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-say-what-holds-for-every-own-row
+	 */
+	public function testTemplateListsAndEveryRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'inv' => [
+					'filledTitle' => [' € {valuePerInterval} per maand, {allPaid} ', '', 7, '€ {valuePerInterval} per maand', 'c', 'd'],
+					'filledLede'  => [],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid', ' ', 3],
+								'as'     => 'allPaid',
+								'word'   => ' alles betaald ',
+								'words'  => ['en' => 'all paid', 0 => 'x', 'de' => ' '],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'bad field', 'values' => ['a'], 'as' => 'x', 'word' => 'w']],
+						['app' => 'shillinq', 'collection' => 'salesInvoices', 'every' => ['field' => 'state', 'values' => [], 'as' => 'x', 'word' => 'w']],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'inv' => [
+					'filledTitle' => ['€ {valuePerInterval} per maand, {allPaid}', '€ {valuePerInterval} per maand', 'c'],
+					'rows'        => [
+						[
+							'app'        => 'shillinq',
+							'collection' => 'salesInvoices',
+							'every'      => [
+								'field'  => 'lifecycleState',
+								'values' => ['paid'],
+								'as'     => 'allPaid',
+								'word'   => 'alles betaald',
+								'words'  => ['en' => 'all paid'],
+							],
+						],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+						['app' => 'shillinq', 'collection' => 'salesInvoices'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testTemplateListsAndEveryRules()
+
+
+	/**
+	 * A row may carry count rules (board commonground/PtTickets "4 open, 1
+	 * wacht op jou"): whole ones only, at most three.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+	 */
+	public function testCountRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'tickets' => [
+					'filledTitle' => '{openCount} open',
+					'rows'        => [
+						[
+							'app'        => 'pipelinq',
+							'collection' => 'clientRequests',
+							'counts'     => [
+								['field' => 'status', 'values' => [], 'as' => 'a'],
+								['field' => 'bad field', 'values' => ['x'], 'as' => 'b'],
+								'no rule',
+								['field' => 'status', 'values' => [' open ', 3, ' '], 'as' => 'openCount'],
+								['field' => 'status', 'values' => ['awaiting_customer'], 'as' => 'waitingCount'],
+								['field' => 'status', 'values' => ['closed'], 'as' => 'closedCount'],
+								['field' => 'status', 'values' => ['new'], 'as' => 'newCount'],
+							],
+						],
+						['app' => 'pipelinq', 'collection' => 'clientRequests', 'counts' => 'all'],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'tickets' => [
+					'filledTitle' => '{openCount} open',
+					'rows'        => [
+						[
+							'app'        => 'pipelinq',
+							'collection' => 'clientRequests',
+							'counts'     => [
+								['field' => 'status', 'values' => ['open'], 'as' => 'openCount'],
+								['field' => 'status', 'values' => ['awaiting_customer'], 'as' => 'waitingCount'],
+								['field' => 'status', 'values' => ['closed'], 'as' => 'closedCount'],
+							],
+						],
+						['app' => 'pipelinq', 'collection' => 'clientRequests'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testCountRules()
 }//end class

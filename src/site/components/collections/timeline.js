@@ -35,6 +35,44 @@ export function newestFirst(entries) {
 }
 
 /**
+ * The entries with the portal's own words for what the app wrote: an entry's
+ * `message`, `label` or `title` whose text, exactly as the app sent it, is a
+ * key of the portal's `texts` for the page language reads the portal's words
+ * (board conduction/PtTicket Tijdlijn reads pipelinq's 'Wacht op je reactie'
+ * as 'Wacht op jouw antwoord'). The list it was given is not changed; without
+ * own words it is returned as is.
+ *
+ * @param {Array<object>} entries The entries as returned.
+ * @param {Record<string, string>|null|undefined} words The portal's words for the page language.
+ * @return {Array<object>} The entries with the portal's words.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portals-own-words-reach-what-an-app-writes-on-its-pages-req-ptx-002
+ */
+export function withOwnEntryWords(entries, words) {
+	const list = Array.isArray(entries) ? entries : []
+	if (!words || typeof words !== 'object' || Object.keys(words).length === 0) {
+		return list
+	}
+	const own = (text) =>
+		typeof text === 'string'
+		&& typeof words[text] === 'string'
+		&& words[text] !== ''
+			? words[text]
+			: text
+	return list.map((entry) => {
+		if (!entry || typeof entry !== 'object') {
+			return entry
+		}
+		const worded = { ...entry }
+		for (const field of ['message', 'label', 'title']) {
+			if (field in worded) {
+				worded[field] = own(worded[field])
+			}
+		}
+		return worded
+	})
+}
+
+/**
  * The icon path for the channel a contact came in by: a phone, a message,
  * a desk or a letter, else a speech bubble. The words stay beside it, so the
  * icon is never the only signal.
@@ -65,4 +103,44 @@ export function channelIcon(channel) {
  */
 export function textOf(entry) {
 	return String(entry?.message || entry?.label || entry?.title || '')
+}
+
+/**
+ * A timeline drawn as a lifecycle (board conduction/PtTicket 'Tijdlijn'): what
+ * happened oldest first or newest first, each marked `done`, the newest one
+ * `current`, then every step still to come (`upcoming` words not already among
+ * the entries) marked `upcoming`, with `notYet` where its moment would stand.
+ * Without upcoming steps and oldestFirst the entries keep the newest-first
+ * order and get no state, so a plain history draws as before.
+ *
+ * @param {Array<object>} entries The entries as the app returned them.
+ * @param {object} [ask] How to draw them.
+ * @param {boolean} [ask.oldestFirst] True for oldest first.
+ * @param {Array<string>} [ask.upcoming] The steps still to come, in order.
+ * @param {string} [ask.notYet] The word for a step not reached yet.
+ * @return {Array<object>} The entries in order, each with its `state` when drawn as a lifecycle.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+ */
+export function lifecycleOf(entries, ask = {}) {
+	const newest = newestFirst(entries)
+	const upcoming = Array.isArray(ask.upcoming)
+		? ask.upcoming.filter((step) => typeof step === 'string' && step !== '')
+		: []
+	if (ask.oldestFirst !== true && upcoming.length === 0) {
+		return newest
+	}
+	const happened = newest.map((entry, index) => ({
+		...entry,
+		state: index === 0 ? 'current' : 'done',
+	}))
+	const said = new Set(happened.map((entry) => textOf(entry).toLowerCase()))
+	const toCome = upcoming
+		.filter((step) => !said.has(step.toLowerCase()))
+		.map((step, index) => ({
+			id: `upcoming-${index}`,
+			message: step,
+			state: 'upcoming',
+			notYet: String(ask.notYet || ''),
+		}))
+	return [...(ask.oldestFirst === true ? happened.reverse() : happened), ...toCome]
 }

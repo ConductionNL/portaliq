@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor, noteForRecord, noteWithCounts } from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, noteForRecord, noteWithCounts, withoutUnmeasuredRowLines } from '../src/site/components/mijn/blockNotes.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const WHERE = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
@@ -55,4 +55,29 @@ test('the note draws the line under the row', () => {
 	const source = read('src/site/components/mijn/BlockNote.vue')
 	assert.match(source, /v-if="row\.note"/)
 	assert.match(source, /pq-block-note__row-note/)
+})
+
+test('a row leaves its line out when its count measured nothing, and draws no bar', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const [note] = asideNotesFor(site.portal.blockNotes, WHERE, 'nl').filter((one) => one.title === 'Je afspraken')
+	// One P1 resolved in 50 minutes this month, no P2 resolved.
+	const rows = [
+		{ priority: 'urgent', occurredAt: '2026-12-06T12:10:00Z', resolvedAt: '2026-12-06T13:00:00Z' },
+		{ priority: 'high', occurredAt: '2026-12-14T11:20:00Z' },
+	]
+	const filled = noteForRecord(noteWithCounts(note, rows, TODAY, 'nl'), null, { locale: 'nl' })
+	const p1 = filled.rows.find((row) => row.head === 'Oplossing P1')
+	const p2 = filled.rows.find((row) => row.head === 'Oplossing P2')
+	assert.deepEqual(p1, { head: 'Oplossing P1', sub: '< 8 uur', note: 'Gemiddeld 50 min deze maand', meter: '100%' })
+	assert.equal(p2.note, undefined, 'no "Gemiddeld – deze maand"')
+	assert.equal(p2.sub, '< 2 dagen')
+	assert.equal(p2.meter, '–', 'the meter keeps its place and draws no bar')
+})
+
+test('a line keeps its place when only its meter measured nothing', () => {
+	assert.equal(
+		withoutUnmeasuredRowLines('A | b | Gemiddeld {t} | {m}\nC | d', { t: '1u', m: '–' }),
+		'A | b | Gemiddeld {t} | {m}\nC | d',
+	)
+	assert.equal(withoutUnmeasuredRowLines('A | b | Gemiddeld {t}', { t: '–' }), 'A | b')
 })
