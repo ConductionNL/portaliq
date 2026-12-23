@@ -69,26 +69,76 @@ export function authoredFacts(fields, locale = '') {
 				&& entry.field.trim() !== '',
 		)
 		.map((entry) => ({
-			field: entry.field.trim(),
-			label:
-				textIn(entry.labels?.[language])
-				|| textIn(entry.label)
-				|| entry.field.trim(),
-			link: typeof entry.link === 'string' ? entry.link.trim() : '',
-			render: RENDERS.includes(entry.render) ? entry.render : '',
-			prefix: textIn(entry.prefixes?.[language]) || textIn(entry.prefix),
-			suffix: textIn(entry.suffixes?.[language]) || textIn(entry.suffix),
-			from: sourceOf(entry.from),
-			chip: textIn(entry.chip),
-			chipTones: plainWords(entry.chipTones),
-			valueLabels: {
-				...plainWords(entry.valueLabels),
-				...plainWords(entry.valueLabelsByLanguage?.[language]),
-			},
-			itemLabel: textIn(entry.itemLabel),
-			itemCount: textIn(entry.itemCount),
-			itemAmount: textIn(entry.itemAmount),
+			...factWords(entry, language),
+			...factValue(entry, language),
 		}))
+}
+
+/**
+ * The words around a fact: its field, label, link, prefix and suffix.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} Those parts of the fact.
+ */
+function factWords(entry, language) {
+	const field = entry.field.trim()
+	return {
+		field,
+		label: inLanguage(entry.labels, language) || textIn(entry.label) || field,
+		link: textIn(entry.link),
+		prefix: inLanguage(entry.prefixes, language) || textIn(entry.prefix),
+		suffix: inLanguage(entry.suffixes, language) || textIn(entry.suffix),
+	}
+}
+
+/**
+ * A per-language map's text for the page language, else ''.
+ *
+ * @param {unknown} map The map, such as a fact's `labels`.
+ * @param {string} language The page language.
+ * @return {string} The text.
+ */
+function inLanguage(map, language) {
+	return map && typeof map === 'object' ? textIn(map[language]) : ''
+}
+
+/**
+ * How a fact reads its value: render, second source, chip, words per value
+ * and the fields of a list's items.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} Those parts of the fact.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+function factValue(entry, language) {
+	return {
+		render: RENDERS.includes(entry.render) ? entry.render : '',
+		from: sourceOf(entry.from),
+		chip: textIn(entry.chip),
+		chipTones: plainWords(entry.chipTones),
+		valueLabels: factValueLabels(entry, language),
+		itemLabel: textIn(entry.itemLabel),
+		itemCount: textIn(entry.itemCount),
+		itemAmount: textIn(entry.itemAmount),
+	}
+}
+
+/**
+ * The words a fact names per value: its `valueLabels`, with the page
+ * language's `valueLabelsByLanguage.<lang>` over them.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} The words per value.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+function factValueLabels(entry, language) {
+	return {
+		...plainWords(entry.valueLabels),
+		...plainWords(entry.valueLabelsByLanguage?.[language]),
+	}
 }
 
 /**

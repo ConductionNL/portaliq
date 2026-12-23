@@ -246,25 +246,61 @@ class PortalNoteWidget {
 	private function words(array $given, int $mapDepth=0): array {
 		$words = [];
 		foreach ($given as $name => $value) {
-			if (is_string($name) === false || preg_match(self::NAME, $name) !== 1) {
-				continue;
+			$word = $this->word(value: $value, mapDepth: $mapDepth);
+			// A list index never matches NAME, so only plain names stay.
+			if (preg_match(self::NAME, (string)$name) === 1 && $word !== null) {
+				$words[$name] = $word;
 			}
-
-			if (is_string($value) === true) {
-				$words[$name] = mb_substr(trim($value), 0, self::LENGTH);
-				continue;
-			}
-
-			if ($mapDepth > 0 && is_array($value) === true && array_is_list($value) === false) {
-				$inner = $this->words(given: $value, mapDepth: ($mapDepth - 1));
-				if ($inner !== []) {
-					$words[$name] = $inner;
-				}
-			}
-		}//end foreach
+		}
 
 		return $words;
 	}//end words()
+
+	/**
+	 * One value of a words map: a string cut to length, a map of strings while
+	 * the depth allows one, else null.
+	 *
+	 * @param mixed $value    The value.
+	 * @param int   $mapDepth How many levels of maps may still stand here.
+	 *
+	 * @return string|array<string, string|array<string, string>>|null The word, or null to drop it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+	 */
+	private function word(mixed $value, int $mapDepth): string|array|null {
+		if (is_string($value) === true) {
+			return mb_substr(trim($value), 0, self::LENGTH);
+		}
+
+		if ($mapDepth < 1 || is_array($value) === false) {
+			return null;
+		}
+
+		return $this->innerWords(given: $value, mapDepth: ($mapDepth - 1));
+	}//end word()
+
+	/**
+	 * A map of words one level down, or null for a list or an empty map.
+	 *
+	 * @param array<mixed> $given    The map.
+	 * @param int          $mapDepth How many levels of maps may stand under a name.
+	 *
+	 * @return array<string, string|array<string, string>>|null The words, or null to drop them.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+	 */
+	private function innerWords(array $given, int $mapDepth): ?array {
+		if (array_is_list($given) === true) {
+			return null;
+		}
+
+		$inner = $this->words(given: $given, mapDepth: $mapDepth);
+		if ($inner === []) {
+			return null;
+		}
+
+		return $inner;
+	}//end innerWords()
 
 	/**
 	 * A plain value: a string cut to length, another scalar as it is, else null.
