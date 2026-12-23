@@ -156,16 +156,15 @@ class PortalBlockLayoutFieldWords {
 		}
 
 		$out = [];
-		foreach ($values as $value => $word) {
+		foreach ($values as $value => $stored) {
 			$key = $this->text(value: (string) $value);
 			if ($key === '') {
 				continue;
 			}
 
-			if (is_array($word) === true) {
-				$word = $this->perLanguage(texts: $word);
-			} else {
-				$word = $this->text(value: $word);
+			$word = $this->text(value: $stored);
+			if (is_array($stored) === true) {
+				$word = $this->perLanguage(texts: $stored);
 			}
 
 			if ($word !== '' && $word !== []) {
