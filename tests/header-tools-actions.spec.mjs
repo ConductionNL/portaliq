@@ -247,7 +247,7 @@ test('the account menu starts with the organisations as radio items, only with t
 	const ownArea = tools.indexOf('accountLink && accountEntryFirst')
 	assert.ok(group > 0 && group < ownArea)
 	assert.match(tools, /role="group"\s+:aria-label="organisationLabel"/)
-	assert.match(tools, /role="menuitemradio"[\s\S]*?:aria-checked="String\(organisation\.active === true\)"/)
+	assert.match(tools, /role="menuitemradio"[\s\S]*?:aria-checked="\s*String\(organisation\.active === true\)\s*"/)
 	assert.match(tools, /<li role="separator"/)
 	assert.match(tools, /chooseOrganisation\(organisation\) \{[\s\S]*?if \(organisation\.active !== true\) \{\s*this\.\$emit\('chooseOrganisation', organisation\.clientId\)/)
 	const header = read('src/site/components/BrandHeader.vue')
@@ -269,7 +269,7 @@ test('the portal api reads and chooses organisations, an unreadable list draws n
 		return new Response('{}', { status: String(url).includes('/active') && JSON.parse(init.body).clientId === 'c2' ? 200 : 403 })
 	}
 	try {
-		const api = createPortalApi({ base: '/portal/api' })
+		const api = createPortalApi({ apiBase: '/portal/api' })
 		const list = await api.listOrganisations()
 		assert.equal(list.length, 2)
 		assert.equal(await api.chooseOrganisation('c2'), true)
