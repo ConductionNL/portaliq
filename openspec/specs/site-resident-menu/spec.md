@@ -258,6 +258,7 @@ A contributed page that declares `menu: false` MUST stay out of the resident men
 - WHEN Noor Lindqvist is signed in on Mijn Lindenmark
 - THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
 - AND on a portal whose groups do not name it, no "Documenten" item appears
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'a page that keeps out of the menu joins it only where the portal names it' (node)
 
 ### Requirement: A portal's layout may place a plain link
 A group in `residentMenu.groups` MAY hold, beside section and page names, a plain link
