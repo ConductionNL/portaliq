@@ -4032,6 +4032,31 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
 - **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
 
+### Requirement: A record form may send to an endpoint action
+
+A call to action with `withRecord` on a record page SHALL open the form of an
+endpoint action that names a `rowField` among its `fields` the same way it opens
+a create action that names its `recordField`: the open record is preset in that
+field, and the form sends to the action's endpoint through the portal, with the
+files the action's `files` slot carries (board commonground/PtTickets: the answer
+on the open ticket with "Bestand toevoegen"). A create action keeps sending
+through the portal's own create.
+
+#### Scenario: The answer with a file on the open ticket
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): recordFieldOf answers an endpoint action's rowField.
+
+- **GIVEN** a record page of a ticket and an endpoint action `answerRequest` with `rowField` `request` and a `files` slot
+- **WHEN** its reply form opens under the conversation
+- **THEN** the form carries the ticket in `request`
+- **AND** it sends the answer and the files to the action's endpoint
+
+#### Scenario: An action without a record field
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): an update action, or an action without a string field, carries no record.
+
+- **GIVEN** an action that names neither a `recordField` (create) nor a `rowField` (endpoint)
+- **WHEN** a call to action with `withRecord` names it
+- **THEN** the form is not a record form and presets no record
+
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
 An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an
