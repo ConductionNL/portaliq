@@ -535,6 +535,38 @@ test('site: cancelling sends nothing and puts focus back on the withdraw button;
 	assert.equal(vm.notice, 'Deze aanvraag is al besloten.')
 })
 
+test('site: a refused withdrawal shows the server sentence and leaves the request as it was', async () => {
+	const screen = await loadSfc(SITE_CASE)
+	let loads = 0
+	const vm = {
+		t,
+		collection: COLLECTION,
+		caseId: 'c1',
+		confirming: true,
+		busy: false,
+		notice: '',
+		load() {
+			loads += 1
+		},
+		api: {
+			withdrawCitizenCase: async () => ({
+				ok: false,
+				status: 409,
+				message: 'Deze aanvraag is al besloten.',
+			}),
+		},
+	}
+	await screen.methods.onWithdraw.call(vm, 'Verhuisd')
+	assert.equal(vm.notice, 'Deze aanvraag is al besloten.')
+	assert.equal(vm.confirming, false)
+	assert.equal(vm.busy, false)
+	assert.equal(
+		loads,
+		0,
+		'a refusal changes nothing, so the case is not read again',
+	)
+})
+
 // @spec openspec/specs/withdrawing-your-own-case/spec.md#scenario-the-portal-offers-no-undo
 test('a withdrawn case offers no way to reverse it: no withdraw button, no closed notice, no dialog', async () => {
 	const withdrawn = await renderSfc(SITE_CASE, {
