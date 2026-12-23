@@ -69,6 +69,7 @@
 			:t="translate"
 			:preset="preset"
 			:initial="initial"
+			:presentation="presentation"
 			@submitted="state = 'sent'" />
 	</div>
 </template>
@@ -154,6 +155,12 @@ export default {
 		preset: { type: Object, default: () => ({}) },
 		/** Values the form starts from and the reader may change, by field. */
 		initial: { type: Object, default: () => ({}) },
+		/**
+		 * How the form is laid out (PtForm): `steps` (default), `one-page`
+		 * (every step at once as numbered blocks) or `compact` (required
+		 * questions, the rest behind "More details, optional").
+		 */
+		presentation: { type: String, default: 'steps' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */

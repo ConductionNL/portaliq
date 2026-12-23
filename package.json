@@ -100,6 +100,7 @@
     "check:quote-form-fields": "node --test tests/quote-form-fields.spec.mjs",
     "check:form-in-reader-language": "node --test tests/form-in-reader-language.spec.mjs",
     "check:form-task-list": "node --test tests/form-task-list.spec.mjs",
+    "check:form-presentation": "node --test tests/form-presentation.spec.mjs",
     "check:sign-in-devices": "node --test tests/sign-in-devices.spec.mjs",
     "check:intake-send-failed": "node --test tests/intake-send-failed.spec.mjs",
     "check:account-pages-language": "node --test tests/account-pages-language.spec.mjs",
