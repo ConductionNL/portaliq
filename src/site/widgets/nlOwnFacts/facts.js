@@ -41,14 +41,20 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * (board commonground/PtStart "Laatste factuur": the newest invoice beside
  * the contract); `chip` names a field of that same row drawn as a chip after
  * the value, in the words of the collection's `valueLabels` and the tone
- * `chipTones` gives its value ("Betaald", success).
+ * `chipTones` gives its value ("Betaald", success). `valueLabels` names the
+ * words for a value the field holds, per language in
+ * `valueLabelsByLanguage.<lang>` (board commonground/PtInvoices "Je
+ * contract": `billingInterval` `monthly` reads "per maand, opzegbaar per
+ * maand", `hostingLocation` `NL` reads "Nederland"); a value without words
+ * stays as it is.
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
  */
 export function authoredFacts(fields, locale = '') {
 	if (!Array.isArray(fields)) {
@@ -75,6 +81,10 @@ export function authoredFacts(fields, locale = '') {
 			from: sourceOf(entry.from),
 			chip: textIn(entry.chip),
 			chipTones: plainWords(entry.chipTones),
+			valueLabels: {
+				...plainWords(entry.valueLabels),
+				...plainWords(entry.valueLabelsByLanguage?.[language]),
+			},
 			itemLabel: textIn(entry.itemLabel),
 			itemCount: textIn(entry.itemCount),
 			itemAmount: textIn(entry.itemAmount),
@@ -159,6 +169,19 @@ function plainWords(map) {
 	return Object.fromEntries(
 		Object.entries(map).filter(([, value]) => typeof value === 'string'),
 	)
+}
+
+/**
+ * A value in the words a fact names for it, else the value itself.
+ *
+ * @param {string} value The value as text.
+ * @param {object} [words] The words per value (`valueLabels`).
+ * @return {string} The words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+export function wordsOf(value, words = {}) {
+	const said = value !== '' ? words?.[value] : undefined
+	return typeof said === 'string' && said.trim() !== '' ? said.trim() : value
 }
 
 /**
@@ -456,7 +479,7 @@ function itemValue(entry, fact, locale) {
 function factItem(row, fact, locale, collection = null) {
 	const value = fact.render
 		? renderedFact(row[fact.field], fact.render, locale)
-		: factText(row[fact.field])
+		: wordsOf(factText(row[fact.field]), fact.valueLabels)
 	if (value === '') {
 		return null
 	}

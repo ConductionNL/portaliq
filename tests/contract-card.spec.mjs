@@ -43,6 +43,7 @@ const contract = {
 		{ description: 'Licenties pakket Gemeente', quantity: 420, unitValue: 3 },
 		{ description: '2 TB extra opslag', quantity: 1, unitValue: 80 },
 	],
+	billingInterval: 'monthly',
 	startDate: '2026-03-03',
 	endDate: '',
 }
@@ -191,11 +192,19 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 			['Licenties pakket Gemeente', '420 x € 3,00'],
 			['2 TB extra opslag', '€ 80,00'],
 			['Per maand', '€ 1.340,00 zonder btw'],
+			['Looptijd', 'per maand, opzegbaar per maand'],
 			['Sinds', '3 maart 2026'],
-			['Contractnummer', 'CG-2026-0133'],
 		],
-		'an empty end date is left out',
+		"the board's facts; Data waits for the environment row",
 	)
+	const withEnvironment = factItems(
+		contract,
+		authoredFacts(own.widget[0].props.fields, 'nl'),
+		'nl',
+		{ rows: { 'stackiq:clientEnvironments': [{ hostingLocation: 'NL' }] } },
+	)
+	assert.deepEqual(withEnvironment.at(-1).label, 'Data')
+	assert.deepEqual(withEnvironment.at(-1).value, 'Nederland')
 	const en = factItems(
 		contract,
 		authoredFacts(own.widget[0].props.fields, 'en'),
@@ -208,8 +217,8 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 			'Licenties pakket Gemeente',
 			'2 TB extra opslag',
 			'Per month',
+			'Term',
 			'Since',
-			'Contract number',
 		],
 	)
 	assert.equal(own.translations.en.label, 'Contract and agreements')
