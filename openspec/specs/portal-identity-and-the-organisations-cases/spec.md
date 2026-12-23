@@ -95,6 +95,7 @@ sent, opened, accepted or expired. An invitation SHALL expire.
 - **WHEN** the sender opens the invitation list
 - **THEN** its state is shown
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalInvitationServiceTest::testTheSenderSeesTheStateOfWhatTheySent (phpunit)
 
 #### Scenario: An expired invitation admits nobody
 - **GIVEN** an invitation past its expiry
@@ -182,6 +183,7 @@ carry that out: the account and its claims go, and the cases remain.
 - **WHEN** the change is saved
 - **THEN** the old address stays in use until the new one is confirmed by the link
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheOldAddressStaysInUseUntilTheNewOneIsConfirmed (phpunit)
 
 #### Scenario: The account goes and the case stays
 - **GIVEN** a citizen with one case who asks for removal
