@@ -138,6 +138,19 @@
 					id="pq-account-menu"
 					class="pq-header-tools__menu-list"
 					role="menu">
+					<!-- The own area first, when the portal asks for it
+					     (headerTools.accountEntryFirst, board conduction/PtChrome). -->
+					<li
+						v-if="accountLink && accountEntryFirst"
+						role="none"
+						data-testid="site-account-menu-own-area">
+						<a
+							role="menuitem"
+							:href="accountLink.href"
+							@click.prevent="openAccountLink"
+							>{{ accountLink.label }}</a
+						>
+					</li>
 					<!-- The portal's own entries (headerTools.menuItems), such
 					     as "Je gegevens" (board commonground/PtHeader). -->
 					<li
@@ -167,7 +180,7 @@
 							>{{ link.label }}</a
 						>
 					</li>
-					<li v-if="accountLink" role="none">
+					<li v-if="accountLink && !accountEntryFirst" role="none">
 						<a
 							role="menuitem"
 							:href="accountLink.href"
@@ -340,6 +353,8 @@ export default {
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */
 		accountMenu: { type: Boolean, default: false },
+		/** Whether the own area comes first in the menu, before the menu's own entries. */
+		accountEntryFirst: { type: Boolean, default: false },
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */

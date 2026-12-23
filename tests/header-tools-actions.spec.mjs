@@ -161,10 +161,12 @@ test('languagesInMenu only holds with the account menu', () => {
 	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
 })
 
-test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+// Board conduction/PtChrome (portaliq#4973) moved mijn-conduction's languages
+// back into the header beside the bell, so neither site lists them in the menu.
+test('mijn-conduction and mijn-commonground keep their language switch in the header', () => {
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
-	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 
@@ -187,4 +189,18 @@ test('a set may hang the menu after the logo on a wide header (board conduction/
 	)
 	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
 	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
+})
+
+// Board conduction/PtChrome: the user menu reads Account, Team, Uitloggen.
+test('accountEntryFirst only holds with the account menu, and the menu draws the own area first', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: true }, {}).accountEntryFirst, true)
+	assert.equal(headerToolsOf({ accountEntryFirst: true }, {}).accountEntryFirst, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: 'yes' }, {}).accountEntryFirst, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryFirst, true)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const first = tools.indexOf('accountLink && accountEntryFirst')
+	const items = tools.indexOf('v-for="item in menuItems"')
+	const last = tools.indexOf('accountLink && !accountEntryFirst')
+	assert.ok(first > 0 && first < items && items < last)
 })

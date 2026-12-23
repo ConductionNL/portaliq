@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.240.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.240.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.123.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3865,6 +3865,7 @@
                         "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
                         "properties": {
                             "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
+                            "accountEntryFirst": { "type": "boolean", "default": false, "title": "Own area first in the account menu", "description": "With the account menu on: the own-area entry (accountLabel) comes first, before the portal's own menuItems (board conduction/PtChrome: Account, Team, Uitloggen). Unset, the menuItems come first, as before." },
                             "languagesInMenu": { "type": "boolean", "default": false, "title": "Languages in the account menu", "description": "With the account menu on: a signed-in person finds the other languages in the account menu and the header draws no language switch (board conduction/PtHeader). Signed out the switch stays in the header." },
                             "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
                             "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."},

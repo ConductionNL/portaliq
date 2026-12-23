@@ -677,7 +677,7 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge($out, self::languagesInMenu(tools: $tools));
+		return array_merge($out, self::languagesInMenu(tools: $tools), self::accountEntryFirst(tools: $tools));
 	}//end headerMenuTools()
 
 	/**
@@ -696,6 +696,23 @@ class PortalShell {
 
 		return ['languagesInMenu' => true];
 	}//end languagesInMenu()
+
+	/**
+	 * The own-area entry before the portal's own menu entries: only with the menu itself (board conduction/PtChrome).
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['accountEntryFirst' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+	 */
+	private static function accountEntryFirst(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true || ($tools['accountEntryFirst'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['accountEntryFirst' => true];
+	}//end accountEntryFirst()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
