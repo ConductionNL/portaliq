@@ -287,6 +287,35 @@ test('mijn-commonground words Pakket wijzigen on its invoices head as a route to
 	assert.ok(site.pages.some((page) => page.route === '/bestellen'))
 })
 
+// Mijn Conduction names each client's own payment term (shillinq myBilling,
+// default 14 days), never a number written in the site file.
+test("mijn-conduction fills the invoices lede with the client's own payment term", () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	assert.doesNotMatch(
+		JSON.stringify(site),
+		/(Betaaltermijn|Payment term) \d+ (dagen|days)/,
+	)
+	const heads = site.portal.pageHeads
+	const entry = { key: 'shillinq:salesInvoices' }
+	const nl = pageHeadFor(heads, entry, 'nl')
+	assert.deepEqual(nl.rows, [{ app: 'shillinq', collection: 'myBilling' }])
+	assert.equal(
+		filledHead(nl, [[{ paymentTermDays: 14 }]], 'nl').lede,
+		'Betaaltermijn 14 dagen. Op factuur, geen automatische incasso.',
+	)
+	assert.equal(
+		filledHead(
+			pageHeadFor(heads, entry, 'en'),
+			[[{ paymentTermDays: 21 }]],
+			'en',
+		).lede,
+		'Payment term 21 days. By invoice, no direct debit.',
+	)
+	// Without a term the head keeps its plain lede.
+	assert.equal(filledHead(nl, [null], 'nl').lede, '')
+	assert.equal(nl.lede, 'Op factuur, geen automatische incasso.')
+})
+
 // A form behind a button whose action the page head carries is opened from the head only
 // (board conduction/PtTickets: "Nieuw ticket" beside the title, not again under the card).
 // @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own

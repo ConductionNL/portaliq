@@ -39,11 +39,19 @@
 			},
 			"shillinq:salesInvoices": {
 				"eyebrow": "Facturen · {organisationName}",
-				"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+				"lede": "Op factuur, geen automatische incasso.",
+				"filledLede": "Betaaltermijn {paymentTermDays} dagen. Op factuur, geen automatische incasso.",
+				"rows": [
+					{
+						"app": "shillinq",
+						"collection": "myBilling"
+					}
+				],
 				"translations": {
 					"en": {
 						"eyebrow": "Invoices · {organisationName}",
-						"lede": "Payment term 30 days. By invoice, no direct debit."
+						"lede": "By invoice, no direct debit.",
+						"filledLede": "Payment term {paymentTermDays} days. By invoice, no direct debit."
 					}
 				}
 			},
@@ -3065,7 +3073,7 @@
 						"gridHeight": 4,
 						"props": {
 							"label": "Facturen",
-							"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+							"lede": "Op factuur, geen automatische incasso.",
 							"limit": 3,
 							"sources": [
 								{
@@ -3279,7 +3287,7 @@
 						"gridHeight": 4,
 						"props": {
 							"label": "Invoices",
-							"lede": "Payment term 30 days. By invoice, no direct debit.",
+							"lede": "By invoice, no direct debit.",
 							"limit": 3,
 							"sources": [
 								{
