@@ -119,13 +119,42 @@
 			"search": true,
 			"itemAvatar": "hex",
 			"itemHead": "sender",
-			"endActions": false
+			"endActions": false,
+			"empty": {
+				"title": "Je hebt nog geen berichten",
+				"titles": {
+					"en": "You have no messages yet"
+				},
+				"lede": "Hier zie je je gesprekken met je team bij Conduction. Een ticket houdt zijn eigen gesprek.",
+				"ledes": {
+					"en": "Your conversations with your team at Conduction show here. A ticket keeps its own conversation."
+				},
+				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
+				"actions": [
+					{
+						"label": "Naar je tickets",
+						"labels": {
+							"en": "Go to your tickets"
+						},
+						"route": "/mijn/pipelinq/organisationRequests"
+					}
+				]
+			}
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"languagesInMenu": true,
-			"notifications": "/mijn/inbox"
+			"notifications": "/mijn/inbox",
+			"menuItems": [
+				{
+					"route": "/team",
+					"label": {
+						"nl": "Team",
+						"en": "Team"
+					}
+				}
+			]
 		},
+		"languageSwitch": "codes",
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
 			"--nldesign-website-account-greeting-band-background": "#21468b",
@@ -141,6 +170,8 @@
 			"--conduction-logo-header-inline-size": "31px",
 			"--nldesign-website-lockup-gap": "12px",
 			"--nldesign-website-messages-mark-shape": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-messages-system-color": "#21468b",
+			"--nldesign-website-messages-system-attention-color": "#c64e0b",
 			"--nldesign-website-messages-moment-font-family": "IBM Plex Mono, ui-monospace, monospace",
 			"--nldesign-website-messages-own-card-background": "#f4f6fa",
 			"--pq-heading-eyebrow-mark-color": "#f36c21",
@@ -698,7 +729,7 @@
 				}
 			}
 		},
-		"accountLabel": "Mijn Conduction",
+		"accountLabel": "Account",
 		"clientLink": {
 			"app": "pipelinq",
 			"register": "pipelinq",
@@ -792,23 +823,6 @@
 							},
 							"link": "/onderhoud-verplaatsen"
 						}
-					]
-				},
-				{
-					"title": "Team",
-					"titles": {
-						"en": "Team"
-					},
-					"items": [
-						{
-							"name": "Gebruikers en rollen",
-							"names": {
-								"en": "Users and roles"
-							},
-							"link": "/team"
-						},
-						"details",
-						"account"
 					]
 				}
 			],

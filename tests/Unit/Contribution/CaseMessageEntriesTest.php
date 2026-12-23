@@ -87,4 +87,26 @@ class CaseMessageEntriesTest extends TestCase {
 
 		$this->assertSame(['first', 'second', 'undated'], array_column($out, 'id'));
 	}//end testEqualDatesKeepTheProvidersOrderAndUndatedGoLast()
+
+	/**
+	 * A system line keeps `system` and a known tone, counts as read and is never the resident's (board conduction/PtTicket).
+	 *
+	 * @return void
+	 */
+	public function testASystemLineKeepsItsMarkAndTone(): void {
+		$out = (new CaseMessageEntries())->entries(
+			[
+				['id' => 's1', 'kind' => 'system', 'body' => 'Toegewezen aan Jules Bakker', 'receivedAt' => '2026-12-09T11:34:00+00:00', 'direction' => 'citizen_to_handler'],
+				['id' => 's2', 'kind' => 'system', 'tone' => 'attention', 'body' => 'Wacht op jou.', 'receivedAt' => '2026-12-21T16:12:00+00:00'],
+				['id' => 's3', 'kind' => 'system', 'tone' => 'loud', 'body' => 'Iets.', 'receivedAt' => '2026-12-01T10:00:00+00:00'],
+				['id' => 'm1', 'kind' => 'note', 'body' => 'Gewoon bericht.', 'receivedAt' => '2026-12-02T10:00:00+00:00'],
+			]
+		);
+
+		$byId = array_column($out, null, 'id');
+		$this->assertSame([true, '', false, true], [$byId['s1']['system'], $byId['s1']['tone'], $byId['s1']['fromResident'], $byId['s1']['read']]);
+		$this->assertSame('attention', $byId['s2']['tone']);
+		$this->assertSame('', $byId['s3']['tone']);
+		$this->assertArrayNotHasKey('system', $byId['m1']);
+	}//end testASystemLineKeepsItsMarkAndTone()
 }//end class

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // Board commonground/PtStart "Open tickets": "T-2026-0418 · wacht op jouw
-// akkoord sinds gisteren", "T-2026-0412 · Joris werkt eraan".
+// akkoord sinds gisteren", "T-2026-0412 · Joris werkt eraan" (the day the
+// answer is due: tests/sentence-soon-day.spec.mjs).
 //
 // @spec openspec/changes/sentence-relative-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
 

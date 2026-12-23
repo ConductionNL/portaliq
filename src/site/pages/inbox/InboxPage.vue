@@ -48,7 +48,13 @@
 				:api="api"
 				:t="tr"
 				:contributions="contributions" />
-			<p v-if="messages.length === 0" class="utrecht-paragraph pq-empty">
+			<!-- Board conduction/PtMessagesEmpty: what the portal words for an
+			     empty inbox (inbox-empty-state), else the plain line. -->
+			<InboxEmptyState
+				v-if="messages.length === 0 && emptyState"
+				:state="emptyState"
+				@navigate="go" />
+			<p v-else-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
 			</p>
 			<div v-if="deletableIds.length > 0 && !split" class="pq-inbox__bulk">
@@ -849,10 +855,12 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import InboxEmptyState from '../../components/inbox/InboxEmptyState.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
+import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
 import {
 	aboutOf,
@@ -920,6 +928,7 @@ export default {
 
 	components: {
 		BusyStatus,
+		InboxEmptyState,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),
 		// On demand: only a message that can be answered needs the form.
 		InboxReply: defineAsyncComponent(
@@ -1039,6 +1048,14 @@ export default {
 		splitConfig() {
 			const split = this.portal?.inboxSplit
 			return split && typeof split === 'object' ? split : null
+		},
+
+		/**
+		 * @return {object|null} What the inbox shows while empty, in the page language (board conduction/PtMessagesEmpty).
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+		 */
+		emptyState() {
+			return inboxEmptyStateFor(this.splitConfig?.empty, this.lang)
 		},
 
 		/**

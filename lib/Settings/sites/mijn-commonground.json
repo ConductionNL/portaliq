@@ -1061,6 +1061,10 @@
 						"notes": {
 							"en": "users"
 						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
 						"stateRules": [
 							{
 								"from": 1,
@@ -1076,22 +1080,18 @@
 							"collection": "clientEnvironments",
 							"field": "usersTotal"
 						},
-						"noteFrom": "{left} licenties vrij",
-						"noteFroms": {
-							"en": "{left} licences free"
-						},
 						"against": {
 							"app": "shillinq",
 							"collection": "subscriptions",
+							"field": "contractedSeats",
+							"aggregate": "sum",
 							"where": {
 								"field": "status",
 								"in": [
 									"active",
 									"paused"
 								]
-							},
-							"aggregate": "sum",
-							"field": "contractedSeats"
+							}
 						}
 					},
 					{
@@ -1108,12 +1108,6 @@
 						"notes": {
 							"en": "storage in use"
 						},
-						"source": {
-							"app": "stackiq",
-							"collection": "clientEnvironments",
-							"field": "storageUsedBytes",
-							"format": "bytes"
-						},
 						"noteFrom": "van {against}",
 						"noteFroms": {
 							"en": "of {against}"
@@ -1121,27 +1115,33 @@
 						"stateRules": [
 							{
 								"from": 90,
-								"share": true,
 								"state": "Bijna vol",
 								"states": {
 									"en": "Almost full"
 								},
-								"tone": "warn"
+								"tone": "warn",
+								"share": true
 							}
 						],
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "storageUsedBytes",
+							"format": "bytes"
+						},
 						"against": {
 							"app": "shillinq",
 							"collection": "subscriptions",
+							"field": "contractedStorageBytes",
+							"aggregate": "sum",
+							"format": "bytes",
 							"where": {
 								"field": "status",
 								"in": [
 									"active",
 									"paused"
 								]
-							},
-							"aggregate": "sum",
-							"field": "contractedStorageBytes",
-							"format": "bytes"
+							}
 						}
 					},
 					{
@@ -1268,10 +1268,10 @@
 				},
 				"display": "list",
 				"place": "main",
-				"limit": 5,
+				"limit": 3,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName} werkt eraan",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
 					"subtitleTemplates": {
 						"new": "{reference} · vraag van {reporterName}",
 						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
@@ -1286,7 +1286,7 @@
 					"numbered": true,
 					"translations": {
 						"en": {
-							"subtitleTemplate": "{reference} · {handlerName} is on it",
+							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
 							"subtitleTemplates": {
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
