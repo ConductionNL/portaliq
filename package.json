@@ -82,6 +82,7 @@
     "check:rows-subtitle-by-fields": "node --test tests/rows-subtitle-by-fields.spec.mjs",
     "check:fact-from-second-source": "node --test tests/fact-from-second-source.spec.mjs",
     "check:figure-measured-against": "node --test tests/figure-measured-against.spec.mjs",
+    "check:inbox-empty-state": "node --test tests/inbox-empty-state.spec.mjs",
     "check:mijn-commonground-figures-against": "node --test tests/mijn-commonground-figures-against.spec.mjs",
     "check:figure-state-from-value": "node --test tests/figure-state-from-value.spec.mjs",
     "check:list-row-numbers": "node --test tests/list-row-numbers.spec.mjs",

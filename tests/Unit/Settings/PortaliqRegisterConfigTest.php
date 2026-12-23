@@ -460,7 +460,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$figureProps = self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['figures']['items']['properties'];
 		$this->assertSame(expected: 'object', actual: $figureProps['against']['type']);
 		$this->assertSame(expected: 'boolean', actual: $figureProps['stateRules']['items']['properties']['share']['type']);
-		// 0.240.0 (portal 0.123.0): a list's `rows.subtitleTemplateFields`, the fields whose value picks a `subtitleTemplates` entry, first match wins (rows-subtitle-by-fields, board commonground/PtStart 'vraag van Team Communicatie'). Additive; past main's 0.238.0 and #4963's 0.239.0.
+		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
+		// 0.240.0 (portal 0.123.0): a list's `rows.subtitleTemplateFields`, the fields whose value picks a `subtitleTemplates` entry, first match wins (rows-subtitle-by-fields, board commonground/PtStart 'vraag van Team Communicatie'). Additive; past main's 0.239.0 (#4956).
 		foreach (['overview', 'blockLayout'] as $holder) {
 			$rowsProps = self::$register['components']['schemas']['portal']['properties'][$holder]['items']['properties']['rows']['properties'];
 			$this->assertSame(expected: 'array', actual: $rowsProps['subtitleTemplateFields']['type']);
