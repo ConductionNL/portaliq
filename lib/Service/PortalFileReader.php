@@ -293,4 +293,35 @@ class PortalFileReader implements PortalFileReaderInterface {
 			return null;
 		}
 	}//end streamOf()
+
+	/**
+	 * One of an owned object's files itself, for packing several into one zip
+	 * (table-foot-documents-zip). The caller proves ownership first, as for
+	 * streamFile.
+	 *
+	 * @param string $register The register of the object.
+	 * @param string $schema   The schema of the object.
+	 * @param string $id       The object id.
+	 * @param string $fileId   The file's id.
+	 *
+	 * @return File|null The file, or null when it is not one or cannot be resolved.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function fileOf(string $register, string $schema, string $id, string $fileId): ?File {
+		$fileService = $this->fileService();
+		$entity      = $this->resolveObjectEntity(register: $register, schema: $schema, id: $id);
+		if ($fileService === null || $entity === null) {
+			return null;
+		}
+
+		try {
+			$file = $fileService->getFile(object: $entity, file: $fileId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR file resolve failed', ['reason' => $e->getMessage()]);
+			return null;
+		}
+
+		return ($file instanceof File) ? $file : null;
+	}//end fileOf()
 }//end class
