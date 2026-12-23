@@ -8276,10 +8276,25 @@ button.pq-password-signin__lost {
 		gap: 0.375rem 12px;
 	}
 
+	/* A field's own record-badge tokens (chipLook) still win over these
+	   sizes: board conduction/PtTicket draws the status without a pill. */
 	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__badge {
+		--pq-chip-default-padding-inline: var(
+			--nldesign-website-record-badge-padding-inline,
+			10px
+		);
+		--pq-chip-default-font-size: var(
+			--nldesign-website-record-badge-font-size,
+			var(--nldesign-website-record-head-badge-font-size, 13px)
+		);
+		--pq-chip-default-font-weight: var(
+			--nldesign-website-record-badge-font-weight,
+			var(--nldesign-website-record-head-badge-font-weight, 500)
+		);
 		padding: var(--nldesign-website-record-head-badge-padding, 4px 10px);
-		font-size: var(--nldesign-website-record-head-badge-font-size, 13px);
-		font-weight: var(--nldesign-website-record-head-badge-font-weight, 500);
+		padding-inline: var(--pq-chip-padding-inline, 10px);
+		font-size: var(--pq-chip-font-size, 13px);
+		font-weight: var(--pq-chip-font-weight, 500);
 		line-height: var(--nldesign-website-record-head-badge-line-height, 16px);
 	}
 
