@@ -104,7 +104,7 @@ export default {
 		'Database back-up': 'Back-up van de database',
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
-		'Last restore test': 'Laatste terugzettest',
+		'Last restore test': 'Laatste hersteltest',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',

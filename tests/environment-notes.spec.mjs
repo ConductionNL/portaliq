@@ -38,11 +38,18 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 				[
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
+					...(name === 'mijn-conduction'
+						? [
+								locale === 'nl'
+									? 'Laatste wijzigingen'
+									: 'Latest changes',
+							]
+						: []),
 				],
 			)
 			for (const note of notes) {
-				assert.doesNotMatch(note.text, /—/)
-				assert.doesNotMatch(note.text, /\b(u|uw)\b/i)
+				assert.doesNotMatch(note.text ?? '', /—/)
+				assert.doesNotMatch(note.text ?? '', /\b(u|uw)\b/i)
 			}
 		}
 		const creds = own.find(
@@ -55,6 +62,24 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		assert.equal(creds.translations.en.label, 'View your access details')
 	})
 }
+
+test('mijn-conduction draws the back-up runs and the latest changes beside the environment (board conduction/PtEnvironment)', () => {
+	const notes = asideNotesFor(site('mijn-conduction').blockNotes, where, 'nl')
+	const widgetsOf = (title) =>
+		notes
+			.find((note) => note.title === title)
+			.widgets.map((widget) => [
+				widget.widgetKey,
+				widget.props.app,
+				widget.props.collection,
+			])
+	assert.deepEqual(widgetsOf('Back-ups'), [
+		['nlOwnBackups', 'stackiq', 'clientEnvironmentBackups'],
+	])
+	assert.deepEqual(widgetsOf('Laatste wijzigingen'), [
+		['nlOwnChanges', 'stackiq', 'clientEnvironmentEvents'],
+	])
+})
 
 test('mijn-conduction heads the environment page with its organisation', () => {
 	const head = site('mijn-conduction').pageHeads['stackiq:clientEnvironments']
