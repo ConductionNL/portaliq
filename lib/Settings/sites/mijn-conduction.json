@@ -2222,7 +2222,9 @@
 					}
 				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
-				"moments": ["occurredAt"],
+				"moments": [
+					"occurredAt"
+				],
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -3141,6 +3143,10 @@
 									"href": "#mc-account-notices"
 								},
 								{
+									"label": "Taal en weergave",
+									"href": "#mc-account-language"
+								},
+								{
 									"label": "Team",
 									"href": "/team"
 								}
@@ -3167,6 +3173,22 @@
 						"gridHeight": 3,
 						"props": {
 							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Taal en weergave",
+							"descriptions": {
+								"nl": "Het portaal in het Nederlands",
+								"en": "Het portaal in het Engels"
+							}
 						}
 					}
 				]
@@ -3226,6 +3248,10 @@
 									"href": "#mc-account-en-notices"
 								},
 								{
+									"label": "Language and display",
+									"href": "#mc-account-language"
+								},
+								{
 									"label": "Team",
 									"href": "/team"
 								}
@@ -3252,6 +3278,22 @@
 						"gridHeight": 3,
 						"props": {
 							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Language and display",
+							"descriptions": {
+								"nl": "The portal in Dutch",
+								"en": "The portal in English"
+							}
 						}
 					}
 				]

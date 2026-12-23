@@ -12,8 +12,21 @@
 	for the same reason.
 -->
 <template>
+	<section v-if="cards && listed.length > 1" data-testid="nl-language-cards">
+		<fieldset class="utrecht-form-fieldset utrecht-form-fieldset--html-fieldset">
+			<legend
+				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
+				{{ heading || label }}
+			</legend>
+			<ChoiceCards
+				:id="cardsId"
+				:options="cardOptions"
+				:modelValue="current"
+				@update:modelValue="choose" />
+		</fieldset>
+	</section>
 	<nav
-		v-if="listed.length > 1"
+		v-else-if="listed.length > 1"
 		class="utrecht-alternate-lang-nav"
 		:aria-label="label"
 		data-testid="nl-language-nav">
@@ -48,6 +61,9 @@
 </template>
 
 <script>
+import ChoiceCards from '../../components/forms/ChoiceCards.vue'
+import { addressOfChoice, languageCardOptions } from './cards.js'
+
 import '@utrecht/alternate-lang-nav-css/dist/index.css'
 
 // The globe before a language (board kvk/PtHeader draws it).
@@ -56,6 +72,8 @@ const GLOBE =
 
 export default {
 	name: 'NlLanguageNav',
+
+	components: { ChoiceCards },
 
 	props: {
 		/** The portal's locales, as the shell hands them: `{locale, label, href}`, with `name` when the label is a code. */
@@ -71,6 +89,12 @@ export default {
 		otherOnly: { type: Boolean, default: false },
 		/** Whether each language carries a small globe before its name (portal-header-lockup). */
 		icon: { type: Boolean, default: false },
+		/** Draws the languages as choice cards, one checked, as on an account page (board conduction/PtAccount). */
+		cards: { type: Boolean, default: false },
+		/** The cards' heading, such as "Taal en weergave". */
+		heading: { type: String, default: '' },
+		/** A line under each card's language name, per language tag. */
+		descriptions: { type: Object, default: null },
 		/** Locales to draw in place of the shell's, shaped as `locales`. A gallery miniature hands them in. */
 		sampleLocales: { type: Array, default: null },
 	},
@@ -80,6 +104,22 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} The cards' radio group name and id stem.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+		 */
+		cardsId() {
+			return 'nl-language-cards'
+		},
+
+		/**
+		 * @return {Array<object>} The language cards.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+		 */
+		cardOptions() {
+			return languageCardOptions(this.listed, this.descriptions)
+		},
+
 		/**
 		 * The portal's locales, or the sample's in a gallery miniature.
 		 *
@@ -107,6 +147,22 @@ export default {
 			return this.listed.filter(
 				(entry) => base(entry.locale) !== base(this.current),
 			)
+		},
+	},
+
+	methods: {
+		/**
+		 * Open the page in the chosen language.
+		 *
+		 * @param {string} locale The chosen language.
+		 * @return {void}
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+		 */
+		choose(locale) {
+			const address = addressOfChoice(this.listed, locale, this.current)
+			if (address && address !== '#' && typeof window !== 'undefined') {
+				window.location.assign(address)
+			}
 		},
 	},
 }
