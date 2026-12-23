@@ -10,8 +10,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { metaOf } from '../src/site/widgets/nlOwnPeople/meta.js'
-import { actionHref, peopleOf } from '../src/site/widgets/nlOwnPeople/people.js'
+import {
+	actionHref,
+	contactLine,
+	peopleOf,
+} from '../src/site/widgets/nlOwnPeople/people.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -106,8 +111,8 @@ test('the card keeps its heading and line, with a calm sentence, while the recor
 	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
 	// The heading sits outside the people check, so an empty record never
 	// leaves a blank card (board conduction/PtHome, empty states).
-	assert.match(vue, /<template v-else-if="!loading">\s*<h2 v-if="label"/)
-	assert.match(vue, /<ul v-if="people\.length > 0" class="pq-people">/)
+	assert.match(vue, /<template v-else-if="!loading">\s*<h2\s+v-if="label"/)
+	assert.match(vue, /<ul v-else-if="people\.length > 0" class="pq-people">/)
 	assert.match(
 		vue,
 		/v-else-if="empty\.trim\(\)"[\s\S]*data-testid="nl-own-people-empty"/,
@@ -133,4 +138,97 @@ test('the heading, the line and the empty sentence go through the page translato
 			'a plain widget prop keeps at most 80 characters',
 		)
 	}
+})
+
+// @spec openspec/changes/own-people-line/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-draw-its-first-person-as-one-line
+test('the line display draws the first person in the authored sentence', () => {
+	const people = peopleOf({
+		portalTeam: [
+			{ name: 'Joris Bakker', role: 'Je aanspreekpunt' },
+			{ name: 'Fenna Smit' },
+		],
+	})
+	const nl = mijnTranslator((key) => key, 'nl')
+	assert.deepEqual(contactLine(people, '{name} is je aanspreekpunt', nl), {
+		initials: 'JB',
+		text: 'Joris Bakker is je aanspreekpunt',
+	})
+	const en = mijnTranslator(
+		(key) =>
+			key === '{name} is je aanspreekpunt' ? '{name} is your contact' : key,
+		'en',
+	)
+	assert.equal(
+		contactLine(people, '{name} is je aanspreekpunt', en).text,
+		'Joris Bakker is your contact',
+		'the portal words give the sentence another language',
+	)
+	assert.equal(contactLine(people, '', nl).text, 'Joris Bakker')
+	assert.equal(contactLine([], '{name} is je aanspreekpunt', nl), null)
+})
+
+test('mijn-commonground draws its contact as one line under a diamond mark', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const block = site.portal.overview.find(
+		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',
+	)
+	assert.equal(block.widget.props.display, 'line')
+	assert.equal(block.widget.props.sentence, '{name} is je aanspreekpunt')
+	assert.equal(
+		site.portal.texts.en['{name} is je aanspreekpunt'],
+		'{name} is your contact',
+	)
+	assert.match(
+		site.portal.tokens['--nldesign-website-own-people-initials-clip-path'],
+		/^polygon\(/,
+	)
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	assert.match(vue, /--nldesign-website-own-people-initials-clip-path, none/)
+})
+
+// @spec openspec/changes/own-people-board-marks/specs/site-mijn-omgeving/spec.md#requirement-the-people-block-may-take-the-portals-own-marks-and-sizes
+test('mijn-conduction draws its team as board conduction/PtHome draws it', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const tokens = site.portal.tokens
+	const hexagon = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)'
+	assert.equal(tokens['--nldesign-website-own-people-initials-clip-path'], hexagon)
+	assert.equal(tokens['--nldesign-website-own-people-initials-size'], '36px')
+	assert.equal(tokens['--nldesign-website-own-people-initials-block-size'], '41px')
+	assert.equal(
+		tokens['--nldesign-website-own-people-lead-initials-background'],
+		'#21468b',
+	)
+	assert.equal(
+		tokens['--nldesign-website-own-people-initials-background'],
+		'#dce3f0',
+	)
+	assert.equal(tokens['--nldesign-website-own-people-title-font-size'], '16px')
+	assert.equal(tokens['--nldesign-website-own-people-note-mark-display'], 'block')
+	assert.equal(
+		tokens['--nldesign-website-own-people-note-mark-clip-path'],
+		hexagon,
+	)
+})
+
+test('without the portal tokens the people block keeps its plain look', () => {
+	const vue = read('src/site/widgets/nlOwnPeople/NlOwnPeople.vue')
+	const style = vue.slice(vue.indexOf('<style'))
+	// The heading falls back to the theme's level-2 heading.
+	assert.match(
+		style,
+		/--nldesign-website-own-people-title-font-size,\s*var\(--utrecht-heading-2-font-size\)/,
+	)
+	// The mark is square unless a block size is given, and the lead mark
+	// falls back to the ordinary mark's colours.
+	assert.match(
+		style,
+		/--nldesign-website-own-people-initials-block-size,\s*var\(--nldesign-website-own-people-initials-size, 2\.25rem\)/,
+	)
+	assert.match(
+		style,
+		/\.pq-people__row:first-child \.pq-people__initials[\s\S]*?--nldesign-website-own-people-lead-initials-background,\s*var\(\s*--nldesign-website-own-people-initials-background/,
+	)
+	// The note's rule and mark stay off by default.
+	assert.match(style, /--nldesign-website-own-people-note-border, none/)
+	assert.match(style, /--nldesign-website-own-people-note-mark-display, none/)
 })

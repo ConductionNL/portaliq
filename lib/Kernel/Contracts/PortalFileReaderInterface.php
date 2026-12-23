@@ -65,6 +65,37 @@ interface PortalFileReaderInterface {
 	public function listFiles(string $register, string $schema, string $id): array;
 
 	/**
+	 * List only the files the organisation released on an object the subject
+	 * already owns (OpenRegister holds a share for them). The caller MUST have
+	 * re-verified ownership before calling this.
+	 *
+	 * @param string $register The register slug/id.
+	 * @param string $schema The schema slug/id.
+	 * @param string $id The owned object's id (ownership already verified).
+	 *
+	 * @return array<int, array<string, mixed>> The released files' safe metadata.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-collection-may-list-and-serve-only-the-files-shared-with-the-subject
+	 */
+	public function listReleasedFiles(string $register, string $schema, string $id): array;
+
+	/**
+	 * List only the files carrying a tag on an object the subject already
+	 * owns, such as the subject's own uploads (TAG_FROM_APPLICANT). The caller
+	 * MUST have re-verified ownership before calling this.
+	 *
+	 * @param string $register The register slug/id.
+	 * @param string $schema The schema slug/id.
+	 * @param string $id The owned object's id (ownership already verified).
+	 * @param string $tag The tag a file must carry.
+	 *
+	 * @return array<int, array<string, mixed>> The tagged files' safe metadata.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-collection-may-list-and-serve-only-the-files-shared-with-the-subject
+	 */
+	public function listTaggedFiles(string $register, string $schema, string $id, string $tag): array;
+
+	/**
 	 * Stream a file attached to an object the subject already owns.
 	 *
 	 * The caller MUST have re-verified ownership through the scoped reader

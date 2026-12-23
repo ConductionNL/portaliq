@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// run-spec-checks.mjs: what `npm run check:specs` runs.
+//
+// It runs every `check:*` script in package.json, sorted by name, except
+// `check:specs` itself and the names in scripts/spec-checks-exclude.txt. It
+// stops at the first failing check, names it, and exits non-zero.
+//
+// Why: check:specs used to be one `npm run a && npm run b && ...` line with
+// 357 entries. Every feature PR appended its own check to that line, so every
+// merge made every other open PR conflict on it. Now a new check needs only
+// its own `check:<name>` script; nobody edits check:specs.
+//
+// `--list` prints the selected names, one per line, and runs nothing.
+
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+export const SELF = 'check:specs'
+
+/**
+ * Parse the exclusion file: one script name per line, `#` starts a comment.
+ *
+ * @param {string} text Contents of the exclusion file.
+ * @return {Set<string>} The excluded script names.
+ */
+export function parseExcluded(text) {
+	return new Set(
+		text
+			.split('\n')
+			.map((line) => line.replace(/#.*/, '').trim())
+			.filter((line) => line !== ''),
+	)
+}
+
+/**
+ * Select the checks to run, in a stable (sorted) order.
+ *
+ * @param {Record<string, string>} scripts The `scripts` block of package.json.
+ * @param {Set<string>} excluded Names never to run.
+ * @return {string[]} The script names to run.
+ */
+export function selectChecks(scripts, excluded) {
+	return Object.keys(scripts)
+		.filter((name) => name.startsWith('check:'))
+		.filter((name) => name !== SELF && !excluded.has(name))
+		.sort()
+}
+
+/**
+ * Run the checks in order and stop at the first failure.
+ *
+ * @param {string[]} names The script names, in run order.
+ * @param {(name: string) => number} run Runs one script, returns its exit code.
+ * @return {{ ran: string[], failed: string|null, status: number }} The outcome.
+ */
+export function runChecks(names, run) {
+	const ran = []
+	for (const name of names) {
+		ran.push(name)
+		const status = run(name)
+		if (status !== 0) {
+			return { ran, failed: name, status: status || 1 }
+		}
+	}
+	return { ran, failed: null, status: 0 }
+}
+
+/**
+ * Run one npm script in `cwd`, output streamed to this process.
+ *
+ * @param {string} cwd Directory holding package.json.
+ * @return {(name: string) => number} Runner for runChecks().
+ */
+export function npmRunner(cwd) {
+	return (name) => {
+		const result = spawnSync('npm', ['run', name], { cwd, stdio: 'inherit' })
+		return result.status === null ? 1 : result.status
+	}
+}
+
+/**
+ * The checks `npm run check:specs` runs in a checkout. A test that wants to
+ * prove its own check runs with the specs asserts membership in this list.
+ *
+ * @param {string} root Directory holding package.json and scripts/.
+ * @return {string[]} The selected script names, in run order.
+ */
+export function specChecks(root) {
+	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+	const excluded = parseExcluded(
+		readFileSync(join(root, 'scripts', 'spec-checks-exclude.txt'), 'utf8'),
+	)
+	return selectChecks(pkg.scripts || {}, excluded)
+}
+
+/**
+ * Entry point.
+ *
+ * @param {string} root Directory holding package.json and scripts/.
+ * @param {string[]} argv Command-line arguments.
+ * @return {number} Exit code.
+ */
+export function main(root, argv) {
+	const names = specChecks(root)
+
+	if (argv.includes('--list')) {
+		process.stdout.write(names.join('\n') + '\n')
+		return 0
+	}
+
+	const outcome = runChecks(names, npmRunner(root))
+	if (outcome.failed !== null) {
+		process.stderr.write(
+			`\ncheck:specs FAILED at ${outcome.failed} (${outcome.ran.length} of ${names.length} checks run)\n`,
+		)
+		return outcome.status
+	}
+	process.stdout.write(`\ncheck:specs passed: ${names.length} checks\n`)
+	return 0
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+	process.exitCode = main(
+		process.env.SPEC_CHECKS_ROOT
+			|| join(dirname(fileURLToPath(import.meta.url)), '..'),
+		process.argv.slice(2),
+	)
+}

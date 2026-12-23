@@ -646,7 +646,7 @@ export function greetingCountsFor(clauses, cases, locale) {
  * @param {string} locale The language.
  * @return {string} The sentence.
  */
-function sentenceOf(parts, locale) {
+export function sentenceOf(parts, locale) {
 	if (parts.length === 0) {
 		return ''
 	}

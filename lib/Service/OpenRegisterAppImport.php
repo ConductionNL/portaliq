@@ -54,13 +54,12 @@ final class OpenRegisterAppImport {
 	}//end run()
 
 	/**
-	 * The importer's answer as an array.
+	 * The importer's answer as an array: a test double or an older importer
+	 * may answer nothing, and callers read an array.
 	 *
-	 * A test double or an older importer may answer nothing; callers read an array.
+	 * @param mixed $result The importer's answer.
 	 *
-	 * @param mixed $result What the importer answered.
-	 *
-	 * @return array The answer, or an empty array when it was not one.
+	 * @return array The answer, or an empty array when it is not one.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-003
 	 */

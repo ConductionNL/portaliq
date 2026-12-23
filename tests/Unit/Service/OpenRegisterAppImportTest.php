@@ -83,9 +83,9 @@ namespace OCA\Portaliq\Tests\Unit\Service {
 			$this->assertSame(['appId' => 'portaliq', 'version' => '1.2.3', 'force' => false], $importer->seen);
 		}
 
-		public function testAnImporterThatAnswersNothingReadsAsAnEmptyArray(): void {
+		public function testANonArrayAnswerBecomesAnEmptyArray(): void {
 			$importer = new class {
-				public function importFromApp(string $appId, array $data, string $version, bool $force = false): mixed {
+				public function importFromApp(string $appId, array $data, string $version, bool $force = false): ?array {
 					return null;
 				}
 			};

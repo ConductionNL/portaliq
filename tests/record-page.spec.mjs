@@ -913,3 +913,44 @@ test('a kpi card says "1 dag" and "1 minuut", and "5 dagen" beside it', async ()
 	assert.doesNotMatch(cards[0], /dagen|\[object Object\]/)
 	assert.match(cards[1], />4<\/span>\s*<span class="pq-kpi__unit">keer<\/span>/)
 })
+
+// Boards conduction/PtTickets and PtTicket: "Nieuw ticket" (a create action of
+// the list's own register and schema) stands with the list, never on the open
+// ticket; a write bound to the open record, or a create of another schema,
+// stays on the record.
+test('a create of the list schema stands with the list, not on the open record', async () => {
+	const { addsToTheList } =
+		await import('../src/site/pages/collections/pageBlocks.js')
+	const list = {
+		id: 'clientRequests',
+		register: 'client-management',
+		schema: 'ticket',
+	}
+	const create = (action, block = {}) => ({ kind: 'action', action, block })
+	const newTicket = {
+		id: 'createRequest',
+		type: 'create',
+		register: 'client-management',
+		schema: 'ticket',
+	}
+
+	assert.equal(addsToTheList(create(newTicket), list), true)
+	assert.equal(addsToTheList(create(newTicket, { withRecord: true }), list), false)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, schema: 'complaint' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, register: 'other' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, type: 'update' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList({ kind: 'cta', action: newTicket, block: {} }, list),
+		false,
+	)
+	assert.equal(addsToTheList(create(newTicket), null), false)
+})

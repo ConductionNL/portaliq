@@ -340,5 +340,5 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <style>:root{--nldesign-emblem-grey-url:url("<?php p($themeEmblemGreyUrl); ?>")}</style>
     <?php } ?>
     <?php if ($themeEmblemInverseUrl !== '') { ?>
-    <style>:root{--nldesign-emblem-inverse-url:url("<?php p($themeEmblemInverseUrl); ?>");--pq-signin-lockup-emblem-inline-size:calc(var(--nldesign-website-signin-lockup-block-size, 40px) * 0.866)}</style>
+    <style>:root{--nldesign-emblem-inverse-url:url("<?php p($themeEmblemInverseUrl); ?>")}</style>
     <?php } ?>

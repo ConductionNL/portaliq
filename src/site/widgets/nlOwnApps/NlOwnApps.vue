@@ -16,10 +16,13 @@
 <template>
 	<div
 		class="nl-own-apps"
-		:class="{ 'nl-own-apps--card': display === 'card' }"
+		:class="{
+			'nl-own-apps--card': display === 'card',
+			'nl-own-apps--grid': display === 'grid',
+		}"
 		data-testid="nl-own-apps">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
-		<template v-else-if="display === 'card'">
+		<template v-else-if="display === 'card' || display === 'grid'">
 			<!-- Board conduction/PtHome "Je omgeving": the heading with the
 			     environment's line under it and one link beside it, then per
 			     app a mark, its name and use, its version and its state. -->
@@ -29,7 +32,7 @@
 						{{ label }}
 					</h2>
 					<p
-						v-if="ledeText"
+						v-if="ledeText && display === 'card'"
 						class="pq-apps__lede"
 						data-testid="nl-own-apps-lede">
 						{{ ledeText }}
@@ -44,7 +47,12 @@
 					>{{ headLink.label }}</a
 				>
 			</div>
-			<ul v-if="items.length > 0" class="pq-apps pq-apps--card">
+			<!-- Board commonground/PtStart "Apps": the apps as tiles, a mark
+			     over each name, four in a row, the line under them. -->
+			<ul
+				v-if="items.length > 0"
+				class="pq-apps"
+				:class="display === 'grid' ? 'pq-apps--grid' : 'pq-apps--card'">
 				<li
 					v-for="item in items"
 					:key="item.key"
@@ -53,19 +61,24 @@
 					<span class="pq-apps__mark" aria-hidden="true">{{
 						markOf(item.name)
 					}}</span>
-					<span class="pq-apps__words">
-						<span class="pq-apps__name">{{ item.name }}</span>
-						<span v-if="item.usage" class="pq-apps__use">{{
-							item.usage
-						}}</span>
-					</span>
-					<span v-if="item.installed" class="pq-apps__installed">{{
-						`v${item.installed}`
+					<span v-if="display === 'grid'" class="pq-apps__name">{{
+						item.name
 					}}</span>
-					<DataBadge
-						v-if="item.state"
-						:text="item.state"
-						:state="item.tone" />
+					<template v-else>
+						<span class="pq-apps__words">
+							<span class="pq-apps__name">{{ item.name }}</span>
+							<span v-if="item.usage" class="pq-apps__use">{{
+								item.usage
+							}}</span>
+						</span>
+						<span v-if="item.installed" class="pq-apps__installed">{{
+							`v${item.installed}`
+						}}</span>
+						<DataBadge
+							v-if="item.state"
+							:text="item.state"
+							:state="item.tone" />
+					</template>
 				</li>
 			</ul>
 			<!-- The card keeps its frame and heading without apps and says
@@ -80,11 +93,19 @@
 						: emptyText || tr('There is nothing to show here yet.')
 				}}
 			</p>
+			<p
+				v-if="ledeText && display === 'grid' && items.length > 0"
+				class="pq-apps__lede pq-apps__lede--under"
+				data-testid="nl-own-apps-lede">
+				{{ ledeText }}
+			</p>
 		</template>
 		<template v-else-if="items.length > 0">
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
+			<WidgetHeading
+				:label="label"
+				:link="link"
+				:language="language"
+				@navigate="$emit('navigate', $event)" />
 			<ul class="pq-apps">
 				<li
 					v-for="item in items"
@@ -126,6 +147,7 @@
 <script>
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import WidgetHeading from '../WidgetHeading.vue'
 import { textLanguage } from '../../../shared/readingLanguage.js'
 import { longDate } from '../../components/mijn/dates.js'
 import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
@@ -149,14 +171,14 @@ import '@utrecht/paragraph-css/dist/index.css'
 export default {
 	name: 'NlOwnApps',
 
-	components: { DataBadge, SignInPrompt },
+	components: { DataBadge, SignInPrompt, WidgetHeading },
 
 	mixins: [ownRows],
 
 	props: {
 		/** The row field that lists the installed apps. */
 		appsField: { type: String, default: 'apps' },
-		/** `card` draws the block as board conduction/PtHome "Je omgeving"; '' as a plain list. */
+		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"); '' as a plain list. */
 		display: { type: String, default: '' },
 		/** The line under the heading, `{field}` from the environment row: one text or `{nl, en}`. */
 		lede: { type: [String, Object], default: '' },
@@ -319,8 +341,21 @@ export default {
 	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
 }
 
+/* The head link takes the shared head-link tokens, like WidgetHeading. */
 .pq-apps__link {
-	font-size: 0.875rem;
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-head-link-font-weight, inherit);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-apps__link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-apps--card .pq-apps__row {
@@ -368,6 +403,42 @@ export default {
 
 .pq-apps__empty {
 	margin-block: 0.75rem 0;
+}
+
+.pq-apps--grid {
+	display: grid;
+	grid-template-columns: repeat(
+		var(--nldesign-website-own-apps-grid-columns, 4),
+		minmax(0, 1fr)
+	);
+	row-gap: var(--nldesign-website-own-apps-grid-row-gap, 0.75rem);
+	column-gap: var(--nldesign-website-own-apps-grid-column-gap, 0.5rem);
+	padding-block-start: 0.75rem;
+}
+
+.pq-apps--grid .pq-apps__row {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0.375rem;
+	padding-block: 0;
+	border-block-end: 0;
+	text-align: center;
+}
+
+.pq-apps--grid .pq-apps__name {
+	flex: none;
+	font-size: var(--nldesign-website-own-apps-grid-name-font-size, 0.75rem);
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.nl-own-apps--grid .pq-apps__head {
+	padding-block-end: 0;
+	border-block-end: 0;
+}
+
+.pq-apps__lede--under {
+	margin-block-start: 0.75rem;
 }
 
 .pq-apps__installed {

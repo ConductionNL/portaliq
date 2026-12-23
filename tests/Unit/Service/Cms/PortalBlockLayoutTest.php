@@ -210,6 +210,36 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayOpenOnARow()
 
 	/**
+	 * A detail block keeps its own words per value (board conduction/PtTicket
+	 * reads the priority as 'P2, verstoring zonder uitval'); a steps block
+	 * does not take them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+	 */
+	public function testADetailEntryMayNameItsOwnWordsPerValue(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'        => 'detail',
+					'collection'  => 'clientRequests',
+					'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval', 'low' => ' '], 'bad field' => ['a' => 'b']],
+				],
+				['type' => 'steps', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2']], 'order' => 1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', 'collection' => 'clientRequests', 'valueLabels' => ['priority' => ['high' => 'P2, verstoring zonder uitval']]],
+				['type' => 'steps', 'collection' => 'clientRequests', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayNameItsOwnWordsPerValue()
+
+	/**
 	 * A cases block's open-only filter is kept as a boolean, on cases only.
 	 *
 	 * @return void
@@ -280,6 +310,24 @@ class PortalBlockLayoutTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testATasksEntryMayDrawAsAChecklist()
+
+	/**
+	 * A messages block may read as a conversation; the display is kept on a
+	 * messages block only (board conduction/PtTicket).
+	 *
+	 * @return void
+	 */
+	public function testAMessagesEntryMayReadAsAConversation(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'messages', 'collection' => 'clientRequests', 'display' => 'conversation'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'display' => 'conversation', 'order' => 1],
+			],
+		);
+
+		$this->assertSame(expected: 'conversation', actual: ($layout[0]['display'] ?? null));
+		$this->assertArrayNotHasKey(key: 'display', array: $layout[1]);
+	}//end testAMessagesEntryMayReadAsAConversation()
 
 	/**
 	 * A block may stand without its heading, a tasks block's highlight button
