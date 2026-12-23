@@ -4781,6 +4781,8 @@ keys SHALL draw every step, as before.
 - WHEN a resident opens a case
 - THEN every step of the case type is drawn, without a count line
 
+@e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard draws every step, without a count line' (node)
+
 ### Requirement: A record card's head takes the set's head type
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), the head's status badge, title line height,
 intro type and titles width SHALL follow the `--nldesign-website-record-head-*` tokens, whose defaults are 13px/500
@@ -4949,6 +4951,8 @@ type `omit` SHALL be dropped. A detail block without `omit` SHALL show every fie
 - GIVEN zuiddrecht's portal, whose layout sets no `omit`
 - WHEN a resident opens a case
 - THEN the detail block shows every field, as before
+
+@e2e exclude covered by tests/other-portal-layout-defaults.spec.mjs 'Mijn Zuidwaard shows every detail field' (node)
 
 ### Requirement: A note's button in a record card keeps the note's height
 On a record page drawn as cards (`--nldesign-website-record-cards: on`), a note's action button SHALL take
