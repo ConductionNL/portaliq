@@ -1189,6 +1189,7 @@ A `collection`, `kpi` or `calendar` block (per calendar source) MAY declare `rec
 - GIVEN school events for the whole school, for Vera's group and for another group, and a source with `recordGroupsField: 'cohortIds'`
 - WHEN Vera's record is open
 - THEN the school-wide event and her group's event show, the other group's does not
+- @e2e exclude covered by tests/record-page.spec.mjs "group-bound rows show for the record's groups, school-wide rows for everyone" (node)
 
 #### Scenario: Only Vera's report cards show on Vera's page
 - GIVEN `parentReportCards` rows for two children and a block with `recordField: 'learnerRef'`
@@ -1221,6 +1222,7 @@ A `news` block MAY declare `limit` (1 to 20, default 3). The portal MUST show th
 - GIVEN a feed with an item for Vera's school, one for her group and one for another group
 - WHEN Vera's record is open
 - THEN the news block shows the first two
+- @e2e exclude covered by tests/record-page.spec.mjs 'the news block shows the news for this child only' (node)
 
 ### Requirement: A collection block MAY label its rows from a second collection
 
@@ -3968,6 +3970,7 @@ be drawn as before. A field the collection does not project SHALL be dropped fro
 - **GIVEN** planninq's "What you can prepare" block over Wilma Brands' `clientVisits` with `listField: clientPreparation`, `rowsWhen: {field: status, in: [open, in_progress]}` and `limit: 1`
 - **WHEN** her project page renders on the day of the commissioning
 - **THEN** the commissioning row lists "De meterkast is bereikbaar …", "Iemand is thuis …" and the other entries under its title
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'the next visit block shows the open commissioning only, not the visits already made' and 'a dated row lists the entries of its list field' (node)
 
 ### Requirement: A dated row may hand a callout to the foot of its block
 
@@ -4231,6 +4234,7 @@ Without the list, or without the resident's choices, the page MUST show no card.
 - **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Je past dit aan bij je berichten."
 - **AND** once an app on Mijn Zuidwaard sends news and she has not opted in, the line also says "Nieuws van Zuidwaard staat uit."
 - **AND** the board's SMS sentence is not drawn, since no SMS transport exists
+- @e2e exclude covered by tests/details-notice-summary.spec.mjs 'My details draws the card with the link to the messages page, only when the portal names kinds' and 'the four catalogues word the card; Dutch as the board' and 'the sentences follow the portal order; news only when sent; nothing without choices' (node)
 
 ### Requirement: A portal may draw a collection table as a list
 
