@@ -59,6 +59,7 @@ session SHALL NOT read any other case and SHALL NOT write anything.
 - **GIVEN** a reference link that was already followed
 - **WHEN** it is followed again
 - **THEN** the screen reads "This link is no longer valid."
+- @e2e exclude covered by tests/way-in-link-golden.spec.mjs 'a reference link: the case opened read only, or no longer valid' (node)
 
 ### Requirement: You can accept an invitation (REQ-IWI-004)
 

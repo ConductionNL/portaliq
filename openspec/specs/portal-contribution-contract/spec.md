@@ -4234,6 +4234,7 @@ Without the list, or without the resident's choices, the page MUST show no card.
 - **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Je past dit aan bij je berichten."
 - **AND** once an app on Mijn Zuidwaard sends news and she has not opted in, the line also says "Nieuws van Zuidwaard staat uit."
 - **AND** the board's SMS sentence is not drawn, since no SMS transport exists
+- @e2e exclude covered by tests/details-notice-summary.spec.mjs 'My details draws the card with the link to the messages page, only when the portal names kinds' and 'the four catalogues word the card; Dutch as the board' and 'the sentences follow the portal order; news only when sent; nothing without choices' (node)
 
 ### Requirement: A portal may draw a collection table as a list
 
