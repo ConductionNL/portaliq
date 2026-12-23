@@ -157,6 +157,7 @@
 					:nav="nav"
 					:contributions="contributions"
 					:api="api"
+					:takeTasks="takeTasks"
 					:t="t"
 					:locale="locale"
 					@navigate="$emit('navigate', $event)">
@@ -370,6 +371,8 @@ export default {
 		contributions: { type: Object, default: null },
 		/** The shared portal API bound to the site's bearer. */
 		api: { type: Object, default: null },
+		/** Hands out the overview's tasks read once, started beside the account (or null). */
+		takeTasks: { type: Function, default: null },
 		/** The portal's sign-in routes. */
 		signInRoutes: { type: Array, default: () => [] },
 		/** The doors besides the sign-in buttons, from waysInFrom(). */
