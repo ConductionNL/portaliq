@@ -24,3 +24,8 @@
   on cloud while the contribution did not offer the page (REQ-CDO-006). Guarded by
   `tests/mijn-conduction-site-links.spec.mjs`: no link opens Mijn zaken, every in-site link names a
   page of the site, a shell section or a menu page.
+- [x] 10. A link-list link may name the collections it counts (`count`); signed in, the side menu
+  shows the summed rows as a pill, and no number while a read is missing or failed. The grid hands
+  the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
+  the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
+  conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
