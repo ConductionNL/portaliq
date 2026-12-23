@@ -1630,7 +1630,7 @@ class ContributionController extends Controller implements PortalProtected {
 		// listing itself never widens which ROWS are visible, only what a row
 		// the subject already owns additionally shows.
 		if (($collection['filesDownload'] ?? false) === true) {
-			$object['_files'] = $this->fileReader->listFiles(register: $target['register'], schema: $target['schema'], id: $target['id']);
+			$object['_files'] = $this->filesOf(collection: $collection, target: $target);
 		}
 
 		$object = $this->userNames->row(row: $object, collection: $collection);
@@ -1983,8 +1983,54 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		// A collection that serves only the files shared with the subject
+		// streams nothing else, with the same 404 as a file that is not there.
+		$sharedIds = [];
+		if (($match['collection']['filesShared'] ?? false) === true) {
+			$sharedIds = array_map('strval', array_column($this->filesOf(collection: $match['collection'], target: $target), 'id'));
+		}
+
+		if (($match['collection']['filesShared'] ?? false) === true && in_array($fileId, $sharedIds, true) === false) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
 		return $this->streamOwnedFile(subject: $subject, target: $target, fileId: $fileId);
 	}//end downloadFile()
+
+	/**
+	 * The files a subject sees on an object already proven theirs: every file
+	 * in its folder, or, for a collection that declares `filesShared`, only
+	 * the ones shared with the subject: what they uploaded themselves
+	 * (TAG_FROM_APPLICANT) and what the organisation released. An internal
+	 * file a handler keeps on the same object is never listed.
+	 *
+	 * @param array<string, mixed>                                $collection The collection.
+	 * @param array{register: string, schema: string, id: string} $target     The owned object.
+	 *
+	 * @return array<int, array<string, mixed>> The files' safe metadata.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-collection-may-list-and-serve-only-the-files-shared-with-the-subject
+	 */
+	private function filesOf(array $collection, array $target): array {
+		if (($collection['filesShared'] ?? false) !== true) {
+			return $this->fileReader->listFiles(register: $target['register'], schema: $target['schema'], id: $target['id']);
+		}
+
+		[$register, $schema, $objectId] = [$target['register'], $target['schema'], $target['id']];
+		$files = array_merge(
+			$this->fileReader->listTaggedFiles(register: $register, schema: $schema, id: $objectId, tag: PortalFileWriterInterface::TAG_FROM_APPLICANT),
+			$this->fileReader->listReleasedFiles(register: $register, schema: $schema, id: $objectId)
+		);
+
+		$shared = [];
+		foreach ($files as $file) {
+			$shared[(string)($file['id'] ?? '')] ??= $file;
+		}
+
+		unset($shared['']);
+
+		return array_values($shared);
+	}//end filesOf()
 
 	/**
 	 * Stream a file of an object already proven the subject's, and audit the

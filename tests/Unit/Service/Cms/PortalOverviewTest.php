@@ -489,6 +489,26 @@ class PortalOverviewTest extends TestCase {
 	}//end testAnOverviewThatIsNoListIsEmpty()
 
 	/**
+	 * A value with every map's keys sorted, lists kept in their order.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private function keySorted(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		$sorted = array_map(fn (mixed $item): mixed => $this->keySorted(value: $item), $value);
+		if (array_is_list($sorted) === false) {
+			ksort($sorted);
+		}
+
+		return $sorted;
+	}//end keySorted()
+
+	/**
 	 * The client portals declare their boards' overviews (PtHome, PtStart): every block and
 	 * every figure reaches the site as written, so nothing in the site files is silently dropped.
 	 *
@@ -512,7 +532,8 @@ class PortalOverviewTest extends TestCase {
 			$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
 			$blocks = (new PortalOverview())->project(overview: $raw);
 
-			$this->assertSame(expected: $raw, actual: $blocks, message: $site.': the projection keeps the overview whole');
+			// Whole, not in the same key order: the projection writes a figure's keys in its own order.
+			$this->assertSame(expected: $this->keySorted(value: $raw), actual: $this->keySorted(value: $blocks), message: $site.': the projection keeps the overview whole');
 			$this->assertSame(expected: $types, actual: array_column(array: $blocks, column_key: 'type'), message: $site);
 			$figureLabels = array_column(array: $blocks[1]['figures'], column_key: 'label');
 			$this->assertSame(expected: $labels, actual: $figureLabels, message: $site);
