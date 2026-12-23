@@ -104,6 +104,7 @@ relations to other glossary terms, scoped to a website.
 - **GIVEN** two glossary terms on different websites
 - **WHEN** one declares a relation to the other
 - **THEN** the write is rejected
+- @e2e exclude covered by GlossaryRelationGuardListenerTest::testARelationOffThePortalIsRefused (phpunit)
 
 ### Requirement: Existing content MUST be adopted without loss
 
