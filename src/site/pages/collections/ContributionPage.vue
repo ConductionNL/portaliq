@@ -1934,6 +1934,7 @@ export default {
 		 * Every item of the page, in reading order.
 		 *
 		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
 		 */
 		pageItems() {
 			return this.parts.flatMap((part) => part.items || [])
