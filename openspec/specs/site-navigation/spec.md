@@ -124,6 +124,7 @@ other value, `/` SHALL open the portal's start page as before.
 - **GIVEN** the same portal and a signed-in client
 - **WHEN** they open `/` or follow the logo
 - **THEN** the overview at `/mijn` opens (board conduction/PtHome)
+- @e2e exclude covered by tests/client-portal-chrome.spec.mjs 'mijn-conduction starts in its own area' (node)
 
 #### Scenario: other portals keep their start page
 - **GIVEN** a portal record without `startsInOwnArea`
