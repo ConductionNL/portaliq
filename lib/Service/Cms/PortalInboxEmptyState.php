@@ -101,7 +101,11 @@ class PortalInboxEmptyState {
 	 * @return string The path.
 	 */
 	private function svgPath(mixed $value): string {
-		$path = is_string($value) === true ? substr(trim($value), 0, 2000) : '';
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		$path = substr(trim($value), 0, 2000);
 		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $path) === 1) {
 			return $path;
 		}
