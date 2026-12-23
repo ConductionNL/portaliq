@@ -79,6 +79,7 @@ import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
 import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
+import { metaOf as ownPrepaidHoursMeta } from './nlOwnPrepaidHours/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
@@ -191,6 +192,7 @@ export const metas = {
 	nlOwnApps: ownAppsMeta,
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnUsage: ownUsageMeta,
+	nlOwnPrepaidHours: ownPrepaidHoursMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
 	nlOwnPeople: ownPeopleMeta,

@@ -154,9 +154,9 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page,
 		// each folder its own Documenten page (a /mijn route no contribution
 		// offers falls back to Mijn zaken).
-		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen'])
+		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen', '/documenten/strippenkaarten'])
 		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
-		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices'])
+		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices', 'Strip cards'])
 		const [en] = asideNotesFor(notes, where, 'en')
 		assert.equal(en.title, 'Folders')
 		assert.match(en.text, /^Missing a document\?/)

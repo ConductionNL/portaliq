@@ -2056,6 +2056,13 @@
 										"en": "Invoices"
 									},
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strippenkaarten",
+									"labels": {
+										"en": "Strip cards"
+									},
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -2103,6 +2110,13 @@
 									},
 									"href": "/documenten/facturen",
 									"current": true
+								},
+								{
+									"label": "Strippenkaarten",
+									"labels": {
+										"en": "Strip cards"
+									},
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3137,6 +3151,10 @@
 								{
 									"label": "Facturen",
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3351,6 +3369,10 @@
 								{
 									"label": "Invoices",
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3565,6 +3587,10 @@
 								{
 									"label": "Facturen",
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3689,6 +3715,10 @@
 									"label": "Facturen",
 									"href": "/documenten/facturen",
 									"current": true
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3754,6 +3784,89 @@
 			}
 		},
 		{
+			"route": "/documenten/strippenkaarten",
+			"title": "Strippenkaarten",
+			"summary": "Elke strippenkaart met de uren die over zijn en hoe lang hij geldig is.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-strippenkaarten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Strippenkaarten",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Elke strippenkaart met de uren die over zijn en hoe lang hij geldig is.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten"
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strippenkaarten",
+									"href": "/documenten/strippenkaarten",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-cards",
+						"widgetKey": "nlOwnPrepaidHours",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"app": "shillinq",
+							"collection": "myStripCards",
+							"limit": 20,
+							"empty": "Je hebt nog geen strippenkaart. Vraag er een aan via een ticket."
+						}
+					}
+				]
+			}
+		},
+		{
 			"route": "/documenten/contracten",
 			"title": "Contracts",
 			"summary": "Your running and past contracts, newest first.",
@@ -3811,6 +3924,10 @@
 								{
 									"label": "Invoices",
 									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3935,6 +4052,10 @@
 									"label": "Invoices",
 									"href": "/documenten/facturen",
 									"current": true
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten"
 								}
 							]
 						}
@@ -3994,6 +4115,89 @@
 								"label": "Ask for a document",
 								"href": "/mijn/pipelinq/organisationRequests"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/strippenkaarten",
+			"title": "Strip cards",
+			"summary": "Each strip card with the hours left and how long it is valid.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-strippenkaarten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Strip cards",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Each strip card with the hours left and how long it is valid.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten"
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen"
+								},
+								{
+									"label": "Strip cards",
+									"href": "/documenten/strippenkaarten",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-strippenkaarten-en-cards",
+						"widgetKey": "nlOwnPrepaidHours",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"app": "shillinq",
+							"collection": "myStripCards",
+							"limit": 20,
+							"empty": "You have no strip card yet. Ask for one through a ticket."
 						}
 					}
 				]

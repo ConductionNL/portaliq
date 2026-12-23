@@ -24,3 +24,10 @@
   on cloud while the contribution did not offer the page (REQ-CDO-006). Guarded by
   `tests/mijn-conduction-site-links.spec.mjs`: no link opens Mijn zaken, every in-site link names a
   page of the site, a shell section or a menu page.
+- [x] 10. Strippenkaarten folder (board conduction/PtStripCards): generic block `nlOwnPrepaidHours`
+  (a card per prepaid hour bundle: hours left of bought, a bar of the share used, term, state in
+  words), `/documenten/strippenkaarten` (nl, en) over shillinq `myStripCards`, and the folder in
+  every 'Mappen' card (REQ-CDO-007). Unit tested in `tests/prepaid-hours.spec.mjs`; links guarded by
+  `tests/mijn-conduction-site-links.spec.mjs`.
+- [ ] 11. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
+  exposes the bookings collection (portal-client-strip-cards task 4).

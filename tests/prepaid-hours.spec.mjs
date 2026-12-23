@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The prepaid-hours block (board conduction/PtStripCards): one card per strip
+// card with the hours left of the hours bought, the share used, the term and
+// a state in words.
+//
+// @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import strings from '../src/site/components/mijn/strings.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
+import {
+	hoursText,
+	poolState,
+	prepaidCards,
+} from '../src/site/widgets/nlOwnPrepaidHours/prepaidHours.js'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const NOW = new Date(2026, 11, 23, 12)
+const nl = mijnTranslator(null, 'nl')
+const en = mijnTranslator(null, 'en')
+
+const running = {
+	id: 'p1',
+	poolId: 'SK-2026-014',
+	description: 'Strippenkaart 40 uur',
+	purchasedHours: 40,
+	openingBalanceHours: 14.5,
+	periodStart: '2026-09-01',
+	periodEnd: '2027-09-01',
+}
+
+test('a strip card reads its hours left of the hours bought and the term, in Dutch', () => {
+	const [card] = prepaidCards([running], nl, { locale: 'nl', now: NOW })
+	assert.equal(card.title, 'Strippenkaart 40 uur')
+	assert.equal(card.number, 'SK-2026-014')
+	assert.equal(card.figure, '14,5 uur over van 40')
+	assert.deepEqual(card.badge, { text: 'Loopt', tone: 'success' })
+	assert.equal(card.usedShare, 25.5 / 40)
+	assert.equal(card.usedText, '25,5 uur gebruikt')
+	assert.equal(
+		card.term,
+		'Gekocht op 1 september 2026. Geldig tot 1 september 2027.',
+	)
+})
+
+test('the same card reads in English', () => {
+	const [card] = prepaidCards([running], en, { locale: 'en', now: NOW })
+	assert.equal(card.figure, '14.5 hours left of 40')
+	assert.equal(card.badge.text, 'Valid')
+	assert.equal(
+		card.term,
+		'Bought on 1 September 2026. Valid until 1 September 2027.',
+	)
+})
+
+test('a card with no hour left is used up, one past its term has ended', () => {
+	assert.equal(poolState(0, '2027-01-01', NOW), 'usedUp')
+	assert.equal(poolState(3, '2026-12-22', NOW), 'ended')
+	assert.equal(
+		poolState(3, '2026-12-23', NOW),
+		'running',
+		'the last day still counts',
+	)
+	assert.equal(poolState(3, '', NOW), 'running')
+})
+
+test('running cards come first, then the soonest end; a card without hours bought is left out', () => {
+	const cards = prepaidCards(
+		[
+			{ ...running, id: 'late', periodEnd: '2028-01-01' },
+			{ ...running, id: 'used', openingBalanceHours: 0 },
+			{ ...running, id: 'soon', periodEnd: '2027-02-01' },
+			{ ...running, id: 'none', purchasedHours: null },
+			null,
+		],
+		nl,
+		{ locale: 'nl', now: NOW },
+	)
+	assert.deepEqual(
+		cards.map((card) => card.key),
+		['soon', 'late', 'used'],
+	)
+	assert.equal(cards[2].badge.text, 'Op')
+	assert.equal(cards[2].usedShare, 1)
+})
+
+test('a placement may name other fields, and hours left never exceed hours bought', () => {
+	const [card] = prepaidCards([{ code: 'X1', bought: 10, left: 12 }], en, {
+		locale: 'en',
+		now: NOW,
+		fields: { numberField: 'code', boughtField: 'bought', leftField: 'left' },
+	})
+	assert.equal(card.figure, '10 hours left of 10')
+	assert.equal(card.title, 'X1')
+	assert.equal(card.term, '')
+	assert.equal(prepaidCards(null, en).length, 0)
+	assert.equal(hoursText(2.25, 'nl'), '2,25')
+})
+
+test('every word the block says is in all four languages', () => {
+	const source = readFileSync(
+		join(ROOT, 'src', 'site', 'widgets', 'nlOwnPrepaidHours', 'prepaidHours.js'),
+		'utf8',
+	)
+	const keys = [
+		'Valid',
+		'Used up',
+		'Ended',
+		'Strip card',
+		'Bought on {date}.',
+		'Valid until {date}.',
+		'{left} hours left of {bought}',
+		'{used} hours used',
+	]
+	for (const key of keys) {
+		assert.ok(source.includes(`'${key}'`), `prepaidHours.js says ${key}`)
+		for (const language of ['nl', 'en', 'fr', 'de']) {
+			assert.ok(key in strings[language], `strings.js ${language} has ${key}`)
+		}
+	}
+})

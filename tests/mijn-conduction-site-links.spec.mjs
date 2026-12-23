@@ -124,6 +124,7 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 			'/documenten',
 			'/documenten/contracten',
 			'/documenten/facturen',
+			'/documenten/strippenkaarten',
 		])
 		for (const href of hrefs) {
 			assert.ok(pageRoutes.has(href), `${href} is a page of the site`)
@@ -160,5 +161,27 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 				route,
 			)
 		}
+	}
+})
+
+test('the strip cards folder shows the strip cards of shillinq, in Dutch and English', () => {
+	const pages = site.pages.filter(
+		(page) => page.route === '/documenten/strippenkaarten',
+	)
+	assert.deepEqual(pages.map((page) => page.locale).sort(), ['en', 'nl'])
+	for (const page of pages) {
+		const cards = page.body.widgets.filter(
+			(widget) => widget.widgetKey === 'nlOwnPrepaidHours',
+		)
+		assert.equal(cards.length, 1)
+		assert.equal(cards[0].props.app, 'shillinq')
+		assert.equal(cards[0].props.collection, 'myStripCards')
+		const folders = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlLinkList',
+		)
+		assert.equal(
+			folders.props.links.find((link) => link.current === true).href,
+			'/documenten/strippenkaarten',
+		)
 	}
 })
