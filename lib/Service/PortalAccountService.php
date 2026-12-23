@@ -340,7 +340,8 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			$next[$name] = $value;
 		}
 
-		if ($next === $appClaims) {
+		$data = $this->withClientOrganisation(data: [], account: $account, values: $values);
+		if ($next === $appClaims && $data === []) {
 			return true;
 		}
 
@@ -349,8 +350,35 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			unset($claims[$appId]);
 		}
 
-		return $this->update(account: $account, data: ['claims' => $claims]);
+		$data['claims'] = $claims;
+		return $this->update(account: $account, data: $data);
 	}//end setClaims()
+
+	/**
+	 * The write with the account's own `clientOrganisation` when the claim
+	 * values name one that differs from it: the client team is read by that
+	 * field, so it follows the claim at every sign-in (client-organisation-users).
+	 *
+	 * @param array<string, mixed>       $data    The write so far.
+	 * @param array<string, mixed>       $account The account.
+	 * @param array<string, string|null> $values  The claim values.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+	 */
+	private function withClientOrganisation(array $data, array $account, array $values): array {
+		if (array_key_exists('clientOrganisation', $values) === false) {
+			return $data;
+		}
+
+		$organisation = (string)($values['clientOrganisation'] ?? '');
+		if ($organisation !== (string)($account['clientOrganisation'] ?? '')) {
+			$data['clientOrganisation'] = $organisation;
+		}
+
+		return $data;
+	}//end withClientOrganisation()
 
 	/**
 	 * Withdraw an active account's access: the row becomes `void` with the reason on it.
