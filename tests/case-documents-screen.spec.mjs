@@ -325,3 +325,38 @@ test('site: a document opens through the case route, a failure says so, and an a
 	await screen.methods.onSave.call(vm)
 	assert.equal(vm.notice, 'Niet: adres', "a refusal is the server's sentence")
 })
+
+test('site: a decided case lists the decision letter first under Decision, with its date, before three other documents', async () => {
+	const html = await renderSfc(SITE_CASE, {
+		api: {},
+		t,
+		collection: COLLECTION,
+		row: { id: 'zaak-1' },
+		initialData: {
+			...ANSWER,
+			documents: [
+				{ id: 'brief-1', title: 'Brief een', kind: 'document', date: '2026-08-01' },
+				{ id: 'brief-2', title: 'Brief twee', kind: 'document', date: '2026-08-02' },
+				{ id: 'besluit-1', title: 'Besluitbrief', kind: 'decision', date: '2026-09-01' },
+				{ id: 'brief-3', title: 'Brief drie', kind: 'document', date: '2026-08-03' },
+			],
+		},
+	})
+	const decisionGroup = html.indexOf('pq-case-documents-decisions')
+	const documentsGroup = html.indexOf('pq-case-documents-documents')
+	const letter = html.indexOf('Besluitbrief')
+	assert.ok(decisionGroup > 0 && html.indexOf('>Decision<') > 0, 'a Decision group is drawn')
+	assert.ok(
+		decisionGroup < letter && letter < documentsGroup,
+		'the decision letter sits in the Decision group, above the documents',
+	)
+	assert.ok(
+		html.indexOf('Brief een') > documentsGroup && html.indexOf('Brief drie') > documentsGroup,
+		'the other documents follow under Documents',
+	)
+	assert.match(
+		html.slice(letter, documentsGroup),
+		/1 september 2026/,
+		'the decision date is part of the letter line',
+	)
+})
