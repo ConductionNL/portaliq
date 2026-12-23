@@ -625,6 +625,7 @@ class PortalBlockNotesTest extends TestCase {
 										'en'    => ['monthly' => 'monthly', 'deeper' => ['x' => 'y']],
 										'de'    => ['list'],
 										'fr'    => [],
+										'nl'    => ['bad key' => 'x'],
 									],
 								],
 								'not an entry',
