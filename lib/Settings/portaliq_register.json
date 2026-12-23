@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.237.0"
+        "version": "0.238.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.237.0",
+                "version": "0.238.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.120.0",
+                "version": "0.121.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4973,7 +4973,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. An `inbox` block takes `display` `list` (title and day) or `senders` (the sender's initials, sender and day, subject and first line, board conduction/PtHome). A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `sum` adds it up, shown with `decimals` and a `prefix` (\"€ 4.840\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. An `inbox` block takes `display` `list` (title and day) or `senders` (the sender's initials, sender and day, subject and first line, board conduction/PtHome). A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `noteFrom` filled from the row the value comes from (`{field}`, `{field:time}`, `{field:day}`; the plain note stands when a placeholder has no value; `{against}` and `{left}` come from `against`, a second source the figure is measured against), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `sum` adds it up, shown with `decimals` and a `prefix` (\"€ 4.840\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). `format: bytes` writes a field's number as kB, MB, GB or TB (\"1,84 TB\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -5160,8 +5160,22 @@
                                                         "below": {"type": "number", "title": "Below", "description": "The number the rule stops at, exclusive."},
                                                         "state": {"type": "string", "maxLength": 80, "title": "State", "description": "The state while the rule holds, such as Bijna vol or {value} actief."},
                                                         "states": {"type": "object", "title": "States", "description": "The state per language."},
-                                                        "tone": {"type": "string", "enum": ["ok", "info", "warn", "bad"], "title": "Tone", "description": "The colour of the chip: ok, info, warn or bad."}
+                                                        "tone": {"type": "string", "enum": ["ok", "info", "warn", "bad"], "title": "Tone", "description": "The colour of the chip: ok, info, warn or bad."},
+                                                        "share": {"type": "boolean", "title": "Share", "description": "When true, from and below hold the figure's number as a percentage of what the figure is measured against (its against source), such as 90 for Bijna vol."}
                                                     }
+                                                }
+                                            },
+                                            "against": {
+                                                "title": "Measured against",
+                                                "description": "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.",
+                                                "type": "object",
+                                                "properties": {
+                                                    "app": {"type": "string", "maxLength": 80, "title": "App", "description": "The app whose collection holds the value."},
+                                                    "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "The collection that holds the value."},
+                                                    "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "The field that holds the value."},
+                                                    "aggregate": {"type": "string", "enum": ["mean", "sum"], "title": "Aggregate", "description": "Fold the matching rows: mean or sum."},
+                                                    "format": {"type": "string", "enum": ["bytes"], "title": "Format", "description": "Write the value as kB, MB, GB or TB."},
+                                                    "where": {"type": "object", "title": "Where", "description": "Keep only rows whose field is one of the in values."}
                                                 }
                                             },
                                             "source": {
