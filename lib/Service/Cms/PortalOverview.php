@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\HeadLink;
+
 /**
  * Holds a portal's declared overview to a fixed shape.
  *
@@ -70,6 +72,7 @@ class PortalOverview {
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
+		'inbox'      => ['list', 'senders'],
 	];
 
 	/**
@@ -167,7 +170,12 @@ class PortalOverview {
 			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
 			'figures' => $this->figures->onBlock(one: $one, block: $block),
 			// The line over the greeting, instead of today's date (board conduction/PtHome).
-			'greeting' => [...$one, ...$this->figures->wording(entry: $block, field: 'eyebrow')],
+			'greeting' => [
+				...$one,
+				...$this->figures->wording(entry: $block, field: 'eyebrow'),
+				// The status line said from the client's rows (board conduction/PtHome).
+				...(new PortalOverviewStatusLine(figures: $this->figures))->project(block: $block),
+			],
 			default   => $one,
 		};
 	}//end block()
@@ -275,7 +283,11 @@ class PortalOverview {
 		}
 
 		$display = (string) ($block['display'] ?? '');
-		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+		return [
+			...$this->rowsOf(block: $block, display: $display),
+			...$this->where(block: $block, type: $type),
+			...(new HeadLink())->keys(block: $block),
+		];
 	}//end collectionKeys()
 
 	/**

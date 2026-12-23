@@ -3865,12 +3865,104 @@ A record head MAY say `back: false`: the open record then draws no way back of t
 `blockLayout` MAY say `withdraw: false`: the case screen then draws no withdraw button, while its
 questions, fields and a withdrawn or closed state stay. Only a boolean `false` changes either; a
 portal that says neither draws both buttons as before.
+A record head MAY say `hint: false`: the page's list then draws no "Open een naam om alles daarover
+te zien." hint, where the board draws none (board conduction/PtTicket). Only a boolean `false` drops it.
 
 #### Scenario: The ministrys case page as board rijkshuisstijl/PtCase names the trail
 - **GIVEN** portal `mijnoverheid-voorbeeld` names the trail Overzicht > Lopende zaken with `trailCurrent` "{identifier}", `back: false`, and its `citizenCase` block `withdraw: false`
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
 - **AND** "Uw rechten" still says she can withdraw her request
+
+#### Scenario: Mijn Conduction's ticket list draws no hint
+- **GIVEN** portal `mijn-conduction` names a head for `clientRequests` with `hint: false`
+- **WHEN** a client contact opens Tickets with more than one ticket
+- **THEN** no "Open een naam om alles daarover te zien." stands over the list
+- **AND** a portal whose head says nothing about `hint` keeps the hint
+
+### Requirement: A record head may show several chips over the title
+
+A record head MAY name `badgeFields`, up to four record fields besides `badgeField`; each field with a
+value draws one chip over the title, `badgeField` first, repeats left out. `badgeLabels` MAY give the
+portal's word per value of a badge field, `{field: {value: label}}`, where a label is a text or a text
+per language tag (the page language, else the first given). A value without a word shows as it is; a
+field without a value draws no chip. A head that names neither keeps its one `badgeField` chip.
+
+#### Scenario: An open ticket on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` names `badgeFields` status, priority and category for `clientRequests`, with words for status and priority
+- **WHEN** a client contact opens ticket T-2026-0412 with status `in_progress`, priority `high` and category `Pipelinq`
+- **THEN** the chips "In behandeling", "P2" and "Pipelinq" stand over the ticket's title
+- **AND** in English the first chip reads "In progress"
+
+### Requirement: A portal may list a record's conversation oldest first
+
+An entry of `blockLayout` for a `messages` block MAY say `oldestFirst: true`: the messages about the
+open record then read oldest first, so the conversation runs from top to bottom with the reply form
+under it (board conduction/PtTicket). Undated messages stay last. Only a boolean `true` changes it; a
+messages block without it keeps the newest message on top.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction reads from top to bottom
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `oldestFirst: true`
+- **WHEN** a client contact opens ticket T-2026-0871 with her description of 9 December and two answers after it
+- **THEN** her description stands first and the latest answer last, just over "Je antwoord"
+- **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
+
+### Requirement: A portal may draw a record's timeline as a lifecycle
+
+An entry of `blockLayout` for a `timeline` block MAY say `oldestFirst: true`, MAY name the steps
+still to come (`upcoming`, at most twelve `{label, labels?}`) and MAY word what stands where their
+moment would (`notYet`, per language in `notYets`). What happened then reads oldest first, each
+step marked done and the newest marked as the current one (`aria-current="step"`), followed by every
+upcoming step whose words are not already among the entries, marked as still to come with the
+not-yet word (board conduction/PtTicket 'Tijdlijn'). The marks take the tokens
+`--nldesign-website-timeline-done-color`, `-current-color`, `-upcoming-color` and
+`-upcoming-text-color`. A timeline block without these keys draws newest first as before.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction shows where it stands
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` timeline block with `oldestFirst: true`, upcoming steps "Oplossing" and "Gesloten" and `notYet` "nog niet"
+- **WHEN** a client contact opens ticket T-2026-0871, received on 9 December and now waiting for her answer
+- **THEN** "Ontvangen" stands first and "Wacht op jou" last of what happened, marked as the current step
+- **AND** "Oplossing" and "Gesloten" follow with "nog niet" in place of a moment
+- **AND** a portal that says nothing about these keys lists the newest status first
+
+### Requirement: A messages block may read as a conversation
+
+An entry of `blockLayout` for a `messages` block MAY say `display: "conversation"`: each message
+then stands as its own card, with a mark of the sender's initials beside it, the sender's name in
+bold, the sender's organisation after it when the app gives one (`senderOrganisation`), and the
+moment on the right as a conversation reads it ("9 dec, 11:20"; today and yesterday as that day's
+word with the time, "Gisteren, 16:12"; the year only when it is not this year). The resident's own
+message names the resident when the app gives a `senderName`, else "U"; another message without
+one names "De organisatie". The mark is round unless the portal gives its shape as the token
+`--nldesign-website-messages-mark-shape`; the resident's own mark is muted. Below 480px the marks
+are left out. A messages block without the display keeps the "U schreef" lines.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
+- **AND** pipelinq answers the opening message with `senderName` "Fatima el Idrissi" and an answer with `senderName` "Jules Bakker"
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** the first card reads "Fatima el Idrissi" with the mark "FI" and "9 dec, 11:20"
+- **AND** the answer reads "Jules Bakker" with the mark "JB"
+- **AND** a portal without the display still reads "U schreef" and "De organisatie schreef"
+
+### Requirement: A conversation shows the app's system lines between the messages
+
+A messages provider MAY return an entry with `kind: "system"`: something that happened on the
+record, not a message ("Toegewezen aan Jules Bakker, prioriteit P2"). The server keeps it with
+`system: true`, never as the resident's, counted as read, and with `tone: "attention"` when the app
+says so (any other tone reads as none). A messages block with `display: "conversation"` draws it in
+moment order as a line without a card or a sender: a small mark in the portal's link colour (token
+`--nldesign-website-messages-system-color`), the text, and the moment. A line with the attention
+tone draws its mark in `--nldesign-website-messages-system-attention-color` and its text in bold.
+Another messages block draws only the text and the date. An app that sends no system entries
+changes nothing.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
+- **AND** pipelinq answers a system entry "Toegewezen aan Jules Bakker, prioriteit P2" and an attention entry "Wacht op jou. De afspraakklok staat stil."
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** both read as lines between the cards in moment order, without a sender
+- **AND** the waiting line has the attention mark
 
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
@@ -3967,6 +4059,16 @@ no such call to action (a record read under a mandate) SHALL draw no head button
 #### Scenario: Under a mandate
 - **GIVEN** a case read under a mandate, whose page offers no write
 - **THEN** the head draws no buttons
+
+#### Scenario: An action attached to the open record runs from the head
+- **GIVEN** portal `mijn-conduction`'s `clientRequests` head carries "Zet op opgelost" on `resolveRequest`, an action pipelinq attaches to its own `clientRequests` collection (`attachTo`) with `rowWhen` status in progress or waiting for the client
+- **WHEN** Fatima el Idrissi opens T-2026-0871, which waits for her
+- **THEN** "Zet op opgelost" stands beside the ticket's title as a secondary button, and the ticket's details draw no second "Zet op opgelost" under them
+- **WHEN** she presses it and confirms
+- **THEN** the site forwards it through the row-action route with `actionApp` pipelinq, so the server proves the ticket is her organisation's before pipelinq hears of it
+- **GIVEN** a resolved ticket
+- **THEN** the head draws no "Zet op opgelost"
+- @e2e exclude covered by tests/record-head.spec.mjs 'an action attached to the open record runs from the head and leaves the detail card' and tests/row-action.spec.mjs 'an action attached to the collection forwards with the app that answers it' (node)
 
 ### Requirement: A collection block may show only the rows whose field holds one of its values
 
@@ -5283,6 +5385,14 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
 - **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'mijn-conduction fills the first response line from this month\'s tickets' (node)
+
+#### Scenario: A resolution time with nothing measured this month
+
+- **GIVEN** mijn-conduction's "Je afspraken" line `Oplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}`
+- **AND** no ticket of priority high was resolved this month
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
 ## Non-Functional Requirements
 

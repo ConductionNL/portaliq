@@ -37,6 +37,11 @@
 				<dd
 					v-if="figure.state"
 					class="pq-figures__state"
+					:class="
+						figure.stateTone
+							? `pq-figures__state--${figure.stateTone}`
+							: null
+					"
 					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
@@ -172,9 +177,10 @@ export default {
 }
 
 .pq-figures__figure {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-content: start;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	align-items: flex-start;
 	gap: var(
 			--nldesign-website-account-figure-row-gap,
 			var(--utrecht-space-row-2xs, 0.25rem)
@@ -252,23 +258,30 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
 
-/* Label and state chip share the first row; value and note run across. */
+/* Label and state chip share the first row; value and note run across.
+   When the card is too narrow for both (two cards a row at 390 px), the
+   chip wraps under the label instead of covering it. */
 .pq-figures__label {
-	grid-column: 1;
-	grid-row: 1;
+	flex: 1 0 auto;
+	order: 0;
+	margin: 0;
 }
 
 .pq-figures__value,
 .pq-figures__note {
-	grid-column: 1 / -1;
+	flex: 0 0 100%;
+	order: 2;
+}
+
+.pq-figures__note {
+	order: 3;
 }
 
 .pq-figures__state {
 	display: inline-flex;
-	grid-column: 2;
-	grid-row: 1;
+	flex: none;
+	order: 1;
 	align-items: center;
-	align-self: start;
 	gap: 6px;
 	margin: 0;
 	padding: var(--nldesign-website-account-figure-state-padding, 2px 10px 2px 8px);
@@ -284,6 +297,40 @@ export default {
 	);
 	font-weight: 600;
 	white-space: nowrap;
+}
+
+/* A state that follows the value (stateRules) takes its rule's tone. */
+.pq-figures__state--ok {
+	background: var(--nldesign-website-account-figure-state-ok-background, #e8f5ec);
+	color: var(--nldesign-website-account-figure-state-ok-color, #1a7f37);
+}
+
+.pq-figures__state--info {
+	background: var(
+		--nldesign-website-account-figure-state-info-background,
+		#ebf8fd
+	);
+	color: var(--nldesign-website-account-figure-state-info-color, #006b99);
+}
+
+.pq-figures__state--warn {
+	background: var(
+		--nldesign-website-account-figure-state-warn-background,
+		#fff4e5
+	);
+	color: var(--nldesign-website-account-figure-state-warn-color, #9a3412);
+}
+
+.pq-figures__state--bad {
+	background: var(--nldesign-website-account-figure-state-bad-background, #fdecec);
+	color: var(--nldesign-website-account-figure-state-bad-color, #b42318);
+}
+
+.pq-figures__state--ok::before,
+.pq-figures__state--info::before,
+.pq-figures__state--warn::before,
+.pq-figures__state--bad::before {
+	background: currentcolor;
 }
 
 /* The house mark before the state: a small pointy-top hexagon. */

@@ -110,12 +110,17 @@ class PortalOverviewFigures {
 				...$this->wordings(figure: $figure),
 			];
 
+			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
+			if ($rules !== []) {
+				$one['stateRules'] = $rules;
+			}
+
 			$source = $this->source(source: ($figure['source'] ?? null));
 			if ($source !== null) {
 				$one['source'] = $source;
 			}
 
-			$out[] = $one;
+			$out[] = [...$one, ...(new PortalFigureAgainst())->project(figures: $this, figure: $figure)];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -166,8 +171,10 @@ class PortalOverviewFigures {
 	 * @param mixed $source The figure's `source`.
 	 *
 	 * @return array<string, mixed>|null The source.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
-	private function source(mixed $source): ?array {
+	public function source(mixed $source): ?array {
 		if (is_array($source) === false) {
 			return null;
 		}

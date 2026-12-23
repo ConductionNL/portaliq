@@ -74,7 +74,8 @@ final class PortalBlockLayoutTyped {
 	 * What only one block type takes: a cases block's open-only filter, kept
 	 * only as a real boolean, a tasks block's `drafts` (it also lists the
 	 * resident's unfinished forms), kept only as true, and a detail block's
-	 * `opensRow` (the row it shows before the resident picks one).
+	 * `opensRow` (the row it shows before the resident picks one) and its own
+	 * words per value (`valueLabels`, board conduction/PtTicket 'P2').
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
@@ -111,7 +112,8 @@ final class PortalBlockLayoutTyped {
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
 				$this->omitted(omit: ($entry['omit'] ?? null)),
-				(new PortalBlockLayoutFacts())->forEntry(entry: $entry)
+				(new PortalBlockLayoutFacts())->forEntry(entry: $entry),
+				(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry)
 			);
 		}
 
@@ -164,6 +166,11 @@ final class PortalBlockLayoutTyped {
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
 			return $this->collectionTable(entry: $entry);
+		}
+
+		// A record's history: a messages block's conversation, a timeline block's lifecycle.
+		if ($type === 'messages' || $type === 'timeline') {
+			return (new PortalBlockLayoutHistory(text: $this->text, labels: $this->labels))->forEntry(entry: $entry, type: $type);
 		}
 
 		if ($type !== 'action') {
@@ -286,29 +293,9 @@ final class PortalBlockLayoutTyped {
 			(new PortalBlockLayoutPaging())->forEntry(entry: $entry),
 			(new PortalBlockLayoutFoot())->forEntry(entry: $entry),
 			(new PortalBlockLayoutValueLabels())->forEntry(entry: $entry),
-			$this->pickedColumns(columns: ($entry['columns'] ?? null))
+			(new PortalBlockLayoutColumns())->forEntry(entry: $entry)
 		);
 	}//end collectionTable()
-
-	/**
-	 * The collection's columns a collection table draws, in this order
-	 * (`columns`, board conduction/PtTickets): field names only, each once,
-	 * at most twenty.
-	 *
-	 * @param mixed $columns The list as stored.
-	 *
-	 * @return array<string, array<int, string>> The columns, or empty.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
-	 */
-	private function pickedColumns(mixed $columns): array {
-		$names = $this->omitted(omit: $columns);
-		if ($names === []) {
-			return [];
-		}
-
-		return ['columns' => $names['omit']];
-	}//end pickedColumns()
 
 	/**
 	 * The fields a detail block leaves out (`omit`): field names only, each

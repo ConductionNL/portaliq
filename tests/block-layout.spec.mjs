@@ -533,6 +533,27 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
 
+test('a messages block may read as a conversation (board conduction/PtTicket)', () => {
+	const page = withBlockLayout(
+		{
+			id: 'ticket',
+			blocks: [
+				{ type: 'messages', collection: 'clientRequests' },
+				{ type: 'tasks', collection: 'vragenAanU' },
+			],
+		},
+		[
+			{ type: 'messages', collection: 'clientRequests', display: 'conversation', oldestFirst: true },
+			{ type: 'tasks', collection: 'vragenAanU', display: 'conversation' },
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, 'conversation')
+	assert.equal(page.blocks[0].oldestFirst, true)
+	assert.equal(page.blocks[1].display, undefined, 'conversation is a messages display only')
+})
+
 // board rijkshuisstijl/PtOverview draws the to-do card under the greeting
 // without a heading, its button white with an edge.
 test('a block may stand without its heading and a highlight button may be the secondary one', () => {
@@ -733,6 +754,12 @@ test('a portal keeps a messages block reply form open, with its own label per la
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
 	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// The conversation may read oldest first; only a boolean true says so.
+	assert.equal(nl.oldestFirst, undefined)
+	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(oldest.oldestFirst, true)
+	const notOldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(notOldest.oldestFirst, undefined)
 	// Only a boolean true opens it; without an entry the app's own label stays.
 	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(loose.askOpen, undefined)
@@ -753,6 +780,34 @@ test('mijn-conduction keeps the ticket reply form open under the conversation', 
 	assert.ok(entry, 'a messages entry on organisationRequests')
 	assert.equal(entry.askOpen, true)
 	assert.equal(entry.askLabel, 'Je antwoord')
+	// The reply field carries the board's placeholder (conduction/PtTicket).
+	assert.match(entry.askForm.fields.description.placeholder, /^Schrijf je antwoord\./)
+	assert.ok(entry.askForm.fields.description.placeholders.en)
+})
+
+test('a messages block reply form takes the portal words per field and language', () => {
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest' }],
+	}
+	const layout = [
+		{
+			type: 'messages',
+			collection: 'clientRequests',
+			askForm: { fields: { description: { placeholder: 'Schrijf je antwoord.', placeholders: { en: 'Write your answer.' } } } },
+		},
+	]
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].askForm.fields.description.placeholder, 'Schrijf je antwoord.')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askForm.fields.description.placeholder, 'Write your answer.')
+	// Without words there is no form; another block type does not take it.
+	assert.equal(withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askForm: { fields: {} } }], 'pipelinq', 'nl').blocks[0].askForm, undefined)
+	const other = withBlockLayout(
+		{ id: 'x', blocks: [{ type: 'detail', collection: 'clientRequests' }] },
+		[{ type: 'detail', collection: 'clientRequests', askForm: layout[0].askForm }],
+		'pipelinq',
+		'nl',
+	).blocks[0]
+	assert.equal(other.askForm, undefined)
 })
 
 test('a table block picks the collection columns it names, in its order', () => {
@@ -861,4 +916,30 @@ test('a layout entry carries its words per value onto the table block', () => {
 	const layout = [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { urgent: 'P1' } } }]
 	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
 	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { urgent: 'P1' } })
+})
+
+test('a detail block carries its own words per value onto the card', async () => {
+	const { fieldValueLabels } = await import('../src/site/components/collections/cells.js')
+	const page = { id: 'organisationRequests', blocks: [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests' }] }
+	const layout = [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { high: 'P2, verstoring zonder uitval', low: ' ' } } }]
+	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
+	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { high: 'P2, verstoring zonder uitval' } })
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const worded = valueLabelsWorded(collection, laid.blocks[0].valueLabels)
+	assert.equal(fieldValueLabels(worded, 'priority').high, 'P2, verstoring zonder uitval')
+	assert.equal(fieldValueLabels(worded, 'priority').normal, 'Normaal')
+	assert.equal(fieldValueLabels(collection, 'priority').high, 'Hoog')
+})
+
+test('a table filter offers the block\'s own words per value', async () => {
+	const { filterChoices } = await import('../src/site/lib/tableFilters.js')
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const rows = [{ priority: 'normal' }, { priority: 'high' }]
+	const worded = valueLabelsWorded(collection, { priority: { high: 'P2', normal: 'P3' } })
+	assert.deepEqual(filterChoices({ field: 'priority' }, { rows, collection: worded, locale: 'nl' }), [
+		{ value: 'high', text: 'P2' },
+		{ value: 'normal', text: 'P3' },
+	])
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /filterChoicesOf\(item, filter\) \{\s*return filterChoices\(filter, \{\s*rows: this\.rowsOf\(item\),\s*collection: valueLabelsWorded\(/)
 })

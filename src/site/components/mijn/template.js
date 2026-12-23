@@ -27,12 +27,12 @@ function intlLocale(locale) {
  * language ("5,2" in Dutch), a mark with one decimal ("6,0"), else its text.
  *
  * @param {unknown} value The field's value.
- * @param {{locale: string, mark?: boolean, month?: boolean}} how How it is written: the page language, as a mark with one decimal, or a date as its month and year ("juni 2024").
+ * @param {{locale: string, mark?: boolean, month?: boolean, moment?: boolean}} how How it is written: the page language, as a mark with one decimal, a date as its month and year ("juni 2024"), or a date-time as a moment ("9 december, 11:20").
  * @return {string} The words, or '' for no value.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
  */
-function words(value, { locale, mark, month }) {
+function words(value, { locale, mark, month, moment }) {
 	if (isNoValue(value)) {
 		return ''
 	}
@@ -40,7 +40,10 @@ function words(value, { locale, mark, month }) {
 		return numberWords(value, locale, mark)
 	}
 	const text = String(value)
-	return isDateText(text) ? dateWords(text, locale, month) : text
+	if (!isDateText(text)) {
+		return text
+	}
+	return moment ? momentWords(text, locale) : dateWords(text, locale, month)
 }
 
 /**
@@ -94,8 +97,37 @@ function dateWords(text, locale, month) {
 }
 
 /**
+ * A date-time as a moment: day and month in words, the year only when it is
+ * not this year, then the time ("9 december, 11:20"; "9 december 2025,
+ * 11:20"). A date without a time reads as its date.
+ *
+ * @param {string} text An ISO date or date-time.
+ * @param {string} locale The page language.
+ * @param {Date} [now] The present (for tests).
+ * @return {string} The moment in words.
+ * @spec openspec/changes/record-head-moment/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-write-a-field-as-a-moment
+ */
+export function momentWords(text, locale, now = new Date()) {
+	if (!/T\d{2}:\d{2}/.test(text)) {
+		return dateWords(text, locale, false)
+	}
+	const date = new Date(text)
+	const tag = intlLocale(locale)
+	const day = date.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+	})
+	const time = date.toLocaleTimeString(tag, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	return `${day}, ${time}`
+}
+
+/**
  * @param {object} [options] The options of `fillTemplate`.
- * @return {{whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} The options with their defaults.
+ * @return {{whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>, moments: Array<string>}} The options with their defaults.
  */
 function templateOptions(options) {
 	const given = options === undefined ? {} : options
@@ -105,6 +137,7 @@ function templateOptions(options) {
 		locale: optionOr(given, 'locale', 'nl'),
 		marks: optionOr(given, 'marks', []),
 		months: optionOr(given, 'months', []),
+		moments: optionOr(given, 'moments', []),
 	}
 }
 
@@ -143,12 +176,14 @@ function sentencesOf(template) {
  * @param {string} [options.locale] The page language.
  * @param {Array<string>} [options.marks] The fields written as a mark, one decimal.
  * @param {Array<string>} [options.months] The date fields written as month and year.
+ * @param {Array<string>} [options.moments] The date-time fields written as a moment.
  * @return {Array<string>} The sentences to show.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  */
 export function fillTemplate(template, record, options) {
-	const { whenEmpty, fields, locale, marks, months } = templateOptions(options)
+	const { whenEmpty, fields, locale, marks, months, moments } =
+		templateOptions(options)
 	return sentencesOf(template)
 		.map((sentence) =>
 			filledSentence(sentence, {
@@ -158,6 +193,7 @@ export function fillTemplate(template, record, options) {
 				locale,
 				marks,
 				months,
+				moments,
 			}),
 		)
 		.filter((sentence) => sentence !== null)
@@ -168,12 +204,12 @@ export function fillTemplate(template, record, options) {
  * placeholder has no value; null when it is left out.
  *
  * @param {string} sentence The sentence.
- * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} context The record, the words per empty field, the projected fields, the page language, the fields written as a mark and the dates written as month and year.
+ * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>, moments: Array<string>}} context The record, the words per empty field, the projected fields, the page language, the fields written as a mark, the dates written as month and year and the date-times written as a moment.
  * @return {string|null} The sentence to show, or null.
  */
 function filledSentence(
 	sentence,
-	{ record, whenEmpty, fields, locale, marks, months },
+	{ record, whenEmpty, fields, locale, marks, months, moments },
 ) {
 	const names = [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1])
 	if (Array.isArray(fields) && names.some((name) => !fields.includes(name))) {
@@ -181,6 +217,7 @@ function filledSentence(
 	}
 	const asMark = (name) => Array.isArray(marks) && marks.includes(name)
 	const asMonth = (name) => Array.isArray(months) && months.includes(name)
+	const asMoment = (name) => Array.isArray(moments) && moments.includes(name)
 	const empty = names.find((name) => words(record?.[name], { locale }) === '')
 	if (empty !== undefined) {
 		return typeof whenEmpty?.[empty] === 'string' && whenEmpty[empty] !== ''
@@ -188,7 +225,12 @@ function filledSentence(
 			: null
 	}
 	return sentence.replace(PLACEHOLDER, (_, name) =>
-		words(record?.[name], { locale, mark: asMark(name), month: asMonth(name) }),
+		words(record?.[name], {
+			locale,
+			mark: asMark(name),
+			month: asMonth(name),
+			moment: asMoment(name),
+		}),
 	)
 }
 

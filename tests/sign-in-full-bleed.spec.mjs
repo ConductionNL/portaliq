@@ -168,3 +168,45 @@ test('on a full-bleed sign-in the foot row sits under the card column, on the gr
 		/\.pq-site--full-page-signin \.pq-signin--full-bleed \{\s+overflow: clip;/,
 	)
 })
+
+test("a panel may show the portal's light logo over its words", async () => {
+	const html = await renderSfc(SFC, {
+		routes,
+		page: {
+			layout: 'split',
+			panel: {
+				...panel,
+				motif: undefined,
+				logo: 'inverse',
+				wordmark: 'Common Ground',
+			},
+		},
+	})
+	assert.match(
+		html,
+		/class="pq-signin__panel-logo"[^>]*role="img"[^>]*aria-label="Common Ground"/,
+	)
+	const plain = await renderSfc(SFC, { routes, page: { layout: 'split', panel } })
+	assert.doesNotMatch(plain, /pq-signin__panel-logo/)
+})
+
+test('mijn-commonground shows its light logo on the panel and ships the file', () => {
+	const portal = site('mijn-commonground').portal
+	assert.equal(
+		portal.logoInverseAsset,
+		'example-sites/commonground-logo-light.svg',
+	)
+	const svg = readFileSync(join(ROOT, 'img', portal.logoInverseAsset), 'utf8')
+	assert.doesNotMatch(
+		svg,
+		/#143462/i,
+		'the navy parts are white on the light logo',
+	)
+	for (const page of [
+		portal.authentication.signInPage,
+		portal.authentication.translations.en.signInPage,
+	]) {
+		assert.equal(page.panel.logo, 'inverse')
+		assert.equal(page.panel.wordmark, 'Common Ground')
+	}
+})

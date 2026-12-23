@@ -108,6 +108,35 @@ class PortalBlockLayoutFootTest extends TestCase {
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $found);
-		$this->assertSame(expected: ['salesInvoices', 'grossAmount'], actual: [$found[0]['collection'], $found[0]['foot']['sumField']]);
+		$this->assertSame(expected: ['salesInvoices', 'netAmount'], actual: [$found[0]['collection'], $found[0]['foot']['sumField']]);
 	}//end testTheCommongroundInvoicesTableHasAFoot()
+	/**
+	 * A foot keeps a well formed year field and drops a bad one; the commonground invoices foot names the invoice date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 */
+	public function testAFootKeepsAWellFormedYearField(): void {
+		$foot = new PortalBlockLayoutFoot();
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']]),
+		);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => 'x']],
+			actual: $foot->forEntry(entry: ['foot' => ['sentence' => 'x', 'yearField' => 'invoice date']]),
+		);
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => ['yearField' => 'invoiceDate']]));
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
+	}//end testAFootKeepsAWellFormedYearField()
 }//end class

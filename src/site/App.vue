@@ -324,6 +324,7 @@
 							:entry="accountEntry"
 							:contributions="account.contributions"
 							:api="api"
+							:takeTasks="takeOverviewTasks"
 							:signInRoutes="signInRoutes"
 							:ways="waysIn"
 							:waysT="waysInT"
@@ -616,7 +617,8 @@
 		     legal links stand in one short row inside it (closed-portal T06). -->
 		<div
 			v-if="
-				fullPageSignIn && (signInLanguages.length > 1 || legalLinks.length)
+				fullPageSignIn
+				&& (signInLanguages.length > 1 || signInLegalLinks.length)
 			"
 			class="pq-site__signin-foot"
 			data-testid="site-signin-foot">
@@ -643,11 +645,11 @@
 				</ul>
 			</nav>
 			<nav
-				v-if="legalLinks.length"
+				v-if="signInLegalLinks.length"
 				:aria-label="t('Legal links')"
 				class="pq-site__signin-foot-nav">
 				<ul class="pq-site__signin-foot-list">
-					<li v-for="item in legalLinks" :key="item.href">
+					<li v-for="item in signInLegalLinks" :key="item.href">
 						<a
 							class="utrecht-link"
 							:href="hrefForRoute(item.href)"
@@ -729,6 +731,7 @@ import {
 	authoredStatement,
 	isStatementRoute,
 	showsGeneratedStatement,
+	signInFootLinks,
 	withStatementLink,
 } from './lib/accessibilityStatement.js'
 import {
@@ -736,6 +739,8 @@ import {
 	accountRedirect,
 	keepsStartAddress,
 	loggedInAs,
+	opensOnOverview,
+	overviewPlacesWidget,
 	pillLabel,
 	startRedirect,
 } from './lib/accountArea.js'
@@ -784,6 +789,7 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
 import { withPortalTexts } from './lib/portalTexts.js'
@@ -879,6 +885,7 @@ function bootState() {
 		sessionKnown: false,
 		bootSettled: false,
 		sessionRead: null,
+		overviewTasksRead: null,
 		skippedSignedOut: false,
 	}
 }
@@ -920,6 +927,27 @@ function preloadClosedSignIn() {
 }
 
 const AccountArea = defineAsyncComponent(loadAccountArea)
+
+/**
+ * Start loading the signed-in overview's modules (`/mijn` itself): the
+ * overview, the block page it draws its blocks with and, when the portal's
+ * overview places one, the live widget. The overview imports the same
+ * modules once it mounts; started at the session, they load beside the
+ * account reads instead of one tier after another. A failure is the
+ * overview's to show when it imports them itself.
+ *
+ * @param {object|null} site The site shell.
+ * @return {void}
+ *
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+ */
+function preloadOverview(site) {
+	import('./components/mijn/MijnHome.vue').catch(() => undefined)
+	import('./pages/collections/ContributionPage.vue').catch(() => undefined)
+	if (overviewPlacesWidget(site)) {
+		import('./pages/collections/GridFreeWidget.vue').catch(() => undefined)
+	}
+}
 
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
@@ -1452,7 +1480,11 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md
 		 */
 		menuRoute() {
-			const route = menuRouteOf(this.route, this.subject)
+			// A tab of a head's row marks the row's own item (page-head-tabs).
+			const route = tabRowMenuRoute(
+				menuRouteOf(this.route, this.subject),
+				this.site?.pageHeads,
+			)
 			if (!this.ownBarMenu) {
 				return route
 			}
@@ -2361,6 +2393,21 @@ export default {
 		},
 
 		/**
+		 * The full-page sign-in's legal links: it shows no footer, so the
+		 * footer column that links the statement joins the legal links.
+		 *
+		 * @return {Array} `{label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLegalLinks() {
+			return withStatementLink(
+				signInFootLinks(this.legalLinks, this.footerMenus),
+				this.t('Accessibility'),
+			)
+		},
+
+		/**
 		 * The doors the site config opens besides the sign-in buttons.
 		 *
 		 * @return {object} See waysInFrom().
@@ -2688,11 +2735,14 @@ export default {
 			if (!(await this.loadPortal())) {
 				return
 			}
+			let caughtUp = null
 			if (this.closedPortal) {
 				// A closed portal reads nothing more for a visitor without a
-				// session: the contributions would only answer 401.
+				// session: the contributions would only answer 401. With a
+				// session they are read beside the account, not before it, so
+				// the first signed-in frame waits on the slower of the two.
 				await this.readSession()
-				await this.catchUpSignedIn()
+				caughtUp = this.catchUpSignedIn()
 			} else {
 				await this.loadContributions()
 				await this.readSession()
@@ -2711,7 +2761,8 @@ export default {
 			})
 
 			await this.redeemKeptInvitations()
-			await this.enterAccount()
+			await this.enterAccount({ countsLater: true })
+			await caughtUp
 		},
 
 		/**
@@ -2819,15 +2870,42 @@ export default {
 				?? fetchSession(authBaseFrom(resolveApiBase())))
 			this.sessionRead = null
 			if (session) {
+				// The overview's module loads beside the account, not after it
+				// (portal-signed-in-load).
+				const onOverview = opensOnOverview(this.site, this.route)
+				if (onOverview) {
+					preloadOverview(this.site)
+				}
 				// Everything a session shows reads through the portal API, so it
 				// is in before the session is (portalApiLoader.js).
-				await this.portalApiReady()
+				const api = await this.portalApiReady()
+				// The overview's open tasks are read beside the account, not
+				// after the overview mounts; it takes this read once.
+				this.overviewTasksRead =
+					onOverview && typeof api?.fetchTasks === 'function'
+						? api.fetchTasks().catch(() => null)
+						: null
 			}
 			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
 			this.applyDocumentTitle()
+		},
+
+		/**
+		 * The open tasks read at the session for the overview, handed out
+		 * once: the overview that mounts first takes it, a later visit to the
+		 * overview reads its tasks afresh. Null when none was started.
+		 *
+		 * @return {Promise<object|null>|null} The read, or null.
+		 *
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+		 */
+		takeOverviewTasks() {
+			const read = this.overviewTasksRead
+			this.overviewTasksRead = null
+			return read
 		},
 
 		/**
@@ -2914,11 +2992,15 @@ export default {
 		/**
 		 * Open the account with a session, else try a silent sign-in.
 		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to fill the
+		 *     menu's counts and record rows after the account settled.
 		 * @return {Promise<void>} Resolves when the account loaded.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
-		async enterAccount() {
+		async enterAccount({ countsLater = false } = {}) {
 			if (this.session) {
-				await this.loadAccount()
+				await this.loadAccount({ countsLater })
 			} else {
 				this.trySilentSignIn()
 			}
@@ -3052,23 +3134,30 @@ export default {
 		 * news feed, each fail-closed. Then follow the route the navigation
 		 * implies (the default page for a bare `/mijn`).
 		 *
+		 * The menu's counts and record rows come after: at boot they fill in
+		 * once the frame is drawn (`countsLater`), so the first signed-in
+		 * frame waits on one round of reads, not on four.
+		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to leave
+		 *     the counts unawaited.
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
-		async loadAccount() {
+		async loadAccount({ countsLater = false } = {}) {
 			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
-			const [contributions, threads, news] = await Promise.all([
+			const [contributions, threads, news, contactPrompt] = await Promise.all([
 				this.api.getContributions(),
 				this.api.fetchThreads(),
 				this.api.fetchNewsFeed(),
+				contactPromptWanted(this.session),
 				this.loadResidentMenu(),
 			])
 			this.unreadOverride = null
-			this.contactPrompt = await contactPromptWanted(this.session)
+			this.contactPrompt = contactPrompt
 			this.account = {
 				loading: false,
 				contributions,
@@ -3076,29 +3165,69 @@ export default {
 				news: news || [],
 			}
 			this.followAccountRoute()
-			this.recordRows = this.residentMenuLib
-				? await this.residentMenuLib.loadPerRecordRows(
-						this.residentMenuLib.withPortalBadges(
-							contributions?.contributions,
-							this.site?.residentMenu?.badges,
-						),
-						this.api,
-					)
-				: {}
-			// The count beside "My tasks", from the same reads that page lists:
-			// the portal's tasks and what the apps ask in their tasks blocks.
-			this.openTasks = await this.myTasksCount(contributions)
-			// The mandates the resident holds, so the acting-for bar can name
-			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
-			// the portal lists cases: that answer carries the mandates.
-			// The acting-for state loads with it, out of the public entry.
-			if (contributions?.cases?.enabled === true) {
-				const [{ learnMandates }, answer] = await Promise.all([
-					import('./components/e/actingFor.js'),
-					this.api.fetchMyCases().catch(() => null),
-				])
-				learnMandates(answer)
+			const counts = this.loadAccountCounts(contributions)
+			if (countsLater) {
+				counts.catch(() => {})
+				return
 			}
+			await counts
+		},
+
+		/**
+		 * The menu's record rows, the open-task count and the mandates the
+		 * resident holds, read after the account; a session that changed in
+		 * the meantime keeps what it has.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		async loadAccountCounts(contributions) {
+			const session = this.session
+			const [rows, openTasks] = await Promise.all([
+				this.residentMenuLib
+					? this.residentMenuLib.loadPerRecordRows(
+							this.residentMenuLib.withPortalBadges(
+								contributions?.contributions,
+								this.site?.residentMenu?.badges,
+							),
+							this.api,
+						)
+					: {},
+				// The count beside "My tasks", from the same reads that page
+				// lists: the portal's tasks and what the apps ask in their
+				// tasks blocks.
+				this.myTasksCount(contributions),
+				this.learnHeldMandates(contributions),
+			])
+			if (this.session !== session) {
+				return
+			}
+			this.recordRows = rows
+			this.openTasks = openTasks
+		},
+
+		/**
+		 * The mandates the resident holds, so the acting-for bar can name its
+		 * party before Mijn zaken was opened (REQ-SMO-008). Only when the
+		 * portal lists cases: that answer carries the mandates. The acting-for
+		 * state loads with it, out of the public entry.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when learned.
+		 *
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		async learnHeldMandates(contributions) {
+			if (contributions?.cases?.enabled !== true) {
+				return
+			}
+			const [{ learnMandates }, answer] = await Promise.all([
+				import('./components/e/actingFor.js'),
+				this.api.fetchMyCases().catch(() => null),
+			])
+			learnMandates(answer)
 		},
 
 		/**
@@ -3147,6 +3276,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		forgetAccount() {
+			this.overviewTasksRead = null
 			this.account = {
 				loading: false,
 				contributions: null,

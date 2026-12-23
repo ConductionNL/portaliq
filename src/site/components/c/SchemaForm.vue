@@ -479,6 +479,9 @@ export default {
 		return {
 			values: withSingleOptions(this.action, this.emptyValues(), options),
 			options,
+			// nextcloud-vue's local condition check, loaded only when a field
+			// declares a `visibleWhen`; until then such a field stays hidden.
+			visibleWhenCheck: null,
 			files: {},
 			fileKey: 0,
 			errors: {},
@@ -893,6 +896,7 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 	 */
 	mounted() {
+		this.loadVisibleWhenCheck()
 		this.loadOptions()
 		// After the draft, so a saved answer is never replaced.
 		this.resumeDraft().then(() => this.prefillFromProfile())
@@ -1013,10 +1017,53 @@ export default {
 		 */
 		isShownField(field) {
 			// A range's last day is asked in its first day's question (REQ-SDR-001).
+			// A field with a `visibleWhen` shows once the other answers meet it.
+			const config = this.configOf(field)
 			return (
-				this.configOf(field).visible !== false
+				config.visible !== false
 				&& !isRangeEnd(this.action, field)
+				&& (!config.visibleWhen
+					|| (this.visibleWhenCheck !== null
+						&& this.visibleWhenCheck(config.visibleWhen, this.values)))
 			)
+		},
+
+		/**
+		 * Load the condition check when a field of the action declares a
+		 * `visibleWhen`, so a form without one never pulls it in.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 */
+		async loadVisibleWhenCheck() {
+			const configs = Object.values(
+				(this.action && this.action.fieldConfigs) || {},
+			)
+			if (!configs.some((config) => config && config.visibleWhen)) {
+				return
+			}
+			const { evaluateVisibleWhenLocal } =
+				await import('@conduction/nextcloud-vue/src/utils/visibleWhen.js')
+			this.visibleWhenCheck = evaluateVisibleWhenLocal
+		},
+
+		/**
+		 * The answers without those of fields a `visibleWhen` hides, so a
+		 * question the resident no longer sees is not sent.
+		 *
+		 * @return {object} The answers to send.
+		 *
+		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 */
+		shownValues() {
+			const values = { ...this.values }
+			for (const field of Object.keys(values)) {
+				if (this.configOf(field).visibleWhen && !this.isShownField(field)) {
+					delete values[field]
+				}
+			}
+			return values
 		},
 
 		/**
@@ -1408,7 +1455,7 @@ export default {
 			}
 
 			this.submitting = true
-			const body = formBody(this.action, this.values, this.options)
+			const body = formBody(this.action, this.shownValues(), this.options)
 			const result = this.send
 				? await this.sendBody(body)
 				: await submitWithFiles(this.api, this.action, body, this.files)

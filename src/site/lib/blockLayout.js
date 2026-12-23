@@ -33,6 +33,9 @@ export const DISPLAYS = {
 	// The tasks as a checklist with ticked rows (tasks-checklist-display,
 	// board kvk/PtStatus 'Dit kun je nu doen').
 	tasks: ['checklist'],
+	// The messages as a conversation: each message a card with its sender's
+	// mark, name, organisation and moment (board conduction/PtTicket).
+	messages: ['conversation'],
 }
 
 /**
@@ -203,6 +206,7 @@ const APPLIERS = {
 	collection: applyCollection,
 	action: applyAction,
 	messages: applyMessages,
+	timeline: applyTimeline,
 	detail: applyDetail,
 }
 
@@ -387,7 +391,7 @@ function applyCollection({ changed, entry, locale }) {
 			changed[key] = value
 		}
 	}
-	applyColumns({ changed, entry })
+	applyColumns({ changed, entry, locale })
 	applyRows({ changed, entry, locale })
 }
 
@@ -435,10 +439,11 @@ function applyRows({ changed, entry, locale }) {
  * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
  * @param {object} part.changed The block being laid out.
  * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
  * @return {void}
  */
-function applyColumns({ changed, entry }) {
-	const columns = omittedFields(entry.columns)
+function applyColumns({ changed, entry, locale }) {
+	const columns = blockColumnsIn(entry.columns, locale)
 	if (columns.length > 0) {
 		changed.columns = columns
 	}
@@ -493,7 +498,8 @@ function applyAction({ changed, entry, locale }) {
 
 /**
  * A messages block whose reply form stays open under the conversation, with
- * its own label in the page language.
+ * its own label and field words (`askForm`) in the page language, and that
+ * may read oldest first like a conversation (`oldestFirst: true`).
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -505,16 +511,55 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.askOpen === true) {
 		changed.askOpen = true
 	}
+	if (entry.oldestFirst === true) {
+		changed.oldestFirst = true
+	}
 	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
 	if (askLabel !== '') {
 		changed.askLabel = askLabel
+	}
+	// The reply form's own words per field (the placeholder in 'Je antwoord').
+	const askForm = actionFormIn(entry.askForm, locale)
+	if (askForm) {
+		changed.askForm = askForm
+	}
+}
+
+/**
+ * A timeline block that reads oldest first like a lifecycle (`oldestFirst:
+ * true`), and the steps still to come after what happened (`upcoming`, each
+ * `{label, labels?}`), with the word that stands where their moment would
+ * (`notYet`, per language in `notYets`). Board conduction/PtTicket 'Tijdlijn':
+ * Ontvangen .. Wacht op jouw antwoord, then Oplossing and Gesloten 'nog niet'.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
+ * @return {void}
+ */
+function applyTimeline({ changed, entry, locale }) {
+	if (entry.oldestFirst === true) {
+		changed.oldestFirst = true
+	}
+	const upcoming = (Array.isArray(entry.upcoming) ? entry.upcoming : [])
+		.map((step) =>
+			step && typeof step === 'object' ? labelIn(step, { locale }) : '',
+		)
+		.filter((label) => label !== '')
+	if (upcoming.length > 0) {
+		changed.upcoming = upcoming
+	}
+	const notYet = labelIn(entry, { locale, one: 'notYet' })
+	if (notYet !== '') {
+		changed.notYet = notYet
 	}
 }
 
 /**
  * A detail block: the row it opens on, one heading link, the fields it
- * leaves out or sets apart, the order and joins of its facts, and where its
- * link rows lead.
+ * leaves out or sets apart, the order and joins of its facts, where its
+ * link rows lead and its own words per value.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
@@ -523,6 +568,25 @@ function applyDetail(part) {
 	applyDetailHead(part)
 	applyDetailLists(part)
 	applyDetailRoutes(part)
+	applyDetailWords(part)
+	applyDetailFieldWords(part)
+}
+
+/**
+ * A detail block's own words per stored value, by field (board
+ * conduction/PtTicket reads the priority as P2, like the tickets table).
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @return {void}
+ * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+ */
+function applyDetailWords({ changed, entry }) {
+	const words = blockValueLabelsIn(entry.valueLabels)
+	if (words) {
+		changed.valueLabels = words
+	}
 }
 
 /**
@@ -569,6 +633,116 @@ function applyDetailLists({ changed, entry, locale }) {
 			changed[key] = lists[key]
 		}
 	}
+}
+
+/** The renders a detail block may give one of its fields. */
+const FIELD_RENDERS = new Set(['text', 'date', 'datetime', 'moment'])
+
+/**
+ * A detail block's own words per field, only when the entry names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
+ * @return {void}
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+function applyDetailFieldWords({ changed, entry, locale }) {
+	const words = fieldWordsIn(entry.fieldWords, locale)
+	if (Object.keys(words).length > 0) {
+		changed.fieldWords = words
+	}
+}
+
+/**
+ * A detail block's words per field in the page language: per plain field
+ * name its label (`labels[<language>]`, else `label`) and its render (text,
+ * date, datetime or moment) and the note under a paused meter (`notes[<language>]`,
+ * else `note`) and the word per stored value (`values`, as `valueLabels`),
+ * each only when usable; at most twenty fields.
+ *
+ * @param {unknown} raw The entry's `fieldWords`.
+ * @param {string} locale The page language.
+ * @return {Record<string, {label?: string, render?: string, note?: string, valueLabels?: Record<string, string>}>} The words.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function fieldWordsIn(raw, locale) {
+	const out = {}
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+		return out
+	}
+	for (const [field, own] of Object.entries(raw).slice(0, 20)) {
+		if (
+			!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+			|| !own
+			|| typeof own !== 'object'
+		) {
+			continue
+		}
+		const words = {}
+		const label = inLanguage(own.labels, {
+			fallback: typeof own.label === 'string' ? own.label : '',
+			locale,
+		})
+		if (label !== '') {
+			words.label = label.slice(0, 80)
+		}
+		if (FIELD_RENDERS.has(own.render)) {
+			words.render = own.render
+		}
+		// The sentence under a paused meter in the portal's own words (board
+		// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
+		const note = inLanguage(own.notes, {
+			fallback: typeof own.note === 'string' ? own.note : '',
+			locale,
+		})
+		if (note !== '') {
+			words.note = note.slice(0, 120)
+		}
+		const valueLabels = valueWordsIn(own.values, locale)
+		if (Object.keys(valueLabels).length > 0) {
+			words.valueLabels = valueLabels
+		}
+		if (Object.keys(words).length > 0) {
+			out[field] = words
+		}
+	}
+	return out
+}
+
+/**
+ * A field's words per stored value in the page language (board
+ * conduction/PtTicket reads pipelinq's 'Wacht op je reactie' as 'Wacht op
+ * jou'): per value a label, or labels per language (the page language, else
+ * the first one given); at most thirty values.
+ *
+ * @param {unknown} raw The field's `values`.
+ * @param {string} locale The page language.
+ * @return {Record<string, string>} Per value its word.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function valueWordsIn(raw, locale) {
+	const out = {}
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+		return out
+	}
+	for (const [value, word] of Object.entries(raw).slice(0, 30)) {
+		const key = value.trim()
+		let text = ''
+		if (typeof word === 'string') {
+			text = word.trim()
+		} else if (word && typeof word === 'object' && !Array.isArray(word)) {
+			const first = Object.values(word).find(
+				(one) => typeof one === 'string' && one.trim() !== '',
+			)
+			text = inLanguage(word, { fallback: first || '', locale })
+		}
+		if (key !== '' && text !== '') {
+			out[key] = text.slice(0, 120)
+		}
+	}
+	return out
 }
 
 /**
@@ -787,6 +961,129 @@ export function omittedFields(omit) {
 		.slice(0, 20)
 }
 
+/** The renders a block's own column may ask for. */
+const OWN_COLUMN_RENDERS = new Set([
+	'text',
+	'date',
+	'month',
+	'currency',
+	'badge',
+	'number',
+	'open',
+])
+
+/**
+ * A table block's columns: a field name picks the collection's column; an
+ * object `{field, label, labels, render, itemField}` draws a column of its
+ * own for a field the rows carry (board commonground/PtInvoices: Periode
+ * from the invoice date as a month, Omschrijving from the invoice lines'
+ * names, Bedrag zonder btw). Its heading is in the page language. Each field
+ * once, at most twenty.
+ *
+ * @param {unknown} raw The block's `columns`.
+ * @param {string} [locale] The page language.
+ * @return {Array<string|object>} The columns.
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function blockColumnsIn(raw, locale = '') {
+	if (!Array.isArray(raw)) {
+		return []
+	}
+	const out = []
+	const seen = new Set()
+	for (const item of raw) {
+		const column = typeof item === 'string' ? item : ownColumnOf(item, locale)
+		const field = typeof column === 'string' ? column : column?.field
+		if (!column || omittedFields([field]).length === 0 || seen.has(field)) {
+			continue
+		}
+		seen.add(field)
+		out.push(column)
+	}
+	return out.slice(0, 20)
+}
+
+/**
+ * One column a block draws itself, or null without a plain field name.
+ *
+ * @param {unknown} item The stored column.
+ * @param {string} locale The page language.
+ * @return {object|null} `{field, label?, render?, itemField?, emphasis?}`.
+ */
+function ownColumnOf(item, locale) {
+	if (!isPlainObject(item) || typeof item.field !== 'string') {
+		return null
+	}
+	const column = { field: item.field }
+	const label = ownColumnLabel(item, locale)
+	if (label !== '') {
+		column.label = label
+	}
+	if (OWN_COLUMN_RENDERS.has(item.render)) {
+		column.render = item.render
+	}
+	if (
+		typeof item.itemField === 'string'
+		&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(item.itemField)
+	) {
+		column.itemField = item.itemField
+	}
+	// Board commonground/PtInvoices: Periode and Bedrag stand out in bold.
+	if (item.emphasis === 'strong') {
+		column.emphasis = 'strong'
+	}
+	return withOpenWord(column, ownColumnWord(item, locale))
+}
+
+/**
+ * The column, and for an `open` column the one word it draws in every row;
+ * without a word it reads as text.
+ *
+ * @param {object} column The column kept so far.
+ * @param {string} word The column's word in the page language, or ''.
+ * @return {object} The column.
+ * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ */
+function withOpenWord(column, word) {
+	if (column.render !== 'open') {
+		return column
+	}
+	if (word === '') {
+		const rest = { ...column }
+		delete rest.render
+		return rest
+	}
+	return { ...column, word }
+}
+
+/**
+ * The word an `open` column draws in every row, in the page language:
+ * `words[locale]`, else `word` (board commonground/PtInvoices "pdf · UBL").
+ *
+ * @param {object} item The stored column.
+ * @param {string} locale The page language.
+ * @return {string} The word, or ''.
+ * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+ */
+function ownColumnWord(item, locale) {
+	const own = isPlainObject(item.words) ? item.words[locale] : undefined
+	const word = typeof own === 'string' && own.trim() !== '' ? own : item.word
+	return typeof word === 'string' ? word.trim().slice(0, 40) : ''
+}
+
+/**
+ * A column's heading in the page language: `labels[locale]`, else `label`.
+ *
+ * @param {object} item The stored column.
+ * @param {string} locale The page language.
+ * @return {string} The heading, or ''.
+ */
+function ownColumnLabel(item, locale) {
+	const own = isPlainObject(item.labels) ? item.labels[locale] : undefined
+	const label = typeof own === 'string' && own.trim() !== '' ? own : item.label
+	return typeof label === 'string' ? label.trim().slice(0, 80) : ''
+}
+
 /**
  * The collection a table block draws: its own columns, or the pick and order
  * the block names in `columns` (board conduction/PtHome, "Open tickets").
@@ -799,14 +1096,32 @@ export function omittedFields(omit) {
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
  */
 export function columnsPicked(collection, columns) {
-	const names = omittedFields(columns)
-	if (!collection || names.length === 0 || !Array.isArray(collection.columns)) {
+	const wanted = blockColumnsIn(columns)
+	if (!collection || wanted.length === 0 || !Array.isArray(collection.columns)) {
 		return collection
 	}
-	const picked = names
-		.map((name) => collection.columns.find((column) => column?.field === name))
+	const picked = wanted
+		.map((want) => pickedColumn(collection.columns, want))
 		.filter(Boolean)
 	return picked.length > 0 ? { ...collection, columns: picked } : collection
+}
+
+/**
+ * The column for one wanted column: a name finds the collection's column;
+ * a block's own column lays its heading, render and item field over the
+ * collection's column for that field, or stands alone when there is none.
+ *
+ * @param {Array<object>} declared The collection's columns.
+ * @param {string|object} want The wanted column.
+ * @return {object|undefined} The column.
+ */
+function pickedColumn(declared, want) {
+	const name = typeof want === 'string' ? want : want.field
+	const found = declared.find((column) => column?.field === name)
+	if (typeof want === 'string') {
+		return found
+	}
+	return { ...(found || {}), ...want }
 }
 
 /**
@@ -868,7 +1183,17 @@ export function valueLabelsWorded(collection, raw) {
 		: collection.columns
 	const fieldConfigs = { ...(collection.fieldConfigs || {}) }
 	for (const [field, own] of Object.entries(words)) {
-		fieldConfigs[field] = withWords(fieldConfigs[field] || {}, own)
+		// A field without words of its own config reads its column's, so the
+		// values the block does not name keep the app's words on the card too.
+		const config = fieldConfigs[field] || {}
+		const column = Array.isArray(collection.columns)
+			? collection.columns.find((c) => c?.field === field)
+			: null
+		const base = config.valueLabels || column?.valueLabels
+		fieldConfigs[field] = withWords(
+			base ? { ...config, valueLabels: base } : config,
+			own,
+		)
 	}
 	return { ...collection, columns, fieldConfigs }
 }
@@ -1100,6 +1425,9 @@ export function tabsIn(raw, locale) {
 			id: item.id,
 			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
+			// The count in the set's warning colour (board
+			// commonground/PtTickets: the yellow count of "Wacht op jou").
+			...(item.tone === 'warning' ? { tone: 'warning' } : {}),
 			// The tab's part of the counted line under the page title, with
 			// {count} for its rows (board conduction/PtTickets "3 open.").
 			...(labelIn(item, { locale, one: 'sentence' }) !== ''
@@ -1392,34 +1720,49 @@ export function searchIn(raw, locale) {
  * shows (after its limit) and `{all}` for the rows its tab, search and
  * filters hold, and, when the entry names a
  * `sumField`, `sumLabel` with the field whose values add up to the total.
+ * A `yearField` (a date field of the rows) fills `{year}` in the sentence and
+ * the sum label ("7 van 10 facturen in 2026", "Totaal 2026").
  * Null when the entry names neither words nor a sum.
  *
  * @param {object|undefined} raw The entry's `foot`.
  * @param {string} locale The page language.
- * @return {{sentence: string, sumLabel: string, sumField: string}|null} The foot.
+ * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} The foot.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  */
 export function footIn(raw, locale) {
 	if (!(raw instanceof Object)) {
 		return null
 	}
 	const sentence = labelIn(raw, { locale, one: 'sentence' })
-	const sumField = sumFieldOf(raw)
+	const sumField = fieldOf(raw.sumField)
 	if (sentence === '' && sumField === '') {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return { sentence, sumLabel, sumField }
+	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
 }
 
 /**
- * A foot's sum field: a well formed field name, else ''.
+ * A foot with its year field, when the stored one is well formed.
  *
- * @param {object} raw The entry's `foot`.
+ * @param {{sentence: string, sumLabel: string, sumField: string}} foot The foot.
+ * @param {unknown} stored The stored `yearField`.
+ * @return {{sentence: string, sumLabel: string, sumField: string, yearField?: string}} The foot.
+ */
+function withYearField(foot, stored) {
+	const yearField = fieldOf(stored)
+	return yearField === '' ? foot : { ...foot, yearField }
+}
+
+/**
+ * A foot's field (its sum field or its year field): a well formed field
+ * name, else ''.
+ *
+ * @param {unknown} field The field as stored.
  * @return {string} The field name, or ''.
  */
-function sumFieldOf(raw) {
-	const field = raw.sumField
+function fieldOf(field) {
 	return typeof field === 'string' && /^[A-Za-z][A-Za-z0-9_]*$/.test(field)
 		? field
 		: ''

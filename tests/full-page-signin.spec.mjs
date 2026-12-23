@@ -115,7 +115,7 @@ test('the header, hero and footer regions stay out of a full-page sign-in', () =
 
 test('the languages and legal links stay reachable inside the page', () => {
 	const foot = app.slice(app.indexOf('class="pq-site__signin-foot"') - 200)
-	assert.match(foot, /fullPageSignIn && \(signInLanguages\.length > 1/)
+	assert.match(foot, /fullPageSignIn\s*&&\s*\(signInLanguages\.length > 1/)
 	assert.match(foot, /data-testid="site-signin-foot-language"/)
 	assert.match(foot, /data-testid="site-signin-foot-legal"/)
 	assert.match(foot, /@click="onSignInFootLink\(\$event, item\.href\)"/)
@@ -282,7 +282,7 @@ test('a signed-out visitor of a closed portal causes no 401 reads', () => {
 	// The contributions are read only after the session, and only with one.
 	assert.match(
 		app,
-		/if \(this\.closedPortal\) \{[\s\S]*?await this\.readSession\(\)\s*await this\.catchUpSignedIn\(\)/,
+		/if \(this\.closedPortal\) \{[\s\S]*?await this\.readSession\(\)\s*caughtUp = this\.catchUpSignedIn\(\)/,
 	)
 	assert.match(
 		app,

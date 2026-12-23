@@ -64,6 +64,49 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 */
+	public function testInboxKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox', 'display' => 'cards'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox'],
+			],
+			$blocks
+		);
+	}//end testInboxKeepsAKnownDisplay()
+
+	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 */
+	public function testCollectionKeepsAWellFormedHeadLink(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'headLink' => ['label' => ' Alle tickets ', 'page' => 'organisationRequests']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'a', 'headLink' => ['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'b', 'headLink' => ['label' => 'Kapot', 'page' => '../evil']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'c', 'headLink' => ['label' => '', 'page' => 'x']],
+				['type' => 'inbox', 'headLink' => ['label' => 'Alle', 'page' => 'x']],
+			]
+		);
+
+		$this->assertSame(['label' => 'Alle tickets', 'page' => 'organisationRequests'], $blocks[0]['headLink']);
+		$this->assertSame(['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq'], $blocks[1]['headLink']);
+		$this->assertArrayNotHasKey('headLink', $blocks[2]);
+		$this->assertArrayNotHasKey('headLink', $blocks[3]);
+		$this->assertArrayNotHasKey('headLink', $blocks[4]);
+	}//end testCollectionKeepsAWellFormedHeadLink()
+
+	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
 	public function testFiguresKeepTheirLabelEmptyValueAndSource(): void {
@@ -446,6 +489,26 @@ class PortalOverviewTest extends TestCase {
 	}//end testAnOverviewThatIsNoListIsEmpty()
 
 	/**
+	 * A value with every map's keys sorted, lists kept in their order.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private function keySorted(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		$sorted = array_map(fn (mixed $item): mixed => $this->keySorted(value: $item), $value);
+		if (array_is_list($sorted) === false) {
+			ksort($sorted);
+		}
+
+		return $sorted;
+	}//end keySorted()
+
+	/**
 	 * The client portals declare their boards' overviews (PtHome, PtStart): every block and
 	 * every figure reaches the site as written, so nothing in the site files is silently dropped.
 	 *
@@ -456,7 +519,7 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'widget', 'collection', 'collection', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'widget', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
@@ -469,7 +532,8 @@ class PortalOverviewTest extends TestCase {
 			$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
 			$blocks = (new PortalOverview())->project(overview: $raw);
 
-			$this->assertSame(expected: $raw, actual: $blocks, message: $site.': the projection keeps the overview whole');
+			// Whole, not in the same key order: the projection writes a figure's keys in its own order.
+			$this->assertSame(expected: $this->keySorted(value: $raw), actual: $this->keySorted(value: $blocks), message: $site.': the projection keeps the overview whole');
 			$this->assertSame(expected: $types, actual: array_column(array: $blocks, column_key: 'type'), message: $site);
 			$figureLabels = array_column(array: $blocks[1]['figures'], column_key: 'label');
 			$this->assertSame(expected: $labels, actual: $figureLabels, message: $site);

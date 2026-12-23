@@ -646,6 +646,16 @@
 }
 
 /*
+ * The line under a row runs unbroken from the first cell to the last, as
+ * Utrecht's own table CSS draws it (border-collapse). The portal does not load
+ * that CSS, so a table kept the browser's 2px gap between cells and every row
+ * line stood in pieces (board commonground/PtInvoices).
+ */
+.pq-site .utrecht-table {
+	border-collapse: collapse;
+}
+
+/*
  * A selectable table opens a row from its first cell, a subtle button
  * (CollectionTable.vue `.pq-collection-table__select`). Unset, it keeps the
  * subtle button's own size, weight, ink, height and side padding. A set may
@@ -672,12 +682,68 @@
 		--nldesign-website-table-title-min-block-size,
 		var(--utrecht-button-min-block-size, 44px)
 	);
+	padding-block: var(
+			--nldesign-website-table-title-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
+		var(
+			--nldesign-website-table-title-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 	padding-inline: var(
 			--nldesign-website-table-title-padding-inline,
 			var(--utrecht-button-padding-inline-start)
 		)
 		var(
 			--nldesign-website-table-title-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+	/* A set may keep a short title such as an invoice number on one line
+	   (board commonground/PtInvoices: CD-NW-009); unset, it wraps. */
+	white-space: var(--nldesign-website-table-title-white-space, normal);
+}
+
+/*
+ * A block's own column with `emphasis: strong` stands out from the others
+ * (board commonground/PtInvoices: Periode bold in the primary blue, Bedrag
+ * bold). Unset, it is bold in the text's own ink.
+ */
+.pq-site .pq-collection-table__cell--strong {
+	font-weight: var(--nldesign-website-table-strong-font-weight, 700);
+	color: var(--nldesign-website-table-strong-color, inherit);
+}
+
+/*
+ * An open column draws a button per row (CollectionTable.vue
+ * `.pq-collection-table__open`). Unset, it keeps the button's 44px height and
+ * side padding, which made every row of a table with such a column 68px or
+ * taller. A set may draw it as the board's inline link instead (board
+ * commonground/PtInvoices 'pdf · UBL': 13px/700, no padding, rows of ~45px)
+ * with --nldesign-website-table-open-*. Hover and focus are untouched.
+ */
+.pq-site .pq-collection-table__open {
+	--_utrecht-button-appearance-font-size: var(
+		--nldesign-website-table-open-font-size,
+		var(--utrecht-button-subtle-font-size)
+	);
+	min-block-size: var(
+		--nldesign-website-table-open-min-block-size,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-block: var(
+			--nldesign-website-table-open-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
+		var(
+			--nldesign-website-table-open-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
+	padding-inline: var(
+			--nldesign-website-table-open-padding-inline,
+			var(--utrecht-button-padding-inline-start)
+		)
+		var(
+			--nldesign-website-table-open-padding-inline,
 			var(--utrecht-button-padding-inline-end)
 		);
 }
@@ -697,6 +763,9 @@
 	font-family: var(--nldesign-website-table-head-font-family, inherit);
 	letter-spacing: var(--nldesign-website-table-head-letter-spacing, normal);
 	line-height: var(--nldesign-website-table-head-line-height, inherit);
+	/* A set may give the head row its own ground (board
+	   commonground/PtInvoices: pale grey under a white card); unset, none. */
+	background-color: var(--utrecht-table-header-background-color, transparent);
 }
 
 .pq-site .utrecht-table__caption {
@@ -1856,6 +1925,22 @@ body:has(.pq-site) {
 	line-height: 1.1;
 }
 
+/* The portal's light logo over the panel's words (panel.logo "inverse",
+   board commonground/PtSignIn: 48px high). Nothing shows when the portal
+   and its set name no light logo. */
+.pq-signin__panel-logo {
+	position: relative;
+	z-index: 1;
+	display: block;
+	block-size: 48px;
+	inline-size: 120px;
+	margin-block-end: 32px;
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
 .pq-signin__panel-eyebrow {
 	position: relative;
 	z-index: 1;
@@ -1975,9 +2060,23 @@ body:has(.pq-site) {
 	background: none;
 }
 
+/* The form card ends just under its button (portal-signin card height, both
+ * portals): the last block keeps no margin of its own under it, so the card's
+ * padding is the only space below, as above the eyebrow. */
+.pq-signin--split .pq-signin__main > :last-child,
+.pq-signin--split .pq-signin__card > :last-child {
+	margin-block-end: 0;
+}
+
 @media (max-width: 1023px) {
 	.pq-signin--split {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* A panel that holds the help stands under the form on a phone, so the
+	 * fields come first and the explaining text follows (panel.holds "help"). */
+	.pq-signin--split.pq-signin--holds-help .pq-signin__panel {
+		order: 1;
 	}
 
 	.pq-signin--split .pq-signin__panel {
@@ -1998,6 +2097,14 @@ body:has(.pq-site) {
 	gap: 40px;
 	box-sizing: border-box;
 	padding: 160px 64px 48px;
+	/* The hex wave's origin cell, which holds the set's light emblem, and
+	   the wordmark beside it: the workplace login's numbers (thematiq token
+	   set conduction-new, hex_wave), read by src/site/lib/signInWave.js. */
+	--pq-signin-wave-origin-x: 100px;
+	--pq-signin-wave-origin-y: 84px;
+	--pq-signin-wordmark-gap: 50px;
+	--pq-signin-wordmark-inline-size: 160px;
+	--pq-signin-wordmark-block-size: 28px;
 	background-color: var(
 		--nldesign-website-signin-panel-background,
 		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
@@ -2019,34 +2126,23 @@ body:has(.pq-site) {
 }
 
 .pq-signin__lockup {
+	/* The set's light wordmark beside the origin cell, centred on it, as the
+	   workplace login hangs its wordmark beside the emblem. The emblem itself
+	   is the wave's origin cell (cn-hw-logo), not part of this lockup. */
 	position: absolute;
-	inset-block-start: 56px;
-	inset-inline-start: 64px;
+	inset-block-start: calc(
+		var(--pq-signin-wave-origin-y) - var(--pq-signin-wordmark-block-size) / 2
+	);
+	inset-inline-start: calc(
+		var(--pq-signin-wave-origin-x) + var(--pq-signin-wordmark-gap)
+	);
 	z-index: 1;
-	block-size: var(--nldesign-website-signin-lockup-block-size, 40px);
-	/* Emblem and wordmark side by side, as board conduction/PtSignIn draws
-	   the lockup: the set's white emblem (when it ships one, which also sets
-	   its width) then its light wordmark. A set without a white emblem keeps
-	   the wordmark alone. */
-	padding-inline-start: calc(
-		var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
-	);
-	background-image:
-		var(--nldesign-emblem-inverse-url, none),
-		var(--nldesign-logo-inverse-url, none);
-	background-repeat: no-repeat, no-repeat;
-	background-position:
-		left center,
-		left center;
-	background-size:
-		var(--pq-signin-lockup-emblem-inline-size, 0px) 100%,
-		contain;
-	background-origin: border-box, content-box;
-	box-sizing: border-box;
-	inline-size: calc(
-		var(--nldesign-website-signin-lockup-inline-size, 220px) +
-			var(--pq-signin-lockup-emblem-inline-size, 0px) * 1.35
-	);
+	inline-size: var(--pq-signin-wordmark-inline-size);
+	block-size: var(--pq-signin-wordmark-block-size);
+	background-image: var(--nldesign-logo-inverse-url, none);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
 }
 
 .pq-signin--full-bleed .pq-signin__badges {
@@ -2108,10 +2204,28 @@ body:has(.pq-site) {
 		padding: 28px 20px 16px;
 	}
 
-	.pq-signin__lockup {
-		inset-block-start: 32px;
-		inset-inline-start: 24px;
-		block-size: var(--nldesign-website-signin-lockup-block-size-small, 32px);
+	/* Clear the emblem's cell, which stays top left until the narrow width;
+	   also on a full-page sign-in, whose split otherwise drops its block
+	   padding and set the panel's words over the emblem on a phone. */
+	.pq-signin--full-bleed,
+	.pq-site--full-page-signin .pq-signin--split.pq-signin--full-bleed {
+		padding-block-start: 144px;
+	}
+}
+
+@media (max-width: 719px) {
+	/* the workplace login's narrow origin cell and wordmark */
+	.pq-signin--full-bleed {
+		--pq-signin-wave-origin-x: 48px;
+		--pq-signin-wave-origin-y: 52px;
+		--pq-signin-wordmark-gap: 44px;
+		--pq-signin-wordmark-inline-size: 126px;
+		--pq-signin-wordmark-block-size: 22px;
+	}
+
+	.pq-signin--full-bleed,
+	.pq-site--full-page-signin .pq-signin--split.pq-signin--full-bleed {
+		padding-block-start: 112px;
 	}
 }
 
@@ -2140,6 +2254,40 @@ body:has(.pq-site) {
 .pq-signin__account-help-text.utrecht-paragraph {
 	margin: 0;
 	font-size: inherit;
+}
+
+/* In the full-bleed layout the account help is part of the left column
+ * (sign-in-workplace-card, Ruben 21 Dec: "move all the explaining text to the
+ * left"): no box of its own, the panel's light type on the hex ground, its
+ * link in the same colour, underlined. */
+.pq-signin__account-help--panel {
+	position: relative;
+	z-index: 1;
+	max-inline-size: 36rem;
+	margin-block-start: 8px;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font-size: 1rem;
+	opacity: 0.9;
+}
+
+/* Every line of it in the panel's own text colour: the paragraph and its
+   link too, which otherwise took the document's dark text onto the dark
+   ground. On a light panel (mijn-commonground) that colour is dark. */
+.pq-signin__account-help--panel .pq-signin__account-help-title.utrecht-heading-3,
+.pq-signin__account-help--panel .pq-signin__account-help-text.utrecht-paragraph {
+	color: inherit;
+}
+
+.pq-signin__account-help--panel .pq-signin__account-help-title.utrecht-heading-3 {
+	font-size: 1rem;
+}
+
+.pq-signin__account-help--panel .utrecht-link {
+	color: inherit;
+	text-decoration: underline;
 }
 
 /*
@@ -3631,9 +3779,13 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 	line-height: 1.6 !important;
 }
 
+/*
+ * A set may draw its tables a step smaller than its body text
+ * (commonground/PtInvoices: 14px cells under a 17px page). Unset keeps 17px.
+ */
 .pq-site:has(.pq-site__header--designed) .pq-site__main .utrecht-table {
 	color: var(--nldesign-color-text, inherit);
-	font-size: 1.0625rem;
+	font-size: var(--nldesign-website-table-font-size, 1.0625rem);
 }
 
 .pq-site:has(.pq-site__header--designed) .nl-lookup-form__label {
@@ -4772,7 +4924,12 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 		content: '‹ ';
 	}
 
-	.pq-site:has(.pq-site__header--designed) .pq-record__head .utrecht-button {
+	/* A head button that runs an action on the record itself (board
+	   conduction/PtTicket "Zet op opgelost") stays: nothing else on the page
+	   offers it. */
+	.pq-site:has(.pq-site__header--designed)
+		.pq-record__head
+		.utrecht-button:not(.pq-record__run) {
 		display: none;
 	}
 
@@ -4865,15 +5022,20 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 /* The case's own actions stand on one line: "Bericht sturen" the one primary
    button, then "Bezwaar maken" and "Klacht indienen" outlined, all 48px. A
    form one of them opens takes the line under the row. */
+/* A record page with a side column (blockLayout `place: aside`) keeps its
+   two-column grid (ContributionPage .pq-contribution-page--columns, board
+   conduction/PtTicket): the one-line flex row is for a page without one. */
 .pq-site:has(.pq-site__header--designed)
-	.pq-contribution-page:has(> .pq-record__head) {
+	.pq-contribution-page:has(> .pq-record__head):not(
+		.pq-contribution-page--columns
+	) {
 	display: flex;
 	flex-wrap: wrap;
 	column-gap: 12px;
 }
 
 .pq-site:has(.pq-site__header--designed)
-	.pq-contribution-page:has(> .pq-record__head)
+	.pq-contribution-page:has(> .pq-record__head):not(.pq-contribution-page--columns)
 	> * {
 	flex: 0 0 100%;
 	min-inline-size: 0;
@@ -6768,6 +6930,38 @@ button.pq-password-signin__lost {
 	color: var(--nldesign-color-text, inherit);
 }
 
+/* The search over the conversation list (inboxSplit.search; board
+   conduction/PtMessages: a field with a magnifier above the filters). */
+.pq-inbox-split__search {
+	position: relative;
+	display: block;
+	padding: 14px 16px 10px;
+}
+
+.pq-inbox-split__search-icon {
+	position: absolute;
+	inset-block-start: 26px;
+	inset-inline-start: 28px;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-text-secondary, currentcolor);
+	pointer-events: none;
+}
+
+.pq-inbox-split__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 40px;
+	margin: 0;
+	padding: 0 12px 0 38px;
+	border: 1px solid var(--_pq-split-border);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
 .pq-inbox-split__tabs {
 	display: flex;
 	gap: 4px;
@@ -6863,6 +7057,71 @@ button.pq-password-signin__lost {
 	visibility: visible;
 }
 
+/* The search over the own-record list (nlOwnRecordList `search`; board
+   conduction/PtDocuments 'Zoek in documenten' above the table). */
+.nl-own-record-list__search {
+	display: block;
+	margin-block: 8px 12px;
+}
+
+.nl-own-record-list__search-field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 360px;
+	block-size: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+}
+
+/* The sender's initials before each row (inboxSplit.itemAvatar; board
+   conduction/PtMessages). Hex is the Conduction motif, so only a portal that
+   asks for it gets one; round is the neutral look. */
+.pq-inbox-split__item--avatar {
+	grid-template-columns: 14px 36px minmax(0, 1fr);
+}
+
+.pq-inbox-split__avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 36px;
+	background-color: var(--nldesign-color-primary, currentcolor);
+	color: var(--nldesign-color-primary-text, Canvas);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+/* The open message's text beside its sender's badge. */
+.pq-inbox-split__said--avatar {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+}
+
+/* A read conversation's badge is pale; only unread ones stand out (board
+   conduction/PtMessages: NV and CS cobalt, the read rows grey). */
+.pq-inbox-split__item:not(.pq-inbox-split__item--unread) .pq-inbox-split__avatar {
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	color: var(--nldesign-color-text-secondary, currentcolor);
+}
+
+.pq-inbox-split__avatar--round {
+	border-radius: 50%;
+}
+
+.pq-inbox-split__avatar--hex {
+	clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
 .pq-inbox-split__item-text {
 	display: flex;
 	flex-direction: column;
@@ -6873,6 +7132,32 @@ button.pq-password-signin__lost {
 .pq-inbox-split__item-title {
 	font-size: 16px;
 	line-height: 1.35;
+}
+
+/* The head line of a listed conversation (inboxSplit.itemHead; board
+   conduction/PtMessages): sender left, when it came in right. */
+.pq-inbox-split__item-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__item-sender {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pq-inbox-split__item-moment {
+	flex: none;
+	color: var(--_pq-split-muted);
+	font-size: 13px;
+	font-weight: 300;
+	white-space: nowrap;
 }
 
 .pq-inbox-split__item--unread .pq-inbox-split__item-title {
@@ -8219,6 +8504,54 @@ button.pq-password-signin__lost {
 	inline-size: var(--nldesign-website-head-action-icon-size, 18px);
 	block-size: var(--nldesign-website-head-action-icon-size, 18px);
 	fill: currentColor;
+}
+
+/* The tabs under a page head (pageHeads `tabs`, board commonground/PtInvoices
+   "Facturen", "Contract en afspraken"): links to sibling pages on one line
+   over a rule, the current one underlined in the accent. A set names the
+   look with --nldesign-website-head-tab-*; a phone scrolls the row. */
+.pq-account__tabs {
+	display: flex;
+	gap: var(--nldesign-website-head-tab-gap, 8px);
+	margin-block: 0 24px;
+	overflow-x: auto;
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-head-tab-rule-color,
+			var(--nldesign-color-border, GrayText)
+		);
+}
+
+.pq-account__tab {
+	flex: none;
+	padding-block: var(--nldesign-website-head-tab-padding-block, 10px);
+	padding-inline: var(--nldesign-website-head-tab-padding-inline, 4px);
+	border-block-end: var(--nldesign-website-head-tab-current-border-width, 3px)
+		solid transparent;
+	margin-block-end: -1px;
+	color: var(--nldesign-website-head-tab-color, CanvasText);
+	font-size: var(--nldesign-website-head-tab-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-head-tab-font-weight, 500);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-account__tab:hover {
+	text-decoration: underline;
+}
+
+.pq-account__tab:focus-visible {
+	outline: 2px solid var(--nldesign-color-focus, Highlight);
+	outline-offset: 2px;
+}
+
+.pq-account__tab--current {
+	border-block-end-color: var(
+		--nldesign-website-head-tab-current-border-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(--nldesign-website-head-tab-current-color, CanvasText);
+	font-weight: var(--nldesign-website-head-tab-current-font-weight, 600);
 }
 
 /*

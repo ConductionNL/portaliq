@@ -90,7 +90,7 @@
 			</h2>
 			<!-- The portal's own line under the greeting (greeting-line-names-the-account). -->
 			<p
-				v-if="line"
+				v-if="shownLine"
 				class="pq-greeting__line"
 				data-testid="mijn-greeting-line">
 				<template v-for="(part, index) in lineParts"
@@ -181,6 +181,7 @@ import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
+import { figureCollectionOf } from './figures.js'
 import {
 	dateLineOf,
 	firstNameOf,
@@ -193,6 +194,7 @@ import {
 	salutationOf,
 } from './greeting.js'
 import { siteHref } from './siteHref.js'
+import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -234,9 +236,20 @@ export default {
 		salutation: { type: Boolean, default: false },
 		/** The portal's `greetingDateLine`: `lastLogin` names the previous sign-in over the greeting instead of today's date. */
 		dateLine: { type: String, default: 'today' },
+		/** The contributions aggregate, for the collections the block's `statusLine` reads. */
+		contributions: { type: Array, default: () => [] },
+		/** The site api, to read those collections; without one the status line says nothing. */
+		api: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
+
+	data() {
+		return {
+			/** The rows per `app:collection` the status line reads; 'failed' on a failed read. */
+			statusRows: {},
+		}
+	},
 
 	computed: {
 		/**
@@ -346,7 +359,38 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
 		 */
 		lineParts() {
-			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
+			return greetingLinePartsFor(
+				this.shownLine,
+				this.session,
+				this.lineStrong,
+			)
+		},
+
+		/**
+		 * The block's status line in the page language (board conduction/PtHome).
+		 *
+		 * @return {Array<Array<object>>} Its sentences.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		statusSentences() {
+			return statusLineIn(this.block?.statusLine, this.locale)
+		},
+
+		/**
+		 * The line under the greeting: the portal's own line, then the status
+		 * line said from the client's rows ("Je omgeving draait. Eén ticket
+		 * wacht op je antwoord ..."); either alone when the other is empty.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		shownLine() {
+			const status = statusLineOf(this.statusSentences, {
+				rowsBySource: this.statusRows,
+				locale: this.locale,
+				now: this.now || new Date(),
+			})
+			return [this.line, status].filter((part) => part !== '').join(' ')
 		},
 
 		/**
@@ -373,7 +417,46 @@ export default {
 		},
 	},
 
+	watch: {
+		statusSentences: { handler: 'loadStatus', immediate: true },
+	},
+
 	methods: {
+		/**
+		 * Read each collection the status line names once; a collection the
+		 * api cannot read, or that no app contributes, stays unsaid.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatus() {
+			if (typeof this.api?.fetchCollection !== 'function') {
+				return
+			}
+			await Promise.all(
+				statusLineSources(this.statusSentences).map(async (source) => {
+					const collection = figureCollectionOf(source, this.contributions)
+					if (!collection) {
+						return
+					}
+					let answer
+					try {
+						answer = await this.api.fetchCollection(collection, {
+							orNull: true,
+						})
+					} catch {
+						answer = null
+					}
+					this.statusRows = {
+						...this.statusRows,
+						[`${source.app}:${source.collection}`]: Array.isArray(answer)
+							? answer
+							: 'failed',
+					}
+				}),
+			)
+		},
+
 		/**
 		 * The path of a greeting button's icon, or '' for none.
 		 *
@@ -477,6 +560,16 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-text-transform,
 		none
 	);
+	color: var(
+		--nldesign-website-account-greeting-eyebrow-color,
+		var(
+			--thematiq-website-text-muted,
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
+		)
+	);
 }
 
 .pq-greeting__date--eyebrow::before {
@@ -514,9 +607,14 @@ export default {
 	margin: 0;
 }
 
-/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
-   Without the token the heading keeps Utrecht's own line height. */
+/* A theme may set the greeting's own size and line box (board kvk/PtHome:
+   36/43.2, commonground/PtStart: 32). Without the tokens the heading keeps
+   Utrecht's own size and line height. */
 h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
 	line-height: var(
 		--nldesign-website-account-greeting-line-height,
 		var(--utrecht-heading-1-line-height, inherit)
