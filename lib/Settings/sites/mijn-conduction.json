@@ -88,14 +88,21 @@
 				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
 				"filledEyebrow": "Omgeving · {host}",
 				"filledLede": [
+					"Nextcloud {nextcloudVersion} met {appCount} apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
 					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
-					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}.",
-					"Nextcloud {nextcloudVersion} met de apps van Conduction."
+					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}."
 				],
 				"rows": [
 					{
 						"app": "stackiq",
 						"collection": "clientEnvironments",
+						"sizes": [
+							{
+								"field": "apps",
+								"as": "appCount",
+								"spelled": true
+							}
+						],
 						"every": {
 							"field": "hostingLocation",
 							"values": [
@@ -135,9 +142,9 @@
 						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands.",
 						"filledEyebrow": "Environment · {host}",
 						"filledLede": [
+							"Nextcloud {nextcloudVersion} with {appCount} apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
-							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}.",
-							"Nextcloud {nextcloudVersion} with the apps of Conduction."
+							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}."
 						]
 					}
 				}

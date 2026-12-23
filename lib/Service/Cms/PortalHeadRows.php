@@ -44,7 +44,7 @@ class PortalHeadRows {
 	 *
 	 * @param mixed $rows The head's `rows`.
 	 *
-	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule and `counts` rules when it has whole ones.
+	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule, `counts` and `sizes` rules when it has whole ones.
 	 *
 	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
 	 */
@@ -67,7 +67,8 @@ class PortalHeadRows {
 				$out[] = array_merge(
 					['app' => $app, 'collection' => $collection],
 					$this->every(every: ($one['every'] ?? null)),
-					$this->counts(counts: ($one['counts'] ?? null))
+					$this->counts(counts: ($one['counts'] ?? null)),
+					$this->sizes(sizes: ($one['sizes'] ?? null))
 				);
 			}
 
@@ -182,6 +183,47 @@ class PortalHeadRows {
 
 		return ['counts' => $rules];
 	}//end counts()
+
+	/**
+	 * A row's `sizes` rules: per rule the number of items in the list `field`
+	 * of the first own row, which the site sets under the field `as`, as a
+	 * word when `spelled` is true (board conduction/PtEnvironment "met zeven
+	 * apps"); at most three, a rule that is not whole is left out.
+	 *
+	 * @param mixed $sizes The row's `sizes`.
+	 *
+	 * @return array<string, list<array<string, mixed>>> `['sizes' => rules]`, or empty.
+	 *
+	 * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+	 */
+	private function sizes(mixed $sizes): array {
+		if (is_array($sizes) === false) {
+			return [];
+		}
+
+		$rules = [];
+		foreach ($sizes as $one) {
+			if (is_array($one) === false) {
+				continue;
+			}
+
+			$field = $this->trimmed(value: ($one['field'] ?? ''));
+			$as    = $this->trimmed(value: ($one['as'] ?? ''));
+			if (preg_match(self::FIELD, $field) === 1 && preg_match(self::FIELD, $as) === 1) {
+				$rules[] = ['field' => $field, 'as' => $as, 'spelled' => (($one['spelled'] ?? false) === true)];
+			}
+
+			if (count($rules) === 3) {
+				break;
+			}
+		}
+
+		if ($rules === []) {
+			return [];
+		}
+
+		return ['sizes' => $rules];
+	}//end sizes()
 
 	/**
 	 * The texts of a list, trimmed, without empty ones or non-strings.

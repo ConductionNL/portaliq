@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.243.0"
+        "version": "0.244.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.243.0",
+                "version": "0.244.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.126.0",
+                "version": "0.127.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3942,6 +3942,21 @@
                                                         "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                                         "values": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
                                                         "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+                                                    }
+                                                }
+                                            },
+                                            "sizes": {
+                                                "type": "array",
+                                                "title": "Lists of the first own row counted",
+                                                "description": "Up to three sizes: the number of items in the list field of the collection's first own row fills the placeholder named as, spelled out as a word up to twelve when spelled is true; an empty or missing list leaves the sentence naming it out. Board conduction/PtEnvironment: met {appCount} apps van Conduction.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "spelled": { "type": "boolean" }
                                                     }
                                                 }
                                             }

@@ -124,6 +124,7 @@ export function headRows(rows) {
 			collection: String(one.collection || '').trim(),
 			...rowEvery(one.every),
 			...rowCounts(one.counts),
+			...rowSizes(one.sizes),
 		}))
 		.filter(
 			(one) => ROW_APP.test(one.app) && ROW_COLLECTION.test(one.collection),
@@ -202,6 +203,107 @@ function rowCounts(counts) {
 		)
 		.slice(0, 3)
 	return rules.length > 0 ? { counts: rules } : {}
+}
+
+/**
+ * A head row's `sizes`: per rule the number of items in the list `field` of
+ * the collection's first own row, set under the field `as`, as a word when
+ * `spelled` (board conduction/PtEnvironment "met zeven apps"); at most
+ * three, a rule without a field or as is left out.
+ *
+ * @param {unknown} sizes The row's `sizes`.
+ * @return {{sizes?: Array<{field: string, as: string, spelled: boolean}>}} The rules, or nothing.
+ * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+ */
+function rowSizes(sizes) {
+	if (!Array.isArray(sizes)) {
+		return {}
+	}
+	const rules = sizes
+		.filter(isObject)
+		.map((one) => ({
+			field: String(one.field || '').trim(),
+			as: String(one.as || '').trim(),
+			spelled: one.spelled === true,
+		}))
+		.filter((one) => FIELD_NAME.test(one.field) && FIELD_NAME.test(one.as))
+		.slice(0, 3)
+	return rules.length > 0 ? { sizes: rules } : {}
+}
+
+/** The numbers one to twelve as words, per language; above that, digits. */
+const NUMBER_WORDS = {
+	nl: [
+		'één',
+		'twee',
+		'drie',
+		'vier',
+		'vijf',
+		'zes',
+		'zeven',
+		'acht',
+		'negen',
+		'tien',
+		'elf',
+		'twaalf',
+	],
+	en: [
+		'one',
+		'two',
+		'three',
+		'four',
+		'five',
+		'six',
+		'seven',
+		'eight',
+		'nine',
+		'ten',
+		'eleven',
+		'twelve',
+	],
+}
+
+/**
+ * A size in the page language: a word from one to twelve when spelled and
+ * the language has its words, else the digits.
+ *
+ * @param {number} size A size above nought.
+ * @param {boolean} spelled Whether to write it as a word.
+ * @param {string} locale The page language.
+ * @return {string} The size.
+ */
+export function sizeWord(size, spelled, locale) {
+	const list = NUMBER_WORDS[String(locale || '').split('-')[0]]
+	return spelled && list && size <= list.length ? list[size - 1] : String(size)
+}
+
+/**
+ * The sizes the head rows' `sizes` rules set: per rule the number of items
+ * in its list field of the collection's first own row, under its field
+ * `as`; an empty or missing list is left unset, so a sentence naming it is
+ * left out whole.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
+ * @param {string} locale The page language.
+ * @return {object} The sizes by field.
+ */
+function sizeWords(sources, rowsPerCollection, locale) {
+	const out = {}
+	sources.forEach((source, index) => {
+		const rows = (rowsPerCollection || [])[index]
+		const first = Array.isArray(rows) ? rows.find(isObject) : null
+		if (!Array.isArray(source?.sizes) || !first) {
+			return
+		}
+		for (const rule of source.sizes) {
+			const list = first[rule.field]
+			if (Array.isArray(list) && list.length > 0) {
+				out[rule.as] = sizeWord(list.length, rule.spelled, locale)
+			}
+		}
+	})
+	return out
 }
 
 /**
@@ -305,6 +407,7 @@ export function filledHead(head, rowsPerCollection, locale) {
 	}
 	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
 	Object.assign(record, countWords(head?.rows || [], rowsPerCollection))
+	Object.assign(record, sizeWords(head?.rows || [], rowsPerCollection, locale))
 	const fill = (given) => {
 		const alternatives = templateList(given)
 		if (Object.keys(record).length === 0) {

@@ -19,6 +19,7 @@ import {
 	headTabs,
 	listHeadOf,
 	pageHeadFor,
+	sizeWord,
 	tabRowMenuRoute,
 } from '../src/site/lib/pageHead.js'
 
@@ -952,5 +953,102 @@ test("a head button opens the host the visitor's own row holds (board conduction
 	assert.equal(
 		en.actions.find((one) => one.hostField).label,
 		'Open the environment',
+	)
+})
+
+test('a head names how many items a list of the own row holds, spelled (board conduction/PtEnvironment "met zeven apps")', () => {
+	const heads = {
+		env: {
+			filledLede: [
+				'Nextcloud {nextcloudVersion} met {appCount} apps van Conduction.',
+				'Nextcloud {nextcloudVersion} met de apps van Conduction.',
+			],
+			rows: [
+				{
+					app: 'stackiq',
+					collection: 'clientEnvironments',
+					sizes: [{ field: 'apps', as: 'appCount', spelled: true }],
+				},
+			],
+			translations: {
+				en: {
+					filledLede: [
+						'Nextcloud {nextcloudVersion} with {appCount} apps of Conduction.',
+						'Nextcloud {nextcloudVersion} with the apps of Conduction.',
+					],
+				},
+			},
+		},
+	}
+	const apps = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+	const row = { nextcloudVersion: '31.0.4', apps }
+	const nl = pageHeadFor(heads, { key: 'env' }, 'nl')
+	assert.equal(
+		filledHead(nl, [[row]], 'nl').lede,
+		'Nextcloud 31.0.4 met zeven apps van Conduction.',
+	)
+	const en = pageHeadFor(heads, { key: 'env' }, 'en')
+	assert.equal(
+		filledHead(en, [[row]], 'en').lede,
+		'Nextcloud 31.0.4 with seven apps of Conduction.',
+	)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: [] }]], 'nl').lede,
+		'Nextcloud 31.0.4 met de apps van Conduction.',
+	)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: 'x' }]], 'nl').lede,
+		'Nextcloud 31.0.4 met de apps van Conduction.',
+	)
+})
+
+test('a size is a word up to twelve when spelled, else digits', () => {
+	assert.equal(sizeWord(1, true, 'nl'), 'één')
+	assert.equal(sizeWord(12, true, 'en'), 'twelve')
+	assert.equal(sizeWord(13, true, 'nl'), '13')
+	assert.equal(sizeWord(7, false, 'nl'), '7')
+	assert.equal(sizeWord(7, true, 'fr'), '7')
+	assert.equal(sizeWord(7, true, 'en-GB'), 'seven')
+})
+
+test('a size rule without a field or as is left out, at most three are kept', () => {
+	const [row] = headRows([
+		{
+			app: 'stackiq',
+			collection: 'clientEnvironments',
+			sizes: [
+				{ field: 'apps' },
+				{ field: 'bad field', as: 'b' },
+				'no rule',
+				{ field: ' apps ', as: 'c', spelled: true },
+				{ field: 'apps', as: 'd', spelled: 'yes' },
+				{ field: 'apps', as: 'e' },
+				{ field: 'apps', as: 'f' },
+			],
+		},
+	])
+	assert.deepEqual(row.sizes, [
+		{ field: 'apps', as: 'c', spelled: true },
+		{ field: 'apps', as: 'd', spelled: false },
+		{ field: 'apps', as: 'e', spelled: false },
+	])
+	assert.equal(
+		headRows([
+			{ app: 'stackiq', collection: 'clientEnvironments', sizes: 'all' },
+		])[0].sizes,
+		undefined,
+	)
+})
+
+test('mijn-conduction counts the apps of the environment in its lede', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const head = site.portal.pageHeads['stackiq:clientEnvironments']
+	assert.deepEqual(head.rows[0].sizes, [
+		{ field: 'apps', as: 'appCount', spelled: true },
+	])
+	assert.match(head.filledLede[0], /met \{appCount\} apps van Conduction/)
+	assert.match(
+		head.translations.en.filledLede[0],
+		/with \{appCount\} apps of Conduction/,
 	)
 })
