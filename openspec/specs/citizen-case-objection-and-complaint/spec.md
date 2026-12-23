@@ -36,6 +36,7 @@ The citizen case response SHALL carry `caseActions`: every create action of the 
 - **GIVEN** a contribution with no `onCase` on any action
 - **WHEN** the resident opens one of its cases
 - **THEN** the case page shows no bezwaar or klacht button and no sentence about them
+- @e2e exclude covered by tests/case-page-objection-and-complaint.spec.mjs 'a case without case actions draws nothing' (node)
 
 ### Requirement: The window is computed on the server (REQ-COC-003)
 

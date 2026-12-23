@@ -77,6 +77,7 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN the same teacher
 - WHEN the teacher opens `/apps/portaliq/themes`
 - THEN the dashboard opens
+- @e2e exclude covered by tests/admin-menu-access.spec.mjs 'the router sends a typed address of a hidden page to the dashboard' and 'a page hidden from the menu does not open by its address' (node)
 
 ### Requirement: Saving from a list must keep the list where it was
 
