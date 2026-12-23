@@ -322,6 +322,10 @@ class PortalFileReader implements PortalFileReaderInterface {
 			return null;
 		}
 
-		return ($file instanceof File) ? $file : null;
+		if ($file instanceof File === false) {
+			return null;
+		}
+
+		return $file;
 	}//end fileOf()
 }//end class

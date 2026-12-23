@@ -75,8 +75,12 @@ class CollectionDocumentsZip {
 		}
 
 		$files = $this->filesOf(rows: $rows);
-		if (is_string($files) === true || $files === []) {
-			return is_string($files) === true ? $files : '';
+		if (is_string($files) === true) {
+			return $files;
+		}
+
+		if ($files === []) {
+			return '';
 		}
 
 		$path = (string) tempnam(sys_get_temp_dir(), 'portaliq-zip-');
@@ -152,13 +156,37 @@ class CollectionDocumentsZip {
 	 */
 	private function nameOf(array $row, array $entry, \OCP\Files\File $file): string {
 		$own   = (string) $file->getName();
-		$ext   = pathinfo($own, PATHINFO_EXTENSION);
-		$parts = array_filter([trim((string) ($row['title'] ?? '')), trim((string) ($entry['title'] ?? ''))], static fn (string $part): bool => $part !== '');
-		$base  = $parts === [] ? pathinfo($own, PATHINFO_FILENAME) : implode(' - ', $parts);
-		$safe  = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1f]+/', '-', $base));
+		$parts = array_filter(
+			[trim((string) ($row['title'] ?? '')), trim((string) ($entry['title'] ?? ''))],
+			static fn (string $part): bool => $part !== ''
+		);
+		$base = implode(' - ', $parts);
+		if ($parts === []) {
+			$base = pathinfo($own, PATHINFO_FILENAME);
+		}
 
-		return ($safe === '' ? 'document' : $safe).($ext === '' ? '' : '.'.$ext);
+		$safe = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1f]+/', '-', $base));
+		if ($safe === '') {
+			$safe = 'document';
+		}
+
+		return $safe.$this->dotted(ext: pathinfo($own, PATHINFO_EXTENSION));
 	}//end nameOf()
+
+	/**
+	 * An extension with its dot, or '' for none.
+	 *
+	 * @param string $ext The extension.
+	 *
+	 * @return string Such as '.pdf', or ''.
+	 */
+	private function dotted(string $ext): string {
+		if ($ext === '') {
+			return '';
+		}
+
+		return '.'.$ext;
+	}//end dotted()
 
 	/**
 	 * The name, with " (2)", " (3)" before the extension when it is taken.
@@ -169,11 +197,11 @@ class CollectionDocumentsZip {
 	 * @return string The free name.
 	 */
 	private function uniqueName(array $taken, string $name): string {
-		$ext  = pathinfo($name, PATHINFO_EXTENSION);
-		$stem = $ext === '' ? $name : substr($name, 0, -(strlen($ext) + 1));
+		$dot  = $this->dotted(ext: pathinfo($name, PATHINFO_EXTENSION));
+		$stem = substr($name, 0, (strlen($name) - strlen($dot)));
 		$free = $name;
 		for ($n = 2; isset($taken[$free]) === true; $n++) {
-			$free = $stem.' ('.$n.')'.($ext === '' ? '' : '.'.$ext);
+			$free = $stem.' ('.$n.')'.$dot;
 		}
 
 		return $free;

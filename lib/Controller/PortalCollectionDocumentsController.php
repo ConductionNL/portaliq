@@ -310,7 +310,11 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	private function packedRows(string $register, string $schema, array $rows): JSONResponse|array {
 		$out = [];
 		foreach ($rows as $row) {
-			$id     = is_array($row) === true ? (string)($row['id'] ?? '') : '';
+			if (is_array($row) === false) {
+				continue;
+			}
+
+			$id     = (string)($row['id'] ?? '');
 			$proven = $this->proven(register: $register, schema: $schema, id: $id);
 			if ($proven instanceof JSONResponse && $proven->getStatus() === Http::STATUS_UNAUTHORIZED) {
 				return $proven;
