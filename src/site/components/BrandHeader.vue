@@ -81,11 +81,7 @@
 						:languageMenu="languageMenuEntries"
 						:languageCurrent="languages.current || ''"
 						:languageLabel="languageLabel"
-						:organisations="
-							headerTools.organisationSwitch === true
-								? organisations
-								: []
-						"
+						:organisations="switchOrganisations"
 						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
@@ -332,11 +328,7 @@
 						:languageMenu="languageMenuEntries"
 						:languageCurrent="languages.current || ''"
 						:languageLabel="languageLabel"
-						:organisations="
-							headerTools.organisationSwitch === true
-								? organisations
-								: []
-						"
+						:organisations="switchOrganisations"
 						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
@@ -827,6 +819,19 @@ export default {
 				&& !this.languagesInMenu
 				&& this.headerTools.languageMenu !== true
 			)
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch, when the
+		 * portal asks for it (headerTools.organisationSwitch); none otherwise.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		switchOrganisations() {
+			return this.headerTools.organisationSwitch === true
+				? this.organisations
+				: []
 		},
 
 		/**
