@@ -41,14 +41,20 @@ const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info']
  * (board commonground/PtStart "Laatste factuur": the newest invoice beside
  * the contract); `chip` names a field of that same row drawn as a chip after
  * the value, in the words of the collection's `valueLabels` and the tone
- * `chipTones` gives its value ("Betaald", success).
+ * `chipTones` gives its value ("Betaald", success). `valueLabels` names the
+ * words for a value the field holds, per language in
+ * `valueLabelsByLanguage.<lang>` (board commonground/PtInvoices "Je
+ * contract": `billingInterval` `monthly` reads "per maand, opzegbaar per
+ * maand", `hostingLocation` `NL` reads "Nederland"); a value without words
+ * stays as it is.
  *
  * @param {unknown} fields The placement's `fields` prop.
  * @param {string} [locale] The page language, for `labels`.
- * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object}>} The facts.
+ * @return {Array<{field: string, label: string, link: string, render: string, prefix: string, suffix: string, itemLabel: string, itemCount: string, itemAmount: string, from: {app: string, collection: string}|null, chip: string, chipTones: object, valueLabels: object}>} The facts.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
  * @spec openspec/changes/facts-list-rows/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-draw-one-row-per-item-of-a-list
  * @spec openspec/changes/fact-from-second-source/specs/client-environment-status/spec.md#requirement-a-fact-may-be-read-from-the-newest-row-of-a-second-collection
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
  */
 export function authoredFacts(fields, locale = '') {
 	if (!Array.isArray(fields)) {
@@ -63,22 +69,76 @@ export function authoredFacts(fields, locale = '') {
 				&& entry.field.trim() !== '',
 		)
 		.map((entry) => ({
-			field: entry.field.trim(),
-			label:
-				textIn(entry.labels?.[language])
-				|| textIn(entry.label)
-				|| entry.field.trim(),
-			link: typeof entry.link === 'string' ? entry.link.trim() : '',
-			render: RENDERS.includes(entry.render) ? entry.render : '',
-			prefix: textIn(entry.prefixes?.[language]) || textIn(entry.prefix),
-			suffix: textIn(entry.suffixes?.[language]) || textIn(entry.suffix),
-			from: sourceOf(entry.from),
-			chip: textIn(entry.chip),
-			chipTones: plainWords(entry.chipTones),
-			itemLabel: textIn(entry.itemLabel),
-			itemCount: textIn(entry.itemCount),
-			itemAmount: textIn(entry.itemAmount),
+			...factWords(entry, language),
+			...factValue(entry, language),
 		}))
+}
+
+/**
+ * The words around a fact: its field, label, link, prefix and suffix.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} Those parts of the fact.
+ */
+function factWords(entry, language) {
+	const field = entry.field.trim()
+	return {
+		field,
+		label: inLanguage(entry.labels, language) || textIn(entry.label) || field,
+		link: textIn(entry.link),
+		prefix: inLanguage(entry.prefixes, language) || textIn(entry.prefix),
+		suffix: inLanguage(entry.suffixes, language) || textIn(entry.suffix),
+	}
+}
+
+/**
+ * A per-language map's text for the page language, else ''.
+ *
+ * @param {unknown} map The map, such as a fact's `labels`.
+ * @param {string} language The page language.
+ * @return {string} The text.
+ */
+function inLanguage(map, language) {
+	return map && typeof map === 'object' ? textIn(map[language]) : ''
+}
+
+/**
+ * How a fact reads its value: render, second source, chip, words per value
+ * and the fields of a list's items.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} Those parts of the fact.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+function factValue(entry, language) {
+	return {
+		render: RENDERS.includes(entry.render) ? entry.render : '',
+		from: sourceOf(entry.from),
+		chip: textIn(entry.chip),
+		chipTones: plainWords(entry.chipTones),
+		valueLabels: factValueLabels(entry, language),
+		itemLabel: textIn(entry.itemLabel),
+		itemCount: textIn(entry.itemCount),
+		itemAmount: textIn(entry.itemAmount),
+	}
+}
+
+/**
+ * The words a fact names per value: its `valueLabels`, with the page
+ * language's `valueLabelsByLanguage.<lang>` over them.
+ *
+ * @param {object} entry The fact as written.
+ * @param {string} language The page language.
+ * @return {object} The words per value.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+function factValueLabels(entry, language) {
+	return {
+		...plainWords(entry.valueLabels),
+		...plainWords(entry.valueLabelsByLanguage?.[language]),
+	}
 }
 
 /**
@@ -159,6 +219,19 @@ function plainWords(map) {
 	return Object.fromEntries(
 		Object.entries(map).filter(([, value]) => typeof value === 'string'),
 	)
+}
+
+/**
+ * A value in the words a fact names for it, else the value itself.
+ *
+ * @param {string} value The value as text.
+ * @param {object} [words] The words per value (`valueLabels`).
+ * @return {string} The words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-fact-may-say-a-value-in-words
+ */
+export function wordsOf(value, words = {}) {
+	const said = value !== '' ? words?.[value] : undefined
+	return typeof said === 'string' && said.trim() !== '' ? said.trim() : value
 }
 
 /**
@@ -456,7 +529,7 @@ function itemValue(entry, fact, locale) {
 function factItem(row, fact, locale, collection = null) {
 	const value = fact.render
 		? renderedFact(row[fact.field], fact.render, locale)
-		: factText(row[fact.field])
+		: wordsOf(factText(row[fact.field]), fact.valueLabels)
 	if (value === '') {
 		return null
 	}
