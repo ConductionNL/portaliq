@@ -316,6 +316,48 @@ test("mijn-conduction fills the invoices lede with the client's own payment term
 	assert.equal(nl.lede, 'Op factuur, geen automatische incasso.')
 })
 
+// Board conduction/PtEnvironment: "Nextcloud 31.0.4 met zeven apps van Conduction.
+// Gehost in Nederland, door Procolix." and "Vraag een app aan" beside the title.
+test("mijn-conduction fills the environment lede from the client's own environment", () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const heads = site.portal.pageHeads
+	const entry = { key: 'stackiq:clientEnvironments' }
+	const nl = pageHeadFor(heads, entry, 'nl')
+	const env = {
+		nextcloudVersion: '31.0.4',
+		hostingLocation: 'NL',
+		hostingParty: 'Procolix',
+	}
+	assert.equal(
+		filledHead(nl, [[env]], 'nl').lede,
+		'Nextcloud 31.0.4 met de apps van Conduction. Gehost in Nederland, door Procolix.',
+	)
+	assert.equal(
+		filledHead(pageHeadFor(heads, entry, 'en'), [[env]], 'en').lede,
+		'Nextcloud 31.0.4 with the apps of Conduction. Hosted in the Netherlands, by Procolix.',
+	)
+	// Hosted elsewhere, or without a party, it never claims what it does not know.
+	assert.equal(
+		filledHead(nl, [[{ ...env, hostingLocation: 'EU' }]], 'nl').lede,
+		'Nextcloud 31.0.4 met de apps van Conduction.',
+	)
+	assert.equal(
+		filledHead(nl, [[{ ...env, hostingParty: '' }]], 'nl').lede,
+		'Nextcloud 31.0.4 met de apps van Conduction. Gehost in Nederland.',
+	)
+	// Without an environment the plain lede stays.
+	assert.equal(filledHead(nl, [null], 'nl').lede, '')
+	assert.deepEqual(nl.actions, [
+		{
+			action: '',
+			route: '/aanvragen',
+			label: 'Vraag een app aan',
+			tone: 'primary',
+			icon: 'Plus',
+		},
+	])
+})
+
 // A form behind a button whose action the page head carries is opened from the head only
 // (board conduction/PtTickets: "Nieuw ticket" beside the title, not again under the card).
 // @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
