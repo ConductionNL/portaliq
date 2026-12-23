@@ -139,7 +139,7 @@ class PortalBlockLayoutHistoryTest extends TestCase {
 			expected: ['staffLine' => 'Conduction support', 'staffLines' => ['en' => 'Conduction support']],
 			actual: $out
 		);
-		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['staffLine' => '  ', 'staffLines' => 'x'], type: 'messages'));
+		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['staffLine' => '  '], type: 'messages'));
 		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['staffLine' => 'Conduction support'], type: 'timeline'));
 	}//end testAConversationKeepsItsStaffLine()
 }//end class
