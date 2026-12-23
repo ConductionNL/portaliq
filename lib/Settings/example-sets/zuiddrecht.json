@@ -4,6 +4,11 @@
 	"after": [
 		"dossiq"
 	],
+	"seed": {
+		"$comment": "Installs the example site (portal, menus, pages, news) through OpenRegister's seed hook, so the config line and the setup wizard need no separate `occ portaliq:example-site:install zuiddrecht`. Hooks run after the set's content: on the very first install the objects that name portal `zuiddrecht` arrive with the next (daily) run.",
+		"hook": "OCA\\Portaliq\\Service\\ExampleSite\\ExampleSiteSeedHook",
+		"seed": "zuiddrecht"
+	},
 	"exampleResident": [
 		{
 			"portal": "zuiddrecht",
