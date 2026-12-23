@@ -31,6 +31,7 @@ use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Identity\ClientAccountAtPortal;
 use OCA\Portaliq\Service\Identity\ClientOrganisationSwitch;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCP\AppFramework\Controller;
@@ -68,27 +69,6 @@ class ClientOrganisationController extends Controller implements PortalProtected
 	}//end __construct()
 
 	/**
-	 * The organisations the bearer is a contact of.
-	 *
-	 * @return JSONResponse `{organisations}` with 200, or 401 without a session, 404 without an account.
-	 *
-	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function list(): JSONResponse {
-		$account = $this->signedInAccount();
-		if ($account instanceof JSONResponse) {
-			return $account;
-		}
-
-		$portal = ($this->portals->resolve(request: $this->request) ?? []);
-
-		return new JSONResponse(data: ['organisations' => $this->switch->organisations(portal: $portal, account: $account)]);
-	}//end list()
-
-	/**
 	 * Make one of the bearer's organisations the one their account reads.
 	 *
 	 * @param string $clientId The client to read.
@@ -107,14 +87,32 @@ class ClientOrganisationController extends Controller implements PortalProtected
 			return $account;
 		}
 
-		$portal  = ($this->portals->resolve(request: $this->request) ?? []);
-		$account = $this->switch->choose(portal: $portal, account: $account, clientId: trim($clientId));
+		$account = $this->switch->choose(who: $this->atPortal(account: $account), clientId: trim($clientId));
 		if ($account === null) {
 			return new JSONResponse(data: ['error' => 'not_your_organisation'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse(data: ['organisations' => $this->switch->organisations(portal: $portal, account: $account)]);
+		return new JSONResponse(data: ['organisations' => $this->switch->organisations(who: $this->atPortal(account: $account))]);
 	}//end choose()
+
+	/**
+	 * The organisations the bearer is a contact of.
+	 *
+	 * @return JSONResponse `{organisations}` with 200, or 401 without a session, 404 without an account.
+	 *
+	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function list(): JSONResponse {
+		$account = $this->signedInAccount();
+		if ($account instanceof JSONResponse) {
+			return $account;
+		}
+
+		return new JSONResponse(data: ['organisations' => $this->switch->organisations(who: $this->atPortal(account: $account))]);
+	}//end list()
 
 	/**
 	 * The bearer's account, or the response that says why there is none.
@@ -134,4 +132,15 @@ class ClientOrganisationController extends Controller implements PortalProtected
 
 		return $account;
 	}//end signedInAccount()
+
+	/**
+	 * The account with the portal of this request.
+	 *
+	 * @param array<string, mixed> $account The signed-in account.
+	 *
+	 * @return ClientAccountAtPortal
+	 */
+	private function atPortal(array $account): ClientAccountAtPortal {
+		return new ClientAccountAtPortal(portal: ($this->portals->resolve(request: $this->request) ?? []), account: $account);
+	}//end atPortal()
 }//end class

@@ -53,32 +53,22 @@ class ClientOrganisationSwitch {
 	 * The organisations the person is a contact of, by client id, each with
 	 * its name and whether the account reads it now.
 	 *
-	 * @param array<string, mixed> $portal  The portal signed in to.
-	 * @param array<string, mixed> $account The signed-in account.
+	 * @param ClientAccountAtPortal $who The signed-in account and its portal.
 	 *
 	 * @return array<int, array{clientId: string, organisationName: string, active: bool}>
 	 *
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
-	public function organisations(array $portal, array $account): array {
-		$config = (new ClientLinkConfigReader())->read(portal: $portal);
+	public function organisations(ClientAccountAtPortal $who): array {
+		$config = (new ClientLinkConfigReader())->read(portal: $who->portal);
 		if ($config === null) {
 			return [];
 		}
 
-		$current = (string)(((array)($account['claims'] ?? []))[$config->app]['clientId'] ?? '');
+		$current = (string)(((array)($who->account['claims'] ?? []))[$config->app]['clientId'] ?? '');
 		$list    = [];
-		foreach (array_keys($this->linked(config: $config, account: $account)) as $client) {
-			$name = (string)($this->link->clientClaims(config: $config, client: (string)$client)['organisationName'] ?? '');
-			if ($name === '') {
-				$name = (string)$client;
-			}
-
-			$list[] = [
-				'clientId'         => (string)$client,
-				'organisationName' => $name,
-				'active'           => ((string)$client === $current),
-			];
+		foreach (array_keys($this->linked(config: $config, account: $who->account)) as $client) {
+			$list[] = $this->entry(config: $config, client: (string)$client) + ['active' => ((string)$client === $current)];
 		}
 
 		return $list;
@@ -88,9 +78,8 @@ class ClientOrganisationSwitch {
 	 * Make one of the person's organisations the one the account reads, and
 	 * restamp the client claims from it.
 	 *
-	 * @param array<string, mixed> $portal   The portal signed in to.
-	 * @param array<string, mixed> $account  The signed-in account.
-	 * @param string               $clientId The client to read.
+	 * @param ClientAccountAtPortal $who      The signed-in account and its portal.
+	 * @param string                $clientId The client to read.
 	 *
 	 * @return array<string, mixed>|null The account as it now reads, or null
 	 *                                   when the person is no contact of that
@@ -98,25 +87,41 @@ class ClientOrganisationSwitch {
 	 *
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
-	public function choose(array $portal, array $account, string $clientId): ?array {
-		$config = (new ClientLinkConfigReader())->read(portal: $portal);
-		if ($config === null || $clientId === ''
-			|| isset($this->linked(config: $config, account: $account)[$clientId]) === false
-		) {
+	public function choose(ClientAccountAtPortal $who, string $clientId): ?array {
+		$config = (new ClientLinkConfigReader())->read(portal: $who->portal);
+		if ($config === null || isset($this->linked(config: $config, account: $who->account)[$clientId]) === false) {
 			return null;
 		}
 
 		$choice = [ClientContactLink::CHOSEN_CLAIM => $clientId];
-		if ($this->accounts->setClaims(account: $account, appId: $config->app, values: $choice) === false) {
+		if ($this->accounts->setClaims(account: $who->account, appId: $config->app, values: $choice) === false) {
 			return null;
 		}
 
-		$claims = (array)($account['claims'] ?? []);
+		$account = $who->account;
+		$claims  = (array)($account['claims'] ?? []);
 		$claims[$config->app] = array_replace((array)($claims[$config->app] ?? []), $choice);
 		$account['claims']    = $claims;
 
-		return $this->link->refresh(portal: $portal, account: $account);
+		return $this->link->refresh(portal: $who->portal, account: $account);
 	}//end choose()
+
+	/**
+	 * One organisation of the list: its id and its name, the id when it has none.
+	 *
+	 * @param ClientLinkConfig $config Where the clients live.
+	 * @param string           $client The client id.
+	 *
+	 * @return array{clientId: string, organisationName: string}
+	 */
+	private function entry(ClientLinkConfig $config, string $client): array {
+		$name = (string)($this->link->clientClaims(config: $config, client: $client)['organisationName'] ?? '');
+		if ($name === '') {
+			$name = $client;
+		}
+
+		return ['clientId' => $client, 'organisationName' => $name];
+	}//end entry()
 
 	/**
 	 * The person's contacts that name a client, per client id.

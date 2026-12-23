@@ -193,23 +193,74 @@ class ClientContactLink {
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-links-through-the-organisation-they-chose-req-csw-001
 	 */
 	public function matchingContacts(ClientLinkConfig $config, array $account): array {
-		$email = trim((string)($account['email'] ?? ''));
-		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
-			$reason = 'the account address is not verified';
-			if ($email === '') {
-				$reason = 'the account has no address';
-			}
-
-			$this->noLink(reason: $reason, config: $config);
+		if ($this->verifiedEmail(config: $config, account: $account) === '') {
 			return [];
 		}
 
+		$matches = $this->contactsCarrying(config: $config, account: $account);
+		if ($matches === []) {
+			$this->noLink(reason: 'no contact carries the address', config: $config);
+		}
+
+		return $matches;
+	}//end matchingContacts()
+
+	/**
+	 * The account's address when it is verified, else '' (and the step logged).
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live, for the log.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return string
+	 */
+	private function verifiedEmail(ClientLinkConfig $config, array $account): string {
+		$email = trim((string)($account['email'] ?? ''));
+		if ($email !== '' && ($account['verifiedEmail'] ?? false) === true) {
+			return $email;
+		}
+
+		$reason = 'the account address is not verified';
+		if ($email === '') {
+			$reason = 'the account has no address';
+		}
+
+		$this->noLink(reason: $reason, config: $config);
+		return '';
+	}//end verifiedEmail()
+
+	/**
+	 * The contacts whose address equals the account's, case-insensitively.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function contactsCarrying(ClientLinkConfig $config, array $account): array {
+		$email = trim((string)($account['email'] ?? ''));
+
+		return array_values(array_filter(
+			$this->contactRows(config: $config, account: $account),
+			static fn (mixed $row): bool => is_array($row) === true
+				&& strcasecmp(trim((string)($row[$config->emailField] ?? '')), $email) === 0
+		));
+	}//end contactsCarrying()
+
+	/**
+	 * The contact rows scoped to the account's address, or [] when the read fails.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function contactRows(ClientLinkConfig $config, array $account): array {
 		try {
-			$rows = $this->reader->readCollection(
+			return $this->reader->readCollection(
 				register: $config->register,
 				schema: $config->contactSchema,
 				scopeField: $config->emailField,
-				subjectRef: $email,
+				subjectRef: trim((string)($account['email'] ?? '')),
 				organisation: (string)($account['organisation'] ?? ''),
 				limit: self::MAX_CONTACTS
 			);
@@ -217,19 +268,7 @@ class ClientContactLink {
 			$this->logger->warning('Portaliq could not read the contact persons', ['exception' => $failure]);
 			return [];
 		}
-
-		$matches = array_values(array_filter(
-			$rows,
-			static fn (mixed $row): bool => is_array($row) === true
-				&& strcasecmp(trim((string)($row[$config->emailField] ?? '')), $email) === 0
-		));
-
-		if ($matches === []) {
-			$this->noLink(reason: 'no contact carries the address', config: $config);
-		}
-
-		return $matches;
-	}//end matchingContacts()
+	}//end contactRows()
 
 	/**
 	 * Record why an account links to no client. Every step of the link fails

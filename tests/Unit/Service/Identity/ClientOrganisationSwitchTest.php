@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\Identity\ClientAccountAtPortal;
 use OCA\Portaliq\Service\Identity\ClientContactLink;
 use OCA\Portaliq\Service\Identity\ClientOrganisationSwitch;
 use OCA\Portaliq\Service\Identity\LinkedRecord;
@@ -32,6 +33,7 @@ use Psr\Log\NullLogger;
  * Listing and choosing the organisation a person at several clients reads.
  *
  * @covers \OCA\Portaliq\Service\Identity\ClientOrganisationSwitch
+ * @uses   \OCA\Portaliq\Service\Identity\ClientAccountAtPortal
  * @uses   \OCA\Portaliq\Service\Identity\ClientContactLink
  * @uses   \OCA\Portaliq\Service\Identity\ClientContactChoice
  * @uses   \OCA\Portaliq\Service\Identity\ClientLinkConfig
@@ -68,15 +70,15 @@ class ClientOrganisationSwitchTest extends TestCase {
 				['clientId' => 'client-a', 'organisationName' => 'Alpha BV', 'active' => true],
 				['clientId' => 'client-b', 'organisationName' => 'client-b', 'active' => false],
 			],
-			actual: $switch->organisations(portal: self::PORTAL, account: self::ACCOUNT)
+			actual: $switch->organisations(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT))
 		);
 	}//end testOrganisationsListsEveryClientOfThePersonWithItsName()
 
 	public function testAPortalWithoutAClientLinkListsNothingAndRefusesAChoice(): void {
 		$switch = new ClientOrganisationSwitch(link: $this->link(accounts: $this->createMock(PortalAccountServiceInterface::class)), accounts: $this->createMock(PortalAccountServiceInterface::class));
 
-		$this->assertSame(expected: [], actual: $switch->organisations(portal: ['slug' => 'x'], account: self::ACCOUNT));
-		$this->assertNull(actual: $switch->choose(portal: ['slug' => 'x'], account: self::ACCOUNT, clientId: 'client-b'));
+		$this->assertSame(expected: [], actual: $switch->organisations(who: new ClientAccountAtPortal(portal: ['slug' => 'x'], account: self::ACCOUNT)));
+		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: ['slug' => 'x'], account: self::ACCOUNT), clientId: 'client-b'));
 	}//end testAPortalWithoutAClientLinkListsNothingAndRefusesAChoice()
 
 	public function testChoosingAClientStoresTheChoiceAndRestampsTheClaims(): void {
@@ -90,7 +92,7 @@ class ClientOrganisationSwitchTest extends TestCase {
 		);
 		$switch = new ClientOrganisationSwitch(link: $this->link(accounts: $accounts), accounts: $accounts);
 
-		$account = $switch->choose(portal: self::PORTAL, account: self::ACCOUNT, clientId: 'client-b');
+		$account = $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), clientId: 'client-b');
 
 		$this->assertSame(expected: [ClientContactLink::CHOSEN_CLAIM => 'client-b'], actual: $writes[0]);
 		$this->assertSame(expected: 'client-b', actual: $writes[1]['clientId']);
@@ -103,9 +105,9 @@ class ClientOrganisationSwitchTest extends TestCase {
 		$accounts->expects($this->never())->method('setClaims');
 		$switch = new ClientOrganisationSwitch(link: $this->link(accounts: $accounts), accounts: $accounts);
 
-		$this->assertNull(actual: $switch->choose(portal: self::PORTAL, account: self::ACCOUNT, clientId: 'client-x'));
-		$this->assertNull(actual: $switch->choose(portal: self::PORTAL, account: self::ACCOUNT, clientId: ''));
-		$this->assertNull(actual: $switch->choose(portal: self::PORTAL, account: array_replace(self::ACCOUNT, ['verifiedEmail' => false]), clientId: 'client-b'));
+		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), clientId: 'client-x'));
+		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), clientId: ''));
+		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: array_replace(self::ACCOUNT, ['verifiedEmail' => false])), clientId: 'client-b'));
 	}//end testAClientThePersonIsNoContactOfIsRefusedAndNothingIsWritten()
 
 	public function testAChoiceThatCannotBeStoredIsRefused(): void {
@@ -113,7 +115,7 @@ class ClientOrganisationSwitchTest extends TestCase {
 		$accounts->method('setClaims')->willReturn(false);
 		$switch = new ClientOrganisationSwitch(link: $this->link(accounts: $accounts), accounts: $accounts);
 
-		$this->assertNull(actual: $switch->choose(portal: self::PORTAL, account: self::ACCOUNT, clientId: 'client-b'));
+		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), clientId: 'client-b'));
 	}//end testAChoiceThatCannotBeStoredIsRefused()
 
 	/**

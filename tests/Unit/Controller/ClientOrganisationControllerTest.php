@@ -23,6 +23,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Controller\ClientOrganisationController;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Identity\ClientAccountAtPortal;
 use OCA\Portaliq\Service\Identity\ClientOrganisationSwitch;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCP\IRequest;
@@ -69,7 +70,7 @@ class ClientOrganisationControllerTest extends TestCase {
 
 	public function testListAnswersTheBearersOrganisations(): void {
 		$this->signedIn();
-		$this->switch->method('organisations')->with(self::PORTAL, self::ACCOUNT)->willReturn(self::LIST);
+		$this->switch->method('organisations')->with(new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT))->willReturn(self::LIST);
 
 		$response = $this->controller->list();
 
@@ -89,8 +90,8 @@ class ClientOrganisationControllerTest extends TestCase {
 	public function testChooseSwitchesAndAnswersTheNewList(): void {
 		$this->signedIn();
 		$switched = ['id' => 'acc-1', 'claims' => ['pipelinq' => ['clientId' => 'client-b']]];
-		$this->switch->expects($this->once())->method('choose')->with(self::PORTAL, self::ACCOUNT, 'client-b')->willReturn($switched);
-		$this->switch->method('organisations')->with(self::PORTAL, $switched)->willReturn(self::LIST);
+		$this->switch->expects($this->once())->method('choose')->with(new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), 'client-b')->willReturn($switched);
+		$this->switch->method('organisations')->with(new ClientAccountAtPortal(portal: self::PORTAL, account: $switched))->willReturn(self::LIST);
 
 		$response = $this->controller->choose(clientId: ' client-b ');
 
