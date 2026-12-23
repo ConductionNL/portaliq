@@ -156,6 +156,7 @@
 		},
 		"languageSwitch": "codes",
 		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
 			"--nldesign-color-page-background": "#eef2f8",
 			"--nldesign-website-account-greeting-band-background": "#21468b",
 			"--nldesign-website-account-greeting-band-color": "#ffffff",
@@ -1109,6 +1110,35 @@
 									"state": "{count} facturen vervallen deze maand",
 									"states": {
 										"en": "{count} invoices fall due this month"
+									}
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "myQuotes",
+								"where": {
+									"field": "status",
+									"in": [
+										"sent"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één offerte wacht op je handtekening",
+									"states": {
+										"en": "one quote waits for your signature"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} offertes wachten op je handtekening",
+									"states": {
+										"en": "{count} quotes wait for your signature"
 									}
 								}
 							]
