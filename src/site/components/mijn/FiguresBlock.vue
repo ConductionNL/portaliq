@@ -333,14 +333,15 @@ export default {
 	background: currentcolor;
 }
 
-/* The house mark before the state: a small pointy-top hexagon. */
+/* The house mark before the state, in the portal's shape
+   (--nldesign-website-house-mark-clip-path; none draws a plain block). */
 .pq-figures__state::before {
 	content: '';
 	flex: none;
 	inline-size: 8px;
 	block-size: 9px;
 	background: var(--nldesign-color-primary, currentcolor);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }
 
 .pq-figures__note {
