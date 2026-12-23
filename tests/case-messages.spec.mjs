@@ -30,6 +30,7 @@ import {
 	messagesInOrder,
 	newestMessagesFirst,
 	senderOf,
+	withRecordHelp,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
 import { mijnTranslator } from '../src/site/components/mijn/translator.js'
@@ -188,23 +189,35 @@ test('a reply help line names a field of the open record, or falls back', () => 
 	const fallback =
 		'Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.'
 	assert.equal(
-		helpForRecord(help, fallback, { handlerName: ' Joris ' }),
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: ' Joris ' }),
 		'Je antwoord gaat naar Joris. Iedereen met de rol Beheerder leest mee.',
 	)
-	assert.equal(helpForRecord(help, fallback, { handlerName: '' }), fallback)
-	assert.equal(helpForRecord(help, fallback, { handlerName: ['Joris'] }), fallback)
-	assert.equal(helpForRecord(help, fallback, null), fallback)
 	assert.equal(
-		helpForRecord(help, '', {}),
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: '' }),
+		fallback,
+	)
+	assert.equal(
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: ['Joris'] }),
+		fallback,
+	)
+	assert.equal(helpForRecord({ help, fallbackHelp: fallback }, null), fallback)
+	assert.equal(
+		helpForRecord({ help }, {}),
 		'',
 		'no fallback: no line, never the token',
 	)
 	assert.equal(
-		helpForRecord('Nummer {reference}', '', { reference: 418 }),
+		helpForRecord({ help: 'Nummer {reference}' }, { reference: 418 }),
 		'Nummer 418',
 	)
-	assert.equal(helpForRecord('Geen veld', 'x', null), 'Geen veld')
-	assert.equal(helpForRecord('{ niet een veld }', 'x', null), '{ niet een veld }')
+	assert.equal(
+		helpForRecord({ help: 'Geen veld', fallbackHelp: 'x' }, null),
+		'Geen veld',
+	)
+	assert.equal(
+		helpForRecord({ help: '{ niet een veld }', fallbackHelp: 'x' }, null),
+		'{ niet een veld }',
+	)
 })
 
 test('the ask cta fills the reply form help from the picked row', () => {
@@ -228,12 +241,13 @@ test('the ask cta fills the reply form help from the picked row', () => {
 	)
 	const block = { askAction: 'replyToRequest', askForm: form }
 	assert.deepEqual(
-		askBlockForRow(block, nl, 'T-1', { handlerName: 'Joris' }).form.fields
-			.description,
+		withRecordHelp(askBlockForRow(block, nl, 'T-1'), { handlerName: 'Joris' })
+			.form.fields.description,
 		{ placeholder: 'Schrijf je antwoord.', help: 'Your reply goes to Joris.' },
 	)
 	assert.equal(
-		askBlockOf(block, nl, { handlerName: null }).form.fields.description.help,
+		withRecordHelp(askBlockOf(block, nl), { handlerName: null }).form.fields
+			.description.help,
 		'Your reply goes to your handler.',
 	)
 	const bare = askFormFor(

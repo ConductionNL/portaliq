@@ -1375,7 +1375,11 @@ import {
 	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
-import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
+import {
+	askBlockForRow,
+	askBlockOf,
+	withRecordHelp,
+} from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
@@ -4214,16 +4218,18 @@ export default {
 		askBlock(item) {
 			if (this.recordPage) {
 				return this.withTitle(
-					askBlockOf(item.block, this.tr, this.messagesRecord(item)),
+					withRecordHelp(
+						askBlockOf(item.block, this.tr),
+						this.messagesRecord(item),
+					),
 				)
 			}
 			// A list page asks about the row picked in its table (board
 			// conduction/PtTicket); no row picked, no ask.
-			const ask = askBlockForRow(
-				item.block,
-				this.tr,
-				rowIdOf(this.detailRow(item)),
-				this.detailRow(item),
+			const row = this.detailRow(item)
+			const ask = withRecordHelp(
+				askBlockForRow(item.block, this.tr, rowIdOf(row)),
+				row,
 			)
 			return ask ? this.withTitle(ask) : null
 		},
