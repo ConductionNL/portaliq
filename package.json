@@ -115,6 +115,7 @@
     "check:form-step-fetch": "node --test tests/form-step-fetch.spec.mjs",
     "check:intake-pay": "node --test tests/intake-pay.spec.mjs",
     "check:journey-payment-step": "node --test tests/journey-payment-step.spec.mjs",
+    "check:invoice-payment-terms": "node --test tests/invoice-payment-terms.spec.mjs",
     "check:journey-page": "node --test tests/journey-page.spec.mjs",
     "check:cnpage": "node --test tests/cnpage-dry-run.spec.mjs",
     "check:edit-canvas": "node --test tests/edit-canvas.spec.mjs",
