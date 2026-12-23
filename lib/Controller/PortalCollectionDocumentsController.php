@@ -32,12 +32,14 @@ use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\CollectionDocumentsZip;
 use OCA\Portaliq\Service\DocumentOpening;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
@@ -67,6 +69,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 * @param PortalObjectReaderInterface $reader The scoped single-object read.
 	 * @param CollectionDocumentsInterface $documents Lists and opens the documents.
 	 * @param IL10N $l10n The sentence a refused opening is given with.
+	 * @param CollectionDocumentsZip|null $zip Packs the documents of several rows into one zip.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,6 +78,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 		private readonly PortalObjectReaderInterface $reader,
 		private readonly CollectionDocumentsInterface $documents,
 		private readonly IL10N $l10n,
+		private readonly ?CollectionDocumentsZip $zip=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -250,6 +254,85 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 
 		return $stream;
 	}//end bundle()
+
+	/**
+	 * The documents of the rows a table holds, as one zip (board
+	 * commonground/PtInvoices "alles downloaden (zip)"). The body names the
+	 * rows as `rows: [{id, title}]`; every id is proven on its own and a row
+	 * that is not the subject's own is left out, as opening it alone answers 404.
+	 *
+	 * @param string $register The register of the collection.
+	 * @param string $schema   The schema of the collection.
+	 *
+	 * @return Response The zip, or 401 / 404 / 413.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 60)]
+	public function zip(string $register, string $schema): Response {
+		$rows = $this->request->getParam('rows', []);
+		if (is_array($rows) === false || $this->zip === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$packed = $this->packedRows(register: $register, schema: $schema, rows: array_slice($rows, 0, CollectionDocumentsZip::MAX_ROWS + 1));
+		if ($packed instanceof JSONResponse) {
+			return $packed;
+		}
+
+		$path = $this->zip->pack(rows: $packed);
+		if ($path === CollectionDocumentsZip::TOO_LARGE) {
+			$message = $this->l10n->t('Too many documents for one zip; choose a shorter period.');
+			return new JSONResponse(['error' => 'too_large', 'message' => $message], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
+		}
+
+		if ($path === '') {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$bytes = (string) file_get_contents($path);
+		unlink($path);
+
+		return new DataDownloadResponse($bytes, 'documenten-'.gmdate('Y-m-d').'.zip', 'application/zip');
+	}//end zip()
+
+	/**
+	 * The proven rows with their packable entries; a row not the subject's own is left out.
+	 *
+	 * @param string            $register The register of the collection.
+	 * @param string            $schema   The schema of the collection.
+	 * @param array<int, mixed> $rows     The requested rows.
+	 *
+	 * @return JSONResponse|list<array{title: string, entries: list<array<string, mixed>>}> The 401 without a session, or the rows.
+	 */
+	private function packedRows(string $register, string $schema, array $rows): JSONResponse|array {
+		$out = [];
+		foreach ($rows as $row) {
+			$id     = is_array($row) === true ? (string)($row['id'] ?? '') : '';
+			$proven = $this->proven(register: $register, schema: $schema, id: $id);
+			if ($proven instanceof JSONResponse && $proven->getStatus() === Http::STATUS_UNAUTHORIZED) {
+				return $proven;
+			}
+
+			if ($proven instanceof JSONResponse || $id === '') {
+				continue;
+			}
+
+			$out[] = [
+				'title'   => (string)($row['title'] ?? ''),
+				'entries' => $this->documents->packableEntries(
+					subject: $proven['subject'],
+					app: $proven['app'],
+					documents: $proven['documents'],
+					object: ['register' => $register, 'schema' => $schema, 'id' => $id]
+				),
+			];
+		}
+
+		return $out;
+	}//end packedRows()
 
 	/**
 	 * One listed document of a proven object, as the documents service takes it.

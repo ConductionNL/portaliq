@@ -7,10 +7,12 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalCollectionDocumentsController;
 use OCA\Portaliq\Service\CollectionDocuments;
+use OCA\Portaliq\Service\CollectionDocumentsZip;
 use OCA\Portaliq\Service\DocumentOpening;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -236,4 +238,67 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 		$accepted = $controller->acceptTerms(register: 'decidiq', schema: 'agendaItem', id: 'a1', documentId: 'd1');
 		$this->assertSame(expected: ['accepted' => true], actual: $accepted->getData());
 	}
+
+	/**
+	 * A controller for the zip, with the rows in the body and the reader owning only a1.
+	 *
+	 * @param array<string, mixed>|null $subject The session's subject.
+	 * @param CollectionDocumentsZip    $zip     The packer.
+	 *
+	 * @return PortalCollectionDocumentsController
+	 */
+	private function zipController(?array $subject, CollectionDocumentsZip $zip): PortalCollectionDocumentsController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturn('Bearer x');
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default=null): mixed => $key === 'rows' ? [['id' => 'a1', 'title' => 'F-1'], ['id' => 'b2', 'title' => 'F-2']] : $default
+		);
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn($subject);
+		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'decidiq', 'collections' => [$this->collection()]]]]);
+		$this->reader = $this->createMock(PortalObjectReader::class);
+		$this->reader->method('readObject')->willReturnCallback(static fn (...$args): ?array => ($args['id'] ?? $args[4] ?? '') === 'a1' ? ['id' => 'a1'] : null);
+		$this->documents = $this->createMock(CollectionDocuments::class);
+		$l10n            = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new PortalCollectionDocumentsController($request, $registry, $session, $this->reader, $this->documents, $l10n, $zip);
+	}//end zipController()
+
+	/**
+	 * Only the subject's own row goes to the packer; the zip comes back as a download.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testTheZipPacksOnlyTheSubjectsOwnRows(): void {
+		$zip = $this->createMock(CollectionDocumentsZip::class);
+		$zip->expects($this->once())->method('pack')->with([['title' => 'F-1', 'entries' => [['id' => 'd1']]]])->willReturnCallback(
+			static function (): string {
+				$path = (string) tempnam(sys_get_temp_dir(), 'zip-test-');
+				file_put_contents($path, 'PK');
+				return $path;
+			}
+		);
+		$controller = $this->zipController(subject: ['subjectRef' => 'bsn-1', 'trust' => 'substantial'], zip: $zip);
+		$this->documents->method('packableEntries')->willReturn([['id' => 'd1']]);
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $controller->zip('decidiq', 'agendaItem'));
+	}//end testTheZipPacksOnlyTheSubjectsOwnRows()
+
+	/**
+	 * Without a session 401; over the bounds 413 with its sentence.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testTheZipRefusesWithoutASessionAndAboveTheBounds(): void {
+		$zip = $this->createMock(CollectionDocumentsZip::class);
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->zipController(subject: null, zip: $zip)->zip('decidiq', 'agendaItem')->getStatus());
+
+		$big = $this->createMock(CollectionDocumentsZip::class);
+		$big->method('pack')->willReturn(CollectionDocumentsZip::TOO_LARGE);
+		$answer = $this->zipController(subject: ['subjectRef' => 'bsn-1', 'trust' => 'substantial'], zip: $big)->zip('decidiq', 'agendaItem');
+		$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $answer->getStatus());
+		$this->assertSame('Too many documents for one zip; choose a shorter period.', $answer->getData()['message']);
+	}//end testTheZipRefusesWithoutASessionAndAboveTheBounds()
 }//end class

@@ -598,6 +598,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalAudienceMedia#open', 'url' => '/portal/api/media-groups/{register}/{schema}/{id}', 'verb' => 'GET'],
         // The bundle the collection's `bundle` method answers (documents-grouped-per-record), before the {documentId} route.
         ['name' => 'portalCollectionDocuments#bundle', 'url' => '/portal/api/collections/{register}/{schema}/{id}/documents-bundle', 'verb' => 'GET'],
+        ['name' => 'portalCollectionDocuments#zip', 'url' => '/portal/api/collections/{register}/{schema}/documents-zip', 'verb' => 'POST'],
         // A listed paper's download conditions (document-download-terms): read, and accept.
         [
             'name' => 'portalCollectionDocuments#terms',

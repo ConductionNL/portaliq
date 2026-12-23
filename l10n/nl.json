@@ -183,6 +183,7 @@
         "Accept this statement before you send the form.": "Accepteer deze verklaring voordat u het formulier verstuurt.",
         "We have received your request": "Wij hebben uw aanvraag ontvangen",
         "Your request %1$s has been received under reference %2$s.": "Uw aanvraag %1$s is ontvangen onder kenmerk %2$s.",
+        "Too many documents for one zip; choose a shorter period.": "Te veel documenten voor een zip; kies een kortere periode.",
         "The paper cannot be opened right now": "Het stuk kan nu niet worden geopend",
         "Add at least %s.": "Voeg minstens %s toe.",
         "You can add at most %s.": "U kunt hoogstens %s toevoegen.",

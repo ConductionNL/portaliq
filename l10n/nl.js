@@ -2810,6 +2810,7 @@ OC.L10N.register(
         "Pages the assistant leaves out": "Pagina's die de assistent overslaat",
         "The assistant on the public site. It answers from this portal's published pages, glossary and publications only. Off unless enabled is true, and it needs hermiq.": "De assistent op de openbare site. Hij antwoordt alleen uit de gepubliceerde pagina's, de begrippenlijst en de publicaties van dit portaal. Uit, tenzij enabled op true staat, en hij heeft hermiq nodig.",
         "Whether the assistant widget is offered and answers. Off by default.": "Of de assistent wordt aangeboden en antwoordt. Standaard uit.",
+        "Too many documents for one zip; choose a shorter period.": "Te veel documenten voor een zip; kies een kortere periode.",
         "The paper cannot be opened right now": "Het stuk kan nu niet worden geopend",
         "Recipient": "Ontvanger",
         "Read on": "Gelezen op",
