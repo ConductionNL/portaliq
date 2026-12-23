@@ -892,6 +892,15 @@ export default {
 			return siteHref(route)
 		},
 
+		/**
+		 * A button beside the title opens what it names: the host of the
+		 * visitor's own row in a new tab (hostField), a call to action of the
+		 * page, or a page of the site.
+		 *
+		 * @param {{href?: string, action?: string, route?: string}} button The button pressed.
+		 * @return {void}
+		 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+		 */
 		pressHeadButton(button) {
 			if (button.href) {
 				window.open(button.href, '_blank', 'noopener,noreferrer')

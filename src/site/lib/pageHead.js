@@ -586,14 +586,24 @@ const HEAD_HOST =
  */
 function headTarget(one) {
 	const action = String(one.action || '').trim()
-	const route = action === '' ? headRoute(one.route) : ''
-	if (route !== '') {
-		return { action, route }
+	if (action !== '') {
+		return { action }
 	}
+	const route = headRoute(one.route)
+	return route !== '' ? { action, route } : { action, ...hostTarget(one) }
+}
+
+/**
+ * A head button's `hostField` (board conduction/PtEnvironment "Open de
+ * omgeving"): a field name of an own row, else nothing.
+ *
+ * @param {object} one The button as given.
+ * @return {{hostField?: string}} The field, or empty.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+function hostTarget(one) {
 	const hostField = String(one.hostField || '').trim()
-	return action === '' && HEAD_FIELD.test(hostField)
-		? { action, hostField }
-		: { action }
+	return HEAD_FIELD.test(hostField) ? { hostField } : {}
 }
 
 /**
@@ -608,18 +618,45 @@ function headTarget(one) {
  * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
  */
 export function headHostHref(button, rowsPerCollection) {
-	const field = String(button?.hostField || '')
+	const field = String(button.hostField || '')
 	if (!HEAD_FIELD.test(field)) {
 		return ''
 	}
-	for (const rows of rowsPerCollection || []) {
-		const first = Array.isArray(rows) ? rows.find(isObject) : null
-		const host = String(first?.[field] ?? '').trim()
-		if (host !== '') {
-			return HEAD_HOST.test(host) ? `https://${host}` : ''
+	const host = firstFilled(rowsPerCollection || [], field)
+	return HEAD_HOST.test(host) ? `https://${host}` : ''
+}
+
+/**
+ * The first non-empty value of a field over the first own row of each
+ * collection, an earlier collection winning; '' when none holds one.
+ *
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection.
+ * @param {string} field The field.
+ * @return {string} The value, trimmed, or ''.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+function firstFilled(rowsPerCollection, field) {
+	for (const rows of rowsPerCollection) {
+		const value = fieldText(
+			Array.isArray(rows) ? rows.find(isObject) : null,
+			field,
+		)
+		if (value !== '') {
+			return value
 		}
 	}
 	return ''
+}
+
+/**
+ * A row's field as trimmed text, '' without a row or value.
+ *
+ * @param {object|null|undefined} row The row.
+ * @param {string} field The field.
+ * @return {string} The text.
+ */
+function fieldText(row, field) {
+	return isObject(row) ? String(row[field] ?? '').trim() : ''
 }
 
 /**
