@@ -3312,7 +3312,15 @@
         "The subject reference of whoever saved the last change. Stamped by portaliq on every write, so the audit trail names who changed what.": "De verwijzing naar wie de laatste wijziging opsloeg. Portaliq zet die bij elke wijziging, zodat de audittrail laat zien wie wat veranderde.",
         "When the last change was saved. Stamped by portaliq on every write.": "Wanneer de laatste wijziging is opgeslagen. Portaliq zet dit bij elke wijziging.",
         "Whether signed-in residents of this portal get Mijn acties, their own list of steps with a status, an end date and a file. Off by default.": "Of ingelogde inwoners van dit portaal Mijn acties krijgen: hun eigen lijst met stappen, met een status, een einddatum en een bestand. Staat standaard uit.",
-        "My actions": "Mijn acties"
+        "My actions": "Mijn acties",
+        "Help on forms": "Hulp bij formulieren",
+        "It may name the form with {formulier}.": "U kunt het formulier noemen met {formulier}.",
+        "The sentence that opens the help dialog. Without a phone, opening hours, desk or e-mail, a form shows no \"Hulp nodig?\".": "De zin waarmee het hulpvenster opent. Zonder telefoon, openingstijden, balie of e-mail toont een formulier geen \"Hulp nodig?\".",
+        "A part with a text shows \"Hulp bij deze pagina\"; a part without shows nothing.": "Een onderdeel met tekst toont \"Hulp bij deze pagina\"; een onderdeel zonder tekst toont niets.",
+        "Each detail set here replaces the portal's for this form. An empty detail keeps the portal's.": "Elk gegeven dat u hier invult, vervangt dat van de portal voor dit formulier. Een leeg gegeven laat dat van de portal staan.",
+        "When set, the page shows \"Hulp bij deze pagina\" under its heading.": "Staat hier tekst, dan toont de pagina \"Hulp bij deze pagina\" onder de kop.",
+        "The help dialog of this request form. Each key set here overrides the portal's help details for this form; a key left empty keeps the portal's.": "Het hulpvenster van dit aanvraagformulier. Elk gegeven dat hier staat, vervangt voor dit formulier dat van de portal; een leeg gegeven laat dat van de portal staan.",
+        "Hulp": "Hulp"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

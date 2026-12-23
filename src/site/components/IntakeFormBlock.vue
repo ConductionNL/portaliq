@@ -158,7 +158,7 @@
 					v-if="offersHelp"
 					class="pq-intake-form__help"
 					:portalHelp="portalHelp"
-					:formHelp="formHelp"
+					:formHelp="ownHelp"
 					:title="render.formName || ''" />
 			</div>
 
@@ -624,7 +624,15 @@ export default {
 		 * @spec openspec/changes/help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
 		 */
 		offersHelp() {
-			return hasHelp(mergeHelp(this.portalHelp, this.formHelp))
+			return hasHelp(mergeHelp(this.portalHelp, this.ownHelp))
+		},
+
+		/**
+		 * @return {object} This form's help: the request form's own details, with each key the placement sets taking its place.
+		 * @spec openspec/changes/help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
+		 */
+		ownHelp() {
+			return mergeHelp(this.render?.settings?.help ?? null, this.formHelp)
 		},
 
 		/**

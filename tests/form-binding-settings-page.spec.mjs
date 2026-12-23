@@ -4,7 +4,7 @@
 //
 // form-binding-settings-page.spec.mjs: one request form's settings page
 // (portaliq/PtFormulierInstellingen) at /form-bindings/:id: tabs Algemeen,
-// Bevestiging, Verklaringen, Mede-ondertekenen and Historie. Every field the
+// Bevestiging, Verklaringen, Mede-ondertekenen, Hulp and Historie. Every field the
 // forms write is a path of the portalFormBinding schema, and every choice is
 // one of that schema's enum values, so nothing the page saves is refused or
 // dropped by OpenRegister.
@@ -57,7 +57,7 @@ test('the page opens a binding from the Request forms list', () => {
 
 test('the tabs follow the board, as far as the binding holds the settings', () => {
 	const tabs = widget('binding-tabs').content.tabs
-	assert.deepEqual(tabs.map((tab) => tab.label), ['Algemeen', 'Bevestiging', 'Verklaringen', 'Mede-ondertekenen', 'Historie'])
+	assert.deepEqual(tabs.map((tab) => tab.label), ['Algemeen', 'Bevestiging', 'Verklaringen', 'Mede-ondertekenen', 'Hulp', 'Historie'])
 	for (const tab of tabs) {
 		assert.ok(widget(tab.widgetId), `tab ${tab.label} names an undeclared widget`)
 		assert.ok(NL[tab.label], `"${tab.label}" is not in the Dutch catalogue`)

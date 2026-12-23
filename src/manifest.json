@@ -3539,6 +3539,16 @@
                   "widgetId": "portal-settings-accessibility"
                 },
                 {
+                  "key": "help",
+                  "title": "Help on forms",
+                  "widgetId": "portal-settings-help"
+                },
+                {
+                  "key": "section-help",
+                  "title": "Help per part of the area",
+                  "widgetId": "portal-settings-section-help"
+                },
+                {
                   "key": "editors",
                   "title": "Administrators",
                   "widgetId": "portal-editors"
@@ -3692,6 +3702,96 @@
             "type": "PortalAccessibility",
             "title": "Accessibility",
             "content": {}
+          },
+          {
+            "id": "portal-settings-help",
+            "type": "settings-form",
+            "title": "Help on forms",
+            "content": {
+              "columns": 2,
+              "saveLabel": "Save",
+              "savedText": "The portal is saved.",
+              "fields": [
+                {
+                  "key": "help.intro",
+                  "label": "Introduction",
+                  "type": "textarea",
+                  "rows": 2,
+                  "hint": "The sentence that opens the help dialog. Without a phone, opening hours, desk or e-mail, a form shows no \"Hulp nodig?\"."
+                },
+                {
+                  "key": "help.phone",
+                  "label": "Phone"
+                },
+                {
+                  "key": "help.phoneNote",
+                  "label": "What to say on the phone",
+                  "hint": "It may name the form with {formulier}."
+                },
+                {
+                  "key": "help.hours",
+                  "label": "Opening hours",
+                  "hint": "When the desk can be reached."
+                },
+                {
+                  "key": "help.desk",
+                  "label": "Desk",
+                  "hint": "Where to go in person, and what to do first."
+                },
+                {
+                  "key": "help.email",
+                  "label": "E-mail"
+                },
+                {
+                  "key": "help.image",
+                  "label": "Image",
+                  "hint": "A picture in the help dialog: a path in the site or an https address."
+                }
+              ]
+            }
+          },
+          {
+            "id": "portal-settings-section-help",
+            "type": "settings-form",
+            "title": "Help per part of the area",
+            "content": {
+              "columns": 1,
+              "saveLabel": "Save",
+              "savedText": "The portal is saved.",
+              "fields": [
+                {
+                  "key": "sectionHelp.overview",
+                  "label": "Overview",
+                  "type": "textarea",
+                  "rows": 2,
+                  "hint": "A part with a text shows \"Hulp bij deze pagina\"; a part without shows nothing."
+                },
+                {
+                  "key": "sectionHelp.cases",
+                  "label": "Cases",
+                  "type": "textarea",
+                  "rows": 2
+                },
+                {
+                  "key": "sectionHelp.tasks",
+                  "label": "Tasks",
+                  "type": "textarea",
+                  "rows": 2
+                },
+                {
+                  "key": "sectionHelp.messages",
+                  "label": "Messages",
+                  "type": "textarea",
+                  "rows": 2
+                },
+                {
+                  "key": "sectionHelp.contacts",
+                  "label": "Contacts",
+                  "type": "textarea",
+                  "rows": 2
+                }
+              ]
+            }
           },
           {
             "id": "portal-domains",
@@ -4363,6 +4463,26 @@
             }
           },
           {
+            "id": "page-help",
+            "type": "settings-form",
+            "title": "Help text",
+            "icon": "HelpCircleOutline",
+            "content": {
+              "columns": 1,
+              "saveLabel": "Save",
+              "savedText": "The page is saved.",
+              "fields": [
+                {
+                  "key": "helpText",
+                  "label": "Help text",
+                  "type": "textarea",
+                  "rows": 3,
+                  "hint": "When set, the page shows \"Hulp bij deze pagina\" under its heading."
+                }
+              ]
+            }
+          },
+          {
             "id": "page-traffic-incoming",
             "type": "PageTrafficFlow",
             "title": "Incoming traffic",
@@ -4407,6 +4527,10 @@
                 {
                   "widgetId": "page-search",
                   "label": "Zoekmachines"
+                },
+                {
+                  "widgetId": "page-help",
+                  "label": "Hulp"
                 },
                 {
                   "widgetIds": [
@@ -4967,6 +5091,53 @@
             }
           },
           {
+            "id": "binding-help",
+            "type": "settings-form",
+            "title": "Help details",
+            "content": {
+              "columns": 2,
+              "saveLabel": "Save",
+              "savedText": "The form settings are saved.",
+              "fields": [
+                {
+                  "key": "help.intro",
+                  "label": "Introduction",
+                  "type": "textarea",
+                  "rows": 2,
+                  "hint": "Each detail set here replaces the portal's for this form. An empty detail keeps the portal's."
+                },
+                {
+                  "key": "help.phone",
+                  "label": "Phone"
+                },
+                {
+                  "key": "help.phoneNote",
+                  "label": "What to say on the phone",
+                  "hint": "It may name the form with {formulier}."
+                },
+                {
+                  "key": "help.hours",
+                  "label": "Opening hours",
+                  "hint": "When the desk can be reached."
+                },
+                {
+                  "key": "help.desk",
+                  "label": "Desk",
+                  "hint": "Where to go in person, and what to do first."
+                },
+                {
+                  "key": "help.email",
+                  "label": "E-mail"
+                },
+                {
+                  "key": "help.image",
+                  "label": "Image",
+                  "hint": "A picture in the help dialog: a path in the site or an https address."
+                }
+              ]
+            }
+          },
+          {
             "id": "binding-history",
             "type": "audit-trail",
             "title": "Historie",
@@ -4994,6 +5165,10 @@
                 {
                   "widgetId": "binding-cosign",
                   "label": "Mede-ondertekenen"
+                },
+                {
+                  "widgetId": "binding-help",
+                  "label": "Hulp"
                 },
                 {
                   "widgetId": "binding-history",

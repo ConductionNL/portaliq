@@ -3157,7 +3157,16 @@
         "The subject reference of whoever saved the last change. Stamped by portaliq on every write, so the audit trail names who changed what.": "The subject reference of whoever saved the last change. Stamped by portaliq on every write, so the audit trail names who changed what.",
         "When the last change was saved. Stamped by portaliq on every write.": "When the last change was saved. Stamped by portaliq on every write.",
         "Whether signed-in residents of this portal get Mijn acties, their own list of steps with a status, an end date and a file. Off by default.": "Whether signed-in residents of this portal get Mijn acties, their own list of steps with a status, an end date and a file. Off by default.",
-        "My actions": "My actions"
+        "My actions": "My actions",
+        "Help on forms": "Help on forms",
+        "It may name the form with {formulier}.": "It may name the form with {formulier}.",
+        "The sentence that opens the help dialog. Without a phone, opening hours, desk or e-mail, a form shows no \"Hulp nodig?\".": "The sentence that opens the help dialog. Without a phone, opening hours, desk or e-mail, a form shows no \"Hulp nodig?\".",
+        "A part with a text shows \"Hulp bij deze pagina\"; a part without shows nothing.": "A part with a text shows \"Hulp bij deze pagina\"; a part without shows nothing.",
+        "Each detail set here replaces the portal's for this form. An empty detail keeps the portal's.": "Each detail set here replaces the portal's for this form. An empty detail keeps the portal's.",
+        "When set, the page shows \"Hulp bij deze pagina\" under its heading.": "When set, the page shows \"Hulp bij deze pagina\" under its heading.",
+        "The help dialog of this request form. Each key set here overrides the portal's help details for this form; a key left empty keeps the portal's.": "The help dialog of this request form. Each key set here overrides the portal's help details for this form; a key left empty keeps the portal's.",
+        "The portal is saved.": "The portal is saved.",
+        "Hulp": "Help"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

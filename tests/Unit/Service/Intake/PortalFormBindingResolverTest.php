@@ -269,6 +269,27 @@ class PortalFormBindingResolverTest extends TestCase {
 
 	}//end testTheConfirmationTextIsTheFormsOwn()
 
+	public function testTheBindingsHelpDetailsTravelWithTheRender(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding(['help' => ['phone' => '14 0180', 'hours' => 'Op werkdagen van 9 tot 17 uur']]));
+
+		$this->assertSame(['phone' => '14 0180', 'hours' => 'Op werkdagen van 9 tot 17 uur'], $render['settings']['help']);
+
+	}//end testTheBindingsHelpDetailsTravelWithTheRender()
+
+	public function testABindingWithoutHelpRendersNone(): void {
+		$this->seedForm(audience: 'supplier', fields: [['name' => 'kvk', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding());
+
+		$this->assertTrue($render['resolvesToNoForm']);
+		$this->assertNull($render['settings']['help']);
+
+	}//end testABindingWithoutHelpRendersNone()
+
 	public function testABindingThatResolvesToNoFormSaysSoAndRendersNoFields(): void {
 		$this->seedForm(audience: 'supplier', fields: [['name' => 'kvk', 'order' => 1]]);
 		$resolver = $this->resolver();

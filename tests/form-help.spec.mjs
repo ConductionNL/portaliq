@@ -105,10 +105,12 @@ const INTAKE = 'src/site/components/IntakeFormBlock.vue'
  * Mount a published form in two steps, answered by a fake portal.
  *
  * @param {object} props The block's props beside its route and portal.
+ * @param {object} settings The request form's settings in the portal's answer.
  * @return {Promise<object>} The mounted block.
  */
-async function mountIntake(props) {
+async function mountIntake(props, settings = {}) {
 	const render = {
+		settings,
 		formName: 'Woo-verzoek indienen',
 		fields: [
 			{ name: 'verzoek', label: 'Welke informatie wilt u ontvangen?', required: true },
@@ -154,6 +156,26 @@ test('a form in steps without help details shows no "Hulp nodig?"', async () => 
 
 	assert.equal(form.find('form-help-open'), null)
 	assert.match(form.textOf(form.find('intake-form-step-heading')), /Stap 1 van 3/)
+})
+
+test('the request form\'s own help details override the portal\'s, and a placement overrides both', async () => {
+	const own = await mountIntake({ portalHelp: PORTAL }, { help: { phone: '14 022', hours: 'Op dinsdag van 9 tot 12 uur' } })
+	await own.fire(own.find('form-help-open'), 'click')
+
+	assert.match(own.textOf(own.find('form-help-phone')), /14 022/, 'the request form\'s own number')
+	assert.match(own.textOf(own.find('form-help-dialog')), /Op dinsdag van 9 tot 12 uur/, 'the request form\'s own hours')
+	assert.match(own.textOf(own.find('form-help-desk')), /Lindelaan 1/, 'the portal\'s other details')
+
+	const placed = await mountIntake({ portalHelp: PORTAL, formHelp: { phone: '14 023' } }, { help: { phone: '14 022' } })
+	await placed.fire(placed.find('form-help-open'), 'click')
+
+	assert.match(placed.textOf(placed.find('form-help-phone')), /14 023/, 'the placement\'s number wins')
+})
+
+test('a request form with help details offers "Hulp nodig?" when the portal has none', async () => {
+	const form = await mountIntake({}, { help: { phone: '14 022' } })
+
+	assert.ok(form.find('form-help-open'))
 })
 
 test('the page grid hands the portal\'s help to the form in steps', async () => {

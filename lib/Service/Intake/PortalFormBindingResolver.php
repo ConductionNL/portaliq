@@ -291,6 +291,7 @@ class PortalFormBindingResolver {
 	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-hidden-case-type-does-not-reach-residents-req-osc-002
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
 	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
 	 */
 	public function render(array $binding): array {
 		$settings = [
@@ -305,6 +306,9 @@ class PortalFormBindingResolver {
 			'statementsDeclared' => $this->arrayOrNull(value: ($binding['statements'] ?? null)),
 			'confirmation' => $this->arrayOrNull(value: ($binding['confirmation'] ?? null)),
 			'confirmationMail' => ((($binding['confirmationMail']['enabled'] ?? false)) === true),
+			// The form's own help details; the site lays them over the
+			// portal's per key (help-texts-and-form-help REQ-HTF-001).
+			'help' => $this->arrayOrNull(value: ($binding['help'] ?? null)),
 		];
 
 		if ($this->caseTypes?->hidesBinding(binding: $binding) === true) {
