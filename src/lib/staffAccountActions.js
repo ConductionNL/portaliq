@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -165,6 +165,7 @@ export function createStaffAccountActions({
 	 * @param {string} path The app path.
 	 * @param {object} params URL parameters.
 	 * @param {object} body The JSON body.
+	 * @param refusals
 	 * @return {Promise<{ok: boolean, data?: object, message?: string}>}
 	 */
 	async function send(path, params, body, refusals = {}) {

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Nextcloud App Template Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *

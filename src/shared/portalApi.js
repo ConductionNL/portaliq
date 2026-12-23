@@ -468,6 +468,11 @@ export async function staffMessaging(method, path, body = null, session = {}) {
 	}
 }
 
+/**
+ *
+ * @param config
+ * @param store
+ */
 export function createPortalApi(config, store = {}) {
 	const base = config.apiBase
 	const readToken = store.getToken || (() => null)
