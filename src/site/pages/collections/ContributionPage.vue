@@ -1552,6 +1552,7 @@ export default {
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
+		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2704,8 +2705,12 @@ export default {
 		 */
 		displayComponent(display) {
 			return (
-				{ rows: 'DateRows', bars: 'GradeBars', chips: 'MarkChips' }[display]
-				|| null
+				{
+					rows: 'DateRows',
+					bars: 'GradeBars',
+					chips: 'MarkChips',
+					availability: 'AvailabilityDays',
+				}[display] || null
 			)
 		},
 
