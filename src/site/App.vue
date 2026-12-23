@@ -2089,7 +2089,18 @@ export default {
 			if (!lib) {
 				return null
 			}
-			return lib.createPortalApi(
+			return lib.createPortalApi(...this.portalApiArgs)
+		},
+
+		/**
+		 * What binds the portal API to this portal and this tab's bearer.
+		 *
+		 * @return {Array<object>} `[config, store]` for createPortalApi().
+		 *
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		portalApiArgs() {
+			return [
 				{
 					apiBase: authBaseFrom(resolveApiBase()),
 					organisationSlug: this.site.slug || this.portalSlug || '',
@@ -2100,7 +2111,20 @@ export default {
 					getToken: () => adoptSessionToken() || null,
 					setToken: storeSessionToken,
 				},
-			)
+			]
+		},
+
+		/**
+		 * The organisation switch's calls, bound like the portal API; null
+		 * until its module is in.
+		 *
+		 * @return {object|null} From createOrganisationApi().
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		organisationApi() {
+			const lib = portalApiLib.value
+			return lib ? lib.createOrganisationApi(...this.portalApiArgs) : null
 		},
 
 		/**
@@ -3617,7 +3641,7 @@ export default {
 				this.organisations = []
 				return
 			}
-			this.organisations = await this.api.listOrganisations()
+			this.organisations = await this.organisationApi.listOrganisations()
 		},
 
 		/**
@@ -3630,10 +3654,10 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 		 */
 		async chooseOrganisation(clientId) {
-			if (!this.api?.chooseOrganisation) {
+			if (!this.organisationApi) {
 				return
 			}
-			if (await this.api.chooseOrganisation(clientId)) {
+			if (await this.organisationApi.chooseOrganisation(clientId)) {
 				window.location.reload()
 			}
 		},

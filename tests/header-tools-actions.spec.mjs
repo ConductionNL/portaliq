@@ -243,7 +243,7 @@ test('organisationSwitch only holds with the account menu, and mijn-conduction a
 test('the account menu starts with the organisations as radio items, only with two or more', () => {
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
 	const group = tools.indexOf('v-if="organisations.length > 1"')
-	const ownArea = tools.indexOf('accountLink && accountEntryFirst')
+	const ownArea = tools.indexOf('v-for="entry in leadingEntries"')
 	assert.ok(group > 0 && group < ownArea)
 	assert.match(tools, /role="group"\s+:aria-label="organisationLabel"/)
 	assert.match(tools, /role="menuitemradio"[\s\S]*?:aria-checked="\s*String\(organisation\.active === true\)\s*"/)
@@ -254,11 +254,11 @@ test('the account menu starts with the organisations as radio items, only with t
 	assert.match(header, /switchOrganisations\(\) \{\s*return this\.headerTools\.organisationSwitch === true/)
 	const app = read('src/site/App.vue')
 	assert.match(app, /@chooseOrganisation="chooseOrganisation"/)
-	assert.match(app, /if \(await this\.api\.chooseOrganisation\(clientId\)\) \{\s*window\.location\.reload\(\)/)
+	assert.match(app, /if \(await this\.organisationApi\.chooseOrganisation\(clientId\)\) \{\s*window\.location\.reload\(\)/)
 })
 
 test('the portal api reads and chooses organisations, an unreadable list draws nothing', async () => {
-	const { createPortalApi } = await import('../src/shared/portalApi.js')
+	const { createOrganisationApi } = await import('../src/shared/portalApi.js')
 	const calls = []
 	const realFetch = globalThis.fetch
 	globalThis.fetch = async (url, init = {}) => {
@@ -269,7 +269,7 @@ test('the portal api reads and chooses organisations, an unreadable list draws n
 		return new Response('{}', { status: String(url).includes('/active') && JSON.parse(init.body).clientId === 'c2' ? 200 : 403 })
 	}
 	try {
-		const api = createPortalApi({ apiBase: '/portal/api' })
+		const api = createOrganisationApi({ apiBase: '/portal/api' })
 		const list = await api.listOrganisations()
 		assert.equal(list.length, 2)
 		assert.equal(await api.chooseOrganisation('c2'), true)

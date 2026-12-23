@@ -563,6 +563,8 @@ export default {
 		 *
 		 * @param {string} name The organisation's name.
 		 * @return {string} Its initials.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 		 */
 		initialsOf(name) {
 			return String(name || '')
