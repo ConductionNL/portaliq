@@ -78,6 +78,7 @@
     "check:table-badge-fill": "node --test tests/table-badge-fill.spec.mjs",
     "check:table-font-size": "node --test tests/table-font-size.spec.mjs",
     "check:sentence-relative-day": "node --test tests/sentence-relative-day.spec.mjs",
+    "check:sentence-soon-day": "node --test tests/sentence-soon-day.spec.mjs",
     "check:fact-from-second-source": "node --test tests/fact-from-second-source.spec.mjs",
     "check:figure-measured-against": "node --test tests/figure-measured-against.spec.mjs",
     "check:mijn-commonground-figures-against": "node --test tests/mijn-commonground-figures-against.spec.mjs",

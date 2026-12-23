@@ -1271,7 +1271,7 @@
 				"limit": 5,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName} werkt eraan",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
 					"subtitleTemplates": {
 						"new": "{reference} · vraag van {reporterName}",
 						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
@@ -1286,7 +1286,7 @@
 					"numbered": true,
 					"translations": {
 						"en": {
-							"subtitleTemplate": "{reference} · {handlerName} is on it",
+							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
 							"subtitleTemplates": {
 								"new": "{reference} · asked by {reporterName}",
 								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
