@@ -140,9 +140,18 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
-			"languagesInMenu": true,
-			"notifications": "/mijn/inbox"
+			"notifications": "/mijn/inbox",
+			"menuItems": [
+				{
+					"route": "/team",
+					"label": {
+						"nl": "Team",
+						"en": "Team"
+					}
+				}
+			]
 		},
+		"languageSwitch": "codes",
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
 			"--nldesign-website-account-greeting-band-background": "#21468b",
@@ -717,7 +726,7 @@
 				}
 			}
 		},
-		"accountLabel": "Mijn Conduction",
+		"accountLabel": "Account",
 		"clientLink": {
 			"app": "pipelinq",
 			"register": "pipelinq",
@@ -811,23 +820,6 @@
 							},
 							"link": "/onderhoud-verplaatsen"
 						}
-					]
-				},
-				{
-					"title": "Team",
-					"titles": {
-						"en": "Team"
-					},
-					"items": [
-						{
-							"name": "Gebruikers en rollen",
-							"names": {
-								"en": "Users and roles"
-							},
-							"link": "/team"
-						},
-						"details",
-						"account"
 					]
 				}
 			],
