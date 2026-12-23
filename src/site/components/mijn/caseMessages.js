@@ -177,6 +177,25 @@ export function senderOf(message, tr) {
 }
 
 /**
+ * The line beside a sender's name in a conversation: the organisation the app
+ * names on the message, else, on a message from the organisation, the
+ * block's own words for its staff (`staffOrganisation`, board
+ * conduction/PtTicket "Jules · Conduction support"). '' when neither is set.
+ *
+ * @param {object} message A message.
+ * @param {object} [block] The messages block (`staffOrganisation?`).
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function organisationOf(message, block) {
+	const own = String(message?.senderOrganisation || '').trim()
+	if (own !== '' || message?.fromResident === true) {
+		return own
+	}
+	return String(block?.staffOrganisation || '').trim()
+}
+
+/**
  * When a message was sent, as a conversation reads it (board
  * conduction/PtTicket): today or yesterday as that day's word with the time
  * ("Gisteren, 16:12"), an older moment as day, short month and time

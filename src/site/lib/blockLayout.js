@@ -518,6 +518,11 @@ function applyMessages({ changed, entry, locale }) {
 	if (askLabel !== '') {
 		changed.askLabel = askLabel
 	}
+	// The words beside a staff post's name when the app names no organisation.
+	const staffOrganisation = labelIn(entry, { locale, one: 'staffOrganisation' })
+	if (staffOrganisation !== '') {
+		changed.staffOrganisation = staffOrganisation
+	}
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
