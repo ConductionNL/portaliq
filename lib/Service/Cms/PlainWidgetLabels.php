@@ -99,6 +99,7 @@ class PlainWidgetLabels {
 		'nlOwnApps'          => 'Apps in je omgeving',
 		'nlOwnBackups'       => 'Back-ups van je omgeving',
 		'nlOwnUsage'         => 'Opslag en gebruikers van je omgeving',
+		'nlOwnMonthBars'     => 'Bedrag per maand van je eigen gegevens',
 		'nlOwnTiles'         => 'Overzichtstegels',
 		'nlOwnTeam'          => 'Team van je organisatie',
 		'nlOwnPeople'        => 'Mensen bij je record',
