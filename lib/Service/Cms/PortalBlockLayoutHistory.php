@@ -36,14 +36,14 @@ use Closure;
  */
 final class PortalBlockLayoutHistory {
 	/**
-	 * Constructor.
+	 * Constructor, with the two text helpers of the layout that builds it.
 	 *
-	 * @param Closure(mixed): string                $text   A scalar as trimmed, capped text.
 	 * @param Closure(mixed): array<string, string> $labels Texts per language.
+	 * @param Closure(mixed): string                $text   A scalar as trimmed, capped text.
 	 */
 	public function __construct(
-		private readonly Closure $text,
 		private readonly Closure $labels,
+		private readonly Closure $text,
 	) {
 	}//end __construct()
 
@@ -157,26 +157,35 @@ final class PortalBlockLayoutHistory {
 			return [];
 		}
 
-		$steps = [];
-		foreach (array_slice(array_values($given), 0, 12) as $step) {
-			if (is_array($step) === false) {
-				continue;
-			}
+		$steps = array_map(fn (mixed $step): ?array => $this->step(step: $step), array_slice(array_values($given), 0, 12));
+		return array_values(array_filter($steps));
+	}//end upcoming()
 
-			$label = ($this->text)(($step['label'] ?? ''));
-			if ($label === '') {
-				continue;
-			}
-
-			$kept   = ['label' => $label];
-			$labels = ($this->labels)(($step['labels'] ?? null));
-			if ($labels !== []) {
-				$kept['labels'] = $labels;
-			}
-
-			$steps[] = $kept;
+	/**
+	 * One step still to come: its label and labels per language, or null without a label.
+	 *
+	 * @param mixed $step The step as stored.
+	 *
+	 * @return array<string, mixed>|null The step.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
+	 */
+	private function step(mixed $step): ?array {
+		if (is_array($step) === false) {
+			return null;
 		}
 
-		return $steps;
-	}//end upcoming()
+		$label = ($this->text)(($step['label'] ?? ''));
+		if ($label === '') {
+			return null;
+		}
+
+		$kept   = ['label' => $label];
+		$labels = ($this->labels)(($step['labels'] ?? null));
+		if ($labels !== []) {
+			$kept['labels'] = $labels;
+		}
+
+		return $kept;
+	}//end step()
 }//end class

@@ -132,32 +132,36 @@ class PortalHeadButtons {
 			return [];
 		}
 
-		$out = [];
-		foreach ($tabs as $one) {
-			if (is_array($one) === false) {
-				continue;
-			}
+		$kept = array_filter(array_map(fn (mixed $one): ?array => $this->tab(one: $one), $tabs));
+		return array_slice(array_values($kept), 0, 6);
+	}//end tabs()
 
-			$route = $this->headRoute(route: ($one['route'] ?? null));
-			$label = $this->trimmed(value: ($one['label'] ?? null));
-			if ($route === '' || $label === '') {
-				continue;
-			}
-
-			$tab    = ['route' => $route, 'label' => $label];
-			$labels = $this->headLabels(given: ($one['labels'] ?? null));
-			if ($labels !== []) {
-				$tab['labels'] = $labels;
-			}
-
-			$out[] = $tab;
-			if (count($out) === 6) {
-				break;
-			}
+	/**
+	 * One head tab: its route and words, or null without either.
+	 *
+	 * @param mixed $one The tab as stored.
+	 *
+	 * @return array<string, mixed>|null The tab.
+	 *
+	 * @spec openspec/changes/page-head-tabs/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-draw-tabs-to-its-sibling-pages
+	 */
+	private function tab(mixed $one): ?array {
+		if (is_array($one) === false) {
+			return null;
 		}
 
-		return $out;
-	}//end tabs()
+		$tab = ['route' => $this->headRoute(route: ($one['route'] ?? null)), 'label' => $this->trimmed(value: ($one['label'] ?? null))];
+		if (in_array('', $tab, true) === true) {
+			return null;
+		}
+
+		$labels = $this->headLabels(given: ($one['labels'] ?? null));
+		if ($labels !== []) {
+			$tab['labels'] = $labels;
+		}
+
+		return $tab;
+	}//end tab()
 
 	/**
 	 * A head button's `route`: a path of the site (one slash first, no
@@ -213,8 +217,9 @@ class PortalHeadButtons {
 
 		$labels = [];
 		foreach ($given as $lang => $words) {
-			if (is_string($lang) === true && $this->trimmed(value: $words) !== '') {
-				$labels[$lang] = $this->trimmed(value: $words);
+			$words = $this->trimmed(value: $words);
+			if (is_string($lang) === true && $words !== '') {
+				$labels[$lang] = $words;
 			}
 		}
 
@@ -229,10 +234,10 @@ class PortalHeadButtons {
 	 * @return string The text.
 	 */
 	private function trimmed(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
+		if (is_string($value) === true) {
+			return trim($value);
 		}
 
-		return trim($value);
+		return '';
 	}//end trimmed()
 }//end class
