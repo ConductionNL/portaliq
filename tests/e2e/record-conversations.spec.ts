@@ -16,7 +16,6 @@
  * themselves are covered by MessageStaffControllerTest and by the live check.
  *
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
- * @e2e openspec/specs/guardian-direct-messaging/spec.md
  */
 
 import type { Page, Route } from '@playwright/test'
@@ -207,6 +206,7 @@ test.describe('staff conversations page (RecordConversationsView)', () => {
 		await page.waitForURL((url) => !url.pathname.includes('/login'))
 	})
 
+	// @e2e guardian-direct-messaging::a-teacher-opens-a-parents-thread-and-replies
 	test("A teacher opens a parent's thread and replies", async ({ page }) => {
 		const { calls, bodies } = await stubStaff(page, { threads: boardThreads() })
 		await page.goto('/apps/portaliq/conversations')
@@ -261,6 +261,7 @@ test.describe('staff conversations page (RecordConversationsView)', () => {
 	})
 
 	// @e2e guardian-direct-messaging::filtering-on-one-pupil
+	// @e2e guardian-direct-messaging::filtering-on-one-pupil
 	test('Filtering on one pupil', async ({ page }) => {
 		await stubStaff(page, { threads: boardThreads() })
 		await page.goto('/apps/portaliq/conversations')
@@ -274,6 +275,7 @@ test.describe('staff conversations page (RecordConversationsView)', () => {
 	})
 
 	// @e2e guardian-direct-messaging::nothing-yet
+	// @e2e guardian-direct-messaging::nothing-yet
 	test('Nothing yet', async ({ page }) => {
 		await stubStaff(page, { threads: [] })
 		await page.goto('/apps/portaliq/conversations')
@@ -283,6 +285,7 @@ test.describe('staff conversations page (RecordConversationsView)', () => {
 		await expect(page.getByRole('textbox', { name: REPLY })).toHaveCount(0)
 	})
 
+	// @e2e guardian-direct-messaging::a-thread-the-teacher-is-not-party-to
 	// @e2e guardian-direct-messaging::a-thread-the-teacher-is-not-party-to
 	test('A thread the teacher is not party to', async ({ page }) => {
 		await stubStaff(page, { threads: boardThreads() })
