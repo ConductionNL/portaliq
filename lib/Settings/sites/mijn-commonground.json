@@ -229,6 +229,7 @@
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"logoInverseAsset": "example-sites/commonground-logo-light.svg",
 		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
 			"--nldesign-website-table-badge-padding-block": "2px",
 			"--nldesign-website-table-badge-border-radius": "999px",
 			"--nldesign-website-table-badge-lifecyclestate-padding-inline": "10px",
