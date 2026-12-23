@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Cms\PortalInboxEmptyState
  * @uses   \OCA\Portaliq\Service\Cms\PortalGreetingActions
+ * @uses   \OCA\Portaliq\Service\Cms\PortalInboxSplitLayout
  */
 class PortalInboxEmptyStateTest extends TestCase
 {
