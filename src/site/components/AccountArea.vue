@@ -180,15 +180,10 @@
 					:class="{ 'pq-account__head--actions': headButtons.length > 0 }">
 					<div class="pq-account__head-words">
 						<p
-							v-if="
-								!ownsHeading
-								&& !pageTitled
-								&& pageHead
-								&& pageHead.eyebrow
-							"
+							v-if="!ownsHeading && !pageTitled && headEyebrow"
 							class="pq-account__eyebrow"
 							data-testid="site-account-eyebrow">
-							{{ pageHead.eyebrow }}
+							{{ headEyebrow }}
 						</p>
 						<h1
 							v-if="!ownsHeading && !pageTitled"
@@ -457,7 +452,8 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		ownedListHead() {
-			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			const owned = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			const head = owned ? { ...owned, eyebrow: this.headEyebrow } : null
 			return head
 				? listHeadOf(head, this.headLede, this.headFilled.title)
 				: null
@@ -526,6 +522,17 @@ export default {
 		 */
 		headTitle() {
 			return this.headFilled.title || this.entry?.label || ''
+		},
+
+		/**
+		 * The eyebrow: the head's filled eyebrow (board conduction/PtEnvironment
+		 * "Omgeving · zuiddrecht.conduction.cloud"), else its plain one, else ''.
+		 *
+		 * @return {string} The eyebrow.
+		 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-eyebrow-from-the-visitors-own-rows
+		 */
+		headEyebrow() {
+			return this.headFilled.eyebrow || this.pageHead?.eyebrow || ''
 		},
 
 		/**

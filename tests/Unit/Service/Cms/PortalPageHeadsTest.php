@@ -256,6 +256,33 @@ class PortalPageHeadsTest extends TestCase {
 
 
 	/**
+	 * A head keeps its filled eyebrow beside the filled title and lede, one
+	 * template or a list of up to three, also per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-eyebrow-from-the-visitors-own-rows
+	 */
+	public function testFilledEyebrowIsKept(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'stackiq:clientEnvironments' => [
+					'eyebrow'       => 'Omgeving · {organisationName}',
+					'filledEyebrow' => ' Omgeving · {host} ',
+					'rows'          => [['app' => 'stackiq', 'collection' => 'clientEnvironments']],
+					'translations'  => ['en' => ['filledEyebrow' => ['Environment · {host}', '', 'a', 'b', 'c']]],
+				],
+			]
+		);
+
+		$head = $out['stackiq:clientEnvironments'];
+		self::assertSame(expected: 'Omgeving · {organisationName}', actual: $head['eyebrow']);
+		self::assertSame(expected: 'Omgeving · {host}', actual: $head['filledEyebrow']);
+		self::assertSame(expected: ['Environment · {host}', 'a', 'b'], actual: $head['translations']['en']['filledEyebrow']);
+	}//end testFilledEyebrowIsKept()
+
+
+	/**
 	 * Rows that are no list keep nothing; a head with only rows still projects.
 	 *
 	 * @return void

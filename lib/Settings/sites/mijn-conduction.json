@@ -86,6 +86,7 @@
 			"stackiq:clientEnvironments": {
 				"eyebrow": "Omgeving · {organisationName}",
 				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
+				"filledEyebrow": "Omgeving · {host}",
 				"filledLede": [
 					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
 					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}.",
@@ -123,6 +124,7 @@
 					"en": {
 						"eyebrow": "Environment · {organisationName}",
 						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands.",
+						"filledEyebrow": "Environment · {host}",
 						"filledLede": [
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}.",

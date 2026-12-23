@@ -432,6 +432,7 @@ test("a head fills its title and lede from the visitor's own rows (board commong
 		[{ name: 'Gemeente Noorderwaard', email: 'crediteuren@noorderwaard.nl' }],
 	]
 	assert.deepEqual(filledHead(head, read, 'nl'), {
+		eyebrow: '',
 		title: '€ 1.340 per maand',
 		lede: 'Je factuur komt op de eerste werkdag van de maand, naar contract@x.nl.',
 	})
@@ -450,8 +451,13 @@ test("a head fills its title and lede from the visitor's own rows (board commong
 })
 
 test('a head without rows, or rows without a template, fills nothing', () => {
-	assert.deepEqual(filledHead(null, [], 'nl'), { title: '', lede: '' })
+	assert.deepEqual(filledHead(null, [], 'nl'), {
+		eyebrow: '',
+		title: '',
+		lede: '',
+	})
 	assert.deepEqual(filledHead({ filledTitle: '{x}' }, [[]], 'nl'), {
+		eyebrow: '',
 		title: '',
 		lede: '',
 	})
@@ -856,4 +862,39 @@ test("a tab of a head row keeps the row's own menu item marked", () => {
 		'/mijn/pipelinq/contracts',
 	)
 	assert.equal(tabRowMenuRoute('', heads), '')
+})
+
+test("a head fills its eyebrow from the visitor's own rows (board conduction/PtEnvironment)", () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const heads = site.portal.pageHeads
+	const entry = { key: 'stackiq:clientEnvironments' }
+	const environment = [
+		{
+			host: 'zuiddrecht.conduction.cloud',
+			nextcloudVersion: '31.0.4',
+			hostingLocation: 'NL',
+			hostingParty: 'Procolix',
+		},
+	]
+	const nl = pageHeadFor(heads, entry, 'nl')
+	assert.equal(
+		filledHead(nl, [environment], 'nl').eyebrow,
+		'Omgeving · zuiddrecht.conduction.cloud',
+	)
+	const en = pageHeadFor(heads, entry, 'en')
+	assert.equal(
+		filledHead(en, [environment], 'en').eyebrow,
+		'Environment · zuiddrecht.conduction.cloud',
+	)
+	// Without a host the filled eyebrow is empty, so the plain one stays.
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4' }]], 'nl').eyebrow,
+		'',
+	)
+	assert.equal(nl.eyebrow, 'Omgeving · {organisationName}')
 })

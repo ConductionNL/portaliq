@@ -80,8 +80,8 @@ class PortalHeadRows {
 	}//end project()
 
 	/**
-	 * The head's templates filled from own rows (`filledTitle`,
-	 * `filledLede`): one template as trimmed text, or a list of up to three
+	 * The head's templates filled from own rows (`filledEyebrow`,
+	 * `filledTitle`, `filledLede`): one template as trimmed text, or a list of up to three
 	 * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
 	 * betaald", else "€ 1.340 per maand"); empty ones are left out.
 	 *
@@ -93,7 +93,7 @@ class PortalHeadRows {
 	 */
 	public function templates(array $head): array {
 		$out = [];
-		foreach (['filledTitle', 'filledLede'] as $key) {
+		foreach (['filledEyebrow', 'filledTitle', 'filledLede'] as $key) {
 			$given = ($head[$key] ?? null);
 			if (is_array($given) === true) {
 				$list = array_slice($this->texts(given: $given), 0, 3);
