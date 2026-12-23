@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * The organisation switch over the bearer's own account.
  *
  * @covers \OCA\Portaliq\Controller\ClientOrganisationController
+ * @uses   \OCA\Portaliq\Service\Identity\ClientAccountAtPortal
  */
 class ClientOrganisationControllerTest extends TestCase {
 
