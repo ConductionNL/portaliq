@@ -3178,6 +3178,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** learniq declares a course detail with facts, programme, bring list and three course days with their places
 - **WHEN** a visitor opens `/cursusaanbod/f-gassen-herhaling-en-examen`
 - **THEN** she reads the facts, the programme, "Meenemen" and three date cards, one reading "Op deze dag zijn 7 plekken vrij"
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'the page shows the facts, the sections and the date cards with their places' (node)
 
 #### Scenario: An item that is not public
 - **GIVEN** a course without a run to come
@@ -3198,6 +3199,7 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **WHEN** a resident who is signed in opens the page
 - **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
 - **AND** the page shows no count field and no button that performs the action
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'signed in with an audience the action does not name, the page says why and offers no action' (node)
 
 ### Requirement: An app joins the portal by convention alone (REQ-RSP-003)
 
