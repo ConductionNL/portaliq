@@ -819,7 +819,14 @@
 							"link": "/documenten"
 						},
 						"pipelinq:contracts",
-						"shillinq:salesInvoices"
+						"shillinq:salesInvoices",
+						{
+							"name": "Strippenkaarten",
+							"names": {
+								"en": "Strip cards"
+							},
+							"link": "/documenten/strippenkaarten"
+						}
 					]
 				},
 				{
