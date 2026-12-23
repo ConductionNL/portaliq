@@ -38,6 +38,11 @@ final class ResidentMenuSummaries {
 	public const MAX_SUMMARISED = 10;
 
 	/**
+	 * A counted item's name: `app:page`.
+	 */
+	private const ITEM_NAME = '/^[a-z0-9][a-z0-9_-]{0,39}:[a-z0-9][a-z0-9_-]{0,79}$/i';
+
+	/**
 	 * The portal's summaries: per counted item (`app:page`, at most 10) the
 	 * texts per language with `{count}` and named counts, and those counts as
 	 * a `where` over the item's counted rows (at most 5). An item without a
@@ -57,7 +62,8 @@ final class ResidentMenuSummaries {
 
 		$out = [];
 		foreach (array_slice($declared, 0, self::MAX_SUMMARISED, true) as $name => $summary) {
-			if (is_string($name) === false || preg_match('/^[a-z0-9][a-z0-9_-]{0,39}:[a-z0-9][a-z0-9_-]{0,79}$/i', $name) !== 1 || is_array($summary) === false) {
+			$isItem = is_string($name) === true && preg_match(self::ITEM_NAME, $name) === 1;
+			if ($isItem === false || is_array($summary) === false) {
 				continue;
 			}
 
