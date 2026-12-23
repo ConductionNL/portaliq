@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // Board commonground/PtInvoices: beside the invoices sits "Je contract", the
-// facts of the organisation's own contract (package, amount per month, since,
-// runs until, contract number). Configuration over the generic block notes
+// facts of the organisation's own contract (package, its lines, amount per month, term, since,
+// purchase order, data location). Configuration over the generic block notes
 // and the own-facts widget; the widget learns to write an amount and a day
 // in the page language, and a label per language.
 //
@@ -46,6 +46,7 @@ const contract = {
 	billingInterval: 'monthly',
 	startDate: '2026-03-03',
 	endDate: '',
+	purchaseOrderNumber: 'NW-2026-0133',
 }
 
 test('a fact writes an amount and a day in the page language', () => {
@@ -194,6 +195,7 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 			['Per maand', '€ 1.340,00 zonder btw'],
 			['Looptijd', 'per maand, opzegbaar per maand'],
 			['Sinds', '3 maart 2026'],
+			['Inkoopnummer', 'NW-2026-0133'],
 		],
 		"the board's facts; Data waits for the environment row",
 	)
@@ -219,6 +221,7 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 			'Per month',
 			'Term',
 			'Since',
+			'Purchase order',
 		],
 	)
 	assert.equal(own.translations.en.label, 'Contract and agreements')

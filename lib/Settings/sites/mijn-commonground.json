@@ -1809,6 +1809,13 @@
 									"render": "date"
 								},
 								{
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
+									"labels": {
+										"en": "Purchase order"
+									}
+								},
+								{
 									"field": "hostingLocation",
 									"label": "Data",
 									"labels": {
