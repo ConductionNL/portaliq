@@ -36,7 +36,7 @@ export const metaOf = {
 		{
 			name: 'fields',
 			kind: 'json',
-			label: 'Feiten (field, label, link)',
+			label: 'Feiten (field, label, link, render, from, chip)',
 		},
 		{
 			name: 'link',

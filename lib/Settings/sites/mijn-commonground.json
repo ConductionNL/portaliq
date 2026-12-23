@@ -1075,6 +1075,23 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "usersTotal"
+						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedSeats"
 						}
 					},
 					{
@@ -1095,6 +1112,35 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "storageUsedBytes",
+							"format": "bytes"
+						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"share": true,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn"
+							}
+						],
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedStorageBytes",
 							"format": "bytes"
 						}
 					},
@@ -1225,7 +1271,11 @@
 				"limit": 5,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName}",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan",
+					"subtitleTemplates": {
+						"new": "{reference} · vraag van {reporterName}",
+						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+					},
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
@@ -1233,7 +1283,16 @@
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
 					},
-					"numbered": true
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{reference} · {handlerName} is on it",
+							"subtitleTemplates": {
+								"new": "{reference} · asked by {reporterName}",
+								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							}
+						}
+					}
 				},
 				"where": {
 					"field": "status",
@@ -1333,15 +1392,30 @@
 								"labels": {
 									"en": "Per month"
 								},
-								"render": "currency"
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
 							},
 							{
-								"field": "startDate",
-								"label": "Sinds",
+								"field": "invoiceDate",
+								"label": "Laatste factuur",
 								"labels": {
-									"en": "Since"
+									"en": "Latest invoice"
 								},
-								"render": "date"
+								"render": "month",
+								"from": {
+									"app": "shillinq",
+									"collection": "salesInvoices"
+								},
+								"chip": "lifecycleState",
+								"chipTones": {
+									"paid": "success",
+									"issued": "warning",
+									"disputed": "warning",
+									"overdue": "error"
+								}
 							},
 							{
 								"field": "processingAgreementSignedOn",
@@ -1349,7 +1423,11 @@
 								"labels": {
 									"en": "Processing agreement"
 								},
-								"render": "date"
+								"render": "shortDate",
+								"prefix": "getekend",
+								"prefixes": {
+									"en": "signed"
+								}
 							}
 						]
 					}
