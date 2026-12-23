@@ -5,7 +5,8 @@
  *
  * Holds what a contributing app's `messages` provider answers about one record
  * to the shape the case page reads: `{id, subject, body, receivedAt,
- * fromResident, senderName, senderOrganisation, read}`, newest first. The provider's own order is
+ * fromResident, senderName, senderOrganisation, read}`, plus `files` (the names of the files a
+ * post came with) when it has any, newest first. The provider's own order is
  * not trusted; an entry that is not a map, or has neither a subject nor a
  * body, is dropped rather than shown as an empty message.
  *
@@ -49,6 +50,16 @@ class CaseMessageEntries {
 	 * The tones a system line may carry: 'attention' for one that waits on the resident.
 	 */
 	private const TONES = ['attention'];
+
+	/**
+	 * The most file names one post shows.
+	 */
+	private const MAX_FILES = 10;
+
+	/**
+	 * The longest file name kept, in characters.
+	 */
+	private const MAX_FILE_NAME = 200;
 
 	/**
 	 * The messages, held to the case page's shape, newest first.
@@ -103,6 +114,10 @@ class CaseMessageEntries {
 			'senderOrganisation' => $this->text(value: ($entry['senderOrganisation'] ?? '')),
 			'read' => (($entry['read'] ?? false) === true),
 		];
+		$files = $this->fileNames(value: ($entry['files'] ?? null));
+		if ($files !== []) {
+			$message['files'] = $files;
+		}
 
 		return $this->withSystemMark(entry: $entry, message: $message);
 	}//end entry()
@@ -130,6 +145,31 @@ class CaseMessageEntries {
 
 		return array_merge($message, ['fromResident' => false, 'read' => true, 'system' => true, 'tone' => $tone]);
 	}//end withSystemMark()
+
+	/**
+	 * The names of the files a post came with: non-empty strings, at most
+	 * MAX_FILES, each cut to MAX_FILE_NAME characters (board conduction/PtTicket
+	 * draws them as chips under the post). Anything else is dropped.
+	 *
+	 * @param mixed $value The provider's `files`.
+	 *
+	 * @return list<string> The names.
+	 */
+	private function fileNames(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($value as $name) {
+			$name = trim($this->text(value: $name));
+			if ($name !== '') {
+				$names[] = mb_substr($name, 0, self::MAX_FILE_NAME);
+			}
+		}
+
+		return array_slice($names, 0, self::MAX_FILES);
+	}//end fileNames()
 
 	/**
 	 * A scalar as text, anything else as ''.

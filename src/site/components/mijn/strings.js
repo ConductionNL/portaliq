@@ -171,6 +171,7 @@ export default {
 		You: 'U',
 		'The organisation': 'De organisatie',
 		Unread: 'Ongelezen',
+		Attachments: 'Bijlagen',
 		// calendar-timetable-display
 		'Choose a day': 'Kies een dag',
 		'Nothing on the timetable this day.':
@@ -456,6 +457,7 @@ export default {
 		You: 'You',
 		'The organisation': 'The organisation',
 		Unread: 'Unread',
+		Attachments: 'Attachments',
 		// calendar-timetable-display
 		'Choose a day': 'Choose a day',
 		'Nothing on the timetable this day.': 'Nothing on the timetable this day.',
@@ -737,6 +739,7 @@ export default {
 		You: 'Vous',
 		'The organisation': "L'organisation",
 		Unread: 'Non lu',
+		Attachments: 'Pièces jointes',
 		'Choose a day': 'Choisissez un jour',
 		'Nothing on the timetable this day.': "Rien à l'emploi du temps ce jour-là.",
 		'Break, {minutes} minutes': 'Pause, {minutes} minutes',
@@ -1028,6 +1031,7 @@ export default {
 		You: 'Sie',
 		'The organisation': 'Die Organisation',
 		Unread: 'Ungelesen',
+		Attachments: 'Anhänge',
 		'Choose a day': 'Wählen Sie einen Tag',
 		'Nothing on the timetable this day.':
 			'An diesem Tag steht nichts im Stundenplan.',

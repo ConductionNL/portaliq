@@ -91,6 +91,24 @@ export function writerOf(message, tr) {
 }
 
 /**
+ * The names of the files a message came with (board conduction/PtTicket draws
+ * them as chips under the post): its `files`, non-empty strings only.
+ *
+ * @param {object} message A message.
+ * @return {string[]}
+ * @spec openspec/changes/conversation-names-post-files/specs/portal-contribution-contract/spec.md#requirement-a-message-names-the-files-it-came-with
+ */
+export function filesOf(message) {
+	if (!Array.isArray(message?.files)) {
+		return []
+	}
+	return message.files
+		.filter((name) => typeof name === 'string')
+		.map((name) => name.trim())
+		.filter((name) => name !== '')
+}
+
+/**
  * The cta block that opens the ask action for the open record, or null
  * when the messages block names none.
  *
