@@ -22,7 +22,11 @@ test('the unread count is the number of loaded rows not marked read', () => {
 
 test('an archived row is not counted: it shows on the archived tab only', () => {
 	assert.equal(
-		unreadIn([{ read: false, archived: true }, { read: false, archived: false }, {}]),
+		unreadIn([
+			{ read: false, archived: true },
+			{ read: false, archived: false },
+			{},
+		]),
 		2,
 	)
 })

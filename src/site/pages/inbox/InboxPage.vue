@@ -328,7 +328,9 @@
 									>{{ splitConfig.senderMark }}</span
 								>{{ chosen.senderRole || chosen._source.label }}
 							</p>
-							<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
+							<h2
+								id="pq-inbox-split-title"
+								class="pq-inbox-split__title">
 								{{ chosen.subject || '' }}
 							</h2>
 							<p
@@ -343,7 +345,9 @@
 										class="utrecht-link"
 										:href="hrefOf(openRouteOf(chosen))"
 										data-testid="inbox-split-about-link"
-										@click="onOpenClick($event, chosen.recordLink)"
+										@click="
+											onOpenClick($event, chosen.recordLink)
+										"
 										>{{ aboutLine(chosen) }}</a
 									><span v-else>{{ aboutLine(chosen) }}</span>
 								</template>
