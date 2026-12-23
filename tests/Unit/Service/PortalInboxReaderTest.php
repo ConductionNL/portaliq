@@ -619,8 +619,9 @@ class PortalInboxReaderTest extends TestCase {
 		]]];
 
 		$reader = $this->createMock(PortalObjectReader::class);
-		$reader->method('readCollection')->willReturn(
-			[
+		// Only the app's inbox holds rows; portaliq's own notices are empty here.
+		$reader->method('readCollection')->willReturnCallback(
+			fn (string $register): array => $register !== 'pipelinq' ? [] : [
 				['id' => 'm1', 'read' => false, 'archivedByRecipient' => true],
 				['id' => 'm2', 'read' => false, 'archivedByRecipient' => false],
 				['id' => 'm3', 'read' => false],
