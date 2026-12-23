@@ -245,17 +245,18 @@ function chipWord(head, what) {
 }
 
 /**
- * The chips over the title: the values of the head's `badgeField` and
- * `badgeFields` in the record, each in the portal's word for it, empty ones
- * left out.
+ * The chips over the title with what each reads: its words (`text`), its
+ * field and its stored value, so the page can give every chip the look the
+ * portal's tokens set for its field and value ({@link chipLook}).
  *
  * @param {object} head The head.
  * @param {object} record The record.
  * @param {string} locale The page language.
- * @return {Array<string>} The chips.
+ * @return {Array<{text: string, field: string, value: string}>} The chips.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-show-several-chips-over-the-title
+ * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
  */
-function badgesOf(head, record, locale) {
+function chipsOf(head, record, locale) {
 	const fields = [
 		head.badgeField,
 		...(Array.isArray(head.badgeFields) ? head.badgeFields : []),
@@ -263,7 +264,69 @@ function badgesOf(head, record, locale) {
 	return [...new Set(fields)]
 		.map((field) => ({ field, value: chipText(record[field]) }))
 		.filter((chip) => chip.value !== '')
-		.map((chip) => chipWord(head, { ...chip, locale }))
+		.map((chip) => ({ ...chip, text: chipWord(head, { ...chip, locale }) }))
+}
+
+/**
+ * A token name part from a field or value: lower case, letters, digits and
+ * dashes only (`awaiting_customer` reads `awaiting-customer`).
+ *
+ * @param {string} name The field or value.
+ * @return {string} The part.
+ */
+function tokenPart(name) {
+	return String(name ?? '')
+		.toLowerCase()
+		.replace(/[^a-z0-9-]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+}
+
+/**
+ * The parts of a chip's look a field may set apart from the other chips,
+ * each a token `--nldesign-website-record-badge-<field>-<part>` over the
+ * head's own `--nldesign-website-record-badge-<part>`.
+ */
+const FIELD_PARTS = [
+	'background',
+	'border-width',
+	'padding-inline',
+	'font-family',
+	'font-size',
+	'font-weight',
+	'letter-spacing',
+	'text-transform',
+	'mark-size',
+	'mark-block-size',
+	'mark-gap',
+]
+
+/**
+ * A chip's look from the portal's tokens (board conduction/PtTicket: the
+ * status as a hexagon and words in its colour, the priority and the app in
+ * an outlined mono pill). Per value the colour of its mark and its words
+ * (`--nldesign-website-record-badge-<value>-color`, `-<value>-text-color`,
+ * else the tickets table's `--nldesign-website-table-badge-<value>-color`),
+ * per field each part of {@link FIELD_PARTS} over the head-wide token.
+ * The custom properties name only tokens, so unset ones leave the chip as
+ * it was.
+ *
+ * @param {{field: string, value: string}} chip The chip.
+ * @return {Record<string, string>} The custom properties.
+ * @spec openspec/changes/record-head-chip-looks/specs/portal-contribution-contract/spec.md#requirement-a-record-head-chip-may-take-its-look-from-the-portals-tokens
+ */
+export function chipLook(chip) {
+	const value = tokenPart(chip?.value)
+	const field = tokenPart(chip?.field)
+	const token = '--nldesign-website-record-badge'
+	const look = {
+		'--pq-chip-tone': `var(${token}-${value}-color, var(--nldesign-website-table-badge-${value}-color, currentColor))`,
+		'--pq-chip-text': `var(${token}-${value}-text-color, var(--pq-chip-default-text))`,
+	}
+	for (const part of FIELD_PARTS) {
+		look[`--pq-chip-${part}`] =
+			`var(${token}-${field}-${part}, var(--pq-chip-default-${part}))`
+	}
+	return look
 }
 
 /**
@@ -277,7 +340,7 @@ function badgesOf(head, record, locale) {
  * @param {object|null} head The portal's head for the page.
  * @param {object|null} record The open record.
  * @param {string} locale The page language.
- * @return {{badge: string, badges: Array<string>, meta: string, intro: Array<string>}|null} The head to draw.
+ * @return {{badge: string, badges: Array<string>, chips: Array<object>, meta: string, intro: Array<string>}|null} The head to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
  */
 export function filledHead(head, record, locale) {
@@ -285,12 +348,13 @@ export function filledHead(head, record, locale) {
 		return null
 	}
 	const words = wordsIn(head, locale)
-	const badges = badgesOf(head, record, locale)
+	const chips = chipsOf(head, record, locale)
+	const badges = chips.map((chip) => chip.text)
 	const shown = labelled(record, words.valueLabels)
 	const moments = momentsOf(head)
 	const meta = filledLine(words.meta, shown, locale, moments)
 	const intro = fillTemplate(words.intro, shown, { locale, moments })
-	const drawn = { badge: badges[0] || '', badges, meta, intro }
+	const drawn = { badge: badges[0] || '', badges, chips, meta, intro }
 	return drawnOrNull(withEyebrow(drawn, words))
 }
 

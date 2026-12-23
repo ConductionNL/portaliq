@@ -3945,6 +3945,25 @@ are left out. A messages block without the display keeps the "U schreef" lines.
 - **AND** the answer reads "Jules Bakker" with the mark "JB"
 - **AND** a portal without the display still reads "U schreef" and "De organisatie schreef"
 
+### Requirement: A conversation shows the app's system lines between the messages
+
+A messages provider MAY return an entry with `kind: "system"`: something that happened on the
+record, not a message ("Toegewezen aan Jules Bakker, prioriteit P2"). The server keeps it with
+`system: true`, never as the resident's, counted as read, and with `tone: "attention"` when the app
+says so (any other tone reads as none). A messages block with `display: "conversation"` draws it in
+moment order as a line without a card or a sender: a small mark in the portal's link colour (token
+`--nldesign-website-messages-system-color`), the text, and the moment. A line with the attention
+tone draws its mark in `--nldesign-website-messages-system-attention-color` and its text in bold.
+Another messages block draws only the text and the date. An app that sends no system entries
+changes nothing.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
+- **AND** pipelinq answers a system entry "Toegewezen aan Jules Bakker, prioriteit P2" and an attention entry "Wacht op jou. De afspraakklok staat stil."
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** both read as lines between the cards in moment order, without a sender
+- **AND** the waiting line has the attention mark
+
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
 An entry of `blockLayout` MAY say `heading: false`: the block then draws without its heading, where

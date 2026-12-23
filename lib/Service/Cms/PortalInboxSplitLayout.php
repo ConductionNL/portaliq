@@ -106,6 +106,9 @@ class PortalInboxSplitLayout {
 			$out[$key] = (($split[$key] ?? true) !== false);
 		}
 
+		// What the inbox shows while empty (inbox-empty-state, board conduction/PtMessagesEmpty).
+		$out['empty'] = (new PortalInboxEmptyState())->project(empty: ($split['empty'] ?? null));
+
 		return $out;
 	}//end project()
 

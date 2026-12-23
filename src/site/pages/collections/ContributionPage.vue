@@ -169,11 +169,13 @@
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-for="(chip, i) in ownHead.badges"
+						v-for="(chip, i) in ownHead.chips"
 						:key="`chip-${i}`"
 						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
 						data-testid="record-head-badge"
-						>{{ chip }}</span
+						>{{ chip.text }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -195,11 +197,13 @@
 					class="pq-record__meta pq-record__meta--under"
 					data-testid="record-head-meta">
 					<span
-						v-for="(chip, i) in ownHead.badges"
+						v-for="(chip, i) in ownHead.chips"
 						:key="`chip-under-${i}`"
 						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
 						data-testid="record-head-badge"
-						>{{ chip }}</span
+						>{{ chip.text }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -884,6 +888,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:apartTarget="apartTargetOf(item, pageItems)"
 							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
@@ -1102,15 +1107,22 @@
 						:t="tr"
 						:locale="lang" />
 
-					<TimelineBlock
-						v-else-if="item.kind === 'timeline'"
-						:block="item.block"
-						:collection="item.collection"
-						:record="activeRecord"
-						:api="api"
-						:level="sectionLevel"
-						:t="tr"
-						:locale="lang" />
+					<template v-else-if="item.kind === 'timeline'">
+						<TimelineBlock
+							:block="item.block"
+							:collection="item.collection"
+							:record="activeRecord"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+						<!-- The detail block's apart link rows land here
+						     (board conduction/PtTicket 'Hoort bij'). -->
+						<div
+							v-if="apartTargetId(item)"
+							:id="apartTargetId(item)"
+							class="pq-contribution__apart" />
+					</template>
 
 					<!-- The messages about the open case, with the question about it
 			     above them (capability-rows-said-and-planned T07). -->
@@ -1406,6 +1418,7 @@ import {
 } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
+	chipLook,
 	filledHead,
 	headAttachedActions,
 	headButtonsFor,
@@ -1427,6 +1440,7 @@ import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
+import { apartTargetId, apartTargetOf } from './apartTarget.js'
 import {
 	createCollectionLoader,
 	openRecordState,
@@ -1921,6 +1935,16 @@ export default {
 		 * @return {Array<{place: string, items: Array<object>}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
+		/**
+		 * Every item of the page, in reading order.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		pageItems() {
+			return this.parts.flatMap((part) => part.items || [])
+		},
+
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2515,6 +2539,10 @@ export default {
 	},
 
 	methods: {
+		apartTargetId,
+		apartTargetOf,
+		chipLook,
+
 		headIconPath,
 
 		/**
@@ -4411,8 +4439,20 @@ export default {
 }
 
 .pq-contribution-page__table-head-link {
-	font-weight: 600;
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, 600);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
 	white-space: nowrap;
+}
+
+.pq-contribution-page__table-head-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-contribution-page__tabs-line {
@@ -4596,18 +4636,87 @@ export default {
 	);
 }
 
+/* A chip's look comes from the portal's tokens (chipLook in recordHead.js,
+   board conduction/PtTicket: the status as a hexagon and words in its
+   colour, the priority and the app in an outlined mono pill): per field a
+   part over the head-wide token, per value the mark and words colours.
+   Unset, a chip reads as before: a filled tag without a mark. */
 .pq-record__badge {
+	--pq-chip-default-text: var(
+		--nldesign-color-primary,
+		var(--utrecht-document-color, CanvasText)
+	);
+	--pq-chip-default-background: var(
+		--nldesign-website-record-badge-background,
+		var(
+			--nldesign-color-background-subtle,
+			color-mix(in srgb, currentColor 8%, transparent)
+		)
+	);
+	--pq-chip-default-border-width: var(
+		--nldesign-website-record-badge-border-width,
+		0
+	);
+	--pq-chip-default-padding-inline: var(
+		--nldesign-website-record-badge-padding-inline,
+		0.625rem
+	);
+	--pq-chip-default-font-family: var(
+		--nldesign-website-record-badge-font-family,
+		inherit
+	);
+	--pq-chip-default-font-size: var(
+		--nldesign-website-record-badge-font-size,
+		inherit
+	);
+	--pq-chip-default-font-weight: var(
+		--nldesign-website-record-badge-font-weight,
+		600
+	);
+	--pq-chip-default-letter-spacing: var(
+		--nldesign-website-record-badge-letter-spacing,
+		normal
+	);
+	--pq-chip-default-text-transform: var(
+		--nldesign-website-record-badge-text-transform,
+		none
+	);
+	--pq-chip-default-mark-size: var(--nldesign-website-record-badge-mark-size, 0);
+	--pq-chip-default-mark-block-size: var(
+		--nldesign-website-record-badge-mark-block-size,
+		0
+	);
+	--pq-chip-default-mark-gap: var(--nldesign-website-record-badge-mark-gap, 0);
 	display: inline-flex;
 	align-items: center;
-	padding: 0.1875rem 0.625rem;
-	border-radius: var(--nldesign-border-radius-small, 2px);
-	background: var(
-		--nldesign-color-background-subtle,
-		color-mix(in srgb, currentColor 8%, transparent)
+	box-sizing: border-box;
+	min-block-size: var(--nldesign-website-record-badge-min-block-size, 0);
+	padding-block: var(--nldesign-website-record-badge-padding-block, 0.1875rem);
+	padding-inline: var(--pq-chip-padding-inline, 0.625rem);
+	border: var(--pq-chip-border-width, 0) solid
+		var(--nldesign-website-record-badge-border-color, currentColor);
+	border-radius: var(
+		--nldesign-website-record-badge-border-radius,
+		var(--nldesign-border-radius-small, 2px)
 	);
-	color: var(--nldesign-color-primary, var(--utrecht-document-color, CanvasText));
-	font-weight: 600;
+	background: var(--pq-chip-background, var(--pq-chip-default-background));
+	color: var(--pq-chip-text, var(--pq-chip-default-text));
+	font-family: var(--pq-chip-font-family, inherit);
+	font-size: var(--pq-chip-font-size, inherit);
+	font-weight: var(--pq-chip-font-weight, 600);
+	letter-spacing: var(--pq-chip-letter-spacing, normal);
+	text-transform: var(--pq-chip-text-transform, none);
 	white-space: nowrap;
+}
+
+.pq-record__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--pq-chip-mark-size, 0);
+	block-size: var(--pq-chip-mark-block-size, 0);
+	margin-inline-end: var(--pq-chip-mark-gap, 0);
+	clip-path: var(--nldesign-website-record-badge-mark-clip-path, none);
+	background-color: var(--pq-chip-tone, currentColor);
 }
 
 .pq-record__intro {

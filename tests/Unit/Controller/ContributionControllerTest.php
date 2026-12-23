@@ -2946,6 +2946,63 @@ class ContributionControllerTest extends TestCase {
 
 	}//end testObjectAttachesFilesListingOnlyWhenCollectionOptsIn()
 
+	/**
+	 * A collection declaring `filesShared` lists the subject's own uploads and
+	 * the released files, each once, and never the whole folder.
+	 */
+	public function testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['register' => 'pipelinq', 'schema' => 'ticket', 'scopeField' => 'subjectRef', 'filesDownload' => true, 'filesShared' => true],
+			]
+		);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(['id' => 't-1', 'title' => 'Woo-besluiten']);
+
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->never())->method('listFiles');
+		$fileReader->method('listTaggedFiles')->with('pipelinq', 'ticket', 't-1', 'portal:from-applicant')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10]]);
+		$fileReader->method('listReleasedFiles')->with('pipelinq', 'ticket', 't-1')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10], ['id' => 9, 'name' => 'oplossing.pdf', 'size' => 20]]);
+
+		$controller = $this->controller(aggregate: $aggregate, reader: $reader, fileReader: $fileReader);
+		$response   = $controller->object('pipelinq', 'ticket', 't-1');
+
+		$this->assertSame(
+			[['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10], ['id' => 9, 'name' => 'oplossing.pdf', 'size' => 20]],
+			$response->getData()['object']['_files']
+		);
+
+	}//end testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles()
+
+	/**
+	 * A collection declaring `filesShared` streams a shared file and refuses
+	 * any other file in the folder with the identical 404, before any stream.
+	 */
+	public function testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404(): void {
+		$aggregate = $this->aggregate(
+			collections: [['id' => 'c1', 'register' => 'pipelinq', 'schema' => 'ticket', 'scopeField' => 'subjectRef', 'filesDownload' => true, 'filesShared' => true]]
+		);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(['id' => 't-1', 'title' => 'Woo-besluiten']);
+
+		$stream     = $this->createMock(StreamResponse::class);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->method('listTaggedFiles')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png']]);
+		$fileReader->method('listReleasedFiles')->willReturn([]);
+		$fileReader->expects($this->once())->method('streamFile')->with('pipelinq', 'ticket', 't-1', '7')->willReturn($stream);
+
+		$controller = $this->controller(aggregate: $aggregate, reader: $reader, fileReader: $fileReader);
+
+		$this->assertSame($stream, $controller->downloadFile('pipelinq', 'ticket', 't-1', '7'));
+
+		$refused = $controller->downloadFile('pipelinq', 'ticket', 't-1', '8');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $refused->getStatus());
+		$this->assertSame(['error' => 'not_found'], $refused->getData());
+
+	}//end testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404()
+
 	public function testObjectNeverAttachesFilesListingWhenCollectionDoesNotOptIn(): void {
 		$aggregate = $this->aggregate(
 			collections: [

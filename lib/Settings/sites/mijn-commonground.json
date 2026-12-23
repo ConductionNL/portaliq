@@ -362,10 +362,15 @@
 			"--nldesign-website-head-tab-font-weight": "600",
 			"--nldesign-website-head-tab-current-color": "#143462",
 			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
 			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
 		},
 		"texts": {
 			"en": {
+				"Alle tickets": "All tickets",
+				"Naar de omgeving": "Go to your environment",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -1056,6 +1061,10 @@
 						"notes": {
 							"en": "users"
 						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
 						"stateRules": [
 							{
 								"from": 1,
@@ -1070,6 +1079,19 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "usersTotal"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedSeats",
+							"aggregate": "sum",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
 						}
 					},
 					{
@@ -1086,11 +1108,40 @@
 						"notes": {
 							"en": "storage in use"
 						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn",
+								"share": true
+							}
+						],
 						"source": {
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "storageUsedBytes",
 							"format": "bytes"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedStorageBytes",
+							"aggregate": "sum",
+							"format": "bytes",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
 						}
 					},
 					{
@@ -1177,6 +1228,10 @@
 						"failed": "error",
 						"unknown": "neutral"
 					}
+				},
+				"headLink": {
+					"label": "Naar de omgeving",
+					"page": "clientEnvironments"
 				}
 			},
 			{
@@ -1213,10 +1268,14 @@
 				},
 				"display": "list",
 				"place": "main",
-				"limit": 5,
+				"limit": 3,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName}",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
+					"subtitleTemplates": {
+						"new": "{reference} · vraag van {reporterName}",
+						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+					},
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
@@ -1224,7 +1283,16 @@
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
 					},
-					"numbered": true
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
+							"subtitleTemplates": {
+								"new": "{reference} · asked by {reporterName}",
+								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							}
+						}
+					}
 				},
 				"where": {
 					"field": "status",
@@ -1234,6 +1302,10 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
 				}
 			},
 			{
@@ -1320,15 +1392,30 @@
 								"labels": {
 									"en": "Per month"
 								},
-								"render": "currency"
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
 							},
 							{
-								"field": "startDate",
-								"label": "Sinds",
+								"field": "invoiceDate",
+								"label": "Laatste factuur",
 								"labels": {
-									"en": "Since"
+									"en": "Latest invoice"
 								},
-								"render": "date"
+								"render": "month",
+								"from": {
+									"app": "shillinq",
+									"collection": "salesInvoices"
+								},
+								"chip": "lifecycleState",
+								"chipTones": {
+									"paid": "success",
+									"issued": "warning",
+									"disputed": "warning",
+									"overdue": "error"
+								}
 							},
 							{
 								"field": "processingAgreementSignedOn",
@@ -1336,7 +1423,11 @@
 								"labels": {
 									"en": "Processing agreement"
 								},
-								"render": "date"
+								"render": "shortDate",
+								"prefix": "getekend",
+								"prefixes": {
+									"en": "signed"
+								}
 							}
 						]
 					}
