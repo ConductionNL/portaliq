@@ -88,6 +88,8 @@ The page MUST show a block "Over dit bericht" with Van, Over zaak and Ontvangen,
 - WHEN Sanne chooses "Naar uw zaak"
 - THEN the case page of 2026-0082 opens
 
+@e2e exclude covered by tests/mijn-wave6.spec.mjs 'a message about a case opens the case page with that case chosen' (node)
+
 #### Scenario: A message about no record
 - GIVEN a message with no record link
 - WHEN it is opened
