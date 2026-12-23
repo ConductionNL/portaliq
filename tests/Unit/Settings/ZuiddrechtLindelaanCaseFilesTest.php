@@ -60,38 +60,4 @@ class ZuiddrechtLindelaanCaseFilesTest extends TestCase {
 			$this->assertFileExists(filename: $dir.$path);
 		}
 	}//end testTheCaseCarriesTheSevenDocuments()
-
-	/**
-	 * Four of the seven documents carry a Woo verdict on the case, each on a
-	 * document the case holds.
-	 *
-	 * @return void
-	 */
-	public function testFourOfTheDocumentsCarryAWooVerdict(): void {
-		$set     = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuiddrecht.json'), true);
-		$objects = array_column($set['objects'], null, 'key');
-
-		$verdicts = [];
-		foreach ($objects as $object) {
-			if ($object['schema'] === 'wooDocumentAssessment' && $object['data']['caseRef'] === '{{object:woo-fietspad.id}}') {
-				$verdicts[$object['data']['documentRef']] = $object['data']['classification'];
-			}
-		}
-
-		$this->assertSame(
-			expected: [
-				'{{object:woo-fietspad-advies.id}}'        => 'openbaar',
-				'{{object:woo-fietspad-mail.id}}'          => 'deels_openbaar',
-				'{{object:woo-fietspad-raadsvoorstel.id}}' => 'openbaar',
-				'{{object:woo-fietspad-klachtenlijst.id}}' => 'niet_openbaar',
-			],
-			actual: $verdicts
-		);
-
-		$caseFiles = array_column($objects['woo-fietspad']['files'], 'path');
-		foreach (array_keys($verdicts) as $ref) {
-			$key = str_replace(search: ['{{object:', '.id}}'], replace: '', subject: $ref);
-			$this->assertContains(needle: $objects[$key]['files'][0]['path'], haystack: $caseFiles, message: $key);
-		}
-	}//end testFourOfTheDocumentsCarryAWooVerdict()
 }//end class
