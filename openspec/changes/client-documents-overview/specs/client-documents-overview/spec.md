@@ -87,3 +87,18 @@ is drawn. Board: conduction/PtDocuments ('Zoek in documenten').
 - GIVEN the same documents
 - WHEN Fatima types "offerte"
 - THEN the card says 'Geen documenten gevonden met deze zoekterm.' and offers no ticket
+
+### Requirement: Each folder opens its own Documenten page (REQ-CDO-006)
+
+Every folder in the 'Mappen' card (Alles, Contracten, Facturen, and a folder added later) MUST open
+a page of the site that lists exactly that folder's documents, with the folder marked as the one on
+screen. A folder MUST NOT link to a route under `/mijn` that a contribution has to offer, because a
+route no contribution offers opens the portal's default section (Mijn zaken). No link on the site
+MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/PtDocuments.
+
+#### Scenario: Facturen opens the invoices
+@e2e exclude render check in the conduction demo first; tests/mijn-conduction-site-links.spec.mjs covers the links
+- GIVEN Fatima is on Documenten
+- WHEN she opens the folder Facturen in the 'Mappen' card
+- THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
+- AND she never sees the page 'Mijn zaken'
