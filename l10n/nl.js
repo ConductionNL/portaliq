@@ -2575,6 +2575,8 @@ OC.L10N.register(
         "unit": "eenheid",
         "valueField": "veld met de waarde",
         "valuesField": "veld met de waarden",
+        "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.": "Een regel uitleg onder een onderdeel van de uitklapmenu's, per onderdeelnaam (app:pagina of een sectie) of, voor een gewone link, per route (/aanvragen); elk een tekst per taalcode. Een onderdeel zonder uitleg toont alleen zijn naam.",
+        "Item descriptions": "Beschrijvingen van onderdelen",
         "Menu of the own area": "Menu van de eigen omgeving",
         "How the menu beside the visitor's own pages opens.": "Hoe het menu naast de eigen pagina's van de bezoeker begint.",
         "Card label": "Regel boven de naam",

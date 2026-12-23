@@ -2556,6 +2556,8 @@
         "unit": "unit",
         "valueField": "valueField",
         "valuesField": "valuesField",
+        "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.": "A one-line description under an item of the menu's dropdowns, by item name (app:page or a section) or, for a plain link, by its route (/aanvragen); each a text per language code. An item without one shows only its name.",
+        "Item descriptions": "Item descriptions",
         "Menu of the own area": "Menu of the own area",
         "How the menu beside the visitor's own pages opens.": "How the menu beside the visitor's own pages opens.",
         "Card label": "Card label",
