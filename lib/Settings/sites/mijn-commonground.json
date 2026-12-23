@@ -1075,6 +1075,23 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "usersTotal"
+						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedSeats"
 						}
 					},
 					{
@@ -1095,6 +1112,35 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "storageUsedBytes",
+							"format": "bytes"
+						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"share": true,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn"
+							}
+						],
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedStorageBytes",
 							"format": "bytes"
 						}
 					},
