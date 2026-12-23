@@ -120,7 +120,7 @@ class PortalOverviewFigures {
 				$one['source'] = $source;
 			}
 
-			$out[] = $one;
+			$out[] = [...$one, ...(new PortalFigureAgainst())->project(figures: $this, figure: $figure)];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
