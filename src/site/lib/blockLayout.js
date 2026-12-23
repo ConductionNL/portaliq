@@ -498,8 +498,9 @@ function applyAction({ changed, entry, locale }) {
 
 /**
  * A messages block whose reply form stays open under the conversation, with
- * its own label and field words (`askForm`) in the page language, and that
- * may read oldest first like a conversation (`oldestFirst: true`).
+ * its own label and field words (`askForm`) in the page language, that
+ * may read oldest first like a conversation (`oldestFirst: true`), and that
+ * names the organisation beside its own people's messages (`staffLine`).
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @param part.changed
@@ -517,6 +518,11 @@ function applyMessages({ changed, entry, locale }) {
 	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
 	if (askLabel !== '') {
 		changed.askLabel = askLabel
+	}
+	// The line beside the name of a message the organisation wrote ('Conduction support').
+	const staffLine = labelIn(entry, { locale, one: 'staffLine' })
+	if (staffLine !== '') {
+		changed.staffLine = staffLine
 	}
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)

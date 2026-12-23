@@ -177,6 +177,25 @@ export function senderOf(message, tr) {
 }
 
 /**
+ * The line beside the sender's name: the organisation the message names,
+ * else, on a message the organisation wrote, the block's own `staffLine`
+ * (board conduction/PtTicket: "Jules Bakker · Conduction support"), else ''.
+ * A message the resident wrote never takes the staff line.
+ *
+ * @param {object} message A message.
+ * @param {object} block The messages block, with its `staffLine?`.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+ */
+export function organisationOf(message, block) {
+	const named = String(message?.senderOrganisation || '').trim()
+	if (named || message?.fromResident === true) {
+		return named
+	}
+	return String(block?.staffLine || '').trim()
+}
+
+/**
  * When a message was sent, as a conversation reads it (board
  * conduction/PtTicket): today or yesterday as that day's word with the time
  * ("Gisteren, 16:12"), an older moment as day, short month and time

@@ -754,6 +754,11 @@ test('a portal keeps a messages block reply form open, with its own label per la
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
 	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// The line beside the organisation's own people, per language.
+	const staffLayout = [{ type: 'messages', collection: 'clientRequests', staffLine: 'Conduction support', staffLines: { en: 'Support' } }]
+	assert.equal(withBlockLayout(page, staffLayout, 'pipelinq', 'nl').blocks[0].staffLine, 'Conduction support')
+	assert.equal(withBlockLayout(page, staffLayout, 'pipelinq', 'en').blocks[0].staffLine, 'Support')
+	assert.equal(nl.staffLine, undefined)
 	// The conversation may read oldest first; only a boolean true says so.
 	assert.equal(nl.oldestFirst, undefined)
 	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]

@@ -27,6 +27,7 @@ import {
 	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
+	organisationOf,
 	senderOf,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
@@ -485,4 +486,16 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	// The open reply form is named by its field: no heading, no cancel.
 	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
 	assert.match(action, /:cancellable="!alwaysOpen"/)
+})
+
+test('a message the organisation wrote reads the block\'s staff line beside the name, unless it names its own', () => {
+	const block = { staffLine: 'Conduction support' }
+	assert.equal(organisationOf({ fromResident: false, senderName: 'Jules Bakker' }, block), 'Conduction support')
+	assert.equal(organisationOf({ fromResident: false, senderOrganisation: ' Zuiddrecht ' }, block), 'Zuiddrecht')
+	// The resident's own message never takes the staff line.
+	assert.equal(organisationOf({ fromResident: true }, block), '')
+	assert.equal(organisationOf({ fromResident: true, senderOrganisation: 'Gemeente Zuiddrecht' }, block), 'Gemeente Zuiddrecht')
+	// Without a staff line the organisation's message names nothing.
+	assert.equal(organisationOf({ fromResident: false }, {}), '')
+	assert.equal(organisationOf({ fromResident: false }, null), '')
 })

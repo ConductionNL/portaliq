@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Staff line": "Staff line",
+        "The line beside the name of a message the organisation wrote that names no organisation of its own (messages block); per language in `staffLines`.": "The line beside the name of a message the organisation wrote that names no organisation of its own (messages block); per language in `staffLines`.",
+        "Staff lines": "Staff lines",
+        "`staffLine` per language, keyed by language code.": "`staffLine` per language, keyed by language code.",
         "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.": "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.",
         "Fold the matching rows: mean or sum.": "Fold the matching rows: mean or sum.",
         "Keep only rows whose field is one of the in values.": "Keep only rows whose field is one of the in values.",

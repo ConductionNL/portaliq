@@ -1,6 +1,10 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Staff line": "Regel bij medewerkers",
+        "The line beside the name of a message the organisation wrote that names no organisation of its own (messages block); per language in `staffLines`.": "De regel naast de naam van een bericht dat de organisatie schreef en dat zelf geen organisatie noemt (berichtenblok); per taal in `staffLines`.",
+        "Staff lines": "Regels bij medewerkers per taal",
+        "`staffLine` per language, keyed by language code.": "`staffLine` per taal, met de taalcode als sleutel.",
         "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.": "Een tweede bron waartegen het cijfer wordt afgezet, zoals de gecontracteerde plaatsen of opslag: app, collection, field (verplicht), en optioneel aggregate, format (bytes) en where, gelezen als een veldcijfer. De waarde vult {against} en wat overblijft (nooit onder nul) vult {left} in noteFrom, allebei in het eigen formaat, en een statusregel met share vergelijkt het getal van het cijfer als percentage ervan.",
         "Fold the matching rows: mean or sum.": "Vat de passende rijen samen: mean of sum.",
         "Keep only rows whose field is one of the in values.": "Houd alleen rijen waarvan field een van de in-waarden is.",

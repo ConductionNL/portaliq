@@ -121,4 +121,25 @@ class PortalBlockLayoutHistoryTest extends TestCase {
 			actual: $out
 		);
 	}//end testAConversationKeepsItsKeys()
+
+	/**
+	 * A messages block keeps the line beside its own people's names, per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	public function testAConversationKeepsItsStaffLine(): void {
+		$out = $this->history()->forEntry(
+			entry: ['staffLine' => ' Conduction support ', 'staffLines' => ['en' => 'Conduction support']],
+			type: 'messages'
+		);
+
+		$this->assertSame(
+			expected: ['staffLine' => 'Conduction support', 'staffLines' => ['en' => 'Conduction support']],
+			actual: $out
+		);
+		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['staffLine' => '  ', 'staffLines' => 'x'], type: 'messages'));
+		$this->assertSame(expected: [], actual: $this->history()->forEntry(entry: ['staffLine' => 'Conduction support'], type: 'timeline'));
+	}//end testAConversationKeepsItsStaffLine()
 }//end class

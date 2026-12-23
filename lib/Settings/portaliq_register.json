@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.245.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.245.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.127.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5320,6 +5320,22 @@
                                     "title": "Ask labels",
                                     "type": "object",
                                     "description": "`askLabel` per language, keyed by language code.",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    }
+                                },
+                                "staffLine": {
+                                    "title": "Staff line",
+                                    "type": "string",
+                                    "maxLength": 120,
+                                    "description": "The line beside the name of a message the organisation wrote that names no organisation of its own (messages block); per language in `staffLines`.",
+                                    "example": "Conduction support"
+                                },
+                                "staffLines": {
+                                    "title": "Staff lines",
+                                    "type": "object",
+                                    "description": "`staffLine` per language, keyed by language code.",
                                     "additionalProperties": {
                                         "type": "string",
                                         "maxLength": 120

@@ -77,9 +77,9 @@
 								senderOf(message, tr)
 							}}</strong>
 							<span
-								v-if="message.senderOrganisation"
+								v-if="organisationOf(message)"
 								class="pq-messages-block__organisation">
-								{{ message.senderOrganisation }}
+								{{ organisationOf(message) }}
 							</span>
 							<time
 								v-if="momentOf(message.receivedAt)"
@@ -159,6 +159,7 @@ import {
 	conversationMoment,
 	initialsOf,
 	messagesInOrder,
+	organisationOf,
 	senderOf,
 	writerOf,
 } from './caseMessages.js'
@@ -291,6 +292,15 @@ export default {
 		writerOf,
 		senderOf,
 		initialsOf,
+
+		/**
+		 * @param {object} message A message.
+		 * @return {string} The organisation beside the sender's name, or ''.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-read-as-a-conversation
+		 */
+		organisationOf(message) {
+			return organisationOf(message, this.block)
+		},
 
 		/**
 		 * @param {string} value The moment.

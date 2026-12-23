@@ -69,13 +69,15 @@ final class PortalBlockLayoutHistory {
 	 * What a messages block takes (board conduction/PtTicket): its reply form
 	 * open under the conversation (`askOpen`), the conversation oldest first
 	 * (`oldestFirst`), each kept only as true, and the reply form's own label
-	 * (`askLabel`, `askLabels` per language) and its words per field
+	 * (`askLabel`, `askLabels` per language), its words per field
 	 * (`askForm`, the shape of an action block's `form`: the placeholder in
-	 * 'Je antwoord').
+	 * 'Je antwoord') and the line beside the name of a message the
+	 * organisation wrote that names no organisation of its own (`staffLine`,
+	 * `staffLines` per language: 'Conduction support').
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels and askForm, each only when kept.
+	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels, askForm, staffLine and staffLines, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
 	 */
@@ -87,14 +89,16 @@ final class PortalBlockLayoutHistory {
 			}
 		}
 
-		$label = ($this->text)(($entry['askLabel'] ?? ''));
-		if ($label !== '') {
-			$out['askLabel'] = $label;
-		}
+		foreach (['askLabel', 'staffLine'] as $key) {
+			$label = ($this->text)(($entry[$key] ?? ''));
+			if ($label !== '') {
+				$out[$key] = $label;
+			}
 
-		$labels = ($this->labels)(($entry['askLabels'] ?? null));
-		if ($labels !== []) {
-			$out['askLabels'] = $labels;
+			$labels = ($this->labels)(($entry[$key.'s'] ?? null));
+			if ($labels !== []) {
+				$out[$key.'s'] = $labels;
+			}
 		}
 
 		// The reply form in the portal's own words, the same shape as an action block's form.

@@ -1429,6 +1429,10 @@
 				"askLabels": {
 					"en": "Your reply"
 				},
+				"staffLine": "Conduction support",
+				"staffLines": {
+					"en": "Conduction support"
+				},
 				"askForm": {
 					"fields": {
 						"description": {
