@@ -36,55 +36,80 @@
 			v-else-if="conversation"
 			class="pq-messages-block__list pq-messages-block__list--conversation"
 			data-testid="case-messages">
-			<li
-				v-for="(message, index) in messages"
-				:key="message.id || index"
-				class="pq-messages-block__turn"
-				:class="{
-					'pq-messages-block__turn--own': message.fromResident === true,
-				}"
-				data-testid="case-message">
-				<span class="pq-messages-block__mark" aria-hidden="true">
-					{{ initialsOf(message.senderName) }}
-				</span>
-				<div class="pq-messages-block__card">
-					<p class="utrecht-paragraph pq-messages-block__sender">
-						<strong class="pq-messages-block__name">{{
-							senderOf(message, tr)
-						}}</strong>
-						<span
-							v-if="message.senderOrganisation"
-							class="pq-messages-block__organisation">
-							{{ message.senderOrganisation }}
-						</span>
-						<time
-							v-if="momentOf(message.receivedAt)"
-							class="pq-messages-block__moment"
-							:datetime="message.receivedAt">
-							{{ momentOf(message.receivedAt) }}
-						</time>
-						<span
-							v-if="
-								message.fromResident !== true
-								&& message.read === false
-							"
-							class="pq-messages-block__unread"
-							data-testid="case-message-unread">
-							{{ tr('Unread') }}
-						</span>
-					</p>
-					<p
-						v-if="message.subject"
-						class="utrecht-paragraph pq-messages-block__subject">
-						<strong>{{ message.subject }}</strong>
-					</p>
-					<p
-						v-if="message.body"
-						class="utrecht-paragraph pq-messages-block__body">
-						{{ message.body }}
-					</p>
-				</div>
-			</li>
+			<template v-for="(message, index) in messages">
+				<li
+					v-if="message.system === true"
+					:key="message.id || index"
+					class="pq-messages-block__system"
+					:class="{
+						'pq-messages-block__system--attention':
+							message.tone === 'attention',
+					}"
+					data-testid="case-message-system">
+					<span
+						class="pq-messages-block__system-mark"
+						aria-hidden="true" />
+					<span class="pq-messages-block__system-text">{{
+						message.body
+					}}</span>
+					<time
+						v-if="momentOf(message.receivedAt)"
+						class="pq-messages-block__moment"
+						:datetime="message.receivedAt">
+						{{ momentOf(message.receivedAt) }}
+					</time>
+				</li>
+				<li
+					v-else
+					:key="message.id || index"
+					class="pq-messages-block__turn"
+					:class="{
+						'pq-messages-block__turn--own':
+							message.fromResident === true,
+					}"
+					data-testid="case-message">
+					<span class="pq-messages-block__mark" aria-hidden="true">
+						{{ initialsOf(message.senderName) }}
+					</span>
+					<div class="pq-messages-block__card">
+						<p class="utrecht-paragraph pq-messages-block__sender">
+							<strong class="pq-messages-block__name">{{
+								senderOf(message, tr)
+							}}</strong>
+							<span
+								v-if="message.senderOrganisation"
+								class="pq-messages-block__organisation">
+								{{ message.senderOrganisation }}
+							</span>
+							<time
+								v-if="momentOf(message.receivedAt)"
+								class="pq-messages-block__moment"
+								:datetime="message.receivedAt">
+								{{ momentOf(message.receivedAt) }}
+							</time>
+							<span
+								v-if="
+									message.fromResident !== true
+									&& message.read === false
+								"
+								class="pq-messages-block__unread"
+								data-testid="case-message-unread">
+								{{ tr('Unread') }}
+							</span>
+						</p>
+						<p
+							v-if="message.subject"
+							class="utrecht-paragraph pq-messages-block__subject">
+							<strong>{{ message.subject }}</strong>
+						</p>
+						<p
+							v-if="message.body"
+							class="utrecht-paragraph pq-messages-block__body">
+							{{ message.body }}
+						</p>
+					</div>
+				</li>
+			</template>
 		</ol>
 		<ol v-else class="pq-messages-block__list" data-testid="case-messages">
 			<li
@@ -96,7 +121,9 @@
 				}"
 				data-testid="case-message">
 				<p class="utrecht-paragraph pq-messages-block__meta">
-					<span>{{ writerOf(message, tr) }}</span>
+					<span v-if="message.system !== true">{{
+						writerOf(message, tr)
+					}}</span>
 					<time v-if="message.receivedAt" :datetime="message.receivedAt">
 						{{ dateOf(message.receivedAt) }}
 					</time>
@@ -412,6 +439,44 @@ export default {
 	font-size: 0.8125em;
 }
 
+/* A system line ('Toegewezen aan Jules Bakker', board conduction/PtTicket):
+   no card, a small mark in the portal's link colour, orange-ish when it waits
+   on the resident (--nldesign-website-messages-system-attention-color). */
+.pq-messages-block__system {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--utrecht-space-inline-sm, 0.5rem);
+	padding-inline-start: calc(2.5rem + var(--utrecht-space-inline-md, 1rem));
+	color: var(--utrecht-color-grey-30, var(--color-text-maxcontrast));
+	font-size: 0.875em;
+}
+
+.pq-messages-block__system-mark {
+	inline-size: 0.625rem;
+	block-size: 0.6875rem;
+	clip-path: var(
+		--nldesign-website-messages-mark-shape,
+		ellipse(50% 46% at 50% 50%)
+	);
+	background-color: var(
+		--nldesign-website-messages-system-color,
+		var(--utrecht-link-color, LinkText)
+	);
+}
+
+.pq-messages-block__system--attention .pq-messages-block__system-mark {
+	background-color: var(
+		--nldesign-website-messages-system-attention-color,
+		var(--utrecht-color-orange-40, Mark)
+	);
+}
+
+.pq-messages-block__system--attention .pq-messages-block__system-text {
+	color: var(--nldesign-website-messages-system-attention-text-color, CanvasText);
+	font-weight: 600;
+}
+
 @media (max-width: 479px) {
 	.pq-messages-block__turn {
 		grid-template-columns: minmax(0, 1fr);
@@ -419,6 +484,10 @@ export default {
 
 	.pq-messages-block__mark {
 		display: none;
+	}
+
+	.pq-messages-block__system {
+		padding-inline-start: 0;
 	}
 }
 

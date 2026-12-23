@@ -42,6 +42,12 @@ export function newestMessagesFirst(messages) {
 			if (aDated && a.time !== b.time) {
 				return b.time - a.time
 			}
+			// At one moment a system line follows the message it came with
+			// ('Wacht op jou.' after the question that asks for it).
+			const aSystem = a.message.system === true
+			if (aDated && aSystem !== (b.message.system === true)) {
+				return aSystem ? -1 : 1
+			}
 			return a.index - b.index
 		})
 		.map((entry) => entry.message)

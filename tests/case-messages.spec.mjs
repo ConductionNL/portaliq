@@ -40,9 +40,10 @@ import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 // bearer was removed. This one reads the window stub each test sets up.
 const bearerStore = {
 	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
-	setToken: (token) => (token
-		? globalThis.window.localStorage.setItem('portaliq_token', token)
-		: globalThis.window.localStorage.removeItem('portaliq_token')),
+	setToken: (token) =>
+		token
+			? globalThis.window.localStorage.setItem('portaliq_token', token)
+			: globalThis.window.localStorage.removeItem('portaliq_token'),
 }
 
 const MESSAGES = [
@@ -94,7 +95,10 @@ test('the API asks the scoped messages route of the open case', async () => {
 			json: async () => ({ label: 'Berichten', messages: MESSAGES }),
 		}
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		bearerStore,
+	)
 
 	const answer = await api.fetchCaseMessages(ZAKEN, 'case 1')
 
@@ -113,7 +117,10 @@ test('a refused or failed messages read is null, not a case without messages', a
 		status: 404,
 		json: async () => ({ error: 'not_found' }),
 	})
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		bearerStore,
+	)
 
 	assert.equal(await api.fetchCaseMessages(ZAKEN, 'x'), null)
 })
@@ -152,7 +159,8 @@ test('the ask button is a cta that carries the open case, worded per language', 
 		'Ask a question about this case',
 	)
 	assert.equal(
-		askBlockOf({ askAction: 'askAboutCase', askLabel: 'Vraag stellen' }, nl).label,
+		askBlockOf({ askAction: 'askAboutCase', askLabel: 'Vraag stellen' }, nl)
+			.label,
 		'Vraag stellen',
 	)
 	assert.equal(askBlockOf({ type: 'messages' }, nl), null)
@@ -160,8 +168,14 @@ test('the ask button is a cta that carries the open case, worded per language', 
 })
 
 test('the ask cta carries the messages block reply form words', () => {
-	const form = { steps: [], fields: { description: { placeholder: 'Schrijf je antwoord.' } } }
-	assert.deepEqual(askBlockOf({ askAction: 'replyToRequest', askForm: form }, nl).form, form)
+	const form = {
+		steps: [],
+		fields: { description: { placeholder: 'Schrijf je antwoord.' } },
+	}
+	assert.deepEqual(
+		askBlockOf({ askAction: 'replyToRequest', askForm: form }, nl).form,
+		form,
+	)
 	assert.equal('form' in askBlockOf({ askAction: 'replyToRequest' }, nl), false)
 })
 
@@ -194,6 +208,31 @@ test('messages run newest first, undated ones last, none dropped or changed', ()
 	assert.deepEqual(newestMessagesFirst(['text', null, MESSAGES[0]]), [MESSAGES[0]])
 })
 
+test('at one moment a system line follows the message it came with (board conduction/PtTicket)', () => {
+	const given = [
+		{
+			id: 'opening',
+			body: 'Het werkt niet.',
+			receivedAt: '2026-12-09T11:20:00Z',
+		},
+		{
+			id: 'wait',
+			body: 'Wacht op jou.',
+			receivedAt: '2026-12-22T16:12:00Z',
+			system: true,
+		},
+		{ id: 'question', body: 'Klopt het?', receivedAt: '2026-12-22T16:12:00Z' },
+	]
+	assert.deepEqual(
+		messagesInOrder(given, true).map((m) => m.id),
+		['opening', 'question', 'wait'],
+	)
+	assert.deepEqual(
+		newestMessagesFirst(given).map((m) => m.id),
+		['wait', 'question', 'opening'],
+	)
+})
+
 test('a block that reads oldest first turns the dated messages round, undated ones still last', () => {
 	const given = [{ id: 'undated', body: 'x' }, ...MESSAGES]
 	assert.deepEqual(
@@ -223,28 +262,71 @@ test('a conversation names the sender with initials and a short moment (board co
 	assert.equal(initialsOf('Jules Bakker'), 'JB')
 	assert.equal(initialsOf('noor'), 'N')
 	assert.equal(initialsOf(''), '')
-	assert.equal(senderOf(MESSAGES[0], nl), 'J. Jansen', 'the own message names the resident when the app gives a name')
+	assert.equal(
+		senderOf(MESSAGES[0], nl),
+		'J. Jansen',
+		'the own message names the resident when the app gives a name',
+	)
 	assert.equal(senderOf({ fromResident: true }, nl), 'U')
 	assert.equal(senderOf({ fromResident: false }, nl), 'De organisatie')
 	const now = new Date(2026, 11, 21, 10, 0)
-	assert.equal(conversationMoment(new Date(2026, 11, 9, 11, 20).toISOString(), { locale: 'nl', now }), '9 dec, 11:20')
-	assert.equal(conversationMoment(new Date(2026, 11, 20, 16, 12).toISOString(), { locale: 'nl', now }), 'Gisteren, 16:12')
-	assert.equal(conversationMoment(new Date(2025, 11, 9, 11, 20).toISOString(), { locale: 'nl', now }), '9 dec 2025, 11:20')
+	assert.equal(
+		conversationMoment(new Date(2026, 11, 9, 11, 20).toISOString(), {
+			locale: 'nl',
+			now,
+		}),
+		'9 dec, 11:20',
+	)
+	assert.equal(
+		conversationMoment(new Date(2026, 11, 20, 16, 12).toISOString(), {
+			locale: 'nl',
+			now,
+		}),
+		'Gisteren, 16:12',
+	)
+	assert.equal(
+		conversationMoment(new Date(2025, 11, 9, 11, 20).toISOString(), {
+			locale: 'nl',
+			now,
+		}),
+		'9 dec 2025, 11:20',
+	)
 	assert.equal(conversationMoment('', { now }), '')
 	assert.equal(conversationMoment('not a date', { now }), '')
 })
 
 test('a messages block with display conversation draws a card per message with mark, name and organisation', async () => {
 	const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
-		block: { type: 'messages', collection: 'mijnZaken', display: 'conversation', oldestFirst: true },
+		block: {
+			type: 'messages',
+			collection: 'mijnZaken',
+			display: 'conversation',
+			oldestFirst: true,
+		},
 		collection: ZAKEN,
 		record: { id: 'case-1' },
 		locale: 'nl',
 		initialAnswer: {
 			label: 'Berichten',
 			messages: [
-				{ id: 'o', body: 'Het blijft hangen.', receivedAt: '2026-12-09T10:20:00+00:00', fromResident: true, senderName: 'Fatima el Idrissi', senderOrganisation: 'Gemeente Zuiddrecht', read: true },
-				{ id: 'a', body: 'Ik zie het ook.', receivedAt: '2026-12-09T11:05:00+00:00', fromResident: false, senderName: 'Jules Bakker', senderOrganisation: 'Conduction support', read: true },
+				{
+					id: 'o',
+					body: 'Het blijft hangen.',
+					receivedAt: '2026-12-09T10:20:00+00:00',
+					fromResident: true,
+					senderName: 'Fatima el Idrissi',
+					senderOrganisation: 'Gemeente Zuiddrecht',
+					read: true,
+				},
+				{
+					id: 'a',
+					body: 'Ik zie het ook.',
+					receivedAt: '2026-12-09T11:05:00+00:00',
+					fromResident: false,
+					senderName: 'Jules Bakker',
+					senderOrganisation: 'Conduction support',
+					read: true,
+				},
 			],
 		},
 	})
@@ -255,8 +337,74 @@ test('a messages block with display conversation draws a card per message with m
 	assert.match(html, />\s*JB\s*</)
 	assert.match(html, /Gemeente Zuiddrecht/)
 	assert.match(html, /Conduction support/)
-	assert.ok(html.indexOf('Het blijft hangen.') < html.indexOf('Ik zie het ook.'), 'oldest first')
+	assert.ok(
+		html.indexOf('Het blijft hangen.') < html.indexOf('Ik zie het ook.'),
+		'oldest first',
+	)
 	assert.doesNotMatch(html, /schreef/, 'no "U schreef" lines in a conversation')
+})
+
+test("a conversation draws the app's system lines between the messages, without a card or a sender (board conduction/PtTicket)", async () => {
+	const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
+		block: {
+			type: 'messages',
+			collection: 'mijnZaken',
+			display: 'conversation',
+			oldestFirst: true,
+		},
+		collection: ZAKEN,
+		record: { id: 'case-1' },
+		locale: 'nl',
+		initialAnswer: {
+			label: 'Berichten',
+			messages: [
+				{
+					id: 'o',
+					body: 'Het blijft hangen.',
+					receivedAt: '2026-12-09T10:20:00+00:00',
+					fromResident: true,
+					senderName: 'Fatima el Idrissi',
+					read: true,
+				},
+				{
+					id: 's',
+					body: 'Toegewezen aan Jules Bakker, prioriteit P2',
+					receivedAt: '2026-12-09T10:34:00+00:00',
+					fromResident: false,
+					read: true,
+					system: true,
+					tone: '',
+				},
+				{
+					id: 'w',
+					body: 'Wacht op jou. De afspraakklok staat stil.',
+					receivedAt: '2026-12-09T15:12:00+00:00',
+					fromResident: false,
+					read: true,
+					system: true,
+					tone: 'attention',
+				},
+			],
+		},
+	})
+
+	assert.equal(
+		(html.match(/class="pq-messages-block__turn/g) || []).length,
+		1,
+		'only the message is a card',
+	)
+	assert.equal((html.match(/data-testid="case-message-system"/g) || []).length, 2)
+	assert.match(html, /pq-messages-block__system--attention/)
+	assert.ok(
+		html.indexOf('Het blijft hangen.')
+			< html.indexOf('Toegewezen aan Jules Bakker'),
+		'oldest first',
+	)
+	assert.ok(
+		html.indexOf('Toegewezen aan Jules Bakker') < html.indexOf('Wacht op jou.'),
+		'oldest first',
+	)
+	assert.doesNotMatch(html, /De organisatie/, 'a system line names no sender')
 })
 
 test('the block renders the messages under the heading, newest first, the answer marked unread', async () => {
@@ -268,7 +416,10 @@ test('the block renders the messages under the heading, newest first, the answer
 		initialAnswer: { label: 'Berichten', messages: MESSAGES },
 	})
 
-	assert.match(html, /<h2 id="pq-messages-mijnZaken" class="utrecht-heading-3">Berichten<\/h2>/)
+	assert.match(
+		html,
+		/<h2 id="pq-messages-mijnZaken" class="utrecht-heading-3">Berichten<\/h2>/,
+	)
 	const answerAt = html.indexOf('U hoort volgende week van ons.')
 	const questionAt = html.indexOf('Wanneer hoor ik iets?')
 	assert.ok(answerAt > -1 && questionAt > -1, 'both messages are shown')
@@ -301,7 +452,11 @@ test('a case without messages says so; a failed read says it failed', async () =
 
 test('a messages block that keeps its ask open asks with an open cta', () => {
 	const nl = mijnTranslator(null, 'nl')
-	const block = { askAction: 'replyToRequest', askLabel: 'Je antwoord', askOpen: true }
+	const block = {
+		askAction: 'replyToRequest',
+		askLabel: 'Je antwoord',
+		askOpen: true,
+	}
 	assert.equal(askBlockOf(block, nl).open, true)
 	assert.equal(askBlockForRow(block, nl, 'r1').open, true)
 	assert.equal(askBlockForRow(block, nl, 'r1').record, 'r1')
@@ -309,13 +464,22 @@ test('a messages block that keeps its ask open asks with an open cta', () => {
 })
 
 test('the page puts an open reply form under the messages, a closed ask above them', () => {
-	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	const page = readFileSync(
+		new URL(
+			'../src/site/pages/collections/ContributionPage.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
 	const list = page.indexOf('<MessagesBlock')
 	const above = page.indexOf('item.action && !askBelow(item) && askBlock(item)')
 	const below = page.indexOf('item.action && askBelow(item) && askBlock(item)')
 	assert.ok(above > 0 && above < list, 'the closed ask stands above the messages')
 	assert.ok(below > list, 'the open reply form stands under the messages')
-	const action = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
+	const action = readFileSync(
+		new URL('../src/site/components/c/ActionBlock.vue', import.meta.url),
+		'utf8',
+	)
 	assert.match(action, /v-if="!block\.headOpens && !alwaysOpen"/)
 	assert.match(action, /v-if="open \|\| alwaysOpen"/)
 	// The open reply form is named by its field: no heading, no cancel.
