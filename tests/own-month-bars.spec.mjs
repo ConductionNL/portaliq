@@ -93,3 +93,66 @@ test('the editor knows the block as a signed-in Mijn omgeving widget', () => {
 		],
 	)
 })
+
+const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
+const WIDGET = 'src/site/widgets/nlOwnMonthBars/NlOwnMonthBars.vue'
+const mijn = { api: {}, locale: 'nl', t: null, contributions: [] }
+
+/**
+ * @param {Array<object>} rows The rows the read would have returned.
+ * @return {Promise<object>} The widget with those rows in place of a read.
+ */
+async function withRows(rows) {
+	const component = await loadSfc(WIDGET)
+	return {
+		...component,
+		mixins: [
+			...(component.mixins || []),
+			{ data: () => ({ rows, loading: false, failed: false }) },
+		],
+	}
+}
+
+test('signed in, the block draws twelve months with the amounts as text', async () => {
+	const html = await renderComponent(await withRows(invoices), {
+		mijn,
+		dateField: 'invoiceDate',
+		sumField: 'netAmount',
+		caption: 'zonder btw',
+		captions: { en: 'excl. VAT' },
+	})
+	assert.equal(
+		(html.match(/data-testid="nl-own-month-bars-month"/g) || []).length,
+		12,
+	)
+	assert.match(html, /2026, zonder btw/)
+	assert.match(html, /class="pq-month-bars__track" aria-hidden="true"/)
+	assert.match(html, /block-size:100%/)
+})
+
+test('in English the caption follows the page language', async () => {
+	const html = await renderComponent(await withRows(invoices), {
+		mijn: { ...mijn, locale: 'en' },
+		dateField: 'invoiceDate',
+		sumField: 'netAmount',
+		caption: 'zonder btw',
+		captions: { en: 'excl. VAT' },
+	})
+	assert.match(html, /2026, excl\. VAT/)
+	assert.match(html, />Mar</)
+})
+
+test('without amounts the block says there is nothing yet, signed out it reads nothing', async () => {
+	const empty = await renderComponent(await withRows([]), {
+		mijn,
+		dateField: 'invoiceDate',
+		sumField: 'netAmount',
+	})
+	assert.match(empty, /data-testid="nl-own-month-bars-none"/)
+	const out = await renderComponent(await withRows(invoices), {
+		mijn: null,
+		dateField: 'invoiceDate',
+		sumField: 'netAmount',
+	})
+	assert.doesNotMatch(out, /nl-own-month-bars-month/)
+})
