@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalHeadButtons;
 use OCA\Portaliq\Service\Cms\PortalHeadRows;
 use OCA\Portaliq\Service\Cms\PortalPageHeads;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PortalPageHeads::class)]
 #[CoversClass(PortalHeadRows::class)]
+#[CoversClass(PortalHeadButtons::class)]
 class PortalPageHeadsTest extends TestCase {
 
 
