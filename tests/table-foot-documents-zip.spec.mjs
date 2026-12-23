@@ -48,3 +48,43 @@ test('the line offers the download only over a collection that lists documents',
 		'',
 	)
 })
+
+test('the contribution page draws the link and asks the zip for the held rows', async () => {
+	const { readFileSync } = await import('node:fs')
+	const page = readFileSync(
+		new URL(
+			'../src/site/pages/collections/ContributionPage.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(page, /data-testid="contribution-page-foot-download"/)
+	assert.match(
+		page,
+		/documents: Boolean\(item\.collection\?\.documents\?\.provider\)/,
+	)
+
+	const { documentsExtrasApi } =
+		await import('../src/shared/documentsExtrasApi.js')
+	const calls = []
+	const api = {
+		request: async (...args) => {
+			calls.push(args)
+			return { ok: false, status: 413 }
+		},
+	}
+	const answer = await documentsExtrasApi(api).downloadDocumentsZip(
+		{ register: 'shillinq', schema: 'ARInvoice' },
+		[{ id: 'a1', title: 'F-1' }],
+		'documenten.zip',
+	)
+	assert.deepEqual(answer, { ok: false, status: 413 })
+	assert.deepEqual(calls, [
+		[
+			'POST',
+			'/collections/shillinq/ARInvoice/documents-zip',
+			{ rows: [{ id: 'a1', title: 'F-1' }] },
+			true,
+		],
+	])
+})

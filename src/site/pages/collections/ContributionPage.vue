@@ -812,6 +812,20 @@
 											: ''
 									}}<strong>{{ footOf(item).total }}</strong></span
 								>
+								<a
+									v-if="footOf(item).download"
+									href="#"
+									class="utrecht-link"
+									data-testid="contribution-page-foot-download"
+									@click.prevent="downloadAll(item)"
+									>{{ footOf(item).download }}</a
+								>
+								<span
+									v-if="zipFailed[item.collection.id]"
+									role="alert"
+									data-testid="contribution-page-foot-download-failed"
+									>{{ zipFailed[item.collection.id] }}</span
+								>
 							</p>
 						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
@@ -1624,6 +1638,7 @@ export default {
 	data() {
 		return {
 			store: { ...(this.initialData || {}) },
+			zipFailed: {},
 			selected: { ...(this.initialSelected || {}) },
 			pending: null,
 			busyRow: null,
@@ -3480,7 +3495,42 @@ export default {
 				shown: this.tableWindow(item).rows,
 				all: this.tableRowsChosen(item),
 				locale: this.lang,
+				documents: Boolean(item.collection?.documents?.provider),
 			})
+		},
+
+		/**
+		 * Download the documents of every row the table holds as one zip; a
+		 * refusal shows its sentence under the foot.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+		 */
+		async downloadAll(item) {
+			const id = item.collection.id
+			this.zipFailed = { ...this.zipFailed, [id]: '' }
+			const rows = this.tableRowsChosen(item).map((row) => ({
+				id: String(row?.id ?? row?.['@self']?.id ?? ''),
+				title: recordTitle(row, item.collection.titleFields),
+			}))
+			const { documentsExtrasApi } =
+				await import('../../../shared/documentsExtrasApi.js')
+			const answer = await documentsExtrasApi(this.api).downloadDocumentsZip(
+				item.collection,
+				rows,
+				'documenten.zip',
+			)
+			if (!answer.ok) {
+				this.zipFailed = {
+					...this.zipFailed,
+					[id]: this.tr(
+						answer.status === 413
+							? 'Too many documents for one zip; choose a shorter period.'
+							: 'The documents could not be downloaded.',
+					),
+				}
+			}
 		},
 
 		/**
