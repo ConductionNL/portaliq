@@ -362,10 +362,15 @@
 			"--nldesign-website-head-tab-font-weight": "600",
 			"--nldesign-website-head-tab-current-color": "#143462",
 			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
 			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
 		},
 		"texts": {
 			"en": {
+				"Alle tickets": "All tickets",
+				"Naar de omgeving": "Go to your environment",
 				"Ook bereikbaar op": "Also reachable at",
 				"Testomgeving": "Test environment",
 				"Nextcloud-editie": "Nextcloud edition",
@@ -1070,6 +1075,23 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "usersTotal"
+						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedSeats"
 						}
 					},
 					{
@@ -1090,6 +1112,35 @@
 							"app": "stackiq",
 							"collection": "clientEnvironments",
 							"field": "storageUsedBytes",
+							"format": "bytes"
+						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"share": true,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn"
+							}
+						],
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							},
+							"aggregate": "sum",
+							"field": "contractedStorageBytes",
 							"format": "bytes"
 						}
 					},
@@ -1177,6 +1228,10 @@
 						"failed": "error",
 						"unknown": "neutral"
 					}
+				},
+				"headLink": {
+					"label": "Naar de omgeving",
+					"page": "clientEnvironments"
 				}
 			},
 			{
@@ -1234,6 +1289,10 @@
 						"in_progress",
 						"awaiting_customer"
 					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
 				}
 			},
 			{

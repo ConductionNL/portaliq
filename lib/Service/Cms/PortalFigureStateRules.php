@@ -113,15 +113,32 @@ class PortalFigureStateRules {
 			}
 		}
 
-		$out = [...$out, ...$words];
+		return [...$out, ...$words, ...$this->marks(rule: $rule)];
+	}//end rule()
 
+	/**
+	 * A rule's `tone`, when known, and `share` (its bounds hold the figure's
+	 * number as a percentage of what it is measured against), when set.
+	 *
+	 * @param array<mixed> $rule The declared rule.
+	 *
+	 * @return array<string, mixed> The marks.
+	 *
+	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 */
+	private function marks(array $rule): array {
+		$out  = [];
 		$tone = ($rule['tone'] ?? '');
 		if (in_array($tone, self::TONES, true) === true) {
 			$out['tone'] = $tone;
 		}
 
+		if (($rule['share'] ?? false) === true) {
+			$out['share'] = true;
+		}
+
 		return $out;
-	}//end rule()
+	}//end marks()
 
 	/**
 	 * The state per language.

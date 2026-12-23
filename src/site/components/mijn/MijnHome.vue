@@ -459,6 +459,8 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Tasks to start from, for a test. */
 		initialTasks: { type: Array, default: null },
+		/** Hands out the tasks read the shell started beside the account, once (or null). */
+		takeTasks: { type: Function, default: null },
 	},
 
 	emits: ['navigate'],
@@ -760,7 +762,9 @@ export default {
 			this.tasksFailed = false
 			let page
 			try {
-				page = await this.api?.fetchTasks?.()
+				// The shell's read, started beside the account, on arrival;
+				// a fresh read otherwise.
+				page = await (this.takeTasks?.() ?? this.api?.fetchTasks?.())
 			} catch {
 				page = null
 			}

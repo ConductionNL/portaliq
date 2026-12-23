@@ -4433,8 +4433,20 @@ export default {
 }
 
 .pq-contribution-page__table-head-link {
-	font-weight: 600;
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, 600);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
 	white-space: nowrap;
+}
+
+.pq-contribution-page__table-head-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-contribution-page__tabs-line {
