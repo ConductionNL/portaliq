@@ -55,7 +55,7 @@
 					id="site-account-title"
 					class="utrecht-heading-2"
 					data-testid="site-account-title">
-					{{ entry ? entry.label : '' }}
+					{{ listHead.title || (entry ? entry.label : '') }}
 				</h1>
 				<p
 					v-if="listHead.lede"
@@ -155,16 +155,27 @@
 				<!-- The portal's own head over the record (recordHeads): the
 				     status as a badge and a meta line in place of the eyebrow,
 				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<!-- The portal's own eyebrow (recordHeads `eyebrow`, board
+				     commonground/PtEnvironment): the meta line then stands
+				     under the title. -->
 				<p
-					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					v-if="ownHead && ownHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="record-head-eyebrow">
+					{{ ownHead.eyebrow }}
+				</p>
+				<p
+					v-else-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-for="(chip, i) in ownHead.badges"
+						v-for="(chip, i) in ownHead.chips"
 						:key="`chip-${i}`"
 						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
 						data-testid="record-head-badge"
-						>{{ chip }}</span
+						>{{ chip.text }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -180,6 +191,23 @@
 					{{ recordName }}
 				</h1>
 				<p
+					v-if="
+						ownHead && ownHead.eyebrow && (ownHead.badge || ownHead.meta)
+					"
+					class="pq-record__meta pq-record__meta--under"
+					data-testid="record-head-meta">
+					<span
+						v-for="(chip, i) in ownHead.chips"
+						:key="`chip-under-${i}`"
+						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
+						data-testid="record-head-badge"
+						>{{ chip.text }}</span
+					>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p
 					v-if="ownHead && ownHead.intro.length"
 					class="utrecht-paragraph pq-record__intro"
 					data-testid="record-head-intro">
@@ -193,25 +221,50 @@
 				v-if="ownHeadButtons.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
-				<button
-					v-for="button in ownHeadButtons"
-					:key="button.key"
-					:ref="`headButton-${button.key}`"
-					type="button"
-					class="utrecht-button"
-					:class="[
-						button.primary
-							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action',
-						{ 'pq-record__run': button.row },
-					]"
-					:aria-expanded="
-						String(Boolean(headPick && headPick.key === button.key))
-					"
-					:data-testid="`record-head-button-${button.action}`"
-					@click="openFromHead(button)">
-					{{ button.label }}
-				</button>
+				<template v-for="button in ownHeadButtons">
+					<!-- A link button opens an address filled from the record
+				     (board commonground/PtEnvironment "Open de werkplek"). -->
+					<a
+						v-if="button.href"
+						:key="button.key"
+						:href="button.href"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:target="
+							button.href.startsWith('https://') ? '_blank' : null
+						"
+						:rel="
+							button.href.startsWith('https://')
+								? 'noopener noreferrer'
+								: null
+						"
+						:data-testid="`record-head-link-${button.key}`"
+						>{{ button.label }}</a
+					>
+					<button
+						v-else
+						:key="button.key"
+						:ref="`headButton-${button.key}`"
+						type="button"
+						class="utrecht-button"
+						:class="[
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action',
+							{ 'pq-record__run': button.row },
+						]"
+						:aria-expanded="
+							String(Boolean(headPick && headPick.key === button.key))
+						"
+						:data-testid="`record-head-button-${button.action}`"
+						@click="openFromHead(button)">
+						{{ button.label }}
+					</button>
+				</template>
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -356,6 +409,12 @@
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
 						:organisation="greetingOrganisation"
+						:api="api"
+						:contributions="
+							Array.isArray(contributions)
+								? contributions
+								: contributions?.contributions || []
+						"
 						:t="tr"
 						:locale="lang"
 						@navigate="$emit('navigate', $event)">
@@ -565,9 +624,15 @@
 								:data-testid="`contribution-page-tab-${tab.id}`"
 								@click="chooseTab(item, tab.id)">
 								{{ tab.label }}
-								<span class="pq-contribution-page__tab-count">{{
-									tab.count
-								}}</span>
+								<span
+									class="pq-contribution-page__tab-count"
+									:class="
+										tab.tone
+											? `pq-contribution-page__tab-count--${tab.tone}`
+											: ''
+									"
+									>{{ tab.count }}</span
+								>
 							</button>
 						</div>
 						<!-- The filters, the table and its pages share one card when
@@ -842,6 +907,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:apartTarget="apartTargetOf(item, pageItems)"
 							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
@@ -1060,15 +1126,22 @@
 						:t="tr"
 						:locale="lang" />
 
-					<TimelineBlock
-						v-else-if="item.kind === 'timeline'"
-						:block="item.block"
-						:collection="item.collection"
-						:record="activeRecord"
-						:api="api"
-						:level="sectionLevel"
-						:t="tr"
-						:locale="lang" />
+					<template v-else-if="item.kind === 'timeline'">
+						<TimelineBlock
+							:block="item.block"
+							:collection="item.collection"
+							:record="activeRecord"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+						<!-- The detail block's apart link rows land here
+						     (board conduction/PtTicket 'Hoort bij'). -->
+						<div
+							v-if="apartTargetId(item)"
+							:id="apartTargetId(item)"
+							class="pq-contribution__apart" />
+					</template>
 
 					<!-- The messages about the open case, with the question about it
 			     above them (capability-rows-said-and-planned T07). -->
@@ -1217,6 +1290,30 @@
 				</template>
 			</div>
 		</PartsFrame>
+		<!-- The portal's notes in a row of cards under the page's blocks
+		     (`place: foot`, board commonground/PtTickets). -->
+		<div
+			v-if="footNotes.length"
+			class="pq-contribution-page__foot-notes"
+			data-testid="contribution-page-foot-notes">
+			<BlockNote
+				v-for="(note, n) in footNotes"
+				:key="`foot-note-${n}`"
+				:note="withOpenableAction(note)"
+				aside
+				:level="sectionLevel"
+				:actions="openableActions"
+				@navigate="$emit('navigate', $event)"
+				@action="openFromAction">
+				<GridFreeWidget
+					v-for="widget in note.widgets || []"
+					:key="widget.id"
+					:widget="widget"
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
+			</BlockNote>
+		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
 		<p
@@ -1290,11 +1387,11 @@ import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	asideNotesFor,
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
+	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
@@ -1340,9 +1437,10 @@ import {
 } from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
+	chipLook,
 	filledHead,
 	headAttachedActions,
-	headButtons,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
@@ -1361,6 +1459,7 @@ import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
+import { apartTargetId, apartTargetOf } from './apartTarget.js'
 import {
 	createCollectionLoader,
 	openRecordState,
@@ -1813,49 +1912,19 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
-			const viewer = String(
-				this.session?.displayName || this.session?.name || '',
-			).trim()
-			// Whom the person acts for ("Machtigingen"), from the mandates the
-			// site learned at sign-in.
-			const mandates = (actingFor.mandates || []).map(
-				(mandate) => mandate?.label || '',
-			)
-			return (
-				asideNotesFor(
-					this.asideNoteSource,
-					{
-						app: this.currentContribution?.app || '',
-						blocks: this.visibleBlocks.map((item) => ({
-							type: item.block?.type || '',
-							collection:
-								item.collection?.id || item.block?.collection || '',
-						})),
-					},
-					this.lang,
-				)
-					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) =>
-						noteWithCounts(
-							note,
-							this.countedRowsOf(note),
-							new Date(),
-							this.lang,
-						),
-					)
-					.filter((note) => note !== null)
-					// A note filled from the open record: the term, who sees the case.
-					.map((note) =>
-						noteForRecord(note, this.activeRecord, {
-							locale: this.lang,
-							viewer,
-							mandates,
-							address: this.registeredAddress,
-							bsn: this.registeredBsn,
-						}),
-					)
-					.filter((note) => note !== null)
-			)
+			return this.notesFoundBy('aside')
+		},
+
+		/**
+		 * The portal's notes for the row of cards under the page's blocks
+		 * (`place: foot`, board commonground/PtTickets: "Storingen en
+		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 */
+		footNotes() {
+			return this.notesFoundBy('foot')
 		},
 
 		/**
@@ -1886,6 +1955,16 @@ export default {
 		 * @return {Array<{place: string, items: Array<object>}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
+		/**
+		 * Every item of the page, in reading order.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		pageItems() {
+			return this.parts.flatMap((part) => part.items || [])
+		},
+
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2165,7 +2244,9 @@ export default {
 		 */
 		openableActions() {
 			return [
-				...this.ownHeadButtons.map((button) => button.action),
+				...this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
 		},
@@ -2189,11 +2270,22 @@ export default {
 				)
 				.map((item) => String(item.block.action))
 			return {
-				head: this.ownHeadButtons.map((button) => button.action),
+				head: this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
+
 				forms,
 			}
 		},
 
+		/**
+		 * The head's buttons in the page language: those whose action a call
+		 * to action or row action of this page runs, and link buttons filled
+		 * from the open record; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+		 */
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2209,12 +2301,12 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(
-				head,
-				this.lang,
+			return headButtonsFor(head, {
+				locale: this.lang,
 				actions,
-				this.headRowActions.map((action) => String(action.id)),
-			)
+				rowActions: this.headRowActions.map((action) => String(action.id)),
+				record: this.activeRecord,
+			})
 		},
 
 		/**
@@ -2467,6 +2559,10 @@ export default {
 	},
 
 	methods: {
+		apartTargetId,
+		apartTargetOf,
+		chipLook,
+
 		headIconPath,
 
 		/**
@@ -2498,6 +2594,59 @@ export default {
 		 */
 		nextStepRowsOf(item) {
 			return rowsWhere(item.block.where, this.rowsOf(item))
+		},
+
+		/**
+		 * The page's notes one finder picks (the side column or the row under
+		 * the page), for the blocks on screen, counted over their rows and
+		 * filled from the open record.
+		 *
+		 * @param {string} place `aside` for the side column, `foot` for the row under the page.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		notesFoundBy(place) {
+			const viewer = String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
+			// Whom the person acts for ("Machtigingen"), from the mandates the
+			// site learned at sign-in.
+			const mandates = (actingFor.mandates || []).map(
+				(mandate) => mandate?.label || '',
+			)
+			return (
+				notesAt(this.asideNoteSource, {
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection:
+							item.collection?.id || item.block?.collection || '',
+					})),
+					locale: this.lang,
+					place,
+				})
+					// A note counting the rows of its collection on the page ("Deze maand").
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
+					.filter((note) => note !== null)
+					// A note filled from the open record: the term, who sees the case.
+					.map((note) =>
+						noteForRecord(note, this.activeRecord, {
+							locale: this.lang,
+							viewer,
+							mandates,
+							address: this.registeredAddress,
+							bsn: this.registeredBsn,
+						}),
+					)
+					.filter((note) => note !== null)
+			)
 		},
 
 		/**
@@ -3280,7 +3429,10 @@ export default {
 			const collection = this.tableCollectionOf(item)
 			const options = { locale: this.lang, t: this.tr }
 			const csv = tableCsv(rows, {
-				columns: deriveColumns(collection, rows),
+				// An open column is a button, not data: the export leaves it out.
+				columns: deriveColumns(collection, rows).filter(
+					(column) => column.render !== 'open',
+				),
 				cellText: (row, column) =>
 					formatCell(columnValue(row, column), column.render, {
 						...options,
@@ -4319,8 +4471,20 @@ export default {
 }
 
 .pq-contribution-page__table-head-link {
-	font-weight: 600;
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, 600);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
 	white-space: nowrap;
+}
+
+.pq-contribution-page__table-head-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-contribution-page__tabs-line {
@@ -4330,9 +4494,12 @@ export default {
 }
 
 .pq-contribution-page__tab-count {
-	min-width: 24px;
-	padding: 0 8px;
-	border-radius: 999px;
+	min-width: var(--nldesign-website-tab-count-min-width, 24px);
+	padding: 0 var(--nldesign-website-tab-count-padding-inline, 8px);
+	border-radius: var(--nldesign-website-tab-count-border-radius, 999px);
+	/* A set may give the count its own shape (board commonground/PtTickets:
+	   the diamond). */
+	clip-path: var(--nldesign-website-tab-count-clip-path, none);
 	/* A set may tint the count (board conduction/PtTickets: primary light). */
 	background: var(
 		--nldesign-website-tab-count-background,
@@ -4341,8 +4508,33 @@ export default {
 	color: var(--nldesign-website-tab-count-color, inherit);
 	font-size: var(--nldesign-website-tab-count-font-size, 13px);
 	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
-	line-height: 22px;
+	line-height: var(--nldesign-website-tab-count-line-height, 22px);
 	text-align: center;
+}
+
+/* The open tab's count may stand out (board commonground/PtTickets: navy). */
+.pq-contribution-page__tab--active .pq-contribution-page__tab-count {
+	background: var(
+		--nldesign-website-tab-count-active-background,
+		var(
+			--nldesign-website-tab-count-background,
+			var(--utrecht-color-grey-90, #eef0f3)
+		)
+	);
+	color: var(
+		--nldesign-website-tab-count-active-color,
+		var(--nldesign-website-tab-count-color, inherit)
+	);
+}
+
+/* A tab whose count asks for attention (`tone: warning`, board
+   commonground/PtTickets "Wacht op jou": yellow). */
+.pq-contribution-page__tab-count--warning {
+	background: var(
+		--nldesign-website-tab-count-warning-background,
+		var(--nldesign-color-warning-background, #fff4d6)
+	);
+	color: var(--nldesign-website-tab-count-warning-color, inherit);
 }
 
 /* A text block that says where the record stands today wears that day's tone
@@ -4426,6 +4618,15 @@ export default {
 	margin: 0;
 }
 
+/* A long record name (a host such as noorderwaard.commonground.nu) breaks
+   inside the column on a phone instead of widening the page; the titles
+   may shrink beside the head's buttons. */
+.pq-record__titles,
+.pq-record__meta {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 /* The board's case head: the eyebrow in the muted colour over a large
    title, the way back at the end of the line. */
 .pq-record__head--titled {
@@ -4467,18 +4668,87 @@ export default {
 	);
 }
 
+/* A chip's look comes from the portal's tokens (chipLook in recordHead.js,
+   board conduction/PtTicket: the status as a hexagon and words in its
+   colour, the priority and the app in an outlined mono pill): per field a
+   part over the head-wide token, per value the mark and words colours.
+   Unset, a chip reads as before: a filled tag without a mark. */
 .pq-record__badge {
+	--pq-chip-default-text: var(
+		--nldesign-color-primary,
+		var(--utrecht-document-color, CanvasText)
+	);
+	--pq-chip-default-background: var(
+		--nldesign-website-record-badge-background,
+		var(
+			--nldesign-color-background-subtle,
+			color-mix(in srgb, currentColor 8%, transparent)
+		)
+	);
+	--pq-chip-default-border-width: var(
+		--nldesign-website-record-badge-border-width,
+		0
+	);
+	--pq-chip-default-padding-inline: var(
+		--nldesign-website-record-badge-padding-inline,
+		0.625rem
+	);
+	--pq-chip-default-font-family: var(
+		--nldesign-website-record-badge-font-family,
+		inherit
+	);
+	--pq-chip-default-font-size: var(
+		--nldesign-website-record-badge-font-size,
+		inherit
+	);
+	--pq-chip-default-font-weight: var(
+		--nldesign-website-record-badge-font-weight,
+		600
+	);
+	--pq-chip-default-letter-spacing: var(
+		--nldesign-website-record-badge-letter-spacing,
+		normal
+	);
+	--pq-chip-default-text-transform: var(
+		--nldesign-website-record-badge-text-transform,
+		none
+	);
+	--pq-chip-default-mark-size: var(--nldesign-website-record-badge-mark-size, 0);
+	--pq-chip-default-mark-block-size: var(
+		--nldesign-website-record-badge-mark-block-size,
+		0
+	);
+	--pq-chip-default-mark-gap: var(--nldesign-website-record-badge-mark-gap, 0);
 	display: inline-flex;
 	align-items: center;
-	padding: 0.1875rem 0.625rem;
-	border-radius: var(--nldesign-border-radius-small, 2px);
-	background: var(
-		--nldesign-color-background-subtle,
-		color-mix(in srgb, currentColor 8%, transparent)
+	box-sizing: border-box;
+	min-block-size: var(--nldesign-website-record-badge-min-block-size, 0);
+	padding-block: var(--nldesign-website-record-badge-padding-block, 0.1875rem);
+	padding-inline: var(--pq-chip-padding-inline, 0.625rem);
+	border: var(--pq-chip-border-width, 0) solid
+		var(--nldesign-website-record-badge-border-color, currentColor);
+	border-radius: var(
+		--nldesign-website-record-badge-border-radius,
+		var(--nldesign-border-radius-small, 2px)
 	);
-	color: var(--nldesign-color-primary, var(--utrecht-document-color, CanvasText));
-	font-weight: 600;
+	background: var(--pq-chip-background, var(--pq-chip-default-background));
+	color: var(--pq-chip-text, var(--pq-chip-default-text));
+	font-family: var(--pq-chip-font-family, inherit);
+	font-size: var(--pq-chip-font-size, inherit);
+	font-weight: var(--pq-chip-font-weight, 600);
+	letter-spacing: var(--pq-chip-letter-spacing, normal);
+	text-transform: var(--pq-chip-text-transform, none);
 	white-space: nowrap;
+}
+
+.pq-record__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--pq-chip-mark-size, 0);
+	block-size: var(--pq-chip-mark-block-size, 0);
+	margin-inline-end: var(--pq-chip-mark-gap, 0);
+	clip-path: var(--nldesign-website-record-badge-mark-clip-path, none);
+	background-color: var(--pq-chip-tone, currentColor);
 }
 
 .pq-record__intro {
@@ -4527,6 +4797,17 @@ export default {
 	gap: 12px;
 	margin: 0;
 	padding-block-start: 8px;
+}
+
+/* The portal's notes in a row of cards under the page's blocks
+   (board commonground/PtTickets): as many side by side as fit, one under
+   the other on a phone. */
+.pq-contribution-page__foot-notes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: var(--utrecht-space-block-md, 1rem);
+	align-items: stretch;
+	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
 }
 
 /* The head's buttons beside the titles, wrapping under them when narrow

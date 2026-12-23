@@ -30,7 +30,14 @@
 		<EmptyState
 			v-else-if="entries.length === 0"
 			:text="tr('Nothing has happened yet.')" />
-		<ContactTimeline v-else :entries="entries" :tr="tr" :locale="locale" />
+		<ContactTimeline
+			v-else
+			:entries="entries"
+			:tr="tr"
+			:locale="locale"
+			:oldestFirst="block.oldestFirst === true"
+			:upcoming="Array.isArray(block.upcoming) ? block.upcoming : []"
+			:notYet="block.notYet || ''" />
 	</section>
 </template>
 
@@ -39,6 +46,7 @@ import ContactTimeline from './ContactTimeline.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { withOwnEntryWords } from '../collections/timeline.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './translator.js'
 
@@ -51,7 +59,7 @@ export default {
 	components: { ContactTimeline, EmptyState, LoadError, Skeleton },
 
 	props: {
-		/** The normalised block: `collection`, `label?`. */
+		/** The normalised block: `collection`, `label?`, `oldestFirst?`, `upcoming?`, `notYet?`. */
 		block: { type: Object, required: true },
 		/** The collection, with its `timeline` declaration. */
 		collection: { type: Object, default: null },
@@ -116,7 +124,13 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		entries() {
-			return Array.isArray(this.answer?.entries) ? this.answer.entries : []
+			const entries = Array.isArray(this.answer?.entries)
+				? this.answer.entries
+				: []
+			return withOwnEntryWords(
+				entries,
+				typeof this.t === 'function' ? this.t.portalWords : null,
+			)
 		},
 	},
 

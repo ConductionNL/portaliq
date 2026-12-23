@@ -3907,6 +3907,24 @@ messages block without it keeps the newest message on top.
 - **THEN** her description stands first and the latest answer last, just over "Je antwoord"
 - **AND** a portal that says nothing about `oldestFirst` lists the latest answer first
 
+### Requirement: A portal may draw a record's timeline as a lifecycle
+
+An entry of `blockLayout` for a `timeline` block MAY say `oldestFirst: true`, MAY name the steps
+still to come (`upcoming`, at most twelve `{label, labels?}`) and MAY word what stands where their
+moment would (`notYet`, per language in `notYets`). What happened then reads oldest first, each
+step marked done and the newest marked as the current one (`aria-current="step"`), followed by every
+upcoming step whose words are not already among the entries, marked as still to come with the
+not-yet word (board conduction/PtTicket 'Tijdlijn'). The marks take the tokens
+`--nldesign-website-timeline-done-color`, `-current-color`, `-upcoming-color` and
+`-upcoming-text-color`. A timeline block without these keys draws newest first as before.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction shows where it stands
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` timeline block with `oldestFirst: true`, upcoming steps "Oplossing" and "Gesloten" and `notYet` "nog niet"
+- **WHEN** a client contact opens ticket T-2026-0871, received on 9 December and now waiting for her answer
+- **THEN** "Ontvangen" stands first and "Wacht op jou" last of what happened, marked as the current step
+- **AND** "Oplossing" and "Gesloten" follow with "nog niet" in place of a moment
+- **AND** a portal that says nothing about these keys lists the newest status first
+
 ### Requirement: A messages block may read as a conversation
 
 An entry of `blockLayout` for a `messages` block MAY say `display: "conversation"`: each message
@@ -3926,6 +3944,25 @@ are left out. A messages block without the display keeps the "U schreef" lines.
 - **THEN** the first card reads "Fatima el Idrissi" with the mark "FI" and "9 dec, 11:20"
 - **AND** the answer reads "Jules Bakker" with the mark "JB"
 - **AND** a portal without the display still reads "U schreef" and "De organisatie schreef"
+
+### Requirement: A conversation shows the app's system lines between the messages
+
+A messages provider MAY return an entry with `kind: "system"`: something that happened on the
+record, not a message ("Toegewezen aan Jules Bakker, prioriteit P2"). The server keeps it with
+`system: true`, never as the resident's, counted as read, and with `tone: "attention"` when the app
+says so (any other tone reads as none). A messages block with `display: "conversation"` draws it in
+moment order as a line without a card or a sender: a small mark in the portal's link colour (token
+`--nldesign-website-messages-system-color`), the text, and the moment. A line with the attention
+tone draws its mark in `--nldesign-website-messages-system-attention-color` and its text in bold.
+Another messages block draws only the text and the date. An app that sends no system entries
+changes nothing.
+
+#### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
+- **AND** pipelinq answers a system entry "Toegewezen aan Jules Bakker, prioriteit P2" and an attention entry "Wacht op jou. De afspraakklok staat stil."
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** both read as lines between the cards in moment order, without a sender
+- **AND** the waiting line has the attention mark
 
 ### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
 
@@ -3994,6 +4031,54 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 #### Scenario: A portal without the greeting keys is unchanged
 - **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
 - **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
+
+### Requirement: A fact may say a value in words
+
+A fact of the `nlOwnFacts` widget MAY name `valueLabels`, the words for a value
+its field holds, and per language `valueLabelsByLanguage.<lang>`, which win
+over the default words for that language. A value with words SHALL read as those
+words; a value without words, a non-text entry or an empty value SHALL stay as it
+is (board commonground/PtInvoices "Je contract": `billingInterval` `monthly`
+reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland").
+
+#### Scenario: The contract's term in words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): monthly reads as the Dutch words, the English words on an English page.
+
+- **GIVEN** a fact on `billingInterval` with `valueLabels` `monthly: "per maand, opzegbaar per maand"`
+- **WHEN** the contract's `billingInterval` is `monthly`
+- **THEN** the fact reads "per maand, opzegbaar per maand"
+
+#### Scenario: A value without words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): quarterly stays quarterly.
+
+- **GIVEN** the same fact
+- **WHEN** the contract's `billingInterval` is `quarterly`
+- **THEN** the fact reads "quarterly"
+
+### Requirement: A record form may send to an endpoint action
+
+A call to action with `withRecord` on a record page SHALL open the form of an
+endpoint action that names a `rowField` among its `fields` the same way it opens
+a create action that names its `recordField`: the open record is preset in that
+field, and the form sends to the action's endpoint through the portal, with the
+files the action's `files` slot carries (board commonground/PtTickets: the answer
+on the open ticket with "Bestand toevoegen"). A create action keeps sending
+through the portal's own create.
+
+#### Scenario: The answer with a file on the open ticket
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): recordFieldOf answers an endpoint action's rowField.
+
+- **GIVEN** a record page of a ticket and an endpoint action `answerRequest` with `rowField` `request` and a `files` slot
+- **WHEN** its reply form opens under the conversation
+- **THEN** the form carries the ticket in `request`
+- **AND** it sends the answer and the files to the action's endpoint
+
+#### Scenario: An action without a record field
+@e2e exclude covered by tests/record-form-endpoint-action.spec.mjs (node --test): an update action, or an action without a string field, carries no record.
+
+- **GIVEN** an action that names neither a `recordField` (create) nor a `rowField` (endpoint)
+- **WHEN** a call to action with `withRecord` names it
+- **THEN** the form is not a record form and presets no record
 
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
@@ -5348,6 +5433,14 @@ SHALL fill placeholders in that line as in the rest of the note.
 - **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
 - **THEN** the row reads "Eerste reactie", "< 4 uur" and under them "Gemiddeld 1u 40 deze maand"
 - @e2e exclude covered by tests/rows-note-line.spec.mjs 'mijn-conduction fills the first response line from this month\'s tickets' (node)
+
+#### Scenario: A resolution time with nothing measured this month
+
+- **GIVEN** mijn-conduction's "Je afspraken" line `Oplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}`
+- **AND** no ticket of priority high was resolved this month
+- **WHEN** a contact opens the ticket list in Dutch (board conduction/PtTickets)
+- **THEN** the row reads "Oplossing P2" and "< 2 dagen", with no line under them and no bar
+- @e2e exclude covered by tests/rows-note-line.spec.mjs 'a row leaves its line out when its count measured nothing, and draws no bar' (node)
 
 ## Non-Functional Requirements
 

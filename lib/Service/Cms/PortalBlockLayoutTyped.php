@@ -168,8 +168,9 @@ final class PortalBlockLayoutTyped {
 			return $this->collectionTable(entry: $entry);
 		}
 
-		if ($type === 'messages') {
-			return $this->conversation(entry: $entry);
+		// A record's history: a messages block's conversation, a timeline block's lifecycle.
+		if ($type === 'messages' || $type === 'timeline') {
+			return (new PortalBlockLayoutHistory(text: $this->text, labels: $this->labels))->forEntry(entry: $entry, type: $type);
 		}
 
 		if ($type !== 'action') {
@@ -184,39 +185,6 @@ final class PortalBlockLayoutTyped {
 
 		return $form;
 	}//end ticketList()
-
-	/**
-	 * What a messages block takes (board conduction/PtTicket): its reply form
-	 * open under the conversation (`askOpen`), the conversation oldest first
-	 * (`oldestFirst`), each kept only as true, and the reply form's own label
-	 * (`askLabel`, `askLabels` per language).
-	 *
-	 * @param array<string, mixed> $entry The entry as stored.
-	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel and askLabels, each only when kept.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
-	 */
-	private function conversation(array $entry): array {
-		$out = [];
-		foreach (['askOpen', 'oldestFirst'] as $key) {
-			if (($entry[$key] ?? null) === true) {
-				$out[$key] = true;
-			}
-		}
-
-		$label = ($this->text)(($entry['askLabel'] ?? ''));
-		if ($label !== '') {
-			$out['askLabel'] = $label;
-		}
-
-		$labels = ($this->labels)(($entry['askLabels'] ?? null));
-		if ($labels !== []) {
-			$out['askLabels'] = $labels;
-		}
-
-		return $out;
-	}//end conversation()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it

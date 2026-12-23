@@ -11,9 +11,11 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { momentWords } from '../src/site/components/mijn/template.js'
 import {
+	filledAddress,
 	filledHead,
 	headAttachedActions,
 	headButtons,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
@@ -63,6 +65,13 @@ test('filled from the record, a part or sentence without its value left out', ()
 	assert.deepEqual(filledHead(HEAD, CASE, 'nl'), {
 		badge: 'In behandeling',
 		badges: ['In behandeling'],
+		chips: [
+			{
+				field: 'statusPublicLabel',
+				value: 'In behandeling',
+				text: 'In behandeling',
+			},
+		],
 		meta: 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187',
 		intro: [
 			'Ingediend op 4 november 2026.',
@@ -75,6 +84,13 @@ test('in English', () => {
 	assert.deepEqual(filledHead(HEAD, CASE, 'en-GB'), {
 		badge: 'In behandeling',
 		badges: ['In behandeling'],
+		chips: [
+			{
+				field: 'statusPublicLabel',
+				value: 'In behandeling',
+				text: 'In behandeling',
+			},
+		],
 		meta: 'Ministry of Example Affairs · case number MVZ-2026-1187',
 		intro: ['Submitted on 4 November 2026.'],
 	})
@@ -422,6 +438,81 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 	assert.deepEqual(
 		headLinks(caseHead, 'trail', 'en').map((link) => link.label),
 		['Overview', 'Open cases'],
+	)
+})
+
+test('a link button opens its address filled from the open record (board commonground/PtEnvironment)', () => {
+	const head = {
+		collection: 'clientEnvironments',
+		buttons: [
+			{
+				href: 'https://{testHost}',
+				label: 'Open de testomgeving',
+				secondary: true,
+			},
+			{
+				href: 'https://{host}',
+				label: 'Open de werkplek',
+				translations: { en: { label: 'Open the workplace' } },
+			},
+		],
+	}
+	const record = {
+		host: 'noorderwaard.commonground.nu',
+		testHost: 'test.noorderwaard.commonground.nu',
+	}
+	const buttons = headButtonsFor(head, { locale: 'en', actions: [], record })
+	assert.deepEqual(
+		buttons.map((b) => [b.href, b.label, b.primary]),
+		[
+			[
+				'https://test.noorderwaard.commonground.nu',
+				'Open de testomgeving',
+				false,
+			],
+			['https://noorderwaard.commonground.nu', 'Open the workplace', true],
+		],
+	)
+})
+
+test('a link button whose field is empty, or whose address is unsafe, is left out', () => {
+	assert.equal(filledAddress('https://{testHost}', { host: 'a.nl' }), '')
+	assert.equal(
+		filledAddress('https://{host}', { host: 'evil.nl/x?y=1' }),
+		'https://evil.nl/x%3Fy=1',
+	)
+	assert.equal(filledAddress('{host}', { host: 'javascript:alert(1)' }), '')
+	assert.equal(filledAddress('//{host}', { host: 'a.nl' }), '')
+	assert.equal(
+		filledAddress('/mijn/stackiq/environment/{id}', { id: 'abc' }),
+		'/mijn/stackiq/environment/abc',
+	)
+	assert.deepEqual(
+		headButtonsFor(
+			{ buttons: [{ href: 'https://{testHost}', label: 'Test' }] },
+			{ locale: 'nl', actions: [], record: { host: 'a.nl' } },
+		),
+		[],
+	)
+})
+
+test('a head may carry an eyebrow over the title in the page language (board commonground/PtEnvironment)', () => {
+	const head = {
+		collection: 'clientEnvironments',
+		eyebrow: 'Omgeving en apps',
+		meta: 'Nextcloud {nextcloudVersion}',
+		translations: { en: { eyebrow: 'Environment and apps' } },
+	}
+	const record = { nextcloudVersion: '33.0.1' }
+	assert.equal(filledHead(head, record, 'nl').eyebrow, 'Omgeving en apps')
+	assert.equal(filledHead(head, record, 'en').eyebrow, 'Environment and apps')
+	assert.equal(
+		filledHead({ collection: 'x', eyebrow: 'Alleen dit' }, {}, 'nl').eyebrow,
+		'Alleen dit',
+	)
+	assert.equal(
+		filledHead({ collection: 'x', meta: 'Nextcloud' }, {}, 'nl').eyebrow,
+		undefined,
 	)
 })
 

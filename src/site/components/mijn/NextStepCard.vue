@@ -117,7 +117,7 @@ export default {
 	border-radius: var(--nldesign-website-account-card-border-radius, 4px);
 }
 
-/* The badge over the card's top-left corner: a pointy-top hexagon. */
+/* The badge over the card's top-left corner: the house mark, a plain block without the token. */
 .pq-next-step__badge {
 	position: absolute;
 	inset-block-start: -18px;
@@ -128,7 +128,7 @@ export default {
 	block-size: 40px;
 	color: var(--nldesign-website-account-next-step-badge-color, #fff);
 	background: var(--nldesign-website-account-next-step-badge-background, #14213d);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 }
 
 /* On a narrow screen the page may have no side gutter: keep the badge on the card. */

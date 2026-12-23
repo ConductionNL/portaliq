@@ -110,8 +110,73 @@ class PortalBlockLayoutColumnsTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $found);
 		$fields = array_map(static fn (mixed $column): string => ($column['field'] ?? $column), $found[0]['columns']);
-		$this->assertSame(expected: ['invoiceNumber', 'invoiceDate', 'invoiceLines', 'netAmount', 'lifecycleState'], actual: $fields);
+		$this->assertSame(expected: ['invoiceNumber', 'invoiceDate', 'invoiceLines', 'netAmount', 'lifecycleState', 'id'], actual: $fields);
 		$this->assertSame(expected: 'month', actual: $found[0]['columns'][1]['render']);
+		$this->assertSame(expected: 'pdf · UBL', actual: $found[0]['columns'][5]['word']);
 		$this->assertSame(expected: 'itemName', actual: $found[0]['columns'][2]['itemField']);
 	}//end testTheCommongroundInvoicesTableDrawsItsOwnColumns()
+	/**
+	 * An open column keeps its word per language; without a word it reads as text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+	 */
+	public function testOpenColumnKeepsItsWord(): void {
+		$out = (new PortalBlockLayoutColumns())->forEntry(
+			entry: [
+				'columns' => [
+					[
+						'field'  => 'id',
+						'label'  => 'Documenten',
+						'render' => 'open',
+						'word'   => ' pdf · UBL ',
+						'words'  => ['en' => 'pdf · UBL', 'bad lang' => 'x', 'de' => ' '],
+					],
+					['field' => 'uuid', 'render' => 'open'],
+					['field' => 'code', 'render' => 'open', 'word' => str_repeat('a', 50)],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['columns' => [
+				['field' => 'id', 'label' => 'Documenten', 'render' => 'open', 'word' => 'pdf · UBL', 'words' => ['en' => 'pdf · UBL']],
+				['field' => 'uuid'],
+				['field' => 'code', 'render' => 'open', 'word' => str_repeat('a', 40)],
+			],
+			],
+			actual: $out
+		);
+	}//end testOpenColumnKeepsItsWord()
+
+	/**
+	 * A column keeps `emphasis: strong` and drops any other emphasis.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-rows-as-board/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-stand-out-in-bold
+	 */
+	public function testColumnKeepsStrongEmphasisOnly(): void {
+		$out = (new PortalBlockLayoutColumns())->forEntry(
+			entry: [
+				'columns' => [
+					['field' => 'invoiceDate', 'render' => 'month', 'emphasis' => 'strong'],
+					['field' => 'netAmount', 'emphasis' => '<b>'],
+					['field' => 'code', 'emphasis' => true],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['columns' => [
+				['field' => 'invoiceDate', 'render' => 'month', 'emphasis' => 'strong'],
+				['field' => 'netAmount'],
+				['field' => 'code'],
+			],
+			],
+			actual: $out
+		);
+	}//end testColumnKeepsStrongEmphasisOnly()
+
 }//end class

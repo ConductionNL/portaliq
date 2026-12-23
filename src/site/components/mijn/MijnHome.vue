@@ -115,7 +115,8 @@
 								:widget="widgetOf(item, item.index)"
 								:portal="String((portal && portal.slug) || '')"
 								:mijn="mijnContext"
-								:locale="locale" />
+								:locale="locale"
+								@navigate="$emit('navigate', $event)" />
 						</section>
 						<section
 							v-else
@@ -458,6 +459,8 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Tasks to start from, for a test. */
 		initialTasks: { type: Array, default: null },
+		/** Hands out the tasks read the shell started beside the account, once (or null). */
+		takeTasks: { type: Function, default: null },
 	},
 
 	emits: ['navigate'],
@@ -759,7 +762,9 @@ export default {
 			this.tasksFailed = false
 			let page
 			try {
-				page = await this.api?.fetchTasks?.()
+				// The shell's read, started beside the account, on arrival;
+				// a fresh read otherwise.
+				page = await (this.takeTasks?.() ?? this.api?.fetchTasks?.())
 			} catch {
 				page = null
 			}
@@ -959,6 +964,20 @@ export default {
 	);
 }
 
+/* A live widget on the overview heads its card at the size of the other
+   overview cards (board commonground/PtStart "Opslag en gebruikers",
+   "Apps", "Contract en facturen"), so a link beside it stays on its row. */
+.pq-mijn-home__declared--widget :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-account-widget-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-widget-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-mijn-home__closing-aside h2,
 .pq-mijn-home__closing-aside :deep(h2) {
 	font-size: var(
@@ -967,6 +986,34 @@ export default {
 	);
 	line-height: var(
 		--nldesign-website-account-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+/*
+ * The card titles of the declared overview's two columns
+ * (overview-card-title-measure, board commonground/PtStart draws every card
+ * head at 20px). Each title keeps its own heading measure when the set does
+ * not name one, so a theme without the tokens draws them as before.
+ */
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-2-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
 		var(--utrecht-heading-3-line-height)
 	);
 }

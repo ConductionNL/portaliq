@@ -201,3 +201,63 @@ test('mijn-commonground draws its next update as the dark card with two links', 
 		}
 	}
 })
+
+test('mijn-conduction draws Volgende stap as the light card with the hexagon and one text link', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const entry = site.portal.overview.find(
+		(item) => item.widget?.widgetKey === 'nlOwnMaintenance',
+	)
+	assert.equal(entry.place, 'aside')
+	const props = entry.widget.props
+	assert.equal(props.label, 'Volgende stap')
+	assert.equal(props.display, 'card')
+	assert.equal(props.mark, 'hex')
+	assert.equal(props.linkStyle, 'link')
+	assert.deepEqual(
+		props.actions.map((action) => [action.label, action.href]),
+		[['Bekijk het plan', '/mijn/stackiq/clientEnvironments']],
+	)
+	assert.equal(site.portal.texts.en['Volgende stap'], 'Next step')
+	assert.equal(
+		site.portal.tokens[
+			'--nldesign-website-own-maintenance-card-mark-background'
+		],
+		'#0a172f',
+	)
+	assert.equal(
+		site.portal.overview.some(
+			(item) =>
+				item.type === 'collection'
+				&& item.collection === 'clientMaintenance',
+		),
+		false,
+	)
+})
+
+test('the hexagon is opt-in: mijn-commonground keeps its card without one', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	)
+	for (const entry of site.portal.overview) {
+		assert.notEqual(entry.widget?.props?.mark, 'hex')
+	}
+	const vue = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnMaintenance/NlOwnMaintenance.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(vue, /v-if="hexMark"/)
+	assert.match(vue, /mark: \{ type: String, default: '' \}/)
+	assert.match(vue, /v-if="links.length > 0 && textLinks"/)
+	assert.match(vue, /pq-maintenance__action--link/)
+})

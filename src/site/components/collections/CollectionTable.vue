@@ -62,6 +62,17 @@
 					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
 					aria-hidden="true"
 					data-testid="collection-tile-mark" />
+				<!-- With `rows.numbered` a list row leads with its place in a
+				     badge in the row's tone (board commonground/PtStart: Open
+				     tickets); the shape is a theme token. -->
+				<span
+					v-else-if="numbered"
+					class="pq-collection-table__item-number"
+					:class="`pq-collection-table__item-number--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-list-number"
+					>{{ rowIndex + 1 }}</span
+				>
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -111,18 +122,30 @@
 			data-testid="collection-table">
 			<thead class="utrecht-table__header" role="rowgroup">
 				<tr class="utrecht-table__row" role="row">
-					<th
-						v-for="column in columns"
-						:key="column.field"
-						scope="col"
-						role="columnheader"
-						class="utrecht-table__header-cell"
-						:class="{
-							'utrecht-table__header-cell--numeric-column':
-								isAmount(column),
-						}">
-						{{ column.label }}
-					</th>
+					<template v-for="column in columns">
+						<th
+							v-if="column.render !== 'open'"
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell"
+							:class="{
+								'utrecht-table__header-cell--numeric-column':
+									isAmount(column),
+							}">
+							{{ column.label }}
+						</th>
+						<!-- An open column's heading is for screen readers
+						     only (board commonground/PtInvoices draws none). -->
+						<th
+							v-else
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell">
+							<span class="sr-only">{{ column.label }}</span>
+						</th>
+					</template>
 					<th
 						v-if="actions.length > 0"
 						scope="col"
@@ -162,6 +185,8 @@
 								|| column.render === 'datetime',
 							'utrecht-table__cell--numeric-column utrecht-table__cell--numeric-data':
 								isAmount(column),
+							'pq-collection-table__cell--strong':
+								column.emphasis === 'strong',
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"
@@ -212,6 +237,21 @@
 							:open="openQr === qrKey(row, column)"
 							:locale="locale"
 							@toggle="toggleQr(row, column)" />
+						<!-- One word that opens the row, like its first cell
+						     (board commonground/PtInvoices "pdf · UBL": the
+						     papers are on the record's detail). -->
+						<button
+							v-else-if="
+								column.render === 'open' && selectable && column.word
+							"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-collection-table__open"
+							:aria-label="openLabel(row, column)"
+							data-testid="collection-table-open"
+							@click.stop="select(row)">
+							{{ column.word }}
+						</button>
+						<template v-else-if="column.render === 'open'" />
 						<a
 							v-else-if="
 								column.render === 'link' && href(row, column) !== ''
@@ -383,6 +423,16 @@ export default {
 		},
 
 		/**
+		 * Whether a list's rows lead with their place (`rows.numbered`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 */
+		numbered() {
+			return this.rowsLayout?.numbered === true
+		},
+
+		/**
 		 * The rows as list entries: title (else the first column's text), the
 		 * line under it, the amount and the status in words with its tone.
 		 *
@@ -544,6 +594,21 @@ export default {
 		},
 
 		/**
+		 * An open cell's name for a screen reader: its word and the row's
+		 * first cell, so each row's button says which row it opens.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The open column.
+		 * @return {string}
+		 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+		 */
+		openLabel(row, column) {
+			const first = this.columns[0]
+			const name = first && first !== column ? this.cellText(row, first) : ''
+			return name ? `${column.word}, ${name}` : column.word
+		},
+
+		/**
 		 * A cell's text, its column's field read from the row (an envelope moment too).
 		 *
 		 * @param {object} row The row.
@@ -687,6 +752,30 @@ export default {
 	.pq-collection-table__list--tiles {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.pq-collection-table__item-number {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	border-radius: var(--nldesign-website-collection-list-number-radius, 50%);
+	clip-path: var(--nldesign-website-collection-list-number-clip-path, none);
+	background: var(--nldesign-color-primary, #143462);
+	color: var(--nldesign-color-primary-inverse, #ffffff);
+	font-size: 0.6875rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.pq-collection-table__item-number--warning {
+	background: var(
+		--nldesign-website-collection-list-number-warning-background,
+		#f6ad00
+	);
+	color: var(--nldesign-website-collection-list-number-warning-color, #143462);
 }
 
 .pq-collection-table__item-mark {
@@ -872,6 +961,13 @@ export default {
 
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* An open cell reads as a link and stays on one line. */
+.pq-collection-table__open {
+	font-weight: 700;
+	white-space: nowrap;
+	text-decoration: underline;
 }
 
 /* The line under a row's first cell reads as the list's meta line. */

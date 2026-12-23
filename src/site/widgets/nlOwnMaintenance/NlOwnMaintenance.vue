@@ -15,7 +15,10 @@
 <template>
 	<div
 		class="nl-own-maintenance"
-		:class="{ 'nl-own-maintenance--card pq-own-surface': card }"
+		:class="{
+			'nl-own-maintenance--card pq-own-surface': card,
+			'nl-own-maintenance--marked': card && hexMark,
+		}"
 		data-testid="nl-own-maintenance">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<p
@@ -28,6 +31,23 @@
 		     eyebrow, the update and its moment as the title, what it means, and
 		     the authored links as buttons. -->
 		<template v-else-if="!loading && card">
+			<!-- Board conduction/PtHome "Volgende stap": a dark hexagon with a
+			     checked calendar over the card's top-left corner. -->
+			<span
+				v-if="hexMark"
+				class="pq-maintenance__mark"
+				aria-hidden="true"
+				data-testid="nl-own-maintenance-mark">
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					fill="currentColor"
+					focusable="false">
+					<path
+						d="M19,19H5V5H15V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V11H19M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z" />
+				</svg>
+			</span>
 			<h2 v-if="label" class="pq-maintenance__eyebrow">
 				{{ tr(label) }}
 			</h2>
@@ -43,7 +63,19 @@
 					data-testid="nl-own-maintenance-text">
 					{{ cardBody.text }}
 				</p>
-				<div v-if="links.length > 0" class="pq-maintenance__actions">
+				<div
+					v-if="links.length > 0 && textLinks"
+					class="pq-maintenance__actions">
+					<a
+						v-for="link in links"
+						:key="link.key"
+						class="pq-maintenance__action pq-maintenance__action--link"
+						:href="link.href"
+						data-testid="nl-own-maintenance-action"
+						>{{ link.label }}</a
+					>
+				</div>
+				<div v-else-if="links.length > 0" class="pq-maintenance__actions">
 					<a
 						v-for="(link, i) in links"
 						:key="link.key"
@@ -108,6 +140,10 @@ export default {
 		display: { type: String, default: '' },
 		/** The card's links, `{label, labels?, href}` each, a site path or an http(s) address; the first is the main button. */
 		actions: { type: Array, default: () => [] },
+		/** `hex` puts a hexagon with a checked calendar over the card's top-left corner (board conduction/PtHome "Volgende stap"); '' draws none. Only with `display` card. */
+		mark: { type: String, default: '' },
+		/** `link` draws the card's links as text links (board conduction/PtHome "Bekijk het plan"); '' as buttons, the first the main one. */
+		linkStyle: { type: String, default: '' },
 	},
 
 	computed: {
@@ -117,6 +153,22 @@ export default {
 		 */
 		card() {
 			return this.display === 'card'
+		},
+
+		/**
+		 * @return {boolean} Whether the card carries the hexagon mark.
+		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 */
+		hexMark() {
+			return this.mark === 'hex'
+		},
+
+		/**
+		 * @return {boolean} Whether the card's links draw as text links.
+		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+		 */
+		textLinks() {
+			return this.linkStyle === 'link'
 		},
 
 		/**
@@ -178,13 +230,83 @@ export default {
 	gap: var(--nldesign-website-own-maintenance-card-gap, 0.75rem);
 	padding-block: var(--nldesign-website-overview-card-padding-block, 1rem);
 	padding-inline: var(--nldesign-website-overview-card-padding-inline, 1rem);
-	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
+	border: var(--nldesign-website-own-maintenance-card-border-width, 0) solid
+		var(--nldesign-website-own-maintenance-card-border-color, transparent);
+	border-radius: var(
+		--nldesign-website-own-maintenance-card-border-radius,
+		var(--nldesign-website-overview-card-border-radius, 0)
+	);
 	background: var(--nldesign-website-own-maintenance-card-background, Canvas);
 	color: var(--nldesign-website-own-maintenance-card-color, CanvasText);
 }
 
+/* Board conduction/PtHome "Volgende stap": room for the hexagon over the
+   card's top-left corner. */
+.nl-own-maintenance--marked {
+	position: relative;
+	margin-block-start: var(
+		--nldesign-website-own-maintenance-card-marked-margin-block-start,
+		1.5rem
+	);
+	padding-inline-start: var(
+		--nldesign-website-own-maintenance-card-marked-padding-inline-start,
+		2.5rem
+	);
+}
+
+.pq-maintenance__mark {
+	position: absolute;
+	inset-block-start: calc(
+		-1 * var(--nldesign-website-own-maintenance-card-mark-offset-block, 1.625rem)
+	);
+	inset-inline-start: calc(
+		-1 *
+			var(--nldesign-website-own-maintenance-card-mark-offset-inline, 1.375rem)
+	);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-own-maintenance-card-mark-width, 3.25rem);
+	block-size: var(--nldesign-website-own-maintenance-card-mark-height, 3.75rem);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+	background-color: var(
+		--nldesign-website-own-maintenance-card-mark-background,
+		CanvasText
+	);
+	color: var(--nldesign-website-own-maintenance-card-mark-color, Canvas);
+}
+
+/* On a phone the column has no room left of the card: the hexagon moves
+   inside its corner and the words start below it. */
+@media (max-width: 480px) {
+	.nl-own-maintenance--marked {
+		padding-block-start: var(
+			--nldesign-website-own-maintenance-card-marked-padding-block-start-narrow,
+			2.75rem
+		);
+		padding-inline-start: var(
+			--nldesign-website-overview-card-padding-inline,
+			1rem
+		);
+	}
+
+	.nl-own-maintenance--marked .pq-maintenance__mark {
+		inset-inline-start: var(
+			--nldesign-website-overview-card-padding-inline,
+			1rem
+		);
+	}
+}
+
 .pq-maintenance__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-greeting-eyebrow-gap, 0.5rem);
 	margin: 0;
+	font-family: var(
+		--nldesign-website-account-greeting-eyebrow-font-family,
+		inherit
+	);
 	color: var(--nldesign-website-own-maintenance-card-eyebrow-color, inherit);
 	font-size: var(--nldesign-website-account-greeting-eyebrow-font-size, 0.75rem);
 	font-weight: var(--nldesign-website-account-greeting-eyebrow-font-weight, 700);
@@ -193,6 +315,20 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-text-transform,
 		none
 	);
+}
+
+/* The portal's eyebrow mark, as on the greeting; none without the tokens.
+   The board's mark is 5:6 (10 x 12). */
+.pq-maintenance__eyebrow::before {
+	flex: none;
+	aspect-ratio: 5 / 6;
+	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
+	background: var(
+		--nldesign-website-account-greeting-eyebrow-mark-color,
+		currentColor
+	);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+	content: '';
 }
 
 .pq-maintenance__title {
@@ -240,5 +376,17 @@ export default {
 		--nldesign-website-own-maintenance-card-secondary-color,
 		var(--utrecht-button-secondary-action-color, inherit)
 	);
+}
+
+.pq-maintenance__action--link {
+	color: var(--nldesign-website-own-maintenance-card-link-color, LinkText);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.pq-maintenance__action--link:hover,
+.pq-maintenance__action--link:focus-visible {
+	text-decoration: underline;
 }
 </style>

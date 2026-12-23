@@ -57,6 +57,7 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Bronnen (app, collection, folder, title, meta, amount, date, status, statuses, href)',
 		},
+		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 6 },

@@ -56,6 +56,11 @@ class PortalRecordHeadButtons {
 	private const PRESET_LENGTH = 200;
 
 	/**
+	 * The longest address a link button may carry.
+	 */
+	private const HREF_LENGTH = 300;
+
+	/**
 	 * The head's buttons: `[{action, label, preset?, translations?}]`, each
 	 * naming the action of a call to action on the page, at most
 	 * {@see self::MAX_BUTTONS}. One without an action or a label is left out.
@@ -98,13 +103,13 @@ class PortalRecordHeadButtons {
 			return null;
 		}
 
-		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
 		$words  = $this->buttonWords(words: $button);
-		if ($this->isName(name: $action) === false || isset($words['label']) === false) {
+		$target = $this->target(button: $button);
+		if ($target === null || isset($words['label']) === false) {
 			return null;
 		}
 
-		$one          = array_merge(['action' => $action], $words);
+		$one          = array_merge($target, $words);
 		$translations = $this->buttonTranslations(translations: ($button['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
@@ -200,6 +205,32 @@ class PortalRecordHeadButtons {
 	private function isName(string $name): bool {
 		return preg_match('/^[A-Za-z_][A-Za-z0-9_-]{0,79}$/', $name) === 1;
 	}//end isName()
+
+	/**
+	 * What a button does: the action it runs, else the address it opens
+	 * (`href`, board commonground/PtEnvironment: "Open de werkplek" opens
+	 * https://{host}). An address is a path in the site or an https address,
+	 * either may name record fields; null when the button names neither.
+	 *
+	 * @param array $button The button.
+	 *
+	 * @return array<string, string>|null The target.
+	 *
+	 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+	 */
+	private function target(array $button): ?array {
+		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
+		if ($this->isName(name: $action) === true) {
+			return ['action' => $action];
+		}
+
+		$href = $this->text(value: ($button['href'] ?? ''), length: self::HREF_LENGTH);
+		if (preg_match('~^(https://|/(?!/))[^\s"\'<>]*$~', $href) === 1) {
+			return ['href' => $href];
+		}
+
+		return null;
+	}//end target()
 
 	/**
 	 * A scalar as trimmed text of at most $length characters, else ''.

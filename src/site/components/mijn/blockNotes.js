@@ -135,7 +135,7 @@ function isNoteObject(candidate) {
  * @return {boolean} Whether it is placed under a block, not aside or as an action.
  */
 function isBlockPlace(candidate) {
-	return candidate.place !== 'aside' && candidate.place !== 'action'
+	return !['aside', 'foot', 'action'].includes(candidate.place)
 }
 
 /**
@@ -197,14 +197,14 @@ function isActionNote(candidate, where) {
 
 /**
  * @param {unknown} candidate A note.
- * @param {{blocks: Array<{type: string, collection: string}>, app: string}} page The blocks on the page and the contributing app.
- * @return {boolean} Whether it is an aside note for a block on the page.
+ * @param {{blocks: Array<{type: string, collection: string}>, app: string, place?: string}} page The blocks on the page, the contributing app and the place asked for (`aside`, else `foot`).
+ * @return {boolean} Whether it is a note in that place for a block on the page.
  */
 function isAsideNote(candidate, page) {
-	const { blocks, app } = page
+	const { blocks, app, place = 'aside' } = page
 	return (
 		isNoteObject(candidate)
-		&& candidate.place === 'aside'
+		&& candidate.place === place
 		&& isOnPage(candidate, blocks)
 		&& namesApp(candidate, app)
 	)
@@ -235,14 +235,32 @@ function isOnPage(candidate, blocks) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function asideNotesFor(notes, where, locale) {
+	return notesAt(notes, { ...where, locale, place: 'aside' })
+}
+
+/**
+ * The portal's notes for one place on the page, in the page language and in
+ * the portal's order, matched to the blocks on the page by collection and,
+ * when the note says, block `type`: `place: aside` for the side column,
+ * `place: foot` for the row of cards under the page's blocks (board
+ * commonground/PtTickets: "Storingen en onderhoud", "Reactietijden" and
+ * "Zelf oplossen" under the ticket box).
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>, locale?: string, place?: string}} where The contributing app, the blocks on the page, the page language and the place (`aside` unless said).
+ * @return {Array<object>} The notes for that place.
+ * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+ */
+export function notesAt(notes, where) {
 	if (!Array.isArray(notes)) {
 		return []
 	}
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
+	const place = where?.place || 'aside'
 	return notes
-		.filter((candidate) => isAsideNote(candidate, { blocks, app }))
-		.map((note) => noteIn(note, locale))
+		.filter((candidate) => isAsideNote(candidate, { blocks, app, place }))
+		.map((note) => noteIn(note, where?.locale))
 		.filter((note) => note !== null)
 }
 
@@ -1935,5 +1953,47 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
 			(all, name) => values[name] ?? all,
 		)
-	return filledNote(note, fill)
+	const source =
+		note.display === 'rows'
+			? { ...note, text: withoutUnmeasuredRowLines(note.text, values) }
+			: note
+	return filledNote(source, fill)
+}
+
+/**
+ * A `rows` note's text with the line under a row left out when a count it
+ * names measured nothing ('–'), so the row reads "Oplossing P2 | < 2 dagen"
+ * rather than "Gemiddeld – deze maand" (board conduction/PtTickets "Je
+ * afspraken"). The meter after it stays in its place; '–' draws no bar.
+ *
+ * @param {string|undefined} text The note text with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-note-may-carry-a-line-under-each-row
+ */
+export function withoutUnmeasuredRowLines(text, values) {
+	return String(text || '')
+		.split('\n')
+		.map((line) => {
+			const parts = line.split(' | ')
+			if (parts.length < 3 || !namesUnmeasured(parts[2], values)) {
+				return line
+			}
+			parts[2] = ''
+			return parts.length > 3
+				? parts.join(' | ')
+				: parts.slice(0, 2).join(' | ')
+		})
+		.join('\n')
+}
+
+/**
+ * @param {string} part A part of a line with its placeholders.
+ * @param {Record<string, string>} values The count texts by name.
+ * @return {boolean} Whether a count it names measured nothing.
+ */
+function namesUnmeasured(part, values) {
+	return [...part.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].some(
+		([, name]) => values[name] === '–',
+	)
 }
