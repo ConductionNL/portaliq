@@ -172,10 +172,10 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 			folders.props.links.map((link) => link.href),
 			[
 				'/documenten',
-				'/mijn/pipelinq/contracts',
-				'/mijn/shillinq/salesInvoices',
+				'/documenten/contracten',
+				'/documenten/facturen',
 			],
-			'no folder without a source',
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
 		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)

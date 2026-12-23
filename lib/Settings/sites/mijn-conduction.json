@@ -298,6 +298,39 @@
 			"--nldesign-website-table-badge-awaiting-customer-color": "#e35205",
 			"--nldesign-website-table-badge-resolved-color": "#2e7d32",
 			"--nldesign-website-table-badge-closed-color": "#2e7d32",
+			"--nldesign-website-record-head-badge-padding": "0 10px",
+			"--nldesign-website-record-badge-min-block-size": "26px",
+			"--nldesign-website-record-badge-background": "#ffffff",
+			"--nldesign-website-record-badge-border-width": "1px",
+			"--nldesign-website-record-badge-border-color": "#b6c2dd",
+			"--nldesign-website-record-badge-border-radius": "999px",
+			"--nldesign-website-record-badge-font-family": "IBM Plex Mono, ui-monospace, monospace",
+			"--nldesign-website-record-badge-font-size": "11px",
+			"--nldesign-website-record-badge-font-weight": "500",
+			"--nldesign-website-record-badge-letter-spacing": "0.08em",
+			"--nldesign-website-record-badge-text-transform": "uppercase",
+			"--nldesign-website-record-badge-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+			"--nldesign-website-record-badge-mark-size": "10px",
+			"--nldesign-website-record-badge-mark-block-size": "12px",
+			"--nldesign-website-record-badge-mark-gap": "8px",
+			"--nldesign-website-record-badge-status-background": "transparent",
+			"--nldesign-website-record-badge-status-border-width": "0",
+			"--nldesign-website-record-badge-status-padding-inline": "0",
+			"--nldesign-website-record-badge-status-font-family": "var(--utrecht-document-font-family, Figtree, system-ui, sans-serif)",
+			"--nldesign-website-record-badge-status-font-size": "14px",
+			"--nldesign-website-record-badge-status-font-weight": "600",
+			"--nldesign-website-record-badge-status-letter-spacing": "normal",
+			"--nldesign-website-record-badge-status-text-transform": "none",
+			"--nldesign-website-record-badge-category-mark-size": "0",
+			"--nldesign-website-record-badge-category-mark-block-size": "0",
+			"--nldesign-website-record-badge-category-mark-gap": "0",
+			"--nldesign-website-record-badge-awaiting-customer-color": "#c64e0b",
+			"--nldesign-website-record-badge-awaiting-customer-text-color": "#833307",
+			"--nldesign-website-record-badge-high-color": "#c64e0b",
+			"--nldesign-website-record-badge-high-text-color": "#833307",
+			"--nldesign-website-record-badge-urgent-text-color": "#9b2c20",
+			"--nldesign-website-record-badge-resolved-text-color": "#1f5e22",
+			"--nldesign-website-record-badge-closed-text-color": "#1f5e22",
 			"--nldesign-website-own-apps-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
 			"--nldesign-website-own-apps-mark-size": "34px",
 			"--nldesign-website-own-apps-mark-block-size": "38px",
@@ -1984,7 +2017,7 @@
 									"labels": {
 										"en": "Contracts"
 									},
-									"href": "/mijn/pipelinq/contracts",
+									"href": "/documenten/contracten",
 									"current": true
 								},
 								{
@@ -1992,7 +2025,7 @@
 									"labels": {
 										"en": "Invoices"
 									},
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen"
 								}
 							]
 						}
@@ -2031,14 +2064,14 @@
 									"labels": {
 										"en": "Contracts"
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten"
 								},
 								{
 									"label": "Facturen",
 									"labels": {
 										"en": "Invoices"
 									},
-									"href": "/mijn/shillinq/salesInvoices",
+									"href": "/documenten/facturen",
 									"current": true
 								}
 							]
@@ -3069,11 +3102,11 @@
 								},
 								{
 									"label": "Contracten",
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten"
 								},
 								{
 									"label": "Facturen",
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen"
 								}
 							]
 						}
@@ -3283,11 +3316,11 @@
 								},
 								{
 									"label": "Contracts",
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/documenten/contracten"
 								},
 								{
 									"label": "Invoices",
-									"href": "/mijn/shillinq/salesInvoices"
+									"href": "/documenten/facturen"
 								}
 							]
 						}
@@ -3435,6 +3468,498 @@
 								}
 							],
 							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/contracten",
+			"title": "Contracten",
+			"summary": "Je lopende en afgelopen contracten, nieuwste eerst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-contracten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contracten",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-contracten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je lopende en afgelopen contracten, nieuwste eerst.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-contracten-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten",
+									"current": true
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-contracten-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Contracten",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"title": "title",
+									"meta": "contractNumber",
+									"date": "startDate",
+									"status": "status",
+									"statuses": {
+										"active": {
+											"label": "Lopend",
+											"labels": {
+												"en": "Running"
+											}
+										},
+										"expiring": {
+											"label": "Loopt af",
+											"labels": {
+												"en": "Ending"
+											}
+										},
+										"renewed": {
+											"label": "Verlengd",
+											"labels": {
+												"en": "Renewed"
+											}
+										},
+										"churned": {
+											"label": "Afgelopen",
+											"labels": {
+												"en": "Ended"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/contracts"
+								}
+							],
+							"empty": "Er staat nog geen contract voor je klaar.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/facturen",
+			"title": "Facturen",
+			"summary": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-facturen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Facturen",
+							"level": 1,
+							"eyebrow": "Documenten · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Elke factuur, nieuwste eerst. Op factuur, geen automatische incasso.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-facturen-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mappen",
+							"intro": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+							"display": "side",
+							"links": [
+								{
+									"label": "Alles",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracten",
+									"href": "/documenten/contracten"
+								},
+								{
+									"label": "Facturen",
+									"href": "/documenten/facturen",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Facturen",
+							"lede": "{count} documenten, nieuwste eerst",
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "Er staat nog geen factuur voor je klaar.",
+							"emptyAction": {
+								"label": "Vraag een document aan",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/contracten",
+			"title": "Contracts",
+			"summary": "Your running and past contracts, newest first.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-contracten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contracts",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your running and past contracts, newest first.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten",
+									"current": true
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Contracts",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "clientContracts",
+									"folder": "Contracten",
+									"folders": {
+										"en": "Contracts"
+									},
+									"title": "title",
+									"meta": "contractNumber",
+									"date": "startDate",
+									"status": "status",
+									"statuses": {
+										"active": {
+											"label": "Lopend",
+											"labels": {
+												"en": "Running"
+											}
+										},
+										"expiring": {
+											"label": "Loopt af",
+											"labels": {
+												"en": "Ending"
+											}
+										},
+										"renewed": {
+											"label": "Verlengd",
+											"labels": {
+												"en": "Renewed"
+											}
+										},
+										"churned": {
+											"label": "Afgelopen",
+											"labels": {
+												"en": "Ended"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/contracts"
+								}
+							],
+							"empty": "There is no contract for you yet.",
+							"emptyAction": {
+								"label": "Ask for a document",
+								"href": "/mijn/pipelinq/organisationRequests"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/documenten/facturen",
+			"title": "Invoices",
+			"summary": "Every invoice, newest first. By invoice, no direct debit.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-docs-facturen-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Invoices",
+							"level": 1,
+							"eyebrow": "Documents · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Every invoice, newest first. By invoice, no direct debit.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-folders",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Folders",
+							"intro": "Missing a document? Ask for it with a ticket and we put it here.",
+							"display": "side",
+							"links": [
+								{
+									"label": "All",
+									"href": "/documenten"
+								},
+								{
+									"label": "Contracts",
+									"href": "/documenten/contracten"
+								},
+								{
+									"label": "Invoices",
+									"href": "/documenten/facturen",
+									"current": true
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 8,
+						"props": {
+							"search": true,
+							"label": "Invoices",
+							"lede": "{count} documents, newest first",
+							"sources": [
+								{
+									"app": "shillinq",
+									"collection": "salesInvoices",
+									"folder": "Facturen",
+									"folders": {
+										"en": "Invoices"
+									},
+									"title": "invoiceNumber",
+									"prefix": "Factuur",
+									"prefixes": {
+										"en": "Invoice"
+									},
+									"date": "invoiceDate",
+									"status": "lifecycleState",
+									"statuses": {
+										"issued": {
+											"label": "Open",
+											"labels": {
+												"en": "Open"
+											}
+										},
+										"overdue": {
+											"label": "Te laat",
+											"labels": {
+												"en": "Overdue"
+											}
+										},
+										"paid": {
+											"label": "Betaald",
+											"labels": {
+												"en": "Paid"
+											}
+										}
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"amount": "grossAmount"
+								}
+							],
+							"empty": "There is no invoice for you yet.",
 							"emptyAction": {
 								"label": "Ask for a document",
 								"href": "/mijn/pipelinq/organisationRequests"
