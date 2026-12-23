@@ -578,7 +578,11 @@ function fillRowLabel(template, reading) {
 }
 
 /**
- * The sub line template for a row: the one for its status, else the block's.
+ * The sub line template for a row: the `subtitleTemplates` entry for the value
+ * of the first field in `subtitleTemplateFields` that has one (default the
+ * status field), else the block's `subtitleTemplate`. A ticket a team reported
+ * picks its line by `reporterKind` before its status (board
+ * commonground/PtStart 'vraag van Team Communicatie').
  *
  * @param {object} row The row.
  * @param {object} block The block.
@@ -586,8 +590,28 @@ function fillRowLabel(template, reading) {
  */
 function subtitleTemplateOf(row, block) {
 	const own = block?.subtitleTemplates
-	const status = String(row?.[block?.statusField] ?? '')
-	return hasStatusTemplate(own, status) ? own[status] : block?.subtitleTemplate
+	for (const field of pickFieldsOf(block)) {
+		const value = String(row?.[field] ?? '')
+		if (hasStatusTemplate(own, value)) {
+			return own[value]
+		}
+	}
+	return block?.subtitleTemplate
+}
+
+/**
+ * The fields whose value picks a sub line: the block's
+ * `subtitleTemplateFields`, else its status field.
+ *
+ * @param {object} block The block.
+ * @return {string[]} The field names.
+ */
+function pickFieldsOf(block) {
+	const declared = block?.subtitleTemplateFields
+	if (Array.isArray(declared) && declared.length > 0) {
+		return declared.filter((field) => typeof field === 'string' && field !== '')
+	}
+	return block?.statusField ? [block.statusField] : []
 }
 
 /**

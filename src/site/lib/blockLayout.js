@@ -461,7 +461,7 @@ function applyColumns({ changed, entry, locale }) {
  *
  * @param {object} block The laid-out block.
  * @param {string} locale The page language.
- * @return {object|null} `{subtitleTemplate?, subtitleTemplates?}`, or null.
+ * @return {object|null} `{subtitleTemplate?, subtitleTemplates?, subtitleTemplateFields?}`, or null.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
  */
 export function cellLineIn(block, locale) {
@@ -469,7 +469,7 @@ export function cellLineIn(block, locale) {
 		? null
 		: rowsIn(block?.rows, locale)
 	const line = Object.fromEntries(
-		['subtitleTemplate', 'subtitleTemplates']
+		['subtitleTemplate', 'subtitleTemplates', 'subtitleTemplateFields']
 			.filter((key) => rows?.[key] !== undefined)
 			.map((key) => [key, rows[key]]),
 	)

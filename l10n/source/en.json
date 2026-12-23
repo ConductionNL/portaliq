@@ -4810,7 +4810,9 @@
         "For an open column: the word every row draws.": "For an open column: the word every row draws.",
         "For an open column: the word per language code.": "For an open column: the word per language code.",
         "Ask form": "Ask form",
-        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares."
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.",
+        "Subtitle template fields": "Subtitle template fields",
+        "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status).": "The fields whose value picks a `subtitleTemplates` entry, in order: the first field whose value has an entry wins, else `subtitleTemplate`. Without it the status field picks (board commonground/PtStart: a ticket a team reported reads \"vraag van Team Communicatie\" whatever its status)."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

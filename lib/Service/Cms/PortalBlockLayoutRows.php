@@ -47,6 +47,13 @@ class PortalBlockLayoutRows {
 	private const MAX_STATUSES = 20;
 
 	/**
+	 * At most this many fields pick a row's sub line.
+	 *
+	 * @var integer
+	 */
+	private const MAX_PICK_FIELDS = 4;
+
+	/**
 	 * A sentence is at most this long.
 	 */
 	private const SENTENCE_LENGTH = 200;
@@ -82,8 +89,8 @@ class PortalBlockLayoutRows {
 
 	/**
 	 * The row keys, well formed: `{titleTemplate?, subtitleTemplate?,
-	 * subtitleTemplates?, amountField?, statusField?, statusTones?,
-	 * numbered?, translations?}`; empty when nothing usable is left.
+	 * subtitleTemplates?, subtitleTemplateFields?, amountField?, statusField?,
+	 * statusTones?, numbered?, translations?}`; empty when nothing usable is left.
 	 *
 	 * @param mixed $rows The entry's `rows`.
 	 *
@@ -102,6 +109,11 @@ class PortalBlockLayoutRows {
 			if (preg_match(self::FIELD, $field) === 1) {
 				$out[$key] = $field;
 			}
+		}
+
+		$pickers = $this->pickFields(fields: ($rows['subtitleTemplateFields'] ?? null));
+		if ($pickers !== []) {
+			$out['subtitleTemplateFields'] = $pickers;
 		}
 
 		$tones = $this->byStatus(
@@ -150,6 +162,36 @@ class PortalBlockLayoutRows {
 
 		return $out;
 	}//end sentences()
+
+	/**
+	 * The fields whose value picks a `subtitleTemplates` entry, in order, each
+	 * once: field names only, at most {@see self::MAX_PICK_FIELDS}.
+	 *
+	 * @param mixed $fields The rows' `subtitleTemplateFields`.
+	 *
+	 * @return list<string> The fields, empty when none is usable.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+	 */
+	private function pickFields(mixed $fields): array {
+		if (is_array($fields) === false || array_is_list($fields) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($fields as $field) {
+			$name = $this->text(value: $field);
+			if (preg_match(self::FIELD, $name) === 1 && in_array($name, $out, true) === false) {
+				$out[] = $name;
+			}
+
+			if (count($out) === self::MAX_PICK_FIELDS) {
+				break;
+			}
+		}
+
+		return $out;
+	}//end pickFields()
 
 	/**
 	 * A map by stored status, each value kept by `$keep`.
