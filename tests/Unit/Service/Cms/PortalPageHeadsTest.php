@@ -440,6 +440,12 @@ class PortalPageHeadsTest extends TestCase {
 							],
 						],
 						['app' => 'stackiq', 'collection' => 'clientEnvironments', 'sizes' => 'all'],
+						[
+							'app'        => 'stackiq',
+							'collection' => 'clientMaintenance',
+							'sizes'      => [['field' => 'bad field', 'as' => 'x']],
+							'counts'     => [['field' => 'status', 'values' => [], 'as' => 'y']],
+						],
 					],
 				],
 			]
@@ -460,6 +466,7 @@ class PortalPageHeadsTest extends TestCase {
 							],
 						],
 						['app' => 'stackiq', 'collection' => 'clientEnvironments'],
+						['app' => 'stackiq', 'collection' => 'clientMaintenance'],
 					],
 				],
 			],
