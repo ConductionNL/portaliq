@@ -36,6 +36,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalRecordHeadLinks {
 
 	/**
+	 * The shared text fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many links in a trail or a foot.
 	 */
 	public const MAX_LINKS = 4;
@@ -110,8 +124,8 @@ class PortalRecordHeadLinks {
 			return null;
 		}
 
-		$label = $this->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
-		$route = $this->text(value: ($link['route'] ?? ''), length: self::ROUTE_LENGTH);
+		$label = $this->siteText->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
+		$route = $this->siteText->text(value: ($link['route'] ?? ''), length: self::ROUTE_LENGTH);
 		// An in-site route only: no scheme, no host, no way out of the site.
 		if ($label === '' || preg_match('#^/(?!/)[A-Za-z0-9/_\-.%?=&]*$#', $route) !== 1) {
 			return null;
@@ -125,7 +139,7 @@ class PortalRecordHeadLinks {
 		}
 
 		foreach ($own as $locale => $word) {
-			$text = $this->text(value: $word, length: self::LABEL_LENGTH);
+			$text = $this->siteText->text(value: $word, length: self::LABEL_LENGTH);
 			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
 				$labels[$locale] = $text;
 			}
@@ -137,20 +151,4 @@ class PortalRecordHeadLinks {
 
 		return $one;
 	}//end link()
-
-	/**
-	 * A trimmed text, cut at a length; '' for anything that is not one.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text kept.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, $length);
-	}//end text()
 }//end class

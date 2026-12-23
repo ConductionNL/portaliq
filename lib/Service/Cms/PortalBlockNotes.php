@@ -39,6 +39,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalBlockNotes {
 
 	/**
+	 * The shared text fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * The ways a note's lines may draw besides plain lines.
 	 */
 	public const DISPLAYS = ['rows', 'terms', 'person'];
@@ -112,7 +126,7 @@ class PortalBlockNotes {
 			return null;
 		}
 
-		$collection = $this->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
+		$collection = $this->siteText->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
 		$words      = $this->words(words: $note);
 		$widget     = (new PortalNoteWidget())->projectAll(widget: ($note['widget'] ?? null));
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1
@@ -122,7 +136,7 @@ class PortalBlockNotes {
 		}
 
 		$one = ['collection' => $collection];
-		$app = $this->text(value: ($note['app'] ?? ''), length: self::LABEL_LENGTH);
+		$app = $this->siteText->text(value: ($note['app'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
 			$one['app'] = $app;
 		}
@@ -160,7 +174,7 @@ class PortalBlockNotes {
 			return $one;
 		}
 
-		$route = $this->text(value: ($this->link(words: $note)['route'] ?? ''), length: self::TEXT_LENGTH);
+		$route = $this->siteText->text(value: ($this->link(words: $note)['route'] ?? ''), length: self::TEXT_LENGTH);
 		if (preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
 			$one['route'] = $route;
 			return $one;
@@ -168,7 +182,7 @@ class PortalBlockNotes {
 
 		// Without a route, a label may name the button that opens a call to
 		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
-		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
+		$action = $this->siteText->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
 			$one['action'] = $action;
 			return $one;
@@ -208,7 +222,7 @@ class PortalBlockNotes {
 	 */
 	private function kind(array $note): array {
 		$out  = [];
-		$type = $this->text(value: ($note['type'] ?? ''), length: self::LABEL_LENGTH);
+		$type = $this->siteText->text(value: ($note['type'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $type) === 1) {
 			$out['type'] = $type;
 		}
@@ -332,9 +346,9 @@ class PortalBlockNotes {
 	 */
 	private function words(array $words): array {
 		$out   = [];
-		$title = $this->text(value: ($words['title'] ?? ''), length: self::LABEL_LENGTH);
-		$text  = $this->text(value: ($words['text'] ?? ''), length: self::TEXT_LENGTH);
-		$label = $this->text(value: ($this->link(words: $words)['label'] ?? ($words['label'] ?? '')), length: self::LABEL_LENGTH);
+		$title = $this->siteText->text(value: ($words['title'] ?? ''), length: self::LABEL_LENGTH);
+		$text  = $this->siteText->text(value: ($words['text'] ?? ''), length: self::TEXT_LENGTH);
+		$label = $this->siteText->text(value: ($this->link(words: $words)['label'] ?? ($words['label'] ?? '')), length: self::LABEL_LENGTH);
 		if ($title !== '') {
 			$out['title'] = $title;
 		}
@@ -349,7 +363,7 @@ class PortalBlockNotes {
 
 		// The sentence for a person a placeholder has nothing for: no
 		// mandate to name in "U handelt ook namens {mandates}".
-		$emptyText = $this->text(value: ($words['emptyText'] ?? ''), length: self::TEXT_LENGTH);
+		$emptyText = $this->siteText->text(value: ($words['emptyText'] ?? ''), length: self::TEXT_LENGTH);
 		if ($emptyText !== '') {
 			$out['emptyText'] = $emptyText;
 		}
@@ -357,7 +371,7 @@ class PortalBlockNotes {
 		// A figure filled from the record and its short line ("Dag {termDay}
 		// van {termDays}", "uiterlijk {termUntil}").
 		foreach (['figure', 'figureNote'] as $key) {
-			$value = $this->text(value: ($words[$key] ?? ''), length: self::LABEL_LENGTH);
+			$value = $this->siteText->text(value: ($words[$key] ?? ''), length: self::LABEL_LENGTH);
 			if ($value !== '') {
 				$out[$key] = $value;
 			}
@@ -408,20 +422,4 @@ class PortalBlockNotes {
 
 		return $out;
 	}//end translations()
-
-	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, $length);
-	}//end text()
 }//end class

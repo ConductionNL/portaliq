@@ -36,6 +36,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalOverviewAside {
 
 	/**
+	 * The shared text and link fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many blocks.
 	 */
 	public const MAX_BLOCKS = 4;
@@ -94,8 +108,8 @@ class PortalOverviewAside {
 			return null;
 		}
 
-		$title = $this->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
-		$text  = $this->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
+		$title = $this->siteText->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
+		$text  = $this->siteText->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
 		if ($title === '' || $text === '') {
 			return null;
 		}
@@ -117,80 +131,13 @@ class PortalOverviewAside {
 			[
 				'title'  => $title,
 				'text'   => $text,
-				'titles' => $this->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
-				'texts'  => $this->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
+				'titles' => $this->siteText->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
+				'texts'  => $this->siteText->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
 				'tone'   => $tone,
 				'icon'   => $icon,
-				'link'   => $this->link(link: ($block['link'] ?? null)),
+				'link'   => $this->siteText->link(link: ($block['link'] ?? null)),
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
 	}//end block()
-
-	/**
-	 * A link to a page of the site: `{label, labels?, route}`, or [].
-	 *
-	 * @param mixed $link The link.
-	 *
-	 * @return array<string, mixed> The link.
-	 */
-	private function link(mixed $link): array {
-		if (is_array($link) === false) {
-			return [];
-		}
-
-		$label = $this->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
-		$route = $this->text(value: ($link['route'] ?? ''), length: 200);
-		if ($label === '' || preg_match('#^/[^\s]*$#', $route) !== 1 || str_starts_with($route, '//') === true) {
-			return [];
-		}
-
-		$out    = ['label' => $label, 'route' => $route];
-		$labels = $this->perLanguage(values: ($link['labels'] ?? null), length: self::LABEL_LENGTH);
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		return $out;
-	}//end link()
-
-	/**
-	 * Text per language: keys are language tags, values plain text.
-	 *
-	 * @param mixed $values The map.
-	 * @param int   $length The longest value.
-	 *
-	 * @return array<string, string> The texts.
-	 */
-	private function perLanguage(mixed $values, int $length): array {
-		if (is_array($values) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($values as $locale => $value) {
-			$text = $this->text(value: $value, length: $length);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$out[$locale] = $text;
-			}
-		}
-
-		return $out;
-	}//end perLanguage()
-
-	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string)$value), 0, $length);
-	}//end text()
 }//end class
