@@ -69,10 +69,14 @@ class ClientOrganisationSwitch {
 		$current = (string)(((array)($account['claims'] ?? []))[$config->app]['clientId'] ?? '');
 		$list    = [];
 		foreach (array_keys($this->linked(config: $config, account: $account)) as $client) {
-			$name   = (string)($this->link->clientClaims(config: $config, client: (string)$client)['organisationName'] ?? '');
+			$name = (string)($this->link->clientClaims(config: $config, client: (string)$client)['organisationName'] ?? '');
+			if ($name === '') {
+				$name = (string)$client;
+			}
+
 			$list[] = [
 				'clientId'         => (string)$client,
-				'organisationName' => ($name === '' ? (string)$client : $name),
+				'organisationName' => $name,
 				'active'           => ((string)$client === $current),
 			];
 		}

@@ -139,7 +139,7 @@ class ClientContactLink {
 			return $none;
 		}
 
-		$client = ClientContactChoice::reference(value: ($contact[$config->clientField] ?? null));
+		$client = (new ClientContactChoice(clientField: $config->clientField))->clientOf(contact: $contact);
 		$id     = $this->idOf(row: $contact);
 		if ($client === '' || $id === '') {
 			$reason = 'the contact has no id';
@@ -255,6 +255,8 @@ class ClientContactLink {
 	 * @param string           $client The client's id.
 	 *
 	 * @return array{organisationName: string|null, clientSince: string|null}
+	 *
+	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
 	public function clientClaims(ClientLinkConfig $config, string $client): array {
 		$row = $this->clientRow(config: $config, client: $client);

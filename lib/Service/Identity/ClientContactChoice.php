@@ -55,7 +55,7 @@ final class ClientContactChoice {
 	public function linked(array $matches): array {
 		$linked = [];
 		foreach ($matches as $contact) {
-			$client = self::reference(value: ($contact[$this->clientField] ?? null));
+			$client = $this->clientOf(contact: $contact);
 			if ($client !== '' && isset($linked[$client]) === false) {
 				$linked[$client] = $contact;
 			}
@@ -86,13 +86,27 @@ final class ClientContactChoice {
 	}//end pick()
 
 	/**
+	 * The client id a contact names: a plain id, or an object with one; ''
+	 * when it names none.
+	 *
+	 * @param array<string, mixed> $contact The contact.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-links-through-the-organisation-they-chose-req-csw-001
+	 */
+	public function clientOf(array $contact): string {
+		return self::reference(value: ($contact[$this->clientField] ?? null));
+	}//end clientOf()
+
+	/**
 	 * The id a relation field holds: a plain id, or an object with one.
 	 *
 	 * @param mixed $value The field value.
 	 *
 	 * @return string
 	 */
-	public static function reference(mixed $value): string {
+	private static function reference(mixed $value): string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? $value['uuid'] ?? '');
 		}

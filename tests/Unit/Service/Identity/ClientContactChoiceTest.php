@@ -59,9 +59,12 @@ class ClientContactChoiceTest extends TestCase {
 		$this->assertNull(actual: $choice->pick(matches: [], chosen: 'zeta'));
 	}//end testPickWithoutAClientFallsBackToTheFirstMatchAndNullWithoutMatches()
 
-	public function testReferenceReadsAPlainIdOrAnObjectWithOne(): void {
-		$this->assertSame(expected: 'a', actual: ClientContactChoice::reference(value: ' a '));
-		$this->assertSame(expected: 'b', actual: ClientContactChoice::reference(value: ['uuid' => 'b']));
-		$this->assertSame(expected: '', actual: ClientContactChoice::reference(value: 7));
-	}//end testReferenceReadsAPlainIdOrAnObjectWithOne()
+	public function testClientOfReadsAPlainIdOrAnObjectWithOne(): void {
+		$choice = new ClientContactChoice(clientField: 'client');
+
+		$this->assertSame(expected: 'a', actual: $choice->clientOf(contact: ['client' => ' a ']));
+		$this->assertSame(expected: 'b', actual: $choice->clientOf(contact: ['client' => ['uuid' => 'b']]));
+		$this->assertSame(expected: '', actual: $choice->clientOf(contact: ['client' => 7]));
+		$this->assertSame(expected: '', actual: $choice->clientOf(contact: []));
+	}//end testClientOfReadsAPlainIdOrAnObjectWithOne()
 }//end class
