@@ -10,9 +10,11 @@
  *
  * The match is the account's own e-mail address, and only when that address
  * was verified out of band: an address the person typed themselves never
- * links them to a client. Exactly one contact must carry the address and
- * name a client; anything else removes the client claims, so an account whose
- * contact left or moved never keeps reading the old client's data.
+ * links them to a client. A contact must carry the address and name a
+ * client; otherwise the client claims are removed, so an account whose
+ * contact left or moved never keeps reading the old client's data. A person
+ * at several clients links through the one they chose
+ * (client-organisation-switch).
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Identity
