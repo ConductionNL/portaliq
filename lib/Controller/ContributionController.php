@@ -1211,7 +1211,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$message = $this->readReplyMessage(subject: $subject, match: $inbox, target: $target);
+		$message = $this->readScopedObject(subject: $subject, match: $inbox, target: $target);
 		// Not the resident's, or not there: one 404, and nothing is written.
 		if ($message === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
@@ -1280,15 +1280,15 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end createReply()
 
 	/**
-	 * The resident's inbox message, read through the scope of its collection.
+	 * One object of a collection, read through the collection's scope (an inbox message, a download).
 	 *
 	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array<string, mixed> $match The authorised inbox collection and its app.
-	 * @param array{register: string, schema: string, id: string} $target The requested register, schema and message id.
+	 * @param array<string, mixed> $match The authorised collection and its app.
+	 * @param array{register: string, schema: string, id: string} $target The requested register, schema and object id.
 	 *
-	 * @return array<string, mixed>|null The message, or null when it is not the resident's or not there.
+	 * @return array<string, mixed>|null The object, or null when it is not the subject's or not there.
 	 */
-	private function readReplyMessage(array $subject, array $match, array $target): ?array {
+	private function readScopedObject(array $subject, array $match, array $target): ?array {
 		$collection = $match['collection'];
 
 		return $this->reader->readObject(
@@ -1304,7 +1304,7 @@ class ContributionController extends Controller implements PortalProtected {
 			audience: (string)($subject['audience'] ?? ''),
 			fields: ($collection['fields'] ?? null)
 		);
-	}//end readReplyMessage()
+	}//end readScopedObject()
 
 	/**
 	 * The reply fields set from the original message, as the declaration carries them.
@@ -2099,21 +2099,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return bool
 	 */
 	private function ownsDownloadObject(array $subject, array $match, array $target): bool {
-		$collection = $match['collection'];
-
-		return $this->reader->readObject(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $target['id'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
-		) !== null;
+		return $this->readScopedObject(subject: $subject, match: $match, target: $target) !== null;
 	}//end ownsDownloadObject()
 
 	/**
