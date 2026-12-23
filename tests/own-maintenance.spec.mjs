@@ -15,6 +15,8 @@ import { test } from 'node:test'
 const {
 	cardActions,
 	maintenanceCard,
+	windowSpanCard,
+	withFieldHrefs,
 	nextWindow,
 	plannedLine,
 	windowChanges,
@@ -350,13 +352,13 @@ test('a window-shaped card titles the time span and names the new versions (boar
 		],
 		downtimeMinutes: 15,
 	}
-	const nl = maintenanceCard(window, trIn('nl'), 'nl', now, 'window')
+	const nl = windowSpanCard(window, { tr: trIn('nl'), locale: 'nl', now })
 	assert.equal(nl.title, 'Vrijdag 18 december, 20.00 tot 22.00')
 	assert.equal(
 		nl.text,
 		'Nextcloud 32, Dossiq 2.5 en OpenRegister 3.2. Je omgeving is 15 minuten niet bereikbaar.',
 	)
-	const en = maintenanceCard(window, trIn('en'), 'en', now, 'window')
+	const en = windowSpanCard(window, { tr: trIn('en'), locale: 'en', now })
 	assert.equal(en.title, 'Friday 18 December, 20:00 to 22:00')
 	assert.equal(
 		en.text,
@@ -371,16 +373,14 @@ test('a window-shaped card titles the time span and names the new versions (boar
 
 test('a window without an end on the same day keeps the update-and-moment title', () => {
 	const noEnd = { startsAt: at(2026, 12, 18, 20, 0), title: 'Update' }
-	assert.equal(windowRange(noEnd, trIn('nl'), 'nl'), '')
-	assert.equal(
-		maintenanceCard(noEnd, trIn('nl'), 'nl', now, 'window').title,
-		'Update, vrijdag 18 december, 20.00 uur',
-	)
+	assert.equal(windowRange(noEnd, { tr: trIn('nl'), locale: 'nl' }), '')
+	assert.equal(windowSpanCard(noEnd, { tr: trIn('nl'), locale: 'nl', now }), null)
+	assert.equal(windowSpanCard(null, { tr: trIn('nl'), locale: 'nl' }), null)
 	const overnight = {
 		startsAt: at(2026, 12, 18, 23, 0),
 		endsAt: at(2026, 12, 19, 1, 0),
 	}
-	assert.equal(windowRange(overnight, trIn('nl'), 'nl'), '')
+	assert.equal(windowRange(overnight, { tr: trIn('nl'), locale: 'nl' }), '')
 	assert.equal(windowChanges({ changes: [{ target: 'x' }, null] }, 'nl'), '')
 	assert.equal(
 		windowChanges(
@@ -400,16 +400,21 @@ test('a card link may take its address from a field of the window, else its own 
 		},
 	]
 	assert.equal(
-		cardActions(actions, 'nl', { runbookUrl: 'https://docs.example/runbook' })[0]
-			.href,
+		cardActions(
+			withFieldHrefs(actions, { runbookUrl: 'https://docs.example/runbook' }),
+			'nl',
+		)[0].href,
 		'https://docs.example/runbook',
 	)
 	assert.equal(
-		cardActions(actions, 'nl', { runbookUrl: 'javascript:alert(1)' }).length,
+		cardActions(
+			withFieldHrefs(actions, { runbookUrl: 'javascript:alert(1)' }),
+			'nl',
+		).length,
 		0,
 	)
 	assert.equal(
-		cardActions(actions, 'nl', {})[0].href,
+		cardActions(withFieldHrefs(actions, {}), 'nl')[0].href,
 		'/mijn/stackiq/clientMaintenance',
 	)
 	assert.equal(

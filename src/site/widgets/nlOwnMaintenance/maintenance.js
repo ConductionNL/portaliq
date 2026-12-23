@@ -263,22 +263,12 @@ function windowMeaning(window, tr, now) {
  * @param {(key: string, vars?: object) => string} tr The page translator.
  * @param {string} locale The page locale.
  * @param {Date} [now] The moment to compare with, for tests.
- * @param {string} [shape] `window` titles the card with the window's time span and names the new versions in its text; '' with the update and its moment.
  * @return {{title: string, text: string}|null} The card.
  * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
-export function maintenanceCard(window, tr, locale, now = new Date(), shape = '') {
+export function maintenanceCard(window, tr, locale, now = new Date()) {
 	if (!window) {
 		return null
-	}
-	const range = shape === 'window' ? windowRange(window, tr, locale) : ''
-	if (range !== '') {
-		return {
-			title: range,
-			text: [windowChanges(window, locale), windowMeaning(window, tr, now)]
-				.filter((part) => part !== '')
-				.join(' '),
-		}
 	}
 	const title = [
 		windowSubject(window, tr),
@@ -290,16 +280,38 @@ export function maintenanceCard(window, tr, locale, now = new Date(), shape = ''
 }
 
 /**
+ * The card titled with the window's time span, the new versions and what
+ * the window means as its text (board conduction/PtEnvironment
+ * "Onderhoudsvenster"); null without a window that has a same-day span, so
+ * the caller falls back to {@link maintenanceCard}.
+ *
+ * @param {object|null} window What {@link nextWindow} answered.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string, now?: Date}} page The page translator, locale and moment.
+ * @return {{title: string, text: string}|null} The card.
+ * @spec openspec/changes/maintenance-card-window-range/specs/portal-contribution-contract/spec.md#requirement-the-maintenance-card-may-title-the-window-as-its-time-span
+ */
+export function windowSpanCard(window, page) {
+	const title = window ? windowRange(window, page) : ''
+	if (title === '') {
+		return null
+	}
+	const meaning = windowMeaning(window, page.tr, page.now || new Date())
+	const text = [windowChanges(window, page.locale), meaning]
+		.filter((part) => part !== '')
+		.join(' ')
+	return { title, text }
+}
+
+/**
  * The card's authored links, `{label, labels?, href}` each: the words in the
  * page language, and only a site path or an http(s) address.
  *
  * @param {unknown} actions The authored list.
  * @param {string} language The page language.
- * @param {object|null} [window] The next window, whose `field` an action may read its address from.
  * @return {Array<{key: string, label: string, href: string}>} The links.
  * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
-export function cardActions(actions, language, window = null) {
+export function cardActions(actions, language) {
 	return (Array.isArray(actions) ? actions : [])
 		.filter((action) => action && typeof action === 'object')
 		.map((action, index) => {
@@ -310,18 +322,45 @@ export function cardActions(actions, language, window = null) {
 			const label = String(
 				(typeof own === 'string' && own.trim()) || action.label || '',
 			).trim()
-			// `field` names a field of the window that holds the address (board
-			// conduction/PtEnvironment "Lees het draaiboek": runbookUrl); without
-			// one there the link falls back to its own href.
-			const own_ =
-				typeof action.field === 'string' ? window?.[action.field.trim()] : ''
-			const given =
-				typeof own_ === 'string' && own_.trim() !== '' ? own_ : action.href
-			const href = typeof given === 'string' ? given.trim() : ''
+			const href = typeof action.href === 'string' ? action.href.trim() : ''
 			const safe = /^\/(?!\/)/.test(href) || /^https?:\/\//i.test(href)
 			return { key: `${index}-${label}`, label, href: safe ? href : '' }
 		})
 		.filter((action) => action.label !== '' && action.href !== '')
+}
+
+/**
+ * The authored links with the address a `field` names read from the window
+ * (board conduction/PtEnvironment "Lees het draaiboek": runbookUrl); a link
+ * whose field holds no address keeps its own href. {@link cardActions} then
+ * keeps only safe addresses.
+ *
+ * @param {unknown} actions The authored list.
+ * @param {object|null} window The next window.
+ * @return {unknown} The list, each action with its address filled in.
+ * @spec openspec/changes/maintenance-card-window-range/specs/portal-contribution-contract/spec.md#requirement-the-maintenance-card-may-title-the-window-as-its-time-span
+ */
+export function withFieldHrefs(actions, window) {
+	if (!Array.isArray(actions)) {
+		return actions
+	}
+	return actions.map((action) => {
+		const value = fieldValue(action, window)
+		return value === '' ? action : { ...action, href: value }
+	})
+}
+
+/**
+ * The non-empty text in the window field an action names, or ''.
+ *
+ * @param {unknown} action The authored action.
+ * @param {object|null} window The next window.
+ * @return {string} The value.
+ */
+function fieldValue(action, window) {
+	const field = typeof action?.field === 'string' ? action.field.trim() : ''
+	const value = field !== '' ? window?.[field] : ''
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /** Product names as their makers write them; another target reads capitalised. */
@@ -376,43 +415,79 @@ export function windowChanges(window, locale) {
 }
 
 /**
+ * The window's start and end when both carry a time and fall on one day, the
+ * end after the start; null otherwise.
+ *
+ * @param {object} window The maintenance window.
+ * @return {{start: Date, end: Date}|null} The span.
+ */
+function sameDaySpan(window) {
+	const start = timedDate(window?.startsAt)
+	const end = timedDate(window?.endsAt)
+	if (!start || !end || end <= start) {
+		return null
+	}
+	return start.toDateString() === end.toDateString() ? { start, end } : null
+}
+
+/**
+ * A moment that carries a time of day, as a date; null for a bare date or nothing.
+ *
+ * @param {unknown} value The stored moment.
+ * @return {Date|null} The date.
+ */
+function timedDate(value) {
+	return String(value ?? '').includes('T') ? toDate(value) : null
+}
+
+/**
+ * A time as hours and minutes in the page's own notation.
+ *
+ * @param {Date} date The moment.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @return {string} The time.
+ */
+function clockTime(date, tr) {
+	const pad = (n) => String(n).padStart(2, '0')
+	return tr('{hours}:{minutes}', {
+		hours: pad(date.getHours()),
+		minutes: pad(date.getMinutes()),
+	})
+}
+
+/**
+ * A day written out with a capital: weekday, date and month ("Vrijdag 18 december").
+ *
+ * @param {Date} date The day.
+ * @param {string} locale The page locale.
+ * @return {string} The day.
+ */
+function spokenDay(date, locale) {
+	const lang = dateLocale(locale)
+	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
+	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(date)
+	const day = `${weekday} ${date.getDate()} ${month}`
+	return day.charAt(0).toUpperCase() + day.slice(1)
+}
+
+/**
  * The window as its time span (board conduction/PtEnvironment "Donderdag 18
  * december, 20:00 tot 22:00"): the day written out with a capital, then the
  * start and end times; '' without a start time, or an end on another day.
  *
  * @param {object} window The maintenance window.
- * @param {(key: string, vars?: object) => string} tr The page translator.
- * @param {string} locale The page locale.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string}} page The page translator and locale.
  * @return {string} The span.
  * @spec openspec/changes/maintenance-card-window-range/specs/portal-contribution-contract/spec.md#requirement-the-maintenance-card-may-title-the-window-as-its-time-span
  */
-export function windowRange(window, tr, locale) {
-	const start = toDate(window?.startsAt)
-	const end = toDate(window?.endsAt)
-	if (
-		!start
-		|| !end
-		|| !String(window.startsAt).includes('T')
-		|| !String(window.endsAt).includes('T')
-		|| start.toDateString() !== end.toDateString()
-		|| end <= start
-	) {
+export function windowRange(window, page) {
+	const span = sameDaySpan(window)
+	if (!span) {
 		return ''
 	}
-	const lang = dateLocale(locale)
-	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(start)
-	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(start)
-	const pad = (n) => String(n).padStart(2, '0')
-	const time = (date) =>
-		tr('{hours}:{minutes}', {
-			hours: pad(date.getHours()),
-			minutes: pad(date.getMinutes()),
-		})
-	const day = `${weekday} ${start.getDate()} ${month}`
-	const span = tr('{day}, {from} to {to}', {
-		day: day.charAt(0).toUpperCase() + day.slice(1),
-		from: time(start),
-		to: time(end),
+	return page.tr('{day}, {from} to {to}', {
+		day: spokenDay(span.start, page.locale),
+		from: clockTime(span.start, page.tr),
+		to: clockTime(span.end, page.tr),
 	})
-	return span
 }

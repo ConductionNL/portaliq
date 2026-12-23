@@ -120,6 +120,8 @@ import {
 	maintenanceCard,
 	nextWindow,
 	plannedLine,
+	windowSpanCard,
+	withFieldHrefs,
 } from './maintenance.js'
 
 import '@utrecht/button-link-css/dist/index.css'
@@ -178,13 +180,13 @@ export default {
 		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		cardBody() {
-			return maintenanceCard(
-				nextWindow(this.rows, this.routeParam),
-				this.tr,
-				this.mijn?.locale || this.locale,
-				new Date(),
-				this.cardTitle,
-			)
+			const next = nextWindow(this.rows, this.routeParam)
+			const locale = this.mijn?.locale || this.locale
+			const span =
+				this.cardTitle === 'window'
+					? windowSpanCard(next, { tr: this.tr, locale })
+					: null
+			return span || maintenanceCard(next, this.tr, locale)
 		},
 
 		/**
@@ -193,9 +195,8 @@ export default {
 		 */
 		links() {
 			return cardActions(
-				this.actions,
+				withFieldHrefs(this.actions, nextWindow(this.rows, this.routeParam)),
 				textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES),
-				nextWindow(this.rows, this.routeParam),
 			)
 		},
 
