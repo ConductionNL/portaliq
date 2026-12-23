@@ -1268,7 +1268,7 @@
 				},
 				"display": "list",
 				"place": "main",
-				"limit": 5,
+				"limit": 3,
 				"rows": {
 					"titleTemplate": "{title}",
 					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",

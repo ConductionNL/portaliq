@@ -189,6 +189,7 @@
     "check:greeting-band": "node --test tests/greeting-band.spec.mjs",
     "check:aside-terms-grid": "node --test tests/aside-terms-grid.spec.mjs",
     "check:greeting-eyebrow": "node --test tests/greeting-eyebrow.spec.mjs",
+    "check:start-open-tickets-three": "node --test tests/start-open-tickets-three.spec.mjs",
     "check:site-pixel-match": "node --test tests/site-pixel-match.spec.mjs",
     "check:site-board-columns": "node --test tests/site-board-columns.spec.mjs",
     "check:site-woo-pages": "node --test tests/site-woo-pages.spec.mjs",
