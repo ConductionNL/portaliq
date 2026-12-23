@@ -111,6 +111,13 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 	// description and the answers to the client open the Gesprek. The bare
 	// category gives way to the app with its version (pipelinq appName).
 	const card = laid.blocks.find((block) => block.type === 'detail')
-	assert.deepEqual(card.omit, ['title', 'reporterName', 'firstResponseAt', 'description', 'customerMessage', 'category'])
+	assert.deepEqual(card.omit, [
+		'title',
+		'reporterName',
+		'firstResponseAt',
+		'description',
+		'customerMessage',
+		'category',
+	])
 	assert.equal(head.back, false)
 })
