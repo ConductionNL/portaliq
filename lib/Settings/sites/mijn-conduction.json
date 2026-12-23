@@ -1828,6 +1828,20 @@
 					"en": "not yet"
 				},
 				"place": "aside"
+			},
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentBackups",
+				"app": "stackiq",
+				"page": "environment",
+				"place": "aside"
+			},
+			{
+				"type": "collection",
+				"collection": "clientEnvironmentEvents",
+				"app": "stackiq",
+				"page": "environment",
+				"place": "aside"
 			}
 		],
 		"blockNotes": [
