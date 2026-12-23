@@ -35,3 +35,7 @@
   the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
   the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
   conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
+
+- [x] 13. A source may name `kind` (the file type, at most six letters or digits); each of its rows
+  shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
+  (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.

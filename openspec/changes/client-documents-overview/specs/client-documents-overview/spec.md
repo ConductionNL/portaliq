@@ -147,3 +147,16 @@ receives the signed-in data. Board: conduction/PtDocuments.
 - GIVEN the invoices cannot be read
 - WHEN Fatima opens Documenten
 - THEN 'Contracten 4' still shows its number and 'Alles' and 'Facturen' show none
+
+### Requirement: Each document row names its file type (REQ-CDO-009)
+A source of the documents table MAY name the file type its documents download as (`kind`, at most
+six letters or digits, such as `PDF`). Every row of that source MUST show that type as a short badge
+in front of its name. A source without a valid `kind` MUST show no badge, so a row never claims a
+type nobody configured. mijn-conduction's contracts and invoices download as PDF. Board:
+conduction/PtDocuments.
+
+#### Scenario: A contract row shows PDF
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the badge
+- GIVEN Fatima is on Documenten and her contract source names `kind: PDF`
+- WHEN the table shows her contract CON-2024-031
+- THEN the row shows the badge PDF in front of the contract's name

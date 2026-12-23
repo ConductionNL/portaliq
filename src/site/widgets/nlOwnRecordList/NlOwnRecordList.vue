@@ -75,6 +75,12 @@
 						<th
 							scope="row"
 							class="utrecht-table__header-cell nl-own-record-list__name">
+							<span
+								v-if="row.kind"
+								class="nl-own-record-list__kind"
+								data-testid="nl-own-record-list-kind"
+								>{{ row.kind }}</span
+							>
 							<a
 								v-if="row.href"
 								class="utrecht-link"
