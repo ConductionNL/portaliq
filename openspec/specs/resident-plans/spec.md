@@ -21,7 +21,6 @@ The portal SHALL offer "Samenwerken" to a signed-in resident: the plans they own
 #### Scenario: Someone else's plan
 - **WHEN** a resident who is not a participant requests the plan by its id
 - **THEN** the portal refuses it
-- @e2e exclude covered by PortalPlanServiceTest::testSomeoneElsesPlanIsNotFound (phpunit)
 
 ### Requirement: A plan starts empty or from a template the municipality sets up (REQ-SPL-002)
 

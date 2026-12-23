@@ -329,7 +329,6 @@ be visible to any other subject or tenant.
 - **WHEN** they submit valid whitelisted field data and the domain object is created
 - **THEN** a `portalMessage` receipt appears in that subject's inbox with a reference id, an ISO-8601 timestamp, NL + EN B1 body text, and a copy of the whitelisted submitted data
 - Covered by `tests/e2e/wmebv-submission-receipts.spec.ts` ("a successful create-action submission produces a bilingual receipt in the inbox") at the SPA level, plus `SubmissionReceiptServiceTest::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog` and `ContributionControllerTest::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap` for the write/whitelist contract.
-- @e2e exclude covered by tests/Unit/Service/SubmissionReceiptServiceTest.php::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog and tests/Unit/Controller/ContributionControllerTest.php::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap (phpunit)
 
 #### Scenario: The receipt copy carries only whitelisted fields
 

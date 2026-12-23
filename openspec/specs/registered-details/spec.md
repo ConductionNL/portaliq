@@ -37,7 +37,6 @@ it with `{bsn}`.
 - **GIVEN** a signed-in resident
 - **WHEN** they call `GET /portal/api/identity/registered-details` with another person's BSN as a parameter
 - **THEN** the parameter is ignored and only their own record is returned
-- @e2e exclude covered by PortalRegisteredDetailsControllerTest::testASuppliedIdentifierIsIgnoredAndOnlyTheBearersOwnRecordIsRead (phpunit)
 
 #### Scenario: An account without a BSN shows why nothing is there
 - **GIVEN** a resident whose broker supplied a pseudonym instead of a BSN

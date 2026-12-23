@@ -603,7 +603,6 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Groenwerk Van Dijk & Zn. VOF with address Polderweg 5, 8021 PD Zwolle, activity 81301 Hoveniers and officers Gerrit van Dijk and Mila van Dijk as Vennoot
 - **WHEN** a clerk creates its account with `address` `{address.streetName} {address.houseNumber}, {address.postcode} {address.place}`, `activity` `{activityCodes.0.code} {activityCodes.0.description}` and `partners` `{ path: officers.*.name, where: { role: Vennoot } }`
 - **THEN** the account claims "Polderweg 5, 8021 PD Zwolle", "81301 Hoveniers" and "Gerrit van Dijk, Mila van Dijk"
-- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testTheBoardsRowsAreComposed (phpunit)
 
 #### Scenario: A sole trader has no partners
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
@@ -641,7 +640,6 @@ of digits only or a key that is no language code left out. Nothing of another ac
 - **GIVEN** Esther's account with salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
 - **WHEN** her site asks for the session
 - **THEN** it answers salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 #### Scenario: An account without one
 - **GIVEN** an account without a salutation

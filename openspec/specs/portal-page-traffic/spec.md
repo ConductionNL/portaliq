@@ -66,7 +66,6 @@ The aggregation job SHALL, once, re-aggregate every day of every ordinary portal
 - WHEN the page endpoint is asked for `/contact`
 - THEN it returns that page's views, sessions, visitors and engaged sessions
 - AND its previous pages, next pages, referrers and outbound links
-- @e2e exclude covered by TrafficPageControllerTest::testAPagesFiguresForTheLastThirtyDays (phpunit)
 
 #### Scenario: Days without per-page figures are counted, not zeroed
 
