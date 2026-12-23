@@ -162,3 +162,33 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 		}
 	}
 })
+
+test('the account page (PtAccount) exists in Dutch and English and links to Team', () => {
+	for (const locale of ['nl', 'en']) {
+		const page = site.pages.find(
+			(candidate) =>
+				candidate.route === '/account' && candidate.locale === locale,
+		)
+		assert.ok(page, `no /account page in ${locale}`)
+		const keys = page.body.widgets.map((widget) => widget.widgetKey)
+		assert.ok(keys.includes('nlOwnAccount'), `${locale}: no own account card`)
+		assert.ok(
+			keys.includes('nlOwnNotices'),
+			`${locale}: no notification preferences`,
+		)
+		const rail = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlLinkList',
+		)
+		const hrefs = rail.props.links.map((link) => link.href)
+		assert.ok(
+			hrefs.includes('/team'),
+			`${locale}: the side menu does not link to Team`,
+		)
+		for (const href of hrefs.filter((href) => href.startsWith('#'))) {
+			assert.ok(
+				page.body.widgets.some((widget) => `#${widget.id}` === href),
+				`${locale}: ${href} jumps to no widget on the page`,
+			)
+		}
+	}
+})
