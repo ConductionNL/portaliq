@@ -95,3 +95,4 @@ Each media item SHALL carry `usedOn`: how many records of its portal (the portal
 #### Scenario: A photo on two pages
 - **GIVEN** a photo used as hero image of one page and in the text of another
 - **THEN** it reads 2
+- @e2e exclude covered by tests/Unit/Service/Cms/MediaUsageTest.php::testEveryKindOfReferenceCountsOncePerRecord (phpunit)

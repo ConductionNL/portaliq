@@ -4011,6 +4011,7 @@ the row's text.
 - **GIVEN** the `clientVisits` block with `avatarField: assignedTo`, whose `render: user` column answers "Kees Rozendaal"
 - **WHEN** Wilma Brands opens her project page
 - **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row without a date shows the initials of its person' and 'a list in a row sentence reads as words in the page language' (node)
 
 ### Requirement: A dated row may list the entries of a field under its text
 
