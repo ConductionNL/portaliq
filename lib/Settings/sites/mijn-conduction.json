@@ -1110,6 +1110,35 @@
 									}
 								}
 							]
+						},
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "myQuotes",
+								"where": {
+									"field": "status",
+									"in": [
+										"sent"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één offerte wacht op je handtekening",
+									"states": {
+										"en": "one quote waits for your signature"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} offertes wachten op je handtekening",
+									"states": {
+										"en": "{count} quotes wait for your signature"
+									}
+								}
+							]
 						}
 					]
 				]
