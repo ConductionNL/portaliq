@@ -149,7 +149,8 @@ test('mijn-commonground moves its details from the tabs into the account menu', 
 	assert.ok(portal.residentMenu.leaveOut.includes('account'))
 	assert.ok(!portal.residentMenu.groups.some((g) => g.title === 'Je gegevens'))
 	const vue = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
+	assert.match(vue, /v-for="entry in leadingEntries"[\s\S]*role="menuitem"/)
+	assert.match(vue, /this\.menuItems\.map\(/)
 })
 
 // Board conduction/PtHeader: no language switch beside the bell; signed in,
@@ -199,10 +200,8 @@ test('accountEntryFirst only holds with the account menu, and the menu draws the
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryFirst, true)
 	const tools = read('src/site/components/chrome/HeaderTools.vue')
-	const first = tools.indexOf('accountLink && accountEntryFirst')
-	const items = tools.indexOf('v-for="item in menuItems"')
-	const last = tools.indexOf('accountLink && !accountEntryFirst')
-	assert.ok(first > 0 && first < items && items < last)
+	assert.match(tools, /leadingEntries\(\) \{[\s\S]*?this\.accountLink && this\.accountEntryFirst[\s\S]*?return \[\.\.\.own, \.\.\.items\]/)
+	assert.match(tools, /v-if="accountLink && !accountEntryFirst"/)
 })
 
 // Board conduction/PtChrome: the language choice is one globe button beside the bell.
