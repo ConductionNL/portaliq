@@ -22,6 +22,10 @@ const page = {
 	],
 }
 
+// Mijn Conduction names the app once, with its version (appName); Mijn
+// CommonGround keeps the category word.
+const appField = { 'mijn-conduction': 'appName', 'mijn-commonground': 'category' }
+
 for (const name of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${name} heads the ticket card Details, in the board's order`, () => {
 		const site = JSON.parse(
@@ -46,7 +50,7 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 				'reference',
 				'status',
 				'priority',
-				'category',
+				appField[name],
 				'occurredAt',
 				'handlerName',
 				'followerNames',
@@ -106,7 +110,16 @@ test('mijn-conduction lays out an open ticket in two columns under its trail', (
 	// The card leaves out what the page already says: the title is the
 	// page's h1, the reporter stands in the head's intro, and the
 	// description and the answers to the client open the Gesprek.
+	// The app stands once, as its name with the version ('OpenCatalogi 2.4.0');
+	// the bare category word stays on the head chip only.
 	const card = laid.blocks.find((block) => block.type === 'detail')
-	assert.deepEqual(card.omit, ['title', 'reporterName', 'firstResponseAt', 'description', 'customerMessage'])
+	assert.deepEqual(card.omit, [
+		'title',
+		'category',
+		'reporterName',
+		'firstResponseAt',
+		'description',
+		'customerMessage',
+	])
 	assert.equal(head.back, false)
 })
