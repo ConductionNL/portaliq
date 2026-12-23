@@ -60,6 +60,29 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testAWidgetHintIsKeptOnlyWhenKnown()
 
 	/**
+	 * A local `visibleWhen` is kept, so the form shows the field once the
+	 * other answer holds; a condition the portal cannot decide is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 */
+	public function testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped(): void {
+		$local   = ['field' => 'reasonKind', 'op' => '==', 'value' => 'ziek'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'  => ['label' => 'Toelichting', 'visibleWhen' => $local],
+				'dateTo'  => ['visibleWhen' => ['field' => 'dateFrom', 'op' => '<', 'value' => '@today']],
+				'dateFrom' => ['visibleWhen' => 'reasonKind'],
+			]
+		);
+
+		$this->assertSame(expected: $local, actual: $configs['reason']['visibleWhen']);
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateTo'], message: 'a clock condition is not decided locally');
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateFrom'], message: 'a condition is an object');
+	}//end testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped()
+
+	/**
 	 * `draftLabel` names the "save for later" button in the app's words; a
 	 * value that is not text is dropped (action-draft-label).
 	 *
