@@ -29,7 +29,7 @@
 <script>
 /**
  * A numbered block of questions (PtForm "Eén pagina", design-system#1593):
- * a fieldset whose legend carries the block's number in a hex and its title.
+ * a fieldset whose legend carries the block's number in the house mark and its title.
  * A screen reader hears "Deel 2: Je omgeving"; the hex itself is decoration.
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
@@ -69,14 +69,15 @@ export default {
 	font-weight: var(--utrecht-heading-3-font-weight, bold);
 }
 
-/* The number in a pointy-top hex, on the set's primary colour. */
+/* The number in the portal's house mark (Conduction: a hexagon, commonground:
+   its diamond, any other portal a plain block), on the set's primary colour. */
 .pq-numbered-fieldset__number {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	inline-size: 32px;
 	block-size: 36px;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background: var(--utrecht-button-primary-action-background-color, Highlight);
 	color: var(--utrecht-button-primary-action-color, HighlightText);
 }

@@ -545,7 +545,7 @@ as something to do.
 
 A form block (`contactForm`) MAY set `presentation` to `steps` (the default), `one-page` or `compact`; the Dutch `stappen` and `een-pagina` SHALL be read the same, and any other value SHALL fall back to `steps`. The form schema SHALL be the same in all three: the presentation only switches the renderer (PtForm, design-system#1593).
 - `steps` SHALL walk the action's declared steps, as before.
-- `one-page` SHALL show every step at once, each as a numbered block (a fieldset whose legend carries the number in a hex and the step title, the number spoken as "Deel 2:"), with one submit at the bottom and no review step. Fields in no step SHALL form a last block "Overige vragen"; a form without steps SHALL show one unnumbered block.
+- `one-page` SHALL show every step at once, each as a numbered block (a fieldset whose legend carries the number in the portal's house mark (a hex on Conduction) and the step title, the number spoken as "Deel 2:"), with one submit at the bottom and no review step. Fields in no step SHALL form a last block "Overige vragen"; a form without steps SHALL show one unnumbered block.
 - `compact` SHALL show the required questions and put every optional one behind one disclosure "Meer details, optioneel", which SHALL open by itself when one of its fields holds an error.
 
 #### Scenario: A client asks for an app on one page
