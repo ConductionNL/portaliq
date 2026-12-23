@@ -153,6 +153,7 @@
 		},
 		"languageSwitch": "codes",
 		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
 			"--nldesign-color-page-background": "#eef2f8",
 			"--nldesign-website-account-greeting-band-background": "#21468b",
 			"--nldesign-website-account-greeting-band-color": "#ffffff",

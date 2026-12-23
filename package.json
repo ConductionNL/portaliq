@@ -424,6 +424,7 @@
     "check:site-overview-preload": "node --test tests/site-overview-preload.spec.mjs",
     "check:own-notices": "node --test tests/own-notices.spec.mjs",
     "check:own-account": "node --test tests/own-account.spec.mjs",
+    "check:house-mark-tokens": "node --test tests/house-mark-tokens.spec.mjs",
     "check:own-people": "node --test tests/own-people.spec.mjs",
     "check:heading-eyebrow": "node --test tests/heading-eyebrow.spec.mjs",
     "check:environment-notes": "node --test tests/environment-notes.spec.mjs",
