@@ -91,25 +91,98 @@ export function writerOf(message, tr) {
 }
 
 /**
+ * A field of the record in words: a filled string, trimmed, or a finite
+ * number; '' for anything else (empty, a list, an object).
+ *
+ * @param {object|null|undefined} record The record.
+ * @param {string} name The field.
+ * @return {string}
+ */
+function recordWord(record, name) {
+	const value = record && typeof record === 'object' ? record[name] : undefined
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return String(value)
+	}
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * A help line with each `{field}` filled from the record ("Je antwoord gaat
+ * naar {handlerName}." -> "Je antwoord gaat naar Joris."). When one named
+ * field is empty, or there is no record, the field's `fallbackHelp` stands
+ * instead, or no help line at all; a placeholder is never shown as text.
+ *
+ * @param {string} help The help line.
+ * @param {string} fallback The line without the record's words; '' for none.
+ * @param {object|null|undefined} record The open record.
+ * @return {string}
+ * @spec openspec/changes/reply-help-names-record-field/specs/portal-contribution-contract/spec.md#requirement-a-reply-forms-help-line-may-name-a-field-of-the-open-record
+ */
+export function helpForRecord(help, fallback, record) {
+	let missing = false
+	const filledHelp = String(help || '').replace(
+		/\{([A-Za-z][A-Za-z0-9_]{0,63})\}/g,
+		(token, name) => {
+			const word = recordWord(record, name)
+			missing = missing || word === ''
+			return word
+		},
+	)
+	return missing ? String(fallback || '') : filledHelp
+}
+
+/**
+ * The reply form with every field's help line filled from the open record
+ * (helpForRecord), and `fallbackHelp` gone; null without a form.
+ *
+ * @param {object|null|undefined} form The block's `askForm`: `{steps, fields}`.
+ * @param {object|null|undefined} record The open record.
+ * @return {object|null}
+ * @spec openspec/changes/reply-help-names-record-field/specs/portal-contribution-contract/spec.md#requirement-a-reply-forms-help-line-may-name-a-field-of-the-open-record
+ */
+export function askFormFor(form, record) {
+	if (!form || typeof form !== 'object') {
+		return null
+	}
+	const fields = {}
+	for (const [name, field] of Object.entries(form.fields || {})) {
+		const { fallbackHelp, ...rest } = field || {}
+		if (typeof rest.help === 'string' && rest.help !== '') {
+			const help = helpForRecord(rest.help, fallbackHelp, record)
+			if (help === '') {
+				delete rest.help
+			} else {
+				rest.help = help
+			}
+		}
+		fields[name] = rest
+	}
+	return { ...form, fields }
+}
+
+/**
  * The cta block that opens the ask action for the open record, or null
  * when the messages block names none.
  *
  * @param {object} block The messages block: `askAction?`, `askLabel?`, `askForm?`.
  * @param {(key: string) => string} tr The translator.
+ * @param {object|null} [record] The open record, whose fields a help line may name.
  * @return {object|null}
  * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
-export function askBlockOf(block, tr) {
+export function askBlockOf(block, tr, record) {
 	if (!block || typeof block.askAction !== 'string' || !block.askAction) {
 		return null
 	}
+	const form = askFormFor(block.askForm, record)
 	return {
 		type: 'cta',
 		action: block.askAction,
 		withRecord: true,
 		label: block.askLabel || tr('Ask a question about this case'),
-		// The reply form in the portal's own words (blockLayout `askForm`).
-		...(block.askForm ? { form: block.askForm } : {}),
+		// The reply form in the portal's own words (blockLayout `askForm`),
+		// its help lines filled from the open record.
+		...(form ? { form } : {}),
 		// The form stays open under the messages (blockLayout `askOpen`).
 		...(block.askOpen === true ? { open: true } : {}),
 	}
@@ -123,11 +196,12 @@ export function askBlockOf(block, tr) {
  * @param {object} block The messages block.
  * @param {(text: string) => string} tr The translator.
  * @param {string|number|null|undefined} rowId The picked row's id.
+ * @param {object|null} [record] The picked row, whose fields a help line may name.
  * @return {object|null} The cta, or null without an ask action or a picked row.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
  */
-export function askBlockForRow(block, tr, rowId) {
-	const ask = askBlockOf(block, tr)
+export function askBlockForRow(block, tr, rowId, record) {
+	const ask = askBlockOf(block, tr, record)
 	const id = rowId === null || rowId === undefined ? '' : String(rowId)
 	return ask && id !== '' ? { ...ask, record: id } : null
 }

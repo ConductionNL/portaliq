@@ -193,7 +193,13 @@ function withText(option, description) {
  */
 function fieldWords(raw, locale) {
 	const out = {}
-	for (const one of ['label', 'help', 'placeholder', 'otherLabel']) {
+	for (const one of [
+		'label',
+		'help',
+		'fallbackHelp',
+		'placeholder',
+		'otherLabel',
+	]) {
 		const words = wordsIn(raw, { locale, one })
 		if (words !== '') {
 			out[one] = words
@@ -207,7 +213,7 @@ function fieldWords(raw, locale) {
  *
  * @param {unknown} raw The stored field.
  * @param {string} locale The page language.
- * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ * @return {object|null} `{label?, help?, fallbackHelp?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
  */
 function fieldIn(raw, locale) {
 	if (!isObj(raw)) {

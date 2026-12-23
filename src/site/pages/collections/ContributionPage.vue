@@ -4213,7 +4213,9 @@ export default {
 		 */
 		askBlock(item) {
 			if (this.recordPage) {
-				return this.withTitle(askBlockOf(item.block, this.tr))
+				return this.withTitle(
+					askBlockOf(item.block, this.tr, this.messagesRecord(item)),
+				)
 			}
 			// A list page asks about the row picked in its table (board
 			// conduction/PtTicket); no row picked, no ask.
@@ -4221,6 +4223,7 @@ export default {
 				item.block,
 				this.tr,
 				rowIdOf(this.detailRow(item)),
+				this.detailRow(item),
 			)
 			return ask ? this.withTitle(ask) : null
 		},
