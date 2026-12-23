@@ -380,6 +380,7 @@ class ActionConfigNormaliser {
 		$entry = (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 		$entry = $this->form->fieldWidget(entry: $entry, config: $config);
 		$entry = $this->form->visibleWhen(entry: $entry, config: $config);
+		$entry = $this->form->optionsFrom(entry: $entry, config: $config);
 
 		return (new FileFieldConfigNormaliser())->apply(entry: $entry, config: $config, actionType: $actionType);
 	}//end fieldConfigEntry()
