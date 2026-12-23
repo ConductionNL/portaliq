@@ -2020,13 +2020,22 @@
 				"buttons": [
 					{
 						"action": "resolveRequest",
-						"label": "Zet op opgelost",
+						"label": "Sluiten",
 						"translations": {
 							"en": {
-								"label": "Mark as resolved"
+								"label": "Close"
 							}
 						},
 						"secondary": true
+					},
+					{
+						"action": "approveRequest",
+						"label": "Akkoord geven",
+						"translations": {
+							"en": {
+								"label": "Approve"
+							}
+						}
 					}
 				],
 				"translations": {
