@@ -45,8 +45,6 @@ use Throwable;
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class FormCosignMailer {
-	private const DEFAULT_LANGUAGE = 'nl';
-
 	/**
 	 * Constructor.
 	 *
@@ -214,12 +212,6 @@ class FormCosignMailer {
 	 * @return IL10N
 	 */
 	private function l10nFor(array $site): IL10N {
-		$locales  = (array)($site['locales'] ?? []);
-		$language = self::DEFAULT_LANGUAGE;
-		if (is_string($locales[0] ?? null) === true && $locales[0] !== '') {
-			$language = $locales[0];
-		}
-
-		return $this->l10nFactory->get(AppIdentity::APP_ID, $language);
+		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
 	}//end l10nFor()
 }//end class
