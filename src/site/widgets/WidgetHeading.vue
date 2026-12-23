@@ -96,8 +96,22 @@ export default {
 	margin-block-end: 0;
 }
 
+/* One look for every head link (board commonground/PtStart): size, weight
+   and line are tokens shared with the collection and date-rows head links. */
 .pq-widget-head__link {
 	flex: 0 0 auto;
-	font-size: 0.875rem;
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-head-link-font-weight, inherit);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-widget-head__link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 </style>
