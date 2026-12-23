@@ -400,7 +400,13 @@ export default {
 	},
 
 	computed: {
-		/** The menu entries before the languages: the own area when it comes first, then the portal's own entries. */
+		/**
+		 * The menu entries before the languages: the own area when it comes
+		 * first, then the portal's own entries.
+		 *
+		 * @return {Array<object>} The entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+		 */
 		leadingEntries() {
 			const own =
 				this.accountLink && this.accountEntryFirst
