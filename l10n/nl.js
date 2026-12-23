@@ -4892,7 +4892,11 @@ OC.L10N.register(
         "The line under the sentence.": "De regel onder de zin.",
         "The sentence an empty inbox shows.": "De zin die een lege inbox toont.",
         "The sentence per language tag.": "De zin per taalcode.",
-        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "Wat de inbox toont zolang er geen bericht in staat (bord conduction/PtMessagesEmpty): title de zin, lede de regel eronder, iconPath een SVG-pad voor het teken, actions hoogstens twee knoppen zoals greetingActions ({label, route, labels?, primary?}). titles en ledes bevatten de teksten per taal. Zonder title houdt de inbox zijn gewone regel."
+        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "Wat de inbox toont zolang er geen bericht in staat (bord conduction/PtMessagesEmpty): title de zin, lede de regel eronder, iconPath een SVG-pad voor het teken, actions hoogstens twee knoppen zoals greetingActions ({label, route, labels?, primary?}). titles en ledes bevatten de teksten per taal. Zonder title houdt de inbox zijn gewone regel.",
+        "On a messages block: the words beside a staff post's name when the app names no organisation for it; per language in `staffOrganisations`.": "Op een berichtenblok: de woorden naast de naam van een medewerker als de app voor dat bericht geen organisatie noemt; per taal in `staffOrganisations`.",
+        "Staff organisation": "Organisatie van medewerkers",
+        "Staff organisation per language": "Organisatie van medewerkers per taal",
+        "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per taal, met de taalcode als sleutel."
     },
     "nplurals=2; plural=(n != 1);"
 )
