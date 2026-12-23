@@ -1749,7 +1749,6 @@ background image is empty.
 - **GIVEN** a home page hero block with no background image, and a portal hero image
 - **WHEN** the page renders
 - **THEN** the hero SHALL show the portal's hero image
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a hero without its own image uses the portal's' (node)
 
 ### Requirement: The portal names its organisation type from TOOI (REQ-PIA-003)
 
@@ -2504,7 +2503,6 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - GIVEN a public item for `vaartveld`
 - WHEN `wilgenboom`'s news is read
 - THEN the item is not in it
-- @e2e exclude covered by PublicNewsReaderTest::testOneItemCarriesItsBodyAndAnotherPortalGetsNothing (phpunit)
 
 #### Scenario: A photo from outside the library is not shown
 - GIVEN a public item whose only photo is an address on another site

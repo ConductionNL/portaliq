@@ -167,7 +167,6 @@ crumb MUST read the page's own title when it has one; the crumbs above it keep t
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
-- @e2e exclude covered by tests/site-look/breadcrumb-words.spec.mjs 'every other portal keeps the menu words (Zuiddrecht, "Home › Afval")' (node)
 
 ### Requirement: The sign-in page is named sign-in in the breadcrumb
 

@@ -502,7 +502,6 @@ Configuring a widget SHALL hand the kit's settings window `CnWidgetSettingsModal
 - **GIVEN** a placed `nlHeading` with id `nlHeading-1`, `gridX` 0, `gridWidth` 12 and props `{text: 'Afval', level: 2}`
 - **WHEN** the editor configures it, changes the text to "Afval scheiden" and saves the dialog
 - **THEN** the draft holds `nlHeading-1` at `gridX` 0, width 12, with props `{text: 'Afval scheiden', level: 2}`
-- @e2e exclude covered by tests/page-editor.spec.mjs 'a heading configured through the dialog changes its props and nothing else (REQ-PGW-002)' (node)
 
 #### Scenario: An older page opens unchanged
 - **GIVEN** a page whose body was saved before this change

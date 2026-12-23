@@ -122,7 +122,6 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
-- @e2e exclude covered by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn (phpunit)
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -244,7 +243,6 @@ write only `read`, on the bearer's own notice.
 - **WHEN** a resident reads their inbox
 - **THEN** that notice is not in it
 - e2e: `tests/e2e/portal-inbox-other-resident.spec.ts`; the per-row check is also pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears
-- @e2e exclude covered by tests/Unit/Service/PortalInboxReaderTest.php::testAnotherSubjectsPortalMessageNeverAppears (phpunit)
 
 #### Scenario: A contributed inbox still merges
 - **GIVEN** a case app that declares an inbox collection

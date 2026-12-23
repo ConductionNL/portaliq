@@ -659,7 +659,6 @@ the client left out SHALL refuse only when it is `required`.
   citizen's own cases
 - **WHEN** the body names a case that is not theirs
 - **THEN** the write SHALL be refused and nothing SHALL be stored
-- @e2e exclude covered by PortalCrossRefGuardTest::testAReferenceOutsideTheSubjectsScopeRefuses (phpunit)
 
 #### Scenario: A citizen names their own case
 
@@ -1404,7 +1403,6 @@ only what is public at the moment it is read" (the owner's view).
 - **WHEN** the owner opens the dossier
 - **THEN** the item shows with "Niet meer openbaar"
 - test: `tests/my-dossiers.spec.mjs` ("not public marker")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs ("not public marker") (node, named by this scenario)
 
 ### Requirement: A resident MUST be able to remove one item (REQ-MYD-003)
 
@@ -1446,7 +1444,6 @@ another origin SHALL NOT be shown.
 - **WHEN** the resident runs it
 - **THEN** the link shows in the read-only field, and a link on another origin such as `http://evil.example/x` does not
 - test: `tests/my-dossiers.spec.mjs` ("answer link on the site's own origin")
-- @e2e exclude covered by tests/my-dossiers.spec.mjs 'answer link on the site's own origin' (node)
 
 ### Requirement: A page may show a count in its menu entry
 
@@ -1486,7 +1483,6 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - AND `complaintCategory` is a detail field and no column
 - WHEN the resident opens a complaint with `complaintCategory: service`
 - THEN the detail card reads "Soort klacht" and "Dienstverlening"
-- @e2e exclude covered by tests/value-labels.spec.mjs 'the detail card shows the fieldConfigs label and value label' (node)
 
 #### Scenario: An address reads as one postal line
 - GIVEN shillinq's `myContact` declares `fieldConfigs.address: {label: "Adres", format: "address"}`
@@ -1803,7 +1799,6 @@ The block MAY declare `titleFields`, the projected fields that name each card, r
 - AND a student with 120 of 400 hours
 - WHEN the block renders
 - THEN the student's card reads "120 van 400 uur"
-- @e2e exclude covered by tests/mijn-wave6.spec.mjs 'the trainer's students: 120 van 400 uur' (node, renders ProgressCards)
 
 #### Scenario: A card over a schema with no name, title or givenName
 - GIVEN a cards block over `bpv-placement`, which carries none of `name`, `title` or `givenName`
@@ -1828,7 +1823,6 @@ A `collection` block that renders as a table or as cards MUST show its rows in t
 - AND a `collection` block on it with `sort: { field: dateFrom, direction: asc }`
 - WHEN the page renders
 - THEN the rows read oldest first
-- @e2e exclude covered by tests/mijn-lists.spec.mjs 'a table reads in its collection's default order, and a block's own sort wins' (node)
 
 #### Scenario: A table per child
 - GIVEN the same collection with `groupByField: learnerRef`
@@ -2216,7 +2210,6 @@ A collection block with `display: rows` MAY declare `subtitleTemplate`, a senten
 - GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
 - WHEN Wilma Brands opens her overview on 3 December 2026
 - THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
-- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status' (node)
 
 ### Requirement: A dated row's sentence may name a path into a field
 
@@ -3491,7 +3484,6 @@ NOT be drawn. The portal never holds a value.
 - **AND** Fenna's account claims `organisationName` "Bakkerij De Gouden Korst" and `kvkNumber` "90012345", and no legal form
 - **WHEN** her overview opens
 - **THEN** it shows "Je organisatie" with Naam "Bakkerij De Gouden Korst" and KVK-nummer "90012345", and no Rechtsvorm row
-- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' and 'the organisation name alone, without other claims, still fills its row' (node)
 
 #### Scenario: A resident who signs in for no company
 - **GIVEN** the same portal
@@ -3970,7 +3962,6 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **THEN** the heading reads "Welkom, mevrouw Van Dam"
 - **AND** the line over it reads "Laatst ingelogd op 28 november 2026 om 19:12"
 - **AND** in English they read "Welcome, Ms Van Dam" and "Last signed in on 28 November 2026 at 19:12"
-- @e2e exclude covered by tests/greeting-salutation-and-last-login.spec.mjs 'the ministry welcomes Esther by her salutation, in each language' and 'the line over the greeting names the previous sign-in' (node)
 
 #### Scenario: No salutation and no earlier sign-in
 - **GIVEN** a portal with both keys set
@@ -4289,7 +4280,6 @@ A page with `detailsSection: true` MAY declare `detailsLead: true`. The page res
 - GIVEN shillinq's `customerLineOnDetails` page declares `detailsSection: true` and `detailsLead: true` with a text block "Customer since {customerSince} · customer number {customerNumber}"
 - WHEN Wilma Brands opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" as a muted line right above the heading, as board zuidwaard/PtAccount
-- @e2e exclude covered by tests/details-sections.spec.mjs 'a template writes a date named in months as its month and year' (node)
 
 ### Requirement: A text block may write a date as its month and year
 
@@ -4365,7 +4355,6 @@ to the card's own words; a row with a route MUST open that page, a row without o
 - **WHEN** Wilma opens Mijn gegevens in Dutch
 - **THEN** the page ends with that card, its two rows each opening their page, and the closing line with "privacyverklaring" as a link
 - **AND** in English she reads "Your data and privacy", "Who sees what" and "privacy statement"
-- @e2e exclude covered by tests/registered-details.spec.mjs 'site: a portal words its own cards at the end of My details' (node)
 
 ### Requirement: A portal may sum up the resident's notice choices on My details
 
@@ -4651,7 +4640,6 @@ A portal MAY set `greetingOrganisation` with a label, optional labels per langua
 - WHEN Fenna opens /mijn
 - THEN a button "Organisatie: Bakkerij De Gouden Korst, eigenaar" stands under the line
 - AND choosing it opens /mijn/details
-- @e2e exclude covered by tests/greeting-intro-and-organisation.spec.mjs 'the organisation button is filled from the session, in the page language' (node)
 
 #### Scenario: Without the key nothing is added
 - GIVEN a portal without `greetingOrganisation`
@@ -4729,7 +4717,6 @@ A tasks block with `display: rows` MAY list a dotted path in `textFields` (`miss
 - AND a request whose `missingItems` is [{"item": "Voor je nevenvestiging hebben we een bewijs van het adres nodig.", "received": false}]
 - WHEN Fenna opens /mijn
 - THEN the row "Stuur het huurcontract van Marktplein 4 mee" shows "Voor je nevenvestiging hebben we een bewijs van het adres nodig." under its title
-- @e2e exclude covered by tests/tasks-dated-rows.spec.mjs 'a text field may name a key inside a list of rows (task-rows-measures)' (node)
 
 #### Scenario: A path into a field the collection does not project
 - GIVEN `textFields` ["secret.item"] and a collection that does not project `secret`
@@ -4778,7 +4765,6 @@ The overview's organisation card SHALL fill `{fact}` and `{fact|date}` placehold
 #### Scenario: Fenna's registration date
 - **WHEN** Fenna's account carries the fact registeredOn 2026-12-03 and the kvk site's note reads "Ingeschreven op {registeredOn|date}"
 - **THEN** the card closes with "Ingeschreven op 3 december 2026"
-- @e2e exclude covered by tests/organisation-card.spec.mjs 'mijn-kvk fills Je organisatie from the account claims, in Dutch' (node)
 
 #### Scenario: No such fact
 - **WHEN** the account carries no registeredOn
