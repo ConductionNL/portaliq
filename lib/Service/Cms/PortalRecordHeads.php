@@ -68,7 +68,25 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, translations?}]`.
+	 * The words of a head and their longest length: the meta line, the
+	 * intro, a fixed eyebrow over the title (board commonground/PtEnvironment:
+	 * "Omgeving en apps") and the trail's last crumb ("{identifier}").
+	 */
+	private const WORD_LENGTHS = [
+		'meta'         => self::META_LENGTH,
+		'intro'        => self::INTRO_LENGTH,
+		'eyebrow'      => self::META_LENGTH,
+		'trailCurrent' => self::META_LENGTH,
+	];
+
+	/**
+	 * A head is kept only when it draws at least one of these.
+	 */
+	private const DRAWN = ['badgeField', 'badgeFields', 'eyebrow', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back', 'hint'];
+
+	/**
+	 * The heads, well formed: `[{collection, app?, badgeField?, badgeFields?, badgeLabels?, moments?,
+	 * eyebrow?, meta?, intro?, valueLabels?, buttons?, back?, hint?, ...}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -116,7 +134,8 @@ class PortalRecordHeads {
 		$one     = array_merge(
 			$this->naming(head: $head, collection: $collection),
 			$this->words(words: $head),
-			(new PortalRecordHeadLinks())->project(head: $head)
+			(new PortalRecordHeadLinks())->project(head: $head),
+			(new PortalRecordHeadBadges())->project(head: $head)
 		);
 		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
 		if ($buttons !== []) {
@@ -129,12 +148,18 @@ class PortalRecordHeads {
 			$one['back'] = false;
 		}
 
+		// No 'Open a name' hint over the list where the board draws none
+		// (board conduction/PtTicket); only an explicit false says so.
+		if (($head['hint'] ?? true) === false) {
+			$one['hint'] = false;
+		}
+
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back']));
+		$shown = array_intersect_key($one, array_flip(self::DRAWN));
 		if ($shown === []) {
 			return null;
 		}
@@ -167,31 +192,24 @@ class PortalRecordHeads {
 	}//end naming()
 
 	/**
-	 * The words of a head or of one of its languages: `{meta?, intro?}`.
+	 * The words of a head or of one of its languages: `{meta?, intro?, eyebrow?, trailCurrent?, valueLabels?}`.
 	 *
 	 * @param array<string, mixed> $words The entry, or one language of it.
 	 *
-	 * @return array<string, string> The words that are set.
+	 * @return array<string, mixed> The words that are set.
 	 */
 	private function words(array $words): array {
-		$out   = [];
-		$meta  = $this->siteText->text(value: ($words['meta'] ?? ''), length: self::META_LENGTH);
-		$intro = $this->siteText->text(value: ($words['intro'] ?? ''), length: self::INTRO_LENGTH);
-		if ($meta !== '') {
-			$out['meta'] = $meta;
+		$out = [];
+		foreach (self::WORD_LENGTHS as $word => $length) {
+			$text = $this->siteText->text(value: ($words[$word] ?? ''), length: $length);
+			if ($text !== '') {
+				$out[$word] = $text;
+			}
 		}
 
-		if ($intro !== '') {
-			$out['intro'] = $intro;
-		}
-
-		// The trail's last crumb, filled from the record ("{identifier}").
-		$current = $this->siteText->text(value: ($words['trailCurrent'] ?? ''), length: self::META_LENGTH);
-		if ($current !== '') {
-			$out['trailCurrent'] = $current;
-		}
-
-		return $out;
+		// Words for stored values ("NL" reads "Nederland"), held to the
+		// same shape as a table block's.
+		return array_merge($out, (new PortalBlockLayoutValueLabels())->forEntry(entry: $words));
 	}//end words()
 
 	/**

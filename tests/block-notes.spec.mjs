@@ -524,11 +524,11 @@ test('an aside note keeps a public widget, by key and props', async () => {
 	assert.deepEqual(noteWidgetOf({ widget: { widgetKey: 'nlOwnChanges', props: [1] } }).props, {})
 })
 
-test('mijn-commonground puts the environment state beside the tickets', () => {
+test('mijn-commonground puts the environment state under the tickets', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
 	const note = site.portal.blockNotes.find((one) => one.title === 'Storingen en onderhoud')
 	assert.ok(note, 'the note is configured')
-	assert.equal(note.place, 'aside')
+	assert.equal(note.place, 'foot')
 	assert.equal(note.collection, 'clientRequests')
 	assert.equal(note.widget[0].widgetKey, 'nlOwnHealth')
 	assert.equal(note.widget[0].props.summaryOnly, true)
@@ -551,8 +551,8 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	// One list of its own, and the two aside lists through their shared props.
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 1)
+	// A free widget and one list of its own, and the two aside lists through their shared props.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 2)
 	assert.equal((page.match(/v-bind="asideListProps"/g) || []).length, 2)
 	assert.match(page, /mijn: this\.mijnContext/)
 	// The row-action dialog under a block takes one set of props, whichever block it sits under.

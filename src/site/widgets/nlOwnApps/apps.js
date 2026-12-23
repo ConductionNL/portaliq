@@ -11,6 +11,8 @@
 // and a `usage` note. The rows come from the shell's subject-scoped read
 // only (REQ-CES-001).
 
+import { authoredLink } from '../../components/mijn/links.js'
+
 /**
  * The installed apps of one environment: the row the route names, else the
  * first row's. A route naming an environment that is not the visitor's
@@ -170,4 +172,107 @@ function versionState(version, tr) {
 		return { state: tr('Up to date'), tone: 'success' }
 	}
 	return { state: '', tone: 'neutral' }
+}
+
+/**
+ * The line under the card's heading (board conduction/PtHome
+ * "zuiddrecht.conduction.cloud · Nextcloud 31.0.4 · 212 gebruikers"): the
+ * placement's template in the page language (`{nl, en}` or one text), its
+ * `{field}` places filled from the environment row; a part whose field is
+ * empty is left out with its separator.
+ *
+ * @param {Array<object>|null} rows The visitor's environment rows.
+ * @param {{lede: unknown, routeParam: string, language: string}} ask The template, the environment the route names and the page language.
+ * @return {string} The line, or ''.
+ * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+ */
+export function environmentLede(rows, ask) {
+	const template = textOf(ask.lede, ask.language)
+	const row = Array.isArray(rows) ? environmentRow(rows, ask.routeParam) : null
+	if (template === '' || !row) {
+		return ''
+	}
+	return template
+		.split(' · ')
+		.map((part) => filledPart(part, row))
+		.filter((part) => part !== '')
+		.join(' · ')
+}
+
+/**
+ * One part of the line with its places filled, or '' when a place is empty.
+ *
+ * @param {string} part The part.
+ * @param {object} row The environment row.
+ * @return {string} The filled part.
+ */
+function filledPart(part, row) {
+	let empty = false
+	const filled = part.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, field) => {
+		const value = row[field]
+		if (typeof value !== 'string' && typeof value !== 'number') {
+			empty = true
+			return ''
+		}
+		const text = String(value).trim()
+		empty = empty || text === ''
+		return text
+	})
+	return empty ? '' : filled.trim()
+}
+
+/**
+ * The card's link beside the heading (`link: {label, labels?, href}`, board
+ * conduction/PtHome "Alles over je omgeving"), in the page language; null
+ * without a label or a path in the site.
+ *
+ * @param {unknown} link The placement's link.
+ * @param {string} language The page language.
+ * @return {{label: string, href: string, route: string}|null} The link.
+ * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+ */
+export function cardLink(link, language) {
+	if (!link || typeof link !== 'object') {
+		return null
+	}
+	const label = textOf(link.labels?.[language] || link.label, language)
+	const raw = typeof link.href === 'string' ? link.href.trim() : ''
+	const address = /^\/(?!\/)\S*$/.test(raw) ? authoredLink(raw) : null
+	return label !== '' && address ? { label, ...address } : null
+}
+
+/**
+ * The mark of an app: its first two letters, the first upper case.
+ *
+ * @param {string} name The app's name.
+ * @return {string} The mark.
+ * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+ */
+export function appMark(name) {
+	const letters = String(name || '').replace(/[^\p{L}\p{N}]/gu, '')
+	return letters.slice(0, 1).toUpperCase() + letters.slice(1, 2).toLowerCase()
+}
+
+/**
+ * A text in the page language from `{nl, en}` or a plain text.
+ *
+ * @param {unknown} value The authored text.
+ * @param {string} language The page language.
+ * @return {string} The text, or ''.
+ * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+ */
+export function localText(value, language) {
+	return textOf(value, language)
+}
+
+/**
+ * @param {unknown} value The authored text.
+ * @param {string} language The page language.
+ * @return {string} The text, or ''.
+ */
+function textOf(value, language) {
+	if (value && typeof value === 'object') {
+		return textOf(value[language] ?? value.nl, language)
+	}
+	return typeof value === 'string' ? value.trim() : ''
 }

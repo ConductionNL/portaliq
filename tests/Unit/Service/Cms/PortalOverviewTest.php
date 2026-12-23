@@ -64,6 +64,49 @@ class PortalOverviewTest extends TestCase {
 	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
 
 	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+	 */
+	public function testInboxKeepsAKnownDisplay(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox', 'display' => 'cards'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'inbox', 'display' => 'senders', 'place' => 'aside'],
+				['type' => 'inbox', 'display' => 'list'],
+				['type' => 'inbox'],
+			],
+			$blocks
+		);
+	}//end testInboxKeepsAKnownDisplay()
+
+	/**
+	 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+	 */
+	public function testCollectionKeepsAWellFormedHeadLink(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'headLink' => ['label' => ' Alle tickets ', 'page' => 'organisationRequests']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'a', 'headLink' => ['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'b', 'headLink' => ['label' => 'Kapot', 'page' => '../evil']],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'c', 'headLink' => ['label' => '', 'page' => 'x']],
+				['type' => 'inbox', 'headLink' => ['label' => 'Alle', 'page' => 'x']],
+			]
+		);
+
+		$this->assertSame(['label' => 'Alle tickets', 'page' => 'organisationRequests'], $blocks[0]['headLink']);
+		$this->assertSame(['label' => 'Elders', 'page' => 'x', 'app' => 'stackiq'], $blocks[1]['headLink']);
+		$this->assertArrayNotHasKey('headLink', $blocks[2]);
+		$this->assertArrayNotHasKey('headLink', $blocks[3]);
+		$this->assertArrayNotHasKey('headLink', $blocks[4]);
+	}//end testCollectionKeepsAWellFormedHeadLink()
+
+	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 */
 	public function testFiguresKeepTheirLabelEmptyValueAndSource(): void {
@@ -128,6 +171,27 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsAKnownDisplay()
 
 	/**
+	 * A greeting band keeps a known pattern (the hexagon raster of board conduction/PtHome); an unknown one, or a pattern on another block, is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testGreetingKeepsAKnownMotif(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'],
+				['type' => 'greeting', 'display' => 'band', 'motif' => 'stripes'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'motif' => 'hex-mesh'],
+			]
+		);
+
+		$this->assertSame(['type' => 'greeting', 'display' => 'band', 'motif' => 'hex-mesh'], $blocks[0]);
+		$this->assertSame(['type' => 'greeting', 'display' => 'band'], $blocks[1]);
+		$this->assertArrayNotHasKey('motif', $blocks[2]);
+	}//end testGreetingKeepsAKnownMotif()
+
+	/**
 	 * A greeting keeps the line over it and that line per language; a bad language code and an empty line are left out.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
@@ -162,7 +226,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testGreetingKeepsTheLineOverIt()
 
 	/**
-	 * A field figure keeps a known aggregate; decimals and suffix go with mean only.
+	 * A field figure keeps a known aggregate; decimals, prefix and suffix go with a number fold only.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
 	 *
@@ -176,7 +240,8 @@ class PortalOverviewTest extends TestCase {
 					'figures' => [
 						['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 7, 'suffix' => '%']],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'decimals' => 2, 'suffix' => 'x', 'where' => ['field' => 'status', 'in' => ['planned']]]],
-						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'aggregate' => 'sum']],
+						['label' => 'Facturen', 'source' => ['app' => 'shillinq', 'collection' => 'salesInvoices', 'field' => 'netAmount', 'aggregate' => 'sum', 'decimals' => 0, 'prefix' => '€ ', 'where' => ['field' => 'lifecycleState', 'in' => ['issued']]]],
+						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'aggregate' => 'total']],
 						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'aggregate' => 'mean']],
 					],
 				],
@@ -187,6 +252,7 @@ class PortalOverviewTest extends TestCase {
 			[
 				['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 3, 'suffix' => '%']],
 				['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'where' => ['field' => 'status', 'in' => ['planned']]]],
+				['label' => 'Facturen', 'source' => ['app' => 'shillinq', 'collection' => 'salesInvoices', 'field' => 'netAmount', 'aggregate' => 'sum', 'decimals' => 0, 'prefix' => '€ ', 'where' => ['field' => 'lifecycleState', 'in' => ['issued']]]],
 				['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f']],
 				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
 			],
@@ -423,6 +489,26 @@ class PortalOverviewTest extends TestCase {
 	}//end testAnOverviewThatIsNoListIsEmpty()
 
 	/**
+	 * A value with every map's keys sorted, lists kept in their order.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private function keySorted(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		$sorted = array_map(fn (mixed $item): mixed => $this->keySorted(value: $item), $value);
+		if (array_is_list($sorted) === false) {
+			ksort($sorted);
+		}
+
+		return $sorted;
+	}//end keySorted()
+
+	/**
 	 * The client portals declare their boards' overviews (PtHome, PtStart): every block and
 	 * every figure reaches the site as written, so nothing in the site files is silently dropped.
 	 *
@@ -433,11 +519,11 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'detail', 'collection', 'collection', 'inbox', 'widget'],
+				['greeting', 'figures', 'widget', 'collection', 'widget', 'inbox', 'widget'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'widget', 'collection', 'widget', 'widget', 'widget'],
+				['greeting', 'figures', 'collection', 'widget', 'collection', 'widget', 'widget', 'widget', 'widget'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];
@@ -446,7 +532,8 @@ class PortalOverviewTest extends TestCase {
 			$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
 			$blocks = (new PortalOverview())->project(overview: $raw);
 
-			$this->assertSame(expected: $raw, actual: $blocks, message: $site.': the projection keeps the overview whole');
+			// Whole, not in the same key order: the projection writes a figure's keys in its own order.
+			$this->assertSame(expected: $this->keySorted(value: $raw), actual: $this->keySorted(value: $blocks), message: $site.': the projection keeps the overview whole');
 			$this->assertSame(expected: $types, actual: array_column(array: $blocks, column_key: 'type'), message: $site);
 			$figureLabels = array_column(array: $blocks[1]['figures'], column_key: 'label');
 			$this->assertSame(expected: $labels, actual: $figureLabels, message: $site);
@@ -456,12 +543,48 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+
+	/**
+	 * Board commonground/PtStart: health, usage and open tickets in the main column; the next
+	 * update, the apps, the contract and the contact person in the side column.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+	 *
+	 * @return void
+	 */
+	public function testMijnCommongroundPlacesItsCardsInTwoColumns(): void {
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+		$blocks = (new PortalOverview())->project(overview: $raw);
+
+		$places = [];
+		foreach ($blocks as $block) {
+			$name     = ($block['widget']['widgetKey'] ?? ($block['collection'] ?? $block['type']));
+			$places[] = $name.'@'.($block['place'] ?? '');
+		}
+
+		$this->assertSame(
+			expected: [
+				'greeting@',
+				'figures@top',
+				'clientEnvironmentChecks@main',
+				'nlOwnUsage@main',
+				'clientRequests@main',
+				'nlOwnMaintenance@aside',
+				'nlOwnApps@aside',
+				'nlOwnFacts@aside',
+				'nlOwnPeople@aside',
+			],
+			actual: $places
+		);
+	}//end testMijnCommongroundPlacesItsCardsInTwoColumns()
 	/**
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
 	 *
 	 * @return void
 	 */
 	public function testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps(): void {
+		// A map prop keeps its plain values and one level of words; deeper maps are dropped.
 		$blocks = (new PortalOverview())->project(
 			overview: [
 				[
@@ -469,7 +592,13 @@ class PortalOverviewTest extends TestCase {
 					'place'  => 'main',
 					'widget' => [
 						'widgetKey' => 'nlOwnUsage',
-						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq', 'bad key' => 'x', 'nested' => ['a' => 'b']],
+						'props'     => [
+							'label'   => 'Opslag en gebruikers',
+							'app'     => 'stackiq',
+							'bad key' => 'x',
+							'link'    => ['label' => 'Alles', 'labels' => ['en' => 'All', 'deep' => ['x']], 'href' => '/mijn', 'bad key' => 'x'],
+							'deep'    => ['a' => ['b' => ['c' => 'd']]],
+						],
 					],
 				],
 				['type' => 'widget'],
@@ -485,11 +614,31 @@ class PortalOverviewTest extends TestCase {
 					'place'  => 'main',
 					'widget' => [
 						'widgetKey' => 'nlOwnUsage',
-						'props'     => ['label' => 'Opslag en gebruikers', 'app' => 'stackiq'],
+						'props'     => [
+							'label' => 'Opslag en gebruikers',
+							'app'   => 'stackiq',
+							'link'  => ['label' => 'Alles', 'labels' => ['en' => 'All'], 'href' => '/mijn'],
+						],
 					],
 				],
 			],
 			actual: $blocks
 		);
 	}//end testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps()
+
+	/**
+	 * A block keeps the sentence it says without rows, per language.
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+	 *
+	 * @return void
+	 */
+	public function testABlockKeepsItsEmptySentence(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'empty' => ' Je hebt geen open tickets. ', 'empties' => ['en' => 'You have no open tickets.']]]
+		);
+
+		$this->assertSame('Je hebt geen open tickets.', $blocks[0]['empty']);
+		$this->assertSame(['en' => 'You have no open tickets.'], $blocks[0]['empties']);
+	}//end testABlockKeepsItsEmptySentence()
 }//end class

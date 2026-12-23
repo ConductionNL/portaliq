@@ -23,6 +23,7 @@ SHALL be no default, first or fallback portal.
 - **GIVEN** a request whose host matches no portal
 - **THEN** the response is 404
 - **AND** no portal's name, theme, logo or content appears in it
+- @e2e exclude covered by PortalResolverTest::testAnUnknownHostDoesNotFallBackToAnySite and ContentControllerTest::testAnUnresolvedSiteIsNotFound (phpunit)
 
 #### Scenario: A client-supplied host header does not select a portal
 
@@ -30,6 +31,7 @@ SHALL be no default, first or fallback portal.
   while the trusted proxy reports the real one
 - **WHEN** the portal is resolved
 - **THEN** the trusted value decides
+- @e2e exclude covered by PortalResolverTest::testAForgedHostHeaderSelectsNoDomainAndNoPortal (phpunit)
 
 #### Scenario: Two portals on one installation stay separate
 
@@ -37,6 +39,7 @@ SHALL be no default, first or fallback portal.
 - **WHEN** each domain is requested
 - **THEN** each returns its own page, and neither page is reachable from the
   other's domain by any request parameter
+- @e2e exclude covered by PortalResolverTest::testEachHostResolvesToItsOwnSite (phpunit)
 
 ### Requirement: A custom domain MUST be verified before it serves
 
@@ -50,6 +53,7 @@ be re-checked periodically, and a removed record SHALL eventually unbind.
 - **GIVEN** a domain resolving to Portaliq with no verification record
 - **WHEN** it is requested
 - **THEN** it returns 404
+- @e2e exclude covered by PortalResolverTest::testAnUnverifiedDomainDoesNotResolve (phpunit)
 
 #### Scenario: Verification succeeds when the record is present
 
@@ -58,12 +62,14 @@ be re-checked periodically, and a removed record SHALL eventually unbind.
 - **THEN** the domain becomes active
 - **AND** this positive case is tested alongside the negative one, so a
   permanently-failing verifier cannot pass for a working one
+- @e2e exclude covered by PortalResolverTest::testAVerifiedHostResolves (phpunit)
 
 #### Scenario: A tenant cannot bind a domain it does not control
 
 - **GIVEN** a portal adding a domain owned by someone else
 - **WHEN** verification runs
 - **THEN** it fails and the binding stays inactive
+- @e2e exclude covered by PortalDomainVerifierTest::testAnotherPortalsTokenDoesNotVerify and PortalDomainVerifierTest::testADomainTheyDoNotListOrABadSlugIsRefused (phpunit)
 
 ### Requirement: Presentation MUST resolve per portal at runtime
 
@@ -86,6 +92,7 @@ runtime configuration. A hard-coded default SHALL NOT be served.
 - **THEN** the theme is not reported as resolved and the page renders with its
   own defaults, never in another portal's brand (as decided in
   `portaliq-cms`, "A portal's theme MUST change what a visitor sees")
+- @e2e exclude covered by PortalRuntimeConfigResolverTest::testAnUnresolvableThemeIsNotReportedAsResolved (phpunit)
 
 ### Requirement: Each portal MUST declare its authentication, failing closed
 
@@ -106,12 +113,14 @@ configuration SHALL fail closed to `public` read-only.
 - **GIVEN** a portal configured with one OIDC provider
 - **WHEN** an assertion from a different provider is presented
 - **THEN** it is refused
+- @e2e exclude covered by SessionControllerTest::testOidcCallbackAcceptsOnlyTheProviderTheStartPortalNames (phpunit)
 
 #### Scenario: A government mode enforces its trust level
 
 - **GIVEN** a portal declaring `minTrust: substantial`
 - **WHEN** a session below that level is presented
 - **THEN** the protected surface is refused
+- @e2e exclude covered by ContentControllerTest::testASessionBelowTheTrustFloorIsRefusedAsForbidden (phpunit)
 
 ### Requirement: A session MUST be scoped to the portal that minted it
 
@@ -125,6 +134,17 @@ A session SHALL be valid only on the portal that issued it.
 - **AND** the refusal is indistinguishable from an invalid session — it does
   not reveal that the session is valid elsewhere
 
+#### Scenario: Two portals on one host do not share a session
+
+- **GIVEN** two portals served from one host that resolves to neither, told
+  apart by `?portal=<slug>`, and a browser tab holding a session minted for
+  portal A
+- **WHEN** a page of portal B reads with that session and names portal B (the
+  `X-Portaliq-Portal` header or `?portal=`)
+- **THEN** the session is not accepted
+- **AND** a request that names portal A, or names no portal, keeps the session
+  as before
+
 ### Requirement: Frame-ancestors MUST be derived per portal
 
 The portal's `Content-Security-Policy: frame-ancestors` SHALL be built from the
@@ -135,6 +155,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** a portal declaring no permitted embedders
 - **WHEN** its page is served
 - **THEN** `frame-ancestors` permits none
+- @e2e exclude covered by PortalPageControllerTest::testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin and PortalRuntimeConfigResolverTest::testAMalformedFrameAncestorsListFailsClosed (phpunit)
 
 #### Scenario: A declared embedder is permitted, and only that one
 
@@ -147,6 +168,7 @@ serving portal's configuration. A wildcard SHALL NOT be emitted.
 - **GIVEN** any served portal response
 - **WHEN** its headers are inspected
 - **THEN** `frame-ancestors` is never `*`
+- @e2e exclude covered by PortalPageControllerTest::testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin and PortalEmbedControllerTest::testTheFrameAncestorsComeFromThisFormsOwnList (phpunit)
 
 ### Requirement: A contribution MUST target a portal without changing the contract
 

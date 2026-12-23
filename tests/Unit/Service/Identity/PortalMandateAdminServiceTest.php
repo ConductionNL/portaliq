@@ -244,6 +244,8 @@ class PortalMandateAdminServiceTest extends TestCase {
 			$this->assertSame([], $this->schemaProblems('portalMandate', $row), 'a stored mandate');
 		}
 
+		$this->assertContains('kvk:87654321', array_column($this->storedRows('portalMandate'), 'onBehalfOf'), 'a grant writes the typed form');
+
 		$held = $service->held(['subject:tom'], 'gemeente-x', $this->now());
 		$this->assertSame(['kvk:12345678' => 'party', 'kvk:87654321' => 'organisation'], array_column($held, 'givenBy', 'onBehalfOf'));
 		$this->assertSame('2026-10-02T10:00:00+02:00', $held[0]['grantedAt']);

@@ -24,6 +24,7 @@ Portaliq SHALL register every block type a contribution page may hold in the sha
 - **GIVEN** the block type list of the `portalPage` schema
 - **WHEN** the unit suite runs
 - **THEN** each type has a registered `mijn` widget with a form, and a missing one fails the test naming it
+- @e2e exclude covered by tests/mijn-block-widgets.spec.mjs 'every block type of the portalPage schema has a mijn widget with a form' (node) and tests/mijn-block-widgets.spec.mjs 'a type nobody described is reported by name' (node)
 
 ### Requirement: A Mijn page's grid MUST be stored in its own object (REQ-MPG-002)
 
@@ -52,11 +53,13 @@ A contribution page without a published `portalPageGrid` SHALL render through `p
 - **GIVEN** a published grid that places the steps block 8 columns wide and the documents block 4 columns wide beside it
 - **WHEN** a resident opens that page
 - **THEN** the steps and the documents stand side by side in those columns, and no GridStack code was loaded
+- @e2e exclude covered by PortalPageGridsTest::testAConvertedPageCarriesItsPublishedGridAndNeverTheDraft (phpunit)
 
 #### Scenario: A draft is never served
 - **GIVEN** a page whose grid has a draft that moves the inbox to the top
 - **WHEN** a resident opens the page
 - **THEN** the inbox stands where the published grid puts it, and the answer of the portal API holds no draft
+- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 ### Requirement: A grid MUST arrange only the blocks the contribution offers (REQ-MPG-004)
 
@@ -66,6 +69,7 @@ Before answering, the server SHALL drop every grid widget whose `block` the norm
 - **GIVEN** a grid on dossiq's Mijn zaken page that names a shillinq collection
 - **WHEN** a resident opens the page
 - **THEN** that widget renders nothing and no shillinq data is read for it
+- @e2e exclude covered by PortalPageGridsTest::testABlockOfAnotherAppIsDropped (phpunit)
 
 #### Scenario: A block the app adds later still shows
 - **GIVEN** a converted page, and dossiq then adds a timeline block to it
@@ -86,6 +90,7 @@ The first time an editor opens a contribution page in edit mode, the editor SHAL
 - **WHEN** an editor opens it in edit mode for the first time
 - **THEN** the draft places the greeting across 12 columns at the top, the tasks and the cases below it across 12 columns, the details 8 columns wide from column 0, and the organisation card 4 columns wide from column 8 beside the details
 - **AND** the cases' strip reads "Mijn zaken (dossiq) · was: hoofd, 2"
+- @e2e exclude covered by tests/mijn-first-grid.spec.mjs 'the first grid follows blockLayout: top, main stacked, aside beside the last main' (node)
 
 #### Scenario: A hidden block can be brought back
 - **GIVEN** a page whose `blockLayout` hides the messages block
@@ -122,6 +127,7 @@ On a contribution page, the buildiq square SHALL stand in the header's utility r
 - **GIVEN** an editor who loaded a Mijn page's grid at `updated` 10:00
 - **WHEN** another editor publishes it at 10:05 and the first then saves a draft
 - **THEN** no write is sent and the editor sees that the page was changed by someone else
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'someone else saved first: no write is sent and the editor says so' (node)
 
 ### Requirement: Writes to a Mijn page's grid MUST be governed by the editor groups (REQ-MPG-007)
 
@@ -131,6 +137,7 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
 - **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules name `portaliq-medewerkers` and `redactie`
+- @e2e exclude covered by PageEditorServiceTest::testTheEditorGroupsReachTheMijnPageGrid (phpunit)
 
 #### Scenario: An editor outside the staff group saves and restores the grid
 - **GIVEN** a user in the editor group `redactie` who is not in `portaliq-medewerkers` and not an administrator
@@ -156,6 +163,7 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** a resident with a portal session
 - **WHEN** they request a `portalPageGrid` object from OpenRegister's object API
 - **THEN** the request is refused
+- @e2e exclude covered by PortalPageGridsTest::testAResidentCannotReadAGridDirectly (phpunit)
 
 ### Requirement: A Mijn page MUST hold at most one grid (REQ-MPG-010)
 
@@ -165,6 +173,7 @@ A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be
 - **GIVEN** a Mijn page of dossiq on the portal `zuidwaard` whose `portalPageGrid` is stored
 - **WHEN** a page editor whose edit mode opened the page as unconverted saves, and the save creates a `portalPageGrid` for `zuidwaard`, `dossiq` and that page
 - **THEN** OpenRegister refuses the write, the stored grid is unchanged and still the only one, and the editor reads "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout." with the reload offered
+- @e2e exclude covered by PortalPageGridsTest::testASecondGridForTheSamePageIsRefusedAtTheWrite (phpunit)
 
 #### Scenario: A grid created meanwhile is a conflict before any write
 - **GIVEN** an editor who opened a Mijn page while it had no grid
@@ -179,11 +188,13 @@ The edit mode SHALL offer as preview accounts only the portal accounts the porta
 - **GIVEN** a portal whose example set holds Sanne and Henk, and whose `previewAccounts` lists Fenna Roelofs
 - **WHEN** an editor opens the preview account list in edit mode
 - **THEN** it lists Sanne, Henk and Fenna Roelofs with their roles, and no other account
+- @e2e exclude covered by PreviewAccountsTest::testOnlyOfferedAccountsAreListed (phpunit)
 
 #### Scenario: Another account is refused
 - **GIVEN** a resident account not offered for preview
 - **WHEN** an editor's edit mode asks to preview as that account
 - **THEN** the server refuses with the answer it gives for an unknown account, and reads nothing
+- @e2e exclude covered by CmsPreviewControllerTest::testAnAccountNotOfferedIsRefusedLikeAnUnknownOne (phpunit)
 
 #### Scenario: A preview changes nothing
 - **GIVEN** an editor previewing as Fenna Roelofs, whose inbox holds an unread message

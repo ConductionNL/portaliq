@@ -22,23 +22,30 @@
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
 		     title is a heading there (a-portal-lays-out-contributed-blocks). -->
-		<component
-			:is="aside ? `h${level}` : 'p'"
-			v-if="note.title"
-			class="pq-block-note__title"
-			:class="{
-				'utrecht-heading-3': aside,
-				'pq-block-note__title--icon': iconPath !== '',
-			}">
-			<!-- An optional icon before the title, by its Material Design
+		<!-- The title, and beside it a chip read from the visitor's own row
+		     when the note names one; without a chip the row adds no box. -->
+		<div
+			class="pq-block-note__head"
+			:class="{ 'pq-block-note__head--chip': Boolean(note.chip) }">
+			<component
+				:is="aside ? `h${level}` : 'p'"
+				v-if="note.title"
+				class="pq-block-note__title"
+				:class="{
+					'utrecht-heading-3': aside,
+					'pq-block-note__title--icon': iconPath !== '',
+				}">
+				<!-- An optional icon before the title, by its Material Design
 			     Icons name; decorative, the title carries the meaning. -->
-			<PathGlyph
-				v-if="iconPath"
-				class="pq-block-note__icon"
-				data-testid="mijn-block-note-icon"
-				:d="iconPath" />
-			{{ note.title }}
-		</component>
+				<PathGlyph
+					v-if="iconPath"
+					class="pq-block-note__icon"
+					data-testid="mijn-block-note-icon"
+					:d="iconPath" />
+				{{ note.title }}
+			</component>
+			<NoteChip v-if="note.chip" :chip="note.chip" :mijn="mijn" />
+		</div>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
 		     with its own short line under it ("uiterlijk 30 december"). -->
 		<p
@@ -100,6 +107,16 @@
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
+				<!-- The share done in time as a bar (board conduction/PtTickets
+				     "Je afspraken"); only a meter that reads as a percentage. -->
+				<span
+					v-if="meterOf(row) !== null"
+					class="pq-block-note__row-meter"
+					role="img"
+					:aria-label="row.meter"
+					data-testid="mijn-block-note-row-meter"
+					><span :style="{ width: `${meterOf(row)}%` }"
+				/></span>
 				<small
 					v-if="row.note"
 					class="pq-block-note__row-note"
@@ -183,10 +200,11 @@
 
 <script>
 import PathGlyph from '../PathGlyph.vue'
+import NoteChip from './NoteChip.vue'
 import NoteInlineParts from './NoteInlineParts.vue'
 import icons from '../../lib/menuIcons.js'
 import { takePlainClick } from '../../lib/plainClick.js'
-import { lineParts } from './blockNotes.js'
+import { lineParts, meterPercent } from './blockNotes.js'
 import { siteHref } from './siteHref.js'
 
 /**
@@ -195,7 +213,7 @@ import { siteHref } from './siteHref.js'
 export default {
 	name: 'BlockNote',
 
-	components: { PathGlyph, NoteInlineParts },
+	components: { PathGlyph, NoteChip, NoteInlineParts },
 
 	props: {
 		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */
@@ -206,6 +224,8 @@ export default {
 		level: { type: Number, default: 2 },
 		/** The calls to action the page can open now: a line's `action:` link to another reads as its words. */
 		actions: { type: Array, default: () => [] },
+		/** The shell's signed-in data, for a chip read from the visitor's own row. */
+		mijn: { type: Object, default: null },
 	},
 
 	emits: ['navigate', 'action'],
@@ -244,6 +264,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A row's meter as a percentage, or null: no bar.
+		 *
+		 * @param {{meter?: string}} row The row.
+		 * @return {number|null} The percentage.
+		 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+		 */
+		meterOf(row) {
+			return meterPercent(row.meter)
+		},
+
 		/**
 		 * A plain click on the link stays in the site.
 		 *
@@ -284,6 +315,39 @@ export default {
 	font-weight: 700;
 }
 
+/* Without a chip the head row is no box of its own, so the note lays out as
+   before; with one the title and the chip share a line (aside-note-chip). */
+.pq-block-note__head {
+	display: contents;
+}
+
+.pq-block-note__head--chip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-block-note__chip {
+	flex: none;
+	padding-block: 0.125rem;
+	padding-inline: 0.5rem;
+	border-radius: var(--nldesign-website-note-chip-radius, 999px);
+	background: var(
+		--nldesign-website-note-chip-background,
+		var(
+			--nldesign-color-primary-light,
+			color-mix(in srgb, currentColor 10%, transparent)
+		)
+	);
+	color: var(--nldesign-website-note-chip-color, inherit);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
 /* A title with an icon: the icon in the title's colour, before it. Size and
    gap are tokens (aside-note-icon). */
 .pq-block-note__title--icon {
@@ -311,14 +375,44 @@ export default {
 	font-weight: 600;
 }
 
+/* Terms stand in one column unless a set names more (board
+   conduction/PtTickets "Deze maand": two by two, each figure behind a rule
+   in the primary colour, its label small mono capitals). Every look is a
+   token (account-aside-terms-*); unset, the plain list as before. */
 .pq-block-note__terms {
 	display: grid;
-	gap: 0.75rem;
+	grid-template-columns: repeat(
+		var(--nldesign-website-account-aside-terms-columns, 1),
+		minmax(0, 1fr)
+	);
+	gap: var(--nldesign-website-account-aside-terms-gap, 0.75rem);
 	margin: 0;
 }
 
+.pq-block-note__term {
+	padding-inline-start: var(--nldesign-website-account-aside-terms-rule-gap, 0);
+	border-inline-start: var(--nldesign-website-account-aside-terms-rule-width, 0)
+		solid
+		var(
+			--nldesign-website-account-aside-terms-rule-color,
+			var(--nldesign-color-primary, currentColor)
+		);
+}
+
 .pq-block-note__term dt {
-	font-size: 0.875rem;
+	font-family: var(
+		--nldesign-website-account-aside-terms-label-font-family,
+		inherit
+	);
+	font-size: var(--nldesign-website-account-aside-terms-label-font-size, 0.875rem);
+	letter-spacing: var(
+		--nldesign-website-account-aside-terms-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-aside-terms-label-text-transform,
+		none
+	);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
@@ -327,6 +421,7 @@ export default {
 
 .pq-block-note__term dd {
 	margin: 0;
+	font-size: var(--nldesign-website-account-aside-terms-value-font-size, inherit);
 	font-weight: 600;
 }
 
@@ -383,7 +478,41 @@ export default {
 
 .pq-block-note__rows li {
 	display: grid;
-	gap: 0.125rem;
+	grid-template-columns: var(--nldesign-website-note-row-columns, 1fr);
+	align-items: baseline;
+	gap: 0.125rem 0.5rem;
+}
+
+/* With two columns (board conduction/PtTickets "Je afspraken") the head and
+   its term share a line, the term at the end; the bar and the line under
+   them span the row. */
+.pq-block-note__rows li > span:not(.pq-block-note__row-meter) {
+	justify-self: var(--nldesign-website-note-row-sub-justify, start);
+	font-family: var(--nldesign-website-note-row-sub-font-family, inherit);
+}
+
+.pq-block-note__rows li > .pq-block-note__row-meter,
+.pq-block-note__rows li > .pq-block-note__row-note {
+	grid-column: 1 / -1;
+}
+
+/* A row's meter: a thin track with the share done in time (board
+   conduction/PtTickets "Je afspraken", 6px, cobalt on cobalt-100). */
+.pq-block-note__row-meter {
+	display: flex;
+	height: var(--nldesign-website-note-row-meter-height, 6px);
+	margin-block: 0.25rem 0.125rem;
+	background: var(
+		--nldesign-website-note-row-meter-track,
+		var(--nldesign-color-border-subtle, #dce3f0)
+	);
+}
+
+.pq-block-note__row-meter > span {
+	background: var(
+		--nldesign-website-note-row-meter-fill,
+		var(--nldesign-color-primary, currentColor)
+	);
 }
 
 /* A row's line under its head ("Gemiddeld 1u 40 deze maand"), small and
@@ -508,13 +637,16 @@ export default {
    --nldesign-website-note-aside-border-width, the edge in the panel colour. */
 .pq-block-note--aside {
 	margin: 0;
-	gap: 0.75rem;
-	padding: 1.5rem;
+	/* A set may close the card up (board commonground/PtTickets: the three
+	   cards under the ticket box). */
+	gap: var(--nldesign-website-note-aside-gap, 0.75rem);
+	padding: var(--nldesign-website-note-aside-padding, 1.5rem);
 	border: var(--nldesign-website-note-aside-border-width, 0) solid
 		var(
 			--nldesign-website-account-panel-border-color,
 			var(--utrecht-color-grey-90, #e6e6e6)
 		);
+	border-radius: var(--nldesign-website-note-aside-border-radius, 0);
 	background: var(
 		--nldesign-website-note-aside-background,
 		var(
@@ -524,9 +656,45 @@ export default {
 	);
 }
 
+/* The side note's title at the card's own size (boards conduction/PtTickets,
+   PtEnvironment and commonground/PtInvoices: 16/19.2), where the aside draws
+   a page heading-3. Unset, it reads what the utrecht class reads. */
+.pq-block-note--aside .pq-block-note__title.utrecht-heading-3 {
+	font-size: var(
+		--nldesign-website-note-aside-title-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-note-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-block-note--aside .pq-block-note__text {
-	font-size: inherit;
+	font-size: var(--nldesign-website-note-aside-text-font-size, inherit);
 	color: inherit;
+}
+
+/* `tone: tint` in the side column of any page (board commonground/PtInvoices
+   "Factuuradres": a pale yellow card): the set's tint as ground and edge,
+   --nldesign-website-note-tint-background, else the aside tint a record page
+   uses, else the subtle ground. On a record page site-theme.css keeps its own
+   rule (note-tint-tone). */
+.pq-block-note--aside.pq-block-note--tint {
+	border-color: var(
+		--nldesign-website-note-tint-background,
+		var(--nldesign-website-account-aside-tint, transparent)
+	);
+	background: var(
+		--nldesign-website-note-tint-background,
+		var(
+			--nldesign-website-account-aside-tint,
+			var(
+				--nldesign-color-background-subtle,
+				color-mix(in srgb, currentColor 5%, transparent)
+			)
+		)
+	);
 }
 
 /* `tone: inverse` (board conduction/PtTickets "Storing? Bel direct."): a card

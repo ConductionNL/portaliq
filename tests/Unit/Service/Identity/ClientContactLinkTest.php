@@ -72,6 +72,7 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertNotNull(actual: $config);
 		$this->assertSame(expected: '', actual: $config->clientSchema);
 		$this->assertSame(expected: 'name', actual: $config->nameField);
+		$this->assertSame(expected: '', actual: $config->sinceField);
 	}//end testAConfigNeedsEveryRequiredNameAndKeepsTheOptionalOnes()
 
 	public function testOneContactWithAClientStampsTheClientClaims(): void {
@@ -85,7 +86,7 @@ class ClientContactLinkTest extends TestCase {
 
 		$this->assertSame(expected: 'pipelinq', actual: $writes[0]['app']);
 		$this->assertSame(
-			expected: ['contactId' => 'contact-7', 'clientId' => 'client-zuiddrecht', 'clientOrganisation' => 'client-zuiddrecht', 'organisationName' => null],
+			expected: ['contactId' => 'contact-7', 'clientId' => 'client-zuiddrecht', 'clientOrganisation' => 'client-zuiddrecht', 'organisationName' => null, 'clientSince' => null],
 			actual: $writes[0]['values']
 		);
 		$this->assertSame(
@@ -113,6 +114,63 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertSame(expected: 'client-zuiddrecht', actual: $claims['clientId']);
 		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $claims['organisationName']);
 	}//end testTheClientNameIsReadWhenTheClientSchemaIsNamed()
+
+	/**
+	 * @dataProvider sinceValues
+	 */
+	public function testTheClientSinceYearIsReadFromTheNamedField(mixed $value, ?string $expected): void {
+		$portal = self::PORTAL;
+		$portal['clientLink']['clientSchema'] = 'client';
+		$portal['clientLink']['sinceField']   = 'customerSince';
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht'],
+		]);
+		$entity = new class($value) {
+			public function __construct(private readonly mixed $value) {
+			}
+
+			public function getObject(): array {
+				return ['name' => 'Gemeente Zuiddrecht', 'customerSince' => $this->value];
+			}
+		};
+		$link = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->recordsAnswering(entity: $entity), logger: new NullLogger());
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: $portal), account: self::ACCOUNT);
+
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $claims['organisationName']);
+		$this->assertSame(expected: $expected, actual: $claims['clientSince']);
+	}//end testTheClientSinceYearIsReadFromTheNamedField()
+
+	public static function sinceValues(): array {
+		return [
+			'a year'          => ['2024', '2024'],
+			'a year number'   => [2024, '2024'],
+			'a date'          => ['2024-03-01', '2024'],
+			'a date and time' => ['2024-03-01T09:00:00+01:00', '2024'],
+			'no year'         => ['sinds kort', null],
+			'a longer number' => ['202401', null],
+			'empty'           => ['', null],
+			'absent'          => [null, null],
+		];
+	}//end sinceValues()
+
+	public function testNoSinceFieldLeavesTheClientSinceOut(): void {
+		$portal = self::PORTAL;
+		$portal['clientLink']['clientSchema'] = 'client';
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht'],
+		]);
+		$entity = new class {
+			public function getObject(): array {
+				return ['name' => 'Gemeente Zuiddrecht', 'customerSince' => '2024'];
+			}
+		};
+		$link = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->recordsAnswering(entity: $entity), logger: new NullLogger());
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: $portal), account: self::ACCOUNT);
+
+		$this->assertNull(actual: $claims['clientSince']);
+	}//end testNoSinceFieldLeavesTheClientSinceOut()
 
 	public function testAnUnverifiedAddressLinksNothingAndIsNotEvenLookedUp(): void {
 		$reader = $this->createMock(ScopedCollectionReaderInterface::class);

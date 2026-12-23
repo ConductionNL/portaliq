@@ -5,7 +5,9 @@
 A portal's site definition MAY declare `overview`: an ordered list of blocks, each naming the app
 and the collection it reads. When it is present, `/mijn` MUST render those blocks, in that order,
 instead of the overview composed from contributed home pages. When it is absent, `/mijn` MUST stay
-as it is. A block whose app does not contribute to the portal MUST NOT show.
+as it is. A block whose app does not contribute to the portal MUST NOT show, unless the block wrote
+its own empty sentence (`empty` or `empties`): then it MUST show as its card with its heading and
+that sentence in the page language, so the overview keeps the board's frame before there is data.
 
 #### Scenario: The client portal opens on its declared overview
 
@@ -21,6 +23,15 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 - **AND** shillinq does not contribute to the portal
 - **WHEN** the overview renders
 - **THEN** that block does not show and the others do
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a declared overview keeps its order and drops an app that does not contribute' (node)
+
+#### Scenario: A block that wrote its empty sentence keeps its card
+
+- **GIVEN** the declared overview names stackiq's `clientEnvironments` under "Je omgeving" with the
+  empty sentence "Je omgeving staat hier zodra we die voor je hebben ingericht."
+- **AND** stackiq does not contribute to the portal yet
+- **WHEN** the overview renders
+- **THEN** the "Je omgeving" card shows with that sentence, not a bare "Geen items."
 
 ### Requirement: A declared overview may place blocks in a side column
 
@@ -47,6 +58,7 @@ the portal's order, as before.
 - **GIVEN** the portal mijn-commonground places no block in `aside`
 - **WHEN** the overview renders
 - **THEN** its blocks stand one under the other in the portal's order
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a declared overview without an aside block stays one flow in its order' (node)
 
 ### Requirement: A figures block shows key figures and a calm empty value
 
@@ -68,6 +80,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **GIVEN** the figure "Uptime" names no collection and the empty value "Nog niet gemeten"
 - **WHEN** the overview renders
 - **THEN** the figure shows "Nog niet gemeten"
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure without a source shows the empty value' (node)
 
 #### Scenario: An empty figure does not repeat itself
 
@@ -75,6 +88,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** its source cannot be read
 - **WHEN** the overview renders
 - **THEN** the figure shows "Geen open facturen" with no note under it
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'an empty figure shows its own note or none, never the note of a value' (node)
 
 #### Scenario: A state only over a real value
 
@@ -82,6 +96,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **WHEN** no maintenance is planned
 - **THEN** the figure shows "Nog niet gepland" without a state
 - **AND** once a maintenance window is planned, it shows its date with "Gepland" beside the label
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a state chip stands only beside a real value, in the page language' (node)
 
 #### Scenario: The next update names its window
 
@@ -89,7 +104,19 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the soonest planned window is "Release 2026.12" on 18 December from 20:00 to 22:00
 - **WHEN** the overview renders
 - **THEN** the figure shows "18 dec" with "Release 2026.12, 20:00 tot 22:00" under it
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure note may be filled from the row its value comes from, never half' (node)
 - **AND** a planned window without an end shows "van je omgeving" instead
+
+#### Scenario: A figure adds up the open invoices
+
+- **GIVEN** the figure "Facturen" sums `netAmount` over the rows of `salesInvoices` whose
+  `lifecycleState` is issued, overdue or disputed, with the prefix "€ " (board conduction/PtHome)
+- **AND** the organisation has one issued invoice of 4840 and older ones that are paid
+- **WHEN** the overview renders in Dutch
+- **THEN** the figure shows "€ 4.840"
+- **AND** with no open invoice it shows its empty value "Geen open facturen", never "€ 0"
+
+@e2e exclude value folding is a plain function, covered by the node test tests/mijn-figures.spec.mjs ('a sum figure adds up ...') and PHPUnit PortalOverviewTest; a browser run needs shillinq invoices seeded (workspace-demo)
 
 #### Scenario: A figure counts open tickets
 
@@ -97,6 +124,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** three of the organisation's tickets are open
 - **WHEN** the overview renders
 - **THEN** the figure shows 3
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a figure counts the rows that match its filter' (node)
 
 #### Scenario: A figure counts the apps of the environment
 
@@ -104,6 +132,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the organisation's environment lists twelve apps
 - **WHEN** the overview renders
 - **THEN** the figure shows 12
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a list field of the first row reads as how many entries it holds' (node)
 
 #### Scenario: A figure writes a byte count as storage
 
@@ -111,6 +140,7 @@ instead of the plain note only when every placeholder has a value; otherwise the
 - **AND** the organisation's environment uses 1840000000000 bytes
 - **WHEN** the overview renders in Dutch
 - **THEN** the figure shows "1,84 TB"
+- @e2e exclude covered by tests/mijn-figures.spec.mjs 'a field with format bytes reads as kB, MB, GB or TB in the page language' (node)
 
 ### Requirement: A detail block on the overview opens on one record
 
@@ -224,3 +254,4 @@ block without a public widget key MUST stay out of the overview, on the server a
 - **GIVEN** the overview declares a `widget` block whose key is missing or names an editor-only `mijn` block
 - **WHEN** the portal's overview is projected
 - **THEN** the block is left out
+- @e2e exclude covered by PortalOverviewTest::testAWidgetBlockKeepsAPublicWidgetAndItsPlainProps (phpunit)

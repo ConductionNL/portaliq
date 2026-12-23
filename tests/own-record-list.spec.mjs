@@ -4,15 +4,22 @@
  *
  * The own-record list and the documents page of the Conduction client portal
  * (board conduction/PtDocuments 'Alle documenten', client-documents-overview
- * REQ-CDO-001, REQ-CDO-002).
+ * REQ-CDO-001 to REQ-CDO-005).
  */
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import strings from '../src/site/components/mijn/strings.js'
 import {
 	authoredSources,
+	countedLede,
+	emptyState,
+	hasAmounts,
+	recordCount,
 	recordRows,
+	rowLimit,
+	rowsMatching,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
 const SOURCES = [
@@ -150,7 +157,8 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 	assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
 	for (const page of pages) {
 		const list = page.body.widgets.find(
-			(widget) => widget.widgetKey === 'nlOwnRecordList',
+			(widget) =>
+				widget.widgetKey === 'nlOwnRecordList' && widget.id.endsWith('-all'),
 		)
 		assert.ok(list, `${page.locale} places the table`)
 		assert.deepEqual(
@@ -164,10 +172,10 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 			folders.props.links.map((link) => link.href),
 			[
 				'/documenten',
-				'/mijn/pipelinq/contracts',
-				'/mijn/shillinq/salesInvoices',
+				'/documenten/contracten',
+				'/documenten/facturen',
 			],
-			'no folder without a source',
+			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
 		assert.doesNotMatch(JSON.stringify(page), /—|SLA|Rapportages/)
@@ -222,4 +230,209 @@ test('signed out the block shows a sign-in prompt; signed in it reads only the c
 		mijn,
 	})
 	assert.match(rendered, /Alle documenten/)
+})
+
+test('the line under the heading counts every row, not only the shown ones, and is left out at zero (REQ-CDO-003)', () => {
+	const sources = authoredSources(SOURCES, 'nl')
+	assert.equal(
+		recordCount(sources, STORE),
+		4,
+		'a row without a title is not counted',
+	)
+	assert.equal(
+		recordRows(sources, STORE, 'nl', 2).length,
+		2,
+		'the table may show fewer',
+	)
+	assert.equal(
+		countedLede(
+			'{count} documenten, nieuwste eerst',
+			recordCount(sources, STORE),
+		),
+		'4 documenten, nieuwste eerst',
+	)
+	assert.equal(countedLede('{count} documenten, nieuwste eerst', 0), '')
+	assert.equal(
+		countedLede(' Nieuwste eerst. ', 0),
+		'Nieuwste eerst.',
+		'a line without a count stays',
+	)
+	assert.equal(countedLede(null, 3), '')
+	assert.equal(recordCount('nope', STORE), 0)
+})
+
+test('an empty table says the authored sentence and offers a safe action in the page language (REQ-CDO-003)', () => {
+	const action = {
+		label: 'Vraag een document aan',
+		labels: { en: 'Ask for a document' },
+		href: '/mijn/pipelinq/organisationRequests',
+	}
+	const nl = emptyState('Hier staan je contracten.', action, 'nl')
+	assert.equal(nl.text, 'Hier staan je contracten.')
+	assert.equal(nl.action.label, 'Vraag een document aan')
+	assert.equal(nl.action.route, '/mijn/pipelinq/organisationRequests')
+	const en = emptyState({ nl: 'Hier.', en: 'Here.' }, action, 'en')
+	assert.equal(en.text, 'Here.')
+	assert.equal(en.action.label, 'Ask for a document')
+	assert.equal(
+		emptyState('', { label: 'x', href: 'javascript:alert(1)' }).action,
+		null,
+		'an unsafe address offers nothing',
+	)
+	assert.deepEqual(emptyState(undefined, undefined), { text: '', action: null })
+})
+
+test('the documents page counts its documents and offers a ticket when it is empty, nl and en (REQ-CDO-003)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const tables = site.pages
+		.filter((page) => page.route === '/documenten')
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
+	assert.equal(tables.length, 2)
+	for (const table of tables) {
+		assert.match(table.props.lede, /\{count\}/)
+		assert.notEqual(table.props.empty, '')
+		assert.equal(
+			table.props.emptyAction.href,
+			'/mijn/pipelinq/organisationRequests',
+		)
+	}
+})
+
+test('an invoice row carries its amount in euros; the column shows only when a row has one (REQ-CDO-004)', () => {
+	const sources = authoredSources(
+		[
+			{
+				...SOURCES[1],
+				href: '/mijn/shillinq/salesInvoices',
+				amount: 'grossAmount',
+			},
+		],
+		'nl',
+	)
+	const store = {
+		'shillinq:salesInvoices': [
+			{
+				id: 'i1',
+				invoiceNumber: '2026-118',
+				invoiceDate: '2026-12-01',
+				grossAmount: 4840,
+			},
+			{ id: 'i2', invoiceNumber: '2026-107', invoiceDate: '2026-11-01' },
+		],
+	}
+	const rows = recordRows(sources, store, 'nl')
+	assert.match(rows[0].amount, /4\.840/)
+	assert.match(rows[0].amount, /€/)
+	assert.equal(rows[1].amount, '', 'no amount, no text')
+	assert.equal(hasAmounts(rows), true)
+	const contracts = recordRows(authoredSources(SOURCES, 'nl'), STORE, 'nl')
+	assert.equal(
+		hasAmounts(contracts),
+		false,
+		'a source without an amount field draws no column',
+	)
+	assert.equal(hasAmounts(null), false)
+})
+
+test('the documents page shows the three latest invoices with their amount above the table, nl and en (REQ-CDO-004)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const cards = site.pages
+		.filter((page) => page.route === '/documenten')
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-invoices')))
+	assert.equal(cards.length, 2)
+	for (const card of cards) {
+		assert.equal(card.widgetKey, 'nlOwnRecordList')
+		assert.equal(card.props.limit, 3)
+		assert.deepEqual(
+			card.props.sources.map((source) => [source.collection, source.amount]),
+			[['salesInvoices', 'grossAmount']],
+		)
+	}
+})
+
+const SEARCHED = [
+	{
+		key: 'a',
+		title: 'Hoofdovereenkomst',
+		meta: 'CON-2024-018',
+		folder: 'Contracten',
+		status: 'Lopend',
+	},
+	{
+		key: 'b',
+		title: 'Factuur 2026-118',
+		meta: '',
+		folder: 'Facturen',
+		status: 'Open',
+	},
+	{
+		key: 'c',
+		title: 'Factuur 2026-107',
+		meta: '',
+		folder: 'Facturen',
+		status: 'Betaald',
+	},
+	{ key: 'd', title: 'Verwerkersovereenkomst', folder: 'Privé', status: '' },
+]
+
+// Scenario: a-search-keeps-the-documents-that-hold-every-word
+test('a search keeps the rows that hold every word in title, note, folder or status (REQ-CDO-005)', () => {
+	const keys = (query) => rowsMatching(SEARCHED, query).map((row) => row.key)
+	assert.deepEqual(keys(''), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys('   '), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys(undefined), ['a', 'b', 'c', 'd'])
+	assert.deepEqual(keys('factuur betaald'), ['c'])
+	assert.deepEqual(keys('FACTUREN'), ['b', 'c'])
+	assert.deepEqual(keys('con-2024'), ['a'])
+	assert.deepEqual(keys('overeenkomst'), ['a', 'd'])
+	assert.deepEqual(keys('prive'), ['d'])
+	assert.deepEqual(rowsMatching(null, 'x'), [])
+})
+
+// Scenario: a-search-without-a-match-says-so
+test('a search without a match keeps nothing and says so in every language (REQ-CDO-005)', () => {
+	assert.deepEqual(rowsMatching(SEARCHED, 'offerte'), [])
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		assert.ok(strings[lang]['Search documents'], lang)
+		assert.ok(strings[lang]['No documents match your search.'], lang)
+	}
+	assert.equal(strings.nl['Search documents'], 'Zoek in documenten')
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	assert.match(widget, /v-if="search && allRows\.length > 0"/)
+	assert.match(widget, /v-else-if="!loading && allRows\.length === 0"/)
+	assert.equal(rowLimit(3), 3)
+	assert.equal(rowLimit(500), 50)
+	assert.equal(rowLimit('x'), 50)
+})
+
+test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const tables = site.pages
+		.filter((page) => page.route === '/documenten')
+		.map((page) => page.body.widgets.find((w) => w.id.endsWith('-all')))
+	assert.equal(tables.length, 2)
+	for (const table of tables) {
+		assert.equal(table.props.search, true)
+	}
 })

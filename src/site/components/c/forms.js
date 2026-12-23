@@ -446,6 +446,28 @@ export function isEndpointAction(action) {
 }
 
 /**
+ * The field of an action that carries the open record on a record page: a
+ * create action's `recordField`, an endpoint action's `rowField`; '' for any
+ * other action or one that names none.
+ *
+ * @param {object|null|undefined} action The resolved action.
+ * @return {string} The field name, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-form-may-send-to-an-endpoint-action
+ */
+export function recordFieldOf(action) {
+	if (!action) {
+		return ''
+	}
+	const field =
+		action.type === 'create'
+			? action.recordField
+			: isEndpointAction(action)
+				? action.rowField
+				: ''
+	return typeof field === 'string' ? field : ''
+}
+
+/**
  * The inline error per field: a required field left empty, a required file
  * field without a file, or a date whose day, month and year make no real date.
  *

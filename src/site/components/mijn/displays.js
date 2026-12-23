@@ -10,7 +10,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
-import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
+import { fieldValueLabels, formatCell, valueLabel } from '../collections/cells.js'
 import { fullDay, isToday, weekdayDay } from './dates.js'
 import { MIJN_LANGUAGES } from './languages.js'
 
@@ -25,13 +25,14 @@ const TONES = ['neutral', 'success', 'warning', 'error']
  * @param {string} field The field.
  * @param {object} [collection] The collection, for its value labels.
  * @return {string} The text.
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
  */
 export function textOf(row, field, collection) {
 	if (!field) {
 		return ''
 	}
 	const value = row?.[field]
-	const word = valueLabel(value, fieldConfigOf(collection, field).valueLabels)
+	const word = valueLabel(value, fieldValueLabels(collection, field))
 	return word !== undefined ? word : plainText(value)
 }
 
@@ -59,8 +60,7 @@ function isPlainNumber(value, { locale, field, collection }) {
 		Boolean(locale)
 		&& typeof value === 'number'
 		&& Number.isFinite(value)
-		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
-			=== undefined
+		&& valueLabel(value, fieldValueLabels(collection, field)) === undefined
 	)
 }
 
@@ -122,6 +122,17 @@ export function joined(row, fields, glue = ' · ', collection = null) {
  * `.index` steps into it ("{invoiceLines.0.itemName}").
  */
 const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
+
+/**
+ * A place in a row's sub line: a place as above, or a member of the record's
+ * envelope (an at sign, then self.updated, in braces), optionally read as a
+ * day relative to today with ":relative" before the closing brace
+ * ("vandaag", "gisteren", else the day in words), or with ":soon" as a day
+ * that is today or tomorrow only ("vandaag", "morgen"; any other day leaves
+ * its part out).
+ */
+const SENTENCE_PLACE =
+	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative|:soon)?\}/g
 
 /**
  * The text at a place: a plain field reads as `textOf`; a path walks into the
@@ -643,14 +654,110 @@ function hasSentence(template) {
 function filledPart(part, reading) {
 	const { row, collection, locale, now } = reading
 	let complete = true
-	const text = part.replace(PLACE, (match, name) => {
-		const value = sentenceValue(row, { field: name, collection, locale, now })
+	const text = part.replace(SENTENCE_PLACE, (match, name, reading) => {
+		const place = { field: name, collection, locale, now }
+		const value = placeReading(row, place, reading)
 		if (value === '') {
 			complete = false
 		}
 		return value
 	})
 	return complete ? text.trim() : ''
+}
+
+/**
+ * @param {object} row The row.
+ * @param {{field: string, collection: object|null, locale: string, now: Date}} place The place.
+ * @param {string|undefined} reading ":relative", ":soon" or nothing.
+ * @return {string} The place's text as that reading writes it.
+ */
+function placeReading(row, place, reading) {
+	if (reading === ':soon') {
+		return soonDay(row, place)
+	}
+	return reading ? relativeDay(row, place) : sentenceValue(row, place)
+}
+
+/**
+ * @param {object} row The row.
+ * @param {string} field The field, or a path into one.
+ * @return {Date|null} The day the field or path holds, null when it holds none.
+ */
+function dayAt(row, field) {
+	const [first, ...steps] = field.split('.')
+	return isoDay(steps.length > 0 ? pathEnd(row?.[first], steps) : row?.[first])
+}
+
+/**
+ * @param {Date} now Today.
+ * @param {Date} day A day.
+ * @return {number} Whole days from that day back to today (1 is yesterday, -1 tomorrow).
+ */
+function daysBack(now, day) {
+	return Math.round((startOfDay(now) - startOfDay(day)) / 86400000)
+}
+
+/**
+ * @param {number} days Whole days back from today.
+ * @param {string} locale The page language.
+ * @return {string} That day in the page language's words ("vandaag", "gisteren", "morgen").
+ */
+function dayWord(days, locale) {
+	return new Intl.RelativeTimeFormat(formatTag(locale, MIJN_LANGUAGES), {
+		numeric: 'auto',
+	}).format(-days, 'day')
+}
+
+/**
+ * A field's value in a sentence as a day that is near: today or tomorrow in
+ * the page language's words ("vandaag", "morgen"), '' for any other day or
+ * no day, so the part of the sub line that names it is left out (board
+ * commonground/PtStart "Joris werkt eraan · vandaag antwoord").
+ *
+ * @param {object} row The row.
+ * @param {{field: string, locale?: string, now: Date}} place The field or path, the page language and today.
+ * @return {string} The text.
+ * @spec openspec/changes/sentence-soon-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-a-day-only-when-it-is-today-or-tomorrow
+ */
+export function soonDay(row, place) {
+	const { field, locale, now } = place
+	const day = dayAt(row, field)
+	if (day === null) {
+		return ''
+	}
+	const days = daysBack(now, day)
+	return days === 0 || days === -1 ? dayWord(days, locale) : ''
+}
+
+/**
+ * A field's value in a sentence as a day relative to today: today and
+ * yesterday in the page language's words ("vandaag", "gisteren"), any other
+ * day as `sentenceValue` writes it; '' when the value is not a day.
+ *
+ * @param {object} row The row.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field or path, the collection, the page language and today.
+ * @return {string} The text.
+ * @spec openspec/changes/sentence-relative-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
+ */
+export function relativeDay(row, place) {
+	const { field, locale, now } = place
+	const day = dayAt(row, field)
+	if (day === null) {
+		return ''
+	}
+	const days = daysBack(now, day)
+	if (days === 0 || days === 1) {
+		return dayWord(days, locale)
+	}
+	return sentenceValue(row, place)
+}
+
+/**
+ * @param {Date} day A moment.
+ * @return {number} The start of its day, in the browser's time zone.
+ */
+function startOfDay(day) {
+	return new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime()
 }
 
 /**

@@ -5,7 +5,7 @@
  *
  * Holds what a contributing app's `messages` provider answers about one record
  * to the shape the case page reads: `{id, subject, body, receivedAt,
- * fromResident, senderName, read}`, newest first. The provider's own order is
+ * fromResident, senderName, senderOrganisation, read}`, newest first. The provider's own order is
  * not trusted; an entry that is not a map, or has neither a subject nor a
  * body, is dropped rather than shown as an empty message.
  *
@@ -39,6 +39,16 @@ class CaseMessageEntries {
 	 * The direction values that mean the resident sent the message.
 	 */
 	private const FROM_RESIDENT = ['citizen_to_handler', 'outgoing', 'sent'];
+
+	/**
+	 * The entry kind of a system line: something that happened, not a message.
+	 */
+	private const SYSTEM = 'system';
+
+	/**
+	 * The tones a system line may carry: 'attention' for one that waits on the resident.
+	 */
+	private const TONES = ['attention'];
 
 	/**
 	 * The messages, held to the case page's shape, newest first.
@@ -83,16 +93,43 @@ class CaseMessageEntries {
 			return null;
 		}
 
-		return [
+		$message = [
 			'id' => $this->text(value: ($entry['id'] ?? '')),
 			'subject' => $subject,
 			'body' => $body,
 			'receivedAt' => $this->text(value: ($entry['receivedAt'] ?? '')),
 			'fromResident' => in_array(($entry['direction'] ?? null), self::FROM_RESIDENT, true),
 			'senderName' => $this->text(value: ($entry['senderName'] ?? '')),
+			'senderOrganisation' => $this->text(value: ($entry['senderOrganisation'] ?? '')),
 			'read' => (($entry['read'] ?? false) === true),
 		];
+
+		return $this->withSystemMark(entry: $entry, message: $message);
 	}//end entry()
+
+	/**
+	 * A system line ('Toegewezen aan Jules Bakker', board conduction/PtTicket)
+	 * keeps `system` and its tone; it is no one's message, so it counts as read.
+	 *
+	 * @param array<string, mixed> $entry   The provider entry.
+	 * @param array<string, mixed> $message The message so far.
+	 *
+	 * @return array<string, mixed> The message.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-conversation-shows-the-apps-system-lines-between-the-messages
+	 */
+	private function withSystemMark(array $entry, array $message): array {
+		if (($entry['kind'] ?? null) !== self::SYSTEM) {
+			return $message;
+		}
+
+		$tone = '';
+		if (in_array(($entry['tone'] ?? null), self::TONES, true) === true) {
+			$tone = $entry['tone'];
+		}
+
+		return array_merge($message, ['fromResident' => false, 'read' => true, 'system' => true, 'tone' => $tone]);
+	}//end withSystemMark()
 
 	/**
 	 * A scalar as text, anything else as ''.

@@ -204,15 +204,20 @@ class PortalBlockNotes {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function placing(array $note): array {
-		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note);
+		$chip = (new BlockNoteChip())->project(note: $note);
+
+		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $chip;
 	}//end placing()
 
 	/**
 	 * The note's `type` (a plain identifier) and `place`.
 	 *
-	 * `place: aside` stands the note in the side column; `place: action` is a
-	 * line in the card the collection's `detailAction` draws under a record
-	 * (board zuidwaard/PtInvoices: "Zuidwaard rekent geen kosten voor iDEAL.").
+	 * `place: aside` stands the note in the side column; `place: foot` stands
+	 * it as a card in a row of cards under the page's blocks (board
+	 * commonground/PtTickets: "Storingen en onderhoud", "Reactietijden" and
+	 * "Zelf oplossen" under the ticket box); `place: action` is a line in the
+	 * card the collection's `detailAction` draws under a record (board
+	 * zuidwaard/PtInvoices: "Zuidwaard rekent geen kosten voor iDEAL.").
 	 *
 	 * @param array<string, mixed> $note The note as stored.
 	 *
@@ -228,7 +233,7 @@ class PortalBlockNotes {
 		}
 
 		$place = ($note['place'] ?? null);
-		if (in_array($place, ['aside', 'action'], true) === true) {
+		if (in_array($place, ['aside', 'foot', 'action'], true) === true) {
 			$out['place'] = $place;
 		}
 

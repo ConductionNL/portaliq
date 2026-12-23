@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\HeadLink;
+
 /**
  * Holds a portal's declared overview to a fixed shape.
  *
@@ -70,6 +72,15 @@ class PortalOverview {
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
 		'tasks'      => ['checklist'],
+		'inbox'      => ['list', 'senders'],
+	];
+
+	/**
+	 * The patterns a block may draw, by block type: the hexagon raster on a
+	 * greeting band (board conduction/PtHome; Conduction only, set per portal).
+	 */
+	public const MOTIFS = [
+		'greeting' => ['hex-mesh'],
 	];
 
 	/**
@@ -159,7 +170,12 @@ class PortalOverview {
 			'widget'  => (new PortalNoteWidget())->onBlock(one: $one, block: $block),
 			'figures' => $this->figures->onBlock(one: $one, block: $block),
 			// The line over the greeting, instead of today's date (board conduction/PtHome).
-			'greeting' => [...$one, ...$this->figures->wording(entry: $block, field: 'eyebrow')],
+			'greeting' => [
+				...$one,
+				...$this->figures->wording(entry: $block, field: 'eyebrow'),
+				// The status line said from the client's rows (board conduction/PtHome).
+				...(new PortalOverviewStatusLine(figures: $this->figures))->project(block: $block),
+			],
 			default   => $one,
 		};
 	}//end block()
@@ -210,6 +226,11 @@ class PortalOverview {
 			$out['display'] = $display;
 		}
 
+		$motif = ($block['motif'] ?? '');
+		if (in_array($motif, (self::MOTIFS[$type] ?? []), true) === true) {
+			$out['motif'] = $motif;
+		}
+
 		$place = ($block['place'] ?? '');
 		if (in_array($place, self::PLACES, true) === true) {
 			$out['place'] = $place;
@@ -240,6 +261,8 @@ class PortalOverview {
 	private function keysOf(array $block, string $type): array {
 		return [
 			...$this->figures->wording(entry: $block, field: 'label'),
+			// What the block says without rows (env-portal-match-1220 C): `empty`, `empties` per language.
+			...$this->figures->wording(entry: $block, field: 'empty', plural: 'empties'),
 			...$this->options(block: $block, type: $type),
 			...$this->collectionKeys(block: $block, type: $type),
 		];
@@ -260,7 +283,11 @@ class PortalOverview {
 		}
 
 		$display = (string) ($block['display'] ?? '');
-		return [...$this->rowsOf(block: $block, display: $display), ...$this->where(block: $block, type: $type)];
+		return [
+			...$this->rowsOf(block: $block, display: $display),
+			...$this->where(block: $block, type: $type),
+			...(new HeadLink())->keys(block: $block),
+		];
 	}//end collectionKeys()
 
 	/**

@@ -97,7 +97,8 @@ class ExampleSiteRecord {
 	 */
 	private function installedOf(array $decoded): array {
 		$installed = [];
-		foreach (self::SCHEMAS as $schema) {
+		// The portal keeps its fingerprint too (example-site-reload-portal-settings).
+		foreach ([...self::SCHEMAS, 'portal'] as $schema) {
 			$fingerprints = ($decoded['installed'][$schema] ?? []);
 			if (is_array($fingerprints) === true && $fingerprints !== []) {
 				$installed[$schema] = array_filter($fingerprints, 'is_array');

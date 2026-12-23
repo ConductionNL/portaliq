@@ -17,6 +17,8 @@
 			v-for="(entry, index) in ordered"
 			:key="entry.id || index"
 			class="denhaag-process-steps__step denhaag-contact-timeline__step"
+			:class="entry.state ? `pq-contact-timeline__step--${entry.state}` : null"
+			:aria-current="entry.state === 'current' ? 'step' : undefined"
 			data-testid="timeline-entry">
 			<div
 				class="denhaag-process-steps__step-header denhaag-contact-timeline__step-header">
@@ -43,6 +45,11 @@
 						:datetime="stamp(entry)">
 						{{ moment(entry) }}
 					</time>
+					<span
+						v-else-if="entry.state === 'upcoming' && entry.notYet"
+						class="denhaag-contact-timeline__step-header__date pq-contact-timeline__not-yet">
+						{{ entry.notYet }}
+					</span>
 				</div>
 			</div>
 		</li>
@@ -51,7 +58,7 @@
 
 <script>
 import PathGlyph from '../PathGlyph.vue'
-import { channelIcon, newestFirst, textOf } from '../collections/timeline.js'
+import { channelIcon, lifecycleOf, textOf } from '../collections/timeline.js'
 import { momentInWords } from './documents.js'
 
 /**
@@ -69,15 +76,25 @@ export default {
 		tr: { type: Function, required: true },
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
+		/** Oldest first, as a lifecycle reads (board conduction/PtTicket 'Tijdlijn'). */
+		oldestFirst: { type: Boolean, default: false },
+		/** The steps still to come, drawn after what happened. */
+		upcoming: { type: Array, default: () => [] },
+		/** The word where a step still to come has no moment ('nog niet'). */
+		notYet: { type: String, default: '' },
 	},
 
 	computed: {
 		/**
-		 * @return {Array<object>} The entries, newest first.
+		 * @return {Array<object>} The entries, newest first, or as a lifecycle when asked.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		ordered() {
-			return newestFirst(this.entries)
+			return lifecycleOf(this.entries, {
+				oldestFirst: this.oldestFirst,
+				upcoming: this.upcoming,
+				notYet: this.notYet,
+			})
 		},
 	},
 
@@ -176,5 +193,48 @@ export default {
 	max-width: none;
 	color: var(--nldesign-color-text-muted, inherit);
 	font-size: 0.8125rem;
+}
+
+/* A lifecycle (board conduction/PtTicket 'Tijdlijn'): steps done, the
+   current one and the ones still to come each take the portal's own marks. */
+.pq-contact-timeline__step--done .denhaag-step-marker {
+	background: var(
+		--nldesign-website-timeline-done-color,
+		var(--utrecht-color-green-60, #3d7c3a)
+	);
+	border-color: var(
+		--nldesign-website-timeline-done-color,
+		var(--utrecht-color-green-60, #3d7c3a)
+	);
+}
+
+.pq-contact-timeline__step--current .denhaag-step-marker {
+	background: var(
+		--nldesign-website-timeline-current-color,
+		var(--utrecht-color-orange-50, #e66a0a)
+	);
+	border-color: var(
+		--nldesign-website-timeline-current-color,
+		var(--utrecht-color-orange-50, #e66a0a)
+	);
+}
+
+.pq-contact-timeline__step--upcoming .denhaag-step-marker {
+	background: var(
+		--nldesign-website-timeline-upcoming-color,
+		var(--utrecht-color-grey-20, #dce3f0)
+	);
+	border-color: var(
+		--nldesign-website-timeline-upcoming-color,
+		var(--utrecht-color-grey-20, #dce3f0)
+	);
+}
+
+.pq-contact-timeline__step--upcoming .pq-contact-timeline__text {
+	font-weight: 500;
+	color: var(
+		--nldesign-website-timeline-upcoming-text-color,
+		var(--utrecht-document-muted-color, #4d69a4)
+	);
 }
 </style>

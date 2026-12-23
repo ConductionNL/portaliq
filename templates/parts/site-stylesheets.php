@@ -133,6 +133,9 @@ $themeEmblemUrl = (string)(($_['themeAppSheets'] ?? [])['emblem'] ?? '');
 // The emblem in grey, for a set whose watermark carries no tint
 // (example-site-zuiddrecht); '' when the set ships none.
 $themeEmblemGreyUrl = (string)(($_['themeAppSheets'] ?? [])['emblemGrey'] ?? '');
+// The emblem in white for a dark ground (the full-bleed sign-in lockup,
+// board conduction/PtSignIn); '' when the set ships none.
+$themeEmblemInverseUrl = (string)(($_['themeAppSheets'] ?? [])['emblemInverse'] ?? '');
 
 foreach (['nlds/nlds-components', 'nlds/nlds-vendor-a', 'nlds/nlds-vendor-b', 'nlds/nlds-app', 'nlds/nlds-controls'] as $sheet) {
     $stylesheets[] = $asset($appId, 'css/' . $sheet . '.css');
@@ -326,4 +329,7 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <?php } ?>
     <?php if ($themeEmblemGreyUrl !== '') { ?>
     <style>:root{--nldesign-emblem-grey-url:url("<?php p($themeEmblemGreyUrl); ?>")}</style>
+    <?php } ?>
+    <?php if ($themeEmblemInverseUrl !== '') { ?>
+    <style>:root{--nldesign-emblem-inverse-url:url("<?php p($themeEmblemInverseUrl); ?>")}</style>
     <?php } ?>

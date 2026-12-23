@@ -8,7 +8,7 @@
  * portal without the display keeps its plain greeting.
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -109,4 +109,26 @@ test('a card-layout detail reads its surface from tokens, unset flat', () => {
 		.tokens
 	assert.equal(tokens['--nldesign-website-detail-card-border-color'], '#b6c2dd')
 	assert.equal(tokens['--nldesign-website-detail-card-background'], '#ffffff')
+})
+
+test('only the Conduction portal draws the hexagon raster on its band', () => {
+	// The hexagon is Conduction's own shape: no other shipped site may name it.
+	const sites = readdirSync(new URL('../lib/Settings/sites/', import.meta.url))
+		.filter((file) => file.endsWith('.json'))
+	for (const file of sites) {
+		const portal = JSON.parse(read(`lib/Settings/sites/${file}`)).portal || {}
+		const motifs = (portal.overview || []).map((block) => block?.motif).filter(Boolean)
+		assert.deepEqual(
+			motifs,
+			file === 'mijn-conduction.json' ? ['hex-mesh'] : [],
+			file,
+		)
+	}
+	// The raster is decoration in the band's deeper tone, behind the words.
+	assert.match(block, /v-if="hexMesh"[\s\S]*?aria-hidden="true"/)
+	assert.match(style, /--nldesign-website-account-greeting-band-motif-color/)
+	assert.match(
+		read('lib/Service/Cms/PortalOverview.php'),
+		/'greeting' => \['hex-mesh'\]/,
+	)
 })

@@ -395,7 +395,8 @@ test('on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of
 test('the signed-in area hands the menu the item a deeper page belongs to', () => {
 	const area = read('src', 'site', 'components', 'AccountArea.vue')
 	assert.match(area, /:currentRoute="menuRoute"/)
-	assert.match(area, /menuCurrentRoute\(this\.currentRoute, \{\s*groups: this\.menuGroups,\s*nav: this\.nav,\s*contributions: this\.contributions,?\s*\}\)/)
+	// A tab of a page head's row hands the menu the row's own item first (page-head-tabs).
+	assert.match(area, /menuCurrentRoute\(\s*tabRowMenuRoute\(this\.currentRoute, this\.portal\?\.pageHeads\),\s*\{\s*groups: this\.menuGroups,\s*nav: this\.nav,\s*contributions: this\.contributions,?\s*\},?\s*\)/)
 })
 
 test('on the board look the menu links are square, as the boards draw them', () => {

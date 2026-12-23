@@ -26,8 +26,6 @@ namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
 use OCA\Portaliq\Service\Cms\SiteIcon;
-use OCA\Portaliq\Service\Theme\PortalHouseStyle;
-use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
@@ -61,8 +59,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalNoticeReaderInterface          $notices        The notices running on the signed-in surface now.
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
-	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
-	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
+	 * @param SiteDressing|null           $dressing       The portal's organisation, the house style and the reader's language.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -73,8 +70,7 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalNoticeReaderInterface $notices,
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
-		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
-		private readonly ?PortalHouseStyle $houseStyle=null,
+		private readonly ?SiteDressing $dressing=null,
 	) {
 	}//end __construct()
 
@@ -88,7 +84,7 @@ class SiteShell implements SiteShellInterface {
 			$this->siteRequest = (new SiteShellRequest(request: $this->request))
 				->withPortals(portalResolver: $this->portalResolver, themeResolver: $this->themeResolver)
 				->withUrls(urlGenerator: $this->urlGenerator)
-				->withDressing(siteOrganisation: $this->siteOrganisation, houseStyle: $this->houseStyle);
+				->withDressing(siteOrganisation: $this->dressing?->organisation, houseStyle: $this->dressing?->houseStyle);
 		}
 
 		return $this->siteRequest;
@@ -121,7 +117,8 @@ class SiteShell implements SiteShellInterface {
 				// the site fetch, where a quick visitor lost the landing.
 				'resolvedPortal' => $this->siteResolvedSlug(),
 				// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
-				'title' => $this->siteTitle(),
+				// Whether the serving portal is closed: see siteClosed().
+				...$this->siteTitleAndClosed(),
 				'signin' => $this->siteSignin(),
 				'portalNotices' => $this->sitePortalNotices(),
 				// How page addresses read on this host: at its root, or under
@@ -129,6 +126,9 @@ class SiteShell implements SiteShellInterface {
 				// (site-at-the-root-of-a-portal-host). Read from the verified
 				// domain the host matches, so an unknown host gets neither.
 				'addressing' => $this->site()->addressingOfRequest(),
+				// The signed-in reader's language, so the site never asks the
+				// instance for it (portal-signed-in-load-1222).
+				...$this->siteUserLanguage(),
 			],
 			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
 			// Everything else this renderer shows is fetched after boot,
@@ -375,7 +375,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
@@ -398,7 +398,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			// Each is kept as soon as it resolves, so a failing light logo leaves the logo.
 			$logos['portalLogoUrl']      = $this->siteIcon->logoForPortal(portal: $portal);
 			$logos['portalLightLogoUrl'] = $this->siteIcon->lightLogoForPortal(portal: $portal);
@@ -428,6 +428,20 @@ class SiteShell implements SiteShellInterface {
 			return '';
 		}
 	}//end siteCreator()
+
+	/**
+	 * The signed-in reader's language as `userLanguage`, or nothing when the dressing cannot read it.
+	 *
+	 * @return array<string, string>
+	 */
+	private function siteUserLanguage(): array {
+		$language = $this->dressing?->userLanguage();
+		if ($language === null) {
+			return [];
+		}
+
+		return ['userLanguage' => $language];
+	}//end siteUserLanguage()
 
 	/**
 	 * The sign-in settings the site needs at boot, from the same resolver
@@ -503,6 +517,65 @@ class SiteShell implements SiteShellInterface {
 
 		return (string)($portal['slug'] ?? '');
 	}//end siteResolvedSlug()
+
+	/**
+	 * Whether the serving portal is closed: only a literal true closes it, and
+	 * a request that resolves to no portal is not closed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosed(): bool {
+		return (($this->servingPortal()['closed'] ?? false) === true);
+	}//end siteClosed()
+
+	/**
+	 * The ground a closed portal's first frame stands on: "panel" when its
+	 * sign-in lets the panel fill the page (signInPage.layout "split" with
+	 * panel.layout "fullBleed", board conduction/PtSignIn), "ground" for any
+	 * other closed sign-in, '' when the portal is open. The shell paints the
+	 * document in it before the bundle has read anything, so the visitor sees
+	 * the sign-in's own colour from the first frame to the final layout
+	 * (closed-portal A5).
+	 *
+	 * @return string One of "panel", "ground" or ''.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosedGround(): string {
+		$portal = $this->servingPortal();
+		if ((($portal['closed'] ?? false) === true) === false) {
+			return '';
+		}
+
+		$signInPage = (array)(((array)($portal['authentication'] ?? []))['signInPage'] ?? []);
+		$panel      = (array)($signInPage['panel'] ?? []);
+		if (($signInPage['layout'] ?? '') === 'split' && ($panel['layout'] ?? '') === 'fullBleed') {
+			return 'panel';
+		}
+
+		return 'ground';
+	}//end siteClosedGround()
+
+	/**
+	 * The page config's title and closed flag.
+	 *
+	 * The closed flag is known before any read, so the renderer's first paint
+	 * on a closed portal is its sign-in ground, never the site chrome on its
+	 * way there (closed-portal A5).
+	 *
+	 * @return array{title: string, closed: bool, closedGround: string}
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteTitleAndClosed(): array {
+		return [
+			'title'        => $this->siteTitle(),
+			'closed'       => $this->siteClosed(),
+			'closedGround' => $this->siteClosedGround(),
+		];
+	}//end siteTitleAndClosed()
 
 	/**
 	 * The serving portal's display title, or '' when the request resolves to

@@ -16,6 +16,47 @@
 		class="pq-greeting"
 		:class="{ 'pq-greeting--band': block.display === 'band' }"
 		data-testid="mijn-greeting">
+		<!-- The band's pattern at its end edge (board conduction/PtHome: the
+		     hexagon raster, Conduction only, chosen by the portal's
+		     `motif`). Decoration, so hidden from assistive technology. -->
+		<svg
+			v-if="hexMesh"
+			class="pq-greeting__motif"
+			aria-hidden="true"
+			focusable="false"
+			viewBox="0 0 640 220"
+			preserveAspectRatio="xMaxYMid slice"
+			data-testid="mijn-greeting-motif">
+			<defs>
+				<pattern
+					:id="motifId"
+					x="0"
+					y="-10"
+					width="55.43"
+					height="96"
+					patternUnits="userSpaceOnUse">
+					<g class="pq-greeting__motif-lines">
+						<polygon
+							points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16" />
+						<polygon
+							points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16" />
+						<polygon
+							points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32" />
+						<polygon
+							points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80" />
+						<polygon
+							points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80" />
+					</g>
+				</pattern>
+			</defs>
+			<rect width="640" height="220" :fill="`url(#${motifId})`" />
+			<polygon
+				class="pq-greeting__motif-cell"
+				points="500,54 555.43,86 555.43,150 500,182 444.57,150 444.57,86" />
+			<polygon
+				class="pq-greeting__motif-cell"
+				points="583.14,102 610.86,118 610.86,150 583.14,166 555.43,150 555.43,118" />
+		</svg>
 		<div class="pq-greeting__text">
 			<p
 				v-if="today"
@@ -49,7 +90,7 @@
 			</h2>
 			<!-- The portal's own line under the greeting (greeting-line-names-the-account). -->
 			<p
-				v-if="line"
+				v-if="shownLine"
 				class="pq-greeting__line"
 				data-testid="mijn-greeting-line">
 				<template v-for="(part, index) in lineParts"
@@ -128,6 +169,7 @@ import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { headIconPath } from '../../lib/pageHead.js'
 import { takePlainClick } from '../../lib/plainClick.js'
+import { figureCollectionOf } from './figures.js'
 import {
 	dateLineOf,
 	firstNameOf,
@@ -140,6 +182,7 @@ import {
 	salutationOf,
 } from './greeting.js'
 import { siteHref } from './siteHref.js'
+import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -181,11 +224,43 @@ export default {
 		salutation: { type: Boolean, default: false },
 		/** The portal's `greetingDateLine`: `lastLogin` names the previous sign-in over the greeting instead of today's date. */
 		dateLine: { type: String, default: 'today' },
+		/** The contributions aggregate, for the collections the block's `statusLine` reads. */
+		contributions: { type: Array, default: () => [] },
+		/** The site api, to read those collections; without one the status line says nothing. */
+		api: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
 
+	data() {
+		return {
+			/** The rows per `app:collection` the status line reads; 'failed' on a failed read. */
+			statusRows: {},
+		}
+	},
+
 	computed: {
+		/**
+		 * Whether the band draws the hexagon raster: a band whose portal
+		 * chose `motif: hex-mesh` (Conduction only, board conduction/PtHome).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		hexMesh() {
+			return this.block?.display === 'band' && this.block?.motif === 'hex-mesh'
+		},
+
+		/**
+		 * The pattern's id, one per mounted band so two never collide.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		motifId() {
+			return `pq-greeting-mesh-${this.$.uid}`
+		},
+
 		/**
 		 * @return {Function} The translator.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
@@ -272,7 +347,38 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
 		 */
 		lineParts() {
-			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
+			return greetingLinePartsFor(
+				this.shownLine,
+				this.session,
+				this.lineStrong,
+			)
+		},
+
+		/**
+		 * The block's status line in the page language (board conduction/PtHome).
+		 *
+		 * @return {Array<Array<object>>} Its sentences.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		statusSentences() {
+			return statusLineIn(this.block?.statusLine, this.locale)
+		},
+
+		/**
+		 * The line under the greeting: the portal's own line, then the status
+		 * line said from the client's rows ("Je omgeving draait. Eén ticket
+		 * wacht op je antwoord ..."); either alone when the other is empty.
+		 *
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		shownLine() {
+			const status = statusLineOf(this.statusSentences, {
+				rowsBySource: this.statusRows,
+				locale: this.locale,
+				now: this.now || new Date(),
+			})
+			return [this.line, status].filter((part) => part !== '').join(' ')
 		},
 
 		/**
@@ -299,7 +405,46 @@ export default {
 		},
 	},
 
+	watch: {
+		statusSentences: { handler: 'loadStatus', immediate: true },
+	},
+
 	methods: {
+		/**
+		 * Read each collection the status line names once; a collection the
+		 * api cannot read, or that no app contributes, stays unsaid.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/greeting-status-line/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-says-a-status-line-from-the-clients-rows
+		 */
+		async loadStatus() {
+			if (typeof this.api?.fetchCollection !== 'function') {
+				return
+			}
+			await Promise.all(
+				statusLineSources(this.statusSentences).map(async (source) => {
+					const collection = figureCollectionOf(source, this.contributions)
+					if (!collection) {
+						return
+					}
+					let answer
+					try {
+						answer = await this.api.fetchCollection(collection, {
+							orNull: true,
+						})
+					} catch {
+						answer = null
+					}
+					this.statusRows = {
+						...this.statusRows,
+						[`${source.app}:${source.collection}`]: Array.isArray(answer)
+							? answer
+							: 'failed',
+					}
+				}),
+			)
+		},
+
 		/**
 		 * The path of a greeting button's icon, or '' for none.
 		 *
@@ -399,6 +544,16 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-text-transform,
 		none
 	);
+	color: var(
+		--nldesign-website-account-greeting-eyebrow-color,
+		var(
+			--thematiq-website-text-muted,
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
+		)
+	);
 }
 
 .pq-greeting__date--eyebrow::before {
@@ -406,7 +561,7 @@ export default {
 	flex: 0 0 auto;
 	inline-size: var(--nldesign-website-account-greeting-eyebrow-mark-width, 0);
 	block-size: var(--nldesign-website-account-greeting-eyebrow-mark-height, 0);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(
 		--nldesign-website-account-greeting-eyebrow-mark-color,
 		currentColor
@@ -436,9 +591,14 @@ export default {
 	margin: 0;
 }
 
-/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
-   Without the token the heading keeps Utrecht's own line height. */
+/* A theme may set the greeting's own size and line box (board kvk/PtHome:
+   36/43.2, commonground/PtStart: 32). Without the tokens the heading keeps
+   Utrecht's own size and line height. */
 h1.pq-greeting__title {
+	font-size: var(
+		--nldesign-website-account-greeting-font-size,
+		var(--utrecht-heading-1-font-size, inherit)
+	);
 	line-height: var(
 		--nldesign-website-account-greeting-line-height,
 		var(--utrecht-heading-1-line-height, inherit)
@@ -533,6 +693,11 @@ h1.pq-greeting__title {
 	--utrecht-button-secondary-action-color: var(--pq-greeting-band-ink);
 	--utrecht-button-secondary-action-border-color: var(--pq-greeting-band-ink);
 	--utrecht-button-secondary-action-background-color: transparent;
+	/* The site paints an outlined button with the set's own secondary
+	   ground (App.vue, !important), white for conduction: on the band the
+	   outlined "Vraag een app aan" then drew white on white. On the band
+	   it stays outlined in the band's ink (board conduction/PtHome). */
+	--nldesign-website-secondary-action-background: transparent;
 	--utrecht-button-primary-action-background-color: var(
 		--nldesign-website-account-greeting-band-action-background,
 		var(--nldesign-color-accent, CanvasText)
@@ -563,6 +728,50 @@ h1.pq-greeting__title {
 	color: var(--pq-greeting-band-ink);
 }
 
+/* The band's pattern (motif hex-mesh): 640 wide at the viewport's end
+   edge, from the band's clipped top down into the overlap, behind the
+   words. Its lines and cells take the band's deeper tone; a set may name
+   it (account-greeting-band-motif-color). */
+.pq-greeting--band:has(.pq-greeting__motif) {
+	isolation: isolate;
+}
+
+.pq-greeting__motif {
+	--pq-greeting-motif-color: var(
+		--nldesign-website-account-greeting-band-motif-color,
+		color-mix(in srgb, var(--pq-greeting-band-ground) 75%, CanvasText)
+	);
+	position: absolute;
+	z-index: -1;
+	inset-block-start: calc(
+		-1 * var(--nldesign-website-account-padding-block-start, 0px)
+	);
+	/* At the band's end edge, out into the bleed by as much as a set names
+	   (account-greeting-band-motif-bleed); the band's clip keeps it inside
+	   the viewport, and no viewport width counts the scrollbar. */
+	inset-inline-end: calc(
+		-1 * var(--nldesign-website-account-greeting-band-motif-bleed, 0px)
+	);
+	inline-size: 640px;
+	max-inline-size: 100%;
+	/* An svg is a replaced element: two block insets do not stretch it. */
+	block-size: calc(
+		100% + var(--nldesign-website-account-padding-block-start, 0px) +
+			var(--nldesign-website-account-greeting-band-overlap, 0px)
+	);
+	pointer-events: none;
+}
+
+.pq-greeting__motif-lines {
+	fill: none;
+	stroke: var(--pq-greeting-motif-color);
+	stroke-width: 1.5;
+}
+
+.pq-greeting__motif-cell {
+	fill: var(--pq-greeting-motif-color);
+}
+
 .pq-greeting--band .pq-greeting__title {
 	color: inherit;
 }
@@ -573,6 +782,11 @@ h1.pq-greeting__title {
 		var(--utrecht-heading-1-font-size, inherit)
 	);
 	letter-spacing: var(--nldesign-website-account-greeting-letter-spacing, normal);
+}
+
+/* The band's buttons are links; they carry no underline (board conduction/PtHome). */
+.pq-greeting--band .pq-greeting__actions .utrecht-button {
+	text-decoration-line: none;
 }
 
 .pq-greeting--band .pq-greeting__date,

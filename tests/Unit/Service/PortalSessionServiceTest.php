@@ -1290,6 +1290,25 @@ class PortalSessionServiceTest extends TestCase {
 	}//end testBearerLivesOneIdleWindow()
 
 	/**
+	 * REQ-SIS-001: once the idle window has passed without a refresh, the same
+	 * session's bearer no longer resolves, so `GET /portal/api/session` answers
+	 * 401 (SessionControllerTest::testIndexReturns401ForAnInvalidBearer).
+	 *
+	 * @spec openspec/specs/portal-session-idle-and-sso/spec.md#requirement-a-portal-session-ends-after-the-idle-window-req-sis-001
+	 */
+	public function testAnUnattendedBearerStopsResolvingAfterTheIdleWindow(): void {
+		$store   = [];
+		$service = $this->service(store: $store);
+		$issued  = $service->issueSession(subjectRef: 's1', audience: 'client', organisation: 'org-1');
+		$this->assertNotNull($service->resolveFromBearer('Bearer ' . $issued['token']));
+
+		// The same session, its window already passed: minted 901 seconds ago with the default 900 s window.
+		$lapsed = (new PortalJwtService(self::SECRET))->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: $issued['jti'], ttl: -1, authTime: (time() - 901));
+		$this->assertNull($service->resolveFromBearer('Bearer ' . $lapsed));
+
+	}//end testAnUnattendedBearerStopsResolvingAfterTheIdleWindow()
+
+	/**
 	 * REQ-SIS-001: the idle window is clamped to 300 through 3600 seconds, and
 	 * a value that is not a number falls back to the default.
 	 *

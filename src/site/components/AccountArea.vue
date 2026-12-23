@@ -44,8 +44,10 @@
 				:name="residentName"
 				:href="mandatesHref" />
 			<!-- The ask for an e-mail address, in the content column and above
-			     the page heading, so it lines up with the page it is about. -->
-			<slot name="prompt" />
+			     the page heading, so it lines up with the page it is about. On
+			     the overview MijnHome places it itself, under the greeting band
+			     (board conduction/PtHome draws nothing above the band). -->
+			<slot v-if="!promptInHome" name="prompt" />
 			<p v-if="!sessionKnown" class="utrecht-paragraph" role="status">
 				{{ t('Loading…') }}
 			</p>
@@ -155,9 +157,14 @@
 					:nav="nav"
 					:contributions="contributions"
 					:api="api"
+					:takeTasks="takeTasks"
 					:t="t"
 					:locale="locale"
-					@navigate="$emit('navigate', $event)" />
+					@navigate="$emit('navigate', $event)">
+					<template #prompt>
+						<slot name="prompt" />
+					</template>
+				</component>
 				<p v-else class="utrecht-paragraph" role="status">
 					{{ t('Loading…') }}
 				</p>
@@ -188,18 +195,13 @@
 							id="site-account-title"
 							class="utrecht-heading-2"
 							data-testid="site-account-title">
-							{{ entry.label }}
+							{{ headTitle }}
 						</h1>
 						<p
-							v-if="
-								!ownsHeading
-								&& !pageTitled
-								&& pageHead
-								&& pageHead.lede
-							"
+							v-if="!ownsHeading && !pageTitled && headLede"
 							class="utrecht-paragraph pq-account__lede"
 							data-testid="site-account-lede">
-							{{ pageHead.lede }}
+							{{ headLede }}
 						</p>
 					</div>
 					<div
@@ -208,7 +210,7 @@
 						data-testid="site-account-head-actions">
 						<button
 							v-for="button in headButtons"
-							:key="button.action + button.label"
+							:key="(button.action || button.route) + button.label"
 							type="button"
 							class="utrecht-button"
 							:class="[
@@ -220,7 +222,7 @@
 										button.tone === 'danger',
 								},
 							]"
-							@click="openHeadAction(button.action)">
+							@click="pressHeadButton(button)">
 							<!-- The button's icon (pageHeads `icon`, board
 							     conduction/PtTickets): decorative, the words
 							     carry the meaning. -->
@@ -233,6 +235,25 @@
 						</button>
 					</div>
 				</div>
+				<!-- The portal's tabs to the page's sibling pages (pageHeads
+				     `tabs`, board commonground/PtInvoices "Facturen",
+				     "Contract en afspraken"); the current one is marked. -->
+				<nav
+					v-if="headTabs.length > 0 && !ownsHeading && !pageTitled"
+					class="pq-account__tabs"
+					:aria-label="t('Pages')"
+					data-testid="site-account-head-tabs">
+					<a
+						v-for="tab in headTabs"
+						:key="tab.route"
+						class="pq-account__tab"
+						:class="{ 'pq-account__tab--current': tab.current }"
+						:href="tabHref(tab.route)"
+						:aria-current="tab.current ? 'page' : null"
+						@click.prevent="$emit('navigate', tab.route)">
+						{{ tab.label }}
+					</a>
+				</nav>
 				<PageHelp
 					v-if="sectionHelpText && !pageTitled"
 					:text="sectionHelpText" />
@@ -276,13 +297,21 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
-import { headIconPath, pageHeadFor } from '../lib/pageHead.js'
+import {
+	filledHead,
+	headIconPath,
+	listHeadOf,
+	pageHeadFor,
+	tabRowMenuRoute,
+} from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
 import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
+import { ownCollection, ownRows } from '../widgets/ownData.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
+import { siteHref } from './mijn/siteHref.js'
 
 // The sign-in links are button links. Without this stylesheet their classes
 // name nothing and the browser draws its own blue link.
@@ -340,6 +369,8 @@ export default {
 		contributions: { type: Object, default: null },
 		/** The shared portal API bound to the site's bearer. */
 		api: { type: Object, default: null },
+		/** Hands out the overview's tasks read once, started beside the account (or null). */
+		takeTasks: { type: Function, default: null },
 		/** The portal's sign-in routes. */
 		signInRoutes: { type: Array, default: () => [] },
 		/** The doors besides the sign-in buttons, from waysInFrom(). */
@@ -390,6 +421,9 @@ export default {
 			// Whether the page on screen shows its own h1 (an open item's
 			// title), so the area's heading and help stay out.
 			pageTitled: false,
+			// The visitor's own rows per collection a page head names
+			// (pageHeads `rows`), read once per page and visitor.
+			headRowsRead: [],
 		}
 	},
 
@@ -402,11 +436,29 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
-			return menuCurrentRoute(this.currentRoute, {
-				groups: this.menuGroups,
-				nav: this.nav,
-				contributions: this.contributions,
-			})
+			return menuCurrentRoute(
+				tabRowMenuRoute(this.currentRoute, this.portal?.pageHeads),
+				{
+					groups: this.menuGroups,
+					nav: this.nav,
+					contributions: this.contributions,
+				},
+			)
+		},
+
+		/**
+		 * The portal's head for a page that owns its heading (a record page
+		 * whose record's name is the h1): the page draws these words and
+		 * buttons around its list title itself, or null.
+		 *
+		 * @return {{eyebrow: string, lede: string, title: string, actions: Array<object>}|null} The head.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownedListHead() {
+			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
+			return head
+				? listHeadOf(head, this.headLede, this.headFilled.title)
+				: null
 		},
 
 		/**
@@ -421,6 +473,16 @@ export default {
 				return []
 			}
 			return this.pageHead?.actions || []
+		},
+
+		/**
+		 * The portal's tabs under the page head (pageHeads `tabs`, board
+		 * commonground/PtInvoices), or none.
+		 *
+		 * @return {Array<{route: string, label: string, current: boolean}>}
+		 */
+		headTabs() {
+			return this.pageHead?.tabs || []
 		},
 
 		/**
@@ -441,6 +503,50 @@ export default {
 						),
 					}
 				: head
+		},
+
+		/**
+		 * The page head's title and lede filled from the visitor's own rows
+		 * (board commonground/PtInvoices "€ 1.340 per maand").
+		 *
+		 * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headFilled() {
+			return filledHead(this.pageHead, this.headRowsRead, this.locale)
+		},
+
+		/**
+		 * The page title: the head's filled title, else the entry's label.
+		 *
+		 * @return {string} The title.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headTitle() {
+			return this.headFilled.title || this.entry?.label || ''
+		},
+
+		/**
+		 * The lede: the head's filled lede, else its plain lede, else ''.
+		 *
+		 * @return {string} The lede.
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		headLede() {
+			return this.headFilled.lede || this.pageHead?.lede || ''
+		},
+
+		/**
+		 * What reads the head's rows: the page key, the collections and
+		 * whether the contributions are in, so a change reads again.
+		 *
+		 * @return {string} The key.
+		 */
+		headRowsKey() {
+			const rows = this.pageHead?.rows || []
+			return rows.length > 0 && this.api && this.contributions
+				? JSON.stringify([this.entry?.key || '', rows])
+				: ''
 		},
 
 		/**
@@ -574,6 +680,18 @@ export default {
 			)
 		},
 
+		/**
+		 * Whether the overview places the e-mail prompt itself (MijnHome's
+		 * `prompt` slot, under the greeting band). The placeholder a failed
+		 * load falls back to has no such slot, so the prompt then stays on top.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+		 */
+		promptInHome() {
+			return this.isHome && this.homeComponent !== PlaceholderPage
+		},
+
 		ownsHeading() {
 			return pageOwnsHeading(this.entry)
 		},
@@ -638,7 +756,13 @@ export default {
 				currentRoute: this.currentRoute,
 				// The head's button actions: an 'export' there is the
 				// table's export, drawn once (board conduction/PtTickets).
-				headActions: this.headButtons.map((button) => button.action),
+				headActions: this.headButtons
+					.map((button) => button.action)
+					.filter(Boolean),
+
+				// A page that owns its heading draws the portal's head
+				// itself while it lists (board conduction/PtTickets).
+				listHead: this.ownedListHead,
 			}
 		},
 	},
@@ -672,9 +796,46 @@ export default {
 				this.loadPage()
 			},
 		},
+
+		headRowsKey: {
+			immediate: true,
+			handler() {
+				this.loadHeadRows()
+			},
+		},
 	},
 
 	methods: {
+		/**
+		 * Read the first own rows of each collection the page head names,
+		 * through the subject-scoped api; a collection the visitor has no
+		 * contribution for, or a failed read, gives no rows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+		 */
+		async loadHeadRows() {
+			const key = this.headRowsKey
+			this.headRowsRead = []
+			if (key === '') {
+				return
+			}
+			const all = this.contributions
+			const mijn = {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+			}
+			const read = await Promise.all(
+				this.pageHead.rows.map((one) => {
+					const collection = ownCollection(mijn, one.app, one.collection)
+					return collection ? ownRows(mijn, collection) : null
+				}),
+			)
+			if (key === this.headRowsKey) {
+				this.headRowsRead = read
+			}
+		},
+
 		/**
 		 * The path of a head button's icon, empty when it names none or one
 		 * the portal does not know.
@@ -685,6 +846,35 @@ export default {
 		 */
 		headIconPath(button) {
 			return headIconPath(button)
+		},
+
+		/**
+		 * A head button: one with a call to action opens it, one with only a
+		 * route opens that page of the site (board commonground/PtInvoices
+		 * "Pakket wijzigen" opens the order page).
+		 *
+		 * @param {{action: string, route?: string}} button The head button.
+		 * @return {void}
+		 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+		 */
+		/**
+		 * A tab's real address, so it opens in a new tab as well.
+		 *
+		 * @param {string} route The tab's route.
+		 * @return {string} The address.
+		 */
+		tabHref(route) {
+			return siteHref(route)
+		},
+
+		pressHeadButton(button) {
+			if (button.action) {
+				this.openHeadAction(button.action)
+				return
+			}
+			if (button.route) {
+				this.$emit('navigate', button.route)
+			}
 		},
 
 		/**

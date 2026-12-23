@@ -340,7 +340,7 @@
 								v-for="entry in signInRoutes"
 								:key="entry.key || entry.mode">
 								<a
-									:href="entry.href"
+									:href="entryHref(entry)"
 									:data-mode="entry.mode"
 									data-testid="site-signin">
 									{{ entry.label }}
@@ -417,6 +417,7 @@ import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
 import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
+import { wayLinkHref } from '../lib/wayLink.js'
 import { brandActionLink } from './chrome/brandAction.js'
 
 // The action's button-link classes need their stylesheet, or the browser draws its own blue link.
@@ -946,6 +947,18 @@ export default {
 		 */
 		menuProps(menu) {
 			return { menu, currentRoute: this.currentRoute }
+		},
+
+		/**
+		 * A way in's link: a way whose fields sit in the portal's sign-in
+		 * page leads to that page, never to the platform's staff login.
+		 *
+		 * @param {object} entry The way in.
+		 * @return {string} The address.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+		 */
+		entryHref(entry) {
+			return wayLinkHref(entry, this.accountHref)
 		},
 
 		/**

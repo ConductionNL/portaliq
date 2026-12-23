@@ -37,6 +37,13 @@
 					:key="column.key"
 					:class="column.class"
 					:data-testid="`mijn-home-overview-${column.key}`">
+					<!-- The ask for an e-mail address (AccountArea's prompt slot)
+					     opens the main column, under the greeting band and the
+					     figures; board conduction/PtHome draws nothing above the
+					     band. In one flow it opens the flow. -->
+					<slot
+						v-if="column.key === 'main' || column.key === 'flow-items'"
+						name="prompt" />
 					<template v-for="item in column.items" :key="item.key">
 						<FiguresBlock
 							v-if="item.block.type === 'figures'"
@@ -62,6 +69,22 @@
 							</h2>
 							<HomeTaskList v-bind="taskList" />
 						</section>
+						<!-- A card whose app does not contribute yet keeps its
+						     frame and its own calm sentence (board
+						     conduction/PtHome, env-portal-match-1220 C). -->
+						<section
+							v-else-if="item.absent"
+							class="pq-mijn-home__page pq-mijn-home__declared"
+							:class="`pq-mijn-home__declared--${item.block.type}`"
+							:aria-labelledby="`pq-mijn-home-absent-${item.index}`"
+							data-testid="mijn-home-declared-absent">
+							<h2
+								:id="`pq-mijn-home-absent-${item.index}`"
+								class="utrecht-heading-3">
+								{{ item.block.label }}
+							</h2>
+							<EmptyState :text="absentTextOf(item)" />
+						</section>
 						<!-- A live widget the portal places itself (board
 						     commonground/PtStart "Opslag en gebruikers"). -->
 						<section
@@ -72,7 +95,8 @@
 								:widget="widgetOf(item, item.index)"
 								:portal="String((portal && portal.slug) || '')"
 								:mijn="mijnContext"
-								:locale="locale" />
+								:locale="locale"
+								@navigate="$emit('navigate', $event)" />
 						</section>
 						<section
 							v-else
@@ -98,6 +122,8 @@
 		</template>
 
 		<template v-else>
+			<!-- Without a declared overview the prompt stands above the heading. -->
+			<slot name="prompt" />
 			<h1
 				v-if="!homeGreets"
 				id="site-account-title"
@@ -305,6 +331,7 @@
 import { defineAsyncComponent } from 'vue'
 import BlockNote from './BlockNote.vue'
 import DescriptionList from './DescriptionList.vue'
+import EmptyState from './EmptyState.vue'
 import FiguresBlock from './FiguresBlock.vue'
 import HomeTaskList from './HomeTaskList.vue'
 import InboxBlock from './InboxBlock.vue'
@@ -314,6 +341,7 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
+import { blockEmptyText } from '../collections/emptyState.js'
 import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
@@ -322,6 +350,7 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
+	overviewIn,
 	overviewLayoutOf,
 	overviewRegionsOf,
 	overviewWidgetOf,
@@ -341,6 +370,7 @@ export default {
 	components: {
 		BlockNote,
 		DescriptionList,
+		EmptyState,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
 		),
@@ -371,6 +401,8 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Tasks to start from, for a test. */
 		initialTasks: { type: Array, default: null },
+		/** Hands out the tasks read the shell started beside the account, once (or null). */
+		takeTasks: { type: Function, default: null },
 	},
 
 	emits: ['navigate'],
@@ -517,14 +549,14 @@ export default {
 
 		/**
 		 * The portal's own overview, its blocks resolved against the apps
-		 * that contribute, or null when the portal declares none.
+		 * that contribute and each headed in the page language.
 		 *
-		 * @return {Array<object>|null}
+		 * @return {Array<object>|null} The blocks, or null when the portal declares none.
 		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
 		 */
 		declaredOverview() {
 			return declaredOverviewOf(
-				this.portal?.overview,
+				overviewIn(this.portal?.overview, this.locale),
 				this.contributions?.contributions,
 			)
 		},
@@ -656,6 +688,17 @@ export default {
 			return overviewWidgetOf(item.block, i)
 		},
 
+		/**
+		 * The sentence a card whose app does not contribute says.
+		 *
+		 * @param {{block: object}} item The resolved block.
+		 * @return {string} Its own empty sentence in the page language.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		absentTextOf(item) {
+			return blockEmptyText(item.block, this.locale)
+		},
+
 		overviewEntryOf(item) {
 			return {
 				key: item.key,
@@ -676,7 +719,9 @@ export default {
 			this.tasksFailed = false
 			let page
 			try {
-				page = await this.api?.fetchTasks?.()
+				// The shell's read, started beside the account, on arrival;
+				// a fresh read otherwise.
+				page = await (this.takeTasks?.() ?? this.api?.fetchTasks?.())
 			} catch {
 				page = null
 			}
@@ -874,6 +919,20 @@ export default {
 	);
 }
 
+/* A live widget on the overview heads its card at the size of the other
+   overview cards (board commonground/PtStart "Opslag en gebruikers",
+   "Apps", "Contract en facturen"), so a link beside it stays on its row. */
+.pq-mijn-home__declared--widget :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-account-widget-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-widget-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
 .pq-mijn-home__closing-aside h2,
 .pq-mijn-home__closing-aside :deep(h2) {
 	font-size: var(
@@ -882,6 +941,34 @@ export default {
 	);
 	line-height: var(
 		--nldesign-website-account-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+/*
+ * The card titles of the declared overview's two columns
+ * (overview-card-title-measure, board commonground/PtStart draws every card
+ * head at 20px). Each title keeps its own heading measure when the set does
+ * not name one, so a theme without the tokens draws them as before.
+ */
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-2-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns :deep(h2.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-title-line-height,
 		var(--utrecht-heading-3-line-height)
 	);
 }
@@ -986,6 +1073,62 @@ export default {
 .pq-mijn-home__overview-main,
 .pq-mijn-home__overview-aside {
 	min-width: 0;
+}
+
+/*
+ * On a tinted page ground the board draws every overview block in the two
+ * columns as a card (conduction/PtHome: Je omgeving, Open tickets, Volgende
+ * stap, Berichten, Je team). A set gives the card its ground, border, radius
+ * and padding; unset, the blocks stand on the page as before. The block is
+ * the surface, so a table inside it does not draw a card of its own.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared {
+	--nldesign-website-collection-table-border-width: 0px;
+	--nldesign-website-collection-table-padding-inline: 0px;
+	padding-block: var(--nldesign-website-overview-card-padding-block, 0);
+	padding-inline: var(--nldesign-website-overview-card-padding-inline, 0);
+	border: var(--nldesign-website-overview-card-border-width, 0) solid
+		var(--nldesign-website-overview-card-border-color, transparent);
+	border-radius: var(--nldesign-website-overview-card-border-radius, 0);
+	background: var(--nldesign-website-overview-card-background, transparent);
+}
+
+/*
+ * The card's title takes the card's own type size (board conduction/PtHome:
+ * 16/19.2 on every overview card; commonground/PtStart: 20/24), where the
+ * blocks draw a heading-2 or heading-3 of the page scale. Each falls back to
+ * what the utrecht heading class itself reads, so a set without the tokens
+ * draws the titles as before.
+ */
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-2) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-2-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-2-line-height)
+	);
+}
+
+.pq-mijn-home__overview-columns .pq-mijn-home__declared :deep(.utrecht-heading-3) {
+	font-size: var(
+		--nldesign-website-overview-card-heading-font-size,
+		var(--utrecht-heading-3-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-overview-card-heading-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+/* A widget that draws its own surface (board commonground/PtStart "Volgende
+   update") fills the card, so the card itself stays bare. */
+.pq-mijn-home__overview-columns
+	.pq-mijn-home__declared--widget:has(.pq-own-surface) {
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
 }
 
 .pq-mijn-home__note {

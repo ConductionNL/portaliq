@@ -17,6 +17,7 @@
 //
 // @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { COSIGN_ROUTE, isCosignRoute } from './cosignRoute.js'
 
 export { COSIGN_ROUTE, isCosignRoute }
@@ -313,6 +314,7 @@ function caller(conn, json) {
 	if (conn.token) {
 		headers.Authorization = `Bearer ${conn.token}`
 	}
+	withPagePortal(headers)
 	const call = conn.fetchImpl || ((...args) => window.fetch(...args))
 	return { call, headers }
 }

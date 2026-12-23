@@ -14,6 +14,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { bearerHeaders } from '../src/shared/bearerHeaders.js'
+import { withPagePortal } from '../src/shared/pagePortal.js'
 import {
 	adoptSessionToken,
 	fetchSession,
@@ -172,6 +174,27 @@ test('the session is the edge\'s answer only when it says authenticated', async 
 	assert.deepEqual(anonymous[0].init.headers, { Accept: 'application/json' })
 	browser({ hash: '#token=%E0%A4%A' })
 	assert.equal(await fetchSession('/a'), null, 'a broken link answers no session')
+})
+
+test('a session read names the portal the page names, so the server can refuse another portal\'s bearer', async () => {
+	const conduction = boundToken('mijn-conduction')
+	browser({ session: storage({ [TOKEN_KEY]: conduction }) }).location.search = '?portal=mijn-conduction'
+	const calls = answering(() => response(200, { authenticated: true }))
+	await fetchSession('/portal/api')
+	assert.deepEqual(calls[0].init.headers, { Accept: 'application/json', Authorization: `Bearer ${conduction}`, 'X-Portaliq-Portal': 'mijn-conduction' })
+	browser({ session: storage({ [TOKEN_KEY]: conduction }) }).location.search = '?portal=mijn-commonground'
+	const anonymous = answering(() => response(200, { authenticated: false }))
+	await fetchSession('/portal/api')
+	assert.deepEqual(anonymous[0].init.headers, { Accept: 'application/json' }, 'no bearer, nothing to name')
+})
+
+test('every bearer-carrying call names the page\'s portal; an anonymous one and a page without a portal name none', () => {
+	browser().location.search = '?portal=mijn-commonground'
+	assert.deepEqual(bearerHeaders('t', false), { Accept: 'application/json', Authorization: 'Bearer t', 'X-Portaliq-Portal': 'mijn-commonground' })
+	assert.deepEqual(bearerHeaders('', false), { Accept: 'application/json' })
+	assert.deepEqual(withPagePortal({ Authorization: 'Bearer t', 'X-Portaliq-Portal': 'site' }), { Authorization: 'Bearer t', 'X-Portaliq-Portal': 'site' }, 'a portal the caller named stays')
+	browser().location.search = '?route=/mijn'
+	assert.deepEqual(bearerHeaders('t', true), { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer t' })
 })
 
 test('a rotation keeps the new bearer, and a refusal changes nothing', async () => {

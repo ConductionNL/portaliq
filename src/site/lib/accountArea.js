@@ -271,11 +271,70 @@ function namedItemAt(items, route) {
  * @param {object|null} site The site shell.
  * @param {string} route The route on screen.
  * @return {string} The route to replace it with, or ''.
+ * A closed portal (`closed`) has no public start either.
+ *
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
  */
 export function startRedirect(site, route) {
-	if (site?.startsInOwnArea !== true) {
+	if (site?.startsInOwnArea !== true && site?.closed !== true) {
 		return ''
 	}
 	return route === '/' || route === '' ? ACCOUNT_ROUTE : ''
+}
+
+/**
+ * Whether a route opens on the signed-in overview (`/mijn` itself), also
+ * when it gets there through the start redirect of a portal without a public
+ * start. The shell then loads the overview's module beside the account reads
+ * instead of after them, so the first signed-in frame waits on one read tier
+ * less.
+ *
+ * @param {object|null} site The site shell.
+ * @param {string} route The route on screen.
+ * @return {boolean} True when the route lands on the overview.
+ *
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+ */
+export function opensOnOverview(site, route) {
+	return (startRedirect(site, route) || route) === ACCOUNT_ROUTE
+}
+
+/**
+ * Whether the portal's declared overview places a live widget block, so the
+ * shell also loads the widget module beside the account reads instead of
+ * after the overview mounts. Anything but an array of blocks places none.
+ *
+ * @param {object|null} site The site shell.
+ * @return {boolean} True when a block of the overview is a widget.
+ *
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-widget-block-on-the-overview-mounts-a-live-widget
+ */
+export function overviewPlacesWidget(site) {
+	const overview = site?.overview
+	return (
+		Array.isArray(overview) && overview.some((block) => block?.type === 'widget')
+	)
+}
+
+/**
+ * Whether a move to an own-area route keeps the bare address in the address
+ * bar: a portal without a public start (`startsInOwnArea` or `closed`) shows
+ * its sign-in, and once signed in its overview, at its root itself, so the
+ * address stays `/` instead of taking `?route=/mijn` (Ruben, 20 Dec 2026). A
+ * route outside the own area, or an address that already names a route,
+ * moves as always.
+ *
+ * @param {object|null} site The site shell.
+ * @param {{bareAddress: boolean, route: string}} move Whether the address bar names no route (no `?route=`, no page path), and the route the shell moves to.
+ * @return {boolean} True to change the route on screen only.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ */
+export function keepsStartAddress(site, { bareAddress, route }) {
+	return (
+		bareAddress === true
+		&& startRedirect(site, '/') !== ''
+		&& isAccountRoute(route)
+	)
 }

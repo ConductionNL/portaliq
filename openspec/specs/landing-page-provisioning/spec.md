@@ -131,6 +131,7 @@ same submission.
 A form field MAY declare `optionLabels`, an object from stored option to the words shown. The form block SHALL show those words and SHALL send the stored option, and SHALL show the stored option where no words are declared.
 
 #### Scenario: A Dutch site offers English stored types
+@e2e exclude A rendering rule; tests/site-form-option-labels.spec.mjs mounts the block and asserts the shown words and the sent value.
 
 - **GIVEN** a select field with options `Supplier` and `Municipality` and optionLabels `Leverancier` and `Gemeente`
 - **WHEN** a visitor opens the form and chooses Leverancier
@@ -141,6 +142,7 @@ A form field MAY declare `optionLabels`, an object from stored option to the wor
 A form field with options MAY declare `display: cards`. The form block SHALL then draw each option as a radio card instead of a select, with the option's words as the card's title and its explanation as a second line. An option MAY be a stored value, with its words from `optionLabels` and its explanation from `optionDescriptions`, or an object with `value`, `label` and `description`. The form SHALL send the stored value.
 
 #### Scenario: A resident chooses the organisation a request goes to
+@e2e exclude A rendering rule; tests/choice-card-field.spec.mjs mounts the block and asserts the cards, their second lines and the sent value.
 
 - **GIVEN** a field `organisatie` with `display: cards` and the options Ministerie van Voorbeeldzaken and Dienst Voorbeeldregelingen, each with an explanation
 - **WHEN** a resident opens the form
@@ -152,6 +154,7 @@ A form field with options MAY declare `display: cards`. The form block SHALL the
 A form field with options MAY declare `display: radios`. The form block SHALL then draw the field as a fieldset whose legend is the question, with one radio button per option and the option's words (`optionLabels`, or an option object's `label`) beside it. The form SHALL send the stored value.
 
 #### Scenario: A visitor says how the home is heated now
+@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs mounts the block and asserts the fieldset, the radios and their words.
 
 - **GIVEN** the Zuidwaard quote form's field `verwarming` with `display: radios` and four options
 - **WHEN** a visitor opens the form
@@ -163,6 +166,7 @@ A form field with options MAY declare `display: radios`. The form block SHALL th
 A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbox with the field's label as the sentence beside it, without the "(niet verplicht)" suffix, and start it unticked. The answer SHALL be true or false; the server SHALL accept any value for it and store it as a boolean, the review SHALL show "Ja" (English "Yes") for a ticked box, and the confirmation mail SHALL leave an unticked box out.
 
 #### Scenario: A visitor asks for the ISDE amount too
+@e2e exclude A rendering and storing rule; tests/quote-form-fields.spec.mjs asserts the checkbox and its label, tests/Unit/Service/Intake/PortalFieldChecksTest.php the stored boolean.
 
 - **GIVEN** the Zuidwaard quote form's field `isde` of type checkbox
 - **WHEN** a visitor ticks it and sends the form
@@ -173,6 +177,7 @@ A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbo
 A form step MAY declare `note: {title, text, items}`. While that step is open, the form block SHALL show the note under the step's questions: the title as a heading, the text as a paragraph and the items as a bulleted list (board zuidwaard/PtQuote, "Goed om te weten"). A note with no words SHALL not be shown.
 
 #### Scenario: Good to know under the first step
+@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs asserts the note's heading and lines on the first step and its absence on the review.
 
 - **GIVEN** the Zuidwaard quote form whose first step has a note "Goed om te weten" with four lines
 - **WHEN** a visitor is on that step
@@ -184,6 +189,7 @@ A form step MAY declare `note: {title, text, items}`. While that step is open, t
 A published form's binding MAY carry `translations`, by language code, with the form's words in that language: `formName`, `confirmationText`, `confirmation` (`title`, `body`, `next` with `title` and `text` per step), `intro`, `fields` by name (`label`, `description`, `placeholder`, `optionLabels`, `optionDescriptions`) and `steps` by id (`title`, `description`, `note`); the form MAY carry the same, and the binding's words win. The render SHALL carry them as text only. On a page whose language has a translation (its own code, else its primary subtag) the form block SHALL show those words, and words the translation leaves out SHALL stay as written; a translated `next` replaces the steps whole. The form layer's own words (step progress, buttons, review, error summary, the optional suffix, the confirmation panel) SHALL be English on an English page and Dutch otherwise; a label a host passes to the block keeps its own words.
 
 #### Scenario: The quote form on Mijn Zuidwaard in English
+@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the overlay and the word sets, tests/Unit/Service/Intake/FormTranslationsTest.php the cleaned render.
 
 - **GIVEN** the Zuidwaard quote form's binding with `translations.en`
 - **WHEN** a visitor opens /offerte-aanvragen in English
@@ -191,6 +197,7 @@ A published form's binding MAY carry `translations`, by language code, with the 
 - **AND** in Dutch it reads as written
 
 #### Scenario: The move form on Mijn Lindenmark confirms in English
+@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the confirmation overlay and that the Lindenmark form keeps no Dutch word in English.
 
 - **GIVEN** Mijn Lindenmark's "Verhuizing doorgeven" binding with `translations.en.confirmation`
 - **WHEN** Noor Lindqvist sends the form from /verhuizing-doorgeven/aanvragen in English
@@ -206,6 +213,7 @@ A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`
 - **GIVEN** the registration form whose destination is stackiq's organisation schema, which has no campaign fields
 - **WHEN** a visitor sends it
 - **THEN** the mapping holds the form's own fields and no campaign field
+- @e2e exclude covered by DestinationMappingTest::testCampaignFieldsGoOnlyWhereTheDestinationDeclaresThem (phpunit)
 
 ### Requirement: A landing-page form may post to an app endpoint on this instance (REQ-LFE-001)
 
@@ -216,17 +224,20 @@ A landing-page form's `destination` MAY name an `endpoint` instead of a `registe
 - **WHEN** a signed-out visitor fills in "Gemeente Voorbeeld", Gemeente, KvK number, contact name and e-mail and presses "Aanmelding versturen"
 - **THEN** stackiq's intake receives `{organisation: {name, type, registrationNumber, registrationContactName, registrationContactEmail, website, registrationStatus: "pending"}}` and the visitor sees the success screen
 - e2e: stackiq `tests/e2e/workflows/self-registration.spec.ts`
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop (phpunit)
 
 #### Scenario: A field the form does not declare never reaches the endpoint
 - **GIVEN** the same form
 - **WHEN** the submit body also carries `registrationStatus: "approved"` and `isAdmin: true`
 - **THEN** the endpoint receives `registrationStatus: "pending"` and no `isAdmin`
 - PHPUnit `ContributionControllerEndpointFormTest`
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop (phpunit)
 
 #### Scenario: An address on another host is refused
 - **GIVEN** a form whose destination names `endpoint: "https://example.org/register"`
 - **WHEN** the site's actions are built
 - **THEN** the form is not submittable and a warning names the form
+- @e2e exclude covered by FormSubmitActionsTest::testAnEndpointOnAnotherHostIsRefused (phpunit)
 
 ### Requirement: The endpoint's answer is the visitor's answer (REQ-LFE-002)
 
@@ -235,10 +246,12 @@ A 2xx answer of the endpoint SHALL be the success screen. A 400, 409 or 422 SHAL
 #### Scenario: The same organisation registers twice
 - **WHEN** the endpoint answers 400, 409 or 422 with "Deze organisatie is al aangemeld"
 - **THEN** the visitor sees that message and the answers stay in the form
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testADuplicateShowsTheEndpointsMessage (phpunit)
 
 #### Scenario: One visitor floods the form
 - **WHEN** one address submits past portaliq's anonymous limit
 - **THEN** portaliq answers 429 and the endpoint is not called
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheVisitorsLimitRunsBeforeAnyForward (phpunit)
 
 ### Requirement: An endpoint destination is checked and drained as such (REQ-LFE-003)
 
@@ -263,6 +276,7 @@ A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at mo
 - **GIVEN** the same submission, its file field already sent
 - **WHEN** a second file is sent with the same token to the same field
 - **THEN** the upload is refused and nothing is written
+- @e2e exclude covered by FormUploadGrantsTest::testATokenGrantsOneFilePerFieldOfItsObject (phpunit)
 
 #### Scenario: A file the field does not take is refused before it is written
 - **GIVEN** a fresh submission of the same form

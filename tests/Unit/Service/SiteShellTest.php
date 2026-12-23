@@ -15,6 +15,7 @@ use OCA\Portaliq\Service\PortalThemeResolver;
 use OCA\Portaliq\Service\PortalTokenCss;
 use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Service\SiteAddressing;
+use OCA\Portaliq\Service\SiteDressing;
 use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Service\SiteShellRequest;
 use OCA\Portaliq\Service\SiteShellTheme;
@@ -22,6 +23,9 @@ use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
 use OCP\IConfig;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SiteShell::class)]
 #[CoversClass(SiteShellTheme::class)]
 #[CoversClass(SiteShellRequest::class)]
+#[CoversClass(SiteDressing::class)]
 #[UsesClass(SiteAddressing::class)]
 #[UsesClass(SiteCreator::class)]
 #[UsesClass(PortalThemeParents::class)]
@@ -55,7 +60,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return array{0: SiteShell, 1: array<string, \PHPUnit\Framework\MockObject\MockObject>}
 	 */
-	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null, array $heroSets=[], bool $noticesThrow=false): array {
+	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null, array $heroSets=[], bool $noticesThrow=false, ?SiteDressing $dressing=null): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'Accept-Language' ? $accept : ($headers[$name] ?? '')));
@@ -114,7 +119,7 @@ class SiteShellTest extends TestCase {
 			$houseStyle = new PortalHouseStyle(resolver: $theme, config: $appConfig);
 		}
 
-		$shell = new SiteShell($request, $resolver, $theme, $urls, $head, $notices, $config, $siteIcon, $organisation, $houseStyle);
+		$shell = new SiteShell($request, $resolver, $theme, $urls, $head, $notices, $config, $siteIcon, ($dressing ?? new SiteDressing($organisation, $houseStyle)));
 
 		return [$shell, ['resolver' => $resolver, 'notices' => $notices]];
 	}//end shell()
@@ -161,7 +166,76 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('/b.css', $params['themeAppSheets']['bridge']);
 		$this->assertSame('tokens/dark/child', $params['themeAppSheets']['dark']);
 		$this->assertSame('/apps/nldesign/img/child.css.svg', $params['themeLogoUrl']);
+		$this->assertFalse($params['portalConfig']['closed']);
 	}//end testTemplateParamsForThemedPortal()
+
+	/**
+	 * The page config carries the signed-in reader's language, so the site never asks the instance for it.
+	 *
+	 * @return void
+	 */
+	public function testThePageConfigCarriesTheReadersLanguage(): void {
+		$user    = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$l10n = $this->createMock(IFactory::class);
+		$l10n->method('getUserLanguage')->with($user)->willReturn('de');
+
+		[$signedIn] = $this->shell([], 'nl', ['slug' => 'zuid'], dressing: new SiteDressing(userSession: $session, l10nFactory: $l10n));
+		$this->assertSame('de', $signedIn->templateParams()['portalConfig']['userLanguage']);
+
+		$guest = $this->createMock(IUserSession::class);
+		$guest->method('getUser')->willReturn(null);
+		[$signedOut] = $this->shell([], 'nl', ['slug' => 'zuid'], dressing: new SiteDressing(userSession: $guest, l10nFactory: $l10n));
+		$this->assertSame('', $signedOut->templateParams()['portalConfig']['userLanguage']);
+
+		[$unwired] = $this->shell([], 'nl', ['slug' => 'zuid']);
+		$this->assertArrayNotHasKey('userLanguage', $unwired->templateParams()['portalConfig']);
+	}//end testThePageConfigCarriesTheReadersLanguage()
+
+	/**
+	 * The page config says a closed portal is closed before any read, and only a literal true
+	 * closes it; a request that resolves to no portal is not closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	public function testThePageConfigSaysWhetherThePortalIsClosed(): void {
+		[$closed] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true]);
+		$this->assertTrue($closed->templateParams()['portalConfig']['closed']);
+
+		[$truthy] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => 'yes']);
+		$this->assertFalse($truthy->templateParams()['portalConfig']['closed']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertFalse($none->templateParams()['portalConfig']['closed']);
+	}//end testThePageConfigSaysWhetherThePortalIsClosed()
+
+	/**
+	 * The page config names the ground a closed portal's first frame stands
+	 * on: the panel's colour for a full-bleed sign-in, the sign-in ground for
+	 * any other closed sign-in, nothing for an open portal (closed-portal A5).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	public function testThePageConfigNamesTheClosedPortalsFirstGround(): void {
+		$fullBleed = ['signInPage' => ['layout' => 'split', 'panel' => ['layout' => 'fullBleed']]];
+		[$panel] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true, 'authentication' => $fullBleed]);
+		$this->assertSame('panel', $panel->templateParams()['portalConfig']['closedGround']);
+
+		$half = ['signInPage' => ['layout' => 'split', 'panel' => []]];
+		[$ground] = $this->shell([], 'nl', ['slug' => 'mijn', 'closed' => true, 'authentication' => $half]);
+		$this->assertSame('ground', $ground->templateParams()['portalConfig']['closedGround']);
+
+		[$open] = $this->shell([], 'nl', ['slug' => 'mijn', 'authentication' => $fullBleed]);
+		$this->assertSame('', $open->templateParams()['portalConfig']['closedGround']);
+
+		[$none] = $this->shell([], 'nl', null);
+		$this->assertSame('', $none->templateParams()['portalConfig']['closedGround']);
+	}//end testThePageConfigNamesTheClosedPortalsFirstGround()
 
 	/**
 	 * The template gets the serving portal's own tab icon (portal-identity-from-the-admin REQ-PIA-002).

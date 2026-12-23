@@ -8,7 +8,8 @@
 		:is="component"
 		v-if="component"
 		v-bind="props"
-		:data-testid="`contribution-page-widget-${widget.id}`" />
+		:data-testid="`contribution-page-widget-${widget.id}`"
+		@navigate="$emit('navigate', $event)" />
 </template>
 
 <script>
@@ -38,6 +39,8 @@ export default {
 		/** The page language. */
 		locale: { type: String, default: '' },
 	},
+
+	emits: ['navigate'],
 
 	computed: {
 		/** @return {object|null} The component, or null when the key is not public. */

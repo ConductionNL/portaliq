@@ -43,3 +43,21 @@ function addressOf(route) {
 	url.searchParams.set('route', route)
 	return url.toString()
 }
+
+/**
+ * The in-site route as a path on this host (no origin), for the lists that
+ * accept only a path inside this site; the route itself outside a browser.
+ *
+ * @param {string} route The in-site route.
+ * @return {string}
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+ */
+export function sitePath(route) {
+	const href = siteHref(route)
+	try {
+		const url = new URL(href)
+		return url.pathname + url.search
+	} catch {
+		return href
+	}
+}

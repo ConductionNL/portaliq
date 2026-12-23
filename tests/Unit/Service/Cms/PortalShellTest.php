@@ -227,6 +227,14 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('single', $shell->headerVariant(portal: ['headerVariant' => 'single']));
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
+	public function testTheSignedInHeaderVariantIsKnownOrEmpty(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame('', $shell->project(portal: [])['signedInHeaderVariant']);
+		$this->assertSame('', $shell->project(portal: ['signedInHeaderVariant' => 'x'])['signedInHeaderVariant']);
+		$this->assertSame('double', $shell->project(portal: ['headerVariant' => 'single', 'signedInHeaderVariant' => 'double'])['signedInHeaderVariant']);
+	}//end testTheSignedInHeaderVariantIsKnownOrEmpty()
+
 	/**
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 	 *
@@ -479,6 +487,11 @@ class PortalShellTest extends TestCase {
 		$this->assertFalse(condition: $shell->project(portal: [])['startsInOwnArea']);
 		$this->assertFalse(condition: $shell->project(portal: ['startsInOwnArea' => 1])['startsInOwnArea']);
 		$this->assertTrue(condition: $shell->project(portal: ['startsInOwnArea' => true])['startsInOwnArea']);
+		// A closed portal has no public start either (closed-portal).
+		$this->assertFalse(condition: $shell->project(portal: [])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['startsInOwnArea']);
+		$this->assertFalse(condition: $shell->project(portal: ['closed' => 'yes'])['closed']);
 		// The greeting's wording reaches the site (greeting-punctuation-and-date-case).
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingComma']);
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingDateCapitalised']);

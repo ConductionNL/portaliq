@@ -61,6 +61,15 @@ test('the client portals lay their pages on the boards\' ground', () => {
 		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.tokens['--nldesign-color-page-background'], colour, site)
 	}
 })
+// Board commonground/PtStart: the figure cards are flat (no shadow), 24px in on
+// every side and edged #e3e3e3; the portal default draws a shadow and 16/20.
+test('mijn-commonground draws its figure cards as board PtStart', () => {
+	const tokens = read('lib/Settings/sites/mijn-commonground.json').portal.tokens
+	assert.equal(tokens['--nldesign-website-account-figure-box-shadow'], 'none')
+	assert.equal(tokens['--nldesign-website-account-figure-padding-block'], '24px')
+	assert.equal(tokens['--nldesign-website-account-figure-padding-inline'], '24px')
+	assert.equal(tokens['--nldesign-website-account-figure-border-color'], '#e3e3e3')
+})
 // Board conduction/PtTickets (and commonground/PtTickets): the ticket list is
 // the first thing on the page and the new-ticket form comes after it, worded
 // with "je". pipelinq contributes intro text, the form, then the list, in the
@@ -80,7 +89,12 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
 		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
 		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
-		assert.equal(page.blocks[0].label, 'Je tickets')
+		// Both portals draw their tabs under the page title, so the table
+		// carries no heading of its own (boards conduction/PtTickets and
+		// commonground/PtTickets, heading: false).
+		const untitled = page.blocks[0].heading === false
+		assert.equal(untitled, true)
+		assert.equal(page.blocks[0].label, untitled ? '' : 'Je tickets')
 		assert.equal(page.blocks[1].label, 'Nieuw ticket')
 		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
 		for (const block of page.blocks) {
@@ -91,11 +105,14 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 
 for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${site} puts its agreements and outage card beside the ticket list`, async () => {
-		const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+		const { notesAt } = await import('../src/site/components/mijn/blockNotes.js')
 		const notes = read(`lib/Settings/sites/${site}.json`).portal.blockNotes
 		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
+		// mijn-commonground stands its cards in a row under the list (board
+		// commonground/PtTickets, notes-in-a-row-under-the-page).
+		const place = site === 'mijn-commonground' ? 'foot' : 'aside'
 		for (const locale of ['nl', 'en']) {
-			const aside = asideNotesFor(notes, where, locale)
+			const aside = notesAt(notes, { ...where, locale, place }).sort((a, b) => (b.display === 'rows') - (a.display === 'rows'))
 			// mijn-conduction adds 'Deze maand' (aside-note-counts); mijn-commonground adds
 			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note,
 			// and reports an outage from the page head instead of an outage card (the board draws none).
@@ -110,10 +127,10 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 				assert.match(line, / \| /)
 			}
 		}
-		for (const note of asideNotesFor(notes, where, 'nl')) {
+		for (const note of notesAt(notes, { ...where, locale: 'nl', place })) {
 			assert.doesNotMatch(`${note.title} ${note.text}`, formal)
 		}
-		assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
+		assert.deepEqual(notesAt(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }], locale: 'nl', place }), [])
 	})
 }
 
@@ -121,8 +138,8 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 	const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
 	const notes = read('lib/Settings/sites/mijn-conduction.json').portal.blockNotes
 	const pages = [
-		['shillinq', 'salesInvoices', '/mijn/shillinq/salesInvoices'],
-		['pipelinq', 'contracts', '/mijn/pipelinq/contracts'],
+		['shillinq', 'salesInvoices', '/documenten/facturen'],
+		['pipelinq', 'contracts', '/documenten/contracten'],
 	]
 	for (const [app, collection, route] of pages) {
 		const where = { app, blocks: [{ type: 'collection', collection }] }
@@ -134,8 +151,10 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 		assert.equal(nl.widget.widgetKey, 'nlLinkList')
 		assert.equal(nl.widget.props.display, 'side')
 		const links = nl.widget.props.links
-		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page.
-		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/mijn/pipelinq/contracts', '/mijn/shillinq/salesInvoices'])
+		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page,
+		// each folder its own Documenten page (a /mijn route no contribution
+		// offers falls back to Mijn zaken).
+		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/documenten/contracten', '/documenten/facturen'])
 		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
 		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices'])
 		const [en] = asideNotesFor(notes, where, 'en')
@@ -175,4 +194,52 @@ test('mijn-conduction starts in its own area', async () => {
 	assert.equal(startRedirect({ startsInOwnArea: true }, '/aanvragen'), '')
 	assert.equal(startRedirect({ startsInOwnArea: 'yes' }, '/'), '')
 	assert.equal(startRedirect(null, '/'), '')
+})
+
+// Ruben, 20 Dec 2026: the bare address of a portal without a public start
+// stays `/`, signed out (the sign-in) and signed in (the overview); only a
+// move out of the own area, or an address that names a route, writes one.
+test('a portal without a public start keeps its bare address for the own area', async () => {
+	const { keepsStartAddress } = await import('../src/site/lib/accountArea.js')
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/mijn' }), true)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/mijn/tickets' }), true)
+	assert.equal(keepsStartAddress({ startsInOwnArea: true }, { bareAddress: true, route: '/mijn' }), true)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: false, route: '/mijn' }), false)
+	assert.equal(keepsStartAddress({ closed: true }, { bareAddress: true, route: '/toegankelijkheid' }), false)
+	assert.equal(keepsStartAddress({}, { bareAddress: true, route: '/mijn' }), false)
+	assert.equal(keepsStartAddress(null, { bareAddress: true, route: '/mijn' }), false)
+	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
+	const start = app.indexOf('replaceRoute(route) {')
+	const replace = app.slice(start, app.indexOf('replaceState', start))
+	assert.match(replace, /keepsStartAddress\(/, 'replaceRoute asks keepsStartAddress before it writes the address')
+})
+
+// A closed portal (closed-portal) has no public start: `/` opens the sign-in, and
+// both client portals are closed.
+test('a closed portal starts in its own area, and both client portals are closed', async () => {
+	const { startRedirect } = await import('../src/site/lib/accountArea.js')
+	assert.equal(startRedirect({ closed: true }, '/'), '/mijn')
+	assert.equal(startRedirect({ closed: true }, '/team'), '')
+	assert.equal(startRedirect({ closed: 1 }, '/'), '')
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.closed, true, `${site} is not closed`)
+	}
+})
+
+// Board commonground/PtFooter fills the footer's call to action (yellow, a
+// navy label, 700, 44px high); the designed footer reads that from the set's
+// tokens and, unset, keeps the outline in the footer's text colour.
+test('the designed footer button reads its fill from tokens, and mijn-commonground fills it', () => {
+	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
+	for (const name of ['background', 'border-color', 'border-width', 'color', 'font-size', 'padding-inline', 'hover-background', 'hover-color']) {
+		assert.match(css, new RegExp(`var\\(\\s*--nldesign-website-footer-cta-${name},`), `the footer button does not read --nldesign-website-footer-cta-${name}`)
+	}
+	assert.match(css, /--nldesign-website-footer-cta-background, transparent\)/)
+	const tokens = read('lib/Settings/sites/mijn-commonground.json').portal.tokens
+	assert.equal(tokens['--nldesign-website-footer-cta-background'], '#f6ad00')
+	assert.equal(tokens['--nldesign-website-footer-cta-color'], '#143462')
+	assert.equal(tokens['--nldesign-website-footer-cta-font-weight'], '700')
+	assert.equal(tokens['--nldesign-website-footer-cta-min-height'], '44px')
+	// The column titles stand 52px under the footer's top (a 4px seam, then 48px), as on the board.
+	assert.equal(tokens['--nldesign-website-footer-padding-block-start'], '48px')
 })

@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -79,6 +79,7 @@ export function authoredSources(sources, locale = '') {
 			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 			meta: fieldIn(entry.meta),
+			amount: fieldIn(entry.amount),
 			date: fieldIn(entry.date),
 			status: fieldIn(entry.status),
 			statuses: statusLabels(entry.statuses, language),
@@ -188,8 +189,9 @@ export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 /**
  * @param {unknown} limit The wanted number of rows.
  * @return {number} How many rows to keep, at most MAX_ROWS.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
  */
-function rowLimit(limit) {
+export function rowLimit(limit) {
 	const count = Math.trunc(Number(limit))
 	return count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
 }
@@ -233,14 +235,55 @@ function recordEntry(source, key, row, index, locale) {
 	return {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
-		meta: metaOf(source, row),
-		folder: source.folder,
+		...rowLines(source, row, locale),
 		date: dateText(dateValue, locale),
 		time: timeOf(dateValue),
-		status: source.statuses[statusOf(source, row)] || '',
 		href: source.href,
 		route: source.route,
 	}
+}
+
+/**
+ * The row's lines beside its title: note, folder, amount and status.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language, for the amount.
+ * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ */
+function rowLines(source, row, locale) {
+	return {
+		meta: metaOf(source, row),
+		folder: source.folder,
+		amount: amountOf(source, row, locale),
+		status: source.statuses[statusOf(source, row)] || '',
+	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's amount in euros, '' when the source has no amount field or the row no amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+function amountOf(source, row, locale) {
+	const value = source.amount ? row[source.amount] : ''
+	return value === '' || value === null || value === undefined
+		? ''
+		: renderedFact(value, 'currency', locale)
+}
+
+/**
+ * Whether any row has an amount, so the table only draws that column when
+ * it says something.
+ *
+ * @param {Array<{amount: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has an amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function hasAmounts(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.amount !== '')
 }
 
 /**
@@ -288,4 +331,114 @@ function metaOf(source, row) {
  */
 function statusOf(source, row) {
 	return source.status ? lineOf(row[source.status]) : ''
+}
+
+/**
+ * How many rows the sources hold in all, before the table's limit: the
+ * number the board's line under the heading counts ('38 documenten,
+ * nieuwste eerst'). A row without a title is not counted, as it is not drawn.
+ *
+ * @param {Array<object>} sources The sources `authoredSources` kept.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @return {number} The count.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function recordCount(sources, store) {
+	return (Array.isArray(sources) ? sources : []).reduce(
+		(sum, source) => sum + sourceEntries(source, store, '').length,
+		0,
+	)
+}
+
+/**
+ * The line under the heading. A line with `{count}` in it counts the rows
+ * ('{count} documenten, nieuwste eerst'); it is left out while there is
+ * nothing to count, so an empty table never says '0 documenten'.
+ *
+ * @param {unknown} lede The authored line.
+ * @param {number} count The number of rows.
+ * @return {string} The line to show, '' for none.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function countedLede(lede, count) {
+	const text = textIn(lede)
+	if (!text.includes('{count}')) {
+		return text
+	}
+	return count > 0 ? text.split('{count}').join(String(count)) : ''
+}
+
+/**
+ * What an empty table says and offers, as the board draws an empty card: a
+ * calm sentence and, when the placement names one, an action that goes on
+ * from there (`emptyAction: {label, labels?, href}`, e.g. ask for a document
+ * through a ticket). Without an authored sentence the widget keeps its own.
+ *
+ * @param {unknown} empty The authored sentence, text or `{nl, en}`.
+ * @param {unknown} action The authored action.
+ * @param {string} [locale] The page language.
+ * @return {{text: string, action: {label: string, href: string, route: string}|null}} The empty state.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function emptyState(empty, action, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const text =
+		empty && typeof empty === 'object'
+			? textIn(empty[language]) || textIn(empty.nl)
+			: textIn(empty)
+	return { text, action: emptyAction(action, language) }
+}
+
+/**
+ * @param {unknown} action The authored action.
+ * @param {string} language The page language.
+ * @return {{label: string, href: string, route: string}|null} The action, null without a label or a safe link.
+ */
+function emptyAction(action, language) {
+	if (!action || typeof action !== 'object') {
+		return null
+	}
+	const label = textInLanguage(action, 'label', 'labels', language)
+	const link = authoredLink(action.href)
+	return label !== '' && link
+		? { label, href: link.href, route: link.route }
+		: null
+}
+
+/**
+ * The rows whose title, note, folder or status holds every word of a search,
+ * ignoring case and accents (board conduction/PtDocuments: "Zoek in
+ * documenten" over the table). An empty search keeps them all, in order.
+ *
+ * @param {Array<{title?: string, meta?: string, folder?: string, status?: string}>} rows The table's rows.
+ * @param {unknown} query What the visitor typed.
+ * @return {Array<object>} The rows that match.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ */
+export function rowsMatching(rows, query) {
+	const list = Array.isArray(rows) ? rows : []
+	const words = foldedText(query).split(/\s+/).filter(Boolean)
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((row) => {
+		const haystack = foldedText(
+			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Overeenkomst" is found by "overeenkomst".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return (typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
 }

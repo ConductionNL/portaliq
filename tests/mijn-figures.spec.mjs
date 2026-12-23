@@ -95,6 +95,27 @@ test('a source needs a collection, and each collection is read once', () => {
 	])
 })
 
+test('a block of an app that does not contribute keeps its card when it wrote an empty sentence', async () => {
+	const { declaredOverviewOf, ownTasksBlock } = await import('../src/site/components/mijn/home.js')
+	const items = declaredOverviewOf([
+		{ type: 'detail', app: 'stackiq', collection: 'clientEnvironments', label: 'Je omgeving', empty: 'Je omgeving staat hier zodra we die voor je hebben ingericht.' },
+		{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', empties: { en: 'You have no open tickets.' } },
+		{ type: 'collection', app: 'stackiq', collection: 'clientMaintenance', empty: '   ' },
+		{ type: 'tasks', app: 'pipelinq', empty: 'Niets te doen.' },
+	], [])
+	assert.deepEqual(items.map((item) => [item.block.type, item.contribution, item.absent]), [
+		['detail', null, true],
+		['collection', null, true],
+		['tasks', null, true],
+	])
+	// An app's absent task block is not the portal's own task list.
+	assert.equal(ownTasksBlock(items[2]), false)
+	// With the contribution the block draws as before, not as an absent card.
+	const live = declaredOverviewOf([{ type: 'detail', app: 'stackiq', empty: 'x' }], [{ app: 'stackiq' }])
+	assert.equal(live[0].absent, undefined)
+	assert.equal(live[0].contribution.app, 'stackiq')
+})
+
 test('a declared overview keeps its order and drops an app that does not contribute', async () => {
 	const { declaredOverviewOf } = await import('../src/site/components/mijn/home.js')
 	const contributions = [{ app: 'pipelinq' }, { app: 'stackiq' }]
@@ -115,6 +136,25 @@ test('a declared overview keeps its order and drops an app that does not contrib
 	])
 	assert.equal(declaredOverviewOf(null, contributions), null)
 	assert.equal(declaredOverviewOf([], contributions), null)
+})
+
+test('a declared overview block heads in the page language (env-portal-match-1220 B)', async () => {
+	const { declaredOverviewOf, blockIn, overviewIn } = await import('../src/site/components/mijn/home.js')
+	const contributions = [{ app: 'stackiq' }]
+	const overview = [{
+		type: 'detail',
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+		label: 'Je omgeving',
+		labels: { en: 'Your environment' },
+	}]
+	assert.equal(declaredOverviewOf(overviewIn(overview, 'en-GB'), contributions)[0].block.label, 'Your environment')
+	assert.equal(declaredOverviewOf(overviewIn(overview, 'nl'), contributions)[0].block.label, 'Je omgeving')
+	assert.equal(declaredOverviewOf(overviewIn(overview, ''), contributions)[0].block.label, 'Je omgeving')
+	assert.equal(overviewIn(null, 'en'), null)
+	assert.equal(blockIn({ label: 'Tickets', labels: { 'en-GB': ' Tickets (GB) ' } }, 'en-GB').label, 'Tickets (GB)')
+	assert.equal(blockIn({ label: 'Tickets', labels: { en: '  ' } }, 'en').label, 'Tickets')
+	assert.equal(blockIn(null, 'en'), null)
 })
 
 test('a figure reads the collection of the app it names, or nothing', async () => {
@@ -196,6 +236,23 @@ test('a mean figure averages a number field over the matching rows, in the page 
 	assert.equal(figureValueOf(figure, [{ uptimePercent: null }], false, 'nl').known, false)
 })
 
+test('a sum figure adds up a number field over the matching rows, with its prefix', () => {
+	const [figure] = figuresIn([{
+		label: 'Facturen',
+		empty: 'Geen open facturen',
+		source: { app: 'shillinq', collection: 'salesInvoices', field: 'netAmount', aggregate: 'sum', prefix: '€ ', where: { field: 'lifecycleState', in: ['issued', 'overdue', 'disputed'] } },
+	}], 'nl')
+	const invoices = [
+		{ lifecycleState: 'paid', netAmount: 4840 },
+		{ lifecycleState: 'issued', netAmount: 4840 },
+		{ lifecycleState: 'overdue', netAmount: '1210.5' },
+		{ lifecycleState: 'issued', netAmount: null },
+	]
+	assert.deepEqual(figureValueOf(figure, invoices.slice(0, 2), false, 'nl'), { value: '€ 4.840', known: true })
+	assert.equal(figureValueOf(figure, invoices, false, 'en').value, '€ 6,051')
+	assert.deepEqual(figureValueOf(figure, [invoices[0]], false, 'nl'), { value: 'Geen open facturen', known: false })
+})
+
 test('a soonest figure shows the earliest date still to come, among the matching rows', () => {
 	const [figure] = figuresIn([{
 		label: 'Volgende update',
@@ -218,7 +275,8 @@ test('a soonest figure shows the earliest date still to come, among the matching
 
 test('an aggregate only stands beside a field, and an unknown one is dropped', () => {
 	assert.equal(sourceOf({ collection: 'c', aggregate: 'mean' }).aggregate, '')
-	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'total' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, 'sum')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
 })

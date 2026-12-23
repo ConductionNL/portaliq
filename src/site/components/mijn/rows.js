@@ -615,3 +615,26 @@ function momentClock(value, locale) {
 		{ hour: 'numeric', minute: '2-digit' },
 	)
 }
+
+/**
+ * The initials of a sender line, for the mark before a message (board
+ * conduction/PtHome "Berichten": NV for Noor de Vries, CS for Conduction
+ * support): the first letter of the first and of the last word, punctuation
+ * left out. One word gives one letter; no words give ''.
+ *
+ * @param {string} sender The sender line.
+ * @return {string} The initials, upper case.
+ * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+ */
+export function senderInitials(sender) {
+	const words = String(sender ?? '')
+		.split(/\s+/)
+		.map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].charAt(0)
+	const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+	return `${first}${last}`.toUpperCase()
+}

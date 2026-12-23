@@ -52,6 +52,7 @@ When a signed-in resident's submission becomes a record in one of that resident'
 #### Scenario: A move filed as a case
 - **WHEN** Noor sends "Verhuizing doorgeven" on Mijn Lindenmark and dossiq files case LM-2026-00872
 - **THEN** the confirmation shows "Naar uw zaak", which opens LM-2026-00872 under Mijn zaken, and "Naar het overzicht"
+- @e2e exclude covered by tests/form-confirmation-case-link.spec.mjs 'Naar uw zaak opens Mijn zaken on that case' and 'the words, in Dutch and English, as the board' (node)
 
 #### Scenario: An anonymous request
 - **WHEN** a visitor who is not signed in sends a form

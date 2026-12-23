@@ -23,6 +23,8 @@
  * nothing, and no code here should be read as if it did.
  */
 
+import { pagePortal, withPagePortal } from '../../shared/pagePortal.js'
+
 /**
  * The auth edge's base, derived from the content API base.
  *
@@ -142,23 +144,6 @@ function belongsHere(token) {
 	const page = pagePortal()
 	const bound = tokenPortal(token)
 	return page === '' || bound === '' || bound === page
-}
-
-/**
- * The portal the page names in its query (`?portal=<slug>`), or ''.
- *
- * @return {string} The slug.
- * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
- */
-function pagePortal() {
-	try {
-		const value = new URLSearchParams(String(window.location?.search || '')).get(
-			'portal',
-		)
-		return typeof value === 'string' ? value.trim() : ''
-	} catch {
-		return ''
-	}
 }
 
 /**
@@ -317,8 +302,10 @@ export async function fetchSession(authBase) {
 }
 
 /**
- * The headers of a session read, with this tab's bearer when it has one.
+ * The headers of a session read, with this tab's bearer when it has one,
+ * and the portal the page names when it names one.
  *
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  * @return {object} The headers.
  */
 function sessionHeaders() {
@@ -327,7 +314,7 @@ function sessionHeaders() {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
-	return headers
+	return withPagePortal(headers)
 }
 
 /**
@@ -367,10 +354,10 @@ export async function refreshSession(authBase) {
 function rotationRequest(token) {
 	return {
 		method: 'POST',
-		headers: {
+		headers: withPagePortal({
 			Accept: 'application/json',
 			Authorization: `Bearer ${token}`,
-		},
+		}),
 		credentials: 'include',
 	}
 }
@@ -630,6 +617,12 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
 			? { form: 'email-link', authBase, portal: slug }
 			: {}),
 		href: modeHref(mode, { authBase, query }),
+		// The account's fields sit in the portal's own sign-in page, so every
+		// other link to this way leads there, never to the platform's staff
+		// login (env-portal-match-1220, board conduction/PtSignIn).
+		...(mode === 'nextcloud' && cards[mode]?.form === 'password'
+			? { inPage: true }
+			: {}),
 	}
 }
 
