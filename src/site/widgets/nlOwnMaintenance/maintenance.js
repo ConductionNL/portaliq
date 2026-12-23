@@ -263,12 +263,22 @@ function windowMeaning(window, tr, now) {
  * @param {(key: string, vars?: object) => string} tr The page translator.
  * @param {string} locale The page locale.
  * @param {Date} [now] The moment to compare with, for tests.
+ * @param {string} [shape] `window` titles the card with the window's time span and names the new versions in its text; '' with the update and its moment.
  * @return {{title: string, text: string}|null} The card.
  * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
-export function maintenanceCard(window, tr, locale, now = new Date()) {
+export function maintenanceCard(window, tr, locale, now = new Date(), shape = '') {
 	if (!window) {
 		return null
+	}
+	const range = shape === 'window' ? windowRange(window, tr, locale) : ''
+	if (range !== '') {
+		return {
+			title: range,
+			text: [windowChanges(window, locale), windowMeaning(window, tr, now)]
+				.filter((part) => part !== '')
+				.join(' '),
+		}
 	}
 	const title = [
 		windowSubject(window, tr),
@@ -285,10 +295,11 @@ export function maintenanceCard(window, tr, locale, now = new Date()) {
  *
  * @param {unknown} actions The authored list.
  * @param {string} language The page language.
+ * @param {object|null} [window] The next window, whose `field` an action may read its address from.
  * @return {Array<{key: string, label: string, href: string}>} The links.
  * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
  */
-export function cardActions(actions, language) {
+export function cardActions(actions, language, window = null) {
 	return (Array.isArray(actions) ? actions : [])
 		.filter((action) => action && typeof action === 'object')
 		.map((action, index) => {
@@ -299,9 +310,109 @@ export function cardActions(actions, language) {
 			const label = String(
 				(typeof own === 'string' && own.trim()) || action.label || '',
 			).trim()
-			const href = typeof action.href === 'string' ? action.href.trim() : ''
+			// `field` names a field of the window that holds the address (board
+			// conduction/PtEnvironment "Lees het draaiboek": runbookUrl); without
+			// one there the link falls back to its own href.
+			const own_ =
+				typeof action.field === 'string' ? window?.[action.field.trim()] : ''
+			const given =
+				typeof own_ === 'string' && own_.trim() !== '' ? own_ : action.href
+			const href = typeof given === 'string' ? given.trim() : ''
 			const safe = /^\/(?!\/)/.test(href) || /^https?:\/\//i.test(href)
 			return { key: `${index}-${label}`, label, href: safe ? href : '' }
 		})
 		.filter((action) => action.label !== '' && action.href !== '')
+}
+
+/** Product names as their makers write them; another target reads capitalised. */
+const PRODUCT_NAMES = {
+	nextcloud: 'Nextcloud',
+	openregister: 'OpenRegister',
+	opencatalogi: 'OpenCatalogi',
+}
+
+/**
+ * A version as a reader says it: trailing `.0` parts left off, the major kept
+ * ("32.0.0" is "32", "2.5.0" is "2.5").
+ *
+ * @param {unknown} version The version.
+ * @return {string} The short version, or ''.
+ */
+function shortVersion(version) {
+	let text = typeof version === 'string' ? version.trim() : ''
+	while (/^\d+(\.\d+)*\.0$/.test(text)) {
+		text = text.slice(0, -2)
+	}
+	return text
+}
+
+/**
+ * What the window brings, as one sentence of products and their new
+ * versions (board conduction/PtEnvironment "Nextcloud 32, Dossiq 2.5 en
+ * OpenRegister 3.2."), or '' without a change that names both.
+ *
+ * @param {object} window The maintenance window.
+ * @param {string} locale The page locale.
+ * @return {string} The sentence.
+ * @spec openspec/changes/maintenance-card-window-range/specs/portal-contribution-contract/spec.md#requirement-the-maintenance-card-may-title-the-window-as-its-time-span
+ */
+export function windowChanges(window, locale) {
+	const changes = Array.isArray(window?.changes) ? window.changes : []
+	const names = changes
+		.filter((change) => change && typeof change.target === 'string')
+		.map((change) => {
+			const target = change.target.trim()
+			const name =
+				PRODUCT_NAMES[target.toLowerCase()]
+				|| target.charAt(0).toUpperCase() + target.slice(1)
+			const version = shortVersion(change.toVersion)
+			return target !== '' && version !== '' ? `${name} ${version}` : ''
+		})
+		.filter((one) => one !== '')
+	if (names.length === 0) {
+		return ''
+	}
+	return `${new Intl.ListFormat(dateLocale(locale), { type: 'conjunction' }).format(names)}.`
+}
+
+/**
+ * The window as its time span (board conduction/PtEnvironment "Donderdag 18
+ * december, 20:00 tot 22:00"): the day written out with a capital, then the
+ * start and end times; '' without a start time, or an end on another day.
+ *
+ * @param {object} window The maintenance window.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @param {string} locale The page locale.
+ * @return {string} The span.
+ * @spec openspec/changes/maintenance-card-window-range/specs/portal-contribution-contract/spec.md#requirement-the-maintenance-card-may-title-the-window-as-its-time-span
+ */
+export function windowRange(window, tr, locale) {
+	const start = toDate(window?.startsAt)
+	const end = toDate(window?.endsAt)
+	if (
+		!start
+		|| !end
+		|| !String(window.startsAt).includes('T')
+		|| !String(window.endsAt).includes('T')
+		|| start.toDateString() !== end.toDateString()
+		|| end <= start
+	) {
+		return ''
+	}
+	const lang = dateLocale(locale)
+	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(start)
+	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(start)
+	const pad = (n) => String(n).padStart(2, '0')
+	const time = (date) =>
+		tr('{hours}:{minutes}', {
+			hours: pad(date.getHours()),
+			minutes: pad(date.getMinutes()),
+		})
+	const day = `${weekday} ${start.getDate()} ${month}`
+	const span = tr('{day}, {from} to {to}', {
+		day: day.charAt(0).toUpperCase() + day.slice(1),
+		from: time(start),
+		to: time(end),
+	})
+	return span
 }
