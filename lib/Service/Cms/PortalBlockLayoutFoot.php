@@ -43,7 +43,7 @@ class PortalBlockLayoutFoot {
 	private const FIELD = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
 	/**
-	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?}`,
+	 * The entry's `foot` as `{sentence?, sentences?, sumField?, sumLabel?, sumLabels?, yearField?, download?, downloads?}`,
 	 * or nothing without a sentence and without a sum field.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -52,6 +52,7 @@ class PortalBlockLayoutFoot {
 	 *
 	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
 	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	public function forEntry(array $entry): array {
 		$foot = ($entry['foot'] ?? null);
@@ -64,7 +65,13 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		return ['foot' => array_merge($out, $this->named(foot: $foot, key: 'yearField'))];
+		return [
+			'foot' => array_merge(
+				$out,
+				$this->named(foot: $foot, key: 'yearField'),
+				$this->words(foot: $foot, text: 'download')
+			),
+		];
 	}//end forEntry()
 
 	/**
@@ -119,7 +126,7 @@ class PortalBlockLayoutFoot {
 	 * One wording of the foot: its text and its texts per language under the plural, or nothing without text.
 	 *
 	 * @param array<string, mixed> $foot The stored foot.
-	 * @param string               $text The key of the text: `sentence` or `sumLabel`.
+	 * @param string               $text The key of the text: `sentence`, `sumLabel` or `download`.
 	 *
 	 * @return array<string, mixed> `[$text => ..., $plural => ...]`, or empty.
 	 */
