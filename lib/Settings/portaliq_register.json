@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.242.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.242.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.125.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5391,6 +5391,7 @@
                                                     "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
                                                     "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
                                                     "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."},
+                                                    "field": {"type": "string", "maxLength": 80, "title": "Own field", "description": "The field this tab reads in place of the tabs' field, such as requestType for Storingen en onderhoud on board commonground/PtTickets where the other tabs read the status."},
                                                     "sentence": {"type": "string", "maxLength": 80, "title": "Counted sentence", "description": "The tab's part of the line over the tabs, {count} its number of rows, such as {count} open. Left out while the tab holds no row."},
                                                     "sentences": {"type": "object", "title": "Counted sentences", "description": "The counted sentence per language code."},
                                                     "tone": {"type": "string", "enum": ["warning"], "title": "Count tone", "description": "Draws the tab's count in the set's warning colour, such as the yellow count of Wacht op jou on board commonground/PtTickets."}
