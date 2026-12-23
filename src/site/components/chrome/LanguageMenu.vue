@@ -117,6 +117,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The current language as the button shows it: NL, EN.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 		 */
 		currentCode() {
 			return baseOf(this.current).toUpperCase()
@@ -127,6 +128,7 @@ export default {
 		 * language in full, so a screen reader hears more than "NL".
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 		 */
 		buttonLabel() {
 			const entry = this.entries.find((item) => this.isCurrent(item))
@@ -138,6 +140,7 @@ export default {
 		/**
 		 * @param {object} entry A language entry.
 		 * @return {boolean} Whether it is the page's language.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 		 */
 		isCurrent(entry) {
 			return baseOf(entry?.locale) === baseOf(this.current)
@@ -147,6 +150,7 @@ export default {
 		 * Close the list.
 		 *
 		 * @return {void}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 		 */
 		close() {
 			this.open = false
