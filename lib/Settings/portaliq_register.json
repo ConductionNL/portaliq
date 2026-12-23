@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.244.0"
+        "version": "0.250.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.244.0",
+                "version": "0.250.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.127.0",
+                "version": "0.133.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -6469,6 +6469,26 @@
                                     "pipelinq:organisationRequests": {
                                         "nl": "Je meldingen en vragen",
                                         "en": "Your reports and questions"
+                                    }
+                                }
+                            },
+                            "summaries": {
+                                "title": "Dropdown summaries",
+                                "type": "object",
+                                "description": "A counted line at the foot of a menu dropdown, by the counted item it summarises (app:page, with a count under badges): a text per language code (texts) where {count} is the item's counted rows and each named count (counts) is the rows its field values keep. The first summarised item in a dropdown with counted rows draws the line; without counted rows there is no line.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": ["texts"],
+                                    "properties": {
+                                        "texts": {"type": "object", "additionalProperties": {"type": "string"}},
+                                        "counts": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}}
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "counts": {"waiting": {"status": ["awaiting_customer"]}},
+                                        "texts": {"nl": "{count} open, {waiting} wachten op jou", "en": "{count} open, {waiting} waiting for you"}
                                     }
                                 }
                             },

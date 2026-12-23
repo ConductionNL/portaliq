@@ -86,7 +86,7 @@ final class ResidentMenuBadges {
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-menu-entry-may-show-the-count-of-a-collection
 	 */
-	private function where(mixed $declared): array {
+	public function where(mixed $declared): array {
 		if (is_array($declared) === false) {
 			return [];
 		}

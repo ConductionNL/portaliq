@@ -1956,6 +1956,9 @@ export default {
 				this.accountLabel || this.t('My area'),
 				{
 					descriptions: this.site?.residentMenu?.descriptions,
+					summaries: this.site?.residentMenu?.summaries,
+					badges: this.site?.residentMenu?.badges,
+					recordRows: this.recordRows,
 					locale: this.locale,
 				},
 			)

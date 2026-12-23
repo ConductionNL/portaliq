@@ -19,6 +19,7 @@ import {
 	badgeRows,
 	descriptionOf,
 	residentBarMenu,
+	summaryOf,
 	withPortalBadges,
 } from '../src/site/lib/residentMenu.js'
 
@@ -347,4 +348,75 @@ test('mijn-conduction describes its Tickets dropdown in nl and en', () => {
 		assert.ok(descriptions[name].nl, name)
 		assert.ok(descriptions[name].en, name)
 	}
+})
+
+test('a dropdown carries the portal summary line of its counted item (PtChrome)', () => {
+	const groups = [
+		{
+			key: 'g1',
+			title: 'Tickets',
+			items: [
+				item('pipelinq:organisationRequests', 'Tickets', '/mijn/tickets'),
+				item('/aanvragen', 'Aanvragen', '/aanvragen'),
+			],
+		},
+	]
+	const describe = {
+		locale: 'en-GB',
+		badges: {
+			'pipelinq:organisationRequests': {
+				collection: 'clientRequests',
+				where: { status: ['open', 'awaiting_customer'] },
+			},
+		},
+		summaries: {
+			'pipelinq:organisationRequests': {
+				counts: { waiting: { status: ['awaiting_customer'] } },
+				texts: {
+					nl: '{count} open, {waiting} wachten op jou',
+					en: '{count} open, {waiting} waiting for you {other}',
+				},
+			},
+		},
+		recordRows: {
+			'pipelinq:clientRequests': [
+				{ status: 'open' },
+				{ status: 'open' },
+				{ status: 'awaiting_customer' },
+				{ status: 'resolved' },
+			],
+		},
+	}
+	const [tickets] = residentBarMenu(groups, 'Mijn omgeving', describe).items
+	assert.equal(tickets.summary, '3 open, 1 waiting for you {other}')
+	assert.equal(
+		summaryOf(groups[0].items, { ...describe, locale: 'nl' }),
+		'3 open, 1 wachten op jou',
+	)
+	// Nothing counted, no other language, or no summaries: no line.
+	assert.equal(summaryOf(groups[0].items, { ...describe, recordRows: {} }), '')
+	assert.equal(summaryOf(groups[0].items, { ...describe, locale: 'de' }), '')
+	assert.equal(summaryOf(groups[0].items, null), '')
+	assert.equal(
+		Object.hasOwn(
+			residentBarMenu(groups, 'Mijn omgeving', { ...describe, summaries: {} })
+				.items[0],
+			'summary',
+		),
+		false,
+	)
+})
+
+test('the dropdown draws the summary line and mijn-conduction declares it', () => {
+	const vue = read('src', 'site', 'components', 'SiteMenu.vue')
+	assert.match(vue, /v-if="item\.summary"[\s\S]*data-testid="site-menu-summary"/)
+	const app = read('src', 'site', 'App.vue')
+	assert.match(app, /summaries: this\.site\?\.residentMenu\?\.summaries/)
+	const site = JSON.parse(read('lib', 'Settings', 'sites', 'mijn-conduction.json'))
+	const summary =
+		site.portal.residentMenu.summaries['pipelinq:organisationRequests']
+	assert.ok(site.portal.residentMenu.badges['pipelinq:organisationRequests'])
+	assert.match(summary.texts.nl, /\{count\}.*\{waiting\}/)
+	assert.match(summary.texts.en, /\{count\}.*\{waiting\}/)
+	assert.deepEqual(summary.counts.waiting, { status: ['awaiting_customer'] })
 })

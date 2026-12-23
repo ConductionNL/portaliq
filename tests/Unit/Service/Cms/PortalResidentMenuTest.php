@@ -233,6 +233,47 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAPortalDescribesADropdownItem()
 
 	/**
+	 * A portal's dropdown summaries keep only `app:page` names with a text per
+	 * language and named counts of plain values (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testAPortalSummarisesADropdown(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'summaries' => [
+						'pipelinq:organisationRequests' => [
+							'texts'  => ['nl' => ' {count} open, {waiting} wachten op jou ', 'english' => 'Bad'],
+							'counts' => [
+								'waiting'  => ['status' => ['awaiting_customer', ['nested']]],
+								'count'    => ['status' => ['open']],
+								'bad name' => ['status' => ['open']],
+								'empty'    => ['status' => []],
+							],
+						],
+						'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+						'/aanvragen'                    => ['texts' => ['nl' => 'Geen item']],
+						'pipelinq:noText'               => ['counts' => ['waiting' => ['status' => ['x']]]],
+						'pipelinq:notAMap'              => 'x',
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'texts'  => ['nl' => '{count} open, {waiting} wachten op jou'],
+					'counts' => ['waiting' => ['status' => ['awaiting_customer']]],
+				],
+				'pipelinq:contracts'            => ['texts' => ['nl' => '{count} te tekenen']],
+			],
+			actual: $project['summaries']
+		);
+		$this->assertArrayNotHasKey(key: 'summaries', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['summaries' => 'x']]));
+	}//end testAPortalSummarisesADropdown()
+
+	/**
 	 * A portal's counts of contributed pages keep only `app:page` names with
 	 * a usable collection, a `where` of plain values and a plain label.
 	 *

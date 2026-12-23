@@ -893,6 +893,19 @@
 					"en": "Access details"
 				}
 			},
+			"summaries": {
+				"pipelinq:organisationRequests": {
+					"counts": {
+						"waiting": {
+							"status": ["awaiting_customer"]
+						}
+					},
+					"texts": {
+						"nl": "{count} open, {waiting} wachten op jou",
+						"en": "{count} open, {waiting} waiting for you"
+					}
+				}
+			},
 			"badges": {
 				"pipelinq:organisationRequests": {
 					"collection": "clientRequests",
