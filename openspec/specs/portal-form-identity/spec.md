@@ -20,6 +20,7 @@ A field of type `signature` SHALL offer a drawing box with "Opnieuw tekenen" and
 #### Scenario: Typing instead of drawing
 - **WHEN** a keyboard user chooses "Typ uw naam in plaats van te tekenen" and types "Sanne de Vries"
 - **THEN** the field counts as signed and the image shows the typed name
+- @e2e exclude covered by tests/identity-in-forms.spec.mjs 'the signature box offers the typed name as an alternative to dragging' and 'a typed name is drawn as the signature, and an empty one is no signature' (node)
 
 ### Requirement: A form can require a verified e-mail address (REQ-RIF-002)
 
