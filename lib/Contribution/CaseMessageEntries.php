@@ -41,6 +41,16 @@ class CaseMessageEntries {
 	private const FROM_RESIDENT = ['citizen_to_handler', 'outgoing', 'sent'];
 
 	/**
+	 * The entry kind of a system line: something that happened, not a message.
+	 */
+	private const SYSTEM = 'system';
+
+	/**
+	 * The tones a system line may carry: 'attention' for one that waits on the resident.
+	 */
+	private const TONES = ['attention'];
+
+	/**
 	 * The messages, held to the case page's shape, newest first.
 	 *
 	 * @param array<int, mixed> $entries What the provider answered.
@@ -83,7 +93,7 @@ class CaseMessageEntries {
 			return null;
 		}
 
-		return [
+		$message = [
 			'id' => $this->text(value: ($entry['id'] ?? '')),
 			'subject' => $subject,
 			'body' => $body,
@@ -93,7 +103,33 @@ class CaseMessageEntries {
 			'senderOrganisation' => $this->text(value: ($entry['senderOrganisation'] ?? '')),
 			'read' => (($entry['read'] ?? false) === true),
 		];
+
+		return $this->withSystemMark(entry: $entry, message: $message);
 	}//end entry()
+
+	/**
+	 * A system line ('Toegewezen aan Jules Bakker', board conduction/PtTicket)
+	 * keeps `system` and its tone; it is no one's message, so it counts as read.
+	 *
+	 * @param array<string, mixed> $entry   The provider entry.
+	 * @param array<string, mixed> $message The message so far.
+	 *
+	 * @return array<string, mixed> The message.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-conversation-shows-the-apps-system-lines-between-the-messages
+	 */
+	private function withSystemMark(array $entry, array $message): array {
+		if (($entry['kind'] ?? null) !== self::SYSTEM) {
+			return $message;
+		}
+
+		$tone = '';
+		if (in_array(($entry['tone'] ?? null), self::TONES, true) === true) {
+			$tone = $entry['tone'];
+		}
+
+		return array_merge($message, ['fromResident' => false, 'read' => true, 'system' => true, 'tone' => $tone]);
+	}//end withSystemMark()
 
 	/**
 	 * A scalar as text, anything else as ''.

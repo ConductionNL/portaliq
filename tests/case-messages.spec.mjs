@@ -259,6 +259,30 @@ test('a messages block with display conversation draws a card per message with m
 	assert.doesNotMatch(html, /schreef/, 'no "U schreef" lines in a conversation')
 })
 
+test('a conversation draws the app\'s system lines between the messages, without a card or a sender (board conduction/PtTicket)', async () => {
+	const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
+		block: { type: 'messages', collection: 'mijnZaken', display: 'conversation', oldestFirst: true },
+		collection: ZAKEN,
+		record: { id: 'case-1' },
+		locale: 'nl',
+		initialAnswer: {
+			label: 'Berichten',
+			messages: [
+				{ id: 'o', body: 'Het blijft hangen.', receivedAt: '2026-12-09T10:20:00+00:00', fromResident: true, senderName: 'Fatima el Idrissi', read: true },
+				{ id: 's', body: 'Toegewezen aan Jules Bakker, prioriteit P2', receivedAt: '2026-12-09T10:34:00+00:00', fromResident: false, read: true, system: true, tone: '' },
+				{ id: 'w', body: 'Wacht op jou. De afspraakklok staat stil.', receivedAt: '2026-12-09T15:12:00+00:00', fromResident: false, read: true, system: true, tone: 'attention' },
+			],
+		},
+	})
+
+	assert.equal((html.match(/class="pq-messages-block__turn/g) || []).length, 1, 'only the message is a card')
+	assert.equal((html.match(/data-testid="case-message-system"/g) || []).length, 2)
+	assert.match(html, /pq-messages-block__system--attention/)
+	assert.ok(html.indexOf('Het blijft hangen.') < html.indexOf('Toegewezen aan Jules Bakker'), 'oldest first')
+	assert.ok(html.indexOf('Toegewezen aan Jules Bakker') < html.indexOf('Wacht op jou.'), 'oldest first')
+	assert.doesNotMatch(html, /De organisatie/, 'a system line names no sender')
+})
+
 test('the block renders the messages under the heading, newest first, the answer marked unread', async () => {
 	const html = await renderSfc('src/site/components/mijn/MessagesBlock.vue', {
 		block: { type: 'messages', collection: 'mijnZaken' },
