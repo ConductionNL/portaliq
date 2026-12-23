@@ -14,11 +14,13 @@ Portaliq SHALL register every block type a contribution page may hold in the sha
 - **GIVEN** the editor bundle has loaded
 - **WHEN** `getWidgetTypeEntry('mijnSteps')` is called
 - **THEN** it returns an entry with `surfaces` `['portal-mijn']`, sample content and a form offering the displays list, bars and highlight
+- @e2e exclude covered by tests/mijn-block-widgets.spec.mjs 'every block type of the portalPage schema has a mijn widget with a form', 'the steps widget offers the displays list, bars and highlight' and 'the widgets are on the Mijn surface only, public and without chrome' (node)
 
 #### Scenario: A block widget is greyed on a public page
 - **GIVEN** the widget picker on a public page
 - **WHEN** the editor searches for "stappen"
 - **THEN** the `mijnSteps` card is shown greyed with "Niet op een openbare pagina" and cannot be selected or placed
+- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 #### Scenario: Every block type is registered
 - **GIVEN** the block type list of the `portalPage` schema
