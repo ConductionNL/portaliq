@@ -154,7 +154,13 @@
 							focusable="false">
 							<path
 								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
-					></a>
+						><span
+							v-if="link.count !== null"
+							class="nl-link-list__count"
+							data-testid="nl-link-list-count"
+							>{{ link.count }}</span
+						></a
+					>
 					<span
 						v-if="link.description"
 						class="utrecht-link-list__description">
@@ -180,9 +186,16 @@
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
+import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { linkFacts } from './facts.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
-import { currentLinkIndex, linkLabel, linkListDisplay } from './sideMenu.js'
+import {
+	currentLinkIndex,
+	linkCount,
+	linkCountSources,
+	linkLabel,
+	linkListDisplay,
+} from './sideMenu.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -242,6 +255,11 @@ export default {
 		topicsLabel: { type: String, default: '' },
 		/** The label of the button that shows all; the page language's word when empty. */
 		allLabel: { type: String, default: '' },
+		/**
+		 * The shell's signed-in data, handed down by the grid only when a link
+		 * names a `count`; never authored. Signed out no link shows a number.
+		 */
+		mijn: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -262,6 +280,8 @@ export default {
 			query: '',
 			/** The chosen topic of an index, '' for all. */
 			topic: '',
+			/** Rows per `app:collection` the links count, null for a failed read. */
+			countStore: {},
 		}
 	},
 
@@ -386,6 +406,23 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * The shell answers the contributions after the session: count once
+		 * they arrive, and again when a sign-in or sign-out replaces them.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		'mijn.contributions': function () {
+			this.loadCounts()
+		},
+	},
+
+	mounted() {
+		this.loadCounts()
+	},
+
 	methods: {
 		/**
 		 * The links that have both a text and an address inside this site or on
@@ -410,6 +447,7 @@ export default {
 					description: String(link.description || '').trim(),
 					facts: linkFacts(link.facts),
 					topics: linkTopics(link.topics),
+					count: linkCount(linkCountSources(link), this.countStore),
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
@@ -420,7 +458,41 @@ export default {
 					description: link.description,
 					facts: link.facts,
 					topics: link.topics,
+					count: link.count,
 				}))
+		},
+
+		/**
+		 * Read every collection a link counts, once the shell holds a visitor.
+		 * Each collection is read once, however many links count it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-folder-counts-its-documents-req-cdo-007
+		 */
+		async loadCounts() {
+			if (ownShell(this.mijn) === null) {
+				this.countStore = {}
+				return
+			}
+			const store = {}
+			const links = Array.isArray(this.links) ? this.links : []
+			for (const link of links) {
+				for (const source of linkCountSources(link)) {
+					const key = `${source.app}:${source.collection}`
+					if (key in store) {
+						continue
+					}
+					const collection = ownCollection(
+						this.mijn,
+						source.app,
+						source.collection,
+					)
+					store[key] = collection
+						? await ownRows(this.mijn, collection)
+						: null
+				}
+			}
+			this.countStore = store
 		},
 
 		/**
@@ -559,6 +631,35 @@ export default {
 
 .nl-link-list__facts li::before {
 	content: none;
+}
+
+/* The number beside a folder (board conduction/PtDocuments, "Mappen"): a
+   pill at the end of the row, filled on the page on screen. */
+.nl-link-list__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	margin-inline-start: auto;
+	padding: 0 7px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--color-primary-element-light)
+	);
+	color: var(
+		--nldesign-color-primary-dark,
+		var(--color-primary-element-light-text)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+[aria-current='page'] > .nl-link-list__count {
+	background: var(--nldesign-color-primary, var(--color-primary-element));
+	color: var(--nldesign-color-primary-text, var(--color-primary-element-text));
 }
 
 /* A side menu (boards conduction/PtTeam and PtEnvironment, "Instellingen"):

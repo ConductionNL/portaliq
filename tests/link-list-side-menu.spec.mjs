@@ -15,10 +15,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { countsLinks } from '../src/site/lib/blockProps.js'
 import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 import {
 	currentLinkIndex,
 	DISPLAYS,
+	linkCount,
+	linkCountSources,
 	linkLabel,
 	linkListDisplay,
 } from '../src/site/widgets/nlLinkList/sideMenu.js'
@@ -133,4 +136,97 @@ test('a link reads its text in the page language, else its label, else its addre
 	assert.equal(linkLabel({ href: '/mijn' }, 'en'), '/mijn')
 	assert.equal(linkLabel(null, 'en'), '')
 	assert.match(SFC, /label: linkLabel\(link, pageLocale\(\)\)/)
+})
+
+// REQ-CDO-007, board conduction/PtDocuments "Mappen": a folder counts its documents.
+const CONTRACTS = { app: 'pipelinq', collection: 'clientContracts' }
+const INVOICES = { app: 'shillinq', collection: 'salesInvoices' }
+
+test('a link counts one collection, a list of them, or nothing', () => {
+	assert.deepEqual(linkCountSources({ count: CONTRACTS }), [CONTRACTS])
+	assert.deepEqual(linkCountSources({ count: [CONTRACTS, INVOICES] }), [
+		CONTRACTS,
+		INVOICES,
+	])
+	assert.deepEqual(
+		linkCountSources({ count: [{ app: 'pipelinq' }, 'x', null] }),
+		[],
+	)
+	assert.deepEqual(linkCountSources({ label: 'Alles' }), [])
+	assert.deepEqual(linkCountSources(null), [])
+})
+
+test('the count sums the rows read, and is null while a read is missing or failed', () => {
+	const store = {
+		'pipelinq:clientContracts': [{}, {}, {}, {}],
+		'shillinq:salesInvoices': [{}, {}, {}, {}, {}],
+	}
+	assert.equal(linkCount([CONTRACTS], store), 4)
+	assert.equal(linkCount([CONTRACTS, INVOICES], store), 9)
+	assert.equal(linkCount([], store), null)
+	const failed = { ...store, 'shillinq:salesInvoices': null }
+	assert.equal(linkCount([CONTRACTS], failed), 4)
+	assert.equal(linkCount([INVOICES], failed), null)
+	assert.equal(linkCount([CONTRACTS, INVOICES], failed), null)
+	assert.equal(linkCount([CONTRACTS], {}), null)
+	assert.equal(linkCount([CONTRACTS], null), null)
+	assert.equal(linkCount([CONTRACTS], { 'pipelinq:clientContracts': [] }), 0)
+})
+
+test('only a link list with a counting link gets the signed-in data', () => {
+	assert.equal(
+		countsLinks({
+			widgetKey: 'nlLinkList',
+			props: { links: [{ href: '/a', count: CONTRACTS }] },
+		}),
+		true,
+	)
+	assert.equal(
+		countsLinks({ widgetKey: 'nlLinkList', props: { links: [{ href: '/a' }] } }),
+		false,
+	)
+	assert.equal(
+		countsLinks({
+			widgetKey: 'nlParagraph',
+			props: { links: [{ count: CONTRACTS }] },
+		}),
+		false,
+	)
+	assert.equal(countsLinks(null), false)
+	const grid = readFileSync(
+		join(ROOT, 'src/site/components/WidgetGrid.vue'),
+		'utf8',
+	)
+	assert.match(grid, /countsLinks\(widget\)/)
+	assert.match(SFC, /data-testid="nl-link-list-count"/)
+	assert.match(
+		SFC,
+		/count: linkCount\(linkCountSources\(link\), this\.countStore\)/,
+	)
+})
+
+test("mijn-conduction's Mappen cards count contracts, invoices and both", () => {
+	const site = JSON.parse(
+		readFileSync(join(ROOT, 'lib/Settings/sites/mijn-conduction.json'), 'utf8'),
+	)
+	let cards = 0
+	for (const page of site.pages) {
+		for (const widget of page.body?.widgets || []) {
+			const links = widget.props?.links || []
+			if (
+				widget.widgetKey !== 'nlLinkList'
+				|| !links.some((l) => l.href === '/documenten/facturen')
+			) {
+				continue
+			}
+			cards += 1
+			const byHref = Object.fromEntries(
+				links.map((l) => [l.href, linkCountSources(l)]),
+			)
+			assert.deepEqual(byHref['/documenten'], [CONTRACTS, INVOICES])
+			assert.deepEqual(byHref['/documenten/contracten'], [CONTRACTS])
+			assert.deepEqual(byHref['/documenten/facturen'], [INVOICES])
+		}
+	}
+	assert.equal(cards, 6)
 })
