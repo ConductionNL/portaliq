@@ -19,5 +19,16 @@
   (`terms`/`acceptTerms`) is left out of the zip; the foot never accepts
   terms on the client's behalf.
 
+## Found while building (23 Dec)
+- `CollectionDocuments::bundle()` already answers one zip per row, but only
+  through an app-declared `bundle` hook that hands over a ready file; it does
+  not pack. The many-row zip packs itself: per proven row, `listFor()` gives
+  the entries, each entry's file is read through the same `streamOf()` the
+  single `open()` uses, and ZipArchive writes them into a temp file under the
+  bounds above. Add it as `CollectionDocuments::packRows()` behind a new
+  interface method, so the controller stays a thin proof-and-answer layer.
+- Each opened file records its download the way `open()` does
+  (`recordDownload`), so the audit trail is the same as opening one by one.
+
 ## Open questions
 None blocking. Rate limit: the same `AnonRateLimit` as the list (60/60).
