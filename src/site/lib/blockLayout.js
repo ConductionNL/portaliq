@@ -1740,7 +1740,23 @@ export function footIn(raw, locale) {
 		return null
 	}
 	const sumLabel = sumField === '' ? '' : labelIn(raw, { locale, one: 'sumLabel' })
-	return withYearField({ sentence, sumLabel, sumField }, raw.yearField)
+	return withDownload(
+		withYearField({ sentence, sumLabel, sumField }, raw.yearField),
+		labelIn(raw, { locale, one: 'download' }).slice(0, 60),
+	)
+}
+
+/**
+ * A foot with its download words in the page language (board
+ * commonground/PtInvoices "alles downloaden (zip)"), when it has them.
+ *
+ * @param {object} foot The foot.
+ * @param {string} download The words, or ''.
+ * @return {object} The foot.
+ * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+ */
+function withDownload(foot, download) {
+	return download === '' ? foot : { ...foot, download }
 }
 
 /**

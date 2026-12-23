@@ -443,7 +443,8 @@
     "check:own-maintenance": "node --test tests/own-maintenance.spec.mjs",
     "check:link-list-side-menu": "node --test tests/link-list-side-menu.spec.mjs",
     "check:widget-head-link": "node --test tests/widget-head-link.spec.mjs",
-    "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs"
+    "check:foot-notes": "node --test tests/foot-notes.spec.mjs tests/tab-count-tone.spec.mjs",
+    "check:table-foot-documents-zip": "node --test tests/table-foot-documents-zip.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"

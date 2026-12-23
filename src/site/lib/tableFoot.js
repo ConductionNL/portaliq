@@ -14,14 +14,18 @@
  * value of the foot's `yearField` ("7 van 10 facturen in 2026", "Totaal 2026").
  *
  * @param {{sentence: string, sumLabel: string, sumField: string, yearField?: string}|null} foot The block's foot (footIn).
- * @param {{shown: Array<object>, all: Array<object>, locale: string}} rows The rows shown, the rows held and the page language.
- * @return {{sentence: string, sumLabel: string, total: string}} The parts of the line: the sentence, the total's label and the total.
+ * The download words stay only when the collection lists documents
+ * (`documents`), so the foot never draws a link that answers nothing.
+ *
+ * @param {{shown: Array<object>, all: Array<object>, locale: string, documents?: boolean}} rows The rows shown, the rows held, the page language and whether the collection lists documents.
+ * @return {{sentence: string, sumLabel: string, total: string, download: string}} The parts of the line: the sentence, the total's label, the total and the download words.
  * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
  * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+ * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
  */
-export function footLine(foot, { shown, all, locale }) {
+export function footLine(foot, { shown, all, locale, documents = false }) {
 	if (!(foot instanceof Object)) {
-		return { sentence: '', sumLabel: '', total: '' }
+		return { sentence: '', sumLabel: '', total: '', download: '' }
 	}
 	const held = listOf(all)
 	const counts = countsOf(foot, { shown, held })
@@ -30,6 +34,7 @@ export function footLine(foot, { shown, all, locale }) {
 		sentence: filled(String(foot.sentence ?? ''), counts),
 		sumLabel: total === '' ? '' : filled(String(foot.sumLabel ?? ''), counts),
 		total,
+		download: documents === true ? String(foot.download ?? '') : '',
 	}
 }
 
