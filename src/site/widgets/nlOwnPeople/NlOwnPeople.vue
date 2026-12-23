@@ -299,11 +299,11 @@ export default {
 	white-space: nowrap;
 }
 
-/* The house mark (mark: hex): a pointy-top hexagon, the lead in the dark tone. */
+/* The house mark (mark: hex): the portal's house-mark shape (Conduction's hexagon), the lead in the dark tone. */
 .pq-people__initials--hex {
 	block-size: 2.5rem;
 	border-radius: 0;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(
 		--nldesign-website-account-people-mark-background,
 		var(

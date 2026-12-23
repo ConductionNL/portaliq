@@ -146,7 +146,10 @@ test('a portal may draw the initials in its hexagon, the lead in the dark tone, 
 	assert.match(vue, /'pq-people__initials--lead':\s+mark === 'hex' && index === 0/)
 	assert.match(vue, /default: 'round'/)
 	assert.match(vue, /'pq-people__title--card': titleSize === 'card'/)
-	assert.match(vue, /\.pq-people__initials--hex \{[\s\S]*clip-path: polygon/)
+	assert.match(
+		vue,
+		/\.pq-people__initials--hex \{[^}]*clip-path: var\(--nldesign-website-house-mark-clip-path, none\)/,
+	)
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const props = site.portal.overview.find(
 		(entry) => entry.widget?.widgetKey === 'nlOwnPeople',

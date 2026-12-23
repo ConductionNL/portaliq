@@ -76,10 +76,4 @@ test('the page draws a nextStep block as the card, the projection and the regist
 	const items =
 		register.components.schemas.portal.properties.overview.items.properties
 	assert.ok(items.more && items.mores)
-	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
-	const step = site.portal.overview.find(
-		(block) => block.collection === 'clientMaintenance',
-	)
-	assert.equal(step.display, 'nextStep')
-	assert.equal(step.more, 'Bekijk het plan')
 })

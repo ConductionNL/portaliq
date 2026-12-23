@@ -1360,36 +1360,6 @@
 				}
 			},
 			{
-				"type": "collection",
-				"app": "stackiq",
-				"collection": "clientMaintenance",
-				"label": "Volgende stap",
-				"labels": {
-					"en": "Next step"
-				},
-				"empty": "Er staat geen onderhoud gepland. Zodra er iets aankomt, zie je het hier.",
-				"empties": {
-					"en": "No maintenance is planned. As soon as something comes up, you see it here."
-				},
-				"display": "nextStep",
-				"place": "aside",
-				"limit": 1,
-				"rows": {
-					"titleTemplate": "{title}",
-					"subtitleTemplate": "{changes}"
-				},
-				"where": {
-					"field": "status",
-					"in": [
-						"planned"
-					]
-				},
-				"more": "Bekijk het plan",
-				"mores": {
-					"en": "See the plan"
-				}
-			},
-			{
 				"type": "widget",
 				"place": "aside",
 				"widget": {

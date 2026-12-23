@@ -6,7 +6,7 @@
 - [x] 1.3 `nextStep.js` (`nextStepOf`) and `NextStepCard.vue`; `ContributionPage` draws a
       `nextStep` block as the card and opens its row from the link; node test
       `tests/overview-next-step-card.spec.mjs`.
-- [x] 1.4 Mijn Conduction's "Volgende stap" block takes the display.
+- [x] 1.4 Mijn Conduction's "Volgende stap" block took the display; since main drew it with the `nlOwnMaintenance` widget (#4852), the site keeps only that widget and `nextStep` stays a generic display for any portal.
 - [ ] 1.5 Signed-in render at 1440 and 390 next to the board PNG (needs a seeded stack with
       stackiq `clientMaintenance`).
 - [ ] 1.6 Archive.
