@@ -1379,15 +1379,30 @@
 								"labels": {
 									"en": "Per month"
 								},
-								"render": "currency"
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
 							},
 							{
-								"field": "startDate",
-								"label": "Sinds",
+								"field": "invoiceDate",
+								"label": "Laatste factuur",
 								"labels": {
-									"en": "Since"
+									"en": "Latest invoice"
 								},
-								"render": "date"
+								"render": "month",
+								"from": {
+									"app": "shillinq",
+									"collection": "salesInvoices"
+								},
+								"chip": "lifecycleState",
+								"chipTones": {
+									"paid": "success",
+									"issued": "warning",
+									"disputed": "warning",
+									"overdue": "error"
+								}
 							},
 							{
 								"field": "processingAgreementSignedOn",
@@ -1395,7 +1410,11 @@
 								"labels": {
 									"en": "Processing agreement"
 								},
-								"render": "date"
+								"render": "shortDate",
+								"prefix": "getekend",
+								"prefixes": {
+									"en": "signed"
+								}
 							}
 						]
 					}
