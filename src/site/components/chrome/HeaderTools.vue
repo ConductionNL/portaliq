@@ -56,10 +56,24 @@
 			</button>
 		</form>
 
+		<!-- Signed out the globe button stands before the way in. -->
+		<LanguageMenu
+			v-if="!session && languageMenu.length > 1"
+			:entries="languageMenu"
+			:current="languageCurrent"
+			:label="languageLabel" />
+
 		<!-- One box for the signed-in controls: on a wide screen it adds
 		     nothing (display: contents), on a phone it keeps the bell, the
 		     help and the person on the logo row (board conduction/PtHeader). -->
 		<div v-if="session" class="pq-header-tools__session">
+			<!-- The languages as one globe button beside the bell, when the
+			     portal asks for it (headerTools.languageMenu, board conduction/PtChrome). -->
+			<LanguageMenu
+				v-if="languageMenu.length > 1"
+				:entries="languageMenu"
+				:current="languageCurrent"
+				:label="languageLabel" />
 			<!-- The bell and help buttons the portal declares in headerTools
 			     (boards conduction/PtHeader, commonground/PtHeader). -->
 			<a
@@ -307,6 +321,7 @@
 
 <script>
 import SearchSuggestions from '../SearchSuggestions.vue'
+import LanguageMenu from './LanguageMenu.vue'
 import { suggestionRoute } from '../../lib/searchSuggestions.js'
 import { personOf } from './person.js'
 
@@ -322,7 +337,7 @@ import '@utrecht/button-link-css/dist/index.css'
 export default {
 	name: 'HeaderTools',
 
-	components: { SearchSuggestions },
+	components: { LanguageMenu, SearchSuggestions },
 
 	props: {
 		/** `{enabled, placeholder}` from headerSearchOf(). */
@@ -359,6 +374,12 @@ export default {
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
 		languageLinks: { type: Array, default: () => [] },
+		/** The portal's languages (`{locale, label, href}`) for the globe button beside the bell; fewer than two draws none. */
+		languageMenu: { type: Array, default: () => [] },
+		/** The page's language, which the globe button names and checks. */
+		languageCurrent: { type: String, default: '' },
+		/** The globe button's accessible name. */
+		languageLabel: { type: String, default: 'Taal' },
 		/** The chip's accessible name when it opens the menu; {name} is the person. */
 		accountMenuLabel: { type: String, default: 'Menu of {name}' },
 		/** A route's address, for the action links. */

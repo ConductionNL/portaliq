@@ -376,6 +376,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaFirstHoldsOnlyWithTheAccountMenu()
 
 	/**
+	 * The languages as one globe button reach the site only as true (board conduction/PtChrome).
+	 *
+	 * @return void
+	 */
+	public function testTheLanguageButtonHoldsOnlyAsTrue(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(portal: ['headerTools' => ['languageMenu' => true]])['headerTools'];
+		$this->assertTrue(condition: $tools['languageMenu']);
+
+		$notTrue = $shell->project(portal: ['headerTools' => ['languageMenu' => 'yes']])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'languageMenu', array: $notTrue);
+
+		$unset = $shell->project(portal: ['headerTools' => ['accountMenu' => true]])['headerTools'];
+		$this->assertArrayNotHasKey(key: 'languageMenu', array: $unset);
+	}//end testTheLanguageButtonHoldsOnlyAsTrue()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

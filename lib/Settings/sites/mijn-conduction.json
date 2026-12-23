@@ -141,6 +141,7 @@
 		"headerTools": {
 			"accountMenu": true,
 			"accountEntryFirst": true,
+			"languageMenu": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{

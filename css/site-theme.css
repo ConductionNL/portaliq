@@ -1216,6 +1216,59 @@ body:has(.pq-site) {
 	block-size: 16px;
 }
 
+/* The languages as one button beside the bell (board conduction/PtChrome): a
+   globe, the current code and a chevron; the list opens under it. */
+.pq-language-menu {
+	position: relative;
+}
+
+.pq-language-menu__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 44px;
+	padding-inline: 10px;
+	border: 0;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background: transparent;
+	color: var(--nldesign-color-primary, currentcolor);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-language-menu__button:hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
+.pq-language-menu__globe {
+	inline-size: 20px;
+	block-size: 20px;
+}
+
+.pq-language-menu__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-language-menu .pq-language-menu__list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pq-language-menu .pq-language-menu__list a[aria-checked='true'] {
+	font-weight: 600;
+}
+
+.pq-language-menu__check {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 /* The signed-in organisation of board commonground/PtHeader: a building, the
    client's name and a chevron, left of the languages. On a phone only the
    building stays; the name is in the link's accessible name. */

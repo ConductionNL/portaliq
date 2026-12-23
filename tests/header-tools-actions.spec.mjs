@@ -204,3 +204,30 @@ test('accountEntryFirst only holds with the account menu, and the menu draws the
 	const last = tools.indexOf('accountLink && !accountEntryFirst')
 	assert.ok(first > 0 && first < items && items < last)
 })
+
+// Board conduction/PtChrome: the language choice is one globe button beside the bell.
+test('languageMenu only holds as true, and mijn-conduction asks for it', () => {
+	assert.equal(headerToolsOf({ languageMenu: true }, {}).languageMenu, true)
+	assert.equal(headerToolsOf({ languageMenu: 'yes' }, {}).languageMenu, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true }, {}).languageMenu, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languageMenu, true)
+	assert.equal(headerToolsOf(commonground.headerTools, {}).languageMenu, undefined)
+})
+
+test('with languageMenu the header draws the globe button beside the bell and no language links', () => {
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.match(header, /headerShowsLanguages\(\) \{[\s\S]*?this\.headerTools\.languageMenu !== true/)
+	assert.equal((header.match(/:languageMenu="languageMenuEntries"/g) || []).length, 2)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	const session = tools.indexOf('class="pq-header-tools__session"')
+	const button = tools.indexOf('<LanguageMenu', session)
+	const bell = tools.indexOf('v-for="action in actions"')
+	assert.ok(session > 0 && button > session && button < bell)
+	assert.match(tools, /v-if="!session && languageMenu\.length > 1"/)
+	const menu = read('src/site/components/chrome/LanguageMenu.vue')
+	assert.match(menu, /aria-haspopup="menu"[\s\S]*:aria-expanded="String\(open\)"[\s\S]*:aria-label="buttonLabel"/)
+	assert.match(menu, /role="menuitemradio"[\s\S]*:aria-checked="String\(isCurrent\(entry\)\)"[\s\S]*:hreflang="entry\.locale"[\s\S]*:lang="entry\.locale"/)
+	assert.match(menu, /@keydown\.esc="close"/)
+})

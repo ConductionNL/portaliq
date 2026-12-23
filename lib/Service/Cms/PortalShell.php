@@ -677,7 +677,12 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge($out, self::languagesInMenu(tools: $tools), self::accountEntryFirst(tools: $tools));
+		return array_merge(
+			$out,
+			self::languagesInMenu(tools: $tools),
+			self::accountEntryFirst(tools: $tools),
+			self::languageMenu(tools: $tools)
+		);
 	}//end headerMenuTools()
 
 	/**
@@ -713,6 +718,24 @@ class PortalShell {
 
 		return ['accountEntryFirst' => true];
 	}//end accountEntryFirst()
+
+	/**
+	 * The languages as one globe button beside the bell that opens the language list (board
+	 * conduction/PtChrome). Only as true; the header then draws no row of language links.
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['languageMenu' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+	 */
+	private static function languageMenu(array $tools): array {
+		if (($tools['languageMenu'] ?? false) !== true) {
+			return [];
+		}
+
+		return ['languageMenu' => true];
+	}//end languageMenu()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other

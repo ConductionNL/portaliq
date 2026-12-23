@@ -78,6 +78,9 @@
 						:accountMenu="headerTools.accountMenu"
 						:accountEntryFirst="headerTools.accountEntryFirst === true"
 						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -319,6 +322,9 @@
 						:accountMenu="headerTools.accountMenu"
 						:accountEntryFirst="headerTools.accountEntryFirst === true"
 						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -792,13 +798,29 @@ export default {
 
 		/**
 		 * Whether the header draws the language switch: two or more languages,
-		 * unless the account menu lists them.
+		 * unless the account menu or the globe button beside the bell lists them.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
 		 */
 		headerShowsLanguages() {
-			return this.languageEntries.length > 1 && !this.languagesInMenu
+			return (
+				this.languageEntries.length > 1
+				&& !this.languagesInMenu
+				&& this.headerTools.languageMenu !== true
+			)
+		},
+
+		/**
+		 * The portal's languages for the globe button beside the bell, when
+		 * the portal asks for it (headerTools.languageMenu, board
+		 * conduction/PtChrome); none otherwise.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+		 */
+		languageMenuEntries() {
+			return this.headerTools.languageMenu === true ? this.languageEntries : []
 		},
 
 		/**
