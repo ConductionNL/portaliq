@@ -174,6 +174,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is Dutch
 - **WHEN** the editor opens "Widget toevoegen"
 - **THEN** the cards read "Tabbladen", "Taalkeuze" and "Misstand melden", each with its Dutch description
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 #### Scenario: A German editor reads German cards
 - **GIVEN** an editor whose Nextcloud language is German
@@ -185,6 +186,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is Spanish
 - **WHEN** the editor opens the picker
 - **THEN** the cards read "Tabs", "Language choice" and "Report a problem"
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 ### Requirement: The buildiq square's menu MUST follow the edit state (REQ-PGW-004)
 

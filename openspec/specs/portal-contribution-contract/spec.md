@@ -1570,11 +1570,13 @@ A collection MAY instead declare `lead` as a list of such objects. The normalise
 - GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
 - WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
 - THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a list of leads says each sentence with something to say, in order (board conduction/PtTickets)' (node)
 
 #### Scenario: Every open ticket is within its agreed time
 - GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
 - WHEN no open ticket of the organisation has breached its agreed term
 - THEN the sentence ends with "Alles binnen de afgesproken tijd."
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a none sentence speaks when rows exist and none match all conditions (board conduction/PtTickets)' (node)
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -5182,6 +5184,7 @@ action. On a record page the block keeps reading the open record.
 - **GIVEN** the same page
 - **WHEN** no row is picked
 - **THEN** no reply button is drawn
+- @e2e exclude covered by tests/case-messages.spec.mjs 'on a list page the ask button follows the picked row, and waits for one' (node)
 
 ### Requirement: A messages block may keep its reply form open under the conversation
 
@@ -5203,6 +5206,7 @@ button above the messages.
 
 - **GIVEN** a messages block whose layout entry has no `askOpen`
 - **THEN** the ask is a button above the messages, as before
+- @e2e exclude covered by tests/case-messages.spec.mjs 'a messages block that keeps its ask open asks with an open cta' and 'the page puts an open reply form under the messages, a closed ask above them' (node)
 
 ### Requirement: A side-column note may show the mean of a number of its rows
 
