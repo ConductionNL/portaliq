@@ -39,6 +39,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalRecordHeads {
 
 	/**
+	 * The shared text fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many heads per portal.
 	 */
 	public const MAX = 12;
@@ -94,7 +108,7 @@ class PortalRecordHeads {
 			return null;
 		}
 
-		$collection = $this->text(value: ($head['collection'] ?? ''), length: 80);
+		$collection = $this->siteText->text(value: ($head['collection'] ?? ''), length: 80);
 		if ($this->isName(name: $collection) === false) {
 			return null;
 		}
@@ -139,12 +153,12 @@ class PortalRecordHeads {
 	 */
 	private function naming(array $head, string $collection): array {
 		$one = ['collection' => $collection];
-		$app = $this->text(value: ($head['app'] ?? ''), length: 80);
+		$app = $this->siteText->text(value: ($head['app'] ?? ''), length: 80);
 		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
 			$one['app'] = $app;
 		}
 
-		$badge = $this->text(value: ($head['badgeField'] ?? ''), length: 80);
+		$badge = $this->siteText->text(value: ($head['badgeField'] ?? ''), length: 80);
 		if ($this->isName(name: $badge) === true) {
 			$one['badgeField'] = $badge;
 		}
@@ -161,8 +175,8 @@ class PortalRecordHeads {
 	 */
 	private function words(array $words): array {
 		$out   = [];
-		$meta  = $this->text(value: ($words['meta'] ?? ''), length: self::META_LENGTH);
-		$intro = $this->text(value: ($words['intro'] ?? ''), length: self::INTRO_LENGTH);
+		$meta  = $this->siteText->text(value: ($words['meta'] ?? ''), length: self::META_LENGTH);
+		$intro = $this->siteText->text(value: ($words['intro'] ?? ''), length: self::INTRO_LENGTH);
 		if ($meta !== '') {
 			$out['meta'] = $meta;
 		}
@@ -172,7 +186,7 @@ class PortalRecordHeads {
 		}
 
 		// The trail's last crumb, filled from the record ("{identifier}").
-		$current = $this->text(value: ($words['trailCurrent'] ?? ''), length: self::META_LENGTH);
+		$current = $this->siteText->text(value: ($words['trailCurrent'] ?? ''), length: self::META_LENGTH);
 		if ($current !== '') {
 			$out['trailCurrent'] = $current;
 		}
@@ -217,20 +231,4 @@ class PortalRecordHeads {
 	private function isName(string $name): bool {
 		return preg_match('/^[A-Za-z_][A-Za-z0-9_-]{0,79}$/', $name) === 1;
 	}//end isName()
-
-	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, $length);
-	}//end text()
 }//end class

@@ -36,6 +36,20 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalRecordHeadButtons {
 
 	/**
+	 * The shared text fields.
+	 *
+	 * @var PortalSiteText
+	 */
+	private readonly PortalSiteText $siteText;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->siteText = new PortalSiteText();
+	}//end __construct()
+
+	/**
 	 * At most this many buttons in one head.
 	 */
 	public const MAX_BUTTONS = 3;
@@ -98,7 +112,7 @@ class PortalRecordHeadButtons {
 			return null;
 		}
 
-		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
+		$action = $this->siteText->text(value: ($button['action'] ?? ''), length: 80);
 		$words  = $this->buttonWords(words: $button);
 		if ($this->isName(name: $action) === false || isset($words['label']) === false) {
 			return null;
@@ -151,14 +165,14 @@ class PortalRecordHeadButtons {
 	 */
 	private function buttonWords(array $words): array {
 		$out   = [];
-		$label = $this->text(value: ($words['label'] ?? ''), length: self::LABEL_LENGTH);
+		$label = $this->siteText->text(value: ($words['label'] ?? ''), length: self::LABEL_LENGTH);
 		if ($label !== '') {
 			$out['label'] = $label;
 		}
 
 		$preset = [];
 		foreach ($this->map(value: ($words['preset'] ?? null)) as $field => $value) {
-			$text = $this->text(value: $value, length: self::PRESET_LENGTH);
+			$text = $this->siteText->text(value: $value, length: self::PRESET_LENGTH);
 			if (is_string($field) === true && $this->isName(name: $field) === true && $text !== '') {
 				$preset[$field] = $text;
 			}
@@ -200,20 +214,4 @@ class PortalRecordHeadButtons {
 	private function isName(string $name): bool {
 		return preg_match('/^[A-Za-z_][A-Za-z0-9_-]{0,79}$/', $name) === 1;
 	}//end isName()
-
-	/**
-	 * A scalar as trimmed text of at most $length characters, else ''.
-	 *
-	 * @param mixed $value  The value.
-	 * @param int   $length The longest text.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value, int $length): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return mb_substr(trim((string) $value), 0, $length);
-	}//end text()
 }//end class
