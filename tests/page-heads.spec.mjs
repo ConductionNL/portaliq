@@ -1003,12 +1003,12 @@ test('a head names how many items a list of the own row holds, spelled (board co
 })
 
 test('a size is a word up to twelve when spelled, else digits', () => {
-	assert.equal(sizeWord(1, true, 'nl'), 'één')
-	assert.equal(sizeWord(12, true, 'en'), 'twelve')
-	assert.equal(sizeWord(13, true, 'nl'), '13')
-	assert.equal(sizeWord(7, false, 'nl'), '7')
-	assert.equal(sizeWord(7, true, 'fr'), '7')
-	assert.equal(sizeWord(7, true, 'en-GB'), 'seven')
+	assert.equal(sizeWord(1, { spelled: true, locale: 'nl' }), 'één')
+	assert.equal(sizeWord(12, { spelled: true, locale: 'en' }), 'twelve')
+	assert.equal(sizeWord(13, { spelled: true, locale: 'nl' }), '13')
+	assert.equal(sizeWord(7, { spelled: false, locale: 'nl' }), '7')
+	assert.equal(sizeWord(7, { spelled: true, locale: 'fr' }), '7')
+	assert.equal(sizeWord(7, { spelled: true, locale: 'en-GB' }), 'seven')
 })
 
 test('a size rule without a field or as is left out, at most three are kept', () => {

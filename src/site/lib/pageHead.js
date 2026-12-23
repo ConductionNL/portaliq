@@ -268,39 +268,50 @@ const NUMBER_WORDS = {
  * the language has its words, else the digits.
  *
  * @param {number} size A size above nought.
- * @param {boolean} spelled Whether to write it as a word.
- * @param {string} locale The page language.
+ * @param {{spelled?: boolean, locale?: string}} how Whether to write it as a word, and the page language.
  * @return {string} The size.
  */
-export function sizeWord(size, spelled, locale) {
-	const list = NUMBER_WORDS[String(locale || '').split('-')[0]]
-	return spelled && list && size <= list.length ? list[size - 1] : String(size)
+export function sizeWord(size, { spelled, locale }) {
+	const lang = String(locale || '').split('-')[0]
+	const list = (spelled && NUMBER_WORDS[lang]) || []
+	return list[size - 1] || String(size)
 }
 
 /**
- * The sizes the head rows' `sizes` rules set: per rule the number of items
- * in its list field of the collection's first own row, under its field
- * `as`; an empty or missing list is left unset, so a sentence naming it is
- * left out whole.
+ * The sizes one source's `sizes` rules set from its first own row: per rule
+ * the number of items in its list field, under its field `as`; an empty or
+ * missing list is left unset.
  *
- * @param {Array<object>} sources The head's rows.
- * @param {Array<Array<object>|null>} rowsPerCollection The rows read per source.
- * @param {string} locale The page language.
+ * @param {Array<object>} rules The source's `sizes`.
+ * @param {{first: object, locale: string}} from The first own row, and the page language.
  * @return {object} The sizes by field.
  */
-function sizeWords(sources, rowsPerCollection, locale) {
+function rowSizeWords(rules, { first, locale }) {
+	const out = {}
+	for (const rule of rules) {
+		const list = first[rule.field]
+		if (Array.isArray(list) && list.length > 0) {
+			out[rule.as] = sizeWord(list.length, { spelled: rule.spelled, locale })
+		}
+	}
+	return out
+}
+
+/**
+ * The sizes the head rows' `sizes` rules set, per source from the first own
+ * row of its collection, so a sentence naming an unset size is left out whole.
+ *
+ * @param {Array<object>} sources The head's rows.
+ * @param {{rows: Array<Array<object>|null>, locale: string}} read The rows read per source, and the page language.
+ * @return {object} The sizes by field.
+ */
+function sizeWords(sources, { rows, locale }) {
 	const out = {}
 	sources.forEach((source, index) => {
-		const rows = (rowsPerCollection || [])[index]
-		const first = Array.isArray(rows) ? rows.find(isObject) : null
-		if (!Array.isArray(source?.sizes) || !first) {
-			return
-		}
-		for (const rule of source.sizes) {
-			const list = first[rule.field]
-			if (Array.isArray(list) && list.length > 0) {
-				out[rule.as] = sizeWord(list.length, rule.spelled, locale)
-			}
+		const read = (rows || [])[index]
+		const first = Array.isArray(read) ? read.find(isObject) : null
+		if (Array.isArray(source?.sizes) && first) {
+			Object.assign(out, rowSizeWords(source.sizes, { first, locale }))
 		}
 	})
 	return out
@@ -407,7 +418,10 @@ export function filledHead(head, rowsPerCollection, locale) {
 	}
 	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
 	Object.assign(record, countWords(head?.rows || [], rowsPerCollection))
-	Object.assign(record, sizeWords(head?.rows || [], rowsPerCollection, locale))
+	Object.assign(
+		record,
+		sizeWords(head?.rows || [], { rows: rowsPerCollection, locale }),
+	)
 	const fill = (given) => {
 		const alternatives = templateList(given)
 		if (Object.keys(record).length === 0) {
