@@ -4020,6 +4020,8 @@ A collection block with `display: rows` MAY declare `headLink` with `label`, `pa
 - **WHEN** the page renders
 - **THEN** the heading stands alone, without a link
 
+@e2e exclude covered by tests/open-record.spec.mjs::headLinkEntry draws no link without words, or to a page the resident is not offered (node)
+
 ### Requirement: A create action may name the field that holds the session's party
 
 A create action MAY declare `partyField`, a plain property name. When it does, the portal SHALL write the party the session files for into that field, over any value the client sent: `kvk:<8 digits>` for an eHerkenning session that carries its company's KVK number, else `subject:<subjectRef>`. A create without a session SHALL NOT write the field, and a value that is not a plain property name SHALL stamp nothing.
