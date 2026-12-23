@@ -158,6 +158,73 @@ export function staticOptions(action) {
 }
 
 /**
+ * The options the server filled in from a collection the subject reads
+ * (`fieldConfigs.<field>.optionsFrom`): `options` as they are, or for a field
+ * that `dependsOn` another, the options of the row that field holds (none
+ * until one is chosen). An extra option reads in the page language.
+ *
+ * @param {object} action The action.
+ * @param {Record<string, unknown>} values The current answers.
+ * @param {string} language The page language, such as 'nl' or 'en'.
+ * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+ *
+ * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+ */
+export function servedOptions(action, values, language) {
+	const configs = (action && action.fieldConfigs) || {}
+	const out = {}
+	for (const field of formFields(action)) {
+		const config = configs[field]
+		if (!config || !config.optionsFrom) {
+			continue
+		}
+		const list = servedList(config, values || {})
+		if (list !== null) {
+			out[field] = list.map((option) =>
+				inLanguage(option, config.optionsFrom, language),
+			)
+		}
+	}
+	return out
+}
+
+/**
+ * A served field's options for the current answers, or null when it has none.
+ *
+ * @param {object} config The field config.
+ * @param {Record<string, unknown>} values The current answers.
+ * @return {Array<{value: string, label: string}>|null} The options.
+ */
+function servedList(config, values) {
+	if (Array.isArray(config.options)) {
+		return config.options
+	}
+	if (config.optionsByRow && typeof config.optionsByRow === 'object') {
+		const chosen = String(values[config.optionsFrom.dependsOn] ?? '')
+		return Array.isArray(config.optionsByRow[chosen])
+			? config.optionsByRow[chosen]
+			: []
+	}
+	return null
+}
+
+/**
+ * An option with the label of its extra in the page language, when it is one.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {object} optionsFrom The field's declaration.
+ * @param {string} language The page language.
+ * @return {{value: string, label: string}} The option.
+ */
+function inLanguage(option, optionsFrom, language) {
+	const extra = (Array.isArray(optionsFrom.extra) ? optionsFrom.extra : []).find(
+		(entry) => entry && entry.value === option.value,
+	)
+	const label = extra && extra.labels && extra.labels[language]
+	return typeof label === 'string' && label !== '' ? { ...option, label } : option
+}
+
+/**
  * The `collection` providers a form fetches through the subject-scoped api.
  *
  * @param {object} action The action.

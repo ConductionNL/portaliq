@@ -393,6 +393,7 @@ import {
 	formFields,
 	invalidFieldErrors,
 	refusalKey,
+	servedOptions,
 	serverFieldErrors,
 	staticOptions,
 	translatorOr,
@@ -400,6 +401,18 @@ import {
 } from './forms.js'
 
 import '@utrecht/alert-css/dist/index.css'
+
+/**
+ * The page language, for the words of an extra option.
+ *
+ * @return {string} Such as 'nl' or 'en'.
+ */
+function pageLanguage() {
+	return (
+		(typeof document !== 'undefined' && document.documentElement?.lang)
+		|| 'nl'
+	).slice(0, 2)
+}
 
 /**
  * A manifest-driven form (the Vue port of SchemaForm.jsx, which also replaces
@@ -475,7 +488,10 @@ export default {
 	emits: ['submitted', 'cancel'],
 
 	data() {
-		const options = staticOptions(this.action)
+		const options = {
+			...staticOptions(this.action),
+			...servedOptions(this.action, {}, pageLanguage()),
+		}
 		return {
 			values: withSingleOptions(this.action, this.emptyValues(), options),
 			options,
@@ -882,8 +898,24 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A field that takes its options from the row another field chose
+		 * follows that choice; an answer the new row does not offer is cleared.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		values: {
+			deep: true,
+			handler() {
+				this.followChosenRows()
+			},
+		},
+
 		'action.id': function () {
-			this.options = staticOptions(this.action)
+			this.options = {
+				...staticOptions(this.action),
+				...servedOptions(this.action, {}, pageLanguage()),
+			}
 			this.values = this.startValues()
 			this.loadOptions()
 			this.prefillFromProfile()
@@ -1026,6 +1058,30 @@ export default {
 					|| (this.visibleWhenCheck !== null
 						&& this.visibleWhenCheck(config.visibleWhen, this.values)))
 			)
+		},
+
+		/**
+		 * Give each field that `dependsOn` another the options of the chosen
+		 * row, and clear its answer when that row does not offer it.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		followChosenRows() {
+			const served = servedOptions(this.action, this.values, pageLanguage())
+			for (const [field, list] of Object.entries(served)) {
+				if (!this.configOf(field).optionsByRow) {
+					continue
+				}
+				if (JSON.stringify(this.options[field]) !== JSON.stringify(list)) {
+					this.options = { ...this.options, [field]: list }
+				}
+				const answer = this.values[field]
+				if (answer && !list.some((option) => option.value === answer)) {
+					this.values = { ...this.values, [field]: '' }
+				}
+			}
 		},
 
 		/**

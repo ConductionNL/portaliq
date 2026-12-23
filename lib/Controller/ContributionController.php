@@ -45,12 +45,14 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use Closure;
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
 use OCA\Portaliq\Contribution\PortalHiddenFields;
 use OCA\Portaliq\Service\AppStoreLines;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
+use OCA\Portaliq\Contribution\ActionFieldOptions;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
@@ -439,6 +441,9 @@ class ContributionController extends Controller implements PortalProtected {
 
 		$aggregate = $this->registry->aggregateFor($subject);
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
+		// Action fields that take their options from a collection the subject reads
+		// (action-field-options-from-collection).
+		$aggregate = (new ActionFieldOptions())->fill(aggregate: $aggregate, rowsOf: $this->optionRows(subject: $subject, aggregate: $aggregate));
 		$aggregate = $this->withPageGrids(aggregate: $aggregate);
 		$aggregate = $this->hiddenFields()->aggregate(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
@@ -459,6 +464,76 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse($aggregate);
 	}//end index()
+
+	/**
+	 * The 422 for a submitted value outside the options an `optionsFrom`
+	 * field offers, or null when every such value is offered or empty.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The authorised action.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionRefusal(array $subject, array $action): ?JSONResponse {
+		$field = (new ActionFieldOptions())->refusedField(
+			action: $action,
+			body: (array)$this->request->getParams(),
+			rowsOf: $this->optionRows(subject: $subject, aggregate: $this->registry->aggregateFor($subject))
+		);
+		if ($field === null) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'option_not_offered', 'field' => $field], Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end optionRefusal()
+
+	/**
+	 * The reader of the subject's own rows of `(app, collection)` for action
+	 * field options: the collection must be in the subject's aggregate and its
+	 * trust met, else null (the field stays free text). A failed read is null too.
+	 *
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 * @param array<string, mixed> $aggregate The subject's aggregate.
+	 *
+	 * @return Closure(string, string): (array<int|string, mixed>|null)
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionRows(array $subject, array $aggregate): Closure {
+		return function (string $app, string $collectionId) use ($subject, $aggregate): ?array {
+			foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
+				if (is_array($contribution) === false || (string)($contribution['app'] ?? '') !== $app) {
+					continue;
+				}
+
+				foreach ((array)($contribution['collections'] ?? []) as $collection) {
+					if (is_array($collection) === false || (string)($collection['id'] ?? '') !== $collectionId) {
+						continue;
+					}
+
+					if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
+						return null;
+					}
+
+					try {
+						return $this->screenRows(
+							subject: $subject,
+							match: ['collection' => $collection, 'app' => $app],
+							register: (string)($collection['register'] ?? ''),
+							schema: (string)($collection['schema'] ?? '')
+						);
+					} catch (\Throwable $e) {
+						$this->logger->warning('[ContributionController] action field options unread: '.$e->getMessage());
+						return null;
+					}
+				}
+			}
+
+			return null;
+		};
+	}//end optionRows()
 
 	/**
 	 * Each converted contribution page with the published grid of the serving
@@ -2205,6 +2280,12 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		// A value outside the options a field offers from a collection is refused.
+		$notOffered = $this->optionRefusal(subject: $subject, action: $action);
+		if ($notOffered !== null) {
+			return $notOffered;
+		}
+
 		// Filed from a case page: the server names the case, over the body
 		// (case-page-objection-and-complaint REQ-COC-003/004).
 		$carried = $this->onCaseFields(subject: $subject, match: $match);
@@ -3290,6 +3371,13 @@ class ContributionController extends Controller implements PortalProtected {
 		$files = (new RowActionFiles())->collect(action: $action, request: $this->request);
 		if ($files['error'] !== null) {
 			return new JSONResponse(['error' => $files['error']], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		// A value outside the options a field offers from a collection is refused
+		// (action-field-options-from-collection), before the audit and the forward.
+		$notOffered = $this->optionRefusal(subject: $subject, action: $action);
+		if ($notOffered !== null) {
+			return $notOffered;
 		}
 
 		$scoped = $this->preparedForward(subject: $subject, action: $action, appId: $appId, actionId: $actionId);
