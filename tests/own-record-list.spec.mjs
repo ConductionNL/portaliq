@@ -170,11 +170,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			[
-				'/documenten',
-				'/documenten/contracten',
-				'/documenten/facturen',
-			],
+			['/documenten', '/documenten/contracten', '/documenten/facturen'],
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
@@ -435,4 +431,74 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+test('a status may carry a date line under the row title (board conduction/PtDocuments)', () => {
+	const sources = authoredSources(
+		[
+			{
+				app: 'shillinq',
+				collection: 'salesInvoices',
+				title: 'invoiceNumber',
+				status: 'lifecycleState',
+				date: 'invoiceDate',
+				statuses: {
+					issued: {
+						label: 'Open',
+						when: {
+							field: 'dueDate',
+							text: 'Vervalt {date}',
+							texts: { en: 'Due {date}' },
+						},
+					},
+					paid: { label: 'Betaald' },
+					overdue: {
+						label: 'Te laat',
+						when: { field: 'dueDate', text: 'zonder datum' },
+					},
+				},
+			},
+		],
+		'en',
+	)
+	const store = {
+		'shillinq:salesInvoices': [
+			{
+				id: 'a',
+				invoiceNumber: '2026-118',
+				lifecycleState: 'issued',
+				invoiceDate: '2026-12-01',
+				dueDate: '2026-12-20',
+			},
+			{
+				id: 'b',
+				invoiceNumber: '2026-107',
+				lifecycleState: 'paid',
+				invoiceDate: '2026-11-01',
+				dueDate: '2026-11-20',
+			},
+			{
+				id: 'c',
+				invoiceNumber: '2026-090',
+				lifecycleState: 'overdue',
+				invoiceDate: '2026-10-01',
+				dueDate: '2026-10-20',
+			},
+			{
+				id: 'd',
+				invoiceNumber: '2026-080',
+				lifecycleState: 'issued',
+				invoiceDate: '2026-09-01',
+			},
+		],
+	}
+	const rows = recordRows(sources, store, 'en')
+	assert.equal(rows.length, 4)
+	// An open invoice reads its due date in the page language.
+	assert.match(rows[0].when, /^Due .*20/)
+	// A status without a line, a line without {date}, or a row without the date: no line.
+	assert.deepEqual(
+		rows.slice(1).map((row) => row.when),
+		['', '', ''],
+	)
 })

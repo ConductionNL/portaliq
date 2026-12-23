@@ -3182,12 +3182,26 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
+											},
+											"when": {
+												"text": "Vervalt {date}",
+												"texts": {
+													"en": "Due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
+											},
+											"when": {
+												"text": "Vervallen op {date}",
+												"texts": {
+													"en": "Was due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"paid": {
@@ -3396,12 +3410,26 @@
 											"label": "Open",
 											"labels": {
 												"en": "Open"
+											},
+											"when": {
+												"text": "Vervalt {date}",
+												"texts": {
+													"en": "Due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"overdue": {
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
+											},
+											"when": {
+												"text": "Vervallen op {date}",
+												"texts": {
+													"en": "Was due {date}"
+												},
+												"field": "dueDate"
 											}
 										},
 										"paid": {

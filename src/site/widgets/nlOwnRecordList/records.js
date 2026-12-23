@@ -83,6 +83,7 @@ export function authoredSources(sources, locale = '') {
 			date: fieldIn(entry.date),
 			status: fieldIn(entry.status),
 			statuses: statusLabels(entry.statuses, language),
+			whens: statusWhens(entry.statuses, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
@@ -120,6 +121,35 @@ function statusLabels(statuses, language) {
 		}
 	}
 	return labels
+}
+
+/**
+ * The date line each status may carry under the row's title (board
+ * conduction/PtDocuments: an open invoice reads "Vervalt 20 december").
+ * Authored as `statuses.<value>.when = {field, text, texts}`, where `text`
+ * holds `{date}`.
+ *
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @param {string} language The page language.
+ * @return {Object<string, {field: string, text: string}>} The lines that name a field and words with `{date}`.
+ */
+function statusWhens(statuses, language) {
+	const whens = {}
+	if (!statuses || typeof statuses !== 'object') {
+		return whens
+	}
+	for (const [value, label] of Object.entries(statuses)) {
+		const when = label && typeof label === 'object' ? label.when : null
+		if (!when || typeof when !== 'object') {
+			continue
+		}
+		const field = fieldIn(when.field)
+		const text = textInLanguage(when, 'text', 'texts', language)
+		if (field !== '' && text.includes('{date}')) {
+			whens[value] = { field, text }
+		}
+	}
+	return whens
 }
 
 /**
@@ -249,7 +279,7 @@ function recordEntry(source, key, row, index, locale) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, folder: string, amount: string, status: string, when: string}} The lines.
  */
 function rowLines(source, row, locale) {
 	return {
@@ -257,7 +287,23 @@ function rowLines(source, row, locale) {
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		status: source.statuses[statusOf(source, row)] || '',
+		when: whenOf(source, row, locale),
 	}
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's status date line, '' when its status has none or the row no date.
+ */
+function whenOf(source, row, locale) {
+	const when = (source.whens || {})[statusOf(source, row)]
+	if (!when) {
+		return ''
+	}
+	const date = dateText(row[when.field], locale)
+	return date === '' ? '' : when.text.split('{date}').join(date)
 }
 
 /**

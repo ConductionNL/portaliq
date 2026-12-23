@@ -88,6 +88,12 @@
 								class="utrecht-paragraph nl-own-record-list__meta">
 								{{ row.meta }}
 							</div>
+							<div
+								v-if="row.when"
+								class="utrecht-paragraph nl-own-record-list__meta"
+								data-testid="nl-own-record-list-when">
+								{{ row.when }}
+							</div>
 						</th>
 						<td class="utrecht-table__cell">
 							{{ row.folder }}
