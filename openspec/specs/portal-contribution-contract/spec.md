@@ -1570,11 +1570,13 @@ A collection MAY instead declare `lead` as a list of such objects. The normalise
 - GIVEN pipelinq's clientRequests declares a list of two leads: "{count} open." over the open statuses and "1 wacht op je antwoord." / "{count} wachten op je antwoord." over `waiting_customer`
 - WHEN a contact of Gemeente Zuiddrecht opens Tickets with three open tickets, one of which waits on them
 - THEN above the list they read "3 open. 1 wacht op je antwoord.", as board conduction/PtTickets opens the page
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a list of leads says each sentence with something to say, in order (board conduction/PtTickets)' (node)
 
 #### Scenario: Every open ticket is within its agreed time
 - GIVEN pipelinq's clientRequests adds a lead whose `where` holds the open statuses and `agreement.state` breached, with `none` "Alles binnen de afgesproken tijd."
 - WHEN no open ticket of the organisation has breached its agreed term
 - THEN the sentence ends with "Alles binnen de afgesproken tijd."
+- @e2e exclude covered by tests/collection-lead.spec.mjs 'a none sentence speaks when rows exist and none match all conditions (board conduction/PtTickets)' (node)
 
 ### Requirement: A collection may close a record's card with notes
 
@@ -3176,6 +3178,7 @@ A contribution MAY declare `publicDetail` for an item kind of its public index: 
 - **GIVEN** learniq declares a course detail with facts, programme, bring list and three course days with their places
 - **WHEN** a visitor opens `/cursusaanbod/f-gassen-herhaling-en-examen`
 - **THEN** she reads the facts, the programme, "Meenemen" and three date cards, one reading "Op deze dag zijn 7 plekken vrij"
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'the page shows the facts, the sections and the date cards with their places' (node)
 
 #### Scenario: An item that is not public
 - **GIVEN** a course without a run to come
@@ -3196,6 +3199,7 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **WHEN** a resident who is signed in opens the page
 - **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
 - **AND** the page shows no count field and no button that performs the action
+- @e2e exclude covered by tests/site-public-detail.spec.mjs 'signed in with an audience the action does not name, the page says why and offers no action' (node)
 
 ### Requirement: An app joins the portal by convention alone (REQ-RSP-003)
 
@@ -3786,6 +3790,7 @@ gegevens") names the person.
 #### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
+- @e2e exclude covered by tests/block-notes.spec.mjs 'the term card in Dutch and English' and 'the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en' (node)
 
 ### Requirement: A side-column note may name whom the person acts for
 
@@ -4008,6 +4013,7 @@ the row's text.
 - **GIVEN** the `clientVisits` block with `avatarField: assignedTo`, whose `render: user` column answers "Kees Rozendaal"
 - **WHEN** Wilma Brands opens her project page
 - **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude covered by tests/site-school-displays.spec.mjs 'a dated row without a date shows the initials of its person' and 'a list in a row sentence reads as words in the page language' (node)
 
 ### Requirement: A dated row may list the entries of a field under its text
 
@@ -5162,6 +5168,7 @@ instead of among the facts.
 - **GIVEN** a ticket card whose block names `relations` in `apartFields`
 - **WHEN** the client opens the ticket
 - **THEN** "Hoort bij" is a section of its own after the facts and the timeline, and not a fact in Details
+- @e2e exclude covered by tests/link-rows.spec.mjs 'the section stands after the timeline too, never among the facts (board conduction/PtTicket)' (node)
 
 ### Requirement: A messages block on a list page follows the picked row
 
@@ -5182,6 +5189,7 @@ action. On a record page the block keeps reading the open record.
 - **GIVEN** the same page
 - **WHEN** no row is picked
 - **THEN** no reply button is drawn
+- @e2e exclude covered by tests/case-messages.spec.mjs 'on a list page the ask button follows the picked row, and waits for one' (node)
 
 ### Requirement: A messages block may keep its reply form open under the conversation
 
@@ -5203,6 +5211,7 @@ button above the messages.
 
 - **GIVEN** a messages block whose layout entry has no `askOpen`
 - **THEN** the ask is a button above the messages, as before
+- @e2e exclude covered by tests/case-messages.spec.mjs 'a messages block that keeps its ask open asks with an open cta' and 'the page puts an open reply form under the messages, a closed ask above them' (node)
 
 ### Requirement: A side-column note may show the mean of a number of its rows
 

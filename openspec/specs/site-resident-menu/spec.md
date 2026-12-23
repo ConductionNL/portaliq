@@ -104,6 +104,7 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 - AND the portal's layout Mijn Wilgenboom (`overview`, `inbox`), Mijn kinderen (`learniq:child`), Regelen (`learniq:conferences`), Van school (`news`)
 - WHEN the guardian opens her own area
 - THEN the menu reads Mijn Wilgenboom, Mijn kinderen with Vera and Sami and their sublines, then Regelen with "Oudergesprekken" and its count
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a portal layout places a per-record page with all its rows, in the board order (wilgenboom/MijnMenu)' (node)
 
 ### Requirement: A portal may leave items out of the resident menu
 
@@ -269,6 +270,7 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN the portal `mijn-kvk` with the group "Wijziging doorgeven" holding `{name: "Wijziging doorgeven", link: "/verhuizing-doorgeven"}` and `residentMenu.inHeader: true`
 - WHEN Fenna is signed in
 - THEN the header bar shows "Wijziging doorgeven" after "Mijn gegevens", leading to `/verhuizing-doorgeven`
+- @e2e exclude covered by tests/resident-menu-link-items.spec.mjs 'the layout places a link item where it is declared, and the bar draws it as an entry' and 'the KVK portal draws its menu in the header bar as board kvk/PtHeader names it' (node)
 
 #### Scenario: a link elsewhere is left out
 - GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`

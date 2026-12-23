@@ -14,11 +14,13 @@ Portaliq SHALL register every block type a contribution page may hold in the sha
 - **GIVEN** the editor bundle has loaded
 - **WHEN** `getWidgetTypeEntry('mijnSteps')` is called
 - **THEN** it returns an entry with `surfaces` `['portal-mijn']`, sample content and a form offering the displays list, bars and highlight
+- @e2e exclude covered by tests/mijn-block-widgets.spec.mjs 'every block type of the portalPage schema has a mijn widget with a form', 'the steps widget offers the displays list, bars and highlight' and 'the widgets are on the Mijn surface only, public and without chrome' (node)
 
 #### Scenario: A block widget is greyed on a public page
 - **GIVEN** the widget picker on a public page
 - **WHEN** the editor searches for "stappen"
 - **THEN** the `mijnSteps` card is shown greyed with "Niet op een openbare pagina" and cannot be selected or placed
+- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 #### Scenario: Every block type is registered
 - **GIVEN** the block type list of the `portalPage` schema
@@ -34,6 +36,7 @@ A portal SHALL keep the grid of a contribution page in a `portalPageGrid` object
 - **GIVEN** a converted Mijn page with a published grid
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** its `portalPageGrid` holds the change in `draftBody`, `body` is unchanged, and `portalPage` and `portal` are unchanged
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'a draft of a published grid holds the change beside the body, and writes only the grid' (node)
 
 #### Scenario: Re-provisioning keeps the layout
 - **GIVEN** a converted page of dossiq's contribution
@@ -98,6 +101,7 @@ The first time an editor opens a contribution page in edit mode, the editor SHAL
 - **GIVEN** a page whose `blockLayout` hides the messages block
 - **WHEN** the editor opens the widget picker in edit mode
 - **THEN** "Verborgen blokken" offers the messages block, and adding it places it on the grid
+- @e2e exclude covered by tests/mijn-picker.spec.mjs 'a hidden block is offered under Verborgen blokken, and placed with its reference' (node)
 
 #### Scenario: Back to the standard layout
 - **GIVEN** a converted page

@@ -64,6 +64,7 @@ A link a page block draws to a page of the site (a path starting with one `/`) M
 - GIVEN the site is served at `/index.php/apps/portaliq/site?portal=zuiddrecht`
 - WHEN the home page's hero shows "Grof afval" for `/afval`
 - THEN its link is `/index.php/apps/portaliq/site?portal=zuiddrecht&route=%2Fafval`
+- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a block link to a site route takes the site address; another link stays as authored' and 'the hero writes its popular links and actions in the site address' (node)
 
 #### Scenario: A count links to a filtered search
 - GIVEN a portal count links to `/zoeken?f.wooCategory=c1`

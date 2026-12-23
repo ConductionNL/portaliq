@@ -321,6 +321,7 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a visitor who opens the invitation link without a session
 - **WHEN** the page loads
 - **THEN** the secret is gone from the address bar, she is asked to sign in, and after the sign-in the site hands the secret back once
+- @e2e exclude covered by tests/invitation-secrets.spec.mjs 'claim: the secret is read, the address cleaned and the secret kept' and 'claim: redeemed once signed in; forgotten only after an answer about the invitation' (node)
 
 ### Requirement: An invitation after a sign-in joins the account that signed in (REQ-PIS-005)
 

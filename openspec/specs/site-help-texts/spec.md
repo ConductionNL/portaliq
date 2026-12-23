@@ -36,7 +36,9 @@ An editor SHALL be able to set a help text per CMS page and per part of Mijn omg
 #### Scenario: Help on Mijn taken
 - **WHEN** the portal sets `sectionHelp.tasks` to "Hier staat wat de gemeente van u nodig heeft."
 - **THEN** Mijn taken shows "Hulp bij deze pagina", which opens that text
+- @e2e exclude covered by tests/page-help.spec.mjs 'a text shows a closed disclosure with the summary line' and 'each part of Mijn omgeving finds its own text' (node)
 
 #### Scenario: A page without help
 - **WHEN** a page has no help text
 - **THEN** no help control shows
+- @e2e exclude covered by tests/page-help.spec.mjs 'no text, no control' (node)

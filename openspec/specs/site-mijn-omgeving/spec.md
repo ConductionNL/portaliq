@@ -179,6 +179,7 @@ When a resident chooses a row of a collection list, and another page of the same
 - AND its page `eaShare` is the record page of `eaSharedPortfolios`, out of the menu
 - WHEN the assessor chooses Sanne's row under "Met u gedeeld"
 - THEN the site opens `eaShare` on Sanne's share, with the entries it opens to him
+- @e2e exclude covered by tests/open-record.spec.mjs "a list row opens its collection's record page when that is another page of the app" (node)
 
 #### Scenario: A quote's record page draws its facts with a detail block and still opens from the list
 - GIVEN pipelinq's `quote` page is the record page of `myQuotes`, with a `detail` block on `myQuotes` and the quote's lines

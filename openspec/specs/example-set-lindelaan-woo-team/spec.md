@@ -13,3 +13,4 @@ The Zuiddrecht fragment SHALL assign the Woo case `woo-fietspad` to Pieter Janse
 - **GIVEN** the set is installed
 - **WHEN** the Lindelaan Woo case opens
 - **THEN** the handling card SHALL read Behandelaar Pieter Jansen, Team Woo en informatie
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanHandlerTest.php::testPieterHandlesTheWooCaseForTheWooTeam (phpunit)

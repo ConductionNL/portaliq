@@ -34,6 +34,7 @@ The link SHALL be a real OpenRegister access link: the fragment declares it unde
 - **WHEN** a handler the case is assigned to opens the case's people
 - **THEN** Toegang SHALL list "Link voor Sanne de Vries", "Alleen lezen, zonder account", with its end date as a pill
 - **AND** the row's revoke SHALL revoke the minted link, not answer its error text
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCaseAccessTest.php::testSanneHasAMintedAccessLink and ::testTheCaseShareNamesItsLink (phpunit)
 
 ### Requirement: The Lindelaan Woo case is shared with Juridische zaken
 
@@ -43,3 +44,4 @@ The Zuiddrecht fragment SHALL declare one grant on `woo-fietspad` under `grants`
 - **GIVEN** the set is installed
 - **WHEN** a handler the case is assigned to opens the case's people
 - **THEN** Toegang SHALL list "Juridische zaken" with the origin line "gedeeld door Pieter Jansen"
+- @e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooCaseAccessTest.php::testJuridischeZakenIsSharedByPieter (phpunit)

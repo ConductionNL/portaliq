@@ -190,3 +190,41 @@ test('a block may draw the rows as a section of their own, after the facts', asy
 		'the section follows the facts',
 	)
 })
+
+test('the section stands after the timeline too, never among the facts (board conduction/PtTicket)', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: {
+			id: 'clientRequests',
+			detail: { layout: 'card', fields: ['title', 'relations'] },
+			columns: [{ field: 'title', label: 'Onderwerp', render: 'text' }],
+			fieldConfigs: { relations: { label: 'Hoort bij', format: 'links' } },
+			timeline: { label: 'Tijdlijn' },
+		},
+		row: {
+			id: 't1',
+			title: 'Woo-besluiten blijven op indexeren staan',
+			relations: [
+				{
+					kind: 'environment',
+					title: 'OpenCatalogi 2.4.0',
+					detail: 'zuiddrecht.conduction.cloud',
+				},
+			],
+		},
+		kindRoutes: { environment: '/mijn/stackiq/clientEnvironments' },
+		apartFields: ['relations'],
+		t: (text) => text,
+		locale: 'nl-NL',
+	})
+	const timeline = html.indexOf('data-testid="timeline-list"')
+	const apart = html.indexOf('data-testid="detail-card-apart"')
+	assert.ok(timeline > 0, 'the timeline is drawn')
+	assert.ok(apart > timeline, 'Hoort bij follows the timeline')
+	assert.ok(html.indexOf('Woo-besluiten') < timeline, 'the facts come first')
+	assert.equal(
+		(html.match(/data-testid="detail-card-field"/g) || []).length,
+		1,
+		'Hoort bij is not a fact in Details',
+	)
+})
