@@ -769,4 +769,32 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes[0]['counts']
 		);
 	}//end testANoteKeepsAWellFormedWithinCount()
+
+
+	/**
+	 * `display: widget` is kept on a note that is only its live widget (board
+	 * conduction/PtEnvironment "Onderhoudsvenster"); without text and widget
+	 * a note is still left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/block-note-widget-display/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-be-only-its-live-widget
+	 */
+	public function testAWidgetDisplayIsKeptOnANoteWithoutText(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientEnvironments',
+					'place'      => 'aside',
+					'display'    => 'widget',
+					'widget'     => [['widgetKey' => 'nlOwnMaintenance', 'props' => ['collection' => 'clientMaintenance', 'display' => 'card']]],
+				],
+				['collection' => 'clientEnvironments', 'place' => 'aside', 'display' => 'widget'],
+			]
+		);
+		$this->assertCount(expectedCount: 1, haystack: $notes);
+		$this->assertSame(expected: 'widget', actual: $notes[0]['display']);
+		$this->assertSame(expected: 'nlOwnMaintenance', actual: $notes[0]['widget'][0]['widgetKey']);
+		$this->assertArrayNotHasKey(key: 'text', array: $notes[0]);
+	}//end testAWidgetDisplayIsKeptOnANoteWithoutText()
 }//end class

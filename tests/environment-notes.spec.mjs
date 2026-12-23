@@ -32,7 +32,9 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${name} puts access details and back-ups beside the environment`, () => {
 		const own = site(name).blockNotes
 		for (const locale of ['nl', 'en']) {
-			const notes = asideNotesFor(own, where, locale)
+			const notes = asideNotesFor(own, where, locale).filter(
+				(note) => !note.widget,
+			)
 			assert.deepEqual(
 				notes.map((note) => note.title),
 				[
@@ -55,6 +57,28 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		assert.equal(creds.translations.en.label, 'View your access details')
 	})
 }
+
+test('mijn-conduction puts the maintenance window above the access details (board conduction/PtEnvironment "Onderhoudsvenster")', () => {
+	const own = site('mijn-conduction').blockNotes
+	for (const locale of ['nl', 'en']) {
+		const [first, second] = asideNotesFor(own, where, locale)
+		assert.equal(first.display, 'widget')
+		const widget = first.widget
+		assert.equal(widget.widgetKey, 'nlOwnMaintenance')
+		assert.equal(widget.props.collection, 'clientMaintenance')
+		assert.equal(widget.props.display, 'card')
+		assert.equal(widget.props.mark, 'hex')
+		assert.equal(widget.props.label, 'Maintenance window')
+		assert.deepEqual(
+			widget.props.actions.map((action) => action.href),
+			['/mijn/stackiq/clientMaintenance', '/onderhoud-verplaatsen'],
+		)
+		assert.equal(
+			second.title,
+			locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
+		)
+	}
+})
 
 test('mijn-conduction heads the environment page with its organisation', () => {
 	const head = site('mijn-conduction').pageHeads['stackiq:clientEnvironments']
