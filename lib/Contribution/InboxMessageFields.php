@@ -45,9 +45,11 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	/**
 	 * The inbox fields an app may name, as the inbox row calls them.
 	 * `readAt` is the one exception: the row gets `read`, true when the
-	 * named field holds a value.
+	 * named field holds a value. `archived` names the app's own boolean the
+	 * resident archives a message with; the row gets `archived`, true only
+	 * when that field holds true (board conduction/PtMessages).
 	 */
-	public const KEYS = ['subject', 'body', 'receivedAt', 'readAt', 'attachments', 'readReceiptRequested'];
+	public const KEYS = ['subject', 'body', 'receivedAt', 'readAt', 'attachments', 'readReceiptRequested', 'archived'];
 
 	/**
 	 * The field of a message row that holds the id of the record it is
@@ -279,6 +281,11 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 		foreach ($fields as $key => $field) {
 			if ($key === 'readAt') {
 				$row['read'] = $this->filled(value: ($row[$field] ?? null));
+				continue;
+			}
+
+			if ($key === 'archived') {
+				$row['archived'] = (($row[$field] ?? null) === true);
 				continue;
 			}
 

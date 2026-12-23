@@ -869,6 +869,103 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end markUnread()
 
 	/**
+	 * Archive ONE inbox message (board conduction/PtMessages "Archiveer"), with
+	 * the guards of markRead(): an inbox the subject may read, its trust level,
+	 * and a write that is the LITERAL `[<archived field> => true]` on the
+	 * subject's own row. Only a collection that names its archive field in
+	 * `messageFields.archived` can archive; any other answers 409 and writes
+	 * nothing. Another resident's message, or none, is the same 404.
+	 *
+	 * @param string $register The register of the inbox collection.
+	 * @param string $schema   The schema of the inbox collection.
+	 * @param string $id       The message id (never trusted; ownership re-checked server-side).
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function archiveMessage(string $register, string $schema, string $id): JSONResponse {
+		return $this->setArchived(register: $register, schema: $schema, id: $id, archived: true);
+	}//end archiveMessage()
+
+	/**
+	 * Take ONE inbox message out of the archive again, with the same guards
+	 * as archiveMessage(); the write is the LITERAL `[<archived field> => false]`.
+	 *
+	 * @param string $register The register of the inbox collection.
+	 * @param string $schema   The schema of the inbox collection.
+	 * @param string $id       The message id (never trusted; ownership re-checked server-side).
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function unarchiveMessage(string $register, string $schema, string $id): JSONResponse {
+		return $this->setArchived(register: $register, schema: $schema, id: $id, archived: false);
+	}//end unarchiveMessage()
+
+	/**
+	 * Write the archive flag of ONE of the subject's own inbox messages.
+	 *
+	 * @param string $register The register of the inbox collection.
+	 * @param string $schema   The schema of the inbox collection.
+	 * @param string $id       The message id.
+	 * @param bool   $archived The value to write.
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function setArchived(string $register, string $schema, string $id, bool $archived): JSONResponse {
+		$subject = $this->subject();
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$match = $this->trustedInboxCollection(subject: $subject, register: $register, schema: $schema);
+		if ($match instanceof JSONResponse) {
+			return $match;
+		}
+
+		$field = ($match['collection']['messageFields']['archived'] ?? null);
+		if (is_string($field) === false || $field === '') {
+			return new JSONResponse(['error' => 'archive_not_supported'], Http::STATUS_CONFLICT);
+		}
+
+		$scopeValue = $this->inboxScopeValue(subject: $subject, inbox: $match);
+		if ($scopeValue === null || $scopeValue === '') {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$context = 'unarchiveMessage';
+		if ($archived === true) {
+			$context = 'archiveMessage';
+		}
+
+		$updated = $this->writeScoped(
+			register: $register,
+			schema: $schema,
+			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
+			subjectRef: $scopeValue,
+			organisation: (string)($subject['organisation'] ?? ''),
+			id: $id,
+			data: [$field => $archived],
+			context: $context
+		);
+		if ($updated instanceof JSONResponse) {
+			return $updated;
+		}
+
+		return new JSONResponse(['object' => $updated]);
+	}//end setArchived()
+
+	/**
 	 * The inbox collection the subject may mark messages read in, or the 403
 	 * refusal when none is authorised or its trust level is not met.
 	 *

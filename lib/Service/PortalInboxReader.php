@@ -235,6 +235,13 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 			$row['_source']['deletable'] = true;
 		}
 
+		// A collection that names its archive field lets the resident archive
+		// the row (board conduction/PtMessages "Archiveer").
+		$archived = ($collection['messageFields']['archived'] ?? null);
+		if (is_string($archived) === true && $archived !== '') {
+			$row['_source']['archivable'] = true;
+		}
+
 		$reply = $this->replyOf(collection: $collection, contribution: $contribution);
 		if ($reply !== null) {
 			$row['_source']['reply'] = $reply;

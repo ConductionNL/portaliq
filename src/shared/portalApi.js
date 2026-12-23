@@ -1233,6 +1233,24 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Archive ONE inbox message, or take it out of the archive again
+		 * (board conduction/PtMessages "Archiveer"). Only an inbox collection
+		 * that names `messageFields.archived` can; another answers 409.
+		 *
+		 * @param {object} message The message row (`_source` names register, schema and collection).
+		 * @param {boolean} archived True to archive, false to take it back.
+		 * @return {Promise<object>} `{ ok, data }`, or `{ ok: false, status }`.
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+		 */
+		async setMessageArchived(message, archived) {
+			const path = inboxMessagePath(message, '/archive')
+			if (path === null) {
+				return { ok: false, status: 0 }
+			}
+			return send({ method: archived ? 'PUT' : 'DELETE', path }, {})
+		},
+
+		/**
 		 * Download a submission receipt as a PDF: its reference, moment and
 		 * answers. The server answers only for the resident's own receipt.
 		 *

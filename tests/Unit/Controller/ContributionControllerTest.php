@@ -2617,6 +2617,71 @@ class ContributionControllerTest extends TestCase {
 	}//end testMarkUnreadForeignIs404AndOutsideTheManifestIs403()
 
 	/**
+	 * Archive writes only the collection's own archive field, true, on the
+	 * subject's own message; unarchive writes it false.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testArchiveWritesOnlyTheDeclaredArchiveFieldOnTheSubjectsOwnMessage(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			]
+		);
+		$received = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->exactly(2))->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				$received[] = [$register, $schema, $scopeField, $id, $data];
+				return ['id' => $id] + $data;
+			}
+		);
+
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer);
+		$archived   = $controller->archiveMessage('pipelinq', 'portalMessage', 'p-1');
+		$restored   = $controller->unarchiveMessage('pipelinq', 'portalMessage', 'p-1');
+
+		$this->assertSame(Http::STATUS_OK, $archived->getStatus());
+		$this->assertSame(['object' => ['id' => 'p-1', 'archivedByRecipient' => true]], $archived->getData());
+		$this->assertSame(Http::STATUS_OK, $restored->getStatus());
+		$this->assertSame(
+			[
+				['pipelinq', 'portalMessage', 'recipientRef', 'p-1', ['archivedByRecipient' => true]],
+				['pipelinq', 'portalMessage', 'recipientRef', 'p-1', ['archivedByRecipient' => false]],
+			],
+			$received
+		);
+	}//end testArchiveWritesOnlyTheDeclaredArchiveFieldOnTheSubjectsOwnMessage()
+
+	/**
+	 * A collection that names no archive field refuses with 409 and writes
+	 * nothing; another resident's message is the same 404; outside the
+	 * manifest is 403.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testArchiveRefusesACollectionWithoutAnArchiveField(): void {
+		$never = $this->createMock(PortalObjectWriter::class);
+		$never->expects($this->never())->method('updateObject');
+		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->archiveMessage('portaliq', 'portalMessage', 'm-1');
+		$this->assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
+		$this->assertSame(['error' => 'archive_not_supported'], $refused->getData());
+
+		$outside = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->unarchiveMessage('dossiq', 'zaak', 'z-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $outside->getStatus());
+
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			]
+		);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$foreign = $this->controller(aggregate: $aggregate, writer: $writer)->archiveMessage('pipelinq', 'portalMessage', 'not-mine');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $foreign->getStatus());
+	}//end testArchiveRefusesACollectionWithoutAnArchiveField()
+
+	/**
 	 * A foreign-owned or non-existent message id: the writer's own ownership
 	 * re-verification returns null (no write happened, identical to every
 	 * other scoped write), and the controller answers the SAME 404 — no

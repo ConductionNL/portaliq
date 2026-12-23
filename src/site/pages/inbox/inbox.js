@@ -223,6 +223,19 @@ export function markedUnread(messages, id) {
 }
 
 /**
+ * The messages with one of them archived, or taken out of the archive.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {string} id The id of the message.
+ * @param {boolean} archived Its new archive state.
+ * @return {Array<object>} The messages.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+ */
+export function withArchived(messages, id, archived) {
+	return (messages || []).map((m) => (rowId(m) === id ? { ...m, archived } : m))
+}
+
+/**
  * Whether the resident may delete a message: the server marks it
  * `_source.deletable` (portaliq's own notices, or an app's inbox that allows
  * it), and it has an id to address it by.
@@ -1059,7 +1072,12 @@ function tabValueOf(message) {
  * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function messagesOnTab(messages, key) {
-	const list = messages || []
+	const all = messages || []
+	if (key === 'archived') {
+		return all.filter((m) => m?.archived === true)
+	}
+	// An archived message shows on the archived tab only (board conduction/PtMessages).
+	const list = all.filter((m) => m?.archived !== true)
 	if (key === 'unread') {
 		return list.filter((m) => m?.read !== true)
 	}
@@ -1306,9 +1324,10 @@ function wantedTabKeys(config, counts) {
 export function splitTabs(messages, config = null) {
 	const list = messages || []
 	const counts = {
-		all: list.length,
-		unread: list.filter((m) => m?.read !== true).length,
+		all: messagesOnTab(list, 'all').length,
+		unread: messagesOnTab(list, 'unread').length,
 		files: messagesOnTab(list, 'files').length,
+		archived: messagesOnTab(list, 'archived').length,
 	}
 	const tabs = wantedTabKeys(config, counts).map((key) => ({
 		key,

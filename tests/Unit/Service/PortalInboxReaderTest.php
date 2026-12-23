@@ -572,6 +572,38 @@ class PortalInboxReaderTest extends TestCase {
 	}//end testEachRowSaysWhetherTheResidentMayDeleteIt()
 
 	/**
+	 * A row of an inbox that names its archive field says it may be archived
+	 * and reads `archived` from that field; another inbox's row says neither.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testARowOfAnInboxWithAnArchiveFieldMayBeArchived(): void {
+		$aggregate = ['contributions' => [[
+			'app' => 'pipelinq',
+			'label' => 'Support',
+			'collections' => [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+				['id' => 'meldingen', 'kind' => 'inbox', 'register' => 'learniq', 'schema' => 'notice', 'scopeField' => 'guardianRef'],
+			],
+		]]];
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturnCallback(
+			fn (string $register, string $schema): array => [['id' => $register . '-1', 'subject' => $schema, 'archivedByRecipient' => true, 'receivedAt' => '2026-12-0' . strlen($register) . 'T09:00:00Z']]
+		);
+
+		$rows = [];
+		foreach ((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate) as $row) {
+			$rows[$row['id']] = $row;
+		}
+
+		$this->assertTrue($rows['pipelinq-1']['_source']['archivable']);
+		$this->assertTrue($rows['pipelinq-1']['archived']);
+		$this->assertArrayNotHasKey('archivable', $rows['learniq-1']['_source']);
+		$this->assertArrayNotHasKey('archived', $rows['learniq-1']);
+	}//end testARowOfAnInboxWithAnArchiveFieldMayBeArchived()
+
+	/**
 	 * Another subject's notice never appears: the read is scoped on the
 	 * bearer's own subjectRef, never a wider one, so a row the reader keeps for
 	 * someone else is never asked for.

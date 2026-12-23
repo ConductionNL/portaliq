@@ -356,6 +356,19 @@
 								})
 							}}
 						</p>
+						<button
+							v-if="chosen._source?.archivable === true"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-inbox-split__archive"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-archive"
+							@click="setArchived(chosen, chosen.archived !== true)">
+							{{
+								chosen.archived === true
+									? tr('Take out of the archive')
+									: tr('Archive')
+							}}
+						</button>
 					</div>
 					<div
 						v-if="
@@ -868,6 +881,7 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	withArchived,
 	withCounts,
 	withoutMessages,
 } from './inbox.js'
@@ -1392,6 +1406,9 @@ export default {
 			if (tab.kind === 'unread') {
 				return this.tr('New')
 			}
+			if (tab.kind === 'archived') {
+				return this.tr('Archived')
+			}
 			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
 		},
 
@@ -1826,6 +1843,28 @@ export default {
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
 				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Archive the open message, or take it out of the archive again
+		 * (board conduction/PtMessages "Archiveer"). A refused write keeps it where it was.
+		 *
+		 * @param {object} message The message.
+		 * @param {boolean} archived True to archive, false to take it back.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+		 */
+		async setArchived(message, archived) {
+			const id = rowId(message)
+			if (!id || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.setMessageArchived(message, archived)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = withArchived(this.messages, id, archived)
 			}
 		},
 
