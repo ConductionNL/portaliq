@@ -1271,7 +1271,11 @@
 				"limit": 5,
 				"rows": {
 					"titleTemplate": "{title}",
-					"subtitleTemplate": "{reference} · {handlerName}",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan",
+					"subtitleTemplates": {
+						"new": "{reference} · vraag van {reporterName}",
+						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+					},
 					"statusField": "status",
 					"statusTones": {
 						"new": "neutral",
@@ -1279,7 +1283,16 @@
 						"in_progress": "neutral",
 						"awaiting_customer": "warning"
 					},
-					"numbered": true
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{reference} · {handlerName} is on it",
+							"subtitleTemplates": {
+								"new": "{reference} · asked by {reporterName}",
+								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							}
+						}
+					}
 				},
 				"where": {
 					"field": "status",

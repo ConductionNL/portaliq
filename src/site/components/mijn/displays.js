@@ -124,6 +124,15 @@ export function joined(row, fields, glue = ' · ', collection = null) {
 const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
 
 /**
+ * A place in a row's sub line: a place as above, or a member of the record's
+ * envelope (an at sign, then self.updated, in braces), optionally read as a
+ * day relative to today with ":relative" before the closing brace
+ * ("vandaag", "gisteren", else the day in words).
+ */
+const SENTENCE_PLACE =
+	/\{(@?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(:relative)?\}/g
+
+/**
  * The text at a place: a plain field reads as `textOf`; a path walks into the
  * field and reads the string or number it ends on, '' for anything else.
  * With a locale and a day, a date at the end of a path reads in words.
@@ -643,14 +652,51 @@ function hasSentence(template) {
 function filledPart(part, reading) {
 	const { row, collection, locale, now } = reading
 	let complete = true
-	const text = part.replace(PLACE, (match, name) => {
-		const value = sentenceValue(row, { field: name, collection, locale, now })
+	const text = part.replace(SENTENCE_PLACE, (match, name, relative) => {
+		const place = { field: name, collection, locale, now }
+		const value = relative ? relativeDay(row, place) : sentenceValue(row, place)
 		if (value === '') {
 			complete = false
 		}
 		return value
 	})
 	return complete ? text.trim() : ''
+}
+
+/**
+ * A field's value in a sentence as a day relative to today: today and
+ * yesterday in the page language's words ("vandaag", "gisteren"), any other
+ * day as `sentenceValue` writes it; '' when the value is not a day.
+ *
+ * @param {object} row The row.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field or path, the collection, the page language and today.
+ * @return {string} The text.
+ * @spec openspec/changes/sentence-relative-day/specs/portal-contribution-contract/spec.md#requirement-a-rows-sub-line-may-name-when-the-record-last-changed-relative-to-today
+ */
+export function relativeDay(row, place) {
+	const { field, locale, now } = place
+	const [first, ...steps] = field.split('.')
+	const day = isoDay(
+		steps.length > 0 ? pathEnd(row?.[first], steps) : row?.[first],
+	)
+	if (day === null) {
+		return ''
+	}
+	const days = Math.round((startOfDay(now) - startOfDay(day)) / 86400000)
+	if (days === 0 || days === 1) {
+		return new Intl.RelativeTimeFormat(formatTag(locale, MIJN_LANGUAGES), {
+			numeric: 'auto',
+		}).format(-days, 'day')
+	}
+	return sentenceValue(row, place)
+}
+
+/**
+ * @param {Date} day A moment.
+ * @return {number} The start of its day, in the browser's time zone.
+ */
+function startOfDay(day) {
+	return new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime()
 }
 
 /**
