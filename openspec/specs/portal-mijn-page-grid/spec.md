@@ -98,6 +98,7 @@ The first time an editor opens a contribution page in edit mode, the editor SHAL
 - **GIVEN** a page whose `blockLayout` hides the messages block
 - **WHEN** the editor opens the widget picker in edit mode
 - **THEN** "Verborgen blokken" offers the messages block, and adding it places it on the grid
+- @e2e exclude covered by tests/mijn-picker.spec.mjs 'a hidden block is offered under Verborgen blokken, and placed with its reference' (node)
 
 #### Scenario: Back to the standard layout
 - **GIVEN** a converted page

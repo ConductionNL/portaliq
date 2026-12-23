@@ -3788,6 +3788,7 @@ gegevens") names the person.
 #### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
+- @e2e exclude covered by tests/block-notes.spec.mjs 'the term card in Dutch and English' and 'the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en' (node)
 
 ### Requirement: A side-column note may name whom the person acts for
 
