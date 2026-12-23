@@ -5166,6 +5166,7 @@ instead of among the facts.
 - **GIVEN** a ticket card whose block names `relations` in `apartFields`
 - **WHEN** the client opens the ticket
 - **THEN** "Hoort bij" is a section of its own after the facts and the timeline, and not a fact in Details
+- @e2e exclude covered by tests/link-rows.spec.mjs 'the section stands after the timeline too, never among the facts (board conduction/PtTicket)' (node)
 
 ### Requirement: A messages block on a list page follows the picked row
 
