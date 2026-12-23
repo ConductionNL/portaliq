@@ -677,84 +677,42 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge(
-			$out,
-			self::languagesInMenu(tools: $tools),
-			self::accountEntryFirst(tools: $tools),
-			self::languageMenu(tools: $tools),
-			self::organisationSwitch(tools: $tools)
-		);
+		return array_merge($out, self::headerFlags(tools: $tools));
 	}//end headerMenuTools()
 
 	/**
-	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 * The header's on/off switches, each passed only as true. The account-menu ones only hold with
+	 * the menu itself: the other languages in the menu (board conduction/PtHeader) and the own area
+	 * first and the organisation switch (board conduction/PtChrome). The globe language button
+	 * beside the bell holds on its own (board conduction/PtChrome).
 	 *
 	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
-	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 * @return array<string, bool> Each switch that is on, as `name => true`.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
-	 */
-	private static function languagesInMenu(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
-			return [];
-		}
-
-		return ['languagesInMenu' => true];
-	}//end languagesInMenu()
-
-	/**
-	 * The own-area entry before the portal's own menu entries: only with the menu itself (board conduction/PtChrome).
-	 *
-	 * @param array<string, mixed> $tools The portal's `headerTools`.
-	 *
-	 * @return array<string, bool> `['accountEntryFirst' => true]`, or nothing.
-	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
-	 */
-	private static function accountEntryFirst(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['accountEntryFirst'] ?? false) !== true) {
-			return [];
-		}
-
-		return ['accountEntryFirst' => true];
-	}//end accountEntryFirst()
-
-	/**
-	 * The languages as one globe button beside the bell that opens the language list (board
-	 * conduction/PtChrome). Only as true; the header then draws no row of language links.
-	 *
-	 * @param array<string, mixed> $tools The portal's `headerTools`.
-	 *
-	 * @return array<string, bool> `['languageMenu' => true]`, or nothing.
-	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
-	 */
-	private static function languageMenu(array $tools): array {
-		if (($tools['languageMenu'] ?? false) !== true) {
-			return [];
-		}
-
-		return ['languageMenu' => true];
-	}//end languageMenu()
-
-	/**
-	 * The organisation switch at the top of the account menu: only with the menu itself (board
-	 * conduction/PtChrome). The site reads the person's organisations itself.
-	 *
-	 * @param array<string, mixed> $tools The portal's `headerTools`.
-	 *
-	 * @return array<string, bool> `['organisationSwitch' => true]`, or nothing.
-	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 	 */
-	private static function organisationSwitch(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['organisationSwitch'] ?? false) !== true) {
-			return [];
+	private static function headerFlags(array $tools): array {
+		$menu  = (($tools['accountMenu'] ?? false) === true);
+		$flags = [
+			'languagesInMenu'    => $menu,
+			'accountEntryFirst'  => $menu,
+			'languageMenu'       => true,
+			'organisationSwitch' => $menu,
+		];
+
+		$out = [];
+		foreach ($flags as $flag => $allowed) {
+			if ($allowed === true && ($tools[$flag] ?? false) === true) {
+				$out[$flag] = true;
+			}
 		}
 
-		return ['organisationSwitch' => true];
-	}//end organisationSwitch()
+		return $out;
+	}//end headerFlags()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
