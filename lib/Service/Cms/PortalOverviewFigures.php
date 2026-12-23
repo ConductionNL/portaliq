@@ -120,7 +120,7 @@ class PortalOverviewFigures {
 				$one['source'] = $source;
 			}
 
-			$out[] = $one;
+			$out[] = [...$one, ...$this->against(figure: $figure)];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -161,6 +161,25 @@ class PortalOverviewFigures {
 			...$this->wording(entry: $figure, field: 'state'),
 		];
 	}//end wordings()
+
+	/**
+	 * What a figure is measured against (a quota, a number of seats): a
+	 * source with a field, as `['against' => ...]`, or [] without one.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, array<string, mixed>> The measure.
+	 *
+	 * @spec openspec/changes/figure-measured-against/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-be-measured-against-a-second-source
+	 */
+	private function against(array $figure): array {
+		$against = $this->source(source: ($figure['against'] ?? null));
+		if ($against === null || isset($against['field']) === false) {
+			return [];
+		}
+
+		return ['against' => $against];
+	}//end against()
 
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
