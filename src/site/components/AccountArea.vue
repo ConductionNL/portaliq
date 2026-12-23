@@ -205,7 +205,10 @@
 						data-testid="site-account-head-actions">
 						<button
 							v-for="button in headButtons"
-							:key="(button.action || button.route) + button.label"
+							:key="
+								(button.action || button.route || button.hostField)
+								+ button.label
+							"
 							type="button"
 							class="utrecht-button"
 							:class="[
@@ -297,6 +300,7 @@ import {
 import { sectionOf } from '../lib/help.js'
 import {
 	filledHead,
+	headHostHref,
 	headIconPath,
 	listHeadOf,
 	pageHeadFor,
@@ -470,7 +474,19 @@ export default {
 			if (this.ownsHeading || this.pageTitled) {
 				return []
 			}
-			return this.pageHead?.actions || []
+			// A button that opens a host of the visitor's own row (board
+			// conduction/PtEnvironment "Open de omgeving") is left out until
+			// that row holds one.
+			return (this.pageHead?.actions || [])
+				.map((button) =>
+					button.hostField
+						? {
+								...button,
+								href: headHostHref(button, this.headRowsRead),
+							}
+						: button,
+				)
+				.filter((button) => !button.hostField || button.href)
 		},
 
 		/**
@@ -877,6 +893,10 @@ export default {
 		},
 
 		pressHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openHeadAction(button.action)
 				return

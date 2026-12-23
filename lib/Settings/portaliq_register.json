@@ -3966,13 +3966,14 @@
                                 },
                                 "actions": {
                                     "title": "Buttons beside the title",
-                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names, or the host a field of the visitor's own row holds (hostField); tone is the look: primary, secondary or danger.",
                                     "type": "array",
                                     "items": {
                                         "type": "object",
                                         "properties": {
                                             "action": { "type": "string", "title": "Call to action", "description": "The call to action of the page the button opens." },
                                             "route": { "type": "string", "title": "Route", "description": "Without an action: the page of the site the button opens, a path such as /bestellen.", "maxLength": 200, "pattern": "^/(?!/)[^\\s:]{0,199}$" },
+                                            "hostField": { "type": "string", "title": "Host field", "description": "Without an action or route: the field of the visitor's first own row (rows) that holds a host, such as host; the button opens https://<host> in a new tab, and is left out when the row has no valid host. Board conduction/PtEnvironment: Open de omgeving.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
                                             "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },

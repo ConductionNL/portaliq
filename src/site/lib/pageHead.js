@@ -335,8 +335,8 @@ export function filledHead(head, rowsPerCollection, locale) {
  *
  * @param {unknown} actions The head's `actions`.
  * @param {string} locale The page language.
- * @return {Array<{action: string, route?: string, label: string, tone: string, icon?: string}>} The buttons;
- *   a button without an action opens its `route`, a path of the site.
+ * @return {Array<{action: string, route?: string, hostField?: string, label: string, tone: string, icon?: string}>} The buttons;
+ *   a button without an action opens its `route`, a path of the site, or the host its `hostField` names.
  */
 export function headActions(actions, locale) {
 	if (!Array.isArray(actions)) {
@@ -359,7 +359,11 @@ export function headActions(actions, locale) {
 					: {}),
 			}
 		})
-		.filter((one) => (one.action !== '' || one.route) && one.label !== '')
+		.filter(
+			(one) =>
+				(one.action !== '' || one.route || one.hostField)
+				&& one.label !== '',
+		)
 }
 
 /** At most this many tabs under a head. */
@@ -448,6 +452,13 @@ function entryRoute(entry) {
 /** A path of the site: one slash first, no scheme, no spaces, at most 200 characters. */
 const HEAD_ROUTE = /^\/(?!\/)[^\s:]{0,199}$/
 
+/** A field name of an own row. */
+const HEAD_FIELD = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+/** A bare host name, with an optional port: no scheme, path or spaces. */
+const HEAD_HOST =
+	/^(?=.{1,253}(?::\d{1,5})?$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)*(?::\d{1,5})?$/
+
 /**
  * What a head button opens: its call to action, else (board
  * commonground/PtInvoices "Pakket wijzigen") the page of the site its route
@@ -459,7 +470,39 @@ const HEAD_ROUTE = /^\/(?!\/)[^\s:]{0,199}$/
 function headTarget(one) {
 	const action = String(one.action || '').trim()
 	const route = action === '' ? headRoute(one.route) : ''
-	return route !== '' ? { action, route } : { action }
+	if (route !== '') {
+		return { action, route }
+	}
+	const hostField = String(one.hostField || '').trim()
+	return action === '' && HEAD_FIELD.test(hostField)
+		? { action, hostField }
+		: { action }
+}
+
+/**
+ * The address a head button with a `hostField` opens (board
+ * conduction/PtEnvironment "Open de omgeving"): `https://` and the host the
+ * first own row of the head's collections holds in that field, an earlier
+ * collection winning; '' when no row holds a bare host there.
+ *
+ * @param {{hostField?: string}} button The button as headActions gives it.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
+ * @return {string} The address, or ''.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function headHostHref(button, rowsPerCollection) {
+	const field = String(button?.hostField || '')
+	if (!HEAD_FIELD.test(field)) {
+		return ''
+	}
+	for (const rows of rowsPerCollection || []) {
+		const first = Array.isArray(rows) ? rows.find(isObject) : null
+		const host = String(first?.[field] ?? '').trim()
+		if (host !== '') {
+			return HEAD_HOST.test(host) ? `https://${host}` : ''
+		}
+	}
+	return ''
 }
 
 /**

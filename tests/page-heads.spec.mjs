@@ -12,6 +12,7 @@ import {
 	drawableHeadButtons,
 	filledHead,
 	headActions,
+	headHostHref,
 	headIconPath,
 	headOpensBehindButton,
 	headRows,
@@ -348,6 +349,13 @@ test("mijn-conduction fills the environment lede from the client's own environme
 	// Without an environment the plain lede stays.
 	assert.equal(filledHead(nl, [null], 'nl').lede, '')
 	assert.deepEqual(nl.actions, [
+		{
+			action: '',
+			hostField: 'host',
+			label: 'Open de omgeving',
+			tone: 'secondary',
+			icon: 'OpenInNew',
+		},
 		{
 			action: '',
 			route: '/aanvragen',
@@ -897,4 +905,52 @@ test("a head fills its eyebrow from the visitor's own rows (board conduction/PtE
 		'',
 	)
 	assert.equal(nl.eyebrow, 'Omgeving · {organisationName}')
+})
+
+test("a head button opens the host the visitor's own row holds (board conduction/PtEnvironment)", () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const head = pageHeadFor(
+		site.portal.pageHeads,
+		{ key: 'stackiq:clientEnvironments' },
+		'nl',
+	)
+	const button = head.actions.find((one) => one.hostField)
+	assert.equal(button.label, 'Open de omgeving')
+	assert.equal(
+		headHostHref(button, [[{ host: 'zuiddrecht.conduction.cloud' }]]),
+		'https://zuiddrecht.conduction.cloud',
+	)
+	assert.equal(
+		headHostHref(button, [[{ host: 'cloud.example.nl:8443' }]]),
+		'https://cloud.example.nl:8443',
+	)
+	for (const host of [
+		'',
+		'javascript:alert(1)',
+		'https://x.nl',
+		'a.nl/path',
+		'a b.nl',
+		'-a.nl',
+	]) {
+		assert.equal(headHostHref(button, [[{ host }]]), '', host)
+	}
+	assert.equal(headHostHref(button, [null]), '')
+	assert.equal(
+		headHostHref({ hostField: 'bad field' }, [[{ 'bad field': 'a.nl' }]]),
+		'',
+	)
+	const en = pageHeadFor(
+		site.portal.pageHeads,
+		{ key: 'stackiq:clientEnvironments' },
+		'en',
+	)
+	assert.equal(
+		en.actions.find((one) => one.hostField).label,
+		'Open the environment',
+	)
 })
