@@ -217,8 +217,10 @@ class CollectionDetailNotesKey {
 	 * @param mixed $projected The collection's projected `fields`, or null.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 	 */
-	private function isField(mixed $field, mixed $projected): bool {
+	public function isField(mixed $field, mixed $projected): bool {
 		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
 			return false;
 		}
