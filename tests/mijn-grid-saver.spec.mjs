@@ -268,3 +268,18 @@ test('the removed-grid sentence is translated through portaliq', () => {
 	assert.deepEqual(seen, ['portaliq'])
 	assert.deepEqual(failure.conflict, { changedAt: '' })
 })
+
+test('a draft of a published grid holds the change beside the body, and writes only the grid', async () => {
+	const { saver, calls } = fake({ id: 'g-1', updated: 'u-1', body: FIRST, draftBody: null })
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	editor.applyLayout([{ id: 'mijnCases-1', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 4 }])
+	await editor.saveDraft()
+	assert.equal(editor.state.error, '')
+	assert.equal(calls.length, 1)
+	assert.equal(calls[0].method, 'PUT')
+	assert.equal(calls[0].url, '/objects/portaliq/portalPageGrid/g-1', 'the grid object, never the portalPage or the portal')
+	assert.deepEqual(calls[0].payload.body, FIRST, 'the published body is unchanged')
+	assert.equal(calls[0].payload.draftBody.widgets[0].gridWidth, 8, 'the change is in the draft')
+	assert.deepEqual(Object.keys(calls[0].payload).sort(), ['app', 'body', 'draftBody', 'page', 'portal'])
+})

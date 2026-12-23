@@ -36,6 +36,7 @@ A portal SHALL keep the grid of a contribution page in a `portalPageGrid` object
 - **GIVEN** a converted Mijn page with a published grid
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** its `portalPageGrid` holds the change in `draftBody`, `body` is unchanged, and `portalPage` and `portal` are unchanged
+- @e2e exclude covered by tests/mijn-grid-saver.spec.mjs 'a draft of a published grid holds the change beside the body, and writes only the grid' (node)
 
 #### Scenario: Re-provisioning keeps the layout
 - **GIVEN** a converted page of dossiq's contribution
