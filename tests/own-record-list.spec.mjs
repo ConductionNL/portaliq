@@ -16,6 +16,7 @@ import {
 	countedLede,
 	emptyState,
 	hasAmounts,
+	kindIn,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -170,11 +171,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			[
-				'/documenten',
-				'/documenten/contracten',
-				'/documenten/facturen',
-			],
+			['/documenten', '/documenten/contracten', '/documenten/facturen'],
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
@@ -435,4 +432,39 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+test('a source may name the file type of its rows; anything else shows no badge (REQ-CDO-008)', () => {
+	assert.equal(kindIn('pdf'), 'PDF')
+	assert.equal(kindIn(' XLSX '), 'XLSX')
+	assert.equal(kindIn('<b>pdf</b>'), '')
+	assert.equal(kindIn('TOOLONGX'), '')
+	assert.equal(kindIn(42), '')
+	const [withKind, without] = authoredSources([
+		{
+			app: 'pipelinq',
+			collection: 'clientContracts',
+			title: 'title',
+			kind: 'pdf',
+		},
+		{ app: 'shillinq', collection: 'salesInvoices', title: 'invoiceNumber' },
+	])
+	assert.equal(withKind.kind, 'PDF')
+	assert.equal(without.kind, '')
+	const rows = recordRows([withKind, without], {
+		'pipelinq:clientContracts': [{ id: 'c1', title: 'Contract' }],
+		'shillinq:salesInvoices': [{ id: 'i1', invoiceNumber: 'CD-1' }],
+	})
+	assert.deepEqual(rows.map((row) => [row.title, row.kind]).sort(), [
+		['CD-1', ''],
+		['Contract', 'PDF'],
+	])
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const kinds = JSON.stringify(site).match(/"kind":"PDF"/g) || []
+	assert.equal(kinds.length, 10)
 })

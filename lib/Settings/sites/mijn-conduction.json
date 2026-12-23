@@ -3160,6 +3160,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -3213,6 +3214,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -3252,6 +3254,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -3374,6 +3377,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -3427,6 +3431,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -3466,6 +3471,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -3588,6 +3594,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -3712,6 +3719,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {
@@ -3834,6 +3842,7 @@
 									"folders": {
 										"en": "Contracts"
 									},
+									"kind": "PDF",
 									"title": "title",
 									"meta": "contractNumber",
 									"date": "startDate",
@@ -3958,6 +3967,7 @@
 									"folders": {
 										"en": "Invoices"
 									},
+									"kind": "PDF",
 									"title": "invoiceNumber",
 									"prefix": "Factuur",
 									"prefixes": {

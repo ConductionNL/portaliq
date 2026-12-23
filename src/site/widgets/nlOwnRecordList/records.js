@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -78,6 +78,7 @@ export function authoredSources(sources, locale = '') {
 			folder: textInLanguage(entry, 'folder', 'folders', language),
 			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+			kind: kindIn(entry.kind),
 			meta: fieldIn(entry.meta),
 			amount: fieldIn(entry.amount),
 			date: fieldIn(entry.date),
@@ -87,6 +88,19 @@ export function authoredSources(sources, locale = '') {
 			route: link ? link.route : '',
 		}
 	})
+}
+
+/**
+ * The file type a source's documents download as, shown as a short badge
+ * beside each row's title (the board's "PDF").
+ *
+ * @param {unknown} value The authored `kind`.
+ * @return {string} At most six letters or digits in capitals, empty otherwise.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-document-row-names-its-file-type-req-cdo-008
+ */
+export function kindIn(value) {
+	const kind = textIn(value).toUpperCase()
+	return /^[A-Z0-9]{1,6}$/.test(kind) ? kind : ''
 }
 
 /**
@@ -249,11 +263,12 @@ function recordEntry(source, key, row, index, locale) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, status: string}} The lines.
  */
 function rowLines(source, row, locale) {
 	return {
 		meta: metaOf(source, row),
+		kind: source.kind || '',
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		status: source.statuses[statusOf(source, row)] || '',
