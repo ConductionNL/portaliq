@@ -20,6 +20,13 @@ test('the unread count is the number of loaded rows not marked read', () => {
 	assert.equal(unreadIn([null, { read: true }]), 0)
 })
 
+test('an archived row is not counted: it shows on the archived tab only', () => {
+	assert.equal(
+		unreadIn([{ read: false, archived: true }, { read: false, archived: false }, {}]),
+		2,
+	)
+})
+
 test('the site inbox hands its loaded unread count to the shell badge', () => {
 	const inbox = readFileSync(
 		new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url),

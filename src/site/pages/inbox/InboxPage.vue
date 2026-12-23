@@ -314,48 +314,50 @@
 					aria-labelledby="pq-inbox-split-title"
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
-						<p
-							v-if="
-								!splitFromLine
-								&& (chosen.senderRole || chosen._source?.label)
-							"
-							class="utrecht-paragraph pq-inbox-split__from">
-							<span
-								v-if="splitConfig.senderMark"
-								class="pq-inbox-split__mark"
-								aria-hidden="true"
-								>{{ splitConfig.senderMark }}</span
-							>{{ chosen.senderRole || chosen._source.label }}
-						</p>
-						<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
-							{{ chosen.subject || '' }}
-						</h2>
-						<p
-							v-if="splitFromLine"
-							class="utrecht-paragraph pq-inbox-split__from-line"
-							data-testid="inbox-split-from-line">
-							<span>{{ fromLineText(chosen) }}</span
-							><template v-if="aboutOf(chosen)">
-								· {{ tr('belongs to') }}
-								<a
-									v-if="openRouteOf(chosen)"
-									class="utrecht-link"
-									:href="hrefOf(openRouteOf(chosen))"
-									data-testid="inbox-split-about-link"
-									@click="onOpenClick($event, chosen.recordLink)"
-									>{{ aboutLine(chosen) }}</a
-								><span v-else>{{ aboutLine(chosen) }}</span>
-							</template>
-						</p>
-						<p
-							v-else-if="chosen.receivedAt"
-							class="utrecht-paragraph pq-inbox-split__received">
-							{{
-								tr('Received {moment}', {
-									moment: moment(chosen.receivedAt),
-								})
-							}}
-						</p>
+						<div class="pq-inbox-split__head-text">
+							<p
+								v-if="
+									!splitFromLine
+									&& (chosen.senderRole || chosen._source?.label)
+								"
+								class="utrecht-paragraph pq-inbox-split__from">
+								<span
+									v-if="splitConfig.senderMark"
+									class="pq-inbox-split__mark"
+									aria-hidden="true"
+									>{{ splitConfig.senderMark }}</span
+								>{{ chosen.senderRole || chosen._source.label }}
+							</p>
+							<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
+								{{ chosen.subject || '' }}
+							</h2>
+							<p
+								v-if="splitFromLine"
+								class="utrecht-paragraph pq-inbox-split__from-line"
+								data-testid="inbox-split-from-line">
+								<span>{{ fromLineText(chosen) }}</span
+								><template v-if="aboutOf(chosen)">
+									· {{ tr('belongs to') }}
+									<a
+										v-if="openRouteOf(chosen)"
+										class="utrecht-link"
+										:href="hrefOf(openRouteOf(chosen))"
+										data-testid="inbox-split-about-link"
+										@click="onOpenClick($event, chosen.recordLink)"
+										>{{ aboutLine(chosen) }}</a
+									><span v-else>{{ aboutLine(chosen) }}</span>
+								</template>
+							</p>
+							<p
+								v-else-if="chosen.receivedAt"
+								class="utrecht-paragraph pq-inbox-split__received">
+								{{
+									tr('Received {moment}', {
+										moment: moment(chosen.receivedAt),
+									})
+								}}
+							</p>
+						</div>
 						<button
 							v-if="chosen._source?.archivable === true"
 							type="button"

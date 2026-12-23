@@ -604,6 +604,33 @@ class PortalInboxReaderTest extends TestCase {
 	}//end testARowOfAnInboxWithAnArchiveFieldMayBeArchived()
 
 	/**
+	 * An archived row is not counted as unread: it shows on the archived tab
+	 * only, so the header and menu badges leave it out (board conduction/PtMessages).
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testAnArchivedUnreadRowIsNotCounted(): void {
+		$aggregate = ['contributions' => [[
+			'app' => 'pipelinq',
+			'label' => 'Support',
+			'collections' => [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			],
+		]]];
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn(
+			[
+				['id' => 'm1', 'read' => false, 'archivedByRecipient' => true],
+				['id' => 'm2', 'read' => false, 'archivedByRecipient' => false],
+				['id' => 'm3', 'read' => false],
+			]
+		);
+
+		$this->assertSame(2, (new PortalInboxReader($reader))->unreadCount(self::SUBJECT, $aggregate));
+	}//end testAnArchivedUnreadRowIsNotCounted()
+
+	/**
 	 * Another subject's notice never appears: the read is scoped on the
 	 * bearer's own subjectRef, never a wider one, so a row the reader keeps for
 	 * someone else is never asked for.

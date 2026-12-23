@@ -418,7 +418,8 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	public function unreadCount(array $subject, array $aggregate): int {
 		$count = 0;
 		foreach ($this->aggregateInbox(subject: $subject, aggregate: $aggregate) as $row) {
-			if (($row['read'] ?? false) !== true) {
+			// An archived row shows on the archived tab only, so it is not counted.
+			if (($row['read'] ?? false) !== true && ($row['archived'] ?? false) !== true) {
 				++$count;
 			}
 		}
