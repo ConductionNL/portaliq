@@ -13,6 +13,69 @@
 -->
 <template>
 	<div class="pq-inbox-page" :class="{ 'pq-inbox-page--split': split }">
+		<!-- A new message (board conduction/PtMessages "Nieuw bericht"): the
+		     endpoint action the page-head button names, as a form. -->
+		<form
+			v-if="compose"
+			class="pq-inbox-compose"
+			data-testid="inbox-compose"
+			novalidate
+			@submit.prevent="sendCompose">
+			<h2 class="utrecht-heading-3">
+				{{ compose.action.label || tr('New message') }}
+			</h2>
+			<label class="utrecht-form-label" for="pq-inbox-compose-subject">{{
+				tr('Subject')
+			}}</label>
+			<input
+				id="pq-inbox-compose-subject"
+				v-model="compose.subject"
+				class="utrecht-textbox"
+				type="text"
+				maxlength="255"
+				required
+				data-testid="inbox-compose-subject" />
+			<label class="utrecht-form-label" for="pq-inbox-compose-text">{{
+				tr('Your message')
+			}}</label>
+			<textarea
+				id="pq-inbox-compose-text"
+				v-model="compose.text"
+				class="utrecht-textarea"
+				rows="5"
+				maxlength="5000"
+				required
+				data-testid="inbox-compose-text" />
+			<p
+				v-if="compose.error"
+				class="utrecht-paragraph pq-inbox-compose__error"
+				role="alert"
+				data-testid="inbox-compose-error">
+				{{ compose.error }}
+			</p>
+			<div class="pq-inbox-compose__actions">
+				<button
+					type="submit"
+					class="utrecht-button utrecht-button--primary-action"
+					:disabled="compose.sending"
+					data-testid="inbox-compose-send">
+					{{ compose.action.submitLabel || tr('Send message') }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--subtle"
+					@click="compose = null">
+					{{ tr('Cancel') }}
+				</button>
+			</div>
+		</form>
+		<p
+			v-if="composeSent"
+			class="utrecht-paragraph pq-inbox-compose__sent"
+			role="status"
+			data-testid="inbox-compose-sent">
+			{{ composeSent }}
+		</p>
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -843,6 +906,7 @@ import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
 import { siteHref } from '../../components/mijn/siteHref.js'
+import { endpointActionOf, missingField } from './compose.js'
 import {
 	aboutOf,
 	actionOf,
@@ -934,6 +998,8 @@ export default {
 
 	data() {
 		return {
+			compose: null,
+			composeSent: '',
 			loading: true,
 			searchQuery: '',
 			messages: [],
@@ -1311,6 +1377,68 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A page-head button opens the call to action it names
+		 * (AccountArea.openHeadAction): here a new message, when the
+		 * contributions declare it as an endpoint action.
+		 *
+		 * @param {string} action The action id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		openFromAction(action) {
+			const found = endpointActionOf(this.contributions, action)
+			if (!found) {
+				return
+			}
+			this.composeSent = ''
+			this.compose = {
+				...found,
+				subject: '',
+				text: '',
+				sending: false,
+				error: '',
+			}
+		},
+
+		/**
+		 * Send the new message through portaliq's endpoint forward, then
+		 * reload the inbox so the conversation shows.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-new-message/tasks.md#task-1
+		 */
+		async sendCompose() {
+			const compose = this.compose
+			if (!compose || compose.sending || !this.api?.forwardAction) {
+				return
+			}
+			if (missingField(compose) !== '') {
+				compose.error = this.tr('Fill in a subject and a message.')
+				return
+			}
+			compose.sending = true
+			compose.error = ''
+			const result = await this.api.forwardAction(
+				compose.app,
+				compose.action.id,
+				{
+					subject: compose.subject.trim(),
+					text: compose.text.trim(),
+				},
+			)
+			compose.sending = false
+			if (!result?.ok) {
+				compose.error = this.tr('Your message could not be sent. Try again.')
+				return
+			}
+			this.composeSent =
+				compose.action.successMessage
+				|| this.tr('Your message has been sent.')
+			this.compose = null
+			await this.load()
+		},
+
 		/**
 		 * The portal's own name for a fixed tab (`tabNames`, per language in
 		 * `tabNamesByLanguage`), or ''.
