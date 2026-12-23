@@ -92,7 +92,6 @@ exposed in any response.
 - **WHEN** each is made by the subject
 - **THEN** all three return an identical 404 body — no response distinguishes the three cases and no stored path leaks
 - Covered by `tests/e2e/portal-document-download.spec.ts` ("a foreign or absent file 404s identically") at the API level, plus PHPUnit (`ContributionControllerTest::testDownloadRequiresTheCollectionToOptIntoFileDownloads`, `testDownloadForeignOrAbsentObjectIs404BeforeAnyStream`, `testDownloadNonExistentFileIs404IdenticalToOtherRefusals`) for the three-way identical body.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testDownloadRequiresTheCollectionToOptIntoFileDownloads and ::testDownloadForeignOrAbsentObjectIs404BeforeAnyStream and ::testDownloadNonExistentFileIs404IdenticalToOtherRefusals (phpunit)
 
 ### Requirement: Download emits an audit hook
 
@@ -150,7 +149,6 @@ error.
 - **WHEN** they PATCH that message's read endpoint
 - **THEN** only `read` becomes `true`, all other fields are unchanged, and 200 is returned
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the read-state toggle assertion) at the SPA level, plus PHPUnit (`ContributionControllerTest::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage`) for the writer/controller contract.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage (phpunit)
 
 #### Scenario: A mark-read on a foreign message is an identical 404 with no write
 
@@ -179,7 +177,6 @@ count MUST reflect only messages the subject owns.
 - **WHEN** they call `GET /portal/api/contributions`
 - **THEN** the response includes an unread count equal to their own unread messages only
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the nav badge assertion) for the badge render, plus PHPUnit (`ContributionControllerTest::testIndexIncludesTheSubjectsUnreadCount`, `PortalInboxReaderTest::testUnreadCountCountsOnlyUnreadMessages`) for the count contract.
-- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testIndexIncludesTheSubjectsUnreadCount and tests/Unit/Service/PortalInboxReaderTest.php::testUnreadCountCountsOnlyUnreadMessages (phpunit)
 
 ### Requirement: Optional 2:10 message metadata rendered when present
 

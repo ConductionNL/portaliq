@@ -45,7 +45,6 @@ A case the person may read because of a mandate SHALL show that mandate's label.
 - **GIVEN** a business user acting under the mandate "Bakkerij Jansen BV"
 - **WHEN** they open "My cases"
 - **THEN** each of the company's cases shows "Bakkerij Jansen BV"
-- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: a mandated case carries its label, a group too large is refused, and the case screen reads under the mandate' (node)
 
 ### Requirement: You choose whom you act for (REQ-CMC-004)
 

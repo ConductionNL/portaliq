@@ -29,7 +29,6 @@ body untouched.
 - **WHEN** an editor saves a changed layout as a draft
 - **THEN** the public content API still returns the previous body, and the
   response carries no draft in any form
-- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly (phpunit)
 
 #### Scenario: Publishing promotes the draft
 
@@ -37,7 +36,6 @@ body untouched.
 - **WHEN** the editor publishes it
 - **THEN** the public content API returns the draft's widgets as the page body,
   and the page no longer carries a draft
-- @e2e exclude covered by PortaliqToolProviderTest::testPublishingPromotesTheDraft (phpunit)
 
 #### Scenario: Discarding leaves the published page intact
 
@@ -160,7 +158,6 @@ On a public page, in the admin designer and in the portal edit mode alike, the w
 - **GIVEN** a widget the public renderer mounts
 - **WHEN** the editor opens the widget picker
 - **THEN** its card can be chosen and placed
-- @e2e exclude covered by tests/portal-catalogue.spec.mjs 'what the public renderer mounts is placeable, everything else greyed after it, never hidden' (node)
 
 ### Requirement: The designer MUST be reachable from the page administration surfaces
 
@@ -222,7 +219,6 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
 - **WHEN** an editor selects the `markdown` card and chooses "Widget toevoegen"
 - **THEN** it is placed at the first free spot, row 4, column 0, with the registry's default size, and selected
-- @e2e exclude covered by tests/page-editor.spec.mjs 'an added widget lands below everything and is selected' (node)
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
@@ -337,7 +333,6 @@ The toolbar SHALL put "Blok toevoegen" first as the primary button with a plus i
 #### Scenario: a lookup form 8 columns wide
 - **GIVEN** an `nlLookupForm` block 8 columns wide
 - **THEN** its card reads "Opzoekformulier" over "8 kolommen"
-- @e2e exclude covered by tests/page-editor-in-the-page.spec.mjs 'every NL Design System block in the example site has a name, and a card says its width' (node)
 
 #### Scenario: Blok toevoegen opens the picker
 - **GIVEN** a page open in the editor

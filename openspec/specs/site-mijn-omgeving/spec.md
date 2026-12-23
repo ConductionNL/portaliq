@@ -34,7 +34,6 @@ A case card MUST be one link whose name is the case title. It MUST show the case
 - GIVEN a `cases` collection without `steps`, `dueField` or `turnField`
 - WHEN its cards render
 - THEN each shows title, status and reference, and no empty progress bar
-- @e2e exclude covered by tests/mijn-cases.spec.mjs 'a case without progress data shows title, status and reference, and no empty bar' (node)
 
 ### Requirement: Process steps MUST say where a case stands, in order (REQ-SMO-003)
 
@@ -121,7 +120,6 @@ While a block loads, it MUST show a skeleton of its own shape, hidden from assis
 - GIVEN an inbox block with no messages
 - WHEN it renders
 - THEN it reads "U heeft nog geen berichten." and shows no empty list
-- @e2e exclude covered by tests/mijn-components.spec.mjs 'no messages yet reads as a sentence; a failed read says so and is not empty' (node)
 
 ### Requirement: Opening a record MUST land on its record page with that record chosen (REQ-SMO-010)
 

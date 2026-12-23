@@ -93,7 +93,6 @@ An active landing-page form SHALL declare the contributing app's destination (fo
 - GIVEN a form declaring fields `name` and `email` only
 - WHEN a visitor's body also includes `isAdmin: true`
 - THEN the created lead holds no `isAdmin`
-- @e2e exclude whitelist invariant, covered by PHPUnit
 
 #### Scenario: A submit the destination refuses stores nothing
 - GIVEN an active landing-page form whose destination says `email` is an email address
@@ -276,7 +275,6 @@ A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at mo
 - **GIVEN** the same submission, its file field already sent
 - **WHEN** a second file is sent with the same token to the same field
 - **THEN** the upload is refused and nothing is written
-- @e2e exclude covered by FormUploadGrantsTest::testATokenGrantsOneFilePerFieldOfItsObject (phpunit)
 
 #### Scenario: A file the field does not take is refused before it is written
 - **GIVEN** a fresh submission of the same form

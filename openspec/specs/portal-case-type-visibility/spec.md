@@ -31,7 +31,6 @@ does not exist, and a request form for that type SHALL NOT render.
 - **WHEN** they open "My cases"
 - **THEN** they see only the "Omgevingsvergunning" case
 - e2e: `tests/e2e/operate-show-per-case-type.spec.ts`
-- @e2e exclude covered by PortalCaseListReaderTest::testHiddenCaseTypeIsNotListed and MyCasesControllerTest::testThePortalsHiddenCaseTypesAreLeftOut (phpunit)
 
 #### Scenario: A hidden case cannot be opened by its address
 - **GIVEN** the same resident and the id of their hidden case
@@ -44,7 +43,6 @@ does not exist, and a request form for that type SHALL NOT render.
 - **WHEN** the resident opens "My cases" there
 - **THEN** both cases are listed
 - e2e: `tests/e2e/operate-show-per-case-type.spec.ts`
-- @e2e exclude covered by CaseTypeVisibilityTest::testTheNamedPortalOfTheSubjectsOrganisationApplies and CaseTypeVisibilityTest::testOnlyTheListedTypeIsHidden (phpunit)
 
 ### Requirement: Nothing is deleted by hiding (REQ-OSC-003)
 

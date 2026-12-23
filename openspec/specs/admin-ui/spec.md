@@ -151,7 +151,6 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
-- @e2e exclude covered by tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node)
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml

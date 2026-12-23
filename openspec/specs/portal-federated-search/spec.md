@@ -37,7 +37,6 @@ back; a table view SHALL be a table from the start, without the toggle.
 - **WHEN** the reader presses the bar view's toggle
 - **THEN** it shows the same data as a table, one row per group with its value,
   and the toggle reads pressed; pressing it again shows the chart
-- @e2e exclude covered by tests/dataset-views.spec.mjs 'a reader switches a bar chart to a table: one row per group with its value' (node)
 
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 
@@ -95,7 +94,6 @@ signed in".
 - **WHEN** they search and open a publication
 - **THEN** neither "Bewaar deze zoekopdracht" nor "Bewaar in mijn dossier" shows
 - test: `tests/woo-entry-points.spec.mjs` ("anonymous sees no save action")
-- @e2e exclude covered by tests/woo-entry-points.spec.mjs ("anonymous sees no save action") (node, named by this scenario)
 
 #### Scenario: A portal without opencatalogi's actions
 - **GIVEN** a signed-in resident whose manifest has no opencatalogi `addToDossier` action
@@ -152,7 +150,6 @@ resident could have found".
 - **WHEN** they choose "Bewaar deze zoekopdracht", name it "Fietspaden" and keep "Dagelijks"
 - **THEN** the action receives `{ title: "Fietspaden", frequency: "daily", query: { text: "fietspad", filters: { informatiecategorie: ["infocat014"], organisation: [], periodFrom: "", periodTo: "" }, catalog: "" } }`
 - test: `tests/woo-entry-points.spec.mjs` ("save search body")
-- @e2e exclude covered by tests/save-buttons-steps.spec.mjs 'saving a search posts the trimmed name, frequency and query and says what happens next' (node)
 
 ### Requirement: The search block MUST filter on information category and organisation (REQ-WSD-001)
 
@@ -170,7 +167,6 @@ publication".
 - **THEN** the request carries `wooCategory=infocat014` and only those publications are listed
 - **AND** the page address carries `f.wooCategory=infocat014`
 - test: `tests/federated-search.spec.mjs` ("facets per field")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("facets per field") (node, named by this scenario)
 
 #### Scenario: A link shared before this change still works
 - **GIVEN** a page address with `_facets=parkeren` from before this change
@@ -191,14 +187,12 @@ SHALL NOT be sent.
 - **WHEN** they set "Van" to 2026-01-01 and "Tot" to 2026-12-31
 - **THEN** the request carries `publicationDate[gte]=2026-01-01` and `publicationDate[lte]=2026-12-31T23:59:59Z`
 - test: `tests/federated-search.spec.mjs` ("period range")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 #### Scenario: A typed date that is not a date
 - **GIVEN** a page address with `periodFrom=gisteren`
 - **WHEN** the block builds its request
 - **THEN** no `publicationDate[gte]` is sent
 - test: `tests/federated-search.spec.mjs` ("period range")
-- @e2e exclude covered by tests/federated-search.spec.mjs ("period range") (node, named by this scenario)
 
 ### Requirement: Every filter MUST survive a shared link (REQ-WSD-003)
 
@@ -242,7 +236,6 @@ public, searchable publication".
 - **WHEN** a resident opens its page
 - **THEN** the section "Documenten" lists both with a download link, and "besluit.pdf" shows "PDF" and "120 kB"
 - test: `tests/publication-documents.spec.mjs` ("documents from the envelope")
-- @e2e exclude covered by tests/publication-documents.spec.mjs ("documents from the envelope") (node, named by this scenario)
 
 #### Scenario: A file with an unsafe link
 - **GIVEN** an attachment whose `downloadUrl` is `javascript:alert(1)`
@@ -308,12 +301,10 @@ After at least three typed characters and 250 ms without typing, the search bloc
 #### Scenario: Two characters
 - **WHEN** a visitor types "fi"
 - **THEN** no suggestion list opens
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'two characters ask nothing and show no list' (node)
 
 #### Scenario: The search source is down
 - **WHEN** the suggestion request fails
 - **THEN** no list and no error show, and pressing Zoeken still runs the search
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'a failing or refused request shows no list and no error' and the keyboard test's 'nothing picked: Enter runs the search' (node)
 
 ### Requirement: The suggestion list works by keyboard and screen reader (REQ-SST-002)
 
@@ -322,12 +313,10 @@ The search input SHALL be a combobox controlling a listbox. Arrow keys SHALL mov
 #### Scenario: Keyboard only
 - **WHEN** a keyboard user types "fietspad", presses arrow down twice and Enter
 - **THEN** the second suggestion's publication opens
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the list: keyboard only opens the second suggestion, Escape keeps the text' (node, mounts SearchSuggestions.vue)
 
 #### Scenario: Screen reader
 - **WHEN** the list opens with three suggestions
 - **THEN** the live region announces "3 suggesties"
-- @e2e exclude covered by tests/search-suggestions.spec.mjs 'the words: bold typed part, kind route, announcement, url' (node; announcement(3) is '3 suggesties')
 
 ### Requirement: Every result from another catalogue MUST name that catalogue (REQ-SNF-001)
 
@@ -737,7 +726,6 @@ order. A search without a term SHALL NOT send it.
 - **GIVEN** a public publication titled "Parkeervergunning bewoners"
 - **WHEN** a visitor searches "parkeervergunnig" in the default order
 - **THEN** the request SHALL carry `_fuzzy=true` and the publication SHALL be among the results
-- @e2e exclude covered by AnonymousPublicationSearchTest::testATermIsSearchedFuzzilyAndAnonymously (phpunit)
 
 ### Requirement: A search that finds little offers a checked correction (REQ-SSR-005)
 

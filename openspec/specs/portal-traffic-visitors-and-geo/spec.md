@@ -30,7 +30,6 @@ a third party to be resolved.
 
 - **WHEN** a portal has `regionGranularity: none`
 - **THEN** the stored event carries no `region`, whatever the database knows
-- @e2e exclude covered by MmdbGeoResolverTest::testUnknownAddressesAndGranularityNoneResolveNothing (phpunit)
 
 #### Scenario: A subdivision is stored at granularity region
 
@@ -110,7 +109,6 @@ survive the day cannot say whether it was here yesterday.
 - **WHEN** a portal does not persist a client id and the day is rolled up
 - **THEN** the rollup carries `visitors` as a count and `returningVisitors` as null
 - **AND** the Traffic page says new versus returning is not available in cookieless mode
-- @e2e exclude covered by TrafficRollupTest::testCookielessModeReportsNewAndReturningAsNotAvailable (phpunit)
 
 #### Scenario: Persisted ids count new and returning
 
