@@ -4810,7 +4810,11 @@
         "For an open column: the word every row draws.": "For an open column: the word every row draws.",
         "For an open column: the word per language code.": "For an open column: the word per language code.",
         "Ask form": "Ask form",
-        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares."
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.",
+        "Own rows counted per state": "Own rows counted per state",
+        "The portal's word per stored value of the field, a text or a text per language tag, laid over the app's value labels (board conduction/PtTicket reads 'Wacht op je reactie' as 'Wacht op jou').": "The portal's word per stored value of the field, a text or a text per language tag, laid over the app's value labels (board conduction/PtTicket reads 'Wacht op je reactie' as 'Wacht op jou').",
+        "The sentence under this field's meter while it is paused, in the portal's own words (board conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.'). Unset, the site's default sentence stays.": "The sentence under this field's meter while it is paused, in the portal's own words (board conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.'). Unset, the site's default sentence stays.",
+        "Up to three counts: the number of own rows of the collection whose field holds one of values fills the placeholder named as; a count of nought leaves the sentence naming it out.": "Up to three counts: the number of own rows of the collection whose field holds one of values fills the placeholder named as; a count of nought leaves the sentence naming it out."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
