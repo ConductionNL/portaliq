@@ -42,6 +42,7 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 - **GIVEN** a window that closed while the resident had the screen open
 - **WHEN** they confirm the withdrawal
 - **THEN** the screen shows the server's sentence and the request is unchanged
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'site: a refused withdrawal shows the server sentence and leaves the request as it was' and 'a refusal comes back with the server sentence' (node)
 
 ### Requirement: A withdrawn request stays readable and cannot be undone from the portal (REQ-WDS-003)
 

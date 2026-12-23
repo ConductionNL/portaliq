@@ -76,6 +76,7 @@ and the body as written. A guardian message SHALL be unchanged.
 - GIVEN a news item whose labelled translation carries a title
 - WHEN the News page renders it
 - THEN the heading shows the translated title with its language, one notice appears, and the original shows title and body
+- @e2e exclude covered by tests/news-title-and-newsletter-translation.spec.mjs "a translated title shows in the reader's language and the original shows title and body" (node)
 
 ### Requirement: The newsletter archive shows its items as the News page does
 
@@ -152,6 +153,7 @@ notice and a button that shows the original title.
 - GIVEN a newsletter whose labelled translation carries an Arabic title
 - WHEN the News page renders the archive
 - THEN the heading shows the Arabic title with its language, one notice appears, and the button shows the original title
+- @e2e exclude covered by tests/newsletter-title-translation.spec.mjs "a translated newsletter title shows in the reader's language with the notice and the original one click away" (node)
 
 #### Scenario: The register declares the field
 
@@ -253,6 +255,7 @@ Wherever the portal shows a message carrying a `translation`, it SHALL show the 
 - THEN the Arabic text MUST be shown with `lang="ar"`
 - AND an `aside` named "AI translation" MUST read "Translated by AI from Dutch"
 - AND a button "Show the original text" MUST have `aria-expanded="false"`
+- @e2e exclude covered by tests/translated-message-notice.spec.mjs 'a translated message shows the translation, then an aside landmark naming AI and the source language' (node)
 
 #### Scenario: The original is one click away
 

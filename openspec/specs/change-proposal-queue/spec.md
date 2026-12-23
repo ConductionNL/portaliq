@@ -86,6 +86,7 @@ Neither leaf SHALL invoke any action in the consuming app (ADR-066 decision 2).
 - **WHEN** a handler opens the case
 - **THEN** the widget lists the proposal with its diff and offers accept and reject
 - e2e: `tests/e2e/change-proposal-queue.spec.ts`
+- @e2e exclude covered by tests/proposal-queue-leaf.spec.mjs 'the queue is read for the host record', 'accepting posts to the accept route' and 'a reject without a reason is not sent' (node)
 
 #### Scenario: Both halves agree
 - **GIVEN** the leaves are registered
@@ -136,6 +137,7 @@ be withdrawable from the same surface via
 - **GIVEN** a queued proposal the guardian made, shown in their own proposals list
 - **WHEN** the guardian withdraws it
 - **THEN** `POST /portal/api/proposals/{id}/withdraw` is called and the list no longer offers a withdraw action on it
+- @e2e exclude covered by tests/propose-change.spec.mjs 'withdrawing posts the proposal id to the withdraw route with the bearer' and 'the queue shows this record only, the state in words, and withdraws' (node)
 
 ### Requirement: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)
 
@@ -152,6 +154,7 @@ be withdrawable from the same surface via
 - **WHEN** they open the case
 - **THEN** "Wijziging voorstellen" holds exactly the proposable properties, each prefilled with its current value, and a note
 - **AND** below it their own proposals on this case are listed in any state, each queued one with a withdraw button
+- @e2e exclude covered by tests/proposal-queue-widget.spec.mjs 'the form is prefilled with the values now' and 'the colleague lists their own proposals on the record' (node), tests/propose-change.spec.mjs 'the queue shows this record only, the state in words, and withdraws' (node)
 
 #### Scenario: A reviewer sees the queue, not the form
 - **GIVEN** a handler with the review right on the same case
