@@ -248,7 +248,6 @@ another's cache slot.
   without a `locale` parameter
 - **THEN** the English content is served
 - **AND** a browser asking for `fr-FR` is served the Dutch default
-- @e2e exclude covered by ContentControllerTest::testWithoutALocaleTheBrowsersLanguageIsServed and ::testAnUndeclaredBrowserLanguageGetsTheDefault (phpunit)
 
 #### Scenario: Two pages at one route each serve their own language
 
@@ -264,7 +263,6 @@ another's cache slot.
 - **GIVEN** a route with a Dutch and an English page, the English one stored first
 - **WHEN** the page is requested in a locale that has no page there
 - **THEN** the Dutch page, in the portal's default locale, is served
-- @e2e exclude covered by CmsReaderTest::testAnUntranslatedLocaleIsServedThePortalsDefault (phpunit)
 
 #### Scenario: Content from before a second language keeps being served
 
@@ -625,7 +623,6 @@ so it SHALL NOT be reachable without an administrator's session.
 - **WHEN** the administrator opens that portal's page
 - **THEN** the report says the home page is still a draft
 - **AND** it names the draft page, so the administrator can open and publish it
-- @e2e exclude covered by PortalHomePageTest::testADraftAtTheRootIsADraftNotAnAbsence (phpunit)
 
 #### Scenario: A published page at the root clears the error
 
@@ -985,7 +982,6 @@ The session endpoint MUST answer the portal account's display name as `displayNa
 - GIVEN a portal account without a display name
 - WHEN its holder signs in
 - THEN the account pill reads "Ingelogd" and shows no reference
-- @e2e exclude covered by tests/site-signed-in-shell.spec.mjs 'the account pill reads "Ingelogd als {name}, naar {own area}", and without a name "Ingelogd, naar {own area}"' (node)
 
 ### Requirement: A menu block must show the portal's navigation in groups
 
@@ -1227,20 +1223,17 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - WHEN a page that places the language switch is shown
 - THEN the switch renders a link for "Nederlands" and one for "English"
 - AND the link for the language in effect is marked current
-- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed header lists two or more portal languages before the search; one or none shows no switch' (node)
 
 #### Scenario: a placement cannot add a language
 - GIVEN a placement whose authored props name a locale the portal does not have
 - WHEN the grid hands the switch its props
 - THEN the switch offers only the portal's locales
-- @e2e exclude covered by tests/language-nav.spec.mjs 'languageNavProps keeps the authored label and takes the languages from the portal only' (node)
 
 #### Scenario: the chosen language reaches the content
 - GIVEN a visitor opened the site with `?lang=en`
 - WHEN the site loads the portal, its menus, its glossary and the page
 - THEN each request carries `locale=en`
 - AND a link inside the site keeps `lang=en`
-- @e2e exclude covered by tests/language-nav.spec.mjs 'the chosen language reaches every content request' (node)
 
 ### Requirement: The publication blocks MUST serve a real publication register
 
@@ -1513,7 +1506,6 @@ A `newsItem` MAY reference an event; the article MUST then show the event's when
 - **GIVEN** the article about the information evening
 - **WHEN** an anonymous visitor reads it
 - **THEN** the card reads "Je logt eerst in bij Mijn Vaartveld" with a sign-in button
-- @e2e exclude covered by tests/site-news-event.spec.mjs 'signed out, the article shows the facts and asks the visitor to sign in first' (node)
 
 ### Requirement: A pupil's own school and groups decide which events reach her
 
@@ -1672,7 +1664,6 @@ entry.
 - **GIVEN** an administrator on a portal using theme "vng"
 - **WHEN** they run "Measure accessibility"
 - **THEN** one measurement SHALL be stored with the axe version, the five tags, theme "vng" and a row per page
-- @e2e exclude covered by AccessibilityControllerTest::testARunIsStoredWithItsEvidence (phpunit)
 
 #### Scenario: A page that cannot be framed is not a pass
 - **GIVEN** a page that refuses to be framed
@@ -1694,7 +1685,6 @@ route instead; every portal without one SHALL keep the generated statement.
 - **GIVEN** a measurement with a `color-contrast` violation of impact serious on two pages
 - **WHEN** an anonymous visitor opens `/toegankelijkheid`
 - **THEN** the known issues SHALL name insufficient colour contrast, serious, on two pages, and the measurement date
-- @e2e exclude covered by tests/site-accessibility-statement.spec.mjs 'the statement follows the measurement and lists the measurement date' (node)
 
 #### Scenario: A newer measurement updates it
 - **GIVEN** the statement above
@@ -1706,7 +1696,6 @@ route instead; every portal without one SHALL keep the generated statement.
 - **WHEN** a visitor opens `/toegankelijkheid`
 - **THEN** the site SHALL show that page with its own title and breadcrumb
 - **AND** on a portal without such a page the generated statement SHALL show
-- @e2e exclude covered by tests/site-accessibility-statement.spec.mjs 'an authored page at /toegankelijkheid takes the route; without one the statement shows' (node)
 
 ### Requirement: The status never goes beyond the evidence (REQ-SAS-003)
 
@@ -1725,7 +1714,6 @@ SHALL say so.
 - **GIVEN** an audit recorded on 2026-06-01 by an independent party with result B and a report link
 - **WHEN** the statement is generated
 - **THEN** the status SHALL be B and the evidence SHALL name the party, the date and the report
-- @e2e exclude covered by AccessibilityStatementTest::testAnAuditSupportsB (phpunit)
 
 ### Requirement: The portal's favicon, logo and hero image come from the media library (REQ-PIA-001)
 
@@ -1744,7 +1732,6 @@ media reference that belongs to another portal SHALL be refused.
 - **GIVEN** the favicon picker
 - **WHEN** the administrator uploads a JPEG
 - **THEN** it SHALL be refused, naming PNG, SVG and ICO
-- @e2e exclude covered by PortalImageChoiceTest::testAJpegFaviconIsRefused (phpunit)
 
 ### Requirement: The site head and the hero use the portal's images (REQ-PIA-002)
 
@@ -1821,7 +1808,6 @@ page on the same website, and that a published website has a page at `/`.
 - **AND** this is the exact defect the rig produced: `/begrippen` sat in the
   menu with no page behind it, and the only symptom was a console 404 on a
   page that otherwise looked correct
-- @e2e exclude covered by CmsPublishValidatorTest::testAMenuItemPointingAtNoPageIsRefusedNamingTheRoute (phpunit)
 
 #### Scenario: A drafted target is distinguished from a missing one
 
@@ -1830,7 +1816,6 @@ page on the same website, and that a published website has a page at `/`.
 - **THEN** the editor is warned rather than blocked — an editorial workflow
   routinely links to something not yet released, and refusing it would make
   the validation the obstacle instead of the guard
-- @e2e exclude covered by CmsPublishValidatorTest::testAMenuItemPointingAtADraftPageOnlyWarns and ::testAMenuItemPointingAtNoPageIsRefusedNamingTheRoute (phpunit)
 
 #### Scenario: A site with no root page is refused
 
@@ -1839,7 +1824,6 @@ page on the same website, and that a published website has a page at `/`.
 - **THEN** it is refused
 - **AND** this prevents a site that 404s on its own front door, which
   `open-venray` currently does
-- @e2e exclude covered by CmsPublishValidatorTest::testAPortalWithNoPublishedPageAtTheRootIsRefused (phpunit)
 
 #### Scenario: Duplicate routes within a site are refused
 @e2e exclude covered by PageRouteClaimTest and PageRouteGuardListenerTest
@@ -2058,7 +2042,6 @@ A widget in the Mijn omgeving group MUST read only the signed-in visitor's data,
 - GIVEN a CMS page with an `nlCases` widget
 - WHEN a signed-out visitor opens it
 - THEN the widget shows a sign-in prompt and sends no case request
-- @e2e exclude covered by tests/mijn-widgets.spec.mjs 'signed out, a case list on a CMS page shows a sign-in prompt and sends no case request' (node)
 
 ### Requirement: The language switch renders and the chosen language reaches the content (REQ-SNW-013)
 
@@ -2135,14 +2118,12 @@ that fails either rule SHALL be dropped, not escaped.
 - **GIVEN** a portal token whose value is `#111; } body { display:none } .x {`
 - **WHEN** the site renders
 - **THEN** the served CSS contains no `display:none` and the body renders
-- @e2e exclude covered by PortalTokenCssTest::testAValueThatClosesTheRuleIsDropped (phpunit)
 
 #### Scenario: An unknown token family is dropped
 
 - **GIVEN** a portal token named `--evil-background`
 - **WHEN** the site renders
 - **THEN** no declaration for it is served
-- @e2e exclude covered by PortalTokenCssTest::testAnUnknownFamilyIsDropped (phpunit)
 
 ### Requirement: A theme that extends another MUST load its parent first (REQ-PTB-003)
 
@@ -2179,21 +2160,18 @@ render only when the portal declares a register destination.
 - **WHEN** it renders
 - **THEN** its header markup matches the hard-coded header on `development`
   before this change, apart from Vue's scoped-style attributes
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'an existing portal keeps its header: same markup as the hard-coded header, except the site name is not a heading' (node)
 
 #### Scenario: A single-bar header lists each link once
 
 - **GIVEN** a portal with `headerVariant: "single"`
 - **WHEN** it renders
 - **THEN** the accessibility tree holds exactly one "Home" link
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a single-bar header lists each link once, and an unknown variant renders double' (node)
 
 #### Scenario: No register destination, no register control
 
 - **GIVEN** a portal whose auth settings name no register destination
 - **WHEN** it renders
 - **THEN** only the sign-in control appears
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'no register destination, no register control; a declared one renders beside sign-in' (node)
 
 ### Requirement: The footer MUST be a block whose bands are styled by role (REQ-PTB-005)
 
@@ -2210,21 +2188,18 @@ label or a destination. An empty colophon SHALL fall back to the portal title.
 - **WHEN** a third band is appended
 - **THEN** the first two compute the same background, padding, font and colour
   as before
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a third band changes nothing about the first two: every positional footer rule is restated by role' (node)
 
 #### Scenario: A link without a destination is dropped
 
 - **GIVEN** `portal.footer.socials` holds an entry with a label and no href
 - **WHEN** the content API serves the site
 - **THEN** that entry is absent from the response
-- @e2e exclude covered by PortalShellTest::testAFooterLinkWithoutADestinationOrLabelIsDropped (phpunit)
 
 #### Scenario: The legal bar always names someone
 
 - **GIVEN** a portal with no `footer.colophon`
 - **WHEN** it renders
 - **THEN** the legal bar shows the portal title
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'the legal bar always names someone: the colophon, else the portal title' (node)
 
 ### Requirement: The hero MUST cap its calls to action and keep one outline entry (REQ-PTB-006)
 
@@ -2239,21 +2214,18 @@ empty grid rows above or below it.
 - **GIVEN** a hero with four actions
 - **WHEN** it renders
 - **THEN** exactly the first two appear, as links
-- @e2e exclude covered by tests/site-grid.spec.mjs 'a third action is not rendered, and an action without a destination is dropped' (node)
 
 #### Scenario: The eyebrow is not a heading
 
 - **GIVEN** a hero with an eyebrow "Diensten" and a title
 - **WHEN** a screen reader lists the headings
 - **THEN** only the title is listed for the hero
-- @e2e exclude covered by tests/site-grid.spec.mjs 'the eyebrow is not a heading: one heading for the hero, and the icon is hidden' (node)
 
 #### Scenario: A band leaves no hole in the grid
 
 - **GIVEN** a page with a hero band at `gridY` 0 and markdown at `gridY` 4
 - **WHEN** it renders
 - **THEN** the markdown starts directly below the band, with no empty row between
-- @e2e exclude covered by tests/site-grid.spec.mjs 'a band leaves no hole in the grid: the run below starts at its own first row' (node)
 
 ### Requirement: Blocks MUST take their data as props and nothing else (REQ-PTB-007)
 
@@ -2274,7 +2246,6 @@ from authored props.
 - **GIVEN** the header block
 - **WHEN** it is mounted at a public origin with no Nextcloud globals
 - **THEN** it renders its default strings and emits `navigate` on a link click
-- @e2e exclude covered by tests/site-shell-blocks.spec.mjs 'a block mounts without Nextcloud and renders its default strings' (node)
 
 ### Requirement: A widget's slot MUST select one of five regions (REQ-PTB-008)
 
@@ -2289,14 +2260,12 @@ existing `body.widgets`, and SHALL list a slot that names no region in
 - **GIVEN** a stored page whose widgets all carry `slot: "body"`
 - **WHEN** the content API serves it
 - **THEN** every widget is in `body.regions.main` and `body.widgets` is unchanged
-- @e2e exclude covered by PortalRegionResolverTest::testExistingPagesNeedNoMigration (phpunit)
 
 #### Scenario: A misspelt region is reported
 
 - **GIVEN** a widget with `slot: "heder"`
 - **WHEN** the content API serves the page
 - **THEN** `body.unknownRegions` contains `heder`
-- @e2e exclude covered by PortalRegionResolverTest::testAMisspeltRegionIsReported (phpunit)
 
 ### Requirement: Regions MUST resolve page first, then portal, then default (REQ-PTB-009)
 
@@ -2311,14 +2280,12 @@ SHALL test for a key's presence, never for an empty value.
 - **GIVEN** a portal whose `regions.header` holds a brand header
 - **WHEN** a page with no header widgets renders
 - **THEN** it shows the portal's header
-- @e2e exclude covered by tests/site-regions.spec.mjs 'a page inherits the portal header, and with no portal regions the default shell renders' (node)
 
 #### Scenario: A page replaces one region
 
 - **GIVEN** a portal hero and a landing page with its own hero widget
 - **WHEN** the landing page renders
 - **THEN** exactly one hero and one `h1` appear, and they are the page's
-- @e2e exclude covered by tests/site-regions.spec.mjs 'a page replaces one region: exactly one hero, and it is the page's' (node)
 
 #### Scenario: A page clears a region
 
@@ -2326,7 +2293,6 @@ SHALL test for a key's presence, never for an empty value.
   `clearedRegions: ["hero"]`
 - **WHEN** that page renders
 - **THEN** no hero renders on it and every other page still shows the portal's
-- @e2e exclude covered by tests/site-regions.spec.mjs 'a page clears a region, and every other page still shows the portal's' (node)
 
 ### Requirement: The page designer MUST preserve regions it does not edit (REQ-PTB-010)
 
@@ -2361,7 +2327,6 @@ unknown app or page SHALL show the site's not-found state.
 - **GIVEN** a contribution entry with no declared page
 - **WHEN** the contributions block renders
 - **THEN** the entry is not a link
-- @e2e exclude covered by tests/site-contribution.spec.mjs 'an entry without a page stays text' (node)
 
 #### Scenario: An unknown page is not found
 
@@ -2392,7 +2357,6 @@ holds a Nextcloud session.
 - **GIVEN** an action of another type marked `anonymous: true`
 - **WHEN** a signed-out visitor opens the page
 - **THEN** the page shows that sign-in is needed and no form
-- @e2e exclude covered by tests/site-contribution.spec.mjs 'the flag on another type raises no form' (node)
 
 #### Scenario: A Nextcloud session does not claim an anonymous report
 
@@ -2530,13 +2494,11 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - WHEN a visitor who is not signed in asks `/api/content/news?portal=wilgenboom`
 - THEN the item is in the list with its title, intro, date and "hele school"
 - AND the response carries no target, author or read receipts
-- @e2e exclude covered by PublicNewsReaderTest::testOnlyPublicPublishedItemsOfThisPortalAreListed and PublicNewsReaderTest::testAVisitorGetsNoTargetAuthorOrReceipts (phpunit)
 
 #### Scenario: An item about one child stays off the website
 - GIVEN a published, public item for `wilgenboom` whose target names a child
 - WHEN the website's news is read
 - THEN the item is not in the list and its own address answers 404
-- @e2e exclude covered by PublicNewsReaderTest::testAnItemAboutSingleChildrenNeverShowsPublicly and ContentNewsControllerTest::testAnUnknownPortalOrItemIsTheShared404 (phpunit)
 
 #### Scenario: Another portal's item is not this portal's news
 - GIVEN a public item for `vaartveld`
@@ -2548,13 +2510,11 @@ A `newsItem` MUST be served to the public website of a portal only when its stat
 - GIVEN a public item whose only photo is an address on another site
 - WHEN it is read publicly
 - THEN its image is empty
-- @e2e exclude covered by PublicNewsReaderTest::testOnlyAPhotoFromThisPortalsPublishedLibraryIsShown (phpunit)
 
 #### Scenario: Editing the text keeps the item on the website
 - GIVEN a public item
 - WHEN staff save new text through a screen that does not send `public`
 - THEN the item is still public on the same portal
-- @e2e exclude covered by NewsControllerTest::testUpdateWithoutTheWebsiteChoiceKeepsIt (phpunit)
 
 ### Requirement: A news list shows the news staff put on the website
 
@@ -2607,7 +2567,6 @@ The `nlEventList` widget MUST render its items sorted by date, each with a date 
 - GIVEN an item from 17 to 25 October without a `dateLabel`
 - WHEN the list renders with labels
 - THEN its label reads "17 - 25 okt"
-- @e2e exclude covered by tests/site-school-blocks.spec.mjs 'a run of days reads as one label' (node)
 
 ### Requirement: The sign-in card offers the portal's own ways in
 
@@ -2746,7 +2705,6 @@ instead of the page's title or the humanised path segment.
 - GIVEN the header menu names `/afval` "Afval" and the page there is titled "Afval scheiden en ophalen"
 - WHEN the breadcrumb is computed
 - THEN it reads "Home › Afval"
-- @e2e exclude covered by tests/site-pixel-match.spec.mjs 'a breadcrumb reads like the menu' (node)
 
 ### Requirement: The document language follows the portal
 
@@ -2833,7 +2791,6 @@ page, not as a main column and the aside.
 - GIVEN the Home declaration with "Online melden" (`kind: info`, gridX 0, width 6) and "Liever bellen?" (`kind: notice`, gridX 6, width 6, action `look: link`) in one row, and the page's 340px aside
 - WHEN the page renders
 - THEN the two stand as equal halves across the page, "Liever bellen?" is an amber card with an amber line and no mark, and "Alle manieren om contact op te nemen" is a text link
-- @e2e exclude covered by tests/site-look/notice-and-halves.spec.mjs 'the Zuiddrecht Home draws "Online melden" and "Liever bellen?" as the board does' (node)
 
 ### Requirement: The live counts may draw as one card with an intro, a note and a link
 
@@ -2848,7 +2805,6 @@ it, and a long word in a count label MUST break at a syllable, not at any letter
 - GIVEN the Home declaration's counts with heading "Openbare informatie", the intro, `display: card`, `limit: 4`, the note and "Zoeken in Woo-publicaties"
 - WHEN the page renders with OpenCatalogi answering the counts
 - THEN one card in the aside holds the heading, the intro, four count tiles two to a row, the note and the link
-- @e2e exclude covered by tests/portal-counts.spec.mjs 'the Zuiddrecht Home holds the counts inside "Openbare informatie"' (node)
 
 ### Requirement: An example site may ship a shared block and place it by its title
 
@@ -2910,7 +2866,6 @@ The card MAY name `emailLabel`, the label of the e-mail field it lists (board zu
 - **GIVEN** a portal offering only `digid`
 - **WHEN** a card lists `["email-link"]`
 - **THEN** it lists nothing and shows its one button
-- @e2e exclude covered by tests/sign-in-card-lists-ways.spec.mjs 'a kind the portal does not offer lists nothing' (node)
 
 #### Scenario: Signed in
 - **WHEN** a visitor with a session opens the page
@@ -2943,7 +2898,6 @@ portal SHALL NOT be changed, and the choice SHALL be read per request.
 #### Scenario: No house style
 - **GIVEN** `thematiq token_set` `nextcloud`
 - **THEN** every portal renders as it did
-- @e2e exclude covered by PortalHouseStyleTest::testNoHouseStyleLeavesThePortalAsItIs (phpunit)
 
 ### Requirement: A portal shows its set's logo or none, never another organisation's (REQ-NFL-001)
 
@@ -3234,7 +3188,6 @@ On a site with a designed header, the button of an outline sign-in card SHALL be
 - GIVEN a set that does not set `--nldesign-website-signin-button-font-weight`
 - WHEN a visitor opens a page with an outline sign-in card
 - THEN its button is set in 600, as before
-- @e2e exclude covered by tests/site-look/signin-button-font-weight.spec.mjs 'the outline sign-in button takes the set weight, 600 by default' (node)
 
 ### Requirement: The outlined button of a toned note may have a height of its own
 A note on the subtle ground SHALL draw its outlined buttons at

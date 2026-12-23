@@ -50,7 +50,6 @@ offer it.
 - **GIVEN** an account already exists for identity reference 999993653
 - **WHEN** a clerk issues another account for 999993653
 - **THEN** the dialog shows the refusal and no second account is made
-- @e2e exclude covered by tests/staff-account-screens.spec.mjs 'a duplicate identity is refused in words and no second account is claimed' (node)
 
 ### Requirement: Staff set the registration policy and approve registrations (REQ-ISA-004)
 

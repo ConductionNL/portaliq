@@ -193,13 +193,11 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
-- @e2e exclude covered by tests/inbox-delete.spec.mjs 'one deleted message reads singular' (node)
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
-- @e2e exclude covered by tests/inbox-delete.spec.mjs 'deleting one message asks first on the page, and Cancel deletes nothing' (node)
 
 #### Scenario: Several messages at once
 - GIVEN three notices
@@ -344,8 +342,6 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
-- @e2e exclude covered by tests/inbox-links-and-routes.spec.mjs 'only an http(s) address on this origin under the site becomes a named link' (node)
-- @e2e exclude covered by tests/inbox-open-link.spec.mjs 'an address outside this site stays plain text, never a link' (node)
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 

@@ -61,7 +61,6 @@ a line of at most 40rem unless the set names another size.
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
-- @e2e exclude covered by tests/site-look/hero-heading.spec.mjs 'an author who hides the heading gets the old band: the heading names the box' (node)
 
 ### Requirement: A page must have one title heading
 
@@ -72,7 +71,6 @@ a `publicationDetail` or an `nlHeading` at level 1.
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
-- @e2e exclude covered by tests/site-look/page-layout.spec.mjs 'a page that opens with a level 1 heading block gets no second title' (node)
 
 #### Scenario: A section heading
 - GIVEN a page whose first block is an `nlHeading` at level 2

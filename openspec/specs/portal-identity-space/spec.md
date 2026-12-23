@@ -521,23 +521,19 @@ after, or limited to, any one register.
 - **GIVEN** a Nextcloud user `fenna@example.org`
 - **WHEN** the clerk creates an account for an object with that address
 - **THEN** no password is set or returned and the user's name and address are unchanged
-- @e2e exclude covered by ObjectAccountServiceTest::testAnExistingUserGetsNoPassword and ObjectAccountControllerTest::testAnExistingAccountNamesNoPassword (phpunit)
 
 #### Scenario: An object the clerk cannot read
 - **WHEN** the object cannot be read as the clerk
 - **THEN** the answer is 404 `unknown_object` and no user or account is written
-- @e2e exclude covered by ObjectAccountServiceTest::testAnUnreadableObjectWritesNothing and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: The provisioner refuses
 - **GIVEN** a portal that does not offer the `nextcloud` mode
 - **WHEN** the clerk creates an account
 - **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
-- @e2e exclude covered by ObjectAccountServiceTest::testARefusalDeletesTheCreatedUser and ObjectAccountControllerTest::testARefusalHasItsStatus (phpunit)
 
 #### Scenario: Without the right
 - **WHEN** a user without `portal.provision` posts
 - **THEN** the answer is 403 `forbidden` and nothing is read or written
-- @e2e exclude covered by ObjectAccountControllerTest::testWithoutTheRightNothingIsAsked (phpunit)
 
 ### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
 
@@ -557,7 +553,6 @@ that names no portal shows nothing new.
 - **GIVEN** `object_account_portal` is `mijn-kvk`, a published portal offering `nextcloud`
 - **WHEN** the clerk posts an object and an address without `portal`
 - **THEN** the account is made for `mijn-kvk`
-- @e2e exclude covered by ObjectAccountServiceTest::testTheConfiguredPortalMustBePublished (phpunit)
 
 ### Requirement: The session serves the company's claims (REQ-PIS-GL-001)
 
@@ -570,12 +565,10 @@ namespace it SHALL be empty. Claims of other namespaces SHALL NOT be served.
 - **GIVEN** an account with `claims.portaliq = {organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and `claims.other = {secret: "x"}`
 - **WHEN** the session is read
 - **THEN** `organisationFacts` is `{organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 #### Scenario: No company
 - **GIVEN** an account without an `organisationName` claim
 - **THEN** `organisationFacts` is empty
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheCompanysClaims (phpunit)
 
 ### Requirement: An account for a register object takes the portal's business audience (REQ-PIS-OBJ-003)
 
@@ -587,19 +580,16 @@ the portal names none. An audience named in the ask SHALL win.
 - **GIVEN** a portal `mijn-kvk` whose `authentication.registration.businessAudience` is `business`
 - **WHEN** a clerk creates an account for an organisation object on it without naming an audience
 - **THEN** the account's audience is `business`
-- @e2e exclude covered by ObjectAccountServiceTest::testThePortalsBusinessAudienceIsTheDefault (phpunit)
 
 #### Scenario: The portal names none
 - **GIVEN** a portal without `authentication.registration.businessAudience`
 - **WHEN** a clerk creates an account without naming an audience
 - **THEN** the account's audience is `supplier`
-- @e2e exclude covered by ObjectAccountServiceTest::testANewAccountCreatesTheUserAndWritesTheClaims (phpunit)
 
 #### Scenario: The ask names an audience
 - **GIVEN** a portal whose business audience is `business`
 - **WHEN** the ask names `audience: "supplier"`
 - **THEN** the account's audience is `supplier`
-- @e2e exclude covered by ObjectAccountServiceTest::testTheAskedAudienceWins (phpunit)
 
 ### Requirement: An object account's claims can be composed (REQ-PIS-OBJ-004)
 
@@ -619,7 +609,6 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
 - **WHEN** its account is created with the same fields
 - **THEN** it claims no partners
-- @e2e exclude covered by ObjectAccountFieldsComposedClaimsTest::testWhatIsMissingLeavesNoClaim (phpunit)
 
 ### Requirement: A login keeps the time of the sign-in before it
 
@@ -657,7 +646,6 @@ of digits only or a key that is no language code left out. Nothing of another ac
 #### Scenario: An account without one
 - **GIVEN** an account without a salutation
 - **THEN** the session answers salutation '' and salutations `{}`
-- @e2e exclude covered by SessionControllerTest::testIndexServesTheSalutationAndThePreviousSignIn (phpunit)
 
 ### Requirement: An app may leave the organisation to the portal
 

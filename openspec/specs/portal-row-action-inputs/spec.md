@@ -19,13 +19,11 @@ required MAY be left empty.
 - **GIVEN** a customer signed in to the portal with an active subscription in shillinq's `subscriptions` collection, whose `cancel-subscription` row action declares an optional `reasonCode` with a static list of reasons
 - **WHEN** the customer presses Cancel subscription on that row, picks Switched provider and confirms
 - **THEN** shillinq receives `reasonCode: switched-provider` with the subscription's id stamped by portaliq
-- @e2e exclude covered by tests/case-actions-row-inputs.spec.mjs 'a member cancels and says why: the picked reason is forwarded' (node)
 
 #### Scenario: A member cancels without a reason
 - **GIVEN** the same customer
 - **WHEN** they leave the reason empty and confirm
 - **THEN** the forward carries no `reasonCode` and is not refused by portaliq
-- @e2e exclude covered by tests/case-actions-row-inputs.spec.mjs 'a member cancels without a reason: the forward carries no reasonCode' (node)
 
 ### Requirement: A row action collects the inputs its row declares (REQ-RAI-002)
 

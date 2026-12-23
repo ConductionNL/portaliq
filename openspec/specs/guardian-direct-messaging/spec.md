@@ -193,7 +193,6 @@ Portaliq's Nextcloud app MUST have a page `RecordConversations` (route `/convers
 - GIVEN threads about Vera, Lotte and Sem
 - WHEN Meester Daan chooses "Vera El-Amrani, Groep 7" in the record choice
 - THEN only the threads with that `recordRef` are listed and the filter counts follow
-- @e2e exclude covered by tests/record-conversations.spec.mjs 'choosing one record lists only its threads' and 'the list is newest first and every filter counts within the record choice and the search' (node)
 
 #### Scenario: Nothing yet
 - GIVEN `GET /api/staff/messages/threads` answers an empty list

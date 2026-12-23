@@ -37,7 +37,6 @@ through that block or the public content API.
 - **WHEN** the bundle mounts
 - **THEN** it renders the portal without reading `OC`, `OCA` or a `requesttoken`
 - test: `tests/site-head.spec.mjs`
-- @e2e exclude covered by tests/site-head.spec.mjs (node, named by this scenario)
 
 ### Requirement: The site MUST adopt and keep one bearer for the resident (REQ-SRP-002)
 
@@ -52,7 +51,6 @@ localStorage.
 - **WHEN** the site boots
 - **THEN** the address no longer carries the token and the session read sends it
 - test: `tests/site-auth.spec.mjs`
-- @e2e exclude covered by tests/site-auth.spec.mjs (node, named by this scenario)
 
 ### Requirement: A signed-out resident MUST see a sign-in screen (REQ-SRP-003)
 
@@ -67,7 +65,6 @@ sign-in screen, not an error.
 - **WHEN** a signed-out visitor opens `/site?portal=wilgenboom`
 - **THEN** they see a sign-in screen with a DigiD button, not "Er ging iets mis"
 - test: `tests/broker-login.spec.mjs`, `tests/site-auth.spec.mjs`
-- @e2e exclude covered by tests/broker-login.spec.mjs, tests/site-auth.spec.mjs (node, named by this scenario)
 
 ### Requirement: Silent sign-in MUST be tried once per browser session (REQ-SRP-004)
 
@@ -94,7 +91,6 @@ region. At expiry the site SHALL sign the resident out and say why.
 - **WHEN** the window ends
 - **THEN** the sign-in screen says "U bent uitgelogd omdat u een tijd niets deed." (board Inloggen) in the site's language
 - test: `tests/idle-session.spec.mjs`
-- @e2e exclude covered by tests/idle-session.spec.mjs (node, named by this scenario)
 
 ### Requirement: Sign-out MUST end the session at the edge and at the broker (REQ-SRP-006)
 
@@ -107,7 +103,6 @@ when the answer carries one.
 - **WHEN** the resident signs out
 - **THEN** the browser goes to that address
 - test: `tests/idle-session.spec.mjs`
-- @e2e exclude covered by tests/idle-session.spec.mjs 'only an http(s) broker sign-out address is followed' (node)
 
 ### Requirement: Navigation MUST be built from the pages contributions declare (REQ-SRP-007)
 
@@ -135,7 +130,6 @@ The document title and the header SHALL name the serving portal, never
 - **WHEN** any site page loads
 - **THEN** the tab title contains "Ouderportaal De Wilgenboom"
 - test: `tests/site-head.spec.mjs`, `tests/site-shell-blocks.spec.mjs`
-- @e2e exclude covered by tests/site-head.spec.mjs, tests/site-shell-blocks.spec.mjs (node, named by this scenario)
 
 ### Requirement: Every visible string MUST be translated (REQ-SRP-009)
 
@@ -161,7 +155,6 @@ or not, decided by the shared `notices.js`, without an alert role.
 - **WHEN** a resident opens any page
 - **THEN** the notice shows above the content
 - test: `tests/notices.spec.mjs`
-- @e2e exclude covered by tests/notices.spec.mjs (node, named by this scenario)
 
 ### Requirement: A business user MUST be able to choose a branch (REQ-SRP-011)
 
@@ -187,7 +180,6 @@ announces as "Loading…" in the site's language.
 - **WHEN** the site waits for it
 - **THEN** a `role="status"` region reads the translated "Loading…"
 - test: `tests/portal-live-regions.spec.mjs`
-- @e2e exclude covered by tests/portal-live-regions.spec.mjs (node, named by this scenario)
 
 ### Requirement: Ported screens MUST be styled with tokens only (REQ-SRP-013)
 
@@ -266,7 +258,6 @@ HTML from the manifest.
 - **WHEN** it renders
 - **THEN** no script element is created
 - test: new `tests/rich-text.spec.mjs`
-- @e2e exclude covered by new tests/rich-text.spec.mjs (node, named by this scenario)
 
 ### Requirement: A record's timeline MUST show as its app returned it (REQ-SRP-019)
 
@@ -468,7 +459,6 @@ language, and SHALL show only when the feed holds an item.
 - **WHEN** the guardian signs in
 - **THEN** there is no News entry in the menu
 - test: `tests/news-title-and-newsletter-translation.spec.mjs`, `tests/newsletter-title-translation.spec.mjs`
-- @e2e exclude covered by tests/news-title-and-newsletter-translation.spec.mjs, tests/newsletter-title-translation.spec.mjs (node, named by this scenario)
 
 ### Requirement: A machine translation MUST say so (REQ-SRP-034)
 
@@ -548,7 +538,6 @@ with a reason, and list every request they made with its state.
 - **WHEN** they ask for access for a company with a reason
 - **THEN** the request is listed as pending
 - test: `tests/access-request-asker.spec.mjs`
-- @e2e exclude covered by tests/access-request-asker.spec.mjs (node, named by this scenario)
 
 ### Requirement: A resident MUST see every case in one list (REQ-SRP-040)
 
@@ -616,7 +605,6 @@ the manifest's `start_url` SHALL point at `/site` with the same portal.
 - **WHEN** the browser reads the linked manifest
 - **THEN** `start_url` is `/apps/portaliq/site?portal=wilgenboom`
 - test: PHPUnit `PortalManifestControllerTest`
-- @e2e exclude covered by tests/Unit/Controller/PortalManifestControllerTest.php::testStartUrlAndScopePointAtTheSite (phpunit)
 
 ### Requirement: The service worker MUST cache the site shell (REQ-SRP-045)
 
@@ -629,7 +617,6 @@ boot when registration fails.
 - **WHEN** the site boots
 - **THEN** the site renders normally
 - test: new `tests/service-worker.spec.mjs`
-- @e2e exclude covered by tests/service-worker.spec.mjs 'a browser that refuses service workers does not stop the site' (node)
 
 #### Scenario: The allowed scope covers the registered scope
 @e2e exclude covered by tests/service-worker.spec.mjs (node --test, run green); a rendered-page and unit-level test, no browser needed.
@@ -649,7 +636,6 @@ install or dismiss it, and show nothing on a browser that makes no offer.
 - **WHEN** the resident presses "Not now"
 - **THEN** the control disappears for this page view
 - test: new `tests/install-banner.spec.mjs`
-- @e2e exclude covered by tests/install-banner.spec.mjs '"Not now" hides the banner for this page view' (node)
 
 ### Requirement: The embed frame MUST render its form from a small entry (REQ-SRP-047)
 
@@ -676,7 +662,6 @@ same query string. A tenant named by `?org=` SHALL resolve to the same portal on
 - **WHEN** it requests `/apps/portaliq/portal?portal=wilgenboom`
 - **THEN** the answer is 302 with `Location` ending `/apps/portaliq/site?portal=wilgenboom`
 - test: PHPUnit `PortalPageControllerTest`
-- @e2e exclude covered by tests/Unit/Controller/PortalPageControllerTest.php::testPortalRedirectsToTheSiteKeepingTheQueryString (phpunit)
 
 ### Requirement: The server MUST link to the site directly (REQ-SRP-049)
 
@@ -744,7 +729,6 @@ Every account page (my cases, access to cases, my details, my account, contacts,
 - WHEN they open "Toegang tot zaken"
 - THEN the introduction reads "Wie zaken voor u mag regelen, en voor wie u zaken regelt."
 - AND the DigiD note reads "Machtigen via DigiD Machtigen"
-- @e2e exclude covered by tests/account-pages-language.spec.mjs 'a key the shell lacks is answered from the account strings, in the page language' and 'the wrapped page gets the falling-back t and only the props it declares' (node)
 
 ### Requirement: A mandate is named by its party
 

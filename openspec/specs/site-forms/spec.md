@@ -301,7 +301,6 @@ Every form the site renders (the published intake form, a create or update actio
 - THEN the label reads "Wilt u iets toelichten? (niet verplicht)"
 - AND no label on the form carries an asterisk
 - AND the text above the fields reads: Een veld zonder "niet verplicht" moet u invullen.
-- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the suffix sits inside the label of an optional field, never on a required one' (node)
 
 #### Scenario: A required field is announced as required
 - GIVEN a required field on a published intake form
@@ -318,7 +317,6 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - THEN a summary with the heading "Er ontbreekt nog iets" appears above the fields and has focus
 - AND it holds the link "Kies de laatste dag dat Vera afwezig is"
 - AND following the link puts focus in the "Tot en met welke dag?" field
-- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A step with three errors
 - GIVEN step 2 of the Woo request with a wrong e-mail address, a wrong postcode and the privacy statement not accepted
@@ -345,7 +343,6 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident submits
 - THEN the summary lists the server's message for `email` as a link
 - AND the message also shows under the `email` field
-- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'the server refusal of an empty required field lands in the summary of an action form' (node)
 
 ### Requirement: A date field MUST be asked as day, month and year (REQ-SMF-003)
 
@@ -475,13 +472,11 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **GIVEN** the same form
 - **WHEN** his mother picks "Meerdere dagen" and types 5 10 2026 and 7 10 2026
 - **THEN** the form sends `dateTo` `2026-10-07`, and the review reads "5 oktober 2026 tot en met 7 oktober 2026"
-- @e2e exclude covered by tests/date-range-answer.spec.mjs 'the review reads the first and the last day' (node)
 
 #### Scenario: The last day before the first
 - **GIVEN** the same form
 - **WHEN** the last day typed is 5 10 2026 and the first 7 10 2026
 - **THEN** the question "Wanneer?" shows that the last day cannot be before the first day, and nothing is sent
-- @e2e exclude covered by tests/date-range-answer.spec.mjs 'a last day before the first day is refused on the question' (node)
 
 #### Scenario: A range end that does not fit
 - **GIVEN** an app declares `rangeEnd` naming the field itself, a field outside its `fields`, or a field that is no date
