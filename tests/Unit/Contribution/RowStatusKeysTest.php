@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\RowStatusKeys
  *
- * @spec openspec/specs/portal-cms-content-model/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
  */
 class RowStatusKeysTest extends TestCase {
 

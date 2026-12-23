@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\SegmentedBlockKeys
  *
- * @spec openspec/specs/portal-cms-content-model/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 class SegmentedBlockKeysTest extends TestCase {
 

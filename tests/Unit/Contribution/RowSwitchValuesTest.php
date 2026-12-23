@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\RowSwitchValues
  *
- * @spec openspec/specs/portal-cms-content-model/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-draw-a-two-state-status-as-a-switch
  */
 class RowSwitchValuesTest extends TestCase {
 
