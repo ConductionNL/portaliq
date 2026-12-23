@@ -143,5 +143,6 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => ['x' => 'status']]));
 		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => 'status']));
+		$this->assertSame(expected: [], actual: $rows->project(rows: ['subtitleTemplateFields' => ['1bad', ' ', 7]]));
 	}//end testSubtitleTemplateFieldsKeepFieldNamesInOrder()
 }//end class
