@@ -352,10 +352,19 @@ function footerLinksOf(footer) {
  * @return {Array<{href: string, where: string}>} The links.
  */
 function headerLinksOf(portal) {
+	// The account menu's own entries (headerTools.menuItems), such as Team
+	// (board conduction/PtChrome).
+	const menuItems = (portal.headerTools?.menuItems || [])
+		.filter((item) => item && typeof item.route === 'string')
+		.map((item) => ({
+			href: item.route,
+			where: `account menu item "${item.route}"`,
+		}))
 	if (!portal.headerSearch) {
-		return []
+		return menuItems
 	}
 	return [
+		...menuItems,
 		{
 			href: portal.headerSearch.route || '/zoeken',
 			where: 'header search',

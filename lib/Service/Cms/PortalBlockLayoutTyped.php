@@ -168,12 +168,9 @@ final class PortalBlockLayoutTyped {
 			return $this->collectionTable(entry: $entry);
 		}
 
-		if ($type === 'messages') {
-			return $this->conversation(entry: $entry);
-		}
-
-		if ($type === 'timeline') {
-			return $this->lifecycle(entry: $entry);
+		// A record's history: a messages block's conversation, a timeline block's lifecycle.
+		if ($type === 'messages' || $type === 'timeline') {
+			return (new PortalBlockLayoutHistory(text: $this->text, labels: $this->labels))->forEntry(entry: $entry, type: $type);
 		}
 
 		if ($type !== 'action') {
@@ -188,120 +185,6 @@ final class PortalBlockLayoutTyped {
 
 		return $form;
 	}//end ticketList()
-
-	/**
-	 * What a messages block takes (board conduction/PtTicket): its reply form
-	 * open under the conversation (`askOpen`), the conversation oldest first
-	 * (`oldestFirst`), each kept only as true, and the reply form's own label
-	 * (`askLabel`, `askLabels` per language), its words per field
-	 * (`askForm`, the shape of an action block's `form`: the placeholder in
-	 * 'Je antwoord') and the words beside a staff post's name when the app
-	 * names no organisation (`staffOrganisation`, `staffOrganisations` per
-	 * language: 'Conduction support').
-	 *
-	 * @param array<string, mixed> $entry The entry as stored.
-	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels, staffOrganisation(s) and askForm, each only when kept.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
-	 */
-	private function conversation(array $entry): array {
-		$out = [];
-		foreach (['askOpen', 'oldestFirst'] as $key) {
-			if (($entry[$key] ?? null) === true) {
-				$out[$key] = true;
-			}
-		}
-
-		$label = ($this->text)(($entry['askLabel'] ?? ''));
-		if ($label !== '') {
-			$out['askLabel'] = $label;
-		}
-
-		$labels = ($this->labels)(($entry['askLabels'] ?? null));
-		if ($labels !== []) {
-			$out['askLabels'] = $labels;
-		}
-
-		// The words beside a staff post's name when the app names no organisation.
-		$staff = ($this->text)(($entry['staffOrganisation'] ?? ''));
-		if ($staff !== '') {
-			$out['staffOrganisation'] = $staff;
-		}
-
-		$staffs = ($this->labels)(($entry['staffOrganisations'] ?? null));
-		if ($staffs !== []) {
-			$out['staffOrganisations'] = $staffs;
-		}
-
-		// The reply form in the portal's own words, the same shape as an action block's form.
-		$form = (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ($entry['askForm'] ?? null)]);
-		if ($form !== []) {
-			$out['askForm'] = $form['form'];
-		}
-
-		return $out;
-	}//end conversation()
-
-	/**
-	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest
-	 * first (`oldestFirst`, kept only as true), the steps still to come after
-	 * what happened (`upcoming`, at most twelve `{label, labels?}`) and the word
-	 * where their moment would stand (`notYet`, `notYets` per language).
-	 *
-	 * @param array<string, mixed> $entry The entry as stored.
-	 *
-	 * @return array<string, mixed> The oldestFirst, upcoming, notYet and notYets, each only when kept.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-records-timeline-as-a-lifecycle
-	 */
-	private function lifecycle(array $entry): array {
-		$out = [];
-		if (($entry['oldestFirst'] ?? null) === true) {
-			$out['oldestFirst'] = true;
-		}
-
-		$steps = [];
-		$given = ($entry['upcoming'] ?? null);
-		if (is_array($given) === false) {
-			$given = [];
-		}
-
-		foreach (array_slice(array_values($given), 0, 12) as $step) {
-			if (is_array($step) === false) {
-				continue;
-			}
-
-			$label = ($this->text)(($step['label'] ?? ''));
-			if ($label === '') {
-				continue;
-			}
-
-			$kept   = ['label' => $label];
-			$labels = ($this->labels)(($step['labels'] ?? null));
-			if ($labels !== []) {
-				$kept['labels'] = $labels;
-			}
-
-			$steps[] = $kept;
-		}
-
-		if ($steps !== []) {
-			$out['upcoming'] = $steps;
-		}
-
-		$notYet = ($this->text)(($entry['notYet'] ?? ''));
-		if ($notYet !== '') {
-			$out['notYet'] = $notYet;
-		}
-
-		$notYets = ($this->labels)(($entry['notYets'] ?? null));
-		if ($notYets !== []) {
-			$out['notYets'] = $notYets;
-		}
-
-		return $out;
-	}//end lifecycle()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it

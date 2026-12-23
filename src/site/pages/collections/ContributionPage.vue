@@ -884,6 +884,7 @@
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:apartTarget="apartTargetOf(item, pageItems)"
 							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
@@ -1102,15 +1103,22 @@
 						:t="tr"
 						:locale="lang" />
 
-					<TimelineBlock
-						v-else-if="item.kind === 'timeline'"
-						:block="item.block"
-						:collection="item.collection"
-						:record="activeRecord"
-						:api="api"
-						:level="sectionLevel"
-						:t="tr"
-						:locale="lang" />
+					<template v-else-if="item.kind === 'timeline'">
+						<TimelineBlock
+							:block="item.block"
+							:collection="item.collection"
+							:record="activeRecord"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+						<!-- The detail block's apart link rows land here
+						     (board conduction/PtTicket 'Hoort bij'). -->
+						<div
+							v-if="apartTargetId(item)"
+							:id="apartTargetId(item)"
+							class="pq-contribution__apart" />
+					</template>
 
 					<!-- The messages about the open case, with the question about it
 			     above them (capability-rows-said-and-planned T07). -->
@@ -1427,6 +1435,7 @@ import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
+import { apartTargetId, apartTargetOf } from './apartTarget.js'
 import {
 	createCollectionLoader,
 	openRecordState,
@@ -1921,6 +1930,16 @@ export default {
 		 * @return {Array<{place: string, items: Array<object>}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
+		/**
+		 * Every item of the page, in reading order.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		pageItems() {
+			return this.parts.flatMap((part) => part.items || [])
+		},
+
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -2515,6 +2534,9 @@ export default {
 	},
 
 	methods: {
+		apartTargetId,
+		apartTargetOf,
+
 		headIconPath,
 
 		/**

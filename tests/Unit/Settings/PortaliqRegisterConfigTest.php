@@ -460,8 +460,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$figureProps = self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['figures']['items']['properties'];
 		$this->assertSame(expected: 'object', actual: $figureProps['against']['type']);
 		$this->assertSame(expected: 'boolean', actual: $figureProps['stateRules']['items']['properties']['share']['type']);
-		// 0.240.0 (portal 0.123.0): a messages blockLayout entry's `staffOrganisation`/`staffOrganisations`, the words beside a staff post's name when the app names no organisation (board conduction/PtTicket 'Jules · Conduction support'). Additive; past 0.239.0, which #4963 and #4956 hold.
+		// 0.240.0 (portal 0.123.0): a messages blockLayout entry's `staffOrganisation`/`staffOrganisations`, the words beside a staff post's name when the app names no organisation (board conduction/PtTicket 'Jules · Conduction support'). Additive; past main's 0.239.0.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['staffOrganisation']['type']);
+		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.

@@ -95,8 +95,8 @@ test('mijn-conduction places or leaves out every stackiq client page: no raw app
 	const titles = groups.map((group) => group.title)
 	assert.deepEqual(
 		titles,
-		['Overzicht', 'Tickets', 'Documenten', 'Berichten', 'Omgeving', 'Team'],
-		'the menu holds the six groups of the layout only',
+		['Overzicht', 'Tickets', 'Documenten', 'Berichten', 'Omgeving'],
+		'the menu holds the five groups of the layout only; Team sits in the account menu (board conduction/PtChrome)',
 	)
 	for (const raw of ['Stackiq', 'stackiq', 'Keepiq', 'keepiq']) {
 		assert.ok(
