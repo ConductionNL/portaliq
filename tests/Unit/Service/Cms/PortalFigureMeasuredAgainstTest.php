@@ -45,8 +45,8 @@ class PortalFigureMeasuredAgainstTest extends TestCase {
 		]);
 
 		self::assertSame(
-			['app' => 'shillinq', 'collection' => 'subscriptions', 'field' => 'storageBytes', 'format' => 'bytes'],
-			$figures[0]['against']
+			expected: ['app' => 'shillinq', 'collection' => 'subscriptions', 'field' => 'storageBytes', 'format' => 'bytes'],
+			actual: $figures[0]['against']
 		);
 	}//end testAFigureKeepsWhatItIsMeasuredAgainst()
 
@@ -63,7 +63,7 @@ class PortalFigureMeasuredAgainstTest extends TestCase {
 		]);
 
 		foreach ($figures as $figure) {
-			self::assertArrayNotHasKey('against', $figure);
+			self::assertArrayNotHasKey(key: 'against', array: $figure);
 		}
 	}//end testAnAgainstWithoutAFieldIsLeftOut()
 
@@ -79,11 +79,11 @@ class PortalFigureMeasuredAgainstTest extends TestCase {
 		]);
 
 		self::assertSame(
-			[
+			expected: [
 				['from' => 90, 'state' => 'Bijna vol', 'tone' => 'warn', 'share' => true],
 				['state' => 'Ruim genoeg'],
 			],
-			$rules
+			actual: $rules
 		);
 	}//end testARuleKeepsShareOnlyWhenTrue()
 }//end class
