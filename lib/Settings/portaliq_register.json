@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.103.0"
+        "version": "0.106.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.103.0",
+                "version": "0.106.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1263,7 +1263,7 @@
                     ]
                 },
                 "icon": "EmailOutline",
-                "version": "0.7.0",
+                "version": "0.8.0",
                 "configuration": {
                     "linkedTypes": [
                         "talk"
@@ -1277,6 +1277,26 @@
                     "subjectRef",
                     "subject"
                 ],
+                "x-openregister-mcp": {
+                    "enabled": true,
+                    "tools": {
+                        "search": {
+                            "description": "Search messages in portal inboxes. Filter on read to find unread messages, on organisation for one organisation's inbox, or on subjectRef for one resident's or company's inbox. Read only: searching never marks a message as read.",
+                            "scope": "read",
+                            "filters": [
+                                "read",
+                                "organisation",
+                                "subjectRef"
+                            ],
+                            "readOnlyHint": true
+                        },
+                        "get": {
+                            "description": "Read one portal inbox message by id: its subject, body, when it arrived, whether and when it was read, and the case or task it links to. Read only: reading never marks the message as read.",
+                            "scope": "read",
+                            "readOnlyHint": true
+                        }
+                    }
+                },
                 "properties": {
                     "subjectRef": {
                         "title": "Subject reference",

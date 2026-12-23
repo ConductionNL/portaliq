@@ -395,8 +395,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.101.0 (form 0.4.0): a form field's `optionLabels`, the words shown per option (site-organisation-registration-form). Additive.
 		// 0.102.0 (portalPlan 0.2.0): a plan's `files`, each file with its series and version (shared-plans-with-a-caseworker T04). Additive.
 		// 0.103.0 (portalAction 0.3.0, portal: actionsEnabled): an action's `fileName`, `editedBy` and `editedAt`, and the portal's switch for Mijn acties (personal-action-list T02, T03, T05). Additive.
-		$this->assertSame(expected: '0.103.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.103.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.106.0 (portalMessage 0.8.0): the read-only `x-openregister-mcp` dialect on portalMessage, search and get only (portaliq-mcp-adoption). Additive.
+		$this->assertSame(expected: '0.106.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.106.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalAction']['properties']['editedBy']['type']);
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['actionsEnabled']['type']);
 		$this->assertSame(expected: '0.2.0', actual: self::$register['components']['schemas']['media']['version']);
@@ -418,7 +419,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('date-time', self::$register['components']['schemas']['newsItem']['properties']['publishedAt']['format']);
 		$this->assertSame('0.18.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame('date-time', self::$register['components']['schemas']['portalAccount']['properties']['activationExpiresAt']['format']);
-		$this->assertSame('0.7.0', self::$register['components']['schemas']['portalMessage']['version']);
+		$this->assertSame('0.8.0', self::$register['components']['schemas']['portalMessage']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['ruleKey']['type']);
 		$this->assertSame('0.3.0', self::$register['components']['schemas']['portalOidcState']['version']);
 		$this->assertSame('boolean', self::$register['components']['schemas']['portalOidcState']['properties']['silent']['type']);
@@ -1160,18 +1161,79 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertContains('portaliq-medewerkers', $read, 'staff still read drafts; the editor groups are added by PageEditorService');
 	}//end testPageIsPublicOnlyWhilePublished()
 
-		// The x-openregister-mcp dialect that used to be asserted here is GONE from
-	// portalMessage, and this test with it. #112 added the dialect; with it in
-	// place OpenRegister refuses to import the schema at all, so portalMessage
-	// was the one schema of thirteen missing after every seed and the whole
-	// portal SPA had no data surface. Bisected: ac96e1cc (before #112) seeds
-	// green, c287056f (the #112 merge) and everything after fails.
-	//
-	// testIdentityAndSessionSchemasCarryNoMcpDialect below is KEPT. It asserts
-	// that portalAccount, portalSession and exampleDocument carry no dialect,
-	// which is still the rule that matters — no derived tool may return an IdP
-	// claims blob or a session jti — and it will start doing real work again the
-	// moment a dialect is reintroduced anywhere.
+	/**
+	 * portalMessage is the one schema with an MCP surface: `search` and `get`,
+	 * read scope, read-only hint, filters on real properties, and the
+	 * `enabled` gate OpenRegister needs to keep the schema at import.
+	 *
+	 * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox
+	 *
+	 * @return void
+	 */
+	public function testPortalMessageDeclaresTheReadOnlyMcpPair(): void {
+		$message = self::$register['components']['schemas']['portalMessage'];
+		$annotation = $message['x-openregister-mcp'] ?? null;
+
+		$this->assertIsArray($annotation, 'portalMessage declares x-openregister-mcp');
+		$this->assertTrue($annotation['enabled'] ?? null, 'without `enabled` OpenRegister drops the schema at import');
+		$this->assertSame(['search', 'get'], array_keys($annotation['tools'] ?? []));
+
+		foreach ($annotation['tools'] as $verb => $config) {
+			$this->assertSame('read', $config['scope'] ?? null, $verb . ' is a read');
+			$this->assertTrue($config['readOnlyHint'] ?? null, $verb . ' carries readOnlyHint');
+			$this->assertNotEmpty($config['description'] ?? '', $verb . ' tells an agent what it does');
+		}
+
+		$this->assertSame(['read', 'organisation', 'subjectRef'], $annotation['tools']['search']['filters']);
+		foreach ($annotation['tools']['search']['filters'] as $filter) {
+			$this->assertArrayHasKey($filter, $message['properties'], $filter . ' is a declared property');
+		}
+
+	}//end testPortalMessageDeclaresTheReadOnlyMcpPair()
+
+	/**
+	 * Across the register the derived catalog is exactly
+	 * `portaliq.portalmessage.search` and `portaliq.portalmessage.get`:
+	 * no other schema opts in and no write verb exists.
+	 *
+	 * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox
+	 *
+	 * @return void
+	 */
+	public function testTheDerivedCatalogHoldsOnlyTheTwoInboxReads(): void {
+		$toolIds = [];
+		foreach (self::$register['components']['schemas'] as $slug => $schema) {
+			$annotation = $schema['x-openregister-mcp'] ?? null;
+			if (is_array($annotation) === false || ($annotation['enabled'] ?? false) !== true) {
+				continue;
+			}
+
+			foreach (array_keys($annotation['tools'] ?? []) as $verb) {
+				$toolIds[] = 'portaliq.' . strtolower((string)$slug) . '.' . $verb;
+			}
+		}
+
+		$this->assertSame(['portaliq.portalmessage.search', 'portaliq.portalmessage.get'], $toolIds);
+
+	}//end testTheDerivedCatalogHoldsOnlyTheTwoInboxReads()
+
+	/**
+	 * A derived tool runs through OpenRegister's ObjectService as the calling
+	 * Nextcloud user, so portalMessage's own read rule decides what a tool
+	 * returns: the staff group only, never `public` or `authenticated`.
+	 * Residents sign in through the portal session and have no MCP access.
+	 *
+	 * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox
+	 *
+	 * @return void
+	 */
+	public function testPortalMessageToolsReadUnderTheStaffRuleOnly(): void {
+		$read = self::$register['components']['schemas']['portalMessage']['authorization']['read'] ?? [];
+
+		$this->assertSame(['portaliq-medewerkers'], $read);
+		$this->assertNeverPublic('portalMessage');
+
+	}//end testPortalMessageToolsReadUnderTheStaffRuleOnly()
 
 	/**
 	 * portaliq-mcp-adoption T03: `portalAccount` (raw IdP claims),
@@ -1179,6 +1241,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 	 * (template scaffold, not a domain noun) MUST NOT carry `x-openregister-mcp`
 	 * — for read verbs as well as write verbs, so no derived tool can ever
 	 * return an IdP claims blob or a session `jti`.
+	 *
+	 * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portal-identity-and-session-objects-are-not-tools
 	 *
 	 * @return void
 	 */
