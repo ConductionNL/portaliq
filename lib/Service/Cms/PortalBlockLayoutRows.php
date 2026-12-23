@@ -103,17 +103,12 @@ class PortalBlockLayoutRows {
 			return [];
 		}
 
-		$out = $this->sentences(words: $rows);
+		$out = array_merge($this->sentences(words: $rows), $this->pickFields(rows: $rows));
 		foreach (['amountField', 'statusField'] as $key) {
 			$field = $this->text(value: ($rows[$key] ?? ''));
 			if (preg_match(self::FIELD, $field) === 1) {
 				$out[$key] = $field;
 			}
-		}
-
-		$pickers = $this->pickFields(fields: ($rows['subtitleTemplateFields'] ?? null));
-		if ($pickers !== []) {
-			$out['subtitleTemplateFields'] = $pickers;
 		}
 
 		$tones = $this->byStatus(
@@ -164,33 +159,30 @@ class PortalBlockLayoutRows {
 	}//end sentences()
 
 	/**
-	 * The fields whose value picks a `subtitleTemplates` entry, in order, each
-	 * once: field names only, at most {@see self::MAX_PICK_FIELDS}.
+	 * `subtitleTemplateFields`: the fields whose value picks a `subtitleTemplates`
+	 * entry, in order, each once, field names only, at most {@see self::MAX_PICK_FIELDS}.
 	 *
-	 * @param mixed $fields The rows' `subtitleTemplateFields`.
+	 * @param array<mixed> $rows The rows' keys.
 	 *
-	 * @return list<string> The fields, empty when none is usable.
+	 * @return array<string, list<string>> The key, or nothing when no field is usable.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
 	 */
-	private function pickFields(mixed $fields): array {
+	private function pickFields(array $rows): array {
+		$fields = ($rows['subtitleTemplateFields'] ?? null);
 		if (is_array($fields) === false || array_is_list($fields) === false) {
 			return [];
 		}
 
-		$out = [];
-		foreach ($fields as $field) {
-			$name = $this->text(value: $field);
-			if (preg_match(self::FIELD, $name) === 1 && in_array($name, $out, true) === false) {
-				$out[] = $name;
-			}
+		$names = array_map(fn (mixed $field): string => $this->text(value: $field), $fields);
+		$kept  = array_filter($names, fn (string $name): bool => preg_match(self::FIELD, $name) === 1);
+		$kept  = array_slice(array_values(array_unique($kept)), 0, self::MAX_PICK_FIELDS);
 
-			if (count($out) === self::MAX_PICK_FIELDS) {
-				break;
-			}
+		if ($kept === []) {
+			return [];
 		}
 
-		return $out;
+		return ['subtitleTemplateFields' => $kept];
 	}//end pickFields()
 
 	/**

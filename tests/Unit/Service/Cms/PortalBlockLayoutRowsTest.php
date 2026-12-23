@@ -134,7 +134,7 @@ final class PortalBlockLayoutRowsTest extends TestCase {
 	public function testSubtitleTemplateFieldsKeepFieldNamesInOrder(): void {
 		$rows = new PortalBlockLayoutRows();
 		$this->assertSame(
-			expected: ['statusField' => 'status', 'subtitleTemplateFields' => ['reporterKind', 'status']],
+			expected: ['subtitleTemplateFields' => ['reporterKind', 'status'], 'statusField' => 'status'],
 			actual: $rows->project(rows: ['statusField' => 'status', 'subtitleTemplateFields' => [' reporterKind ', 'status', 'reporterKind', '1bad', 7]])
 		);
 		$this->assertSame(
