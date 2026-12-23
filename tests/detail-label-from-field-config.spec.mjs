@@ -34,10 +34,16 @@ const row = {
 	status: 'active',
 	usersTotal: 212,
 }
-const labels = () =>
-	Object.fromEntries(
+/**
+ * The detail card's labels by field.
+ *
+ * @return {Record<string, string>}
+ */
+function labels() {
+	return Object.fromEntries(
 		detailFields(collection, row).map((entry) => [entry.field, entry.label]),
 	)
+}
 
 test('a column without a label leaves the field config label in the detail card', () => {
 	assert.equal(labels().host, 'Adres')
