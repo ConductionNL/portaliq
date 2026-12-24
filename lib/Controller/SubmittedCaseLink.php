@@ -77,23 +77,60 @@ final class SubmittedCaseLink {
 	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
 	 */
 	public function forSubmission(?array $subject, array $binding, array $answer): ?array {
-		$id          = (string)($answer['id'] ?? '');
-		$destination = (array)($binding['destination'] ?? []);
-		$register    = (string)($destination['register'] ?? '');
-		$schema      = (string)($destination['schema'] ?? '');
-		if ($subject === null || $id === '' || $register === '' || $schema === '') {
+		$id    = (string)($answer['id'] ?? '');
+		$place = $this->destinationOf(binding: $binding);
+		if ($subject === null || $id === '' || $place === null) {
 			return null;
 		}
 
+		$found = $this->ownCollection(subject: $subject, place: $place);
+		if ($found === null) {
+			return null;
+		}
+
+		return [...$found, 'id' => $id];
+	}//end forSubmission()
+
+	/**
+	 * The register and schema a form binding writes to, or null when it names none.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 *
+	 * @return array{register: string, schema: string}|null
+	 *
+	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+	 */
+	private function destinationOf(array $binding): ?array {
+		$destination = (array)($binding['destination'] ?? []);
+		$register    = (string)($destination['register'] ?? '');
+		$schema      = (string)($destination['schema'] ?? '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return ['register' => $register, 'schema' => $schema];
+	}//end destinationOf()
+
+	/**
+	 * The app and collection of the subject's own manifest on a register and schema, or null.
+	 *
+	 * @param array<string, mixed>                    $subject The signed-in subject.
+	 * @param array{register: string, schema: string} $place   The destination's register and schema.
+	 *
+	 * @return array{app: string, collection: string}|null
+	 *
+	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+	 */
+	private function ownCollection(array $subject, array $place): ?array {
 		$found = (new SubjectCollectionFinder(registry: $this->registry))->find(
 			subject: $subject,
-			requested: ['register' => $register, 'schema' => $schema, 'collection' => '']
+			requested: [...$place, 'collection' => '']
 		);
 		$collection = (string)($found['collection']['id'] ?? '');
 		if ($found === null || $found['app'] === '' || $collection === '') {
 			return null;
 		}
 
-		return ['app' => $found['app'], 'collection' => $collection, 'id' => $id];
-	}//end forSubmission()
+		return ['app' => $found['app'], 'collection' => $collection];
+	}//end ownCollection()
 }//end class
