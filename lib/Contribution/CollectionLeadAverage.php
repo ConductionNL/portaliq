@@ -68,9 +68,26 @@ class CollectionLeadAverage {
 			return $lead;
 		}
 
-		$since = $this->since(since: $declared['since'], projected: $projected);
-		return $since === [] ? [] : [...$lead, 'since' => $since];
+		return $this->withSince(lead: $lead, since: $this->since(since: $declared['since'], projected: $projected));
 	}//end sentence()
+
+	/**
+	 * The lead with its well-formed `since`, or [] when the declared since did
+	 * not hold.
+	 *
+	 * @param array<string, mixed>  $lead  The lead.
+	 * @param array<string, string> $since The kept since, [] when it did not hold.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withSince(array $lead, array $since): array {
+		if ($since === []) {
+			return [];
+		}
+
+		$lead['since'] = $since;
+		return $lead;
+	}//end withSince()
 
 	/**
 	 * The two moments, `from` and `to`, each a field; [] when either is not.
