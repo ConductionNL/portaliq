@@ -173,8 +173,6 @@ class WaitingAccountSecret {
 		}
 
 		return null;
-
-		return null;
 	}//end liveRow()
 
 	/**
