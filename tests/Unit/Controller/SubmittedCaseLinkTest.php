@@ -81,6 +81,15 @@ class SubmittedCaseLinkTest extends TestCase {
 			[$own, $noor, self::BINDING, []],
 			[$own, $noor, [], ['id' => 'case-1']],
 			[$other, $noor, self::BINDING, ['id' => 'case-1']],
+			// A destination without a schema, even when a collection on its register has none either.
+			[
+				[['app' => 'dossiq', 'collections' => [['id' => 'mijnZaken', 'register' => 'dossiq', 'schema' => '']]]],
+				$noor,
+				['destination' => ['register' => 'dossiq']],
+				['id' => 'case-1'],
+			],
+			// A matching collection of a contribution that names no app.
+			[[['app' => '', 'collections' => [['id' => 'mijnZaken', 'register' => 'dossiq', 'schema' => 'case']]]], $noor, self::BINDING, ['id' => 'case-1']],
 		];
 		foreach ($cases as [$contributions, $subject, $binding, $answer]) {
 			$this->assertNull(

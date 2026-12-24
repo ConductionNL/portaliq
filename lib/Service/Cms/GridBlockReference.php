@@ -46,20 +46,59 @@ class GridBlockReference {
 	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function matches(array $ref, array $block, string $app, string $pageId): bool {
-		if (($ref['app'] ?? null) !== $app || ($ref['page'] ?? null) !== $pageId) {
+		if ($this->samePage(ref: $ref, page: ['app' => $app, 'page' => $pageId]) === false) {
 			return false;
 		}
 
-		if (($ref['type'] ?? null) !== ($block['type'] ?? null) || (string)($ref['collection'] ?? '') !== (string)($block['collection'] ?? '')) {
-			return false;
-		}
+		return $this->sameKind(ref: $ref, block: $block) === true && $this->sameLook(ref: $ref, block: $block) === true;
+	}//end matches()
 
+	/**
+	 * Whether the reference names this app's page.
+	 *
+	 * @param array<string, mixed>               $ref  The widget's stored reference.
+	 * @param array{app: string, page: string}   $page The contributing app and the page id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
+	 */
+	private function samePage(array $ref, array $page): bool {
+		return ($ref['app'] ?? null) === $page['app'] && ($ref['page'] ?? null) === $page['page'];
+	}//end samePage()
+
+	/**
+	 * Whether the reference names the block's type and collection.
+	 *
+	 * @param array<string, mixed> $ref   The widget's stored reference.
+	 * @param array<string, mixed> $block A block of the page.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
+	 */
+	private function sameKind(array $ref, array $block): bool {
+		return ($ref['type'] ?? null) === ($block['type'] ?? null)
+			&& (string)($ref['collection'] ?? '') === (string)($block['collection'] ?? '');
+	}//end sameKind()
+
+	/**
+	 * Whether the block's display and togetherness agree with what the reference pins, if it pins them.
+	 *
+	 * @param array<string, mixed> $ref   The widget's stored reference.
+	 * @param array<string, mixed> $block A block of the page.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
+	 */
+	private function sameLook(array $ref, array $block): bool {
 		if (isset($ref['blockDisplay']) === true && $ref['blockDisplay'] !== (string)($block['display'] ?? '')) {
 			return false;
 		}
 
 		return isset($ref['blockTogether']) === false || (bool)$ref['blockTogether'] === (($block['together'] ?? false) === true);
-	}//end matches()
+	}//end sameLook()
 
 	/**
 	 * The reference a widget keeps to a block, as the editor writes it (mijnGrid.js `blockReference`).

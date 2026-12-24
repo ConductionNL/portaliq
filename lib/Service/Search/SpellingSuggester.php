@@ -96,19 +96,9 @@ class SpellingSuggester {
 		$changed = false;
 		$out     = [];
 		foreach ($tokens as $token) {
-			$word = mb_strtolower($token);
-			$best = null;
-			if ((new SuggestionWords())->wordsOf(text: $word) === [$word] && isset($list[$word]) === false) {
-				$best = $this->closest(word: $word, list: $list);
-			}
-
-			if ($best === null) {
-				$out[] = $token;
-				continue;
-			}
-
-			$out[]   = $best;
-			$changed = true;
+			$best    = $this->correctedToken(token: $token, list: $list);
+			$changed = $changed || $best !== null;
+			$out[]   = ($best ?? $token);
 		}
 
 		if ($changed === false) {
@@ -117,6 +107,26 @@ class SpellingSuggester {
 
 		return implode(' ', $out);
 	}//end correct()
+
+	/**
+	 * The list word that replaces one token, or null to keep it: only a plain
+	 * word the list does not hold is corrected.
+	 *
+	 * @param string             $token The token as typed.
+	 * @param array<string, int> $list  The word list.
+	 *
+	 * @return string|null The correction.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 */
+	private function correctedToken(string $token, array $list): ?string {
+		$word = mb_strtolower($token);
+		if ((new SuggestionWords())->wordsOf(text: $word) !== [$word] || isset($list[$word]) === true) {
+			return null;
+		}
+
+		return $this->closest(word: $word, list: $list);
+	}//end correctedToken()
 
 	/**
 	 * The list word nearest to a word within its allowed distance.

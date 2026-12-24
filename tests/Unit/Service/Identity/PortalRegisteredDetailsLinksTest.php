@@ -73,6 +73,23 @@ class PortalRegisteredDetailsLinksTest extends TestCase {
 
 	}//end testAnUnboundOrUnpublishedFormGivesNoLink()
 
+	public function testABindingIsFoundByItsPlainIdOrUuidToo(): void {
+		$links = $this->links([
+			['id' => 'binding-correction', 'portal' => 'mijn-gemeente', 'route' => '/gegevens/correctie', 'status' => 'published'],
+			['uuid' => 'binding-address', 'portal' => 'mijn-gemeente', 'route' => '/adresonderzoek', 'status' => 'published'],
+			['uuid' => 'binding-unrouted', 'portal' => 'mijn-gemeente', 'route' => '', 'status' => 'published'],
+		]);
+
+		$this->assertSame(
+			[
+				'correction' => '/apps/portaliq/site?portal=mijn-gemeente&route=%2Fgegevens%2Fcorrectie',
+				'addressInvestigation' => '/apps/portaliq/site?portal=mijn-gemeente&route=%2Fadresonderzoek',
+			],
+			$links->forPortal(self::PORTAL, 'person')
+		);
+
+	}//end testABindingIsFoundByItsPlainIdOrUuidToo()
+
 	/**
 	 * The links service over a binding store answering the given rows.
 	 *

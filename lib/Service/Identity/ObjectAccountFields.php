@@ -138,22 +138,7 @@ class ObjectAccountFields {
 	 */
 	private function claimValue(array $object, mixed $field): string {
 		if (is_array($field) === true) {
-			$path = $field['path'] ?? null;
-			if (is_string($path) === false || $path === '') {
-				return '';
-			}
-
-			$where = $field['where'] ?? [];
-			if (is_array($where) === false) {
-				$where = [];
-			}
-
-			$join = $field['join'] ?? ', ';
-			if (is_string($join) === false) {
-				$join = ', ';
-			}
-
-			return $this->listText(object: $object, path: $path, where: $where, join: $join);
+			return $this->listFieldValue(object: $object, field: $field);
 		}
 
 		if (is_string($field) === false || trim($field) === '') {
@@ -170,6 +155,47 @@ class ObjectAccountFields {
 
 		return $this->scalarText(value: $this->readPath(object: $object, path: $field));
 	}//end claimValue()
+
+	/**
+	 * A `{ path, where?, join? }` field: every item of the list at `path` whose
+	 * fields equal `where`, joined with `join` (", " by default).
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param array<mixed>         $field  The list field.
+	 *
+	 * @return string The text, or '' without a path.
+	 *
+	 * @spec openspec/changes/object-account-composed-claims/specs/portal-identity-space/spec.md
+	 */
+	private function listFieldValue(array $object, array $field): string {
+		$path = $field['path'] ?? null;
+		if (is_string($path) === false || $path === '') {
+			return '';
+		}
+
+		$join = $field['join'] ?? ', ';
+		if (is_string($join) === false) {
+			$join = ', ';
+		}
+
+		return $this->listText(object: $object, path: $path, where: $this->whereOf(field: $field), join: $join);
+	}//end listFieldValue()
+
+	/**
+	 * A list field's `where`: the field values an item must equal, or none.
+	 *
+	 * @param array<mixed> $field The list field.
+	 *
+	 * @return array<mixed> The conditions.
+	 */
+	private function whereOf(array $field): array {
+		$where = $field['where'] ?? [];
+		if (is_array($where) === false) {
+			return [];
+		}
+
+		return $where;
+	}//end whereOf()
 
 	/**
 	 * A template with each `{path}` filled; empty parts leave no stray separators.
