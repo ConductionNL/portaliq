@@ -590,8 +590,9 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * A widget prop may be a list of plain entries (board
 	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
-	 * label per language and a render); deeper values and odd entries are
-	 * dropped, and at most twelve entries are kept.
+	 * label per language and a render, and words per value per language);
+	 * deeper values, lists and odd entries are dropped, and at most twelve
+	 * entries are kept.
 	 *
 	 * @return void
 	 *
@@ -617,6 +618,16 @@ class PortalBlockNotesTest extends TestCase {
 									'render' => 'date',
 									'deep'   => [['x']],
 								],
+								[
+									'field'                 => 'billingInterval',
+									'valueLabels'           => ['monthly' => 'per maand'],
+									'valueLabelsByLanguage' => [
+										'en'    => ['monthly' => 'monthly', 'deeper' => ['x' => 'y']],
+										'de'    => ['list'],
+										'fr'    => [],
+										'nl'    => ['bad key' => 'x'],
+									],
+								],
 								'not an entry',
 								['bad key' => 'x'],
 							],
@@ -635,6 +646,11 @@ class PortalBlockNotesTest extends TestCase {
 					'label'  => 'Sinds',
 					'labels' => ['en' => 'Since'],
 					'render' => 'date',
+				],
+				[
+					'field'                 => 'billingInterval',
+					'valueLabels'           => ['monthly' => 'per maand'],
+					'valueLabelsByLanguage' => ['en' => ['monthly' => 'monthly']],
 				],
 			],
 			actual: $props['fields']
