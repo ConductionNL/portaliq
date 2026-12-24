@@ -64,25 +64,36 @@ class PortalSupport {
 	 * @return array{text: string, href: string}|null The line, null without words.
 	 */
 	private function outage(mixed $outage): ?array {
-		if (is_array($outage) === false) {
-			return null;
+		$line = [];
+		if (is_array($outage) === true) {
+			$line = $outage;
 		}
 
-		$text = $this->text(value: ($outage['text'] ?? ''));
+		$text = $this->text(value: ($line['text'] ?? ''));
 		if ($text === '') {
 			return null;
 		}
 
-		$href = $this->text(value: ($outage['href'] ?? ''));
-		if (preg_match('#^(tel:|mailto:|https://|/)#', $href) !== 1) {
-			$href = '';
-		}
-
 		return [
 			'text' => $text,
-			'href' => $href,
+			'href' => $this->followable(href: $this->text(value: ($line['href'] ?? ''))),
 		];
 	}//end outage()
+
+	/**
+	 * The destination when a visitor can follow it, else an empty string.
+	 *
+	 * @param string $href The authored destination.
+	 *
+	 * @return string The destination.
+	 */
+	private function followable(string $href): string {
+		if (preg_match('#^(tel:|mailto:|https://|/)#', $href) === 1) {
+			return $href;
+		}
+
+		return '';
+	}//end followable()
 
 	/**
 	 * A trimmed scalar, else an empty string.
@@ -92,10 +103,10 @@ class PortalSupport {
 	 * @return string The text.
 	 */
 	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
+		if (is_scalar($value) === true) {
+			return trim((string)$value);
 		}
 
-		return trim((string)$value);
+		return '';
 	}//end text()
 }//end class

@@ -6,6 +6,26 @@
 // Plain functions without Vue, so node tests them.
 
 /**
+ * A trimmed string, else an empty one.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+const textOf = (value) => (typeof value === 'string' ? value.trim() : '')
+
+/**
+ * The outage line, or null without words.
+ *
+ * @param {unknown} line The site's `support.outage`.
+ * @return {{text: string, href: string}|null} The line.
+ */
+function outageOf(line) {
+	const own = line && typeof line === 'object' ? line : {}
+	const text = textOf(own.text)
+	return text ? { text, href: textOf(own.href) } : null
+}
+
+/**
  * What the block shows, or null when the site configures neither part.
  *
  * @param {object|null|undefined} support The public site's `support`.
@@ -14,17 +34,8 @@
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
  */
 export function supportBlockOf(support, signedIn) {
-	if (!signedIn || !support || typeof support !== 'object') {
-		return null
-	}
-	const hours = typeof support.hours === 'string' ? support.hours.trim() : ''
-	const line = support.outage && typeof support.outage === 'object' ? support.outage : null
-	const text = line && typeof line.text === 'string' ? line.text.trim() : ''
-	const outage = text
-		? { text, href: typeof line.href === 'string' ? line.href : '' }
-		: null
-	if (!hours && !outage) {
-		return null
-	}
-	return { hours, outage }
+	const own = signedIn && support && typeof support === 'object' ? support : {}
+	const hours = textOf(own.hours)
+	const outage = outageOf(own.outage)
+	return hours || outage ? { hours, outage } : null
 }
