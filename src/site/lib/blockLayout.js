@@ -515,14 +515,13 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
 	}
-	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
-	if (askLabel !== '') {
-		changed.askLabel = askLabel
-	}
-	// The line beside the name of a message the organisation wrote ('Conduction support').
-	const staffLine = labelIn(entry, { locale, one: 'staffLine' })
-	if (staffLine !== '') {
-		changed.staffLine = staffLine
+	// The reply form's label, and the line beside the name of a message the
+	// organisation wrote ('Conduction support').
+	for (const one of ['askLabel', 'staffLine']) {
+		const word = labelIn(entry, { locale, one })
+		if (word !== '') {
+			changed[one] = word
+		}
 	}
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)

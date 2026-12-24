@@ -89,17 +89,7 @@ final class PortalBlockLayoutHistory {
 			}
 		}
 
-		foreach (['askLabel', 'staffLine'] as $key) {
-			$label = ($this->text)(($entry[$key] ?? ''));
-			if ($label !== '') {
-				$out[$key] = $label;
-			}
-
-			$labels = ($this->labels)(($entry[$key.'s'] ?? null));
-			if ($labels !== []) {
-				$out[$key.'s'] = $labels;
-			}
-		}
+		$out = array_merge($out, $this->words(entry: $entry, key: 'askLabel'), $this->words(entry: $entry, key: 'staffLine'));
 
 		// The reply form in the portal's own words, the same shape as an action block's form.
 		$form = (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ($entry['askForm'] ?? null)]);
@@ -109,6 +99,31 @@ final class PortalBlockLayoutHistory {
 
 		return $out;
 	}//end conversation()
+
+	/**
+	 * One word of an entry and the same word per language (`<key>s`), each only when kept.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $key   The word's key, such as `askLabel` or `staffLine`.
+	 *
+	 * @return array<string, mixed> The word and its words per language.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
+	 */
+	private function words(array $entry, string $key): array {
+		$out   = [];
+		$label = ($this->text)(($entry[$key] ?? ''));
+		if ($label !== '') {
+			$out[$key] = $label;
+		}
+
+		$labels = ($this->labels)(($entry[$key.'s'] ?? null));
+		if ($labels !== []) {
+			$out[$key.'s'] = $labels;
+		}
+
+		return $out;
+	}//end words()
 
 	/**
 	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest
