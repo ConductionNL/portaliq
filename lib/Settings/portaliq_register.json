@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.244.0"
+        "version": "0.246.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.244.0",
+                "version": "0.246.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.127.0",
+                "version": "0.129.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3902,7 +3902,7 @@
                                 "filledTitle": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Title filled from own rows",
                                     "description": "A title template with {field} placeholders, filled from the first row of each collection under rows (an earlier collection wins a field both carry); a sentence naming an empty field is left out, and without any the page keeps its menu label. A list is tried in order: an alternative counts when all its sentences filled, the last one also in part. Board commonground/PtInvoices: [€ {valuePerInterval} per maand, {allPaid}; € {valuePerInterval} per maand]."
@@ -3910,7 +3910,7 @@
                                 "filledEyebrow": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Eyebrow filled from own rows",
                                     "description": "An eyebrow template filled as filledTitle; without a filled sentence the plain eyebrow stays. Board conduction/PtEnvironment: Omgeving · {host}."
@@ -3918,7 +3918,7 @@
                                 "filledLede": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Lede filled from own rows",
                                     "description": "A lede template filled as filledTitle; without a filled sentence the plain lede stays."
@@ -3973,7 +3973,8 @@
                                                     "properties": {
                                                         "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                                         "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
-                                                        "spelled": { "type": "boolean" }
+                                                        "spelled": { "type": "boolean" },
+                                                        "asOne": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "title": "Placeholder for one item", "description": "Filled instead of as when the list holds exactly one item, so the sentence can read in the singular: met {appOne} app van Conduction." }
                                                     }
                                                 }
                                             }
