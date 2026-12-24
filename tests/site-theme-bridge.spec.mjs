@@ -100,7 +100,7 @@ test('the bundled faces come after this app\'s faces and before the uploaded one
 	const own = template.indexOf("$asset($appId, 'css/nlds/nlds-fonts.css')")
 	const licensed = template.indexOf("$asset($appId, 'css/nlds/nlds-fonts-licensed.css')")
 	const bundled = template.indexOf(FONT_PUSH)
-	const uploaded = template.indexOf('$stylesheets[] = $url->linkToRoute($fontRoute);')
+	const uploaded = template.indexOf('$stylesheets[] = $fontHref;')
 	const tokenLayer = template.indexOf('foreach ($tokenStylesheets as $href)')
 	assert.ok(own !== -1 && licensed !== -1 && uploaded !== -1)
 	assert.ok(own < bundled && licensed < bundled, 'after this app\'s own faces')
