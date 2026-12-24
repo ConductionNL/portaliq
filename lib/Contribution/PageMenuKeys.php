@@ -196,22 +196,34 @@ class PageMenuKeys {
 
 		$out = [];
 		foreach ($declared as $field => $values) {
-			if (is_string($field) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
-				continue;
-			}
-
-			if (is_array($values) === false) {
-				$values = [$values];
-			}
-
-			$kept   = array_values(array_filter($values, static fn ($value): bool => is_scalar($value) === true));
-			if ($kept !== [] && count($kept) === count($values) && array_is_list($values) === true) {
+			$kept = $this->scalarsOf(values: $values);
+			if ($kept !== [] && is_string($field) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) === 1) {
 				$out[$field] = $kept;
 			}
 		}
 
 		return $out;
 	}//end where()
+
+	/**
+	 * The values of a `where` field as a list of scalars, or none when any of them is not a scalar.
+	 *
+	 * @param mixed $values A value, or a list of values.
+	 *
+	 * @return array<int, string|int|float|bool>
+	 */
+	private function scalarsOf(mixed $values): array {
+		if (is_array($values) === false) {
+			$values = [$values];
+		}
+
+		$kept = array_values(array_filter($values, static fn ($value): bool => is_scalar($value) === true));
+		if (count($kept) === count($values) && array_is_list($values) === true) {
+			return $kept;
+		}
+
+		return [];
+	}//end scalarsOf()
 
 	/**
 	 * The `records` declaration, or null when it names no collection of the

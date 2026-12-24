@@ -173,7 +173,7 @@ class PageMenuKeysTest extends TestCase {
 	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
 	 */
 	public function testABadgeMayCountOnlyTheRowsItNames(): void {
-		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'empty' => []]]])]);
+		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'mixed' => ['a', ['x']], str_repeat('f', 65) => 'x', 'empty' => []]]])]);
 		$this->assertSame(['collection' => 'parentGrades', 'where' => ['status' => ['sent'], 'kind' => ['a', 'b']]], $pages[0]['badge']);
 
 		foreach ([['sent'], 'sent', ['status' => ['x' => 'sent']]] as $bad) {
