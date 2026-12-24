@@ -97,4 +97,24 @@ class CollectionDocumentsZipTest extends TestCase {
 		$this->assertSame(CollectionDocumentsZip::TOO_LARGE, $big->pack(rows: $rows));
 		$this->assertSame('', $big->pack(rows: [['entries' => [$this->entry('x', 'missing')]]]));
 	}//end testBoundsAndEmptyRows()
+
+	/**
+	 * Without titles the file's own name is used, an empty name reads 'document', no extension stays bare, an entry without a file is skipped.
+	 *
+	 * @return void
+	 */
+	public function testNamesWithoutTitlesOrExtensions(): void {
+		$zip  = new CollectionDocumentsZip(files: $this->reader(['1' => ['name' => 'factuur.pdf', 'content' => 'A'], '2' => ['name' => '.pdf', 'content' => 'B'], '3' => ['name' => 'leesmij', 'content' => 'C']]));
+		$path = $zip->pack(rows: [['entries' => [$this->entry('', '1'), $this->entry('', '2'), $this->entry('', '3'), ['title' => 'no file']]]]);
+		$archive = new ZipArchive();
+		$this->assertTrue($archive->open($path));
+		$names = [];
+		for ($i = 0; $i < $archive->numFiles; $i++) {
+			$names[] = $archive->getNameIndex($i);
+		}
+
+		$archive->close();
+		unlink($path);
+		$this->assertSame(['factuur.pdf', 'document.pdf', 'leesmij'], $names);
+	}//end testNamesWithoutTitlesOrExtensions()
 }//end class

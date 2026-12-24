@@ -253,6 +253,13 @@ class PortalFileReaderTest extends TestCase {
 		$this->assertSame($file, $reader->fileOf(self::REGISTER, self::SCHEMA, 'd-1', '42'));
 		$this->assertNull($reader->fileOf(self::REGISTER, self::SCHEMA, 'd-1', 'not-mine'));
 
+		$throws = new class {
+			public function getFile(object $object, string $file): ?object {
+				throw new RuntimeException('OR error');
+			}//end getFile()
+		};
+		$this->assertNull((new PortalFileReader($this->containerFor($throws, new stdClass()), $this->createMock(LoggerInterface::class)))->fileOf(self::REGISTER, self::SCHEMA, 'd-1', '42'));
+
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('OR not installed'));
 		$this->assertNull((new PortalFileReader($container, $this->createMock(LoggerInterface::class)))->fileOf(self::REGISTER, self::SCHEMA, 'd-1', '42'));

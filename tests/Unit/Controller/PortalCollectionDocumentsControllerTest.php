@@ -243,15 +243,16 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 * A controller for the zip, with the rows in the body and the reader owning only a1.
 	 *
 	 * @param array<string, mixed>|null $subject The session's subject.
-	 * @param CollectionDocumentsZip    $zip     The packer.
+	 * @param CollectionDocumentsZip|null $zip   The packer.
+	 * @param mixed                     $rows    The body's rows, or null for a1 and b2.
 	 *
 	 * @return PortalCollectionDocumentsController
 	 */
-	private function zipController(?array $subject, CollectionDocumentsZip $zip): PortalCollectionDocumentsController {
+	private function zipController(?array $subject, ?CollectionDocumentsZip $zip, mixed $rows=null): PortalCollectionDocumentsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
 		$request->method('getParam')->willReturnCallback(
-			static fn (string $key, mixed $default=null): mixed => $key === 'rows' ? [['id' => 'a1', 'title' => 'F-1'], ['id' => 'b2', 'title' => 'F-2']] : $default
+			static fn (string $key, mixed $default=null): mixed => $key === 'rows' ? ($rows ?? [['id' => 'a1', 'title' => 'F-1'], ['id' => 'b2', 'title' => 'F-2']]) : $default
 		);
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
@@ -301,4 +302,19 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $answer->getStatus());
 		$this->assertSame('Too many documents for one zip; choose a shorter period.', $answer->getData()['message']);
 	}//end testTheZipRefusesWithoutASessionAndAboveTheBounds()
+
+	/**
+	 * No packer or no row list answers 404; a row that is not a map is skipped; nothing to pack answers 404.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testTheZipAnswers404WhenThereIsNothingToPack(): void {
+		$subject = ['subjectRef' => 'bsn-1', 'trust' => 'substantial'];
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->zipController(subject: $subject, zip: null)->zip('decidiq', 'agendaItem')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->zipController(subject: $subject, zip: $this->createMock(CollectionDocumentsZip::class), rows: 'a1')->zip('decidiq', 'agendaItem')->getStatus());
+
+		$empty = $this->createMock(CollectionDocumentsZip::class);
+		$empty->expects($this->once())->method('pack')->with([])->willReturn('');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->zipController(subject: $subject, zip: $empty, rows: ['not a row'])->zip('decidiq', 'agendaItem')->getStatus());
+	}//end testTheZipAnswers404WhenThereIsNothingToPack()
 }//end class
