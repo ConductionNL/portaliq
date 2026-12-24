@@ -220,7 +220,7 @@ test('the portal formPresentation reaches a form block through the site shell', 
 	)
 	assert.match(
 		read('lib/Controller/ContentController.php'),
-		/'formPresentation' => \(string\)\(\$portal\['formPresentation'\]/,
+		/'formPresentation'\s+=> \(string\)\(\$portal\['formPresentation'\]/,
 	)
 	const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
 	const property = register.components.schemas.portal.properties.formPresentation
