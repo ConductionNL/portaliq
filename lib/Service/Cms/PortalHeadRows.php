@@ -44,7 +44,7 @@ class PortalHeadRows {
 	 *
 	 * @param mixed $rows The head's `rows`.
 	 *
-	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule and `counts` rules when it has whole ones.
+	 * @return array<int, array<string, mixed>> The collections, each with its `every` rule, `counts` and `sizes` rules when it has whole ones.
 	 *
 	 * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
 	 */
@@ -55,9 +55,16 @@ class PortalHeadRows {
 
 		$out = [];
 		foreach ($rows as $one) {
-			$row = $this->collection(one: $one);
-			if ($row !== null) {
-				$out[] = $row;
+			if (is_array($one) === false) {
+				continue;
+			}
+
+			$app        = $this->trimmed(value: ($one['app'] ?? ''));
+			$collection = $this->trimmed(value: ($one['collection'] ?? ''));
+			if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) === 1
+				&& preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) === 1
+			) {
+				$out[] = array_merge(['app' => $app, 'collection' => $collection], $this->ruleParts(one: $one));
 			}
 
 			if (count($out) === 3) {
@@ -69,35 +76,8 @@ class PortalHeadRows {
 	}//end project()
 
 	/**
-	 * One collection as written, or null when it is not a valid one.
-	 *
-	 * @param mixed $one The collection as written.
-	 *
-	 * @return array<string, mixed>|null The collection with its `every` and `counts` rules.
-	 */
-	private function collection(mixed $one): ?array {
-		if (is_array($one) === false) {
-			return null;
-		}
-
-		$app        = $this->trimmed(value: ($one['app'] ?? ''));
-		$collection = $this->trimmed(value: ($one['collection'] ?? ''));
-		if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) !== 1
-			|| preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) !== 1
-		) {
-			return null;
-		}
-
-		return array_merge(
-			['app' => $app, 'collection' => $collection],
-			$this->every(every: ($one['every'] ?? null)),
-			$this->counts(counts: ($one['counts'] ?? null))
-		);
-	}//end collection()
-
-	/**
-	 * The head's templates filled from own rows (`filledTitle`,
-	 * `filledLede`): one template as trimmed text, or a list of up to three
+	 * The head's templates filled from own rows (`filledEyebrow`,
+	 * `filledTitle`, `filledLede`): one template as trimmed text, or a list of up to three
 	 * tried in order (board commonground/PtInvoices "€ 1.340 per maand, alles
 	 * betaald", else "€ 1.340 per maand"); empty ones are left out.
 	 *
@@ -109,7 +89,7 @@ class PortalHeadRows {
 	 */
 	public function templates(array $head): array {
 		$out = [];
-		foreach (['filledTitle', 'filledLede'] as $key) {
+		foreach (['filledEyebrow', 'filledTitle', 'filledLede'] as $key) {
 			$given = ($head[$key] ?? null);
 			if (is_array($given) === true) {
 				$list = array_slice($this->texts(given: $given), 0, 3);
@@ -158,46 +138,86 @@ class PortalHeadRows {
 	}//end every()
 
 	/**
-	 * A row's `counts` rules: per rule the number of own rows whose `field`
-	 * holds one of `values` (at most ten), which the site sets under the
-	 * field `as` (board commonground/PtTickets "4 open, 1 wacht op jou");
-	 * at most three, a rule that is not whole is left out.
+	 * A row's whole rules: its `every`, `counts` and `sizes`, each only when it
+	 * has one.
 	 *
-	 * @param mixed $counts The row's `counts`.
+	 * @param array<mixed> $one The row as given.
 	 *
-	 * @return array<string, list<array<string, mixed>>> `['counts' => rules]`, or empty.
+	 * @return array<string, mixed> The rules by name.
+	 *
+	 * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+	 */
+	private function ruleParts(array $one): array {
+		return array_merge(
+			$this->every(every: ($one['every'] ?? null)),
+			array_filter(
+				[
+					'counts' => $this->rules(given: ($one['counts'] ?? null), rule: fn (array $rule): ?array => $this->countRule(rule: $rule)),
+					'sizes'  => $this->rules(given: ($one['sizes'] ?? null), rule: fn (array $rule): ?array => $this->sizeRule(rule: $rule)),
+				]
+			)
+		);
+	}//end ruleParts()
+
+	/**
+	 * A list of rules: each entry held to its shape by `rule`, at most three,
+	 * a rule that is not whole left out.
+	 *
+	 * @param mixed    $given The row's list of rules.
+	 * @param callable $rule  One entry to its whole rule, or null.
+	 *
+	 * @return list<array<string, mixed>> The whole rules, empty when none.
 	 *
 	 * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
 	 */
-	private function counts(mixed $counts): array {
-		if (is_array($counts) === false) {
-			return [];
+	private function rules(mixed $given, callable $rule): array {
+		$entries = array_filter((array) $given, 'is_array');
+		$kept    = array_filter(array_map($rule, $entries), fn (?array $one): bool => $one !== null);
+		return array_slice(array_values($kept), 0, 3);
+	}//end rules()
+
+	/**
+	 * One `counts` rule: the number of own rows whose `field` holds one of
+	 * `values` (at most ten), which the site sets under the field `as` (board
+	 * commonground/PtTickets "4 open, 1 wacht op jou").
+	 *
+	 * @param array<mixed> $rule The rule as given.
+	 *
+	 * @return array<string, mixed>|null The whole rule, or null.
+	 *
+	 * @spec openspec/changes/page-head-row-counts/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-count-the-visitors-own-rows-per-state
+	 */
+	private function countRule(array $rule): ?array {
+		$field  = $this->trimmed(value: ($rule['field'] ?? ''));
+		$as     = $this->trimmed(value: ($rule['as'] ?? ''));
+		$values = array_slice($this->texts(given: (array) ($rule['values'] ?? [])), 0, 10);
+		if (preg_match(self::FIELD, $field) !== 1 || preg_match(self::FIELD, $as) !== 1 || $values === []) {
+			return null;
 		}
 
-		$rules = [];
-		foreach ($counts as $one) {
-			if (is_array($one) === false) {
-				continue;
-			}
+		return ['field' => $field, 'values' => $values, 'as' => $as];
+	}//end countRule()
 
-			$field  = $this->trimmed(value: ($one['field'] ?? ''));
-			$as     = $this->trimmed(value: ($one['as'] ?? ''));
-			$values = array_slice($this->texts(given: (array) ($one['values'] ?? [])), 0, 10);
-			if (preg_match(self::FIELD, $field) === 1 && preg_match(self::FIELD, $as) === 1 && $values !== []) {
-				$rules[] = ['field' => $field, 'values' => $values, 'as' => $as];
-			}
-
-			if (count($rules) === 3) {
-				break;
-			}
+	/**
+	 * One `sizes` rule: the number of items in the list `field` of the first
+	 * own row, which the site sets under the field `as`, as a word when
+	 * `spelled` is true (board conduction/PtEnvironment "met zeven apps").
+	 *
+	 * @param array<mixed> $rule The rule as given.
+	 *
+	 * @return array<string, mixed>|null The whole rule, or null.
+	 *
+	 * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+	 */
+	private function sizeRule(array $rule): ?array {
+		$field = $this->trimmed(value: ($rule['field'] ?? ''));
+		$as    = $this->trimmed(value: ($rule['as'] ?? ''));
+		if (preg_match(self::FIELD, $field) !== 1 || preg_match(self::FIELD, $as) !== 1) {
+			return null;
 		}
 
-		if ($rules === []) {
-			return [];
-		}
-
-		return ['counts' => $rules];
-	}//end counts()
+		return ['field' => $field, 'as' => $as, 'spelled' => (($rule['spelled'] ?? false) === true)];
+	}//end sizeRule()
 
 	/**
 	 * The texts of a list, trimmed, without empty ones or non-strings.

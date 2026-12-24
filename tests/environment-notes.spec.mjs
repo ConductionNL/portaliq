@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 function site(name) {
@@ -112,4 +112,27 @@ test('Mijn commonground.nu words the stored hosting location in the page languag
 		'a value without a word reads as stored',
 	)
 	assert.equal(record.hostingLocation, 'NL', 'the record itself is not changed')
+})
+
+test('mijn-conduction puts storage and users under the environment (board conduction/PtEnvironment)', () => {
+	const own = site('mijn-conduction').blockNotes
+	for (const locale of ['nl', 'en']) {
+		const note = blockNoteFor(own, { app: 'stackiq', collection: 'clientEnvironments', type: 'detail' }, locale)
+		assert.ok(note)
+		assert.equal(note.title, locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users')
+		assert.doesNotMatch(note.text, /—/)
+		assert.equal(note.widgets.length, 1)
+		assert.equal(note.widgets[0].widgetKey, 'nlOwnUsage')
+		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
+	}
+	// The side column keeps only its own notes.
+	assert.equal(asideNotesFor(own, where, 'nl').some((note) => note.title === 'Opslag en gebruikers'), false)
+})
+
+test('the contribution page draws the widgets of a note under a block', () => {
+	const page = readFileSync(
+		new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
 })

@@ -98,7 +98,7 @@ class PortalPageHeads {
 
 	/**
 	 * A page head's words: its `eyebrow` and `lede`, and the templates filled
-	 * from the visitor's own rows (`filledTitle`, `filledLede`), trimmed, each
+	 * from the visitor's own rows (`filledEyebrow`, `filledTitle`, `filledLede`), trimmed, each
 	 * only when set.
 	 *
 	 * @param array<mixed> $head The head, or one language of it.
