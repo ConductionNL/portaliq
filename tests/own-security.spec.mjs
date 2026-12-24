@@ -13,6 +13,7 @@ import { test } from 'node:test'
 import strings from '../src/site/components/mijn/strings.js'
 import { metaOf } from '../src/site/widgets/nlOwnSecurity/meta.js'
 import {
+	fetchOwnSecurity,
 	safeUrl,
 	secondStepRow,
 	signedInDate,
@@ -62,6 +63,27 @@ test('the session date is in the page language, and empty without a time', () =>
 	assert.equal(signedInDate(undefined, 'nl'), '')
 })
 
+test('the read goes through the api request door and refuses a bad answer', async () => {
+	const calls = []
+	const api = (answer) => ({
+		request: async (method, path) => {
+			calls.push([method, path])
+			return answer
+		},
+	})
+	const body = {
+		wayIn: 'nextcloud',
+		secondStep: 'on',
+		manageUrl: MANAGE,
+		signedInAt: 1,
+	}
+	assert.deepEqual(await fetchOwnSecurity(api({ ok: true, json: body })), body)
+	assert.deepEqual(calls[0], ['GET', '/identity/security'])
+	assert.equal(await fetchOwnSecurity(api({ ok: false, json: body })), null)
+	assert.equal(await fetchOwnSecurity(api({ ok: true, json: {} })), null)
+	assert.equal(await fetchOwnSecurity(null), null)
+})
+
 test('the widget is registered, signed-in only, and reads the own sign-in', () => {
 	assert.equal(metaOf.key, 'nlOwnSecurity')
 	assert.equal(metaOf.scope, 'signedIn')
@@ -71,7 +93,10 @@ test('the widget is registered, signed-in only, and reads the own sign-in', () =
 		/nlOwnSecurity: \(\) => import/,
 	)
 	assert.match(read('src/site/widgets/coverage.js'), /key: 'nlOwnSecurity'/)
-	assert.match(read('src/shared/portalApi.js'), /get\('\/identity\/security'\)/)
+	assert.match(
+		read('src/site/widgets/nlOwnSecurity/security.js'),
+		/request\('GET', '\/identity\/security'\)/,
+	)
 	assert.match(
 		read('appinfo/routes.php'),
 		/portalAccountSecurity#security', 'url' => '\/portal\/api\/identity\/security', 'verb' => 'GET'/,

@@ -66,3 +66,19 @@ export function signedInDate(seconds, locale) {
 		year: 'numeric',
 	})
 }
+
+/**
+ * Read the bearer's own sign-in protection over the portal api's one
+ * `request` door; null when refused or not offered.
+ *
+ * @param {{request?: (method: string, path: string) => Promise<object>}|null} api The portal api.
+ * @return {Promise<object|null>} `{wayIn, secondStep, manageUrl, signedInAt}` or null.
+ */
+export async function fetchOwnSecurity(api) {
+	if (typeof api?.request !== 'function') {
+		return null
+	}
+	const answer = await api.request('GET', '/identity/security')
+	const json = answer?.ok ? answer.json : null
+	return json && typeof json.secondStep === 'string' ? json : null
+}

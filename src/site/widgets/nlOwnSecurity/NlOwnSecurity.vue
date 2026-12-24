@@ -13,6 +13,13 @@
 <template>
 	<section class="nl-own-security" data-testid="nl-own-security">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
+		<p
+			v-else-if="failed"
+			role="status"
+			class="utrecht-paragraph"
+			data-testid="nl-own-security-failed">
+			{{ tr('Not available right now.') }}
+		</p>
 		<div v-else-if="answer" class="nl-own-security__card">
 			<h2 v-if="label" class="nl-own-security__head">
 				{{ label }}
@@ -48,26 +55,25 @@
 				</span>
 			</div>
 		</div>
-		<p
-			v-else-if="failed"
-			class="utrecht-paragraph"
-			data-testid="nl-own-security-failed">
-			{{ tr('Not available right now.') }}
-		</p>
 	</section>
 </template>
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownShell } from '../ownData.js'
-import { secondStepRow, signedInDate, wayInText } from './security.js'
+import ownCard from '../ownCardMixin.js'
+import {
+	fetchOwnSecurity,
+	secondStepRow,
+	signedInDate,
+	wayInText,
+} from './security.js'
 
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * The sign-in protection card.
+ * The sign-in protection card. Its props (label, mijn, signInRoutes,
+ * locale), the prompt's props and the translator come from ownCardMixin.
  *
  * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
  */
@@ -76,47 +82,13 @@ export default {
 
 	components: { SignInPrompt },
 
-	props: {
-		/** The card's heading. */
-		label: { type: String, default: '' },
-		/** The signed-in shell's data, handed down after the authored props. */
-		mijn: { type: Object, default: null },
-		/** The ways in a signed-out visitor is offered. */
-		signInRoutes: { type: Array, default: () => [] },
-		/** The page language. */
-		locale: { type: String, default: 'nl' },
-	},
-
-	emits: ['navigate'],
+	mixins: [ownCard],
 
 	data() {
-		return {
-			answer: null,
-			failed: false,
-		}
+		return { answer: null, failed: false }
 	},
 
 	computed: {
-		/**
-		 * @return {boolean} Whether the visitor is signed in.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		signedIn() {
-			return ownShell(this.mijn) !== null
-		},
-
-		/**
-		 * @return {object} The sign-in prompt's props.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		promptProps() {
-			return {
-				label: this.label,
-				signInRoutes: this.signInRoutes,
-				locale: this.locale,
-			}
-		},
-
 		/**
 		 * @return {string} The sentence naming the way in.
 		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
@@ -143,17 +115,6 @@ export default {
 				this.mijn?.locale || this.locale,
 			)
 		},
-
-		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
-		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
-		},
 	},
 
 	mounted() {
@@ -168,16 +129,11 @@ export default {
 		 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
 		 */
 		async load() {
-			const shell = ownShell(this.mijn)
-			if (!shell || typeof shell.api.fetchOwnSecurity !== 'function') {
+			if (!this.shell) {
 				return
 			}
-			const answer = await shell.api.fetchOwnSecurity()
-			if (answer) {
-				this.answer = answer
-			} else {
-				this.failed = true
-			}
+			this.answer = await fetchOwnSecurity(this.shell.api)
+			this.failed = this.answer === null
 		},
 	},
 }
