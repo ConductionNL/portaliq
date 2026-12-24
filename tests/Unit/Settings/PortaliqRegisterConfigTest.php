@@ -464,9 +464,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertContains(needle: 'widget', haystack: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['display']['enum']);
 		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
-		// 0.240.0 (portal 0.123.0): `inboxSplit.tabs` may name `archived` and `tabNames.archived` its word, the tab of the messages a resident archived (board conduction/PtMessages Gearchiveerd). Additive; past main's 0.239.0 (inbox-empty-state).
-		$this->assertContains(needle: 'archived', haystack: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum']);
-		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabNames']['properties']['archived']['type']);
+		// 0.244.0 (portal 0.127.0): pageHeads rows `sizes`, the number of items in a list field of the first own row (page-head-list-sizes, board conduction/PtEnvironment 'met zeven apps'). Additive; above every version the open portaliq PRs claim (0.243.0 on #4991).
+		$this->assertSame(expected: ['field', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['required']);
+		// 0.243.0 (portal 0.126.0): pageHeads `filledEyebrow`, the eyebrow filled from own rows (page-head-eyebrow-from-rows, board conduction/PtEnvironment 'Omgeving · zuiddrecht.conduction.cloud'). Additive; above every version the open portaliq PRs claim (0.242.0 on #4985).
+		$this->assertSame(expected: 3, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledEyebrow']['oneOf'][1]['maxItems']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.

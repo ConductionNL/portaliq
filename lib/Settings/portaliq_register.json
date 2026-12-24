@@ -3876,7 +3876,7 @@
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and an eyebrow, title and lede filled from the visitor's own rows (filledEyebrow, filledTitle, filledLede over rows: [{app, collection}]).",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
@@ -3889,6 +3889,14 @@
                                     ],
                                     "title": "Title filled from own rows",
                                     "description": "A title template with {field} placeholders, filled from the first row of each collection under rows (an earlier collection wins a field both carry); a sentence naming an empty field is left out, and without any the page keeps its menu label. A list is tried in order: an alternative counts when all its sentences filled, the last one also in part. Board commonground/PtInvoices: [€ {valuePerInterval} per maand, {allPaid}; € {valuePerInterval} per maand]."
+                                },
+                                "filledEyebrow": {
+                                    "oneOf": [
+                                        { "type": "string" },
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                    ],
+                                    "title": "Eyebrow filled from own rows",
+                                    "description": "An eyebrow template filled as filledTitle; without a filled sentence the plain eyebrow stays. Board conduction/PtEnvironment: Omgeving · {host}."
                                 },
                                 "filledLede": {
                                     "oneOf": [
@@ -3936,6 +3944,21 @@
                                                         "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
                                                     }
                                                 }
+                                            },
+                                            "sizes": {
+                                                "type": "array",
+                                                "title": "Lists of the first own row counted",
+                                                "description": "Up to three sizes: the number of items in the list field of the collection's first own row fills the placeholder named as, spelled out as a word up to twelve when spelled is true; an empty or missing list leaves the sentence naming it out. Board conduction/PtEnvironment: met {appCount} apps van Conduction.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "spelled": { "type": "boolean" }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -3958,13 +3981,14 @@
                                 },
                                 "actions": {
                                     "title": "Buttons beside the title",
-                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names, or the host a field of the visitor's own row holds (hostField); tone is the look: primary, secondary or danger.",
                                     "type": "array",
                                     "items": {
                                         "type": "object",
                                         "properties": {
                                             "action": { "type": "string", "title": "Call to action", "description": "The call to action of the page the button opens." },
                                             "route": { "type": "string", "title": "Route", "description": "Without an action: the page of the site the button opens, a path such as /bestellen.", "maxLength": 200, "pattern": "^/(?!/)[^\\s:]{0,199}$" },
+                                            "hostField": { "type": "string", "title": "Host field", "description": "Without an action or route: the field of the visitor's first own row (rows) that holds a host, such as host; the button opens https://<host> in a new tab, and is left out when the row has no valid host. Board conduction/PtEnvironment: Open de omgeving.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
                                             "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },
