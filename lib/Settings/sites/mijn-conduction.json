@@ -1391,6 +1391,20 @@
 				}
 			},
 			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnPrepaidHours",
+					"props": {
+						"label": "Strippenkaart",
+						"app": "shillinq",
+						"collection": "myStripCards",
+						"limit": 1,
+						"empty": "Je hebt nog geen strippenkaart."
+					}
+				}
+			},
+			{
 				"type": "inbox",
 				"label": "Berichten",
 				"labels": {

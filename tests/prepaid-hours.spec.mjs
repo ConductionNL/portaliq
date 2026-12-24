@@ -125,3 +125,22 @@ test('every word the block says is in all four languages', () => {
 		}
 	}
 })
+
+test('the mijn-conduction overview shows the strip card under Volgende stap (PtHome)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const aside = site.portal.overview.filter(
+		(block) => block.place === 'aside' && block.type === 'widget',
+	)
+	const keys = aside.map((block) => block.widget.widgetKey)
+	const at = keys.indexOf('nlOwnPrepaidHours')
+	assert.ok(at > keys.indexOf('nlOwnMaintenance'))
+	const props = aside[at].widget.props
+	assert.equal(props.app, 'shillinq')
+	assert.equal(props.collection, 'myStripCards')
+	assert.equal(props.limit, 1)
+})
