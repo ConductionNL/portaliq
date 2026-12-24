@@ -501,12 +501,13 @@ function applyAction({ changed, entry, locale }) {
  * block being laid out when it holds text.
  *
  * @param {object} changed The block being laid out, changed in place.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
- * @param {Array<string>} keys The single keys; each may have a per-language twin `<key>s`.
+ * @param {object} from Where the words come from: the layout `entry`, the page `locale` and the single `keys` (each may have a per-language twin `<key>s`).
+ * @param {object} from.entry The layout entry.
+ * @param {string} from.locale The page language.
+ * @param {Array<string>} from.keys The single keys.
  * @return {void}
  */
-function copyWords(changed, entry, locale, keys) {
+function copyWords(changed, { entry, locale, keys }) {
 	for (const one of keys) {
 		const text = labelIn(entry, { locale, one })
 		if (text !== '') {
@@ -534,7 +535,7 @@ function applyMessages({ changed, entry, locale }) {
 		changed.oldestFirst = true
 	}
 	// The reply form's label, and the words beside a staff post's name when the app names no organisation.
-	copyWords(changed, entry, locale, ['askLabel', 'staffOrganisation'])
+	copyWords(changed, { entry, locale, keys: ['askLabel', 'staffOrganisation'] })
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
