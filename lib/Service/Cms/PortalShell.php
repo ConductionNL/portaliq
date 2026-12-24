@@ -696,22 +696,20 @@ class PortalShell {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 	 */
 	private static function headerFlags(array $tools): array {
-		$menu  = (($tools['accountMenu'] ?? false) === true);
-		$flags = [
+		$menu    = (($tools['accountMenu'] ?? false) === true);
+		$allowed = [
 			'languagesInMenu'    => $menu,
 			'accountEntryFirst'  => $menu,
 			'languageMenu'       => true,
 			'organisationSwitch' => $menu,
 		];
+		$on      = array_filter(
+			array: $allowed,
+			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
+			mode: ARRAY_FILTER_USE_BOTH
+		);
 
-		$out = [];
-		foreach ($flags as $flag => $allowed) {
-			if ($allowed === true && ($tools[$flag] ?? false) === true) {
-				$out[$flag] = true;
-			}
-		}
-
-		return $out;
+		return array_fill_keys(keys: array_keys(array: $on), value: true);
 	}//end headerFlags()
 
 	/**
