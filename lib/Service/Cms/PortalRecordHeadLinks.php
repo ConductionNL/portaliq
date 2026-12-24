@@ -132,12 +132,27 @@ class PortalRecordHeadLinks {
 		}
 
 		$one    = ['label' => $label, 'route' => $route];
-		$labels = [];
-		$own    = ($link['labels'] ?? null);
-		if (is_array($own) === false) {
-			$own = [];
+		$labels = $this->localeLabels(own: ($link['labels'] ?? null));
+		if ($labels !== []) {
+			$one['labels'] = $labels;
 		}
 
+		return $one;
+	}//end link()
+
+	/**
+	 * A link's labels per language: only a well-formed locale with a non-empty text.
+	 *
+	 * @param mixed $own The labels as written, by locale.
+	 *
+	 * @return array<string, string> The clean labels by locale.
+	 */
+	private function localeLabels(mixed $own): array {
+		if (is_array($own) === false) {
+			return [];
+		}
+
+		$labels = [];
 		foreach ($own as $locale => $word) {
 			$text = $this->siteText->text(value: $word, length: self::LABEL_LENGTH);
 			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
@@ -145,10 +160,6 @@ class PortalRecordHeadLinks {
 			}
 		}
 
-		if ($labels !== []) {
-			$one['labels'] = $labels;
-		}
-
-		return $one;
-	}//end link()
+		return $labels;
+	}//end localeLabels()
 }//end class
