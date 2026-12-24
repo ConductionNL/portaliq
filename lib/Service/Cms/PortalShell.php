@@ -695,21 +695,19 @@ class PortalShell {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
 	 */
 	private static function headerFlags(array $tools): array {
-		$menu  = (($tools['accountMenu'] ?? false) === true);
-		$flags = [
+		$menu    = (($tools['accountMenu'] ?? false) === true);
+		$allowed = [
 			'languagesInMenu'   => $menu,
 			'accountEntryFirst' => $menu,
 			'languageMenu'      => true,
 		];
+		$on      = array_filter(
+			array: $allowed,
+			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
+			mode: ARRAY_FILTER_USE_BOTH
+		);
 
-		$out = [];
-		foreach ($flags as $flag => $allowed) {
-			if ($allowed === true && ($tools[$flag] ?? false) === true) {
-				$out[$flag] = true;
-			}
-		}
-
-		return $out;
+		return array_fill_keys(keys: array_keys(array: $on), value: true);
 	}//end headerFlags()
 
 	/**
