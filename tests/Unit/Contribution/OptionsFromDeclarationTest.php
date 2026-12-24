@@ -117,6 +117,17 @@ class OptionsFromDeclarationTest extends TestCase {
 	}//end testAMalformedDeclarationIsDropped()
 
 	/**
+	 * Extra labels that are not a map are left out, the option stays.
+	 *
+	 * @return void
+	 */
+	public function testExtraLabelsThatAreNotAMapAreLeftOut(): void {
+		$declared = ['extra' => [['value' => 'anders', 'label' => 'Anders', 'labels' => 'Other']]] + self::ENVIRONMENTS;
+
+		$this->assertSame([['value' => 'anders', 'label' => 'Anders']], $this->applied(declared: $declared)['optionsFrom']['extra']);
+	}//end testExtraLabelsThatAreNotAMapAreLeftOut()
+
+	/**
 	 * A field without `optionsFrom` is untouched.
 	 *
 	 * @return void

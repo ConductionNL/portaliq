@@ -110,6 +110,23 @@ class ActionFieldOptionsTest extends TestCase {
 	}//end testUnofferedCollectionRefusesNothing()
 
 	/**
+	 * A contribution or action that is not an object passes through untouched.
+	 *
+	 * @return void
+	 */
+	public function testSkipsWhatIsNotAContributionOrAnAction(): void {
+		$aggregate = $this->aggregate();
+		$aggregate['contributions'][0]['actions'][] = 'not an action';
+		$aggregate['contributions'][] = 'not a contribution';
+
+		$filled = (new ActionFieldOptions())->fill(aggregate: $aggregate, rowsOf: $this->reader(rows: self::ROWS));
+
+		self::assertSame(expected: 'not an action', actual: $filled['contributions'][0]['actions'][1]);
+		self::assertSame(expected: 'not a contribution', actual: $filled['contributions'][1]);
+		self::assertArrayHasKey(key: 'options', array: $filled['contributions'][0]['actions'][0]['fieldConfigs']['environment']);
+	}//end testSkipsWhatIsNotAContributionOrAnAction()
+
+	/**
 	 * A reader that counts its calls and answers the given rows for stackiq/myEnvironments.
 	 *
 	 * @param array<int, array<string, mixed>>|null $rows The rows, or null when not offered.

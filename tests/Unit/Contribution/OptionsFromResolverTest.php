@@ -138,4 +138,28 @@ class OptionsFromResolverTest extends TestCase {
 		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->apps(), rows: self::ROWS, value: 'dossiq', chosen: 'env-2'));
 		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->apps(), rows: self::ROWS, value: 'dossiq', chosen: null));
 	}//end testOffersOnlyWhatItLists()
+
+	/**
+	 * Malformed rows, entries and extras are left out; without a list there are no options per row.
+	 *
+	 * @return void
+	 */
+	public function testSkipsWhatIsNotARowAnEntryOrAnExtra(): void {
+		$resolver = new OptionsFromResolver();
+		$rows     = [
+			'not a row',
+			['host' => 'no-id.example'],
+			['id' => 'env-4', 'apps' => 'not a list'],
+			['id' => 'env-5', 'apps' => ['  ', 42, ['appId' => 'dossiq'], ['appId' => 'filinq', 'name' => 'Filinq']]],
+		];
+		$apps          = $this->apps();
+		$apps['extra'] = ['not an extra', ['value' => 'nvt', 'label' => 'N.v.t.']];
+
+		$byRow = $resolver->optionsByRow(optionsFrom: $apps, rows: $rows, language: 'nl');
+
+		self::assertSame(expected: ['env-4', 'env-5'], actual: array_keys(array: $byRow));
+		self::assertSame(expected: [['value' => 'nvt', 'label' => 'N.v.t.']], actual: $byRow['env-4']);
+		self::assertSame(expected: [['value' => 'filinq', 'label' => 'Filinq'], ['value' => 'nvt', 'label' => 'N.v.t.']], actual: $byRow['env-5']);
+		self::assertSame(expected: [], actual: $resolver->optionsByRow(optionsFrom: $this->environment(), rows: self::ROWS, language: 'nl'));
+	}//end testSkipsWhatIsNotARowAnEntryOrAnExtra()
 }//end class
