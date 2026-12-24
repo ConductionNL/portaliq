@@ -94,6 +94,8 @@ class AppStoreLines {
 	 * @param array<string, string>      $config The collection's `appStore`.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
