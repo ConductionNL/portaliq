@@ -497,6 +497,25 @@ function applyAction({ changed, entry, locale }) {
 }
 
 /**
+ * A messages block's words in the page language: the reply form's label
+ * (`askLabel`) and the line beside the name of a message the organisation
+ * wrote (`staffLine`, 'Conduction support'), each only when it is set.
+ *
+ * @param {object} changed The block being laid out (in place).
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyWords(changed, entry, locale) {
+	for (const one of ['askLabel', 'staffLine']) {
+		const word = labelIn(entry, { locale, one })
+		if (word !== '') {
+			changed[one] = word
+		}
+	}
+}
+
+/**
  * A messages block whose reply form stays open under the conversation, with
  * its own label and field words (`askForm`) in the page language, that
  * may read oldest first like a conversation (`oldestFirst: true`), and that
@@ -515,14 +534,7 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
 	}
-	// The reply form's label, and the line beside the name of a message the
-	// organisation wrote ('Conduction support').
-	for (const one of ['askLabel', 'staffLine']) {
-		const word = labelIn(entry, { locale, one })
-		if (word !== '') {
-			changed[one] = word
-		}
-	}
+	applyWords(changed, entry, locale)
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
