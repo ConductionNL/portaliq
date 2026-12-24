@@ -147,12 +147,8 @@ class EventRsvpService implements EventRsvpServiceInterface {
 		}
 
 		$existing = $this->findExistingRsvp(objectService: $objectService, eventId: $eventId, childRef: $childRef);
-		$full = false;
-		if ($response === 'yes') {
-			$full = $this->passesCapacity(objectService: $objectService, event: $event, eventId: $eventId, asked: $asked, existing: $existing);
-		}
-
-		if ($full === true) {
+		$wanted = ['eventId' => $eventId, 'response' => $response, 'asked' => $asked];
+		if ($this->isFull(objectService: $objectService, event: $event, answer: $wanted, existing: $existing) === true) {
 			return self::REASON_FULL;
 		}
 
@@ -164,6 +160,25 @@ class EventRsvpService implements EventRsvpServiceInterface {
 
 		return null;
 	}//end attempt()
+
+	/**
+	 * Whether a `yes` answer would overfill the event (any other answer never does).
+	 *
+	 * @param object                    $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed>      $event         The event.
+	 * @param array<string, mixed>      $answer        The `eventId`, `response` and `asked` seats.
+	 * @param array<string, mixed>|null $existing      The child's existing answer, or null.
+	 *
+	 * @return bool
+	 */
+	private function isFull(object $objectService, array $event, array $answer, ?array $existing): bool {
+		if ($answer['response'] !== 'yes') {
+			return false;
+		}
+
+		$id = $answer['eventId'];
+		return $this->passesCapacity(objectService: $objectService, event: $event, eventId: $id, asked: $answer['asked'], existing: $existing);
+	}//end isFull()
 
 	/**
 	 * Write the answer, over the existing one when there is one.
