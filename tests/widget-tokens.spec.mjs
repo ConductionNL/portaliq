@@ -297,6 +297,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// draws; the line display keeps Utrecht's paragraph. Layout and theme
 		// tokens only.
 		'nlOwnMaintenance',
+		// board conduction/PtDocumentsPhone: the own record list's rows as
+		// cards in a narrow box, which Utrecht's table does not draw; layout
+		// and theme tokens only.
+		'nlOwnRecordList',
 	]
 
 	for (const { key, source } of components()) {

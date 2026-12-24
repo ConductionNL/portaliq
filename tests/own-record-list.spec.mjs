@@ -170,11 +170,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			[
-				'/documenten',
-				'/documenten/contracten',
-				'/documenten/facturen',
-			],
+			['/documenten', '/documenten/contracten', '/documenten/facturen'],
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
@@ -435,4 +431,31 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+test('on a phone each row reads as a card with its column names (board conduction/PtDocumentsPhone)', () => {
+	const widget = readFileSync(
+		new URL(
+			'../src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue',
+			import.meta.url,
+		),
+		'utf8',
+	)
+	for (const column of ['Folder', 'Date', 'Amount', 'Status']) {
+		assert.match(
+			widget,
+			new RegExp(`:data-label="tr\\('${column}'\\)"`),
+			`the ${column} cell names its column for the card layout`,
+		)
+		for (const lang of ['nl', 'en', 'fr', 'de']) {
+			assert.ok(strings[lang][column], `${lang} ${column}`)
+		}
+	}
+	assert.match(widget, /container: nl-own-record-list \/ inline-size;/)
+	const narrow = widget.split(
+		'@container nl-own-record-list (max-width: 37.5rem)',
+	)[1]
+	assert.ok(narrow, 'a narrow-box rule exists')
+	assert.match(narrow, /\.utrecht-table__header \{[^}]*clip-path: inset\(50%\)/)
+	assert.match(narrow, /content: attr\(data-label\);/)
 })
