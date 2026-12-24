@@ -64,6 +64,12 @@
 						<th scope="col" class="utrecht-table__header-cell">
 							{{ tr('Status') }}
 						</th>
+						<th
+							v-if="withDownloads"
+							scope="col"
+							class="utrecht-table__header-cell nl-own-record-list__actions">
+							{{ tr('Actions') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody class="utrecht-table__body">
@@ -103,6 +109,38 @@
 						<td class="utrecht-table__cell">
 							{{ row.status }}
 						</td>
+						<td
+							v-if="withDownloads"
+							class="utrecht-table__cell nl-own-record-list__actions">
+							<button
+								v-if="row.download"
+								type="button"
+								class="nl-own-record-list__download"
+								:aria-label="
+									tr('Download {title}', { title: row.title })
+								"
+								:title="tr('Download {title}', { title: row.title })"
+								:disabled="busy === row.key"
+								data-testid="nl-own-record-list-download"
+								@click="download(row)">
+								<svg
+									width="18"
+									height="18"
+									viewBox="0 0 24 24"
+									fill="currentColor"
+									aria-hidden="true">
+									<path
+										d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+								</svg>
+							</button>
+							<span
+								v-if="notes[row.key]"
+								class="nl-own-record-list__note"
+								role="status"
+								data-testid="nl-own-record-list-download-note">
+								{{ notes[row.key] }}
+							</span>
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -140,8 +178,10 @@ import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
+	downloadRowFile,
 	emptyState,
 	hasAmounts,
+	hasDownloads,
 	recordCount,
 	recordRows,
 	rowLimit,
@@ -169,7 +209,7 @@ export default {
 		empty: { type: [String, Object], default: '' },
 		/** What an empty table offers: `{label, labels?, href}`. */
 		emptyAction: { type: Object, default: null },
-		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?}`. */
+		/** The collections to list: `{app, collection, folder, folders?, title, prefix?, prefixes?, meta?, date?, status?, statuses?, href?, download?}`; `download: true` gives each row of that source a download button for its file. */
 		sources: { type: Array, default: () => [] },
 		/** Whether a search field narrows the table (board conduction/PtDocuments 'Zoek in documenten'). */
 		search: { type: Boolean, default: false },
@@ -186,7 +226,14 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { store: {}, loading: false, failed: false, query: '' }
+		return {
+			store: {},
+			loading: false,
+			failed: false,
+			query: '',
+			busy: '',
+			notes: {},
+		}
 	},
 
 	computed: {
@@ -242,6 +289,14 @@ export default {
 		 */
 		withAmounts() {
 			return hasAmounts(this.rows)
+		},
+
+		/**
+		 * @return {boolean} Whether the table draws the actions column.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 */
+		withDownloads() {
+			return hasDownloads(this.rows)
 		},
 
 		/**
@@ -331,6 +386,40 @@ export default {
 			this.store = store
 			this.loading = false
 			this.failed = failed
+		},
+
+		/**
+		 * Save a row's file, or say why there is none.
+		 *
+		 * @param {{key: string, download: {app: string, collection: string, id: string}}} row The row.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 */
+		async download(row) {
+			if (!row.download || this.busy !== '') {
+				return
+			}
+			this.busy = row.key
+			this.notes = { ...this.notes, [row.key]: '' }
+			const outcome = await downloadRowFile(
+				ownShell(this.mijn)?.api,
+				ownCollection(this.mijn, row.download.app, row.download.collection),
+				row.download.id,
+			)
+			this.busy = ''
+			this.notes = { ...this.notes, [row.key]: this.downloadNote(outcome) }
+		},
+
+		/**
+		 * @param {string} outcome What `downloadRowFile` answered.
+		 * @return {string} What the row says, '' after a saved file.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+		 */
+		downloadNote(outcome) {
+			if (outcome === 'none') {
+				return this.tr('No file yet.')
+			}
+			return outcome === 'failed' ? this.tr('Download failed.') : ''
 		},
 
 		/**

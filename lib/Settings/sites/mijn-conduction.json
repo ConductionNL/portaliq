@@ -3188,7 +3188,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen factuur voor je klaar."
@@ -3243,7 +3244,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								},
 								{
 									"app": "shillinq",
@@ -3280,7 +3282,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Hier staan je contracten en facturen zodra we er een voor je klaarzetten.",
@@ -3402,7 +3405,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "There is no invoice for you yet."
@@ -3457,7 +3461,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								},
 								{
 									"app": "shillinq",
@@ -3494,7 +3499,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Your contracts and invoices show up here as soon as we put one ready for you.",
@@ -3618,7 +3624,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen contract voor je klaar.",
@@ -3740,7 +3747,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen factuur voor je klaar.",
@@ -3864,7 +3872,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								}
 							],
 							"empty": "There is no contract for you yet.",
@@ -3986,7 +3995,8 @@
 										}
 									},
 									"href": "/mijn/shillinq/salesInvoices",
-									"amount": "grossAmount"
+									"amount": "grossAmount",
+									"download": true
 								}
 							],
 							"empty": "There is no invoice for you yet.",

@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string, download: boolean}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -85,6 +85,7 @@ export function authoredSources(sources, locale = '') {
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
+			download: entry.download === true,
 		}
 	})
 }
@@ -232,15 +233,96 @@ function recordEntry(source, key, row, index, locale) {
 		return null
 	}
 	const dateValue = dateValueOf(source, row)
+	const id = rowId(row)
 	return {
-		key: `${key}:${rowId(row) || index}`,
+		key: `${key}:${id || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
 		date: dateText(dateValue, locale),
 		time: timeOf(dateValue),
 		href: source.href,
 		route: source.route,
+		download: downloadOf(source, id),
 	}
+}
+
+/**
+ * Where a row's file is fetched from: its source and its id, only when the
+ * placement asked for a download on that source and the row has an id.
+ *
+ * @param {object} source The source the row came from.
+ * @param {string} id The row's id, '' when it has none.
+ * @return {{app: string, collection: string, id: string}|null} The download, or null.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ */
+function downloadOf(source, id) {
+	return source.download && id !== ''
+		? { app: source.app, collection: source.collection, id }
+		: null
+}
+
+/**
+ * Whether any row offers a download, so the table only draws the actions
+ * column when it holds something.
+ *
+ * @param {Array<{download: object|null}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row offers a download.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ */
+export function hasDownloads(rows) {
+	return Array.isArray(rows) && rows.some((row) => Boolean(row.download))
+}
+
+/**
+ * Download a row's file: read the papers the row's collection lists for it
+ * and save the first. The read goes through the collection's own documents
+ * route, which proves the row is the visitor's before it lists anything.
+ * Answers what the widget says: 'saved', 'none' when the row has no file
+ * yet, 'failed' when the read or the download did not work.
+ *
+ * @param {object} api The shell's api: `fetchCollectionDocuments`, `downloadCollectionDocument`.
+ * @param {object|null} collection The collection the row came from.
+ * @param {string} id The row's id.
+ * @return {Promise<'saved'|'none'|'failed'>} The outcome.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-a-document-row-downloads-its-file-from-the-table-req-cdo-009
+ */
+export async function downloadRowFile(api, collection, id) {
+	if (
+		!collection
+		|| typeof api?.fetchCollectionDocuments !== 'function'
+		|| typeof api?.downloadCollectionDocument !== 'function'
+	) {
+		return 'failed'
+	}
+	try {
+		const answer = await api.fetchCollectionDocuments(collection, id)
+		if (!answer) {
+			return 'failed'
+		}
+		const paper = firstPaper(answer.documents)
+		if (!paper) {
+			return 'none'
+		}
+		const saved = await api.downloadCollectionDocument(collection, id, paper)
+		return saved?.ok ? 'saved' : 'failed'
+	} catch {
+		return 'failed'
+	}
+}
+
+/**
+ * @param {unknown} documents The papers the collection listed.
+ * @return {object|null} The first paper with an id, or null.
+ */
+function firstPaper(documents) {
+	return Array.isArray(documents)
+		? documents.find(
+				(entry) =>
+					entry
+					&& typeof entry === 'object'
+					&& String(entry.id ?? '') !== '',
+			) || null
+		: null
 }
 
 /**
