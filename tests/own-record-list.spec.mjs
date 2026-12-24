@@ -20,6 +20,7 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	statusWithEnd,
 	termText,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
@@ -476,5 +477,42 @@ test('the contracts page shows each contract with its term and its price, nl and
 		assert.equal(contracts.length, 1, page.locale)
 		assert.equal(contracts[0].until, 'endDate')
 		assert.equal(contracts[0].amount, 'valuePerInterval')
+		assert.match(contracts[0].statuses.expiring.label, /\{until\}/)
+		assert.match(contracts[0].statuses.expiring.labels.en, /\{until\}/)
 	}
+})
+
+test('a status label may name the end date, and drops the placeholder when a row has none (PtContracts)', () => {
+	assert.equal(
+		statusWithEnd('Eindigt {until}', '31 dec 2026'),
+		'Eindigt 31 dec 2026',
+	)
+	assert.equal(statusWithEnd('Eindigt {until}', ''), 'Eindigt')
+	assert.equal(statusWithEnd('Lopend', '31 dec 2026'), 'Lopend')
+	const sources = authoredSources(
+		[
+			{
+				...SOURCES[0],
+				until: 'endDate',
+				statuses: { expiring: { label: 'Eindigt {until}' } },
+			},
+		],
+		'nl',
+	)
+	const rows = recordRows(
+		sources,
+		{
+			'pipelinq:clientContracts': [
+				{
+					id: 'c1',
+					title: 'Beheer',
+					status: 'expiring',
+					startDate: '2026-01-01',
+					endDate: '2026-12-31',
+				},
+			],
+		},
+		'nl',
+	)
+	assert.match(rows[0].status, /^Eindigt .*2026$/)
 })

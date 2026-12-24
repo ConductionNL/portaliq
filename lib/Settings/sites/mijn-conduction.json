@@ -3602,9 +3602,9 @@
 											}
 										},
 										"expiring": {
-											"label": "Loopt af",
+											"label": "Eindigt {until}",
 											"labels": {
-												"en": "Ending"
+												"en": "Ends {until}"
 											}
 										},
 										"renewed": {
@@ -3850,9 +3850,9 @@
 											}
 										},
 										"expiring": {
-											"label": "Loopt af",
+											"label": "Eindigt {until}",
 											"labels": {
-												"en": "Ending"
+												"en": "Ends {until}"
 											}
 										},
 										"renewed": {

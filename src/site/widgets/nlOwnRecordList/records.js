@@ -257,8 +257,29 @@ function rowLines(source, row, locale) {
 		meta: metaOf(source, row),
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
-		status: source.statuses[statusOf(source, row)] || '',
+		status: statusWithEnd(
+			source.statuses[statusOf(source, row)] || '',
+			untilText(source, row, locale),
+		),
 	}
+}
+
+/**
+ * A status label may name the row's end date as `{until}` ('Eindigt
+ * {until}'), as board conduction/PtContracts words an ending contract.
+ *
+ * @param {string} label The status label in the page language.
+ * @param {string} end The row's end date in words, '' when it has none.
+ * @return {string} The label with the end date, or without the placeholder when there is no end.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function statusWithEnd(label, end) {
+	if (!label.includes('{until}')) {
+		return label
+	}
+	return end === ''
+		? label.replace(/\s*\{until\}/g, '').trim()
+		: label.replace(/\{until\}/g, end)
 }
 
 /**
