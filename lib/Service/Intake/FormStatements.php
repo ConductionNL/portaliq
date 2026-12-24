@@ -79,35 +79,47 @@ class FormStatements implements FormStatementsInterface {
 				continue;
 			}
 
-			$entry     = (array)($texts[$key] ?? []);
-			$statement = [
-				'key' => $key,
-				'required' => (($declared[$key]['required'] ?? false) === true),
-				'text' => trim((string)($entry['text'] ?? '')),
-				'version' => trim((string)($entry['version'] ?? '')),
-			];
-			// The step it is asked on, else the review; the words that link,
-			// such as "privacyverklaring" (board rijkshuisstijl/PtForm).
-			$step = trim((string)($declared[$key]['step'] ?? ''));
-			if ($step !== '') {
-				$statement['step'] = $step;
-			}
-
-			$links = $this->links(declared: ($entry['links'] ?? null));
-			if ($links !== []) {
-				$statement['links'] = $links;
-			}
-
-			$translations = $this->translations(declared: ($entry['translations'] ?? null));
-			if ($translations !== []) {
-				$statement['translations'] = $translations;
-			}
-
-			$out[] = $statement;
+			$out[] = $this->statement(key: $key, declared: (array)$declared[$key], entry: (array)($texts[$key] ?? []));
 		}
 
 		return $out;
 	}//end asked()
+
+	/**
+	 * One asked statement: its key, whether it is required, the portal's text and version, and its step, links and translations when set.
+	 *
+	 * @param string               $key      The statement's key.
+	 * @param array<string, mixed> $declared The binding's entry for it.
+	 * @param array<string, mixed> $entry    The portal's wording for it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function statement(string $key, array $declared, array $entry): array {
+		$statement = [
+			'key' => $key,
+			'required' => (($declared['required'] ?? false) === true),
+			'text' => trim((string)($entry['text'] ?? '')),
+			'version' => trim((string)($entry['version'] ?? '')),
+		];
+		// The step it is asked on, else the review; the words that link,
+		// such as "privacyverklaring" (board rijkshuisstijl/PtForm).
+		$step = trim((string)($declared['step'] ?? ''));
+		if ($step !== '') {
+			$statement['step'] = $step;
+		}
+
+		$links = $this->links(declared: ($entry['links'] ?? null));
+		if ($links !== []) {
+			$statement['links'] = $links;
+		}
+
+		$translations = $this->translations(declared: ($entry['translations'] ?? null));
+		if ($translations !== []) {
+			$statement['translations'] = $translations;
+		}
+
+		return $statement;
+	}//end statement()
 
 	/**
 	 * The words of a statement that link: each a text and a site-relative or
