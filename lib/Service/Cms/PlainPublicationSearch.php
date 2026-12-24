@@ -100,27 +100,41 @@ class PlainPublicationSearch {
 		$pages = max(1, (int)ceil($total / $pageSize));
 		$results = $this->rows(found: $found['results'], address: $address, detailRoute: $detailRoute, locale: $locale);
 
+		$links = $this->pageLinks(route: $route, query: $query, page: $page, pages: $pages, address: $address);
+
+		return $block + $links + $this->labels(total: $total, page: $page, pages: $pages) + [
+			'state' => 'ok',
+			'sentence' => '',
+			'results' => $results,
+		];
+	}//end build()
+
+	/**
+	 * The result count, the empty notice and the paging texts.
+	 *
+	 * @param int $total The number of matches.
+	 * @param int $page  The current page, from 1.
+	 * @param int $pages The number of pages.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function labels(int $total, int $page, int $pages): array {
 		$empty = '';
 		if ($total === 0) {
 			$empty = $this->l10n->t('No publications match this search.');
 		}
 
-		$links = $this->pageLinks(route: $route, query: $query, page: $page, pages: $pages, address: $address);
-
-		return $block + $links + [
-			'state' => 'ok',
-			'sentence' => '',
+		return [
 			'total' => $total,
 			'totalText' => $this->l10n->n('%n result', '%n results', $total),
 			'empty' => $empty,
-			'results' => $results,
 			'page' => $page,
 			'pages' => $pages,
 			'previousLabel' => $this->l10n->t('Previous page'),
 			'nextLabel' => $this->l10n->t('Next page'),
 			'pageText' => $this->l10n->t('Page %1$d of %2$d', [$page, $pages]),
 		];
-	}//end build()
+	}//end labels()
 
 	/**
 	 * The form half of the block: what it shows whether or not the read works.

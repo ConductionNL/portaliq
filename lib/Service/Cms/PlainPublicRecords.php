@@ -106,24 +106,88 @@ class PlainPublicRecords {
 	 * @return array<string, mixed>
 	 */
 	private function list(string $app, string $list, array $props, PlainContext $context): array {
-		$block = [
-			'kind' => 'records',
-			'mode' => 'list',
-			'title' => $this->string(value: $props['title'] ?? null),
-			'fullUrl' => $context->fullUrl(),
-			'fullLabel' => $this->l10n->t('Open the full page'),
-		];
+		$block = $this->listHead(props: $props, context: $context);
 
 		$entries = $this->reader->entries(app: $app, list: $list);
 		if ($entries === null) {
 			return $block + $this->gone();
 		}
 
-		$label = $this->string(value: $props['searchLabel'] ?? null);
-		if ($label === '') {
-			$label = $this->l10n->t('Search for a name');
+		return $block + $this->listBody(entries: $entries, props: $props, context: $context);
+	}//end list()
+
+	/**
+	 * The list block's fixed part.
+	 *
+	 * @param array<string, mixed> $props   The widget's props.
+	 * @param PlainContext         $context The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function listHead(array $props, PlainContext $context): array {
+		return [
+			'kind' => 'records',
+			'mode' => 'list',
+			'title' => $this->string(value: $props['title'] ?? null),
+			'fullUrl' => $context->fullUrl(),
+			'fullLabel' => $this->l10n->t('Open the full page'),
+		];
+	}//end listHead()
+
+	/**
+	 * The list block's search form and matching links.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The list's entries.
+	 * @param array<string, mixed>             $props   The widget's props.
+	 * @param PlainContext                     $context The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function listBody(array $entries, array $props, PlainContext $context): array {
+		$links = $this->entryLinks(entries: $entries, context: $context);
+		$empty = '';
+		if ($links === []) {
+			$empty = $this->l10n->t('Nothing matches this search.');
 		}
 
+		return [
+			'state' => 'ok',
+			'action' => $context->address->plainBase(),
+			'route' => '/' . trim($context->route, '/'),
+			'portal' => $context->address->portalSlug(),
+			'label' => $this->searchLabel(props: $props),
+			'submit' => $this->l10n->t('Search'),
+			'query' => $context->query,
+			'links' => $links,
+			'empty' => $empty,
+		];
+	}//end listBody()
+
+	/**
+	 * The search field's label: the configured one, else the default.
+	 *
+	 * @param array<string, mixed> $props The widget's props.
+	 *
+	 * @return string
+	 */
+	private function searchLabel(array $props): string {
+		$label = $this->string(value: $props['searchLabel'] ?? null);
+		if ($label === '') {
+			return $this->l10n->t('Search for a name');
+		}
+
+		return $label;
+	}//end searchLabel()
+
+	/**
+	 * The matching entries as links.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The list's entries.
+	 * @param PlainContext                     $context The request.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function entryLinks(array $entries, PlainContext $context): array {
 		$links = [];
 		foreach ($this->matching(entries: $entries, query: $context->query) as $entry) {
 			$links[] = [
@@ -133,23 +197,8 @@ class PlainPublicRecords {
 			];
 		}
 
-		$empty = '';
-		if ($links === []) {
-			$empty = $this->l10n->t('Nothing matches this search.');
-		}
-
-		return $block + [
-			'state' => 'ok',
-			'action' => $context->address->plainBase(),
-			'route' => '/' . trim($context->route, '/'),
-			'portal' => $context->address->portalSlug(),
-			'label' => $label,
-			'submit' => $this->l10n->t('Search'),
-			'query' => $context->query,
-			'links' => $links,
-			'empty' => $empty,
-		];
-	}//end list()
+		return $links;
+	}//end entryLinks()
 
 	/**
 	 * One record, or `gone` when the list does not hold its id.
@@ -162,12 +211,31 @@ class PlainPublicRecords {
 	 * @return array<string, mixed>
 	 */
 	private function record(string $app, string $list, array $props, PlainContext $context): array {
+		$block = $this->recordHead(props: $props, context: $context);
+
+		$record = $this->reader->record(app: $app, list: $list, id: $context->record);
+		if ($record === null) {
+			return $block + $this->gone();
+		}
+
+		return $block + $this->recordBody(record: $record, props: $props, context: $context);
+	}//end record()
+
+	/**
+	 * The record block's fixed part, with its way back.
+	 *
+	 * @param array<string, mixed> $props   The widget's props.
+	 * @param PlainContext         $context The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recordHead(array $props, PlainContext $context): array {
 		$backLabel = $this->string(value: $props['backText'] ?? null);
 		if ($backLabel === '') {
 			$backLabel = $this->l10n->t('Back to the overview');
 		}
 
-		$block = [
+		return [
 			'kind' => 'records',
 			'mode' => 'record',
 			'backHref' => $context->address->plain(route: $context->route),
@@ -175,35 +243,55 @@ class PlainPublicRecords {
 			'fullUrl' => $context->fullUrl(),
 			'fullLabel' => $this->l10n->t('Open the full page'),
 		];
+	}//end recordHead()
 
-		$record = $this->reader->record(app: $app, list: $list, id: $context->record);
-		if ($record === null) {
-			return $block + $this->gone();
-		}
-
+	/**
+	 * The record block's figures, table and links.
+	 *
+	 * @param array<string, mixed> $record  The record.
+	 * @param array<string, mixed> $props   The widget's props.
+	 * @param PlainContext         $context The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recordBody(array $record, array $props, PlainContext $context): array {
 		$title = (string)($record['title'] ?? '');
-		$heading = $this->headingOf(props: $props, title: $title);
 		$columns = array_values(array_filter((array)($record['columns'] ?? []), 'is_array'));
-		$rows = array_values(array_filter((array)($record['rows'] ?? []), 'is_array'));
-		$paged = $this->pager->page(rows: $rows, page: $context->page, size: $this->pageSize(value: $props['pageSize'] ?? null));
-		$linkKey = $this->string(value: $props['linkKey'] ?? null);
-		if ($linkKey === '') {
-			$linkKey = 'subject';
-		}
+		$paged = $this->pager->page(
+			rows: array_values(array_filter((array)($record['rows'] ?? []), 'is_array')),
+			page: $context->page,
+			size: $this->pageSize(value: $props['pageSize'] ?? null)
+		);
 
-		return $block + [
+		return [
 			'state' => 'ok',
-			'heading' => $heading,
+			'heading' => $this->headingOf(props: $props, title: $title),
 			'title' => $title,
 			'subtitle' => (string)($record['subtitle'] ?? ''),
 			'figures' => $this->figures(summary: (array)($record['summary'] ?? [])),
 			'columns' => array_map(static fn (array $column): string => (string)($column['label'] ?? ''), $columns),
-			'rows' => $this->cells(rows: $paged['rows'], columns: $columns, linkKey: $linkKey, address: $context->address),
+			'rows' => $this->cells(rows: $paged['rows'], columns: $columns, linkKey: $this->linkKey(props: $props), address: $context->address),
 			'countText' => $this->pager->countText(text: $this->string(value: $props['countText'] ?? null), paged: $paged),
 			'note' => (string)($record['note'] ?? ''),
 			'links' => $this->links(links: $props['links'] ?? null, address: $context->address),
 		] + $this->pager->links(paged: $paged, context: $context);
-	}//end record()
+	}//end recordBody()
+
+	/**
+	 * The column whose cells link to the record: the configured one, else `subject`.
+	 *
+	 * @param array<string, mixed> $props The widget's props.
+	 *
+	 * @return string
+	 */
+	private function linkKey(array $props): string {
+		$linkKey = $this->string(value: $props['linkKey'] ?? null);
+		if ($linkKey === '') {
+			return 'subject';
+		}
+
+		return $linkKey;
+	}//end linkKey()
 
 	/**
 	 * A record page's heading: the configured one with its title filled in, else the title.

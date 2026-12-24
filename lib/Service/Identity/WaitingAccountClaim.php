@@ -111,6 +111,31 @@ class WaitingAccountClaim {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
+		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
+
+		return $this->spendAndJoin(join: $join, context: $context, rules: $rules, secret: $secret, waitingId: $waitingId, moving: $moving);
+	}//end claim()
+
+	/**
+	 * Spend the secret, then join; a person moved to the invitation's audience is recorded.
+	 *
+	 * @param WaitingAccountJoin  $join      The join.
+	 * @param WaitingClaimContext $context   The claim.
+	 * @param UnboundAccount|null $rules     The move rules.
+	 * @param string              $secret    The secret.
+	 * @param string              $waitingId The waiting account.
+	 * @param bool                $moving    Whether the account moves audience.
+	 *
+	 * @return string CLAIMED or NOT_VALID.
+	 */
+	private function spendAndJoin(
+		WaitingAccountJoin $join,
+		WaitingClaimContext $context,
+		?UnboundAccount $rules,
+		#[SensitiveParameter] string $secret,
+		string $waitingId,
+		bool $moving,
+	): string {
 		if ($this->spend(id: $waitingId) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
@@ -119,7 +144,6 @@ class WaitingAccountClaim {
 		// address; a code came on paper and proves only the letter. The
 		// address then arrives unverified (security review L2).
 		$byLink = $this->secrets->isCode(secret: $secret) === false;
-		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
 		if ($this->joinSpent(join: $join, context: $context, rules: $rules, byLink: $byLink) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
@@ -129,7 +153,7 @@ class WaitingAccountClaim {
 		}
 
 		return WaitingAccountInvitation::CLAIMED;
-	}//end claim()
+	}//end spendAndJoin()
 
 	/**
 	 * Join the waiting account the secret was spent on.
