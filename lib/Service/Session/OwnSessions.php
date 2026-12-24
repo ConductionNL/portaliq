@@ -194,12 +194,7 @@ final class OwnSessions implements OwnSessionsInterface {
 		$now  = time();
 		foreach ($page['rows'] as $row) {
 			$id = (new RowIdLookup())->firstUuidOrId(row: $row);
-			if ($id === null
-				|| ($row['subjectRef'] ?? null) !== $subjectRef
-				|| ($organisation !== '' && ($row['organisation'] ?? null) !== $organisation)
-				|| $this->isRevoked(row: $row) === true
-				|| $this->expiresAt(row: $row) <= $now
-			) {
+			if ($id === null || $this->isLiveRowOf(row: $row, subjectRef: $subjectRef, organisation: $organisation, now: $now) === false) {
 				continue;
 			}
 
@@ -208,6 +203,23 @@ final class OwnSessions implements OwnSessionsInterface {
 
 		return $live;
 	}//end liveRows()
+
+	/**
+	 * Whether a row belongs to the subject and tenant and is neither revoked nor expired.
+	 *
+	 * @param array<string, mixed> $row          The session row.
+	 * @param string               $subjectRef   The subject reference.
+	 * @param string               $organisation The tenant, or empty for none.
+	 * @param int                  $now          The current unix time.
+	 *
+	 * @return bool
+	 */
+	private function isLiveRowOf(array $row, string $subjectRef, string $organisation, int $now): bool {
+		return ($row['subjectRef'] ?? null) === $subjectRef
+			&& ($organisation === '' || ($row['organisation'] ?? null) === $organisation)
+			&& $this->isRevoked(row: $row) === false
+			&& $this->expiresAt(row: $row) > $now;
+	}//end isLiveRowOf()
 
 	/**
 	 * Whether a row is revoked; any truthy shape counts (fail closed).
