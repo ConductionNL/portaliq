@@ -1245,7 +1245,18 @@
 							&& blockNoteOf(item)
 						"
 						:note="blockNoteOf(item)"
-						@navigate="$emit('navigate', $event)" />
+						@navigate="$emit('navigate', $event)">
+						<!-- The live widgets the note names, as beside or under the
+						     page (board conduction/PtEnvironment "Opslag",
+						     "Gebruikers" under the environment). -->
+						<GridFreeWidget
+							v-for="widget in blockNoteOf(item).widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
+					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
@@ -2355,9 +2366,28 @@ export default {
 				.map((button) => button.action)
 		},
 
+		/**
+		 * The name of the list a record goes back to: the menu's name for the
+		 * list page (a portal's own name, residentMenu.labels: "Je omgeving"
+		 * for stackiq's "My environments"), else the collection's label.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+		 */
 		backLabel() {
+			const collection = this.recordPage?.collection
+			const app = String(this.entry?.key || '').split(':')[0]
+			const listEntry = (this.nav || []).find(
+				(item) => item && app !== '' && item.key === `${app}:${collection}`,
+			)
+			if (
+				typeof listEntry?.label === 'string'
+				&& listEntry.label.trim() !== ''
+			) {
+				return listEntry.label
+			}
 			const list = this.currentContribution?.collections?.find(
-				(c) => c && c.id === this.recordPage?.collection,
+				(c) => c && c.id === collection,
 			)
 			return list?.label || this.entry?.label || ''
 		},

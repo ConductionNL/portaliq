@@ -209,9 +209,18 @@ if ($themeFontStylesheet !== '' && $themeApp !== null) {
     $stylesheets[] = $asset($themeApp, 'css/' . $themeFontStylesheet . '.css');
 }
 
-$fontRoute = \OCP\Server::get(PortalThemeResolver::class)->fontStylesheetRoute();
-if ($fontRoute !== null) {
-    $stylesheets[] = $url->linkToRoute($fontRoute);
+// Only with a font configured, and versioned by the theme app's font
+// revision, as the theme app links it itself (fontStylesheetVersion()).
+$fontThemeResolver = \OCP\Server::get(PortalThemeResolver::class);
+$fontRoute = $fontThemeResolver->fontStylesheetRoute();
+$fontVersion = $fontThemeResolver->fontStylesheetVersion();
+if ($fontRoute !== null && $fontVersion !== null) {
+    $fontHref = $url->linkToRoute($fontRoute);
+    if ($fontVersion !== '') {
+        $fontHref .= '?v=' . urlencode($fontVersion);
+    }
+
+    $stylesheets[] = $fontHref;
 }
 
 // The token layer, last, so a theme's value beats the component CSS's own
