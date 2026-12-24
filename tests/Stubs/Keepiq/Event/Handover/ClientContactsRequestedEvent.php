@@ -8,7 +8,7 @@
  * tests/bootstrap-unit.php loads this stub only when that class is absent.
  *
  * @category Tests
- * @package  OCA\Keepiq\Event
+ * @package  OCA\Keepiq\Event\Handover
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Keepiq\Event;
+namespace OCA\Keepiq\Event\Handover;
 
 use OCP\EventDispatcher\Event;
 
@@ -51,7 +51,7 @@ final class ClientContactsRequestedEvent extends Event {
 		parent::__construct();
 	}
 
-	public function getClientId(): string {
+	public function getClientOrganisationId(): string {
 		return $this->clientId;
 	}
 
@@ -65,7 +65,7 @@ final class ClientContactsRequestedEvent extends Event {
 	/**
 	 * @param array<int, array<string, mixed>> $contacts The answer.
 	 */
-	public function setContacts(array $contacts): void {
+	public function answer(array $contacts): void {
 		$this->contacts = $contacts;
 	}
 }
