@@ -189,7 +189,9 @@ export async function ownPapers(mijn, read) {
  */
 function papersShell(mijn, collection) {
 	const shell = ownShell(mijn)
-	return shell && collection && canFetch(shell, 'fetchCollectionDocuments') ? shell : null
+	return shell && collection && canFetch(shell, 'fetchCollectionDocuments')
+		? shell
+		: null
 }
 
 /**
@@ -207,8 +209,13 @@ function rowIds(rows) {
  */
 async function listedPapers(shell, row) {
 	try {
-		const answer = await shell.api.fetchCollectionDocuments(row.collection, row.id)
-		return Array.isArray(answer?.documents) ? papersOfRow(answer.documents, row.id) : null
+		const answer = await shell.api.fetchCollectionDocuments(
+			row.collection,
+			row.id,
+		)
+		return Array.isArray(answer?.documents)
+			? papersOfRow(answer.documents, row.id)
+			: null
 	} catch {
 		return null
 	}
@@ -221,7 +228,10 @@ async function listedPapers(shell, row) {
  */
 function papersOfRow(documents, id) {
 	return documents
-		.filter((entry) => entry && typeof entry === 'object' && String(entry.id || '') !== '')
+		.filter(
+			(entry) =>
+				entry && typeof entry === 'object' && String(entry.id || '') !== '',
+		)
 		.map((entry) => ({
 			id: `${id}:${entry.id}`,
 			title: entry.title,

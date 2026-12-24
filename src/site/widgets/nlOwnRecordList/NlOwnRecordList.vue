@@ -339,7 +339,11 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
 		 */
 		async readSource(source) {
-			const collection = ownCollection(this.mijn, source.app, source.collection)
+			const collection = ownCollection(
+				this.mijn,
+				source.app,
+				source.collection,
+			)
 			if (!collection) {
 				return undefined
 			}
@@ -378,12 +382,12 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
 		 */
 		async download(paper) {
-			const shell = ownShell(this.mijn)
-			const collection = ownCollection(this.mijn, paper.app, paper.collection)
-			if (!shell || !collection || typeof shell.api.downloadCollectionDocument !== 'function') {
-				return
+			const api = ownShell(this.mijn)?.api
+			const { app, collection, rowId, entry } = paper
+			const owned = ownCollection(this.mijn, app, collection)
+			if (owned && typeof api?.downloadCollectionDocument === 'function') {
+				await api.downloadCollectionDocument(owned, rowId, entry)
 			}
-			await shell.api.downloadCollectionDocument(collection, paper.rowId, paper.entry)
 		},
 	},
 }

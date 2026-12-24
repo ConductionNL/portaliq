@@ -143,7 +143,9 @@ function hasTitle(entry) {
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
  */
 function groupsIn(groups) {
-	return Array.isArray(groups) ? groups.map(textIn).filter((group) => group !== '') : []
+	return Array.isArray(groups)
+		? groups.map(textIn).filter((group) => group !== '')
+		: []
 }
 
 /**
@@ -317,7 +319,11 @@ function recordEntry(source, key, row, index, locale) {
  */
 function rowTarget(source, row) {
 	if (source.papers && row.paper) {
-		return { href: '#', route: '', paper: { app: source.app, collection: source.collection, ...row.paper } }
+		return {
+			href: '#',
+			route: '',
+			paper: { app: source.app, collection: source.collection, ...row.paper },
+		}
 	}
 	return { href: source.href, route: source.route }
 }
