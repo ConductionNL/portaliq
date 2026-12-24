@@ -213,6 +213,32 @@ class PlanViews {
 		$self    = (array)($plan['@self'] ?? []);
 		$created = (string)($self['created'] ?? '');
 
+		[$last, $lastTime] = $this->newestStamp(plan: $plan, actions: $actions);
+
+		// The row's own time wins only when it is clearly later: a stamped
+		// write saves the row a moment after its stamp.
+		$rowAt   = (string)($self['updated'] ?? '');
+		$rowTime = strtotime($rowAt);
+		if ($rowTime !== false && ($lastTime === null || $rowTime > ($lastTime + self::STAMP_SLACK))) {
+			$last = ['at' => $rowAt, 'by' => ''];
+		}
+
+		return [
+			'createdAt' => $created,
+			'changedAt' => $last['at'],
+			'changedBy' => $this->nameOf(ref: $last['by']),
+		];
+	}//end history()
+
+	/**
+	 * The newest stamped write of a plan: its note or one of its actions.
+	 *
+	 * @param array<string, mixed>             $plan    The plan row.
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 *
+	 * @return array{0: array{at: string, by: string}, 1: int|null} The stamp and its time, null when none carries a time.
+	 */
+	private function newestStamp(array $plan, array $actions): array {
 		$stamped = [];
 		$note    = $plan['note'] ?? [];
 		if (is_array($note) === true) {
@@ -233,20 +259,8 @@ class PlanViews {
 			}
 		}
 
-		// The row's own time wins only when it is clearly later: a stamped
-		// write saves the row a moment after its stamp.
-		$rowAt   = (string)($self['updated'] ?? '');
-		$rowTime = strtotime($rowAt);
-		if ($rowTime !== false && ($lastTime === null || $rowTime > ($lastTime + self::STAMP_SLACK))) {
-			$last = ['at' => $rowAt, 'by' => ''];
-		}
-
-		return [
-			'createdAt' => $created,
-			'changedAt' => $last['at'],
-			'changedBy' => $this->nameOf(ref: $last['by']),
-		];
-	}//end history()
+		return [$last, $lastTime];
+	}//end newestStamp()
 
 	/**
 	 * Each participant with how the viewer knows them (board Plan: "Mark
