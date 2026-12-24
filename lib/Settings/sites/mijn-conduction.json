@@ -3170,18 +3170,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
@@ -3221,24 +3224,28 @@
 									"status": "status",
 									"statuses": {
 										"active": {
+											"tone": "success",
 											"label": "Lopend",
 											"labels": {
 												"en": "Running"
 											}
 										},
 										"expiring": {
+											"tone": "warning",
 											"label": "Loopt af",
 											"labels": {
 												"en": "Ending"
 											}
 										},
 										"renewed": {
+											"tone": "success",
 											"label": "Verlengd",
 											"labels": {
 												"en": "Renewed"
 											}
 										},
 										"churned": {
+											"tone": "neutral",
 											"label": "Afgelopen",
 											"labels": {
 												"en": "Ended"
@@ -3264,18 +3271,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
@@ -3387,18 +3397,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
@@ -3438,24 +3451,28 @@
 									"status": "status",
 									"statuses": {
 										"active": {
+											"tone": "success",
 											"label": "Lopend",
 											"labels": {
 												"en": "Running"
 											}
 										},
 										"expiring": {
+											"tone": "warning",
 											"label": "Loopt af",
 											"labels": {
 												"en": "Ending"
 											}
 										},
 										"renewed": {
+											"tone": "success",
 											"label": "Verlengd",
 											"labels": {
 												"en": "Renewed"
 											}
 										},
 										"churned": {
+											"tone": "neutral",
 											"label": "Afgelopen",
 											"labels": {
 												"en": "Ended"
@@ -3481,18 +3498,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
@@ -3601,24 +3621,28 @@
 									"status": "status",
 									"statuses": {
 										"active": {
+											"tone": "success",
 											"label": "Lopend",
 											"labels": {
 												"en": "Running"
 											}
 										},
 										"expiring": {
+											"tone": "warning",
 											"label": "Loopt af",
 											"labels": {
 												"en": "Ending"
 											}
 										},
 										"renewed": {
+											"tone": "success",
 											"label": "Verlengd",
 											"labels": {
 												"en": "Renewed"
 											}
 										},
 										"churned": {
+											"tone": "neutral",
 											"label": "Afgelopen",
 											"labels": {
 												"en": "Ended"
@@ -3729,18 +3753,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
@@ -3849,24 +3876,28 @@
 									"status": "status",
 									"statuses": {
 										"active": {
+											"tone": "success",
 											"label": "Lopend",
 											"labels": {
 												"en": "Running"
 											}
 										},
 										"expiring": {
+											"tone": "warning",
 											"label": "Loopt af",
 											"labels": {
 												"en": "Ending"
 											}
 										},
 										"renewed": {
+											"tone": "success",
 											"label": "Verlengd",
 											"labels": {
 												"en": "Renewed"
 											}
 										},
 										"churned": {
+											"tone": "neutral",
 											"label": "Afgelopen",
 											"labels": {
 												"en": "Ended"
@@ -3977,18 +4008,21 @@
 									"status": "lifecycleState",
 									"statuses": {
 										"issued": {
+											"tone": "warning",
 											"label": "Open",
 											"labels": {
 												"en": "Open"
 											}
 										},
 										"overdue": {
+											"tone": "error",
 											"label": "Te laat",
 											"labels": {
 												"en": "Overdue"
 											}
 										},
 										"paid": {
+											"tone": "success",
 											"label": "Betaald",
 											"labels": {
 												"en": "Paid"
