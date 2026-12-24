@@ -76,18 +76,27 @@ export function authoredSources(sources, locale = '') {
 			app: textIn(entry.app),
 			collection: textIn(entry.collection),
 			folder: textInLanguage(entry, 'folder', 'folders', language),
-			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-			meta: fieldIn(entry.meta),
-			amount: fieldIn(entry.amount),
-			date: fieldIn(entry.date),
-			until: fieldIn(entry.until),
-			status: fieldIn(entry.status),
+			...sourceFields(entry),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
 	})
+}
+
+/**
+ * The row fields an authored source names, each '' when it names none.
+ *
+ * @param {object} entry One authored source.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ */
+function sourceFields(entry) {
+	const fields = {}
+	for (const name of ['title', 'meta', 'amount', 'date', 'until', 'status']) {
+		fields[name] = fieldIn(entry[name])
+	}
+	return fields
 }
 
 /**
@@ -237,7 +246,6 @@ function recordEntry(source, key, row, index, locale) {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		date: termText(dateText(dateValue, locale), untilText(source, row, locale)),
 		time: timeOf(dateValue),
 		href: source.href,
 		route: source.route,
@@ -245,22 +253,21 @@ function recordEntry(source, key, row, index, locale) {
 }
 
 /**
- * The row's lines beside its title: note, folder, amount and status.
+ * The row's lines beside its title: note, folder, amount, date or term, and status.
  *
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, folder: string, amount: string, date: string, status: string}} The lines.
  */
 function rowLines(source, row, locale) {
+	const end = dateText(untilValueOf(source, row), locale)
 	return {
 		meta: metaOf(source, row),
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
-		status: statusWithEnd(
-			source.statuses[statusOf(source, row)] || '',
-			untilText(source, row, locale),
-		),
+		date: termText(dateText(dateValueOf(source, row), locale), end),
+		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
 }
 
@@ -338,11 +345,10 @@ export function termText(start, end) {
 /**
  * @param {object} source The source.
  * @param {object} row The stored row.
- * @param {string} locale The page language.
- * @return {string} The row's end date in words, '' when the source has no end field or the row no end.
+ * @return {unknown} The row's end field, '' when the source has none.
  */
-function untilText(source, row, locale) {
-	return source.until ? dateText(row[source.until], locale) : ''
+function untilValueOf(source, row) {
+	return source.until ? row[source.until] : ''
 }
 
 /**
