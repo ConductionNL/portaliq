@@ -57,32 +57,39 @@ class CollectionLeadAverage {
 	 * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
 	 */
 	public function sentence(array $declared, mixed $projected): array {
-		$average = ($declared['average'] ?? null);
+		$average = $this->moments(average: ($declared['average'] ?? null), projected: $projected);
 		$text    = ($declared['text'] ?? null);
-		if (is_array($average) === false
-			|| $this->isField(field: ($average['from'] ?? null), projected: $projected) === false
-			|| $this->isField(field: ($average['to'] ?? null), projected: $projected) === false
-			|| $this->isAverageText(text: $text) === false
-		) {
+		if ($average === [] || $this->isAverageText(text: $text) === false) {
 			return [];
 		}
 
-		$lead = [
-			'average' => ['from' => $average['from'], 'to' => $average['to']],
-			'text'    => trim($text),
-		];
+		$lead = ['average' => $average, 'text' => trim($text)];
 		if (array_key_exists('since', $declared) === false) {
 			return $lead;
 		}
 
 		$since = $this->since(since: $declared['since'], projected: $projected);
-		if ($since === []) {
+		return $since === [] ? [] : [...$lead, 'since' => $since];
+	}//end sentence()
+
+	/**
+	 * The two moments, `from` and `to`, each a field; [] when either is not.
+	 *
+	 * @param mixed $average   The declared average.
+	 * @param mixed $projected The fields the collection projects, or null.
+	 *
+	 * @return array<string, string>
+	 */
+	private function moments(mixed $average, mixed $projected): array {
+		if (is_array($average) === false
+			|| $this->isField(field: ($average['from'] ?? null), projected: $projected) === false
+			|| $this->isField(field: ($average['to'] ?? null), projected: $projected) === false
+		) {
 			return [];
 		}
 
-		$lead['since'] = $since;
-		return $lead;
-	}//end sentence()
+		return ['from' => $average['from'], 'to' => $average['to']];
+	}//end moments()
 
 	/**
 	 * A well-formed `since`: a field and a known period, else [].

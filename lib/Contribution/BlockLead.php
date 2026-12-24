@@ -49,20 +49,32 @@ class BlockLead {
 			$out['lead'] = $lead;
 		}
 
-		$leads = [];
-		foreach ((array) ($block['leads'] ?? []) as $lang => $declared) {
-			$one = $this->leadOf(declared: $declared);
-			if (is_string($lang) === true && preg_match('/^[a-z]{2}$/', $lang) === 1 && $one !== null) {
-				$leads[$lang] = $one;
-			}
-		}
-
+		$leads = $this->perLanguage(declared: ($block['leads'] ?? null));
 		if ($leads !== []) {
 			$out['leads'] = $leads;
 		}
 
 		return $out;
 	}//end keys()
+
+	/**
+	 * The well-formed leads per two-letter language code.
+	 *
+	 * @param mixed $declared The declared `leads`.
+	 *
+	 * @return array<string, array<mixed>>
+	 */
+	private function perLanguage(mixed $declared): array {
+		$leads = [];
+		foreach ((array) $declared as $lang => $one) {
+			$kept = $this->leadOf(declared: $one);
+			if (is_string($lang) === true && preg_match('/^[a-z]{2}$/', $lang) === 1 && $kept !== null) {
+				$leads[$lang] = $kept;
+			}
+		}
+
+		return $leads;
+	}//end perLanguage()
 
 	/**
 	 * One declared lead held to a collection lead's shape, or null.

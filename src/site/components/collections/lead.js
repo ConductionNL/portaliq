@@ -86,28 +86,19 @@ function wordingOf(lead, { matched, total }) {
  * Board conduction/PtHome: "Reactietijd deze maand: 1 uur 40."
  *
  * @param {object} lead The lead (`average`, `since`, `text`).
- * @param {Array<object>} rows The rows that match its `where`.
- * @param {{locale: string, today?: Date}} context How to write it, and today.
+ * @param {{rows: Array<object>, context: {locale: string, today?: Date}}} table The rows (counted where its `where` holds), and how to write it.
  * @return {string}
  * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
  */
-function averageSentence(lead, rows, context) {
-	if (typeof lead.text !== 'string') {
+function averageSentence(lead, { rows: all, context }) {
+	const rows = all.filter((row) => counts(row, lead.where))
+	const today = context?.today ?? new Date()
+	const minutes = averageMinutes(rows, lead.average, { since: lead.since }, today)
+	if (typeof lead.text !== 'string' || minutes === null) {
 		return ''
 	}
-	const minutes = averageMinutes(
-		rows,
-		lead.average,
-		{ since: lead.since },
-		context?.today ?? new Date(),
-	)
-	if (minutes === null) {
-		return ''
-	}
-	return lead.text.replace(
-		/\{average\}/g,
-		formatDuration(minutes, context?.locale ?? ''),
-	)
+	const duration = formatDuration(minutes, context?.locale ?? '')
+	return lead.text.replace(/\{average\}/g, duration)
 }
 
 /**
@@ -122,9 +113,6 @@ function sentenceOf(lead, { rows, context }) {
 		return ''
 	}
 	const matching = rows.filter((row) => counts(row, lead.where))
-	if (isObject(lead.average)) {
-		return averageSentence(lead, matching, context)
-	}
 	const wording = wordingOf(lead, { matched: matching.length, total: rows.length })
 	if (wording === 'one') {
 		return filled(lead.one, matching[0], context)
@@ -133,6 +121,20 @@ function sentenceOf(lead, { rows, context }) {
 		return lead.many.replace(/\{count\}/g, String(matching.length))
 	}
 	return wording === 'none' ? lead.none : ''
+}
+
+/**
+ * One lead's sentence: an average sentence when it declares `average`, a
+ * counted one otherwise.
+ *
+ * @param {object} lead The lead.
+ * @param {{rows: Array<object>, context: {locale: string, t: (key: string) => string}}} table The rows and how to write it.
+ * @return {string}
+ */
+function leadSentence(lead, table) {
+	return isObject(lead?.average)
+		? averageSentence(lead, table)
+		: sentenceOf(lead, table)
 }
 
 /**
@@ -152,7 +154,7 @@ export function collectionLead(collection, rows, context) {
 	}
 	const leads = Array.isArray(lead) ? lead : [lead]
 	return leads
-		.map((one) => sentenceOf(one, { rows, context }))
+		.map((one) => leadSentence(one, { rows, context }))
 		.filter((sentence) => sentence !== '')
 		.join(' ')
 }
