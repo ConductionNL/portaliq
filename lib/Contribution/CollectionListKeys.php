@@ -143,14 +143,29 @@ class CollectionListKeys {
 			return [];
 		}
 
-		foreach ($values as $value) {
-			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
-				return [];
-			}
+		if ($this->allScalar(values: $values) === false) {
+			return [];
 		}
 
 		return ['rowsWhen' => ['field' => $when['field'], 'in' => array_values($values)]];
 	}//end rowsWhen()
+
+	/**
+	 * Whether every value is a string, an int or a float.
+	 *
+	 * @param array<int|string, mixed> $values The values.
+	 *
+	 * @return bool
+	 */
+	private function allScalar(array $values): bool {
+		foreach ($values as $value) {
+			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allScalar()
 
 	/**
 	 * The block's own heading, trimmed, when it is a short non-blank string.

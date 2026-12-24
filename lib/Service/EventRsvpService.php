@@ -147,18 +147,12 @@ class EventRsvpService implements EventRsvpServiceInterface {
 		}
 
 		$existing = $this->findExistingRsvp(objectService: $objectService, eventId: $eventId, childRef: $childRef);
-		$full = false;
-		if ($response === 'yes') {
-			$full = $this->passesCapacity(objectService: $objectService, event: $event, eventId: $eventId, asked: $asked, existing: $existing);
-		}
-
-		if ($full === true) {
+		if ($response === 'yes' && $this->passesCapacity(objectService: $objectService, event: $event, eventId: $eventId, asked: $asked, existing: $existing) === true) {
 			return self::REASON_FULL;
 		}
 
 		$answer = ['subjectRef' => $subjectRef, 'eventId' => $eventId, 'childRef' => $childRef, 'response' => $response, 'seats' => $asked];
-		$saved  = $this->saveAnswer(objectService: $objectService, existing: $existing, answer: $answer);
-		if ($saved === false) {
+		if ($this->saveAnswer(objectService: $objectService, existing: $existing, answer: $answer) === false) {
 			return self::REASON_NOT_FOUND;
 		}
 
