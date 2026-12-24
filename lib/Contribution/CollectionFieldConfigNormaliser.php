@@ -277,24 +277,24 @@ class CollectionFieldConfigNormaliser {
 			$line['emphasis'] = true;
 		}
 
-		return $this->withEmptyText(line: $line, item: $item, withEmphasis: $withEmphasis);
+		if ($withEmphasis === false) {
+			$line = $this->withEmptyText(line: $line, emptyText: ($item['emptyText'] ?? null));
+		}
+
+		return $line;
 	}//end lineEntry()
 
 	/**
 	 * A column's word for a line without a value ('geen' under Beschikbaar on
-	 * board conduction/PtEnvironment); a total leaves an empty one out.
+	 * board conduction/PtEnvironment); the caller leaves it out of a total.
 	 *
-	 * @param array<string, mixed> $line         The entry so far.
-	 * @param array<mixed>         $item         The declared entry.
-	 * @param bool                 $withEmphasis Whether the entry is a total (true) or a column (false).
+	 * @param array<string, mixed> $line      The entry so far.
+	 * @param mixed                $emptyText The declared word.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function withEmptyText(array $line, array $item, bool $withEmphasis): array {
-		$emptyText = ($item['emptyText'] ?? null);
-		if ($withEmphasis === false && is_string($emptyText) === true && $emptyText !== ''
-			&& mb_strlen($emptyText) <= self::MAX_LABEL_LENGTH
-		) {
+	private function withEmptyText(array $line, mixed $emptyText): array {
+		if (is_string($emptyText) === true && $emptyText !== '' && mb_strlen($emptyText) <= self::MAX_LABEL_LENGTH) {
 			$line['emptyText'] = $emptyText;
 		}
 
