@@ -23,6 +23,7 @@
     "format:fix": "prettier --write \"**/*.{js,ts,vue,css,scss}\"",
     "stylelint-fix": "stylelint src/**/*.vue src/**/*.scss src/**/*.css --fix",
     "check:apart-target": "node --test tests/apart-target.spec.mjs",
+    "check:fact-value-labels": "node --test tests/fact-value-labels.spec.mjs",
     "check:record-form-endpoint-action": "node --test tests/record-form-endpoint-action.spec.mjs",
     "check:dexie": "node scripts/check-single-dexie.js",
     "check:gitignore": "bash scripts/check-gitignore.sh",
