@@ -111,11 +111,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function render(?array $portal, string $route, string $locale, array $asked, PlainAddress $address): array {
-		$asked = new PlainQuery(
-			query: (string)($asked['query'] ?? ''),
-			page: (int)($asked['page'] ?? 1),
-			record: (string)($asked['record'] ?? '')
-		);
+		$asked = $this->queryOf(asked: $asked);
 		$route = '/' . trim($route, '/');
 		$slug  = (string)($portal['slug'] ?? '');
 		$view  = $this->frame(portal: $portal, route: $route, asked: $asked, address: $address);
@@ -137,15 +133,43 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 			locale: $locale,
 			menu: $view['menu']
 		);
-		$blocks = $this->blocks(page: $found, context: $context);
-		$view['status'] = $this->statusOf(blocks: $blocks);
 
-		return $view + [
-			'title' => (string)($found['title'] ?? ''),
-			'summary' => (string)($found['summary'] ?? ''),
+		return $this->pageParts(page: $found, context: $context) + $view;
+	}//end render()
+
+	/**
+	 * What the visitor asked for, as the query the blocks read.
+	 *
+	 * @param array<string, mixed> $asked The raw query parameters.
+	 *
+	 * @return PlainQuery
+	 */
+	private function queryOf(array $asked): PlainQuery {
+		return new PlainQuery(
+			query: (string)($asked['query'] ?? ''),
+			page: (int)($asked['page'] ?? 1),
+			record: (string)($asked['record'] ?? '')
+		);
+	}//end queryOf()
+
+	/**
+	 * The page's title, summary, blocks and the status those imply.
+	 *
+	 * @param array<string, mixed> $page    The published page.
+	 * @param PlainContext         $context What the blocks are read in.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pageParts(array $page, PlainContext $context): array {
+		$blocks = $this->blocks(page: $page, context: $context);
+
+		return [
+			'status' => $this->statusOf(blocks: $blocks),
+			'title' => (string)($page['title'] ?? ''),
+			'summary' => (string)($page['summary'] ?? ''),
 			'blocks' => $blocks,
 		];
-	}//end render()
+	}//end pageParts()
 
 	/**
 	 * The parts of a plain page that do not depend on the page found.

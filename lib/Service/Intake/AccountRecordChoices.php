@@ -183,26 +183,39 @@ class AccountRecordChoices {
 			return [];
 		}
 
-		$collection = $match['collection'];
 		try {
-			return $this->reader->readCollection(
-				register: (string)($collection['register'] ?? ''),
-				schema: (string)($collection['schema'] ?? ''),
-				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-				subjectRef: (string)$subject['subjectRef'],
-				organisation: (string)($subject['organisation'] ?? ''),
-				limit: self::LIMIT,
-				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-				contributingApp: $match['app'],
-				via: ($collection['via'] ?? null),
-				audience: (string)($subject['audience'] ?? ''),
-				fields: ($collection['fields'] ?? null),
-				filter: (array)($collection['filter'] ?? [])
-			);
+			return $this->read(match: $match, subject: $subject);
 		} catch (Throwable) {
 			return [];
 		}
 	}//end rows()
+
+	/**
+	 * Read the matched collection's rows for the subject.
+	 *
+	 * @param array<string, mixed> $match   The matched collection and its app.
+	 * @param array<string, mixed> $subject The signed-in subject.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function read(array $match, array $subject): array {
+		$collection = $match['collection'];
+
+		return $this->reader->readCollection(
+			register: (string)($collection['register'] ?? ''),
+			schema: (string)($collection['schema'] ?? ''),
+			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+			subjectRef: (string)$subject['subjectRef'],
+			organisation: (string)($subject['organisation'] ?? ''),
+			limit: self::LIMIT,
+			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
+			contributingApp: $match['app'],
+			via: ($collection['via'] ?? null),
+			audience: (string)($subject['audience'] ?? ''),
+			fields: ($collection['fields'] ?? null),
+			filter: (array)($collection['filter'] ?? [])
+		);
+	}//end read()
 
 	/**
 	 * The subject's own collection with this id, from this app when one is named.

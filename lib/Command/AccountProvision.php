@@ -123,35 +123,79 @@ class AccountProvision extends Command {
 			return 1;
 		}
 
-		$answer = $this->provisioner->provision(
-			appId: self::PROVISIONED_BY,
+		$answer = $this->provision(
 			uid: $uid,
 			portal: $portal,
 			audience: trim((string)$input->getOption('audience')),
+			email: $email,
+			verified: $verified
+		);
+
+		if (is_string($answer) === true) {
+			$output->writeln($this->refusal(answer: $answer));
+			return 1;
+		}
+
+		$output->writeln($this->summary(isNew: $answer['isNew'], uid: $uid, portal: $portal, verified: $verified));
+
+		return 0;
+	}//end execute()
+
+	/**
+	 * Ask the provisioner for the account.
+	 *
+	 * @param string $uid      The Nextcloud user id.
+	 * @param string $portal   The portal id.
+	 * @param string $audience The audience.
+	 * @param string $email    The address, or ''.
+	 * @param bool   $verified Whether the address was vouched for.
+	 *
+	 * @return array{isNew: bool}|string The answer, or the refusal code.
+	 */
+	private function provision(string $uid, string $portal, string $audience, string $email, bool $verified): array|string {
+		return $this->provisioner->provision(
+			appId: self::PROVISIONED_BY,
+			uid: $uid,
+			portal: $portal,
+			audience: $audience,
 			organisation: '',
 			email: $email,
 			displayName: (string)($this->users->get($uid)?->getDisplayName() ?? ''),
 			verifiedEmail: $verified
 		);
+	}//end provision()
 
-		if (is_string($answer) === true) {
-			$output->writeln('<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>');
-			return 1;
-		}
+	/**
+	 * The error line for a refused provisioning.
+	 *
+	 * @param string $answer The refusal code.
+	 *
+	 * @return string The line to print.
+	 */
+	private function refusal(string $answer): string {
+		return '<error>'.(self::REFUSALS[$answer] ?? 'The account could not be provisioned ('.$answer.').').'</error>';
+	}//end refusal()
 
-		if ($answer['isNew'] === false) {
-			$output->writeln('"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.');
-			return 0;
+	/**
+	 * Say what the provisioning did.
+	 *
+	 * @param bool   $isNew    Whether the account was created now.
+	 * @param string $uid      The Nextcloud user id.
+	 * @param string $portal   The portal id.
+	 * @param bool   $verified Whether the address was vouched for.
+	 *
+	 * @return string The line to print.
+	 */
+	private function summary(bool $isNew, string $uid, string $portal, bool $verified): string {
+		if ($isNew === false) {
+			return '"'.$uid.'" already has an active account on "'.$portal.'". Nothing was changed.';
 		}
 
 		$created = 'Created the active account of "'.$uid.'" on "'.$portal.'"';
 		if ($verified === true) {
-			$output->writeln($created.' with a verified address.');
-			return 0;
+			return $created.' with a verified address.';
 		}
 
-		$output->writeln($created.'.');
-
-		return 0;
-	}//end execute()
+		return $created.'.';
+	}//end summary()
 }//end class

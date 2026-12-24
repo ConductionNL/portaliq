@@ -168,14 +168,7 @@ class SubjectCollectionRows {
 		$register   = $target['register'];
 		$schema     = $target['schema'];
 		if (($collection['anonymous'] ?? false) === true) {
-			return $this->reader->readPublicCollection(
-				register: $register,
-				schema: $schema,
-				organisation: (string)($subject['organisation'] ?? ''),
-				limit: 200,
-				fields: ($collection['fields'] ?? null),
-				filter: (array)($collection['filter'] ?? [])
-			);
+			return $this->publicRows(subject: $subject, collection: $collection, target: $target);
 		}
 
 		return $this->reader->readCollection(
@@ -195,4 +188,24 @@ class SubjectCollectionRows {
 			filter: (array)($collection['filter'] ?? [])
 		);
 	}//end readRows()
+
+	/**
+	 * The rows an anonymous collection shows: what the public may read.
+	 *
+	 * @param array<string, mixed>                    $subject    The subject.
+	 * @param array<string, mixed>                    $collection The declared collection.
+	 * @param array{register: string, schema: string} $target     The register and schema read.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function publicRows(array $subject, array $collection, array $target): array {
+		return $this->reader->readPublicCollection(
+			register: $target['register'],
+			schema: $target['schema'],
+			organisation: (string)($subject['organisation'] ?? ''),
+			limit: 200,
+			fields: ($collection['fields'] ?? null),
+			filter: (array)($collection['filter'] ?? [])
+		);
+	}//end publicRows()
 }//end class

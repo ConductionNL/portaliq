@@ -398,13 +398,7 @@ class PortalAccessRequestService implements PortalAccessRequestServiceInterface 
 			subjectRef: $organisation,
 			organisation: $organisation,
 			id: $id,
-			data: [
-				'state' => 'refused',
-				'stateRank' => self::STATE_RANKS['refused'],
-				'decisionReason' => trim($reason),
-				'decidedBy' => $decidedBy,
-				'decidedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			]
+			data: self::refusal(reason: $reason, decidedBy: $decidedBy)
 		);
 		if ($written === null) {
 			return self::OUTCOME_NOT_FOUND;
@@ -412,6 +406,24 @@ class PortalAccessRequestService implements PortalAccessRequestServiceInterface 
 
 		return self::OUTCOME_DONE;
 	}//end refuse()
+
+	/**
+	 * The decision a refusal writes on the request.
+	 *
+	 * @param string $reason    Why the request is refused.
+	 * @param string $decidedBy Who decided.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function refusal(string $reason, string $decidedBy): array {
+		return [
+			'state' => 'refused',
+			'stateRank' => self::STATE_RANKS['refused'],
+			'decisionReason' => trim($reason),
+			'decidedBy' => $decidedBy,
+			'decidedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+		];
+	}//end refusal()
 
 	/**
 	 * The pending request with this id in this organisation, or the outcome
