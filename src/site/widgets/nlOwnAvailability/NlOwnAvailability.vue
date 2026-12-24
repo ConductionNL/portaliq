@@ -139,10 +139,8 @@ export default {
 		 */
 		incidentItems() {
 			return incidentLines(
-				this.period,
-				this.byDay,
-				(day) => longDate(day, this.pageLocale),
-				this.tr,
+				{ days: this.period, byDay: this.byDay },
+				{ dayText: (day) => longDate(day, this.pageLocale), tr: this.tr },
 			)
 		},
 

@@ -188,15 +188,14 @@ export function periodIncidents(days, byDay) {
  * Every incident in the period as the line a client reads: "50 min.
  * storing op 7 december 2026: Zoekserver niet bereikbaar".
  *
- * @param {Array<string>} days The period's days.
- * @param {Map<string, object>} byDay The rows by day.
- * @param {(day: string) => string} dayText Writes a day out.
- * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {{days: Array<string>, byDay: Map<string, object>}} period The period's days and the rows by day.
+ * @param {{dayText: (day: string) => string, tr: (key: string, vars?: object) => string}} words Writes a day out, and the translator.
  * @return {Array<{key: string, day: string, text: string}>} The lines, newest first.
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
  */
-export function incidentLines(days, byDay, dayText, tr) {
-	return periodIncidents(days, byDay).map((incident) => {
+export function incidentLines(period, words) {
+	const { dayText, tr } = words
+	return periodIncidents(period.days, period.byDay).map((incident) => {
 		const date = dayText(incident.day)
 		const line =
 			incident.minutes === null

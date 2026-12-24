@@ -141,7 +141,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		incidents() {
-			return incidentLines(this.period, this.byDay, this.dayText, this.tr)
+			return incidentLines(
+				{ days: this.period, byDay: this.byDay },
+				{ dayText: this.dayText, tr: this.tr },
+			)
 		},
 	},
 }
