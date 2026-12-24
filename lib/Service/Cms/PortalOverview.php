@@ -313,8 +313,20 @@ class PortalOverview {
 			return [];
 		}
 
-		// A table keeps only the line under its first cell (board conduction/PtHome
-		// "Open tickets": T-2026-0871 · OpenCatalogi under the subject).
+		return $this->tableLine(block: $block);
+	}//end rowsOf()
+
+	/**
+	 * A table's `rows`: only the line under its first cell (board conduction/PtHome
+	 * "Open tickets": T-2026-0871 · OpenCatalogi under the subject).
+	 *
+	 * @param array<mixed> $block The declared block.
+	 *
+	 * @return array<string, array<string, mixed>> `['rows' => line keys]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
+	 */
+	private function tableLine(array $block): array {
 		$line = array_intersect_key(
 			($this->rows->forEntry(entry: $block)['rows'] ?? []),
 			array_flip(['subtitleTemplate', 'subtitleTemplates'])
@@ -324,7 +336,7 @@ class PortalOverview {
 		}
 
 		return ['rows' => $line];
-	}//end rowsOf()
+	}//end tableLine()
 
 	/**
 	 * The rows a `collection` block keeps: those whose `field` holds one of
