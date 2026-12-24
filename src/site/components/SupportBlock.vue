@@ -34,7 +34,7 @@ export default {
 		/** The block from `supportBlockOf`: `{hours, outage}`. */
 		block: { type: Object, required: true },
 		/** The site translator. */
-		t: { type: Function, required: true },
+		t: { type: [Function], required: true },
 	},
 }
 </script>

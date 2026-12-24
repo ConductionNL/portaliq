@@ -712,9 +712,8 @@
 import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
-import SupportBlock from './components/SupportBlock.vue'
-import { supportBlockOf } from './lib/supportBlock.js'
 import MarkdownBlock from './components/MarkdownBlock.vue'
+import SupportBlock from './components/SupportBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
 import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
@@ -838,6 +837,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
+import { supportBlockOf } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
