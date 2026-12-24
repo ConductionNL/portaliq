@@ -69,7 +69,7 @@
 			:t="translate"
 			:preset="preset"
 			:initial="initial"
-			:presentation="presentation"
+			:presentation="shownPresentation"
 			@submitted="state = 'sent'" />
 	</div>
 </template>
@@ -87,6 +87,7 @@ import { linkAddress } from '../lib/shellData.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
 import formStrings from '../pages/c/strings.js'
 import { pageLocale, withBundles } from '../pages/inbox/translate.js'
+import { chosenPresentation } from './forms/presentation.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -123,6 +124,11 @@ export default {
 
 	components: { SchemaForm },
 
+	inject: {
+		// The portal's formPresentation (PtForm), provided by the site shell.
+		siteFormPresentation: { default: () => () => '' },
+	},
+
 	props: {
 		/** The contributing app whose create action takes the question. */
 		app: { type: String, default: '' },
@@ -158,9 +164,10 @@ export default {
 		/**
 		 * How the form is laid out (PtForm): `steps` (default), `one-page`
 		 * (every step at once as numbered blocks) or `compact` (required
-		 * questions, the rest behind "More details, optional").
+		 * questions, the rest behind "More details, optional"). Empty takes
+		 * the portal's `formPresentation`.
 		 */
-		presentation: { type: String, default: 'steps' },
+		presentation: { type: String, default: '' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -181,6 +188,11 @@ export default {
 	},
 
 	computed: {
+		/** The block's own presentation, else the portal's (PtForm). */
+		shownPresentation() {
+			return chosenPresentation(this.presentation, this.siteFormPresentation())
+		},
+
 		/**
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */

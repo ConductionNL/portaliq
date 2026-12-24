@@ -250,6 +250,9 @@ class ContentController extends Controller {
 				// How often an open case page reads the case again; 0 reads it once
 				// (case-page-follows-the-status).
 				'caseRefreshSeconds' => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
+				// How the portal's forms are laid out when a form block names no
+				// presentation of its own (PtForm); the site falls back to steps.
+				'formPresentation' => (string)($portal['formPresentation'] ?? ''),
 				// The two opt-in publication features, both off by default:
 				// "Fout melden" on a publication page, and what a withdrawn or
 				// withheld record shows (publication-error-reports-and-withheld-notices

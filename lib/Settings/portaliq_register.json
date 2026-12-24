@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.251.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.251.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.134.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -8013,6 +8013,13 @@
                         "example": [
                             "dossiq:startParkeervergunningBewoners"
                         ]
+                    },
+                    "formPresentation": {
+                        "title": "Form presentation",
+                        "type": "string",
+                        "enum": ["steps", "one-page", "compact"],
+                        "description": "How the portal's forms are laid out when a form block names no presentation of its own: steps (the default) walks the steps one at a time, one-page shows every step at once as numbered blocks with one submit, compact shows the required questions and puts the optional ones behind one disclosure. The form schema is the same in all three.",
+                        "default": "steps"
                     },
                     "caseRefreshSeconds": {
                         "title": "Case page refresh",

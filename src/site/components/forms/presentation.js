@@ -43,6 +43,20 @@ export function formPresentation(value) {
 }
 
 /**
+ * The presentation a form block shows: its own when it names one, the
+ * portal's `formPresentation` otherwise, `steps` when neither does
+ * (PtForm: the setting is per client site, a block may still differ).
+ *
+ * @param {unknown} own The block's `presentation`.
+ * @param {unknown} portal The portal's `formPresentation`.
+ * @return {'steps'|'one-page'|'compact'} The presentation.
+ */
+export function chosenPresentation(own, portal) {
+	const named = typeof own === 'string' && own.trim() !== '' ? own : portal
+	return formPresentation(named)
+}
+
+/**
  * The fields split for a compact form: the required ones on screen, the
  * optional ones behind the disclosure. Order is kept within each part.
  *

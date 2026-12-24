@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { afterEach, test } from 'node:test'
 import {
+	chosenPresentation,
 	formPresentation,
 	numberedBlocks,
 	splitOptional,
@@ -198,4 +199,33 @@ test('the default presentation still walks the steps', async () => {
 	await form.flush()
 	assert.ok(form.find('schema-form-step-heading'))
 	assert.ok(!form.find('numbered-fieldset'))
+})
+
+test('a block without its own presentation takes the portal formPresentation', () => {
+	assert.equal(chosenPresentation('', 'een-pagina'), 'one-page')
+	assert.equal(chosenPresentation(undefined, 'compact'), 'compact')
+	assert.equal(chosenPresentation('compact', 'one-page'), 'compact')
+	assert.equal(chosenPresentation('', ''), 'steps')
+	assert.equal(chosenPresentation('  ', 'bogus'), 'steps')
+})
+
+test('the portal formPresentation reaches a form block through the site shell', () => {
+	const read = (path) =>
+		readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+	assert.match(
+		read('src/site/App.vue'),
+		/siteFormPresentation: \(\) => String\(this\.site\?\.formPresentation/,
+	)
+	assert.match(
+		read('src/site/components/ContactForm.vue'),
+		/chosenPresentation\(this\.presentation, this\.siteFormPresentation\(\)\)/,
+	)
+	assert.match(
+		read('lib/Controller/ContentController.php'),
+		/'formPresentation' => \(string\)\(\$portal\['formPresentation'\]/,
+	)
+	const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
+	const property = register.components.schemas.portal.properties.formPresentation
+	assert.deepEqual(property.enum, ['steps', 'one-page', 'compact'])
+	assert.equal(property.default, 'steps')
 })
