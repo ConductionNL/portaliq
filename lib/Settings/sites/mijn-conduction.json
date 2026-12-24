@@ -1020,6 +1020,13 @@
 				"stackiq:clientEnvironmentEvents"
 			]
 		},
+		"support": {
+			"hours": "Support op werkdagen van 8.30 tot 17.30 uur",
+			"outage": {
+				"text": "Storingen dag en nacht: 085 303 6840",
+				"href": "tel:+31853036840"
+			}
+		},
 		"footer": {
 			"description": "Vraag over je omgeving, je tickets of je contract? Bel of mail ons, we helpen je graag.",
 			"layout": "bar",
