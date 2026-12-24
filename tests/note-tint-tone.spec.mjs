@@ -82,7 +82,7 @@ test('BlockNote marks a tint note; the record-cards rule paints it on the aside 
 	)
 })
 
-test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other site sets a tone', () => {
+test('Mijn KVK sets one tint note, Mijn Conduction one inverse note, Mijn Common Ground two tint notes; no other site sets a tone', () => {
 	const kvk = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
 	const tinted = kvk.portal.blockNotes.filter((note) => note.tone === 'tint')
 	assert.deepEqual(
@@ -95,6 +95,17 @@ test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other si
 		toned.map((note) => [note.title, note.tone]),
 		[['Storing? Bel direct.', 'inverse']],
 	)
+	// The billing address and the admin-account note (board PtInvoices, PtCredentials).
+	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	assert.deepEqual(
+		commonground.portal.blockNotes
+			.filter((note) => 'tone' in note)
+			.map((note) => [note.title, note.tone]),
+		[
+			['Factuuradres', 'tint'],
+			['Je beheerdersaccount is van jou', 'tint'],
+		],
+	)
 	for (const file of readdirSync(
 		new URL('../lib/Settings/sites/', import.meta.url),
 	)) {
@@ -102,6 +113,7 @@ test('Mijn KVK sets one tint note, Mijn Conduction one inverse note; no other si
 			!file.endsWith('.json')
 			|| file === 'mijn-kvk.json'
 			|| file === 'mijn-conduction.json'
+			|| file === 'mijn-commonground.json'
 		) {
 			continue
 		}

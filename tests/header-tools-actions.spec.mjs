@@ -161,10 +161,11 @@ test('languagesInMenu only holds with the account menu', () => {
 	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
 })
 
-test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+test('mijn-conduction shows its languages beside the bell, mijn-commonground keeps its switch (board conduction/PtChrome)', () => {
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
-	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
+	assert.equal(conduction.languageSwitch, 'codes')
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 
