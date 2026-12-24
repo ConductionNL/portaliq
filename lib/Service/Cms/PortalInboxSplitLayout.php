@@ -86,15 +86,7 @@ class PortalInboxSplitLayout {
 
 		$out['tabs']               = $this->tabs(value: ($split['tabs'] ?? null));
 		$out['tabNames']           = $this->tabNames(value: ($split['tabNames'] ?? null));
-		$out['tabNamesByLanguage'] = [];
-		if (is_array($split['tabNamesByLanguage'] ?? null) === true) {
-			foreach ($split['tabNamesByLanguage'] as $locale => $names) {
-				$kept = $this->tabNames(value: $names);
-				if ($this->isLocale(locale: $locale) === true && $kept !== []) {
-					$out['tabNamesByLanguage'][$locale] = $kept;
-				}
-			}
-		}
+		$out['tabNamesByLanguage'] = $this->tabNamesByLanguage(value: ($split['tabNamesByLanguage'] ?? null));
 
 		$out += $this->looks(split: $split);
 
@@ -111,6 +103,29 @@ class PortalInboxSplitLayout {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * The tab names per language, the languages and names the portal may declare.
+	 *
+	 * @param mixed $value The declared tab names per language.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tabNamesByLanguage(mixed $value): array {
+		$byLanguage = [];
+		if (is_array($value) === false) {
+			return $byLanguage;
+		}
+
+		foreach ($value as $locale => $names) {
+			$kept = $this->tabNames(value: $names);
+			if ($this->isLocale(locale: $locale) === true && $kept !== []) {
+				$byLanguage[$locale] = $kept;
+			}
+		}
+
+		return $byLanguage;
+	}//end tabNamesByLanguage()
 
 	/**
 	 * The keys that take a named look (`tabStyle`, `itemAvatar`, `itemHead`): the look
