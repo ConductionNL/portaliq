@@ -69,6 +69,7 @@ class PortalShell {
 	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
+	 * @param PortalSupport         $supportContent  The support hours and the outage line.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -78,6 +79,7 @@ class PortalShell {
 		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
+		private readonly PortalSupport $supportContent=new PortalSupport(),
 	) {
 	}//end __construct()
 
@@ -169,6 +171,8 @@ class PortalShell {
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
 			'footer'         => $this->footerContent->project(portal: $portal),
+			// When support answers and whom to call in an outage, on every signed-in page (REQ-CSP-005).
+			'support'        => $this->supportContent->project(support: ($portal['support'] ?? null)),
 			'regions'        => $this->publicRegions(portal: $portal),
 			// The portal's help for its forms and for each part of Mijn omgeving
 			// (help-texts-and-form-help).

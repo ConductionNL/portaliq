@@ -3873,6 +3873,23 @@
                             "organisation": { "type": "string", "title": "Organisation chip", "description": "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip." }
                         }
                     },
+                    "support": {
+                        "title": "Support hours and outage line",
+                        "type": "object",
+                        "description": "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.",
+                        "properties": {
+                            "hours": { "type": "string", "title": "Support hours", "description": "When support answers, in the client's words.", "example": "ma-vr 08:30-17:00" },
+                            "outage": {
+                                "type": "object",
+                                "title": "Outage line",
+                                "description": "The line to use during an outage: its words and, optionally, where it leads (tel:, mailto:, https: or a path).",
+                                "properties": {
+                                    "text": { "type": "string", "title": "Outage line text", "description": "The words of the line, with the number to call.", "example": "Storingen dag en nacht: 085 303 6840" },
+                                    "href": { "type": "string", "title": "Outage line destination", "description": "Where the line leads, such as tel:+31853036840." }
+                                }
+                            }
+                        }
+                    },
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
