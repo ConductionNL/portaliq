@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.240.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.240.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.123.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3790,7 +3790,7 @@
                             "search": {"type": "boolean", "description": "True: a search field above the tabs narrows the listed conversations to those whose subject, sender, record or text holds every word typed (Zoek in berichten).", "title": "Search"},
                             "itemAvatar": {"type": "string", "enum": ["", "round", "hex"], "description": "The sender's initials before each listed conversation, in a round or hexagonal badge in the portal's primary colour. Empty draws none.", "title": "Item avatar"},
                             "itemHead": {"type": "string", "enum": ["", "sender"], "description": "sender: a listed conversation starts with a line holding its sender on the left and when it came in on the right, the subject under it; the grey line then keeps only the record. Empty keeps the subject first.", "title": "Item head"},
-                            "empty": {"type": "object", "title": "Empty inbox", "description": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.", "properties": {"title": {"type": "string", "title": "Sentence", "description": "The sentence an empty inbox shows."}, "titles": {"type": "object", "title": "Sentence per language", "description": "The sentence per language tag."}, "lede": {"type": "string", "title": "Line under it", "description": "The line under the sentence."}, "ledes": {"type": "object", "title": "Line per language", "description": "The line under the sentence per language tag."}, "iconPath": {"type": "string", "title": "Mark", "description": "An SVG path on a 24 px grid for the mark above the sentence."}, "actions": {"type": "array", "title": "Buttons", "description": "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.", "items": {"type": "object"}}}}
+                            "empty": {"type": "object", "title": "Empty inbox", "description": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.", "properties": {"title": {"type": "string", "title": "Sentence", "description": "The sentence an empty inbox shows."}, "titles": {"type": "object", "title": "Sentence per language", "description": "The sentence per language tag."}, "lede": {"type": "string", "title": "Line under it", "description": "The line under the sentence."}, "ledes": {"type": "object", "title": "Line per language", "description": "The line under the sentence per language tag."}, "iconPath": {"type": "string", "title": "Mark", "description": "An SVG path on a 24 px grid for the mark above the sentence."}, "actions": {"type": "array", "title": "Buttons", "description": "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.", "items": {"type": "object"}}, "aside": {"type": "object", "title": "Beside it", "description": "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.", "required": ["widgetKey"], "properties": {"widgetKey": {"type": "string", "title": "Widget", "description": "The public site widget key."}, "props": {"type": "object", "title": "Props", "description": "The widget's own fields."}}}}}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },

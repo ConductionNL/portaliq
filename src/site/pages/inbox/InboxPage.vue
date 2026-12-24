@@ -53,6 +53,9 @@
 			<InboxEmptyState
 				v-if="messages.length === 0 && emptyState"
 				:state="emptyState"
+				:portalSlug="String((portal && portal.slug) || '')"
+				:mijn="emptyAsideContext"
+				:locale="lang"
 				@navigate="go" />
 			<p v-else-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
@@ -1044,6 +1047,27 @@ export default {
 		 */
 		split() {
 			return this.splitConfig !== null
+		},
+
+		/**
+		 * The signed-in context the empty inbox's side widget reads through, or
+		 * null without a session.
+		 *
+		 * @return {object|null} `{api, contributions, nav, t, locale}`.
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 */
+		emptyAsideContext() {
+			if (!this.session || !this.api || !this.emptyState?.aside) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.lang,
+			}
 		},
 
 		/**

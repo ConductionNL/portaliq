@@ -143,7 +143,18 @@
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
 					}
-				]
+				],
+				"aside": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Wie leest je bericht",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"note": "Je team leest je bericht op werkdagen tussen 8:30 en 17:30.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+					}
+				}
 			}
 		},
 		"headerTools": {

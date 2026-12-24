@@ -41,7 +41,7 @@ class PortalInboxEmptyState {
 	private const TEXT_LENGTH = 300;
 
 	/**
-	 * The empty state, well formed: `{title, titles, lede, ledes, iconPath, actions}`,
+	 * The empty state, well formed: `{title, titles, lede, ledes, iconPath, actions, aside}`,
 	 * or null when it has no sentence.
 	 *
 	 * @param mixed $empty The portal's `inboxSplit.empty`.
@@ -67,6 +67,7 @@ class PortalInboxEmptyState {
 			'ledes'    => $this->perLanguage(value: ($empty['ledes'] ?? null)),
 			'iconPath' => $this->svgPath(value: ($empty['iconPath'] ?? '')),
 			'actions'  => (new PortalGreetingActions())->project(actions: ($empty['actions'] ?? null)),
+			'aside'    => (new PortalNoteWidget())->project(widget: ($empty['aside'] ?? null)),
 		];
 	}//end project()
 

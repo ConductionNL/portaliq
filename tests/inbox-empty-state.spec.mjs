@@ -115,3 +115,38 @@ test('mijn-conduction sends a first message as a ticket through pipelinq createR
 		assert.doesNotMatch(JSON.stringify(page), /\u2014/, 'no em-dash')
 	}
 })
+
+// Board conduction/PtMessagesEmpty "Wie leest je bericht": a live widget
+// beside the empty card; a key that is no public site widget draws nothing.
+test('the empty inbox keeps a public live widget beside it', () => {
+	const people = inboxEmptyStateFor(
+		{
+			title: 'Leeg',
+			aside: {
+				widgetKey: 'nlOwnPeople',
+				props: { label: 'Wie leest je bericht' },
+			},
+		},
+		'nl',
+	)
+	assert.equal(people.aside.widgetKey, 'nlOwnPeople')
+	assert.equal(people.aside.props.label, 'Wie leest je bericht')
+	assert.equal(inboxEmptyStateFor({ title: 'Leeg' }, 'nl').aside, null)
+	assert.equal(
+		inboxEmptyStateFor(
+			{ title: 'Leeg', aside: { widgetKey: 'notAWidget' } },
+			'nl',
+		).aside,
+		null,
+	)
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	assert.equal(
+		inboxEmptyStateFor(site.portal.inboxSplit.empty, 'nl').aside.widgetKey,
+		'nlOwnPeople',
+	)
+})
