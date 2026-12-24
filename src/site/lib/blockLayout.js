@@ -501,12 +501,13 @@ function applyAction({ changed, entry, locale }) {
  * (`askLabel`) and the line beside the name of a message the organisation
  * wrote (`staffLine`, 'Conduction support'), each only when it is set.
  *
- * @param {object} changed The block being laid out (in place).
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param {object} part.changed The block being laid out.
+ * @param {object} part.entry The layout entry.
+ * @param {string} part.locale The page language.
  * @return {void}
  */
-function applyWords(changed, entry, locale) {
+function applyWords({ changed, entry, locale }) {
 	for (const one of ['askLabel', 'staffLine']) {
 		const word = labelIn(entry, { locale, one })
 		if (word !== '') {
@@ -534,7 +535,7 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
 	}
-	applyWords(changed, entry, locale)
+	applyWords({ changed, entry, locale })
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
