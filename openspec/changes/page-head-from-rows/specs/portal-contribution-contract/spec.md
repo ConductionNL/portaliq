@@ -39,3 +39,20 @@ in part.
 - **THEN** the h1 reads "€ 1.340 per maand, alles betaald"
 - **WHEN** one invoice is still open
 - **THEN** the h1 reads "€ 1.340 per maand"
+
+### Requirement: A page head may fill its eyebrow from the visitor's own rows
+
+A page head with `rows` MAY carry a template under `filledEyebrow` (per language under
+`translations`, one template or a list of up to three), filled as `filledTitle` is. The server MUST
+keep it as it keeps the other templates. A filled eyebrow MUST replace the plain eyebrow, with
+`{organisationName}` filled as in the plain one; without one the plain eyebrow stays.
+
+#### Scenario: Board conduction/PtEnvironment, the environment's address
+- **GIVEN** Mijn Conduction's `stackiq:clientEnvironments` head with `filledEyebrow` "Omgeving · {host}", eyebrow "Omgeving · {organisationName}" and a row of stackiq clientEnvironments
+- **AND** the client's environment is at zuiddrecht.conduction.cloud
+- **WHEN** the client opens Omgeving
+- **THEN** the eyebrow reads "Omgeving · zuiddrecht.conduction.cloud"
+
+#### Scenario: No environment yet
+- **GIVEN** the same head and a client without an environment row
+- **THEN** the eyebrow reads "Omgeving · " followed by the client's organisation name

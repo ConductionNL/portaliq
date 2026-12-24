@@ -71,7 +71,7 @@ export function pageHeadFor(heads, entry, locale) {
 function filledWords(pick, rows) {
 	const own = headRows(rows)
 	const templates = {}
-	for (const key of ['filledTitle', 'filledLede']) {
+	for (const key of ['filledEyebrow', 'filledTitle', 'filledLede']) {
 		const alternatives = templateList(pick(key))
 		if (alternatives.length > 0) {
 			templates[key] = alternatives
@@ -285,7 +285,9 @@ function filledAlternative(template, record, { locale, last }) {
 }
 
 /**
- * The head's title and lede filled from the visitor's own rows: the first
+ * The head's eyebrow, title and lede filled from the visitor's own rows
+ * (an eyebrow naming the environment's address, board
+ * conduction/PtEnvironment 'Omgeving · zuiddrecht.conduction.cloud'): the first
  * row of each collection, an earlier collection winning a field both carry.
  * Each sentence of a template is filled whole or left out whole when a field
  * it names is empty; a template left without sentences gives ''.
@@ -293,7 +295,7 @@ function filledAlternative(template, record, { locale, last }) {
  * @param {{filledTitle?: Array<string>, filledLede?: Array<string>, rows?: Array<object>}|null} head The head as pageHeadFor gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of `head.rows`, in order.
  * @param {string} locale The page language.
- * @return {{title: string, lede: string}} The filled words, '' where nothing filled.
+ * @return {{title: string, lede: string, eyebrow?: string}} The filled words, '' where nothing filled.
  * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
  */
 export function filledHead(head, rowsPerCollection, locale) {
@@ -320,7 +322,13 @@ export function filledHead(head, rowsPerCollection, locale) {
 		}
 		return ''
 	}
-	return { title: fill(head?.filledTitle), lede: fill(head?.filledLede) }
+	// The eyebrow only for a head that carries one, so other heads keep
+	// their title and lede alone.
+	return {
+		title: fill(head?.filledTitle),
+		lede: fill(head?.filledLede),
+		...(head?.filledEyebrow ? { eyebrow: fill(head.filledEyebrow) } : {}),
+	}
 }
 
 /**

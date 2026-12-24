@@ -63,6 +63,7 @@
     "check:organisation-card": "node --test tests/organisation-card.spec.mjs",
     "check:vendored-font-urls": "node --test tests/vendored-font-urls.spec.mjs",
     "check:record-head": "node --test tests/record-head.spec.mjs",
+    "check:page-head-filled-eyebrow": "node --test tests/page-head-filled-eyebrow.spec.mjs",
     "check:hero-centred": "node --test tests/hero-centred.spec.mjs",
     "check:link-list-facts": "node --test tests/link-list-facts.spec.mjs",
     "check:link-list-index": "node --test tests/link-list-index.spec.mjs",
