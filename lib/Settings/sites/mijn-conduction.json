@@ -88,6 +88,7 @@
 				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
 				"filledLede": "Nextcloud {nextcloudVersion} met de apps van Conduction. Gehost in Nederland, door {hostingParty}.",
 				"rows": [{"app": "stackiq", "collection": "clientEnvironments"}],
+				"actions": [{"route": "/aanvragen", "label": "Vraag een app aan", "labels": {"en": "Ask for an app"}, "tone": "secondary", "icon": "Plus"}],
 				"translations": {
 					"en": {
 						"eyebrow": "Environment · {organisationName}",

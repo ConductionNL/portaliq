@@ -52,3 +52,17 @@ test('a sentence whose field is empty is left out, and no environment leaves the
 		'Je Nextcloud met de apps van Conduction. Gehost in Nederland.',
 	)
 })
+
+test('the environment head offers asking for an app, as the board draws it', () => {
+	const head = pageHeadFor(heads, entry, 'nl')
+	assert.deepEqual(head.actions, [
+		{
+			action: '',
+			route: '/aanvragen',
+			label: 'Vraag een app aan',
+			tone: 'secondary',
+			icon: 'Plus',
+		},
+	])
+	assert.equal(pageHeadFor(heads, entry, 'en').actions[0].label, 'Ask for an app')
+})
