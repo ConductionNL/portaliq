@@ -507,6 +507,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'guestAction#act', 'url' => '/portal/api/guest/{appId}/{actionId}', 'verb' => 'POST'],
         ['name' => 'portalAccountSelf#updateDetails', 'url' => '/portal/api/identity/details', 'verb' => 'PATCH'],
         ['name' => 'portalAccountSelf#details', 'url' => '/portal/api/identity/details', 'verb' => 'GET'],
+        ['name' => 'portalAccountSecurity#security', 'url' => '/portal/api/identity/security', 'verb' => 'GET'],
         // The client administrator changes a role in, or withdraws access from, their own team (client-organisation-users REQ-COU-004).
         // Actor and organisation from the bearer only.
         ['name' => 'clientTeam#list', 'url' => '/portal/api/team', 'verb' => 'GET'],
