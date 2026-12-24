@@ -30,7 +30,7 @@ const running = {
 	poolId: 'SK-2026-014',
 	description: 'Strippenkaart 40 uur',
 	purchasedHours: 40,
-	openingBalanceHours: 14.5,
+	remainingHours: 14.5,
 	periodStart: '2026-09-01',
 	periodEnd: '2027-09-01',
 }
@@ -74,7 +74,7 @@ test('running cards come first, then the soonest end; a card without hours bough
 	const cards = prepaidCards(
 		[
 			{ ...running, id: 'late', periodEnd: '2028-01-01' },
-			{ ...running, id: 'used', openingBalanceHours: 0 },
+			{ ...running, id: 'used', remainingHours: 0 },
 			{ ...running, id: 'soon', periodEnd: '2027-02-01' },
 			{ ...running, id: 'none', purchasedHours: null },
 			null,
@@ -101,6 +101,21 @@ test('a placement may name other fields, and hours left never exceed hours bough
 	assert.equal(card.term, '')
 	assert.equal(prepaidCards(null, en).length, 0)
 	assert.equal(hoursText(2.25, 'nl'), '2,25')
+})
+
+test('hours left are the live balance; without it the opening balance is read', () => {
+	const [live] = prepaidCards([{ ...running, openingBalanceHours: 30 }], en, {
+		locale: 'en',
+		now: NOW,
+	})
+	assert.equal(live.figure, '14.5 hours left of 40')
+	const { remainingHours, ...older } = running
+	assert.equal(remainingHours, 14.5)
+	const [fallback] = prepaidCards([{ ...older, openingBalanceHours: 30 }], en, {
+		locale: 'en',
+		now: NOW,
+	})
+	assert.equal(fallback.figure, '30 hours left of 40')
 })
 
 test('every word the block says is in all four languages', () => {

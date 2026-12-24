@@ -12,12 +12,17 @@
 
 import { dateLocale, longDate, toDate } from '../../components/mijn/dates.js'
 
-/** The fields a placement may rename, with the names shillinq's myStripCards uses. */
+/**
+ * The fields a placement may rename, with the names shillinq's myStripCards uses.
+ * Hours left is the pool's live balance (`remainingHours`); a row without it
+ * (shillinq before that field) falls back to the imported opening balance.
+ */
 export const DEFAULT_FIELDS = Object.freeze({
 	numberField: 'poolId',
 	titleField: 'description',
 	boughtField: 'purchasedHours',
-	leftField: 'openingBalanceHours',
+	leftField: 'remainingHours',
+	leftFallbackField: 'openingBalanceHours',
 	startField: 'periodStart',
 	endField: 'periodEnd',
 })
@@ -160,7 +165,9 @@ function card(row, index, { tr, locale, now, fields }) {
 	if (bought === null || bought <= 0) {
 		return null
 	}
-	const leftRaw = hours(valueOf(row, fields.leftField))
+	const leftRaw =
+		hours(valueOf(row, fields.leftField))
+		?? hours(valueOf(row, fields.leftFallbackField))
 	const left = Math.min(bought, leftRaw === null ? bought : leftRaw)
 	const end = String(valueOf(row, fields.endField) ?? '')
 	const state = poolState(left, end, now)
