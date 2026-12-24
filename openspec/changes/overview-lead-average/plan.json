@@ -7,7 +7,7 @@
 		{ "id": "1.2", "title": "PortalOverview lead and leads", "done": true },
 		{ "id": "1.3", "title": "lead.js average sentence and blockLead", "done": true },
 		{ "id": "1.4", "title": "ContributionPage block lead", "done": true },
-		{ "id": "1.5", "title": "Register 0.240.0", "done": true },
+		{ "id": "1.5", "title": "Register 0.241.0", "done": true },
 		{ "id": "1.6", "title": "mijn-conduction Open tickets lead", "done": true },
 		{ "id": "2.1", "title": "Signed-in render of PtHome", "done": false }
 	]

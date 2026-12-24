@@ -25,7 +25,7 @@ overview. The side-column note on the tickets page already computes it
   collection's.
 - mijn-conduction's "Open tickets" card leads with "3 open. 1 wacht op jou.
   Reactietijd deze maand: 1u 40." (and in English).
-- Register 0.240.0, portal schema 0.123.0: `lead` and `leads` on an overview
+- Register 0.241.0, portal schema 0.124.0: `lead` and `leads` on an overview
   item. Additive.
 
 ## Impact
