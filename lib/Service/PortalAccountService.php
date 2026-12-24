@@ -329,7 +329,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			return false;
 		}
 
-		$data = (new AccountClaimsWrite())->data(account: $account, appId: $appId, values: $values);
+		$data = (new AccountClaimsWrite(appId: $appId, values: $values))->data(account: $account);
 		if ($data === null) {
 			return true;
 		}

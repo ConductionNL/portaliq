@@ -34,28 +34,38 @@ namespace OCA\Portaliq\Service\Identity;
 class AccountClaimsWrite
 {
 	/**
-	 * The data to write for the claims of one app, or null when nothing changes.
+	 * The claims of one app to write.
 	 *
-	 * @param array<string, mixed>       $account The account.
-	 * @param string                     $appId   The claim namespace.
-	 * @param array<string, string|null> $values  The claims, by name; null removes one.
+	 * @param string                     $appId  The claim namespace.
+	 * @param array<string, string|null> $values The claims, by name; null removes one.
+	 */
+	public function __construct(
+		private readonly string $appId,
+		private readonly array $values,
+	) {
+	}//end __construct()
+
+	/**
+	 * The data to write on the account, or null when nothing changes.
+	 *
+	 * @param array<string, mixed> $account The account.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
 	 */
-	public function data(array $account, string $appId, array $values): ?array {
+	public function data(array $account): ?array {
 		$claims    = (array)($account['claims'] ?? []);
-		$appClaims = (array)($claims[$appId] ?? []);
-		$next      = $this->nextClaims(claims: $appClaims, values: $values);
-		$data      = $this->organisationChange(account: $account, values: $values);
+		$appClaims = (array)($claims[$this->appId] ?? []);
+		$next      = $this->nextClaims(claims: $appClaims);
+		$data      = $this->organisationChange(account: $account);
 		if ($next === $appClaims && $data === []) {
 			return null;
 		}
 
-		$claims[$appId] = $next;
+		$claims[$this->appId] = $next;
 		if ($next === []) {
-			unset($claims[$appId]);
+			unset($claims[$this->appId]);
 		}
 
 		$data['claims'] = $claims;
@@ -65,13 +75,12 @@ class AccountClaimsWrite
 	/**
 	 * The app's claims with the values applied; an empty value removes a claim.
 	 *
-	 * @param array<string, mixed>       $claims The app's claims now.
-	 * @param array<string, string|null> $values The claims to set.
+	 * @param array<string, mixed> $claims The app's claims now.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function nextClaims(array $claims, array $values): array {
-		foreach ($values as $name => $value) {
+	private function nextClaims(array $claims): array {
+		foreach ($this->values as $name => $value) {
 			if ($value === null || $value === '') {
 				unset($claims[$name]);
 				continue;
@@ -87,17 +96,16 @@ class AccountClaimsWrite
 	 * The account's own `clientOrganisation` when the values name one that
 	 * differs from it, else nothing.
 	 *
-	 * @param array<string, mixed>       $account The account.
-	 * @param array<string, string|null> $values  The claim values.
+	 * @param array<string, mixed> $account The account.
 	 *
 	 * @return array<string, string>
 	 */
-	private function organisationChange(array $account, array $values): array {
-		if (array_key_exists('clientOrganisation', $values) === false) {
+	private function organisationChange(array $account): array {
+		if (array_key_exists('clientOrganisation', $this->values) === false) {
 			return [];
 		}
 
-		$organisation = (string)($values['clientOrganisation'] ?? '');
+		$organisation = (string)($this->values['clientOrganisation'] ?? '');
 		if ($organisation === (string)($account['clientOrganisation'] ?? '')) {
 			return [];
 		}
