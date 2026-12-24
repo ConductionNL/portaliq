@@ -91,17 +91,25 @@ class PortalOrganisationCard {
 			return [];
 		}
 
-		$placement = '';
-		if (($card['placement'] ?? '') === 'aside') {
-			$placement = 'aside';
-		}
+		return $this->parts(card: $card, title: $title, rows: $rows);
+	}//end project()
 
+	/**
+	 * The card's parts that are set, in the order the site has always read.
+	 *
+	 * @param array<string, mixed>      $card  The portal's `organisationCard`.
+	 * @param string                    $title The card's title.
+	 * @param array<int, array<string, mixed>> $rows  The card's rows.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parts(array $card, string $title, array $rows): array {
 		// Only the parts that are set, in the order the site has always read.
 		return array_filter(
 			[
 				'title'     => $title,
 				'titles'    => $this->siteText->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
-				'placement' => $placement,
+				'placement' => $this->placement(card: $card),
 				'intro'     => $this->siteText->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
 				'intros'    => $this->siteText->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
 				'link'      => $this->siteText->link(link: ($card['link'] ?? null)),
@@ -111,7 +119,22 @@ class PortalOrganisationCard {
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
-	}//end project()
+	}//end parts()
+
+	/**
+	 * `aside` when the card sits in the side column, else empty.
+	 *
+	 * @param array<string, mixed> $card The portal's `organisationCard`.
+	 *
+	 * @return string
+	 */
+	private function placement(array $card): string {
+		if (($card['placement'] ?? '') === 'aside') {
+			return 'aside';
+		}
+
+		return '';
+	}//end placement()
 
 	/**
 	 * The rows with a label and a claim name, at most {@see self::MAX_ROWS}.
@@ -131,21 +154,9 @@ class PortalOrganisationCard {
 				continue;
 			}
 
-			$label = $this->siteText->text(value: ($row['label'] ?? ''), length: self::LABEL_LENGTH);
-			$fact  = $this->siteText->text(value: ($row['fact'] ?? ''), length: 64);
-			if ($label === '' || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $fact) !== 1) {
+			$one = $this->row(row: $row);
+			if ($one === null) {
 				continue;
-			}
-
-			$one    = ['label' => $label, 'fact' => $fact];
-			$labels = $this->siteText->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH);
-			if ($labels !== []) {
-				$one['labels'] = $labels;
-			}
-
-			$change = $this->siteText->link(link: ($row['change'] ?? null));
-			if ($change !== []) {
-				$one['change'] = $change;
 			}
 
 			$out[] = $one;
@@ -156,4 +167,32 @@ class PortalOrganisationCard {
 
 		return $out;
 	}//end rows()
+
+	/**
+	 * One row: its label, claim name, per-language labels and change link, or null when it has no valid label and claim.
+	 *
+	 * @param array<string, mixed> $row The authored row.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function row(array $row): ?array {
+		$label = $this->siteText->text(value: ($row['label'] ?? ''), length: self::LABEL_LENGTH);
+		$fact  = $this->siteText->text(value: ($row['fact'] ?? ''), length: 64);
+		if ($label === '' || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $fact) !== 1) {
+			return null;
+		}
+
+		$one    = ['label' => $label, 'fact' => $fact];
+		$labels = $this->siteText->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH);
+		if ($labels !== []) {
+			$one['labels'] = $labels;
+		}
+
+		$change = $this->siteText->link(link: ($row['change'] ?? null));
+		if ($change !== []) {
+			$one['change'] = $change;
+		}
+
+		return $one;
+	}//end row()
 }//end class
