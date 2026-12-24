@@ -29,3 +29,7 @@
   the signed-in data only to a link list with a counting link. mijn-conduction's 'Mappen' cards on
   the three Documenten pages (nl, en) count contracts, invoices and both (REQ-CDO-007, board
   conduction/PtDocuments). Unit tested in `tests/link-list-side-menu.spec.mjs`.
+- [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
+  `myBilling`: term in days after the invoice date; purchase order and contract number from the
+  newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
+  (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
