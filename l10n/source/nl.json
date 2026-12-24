@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Beside it": "Ernaast",
+        "The public live site widget the empty inbox places beside its card (`widgetKey`, `nl` and a capital, with its plain `props`), such as nlOwnPeople for who reads the message (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Another key draws nothing.": "Het openbare live sitewidget dat de lege inbox naast zijn kaart plaatst (`widgetKey`, `nl` en een hoofdletter, met zijn eigen `props`), zoals nlOwnPeople voor wie het bericht leest (board conduction/PtMessagesEmpty 'Wie leest je bericht'). Een andere sleutel toont niets.",
+        "The public site widget key.": "De sleutel van het openbare sitewidget.",
+        "The widget's own fields.": "De eigen velden van het widget.",
         "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.": "Een tweede bron waaraan het cijfer wordt gemeten, zoals het gecontracteerde aantal gebruikers of de opslag: app, collection, field (verplicht), en optioneel aggregate, format (bytes) en where, gelezen als een veldcijfer. De waarde vult {against} en wat overblijft (nooit onder nul) vult {left} in noteFrom, allebei in het eigen formaat, en een staatregel met share vergelijkt het getal van het cijfer als percentage ervan.",
         "Fold the matching rows: mean or sum.": "Vat de passende rijen samen: mean of sum.",
         "Keep only rows whose field is one of the in values.": "Houd alleen rijen waarvan het veld een van de in-waarden is.",
