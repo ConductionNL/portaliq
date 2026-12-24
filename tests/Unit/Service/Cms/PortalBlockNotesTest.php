@@ -539,6 +539,43 @@ class PortalBlockNotesTest extends TestCase {
 
 
 	/**
+	 * Mijn Conduction's access details carry the same side column (board
+	 * conduction/PtCredentials), with Conduction named as who sees the log and
+	 * the roles changed under Team.
+	 *
+	 * @return void
+	 */
+	public function testMijnConductionPutsTheCredentialsSideColumnBesideTheList(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-conduction.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+			)
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $notes);
+		foreach ($notes as $note) {
+			$this->assertSame(
+				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
+				actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+			);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
+		$this->assertStringContainsString(needle: 'Wat Conduction ziet', haystack: $notes[0]['text']);
+		$this->assertStringContainsString(needle: '(/team)', haystack: $notes[1]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+		$this->assertSame(
+			expected: 'Omgeving · {organisationName}',
+			actual: $file['portal']['pageHeads']['keepiq:credentialHandovers']['eyebrow'],
+		);
+	}//end testMijnConductionPutsTheCredentialsSideColumnBesideTheList()
+
+
+	/**
 	 * A side-column note may draw a live widget (board commonground/PtTickets
 	 * "Storingen en onderhoud"): a public key and plain props are kept, a
 	 * note with only a widget stands, anything else in it is dropped.
