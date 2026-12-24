@@ -10,9 +10,11 @@
  *
  * The match is the account's own e-mail address, and only when that address
  * was verified out of band: an address the person typed themselves never
- * links them to a client. Exactly one contact must carry the address and
- * name a client; anything else removes the client claims, so an account whose
- * contact left or moved never keeps reading the old client's data.
+ * links them to a client. A contact must carry the address and name a
+ * client; otherwise the client claims are removed, so an account whose
+ * contact left or moved never keeps reading the old client's data. A person
+ * at several clients links through the one they chose
+ * (client-organisation-switch).
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Identity
@@ -49,6 +51,18 @@ class ClientContactLink {
 	 * The claims this link writes, all in the configured app's namespace.
 	 */
 	public const CLAIMS = ['contactId', 'clientId', 'clientOrganisation', 'organisationName', 'clientSince'];
+
+	/**
+	 * The claim that holds the client a person at several clients chose; the
+	 * link writes it never, only the organisation switch does.
+	 */
+	public const CHOSEN_CLAIM = 'chosenClientId';
+
+	/**
+	 * The most contacts read for one address: a person is rarely the contact
+	 * of more organisations than this.
+	 */
+	public const MAX_CONTACTS = 20;
 
 	/**
 	 * Constructor.
@@ -125,7 +139,7 @@ class ClientContactLink {
 			return $none;
 		}
 
-		$client = self::reference(value: ($contact[$config->clientField] ?? null));
+		$client = (new ClientContactChoice(clientField: $config->clientField))->clientOf(contact: $contact);
 		$id     = $this->idOf(row: $contact);
 		if ($client === '' || $id === '') {
 			$reason = 'the contact has no id';
@@ -146,7 +160,10 @@ class ClientContactLink {
 	}//end claimsFor()
 
 	/**
-	 * The one contact whose address is the account's verified address, or null.
+	 * The contact to link through: of the contacts whose address is the
+	 * account's verified address, the one of the client the person chose,
+	 * else of the client the account reads now, else the first by client id;
+	 * null when none carries it.
 	 *
 	 * @param ClientLinkConfig     $config  Where the contacts live.
 	 * @param array<string, mixed> $account The account.
@@ -154,49 +171,113 @@ class ClientContactLink {
 	 * @return array<string, mixed>|null
 	 */
 	private function contactOf(ClientLinkConfig $config, array $account): ?array {
+		$matches = $this->matchingContacts(config: $config, account: $account);
+		if ($matches === []) {
+			return null;
+		}
+
+		// The chosen client first, then the one the account reads now, so a
+		// second client adding the person's address never moves them.
+		$claims = (array)(((array)($account['claims'] ?? []))[$config->app] ?? []);
+
+		return (new ClientContactChoice(clientField: $config->clientField))->pick(
+			matches: $matches,
+			preferred: [(string)($claims[self::CHOSEN_CLAIM] ?? ''), (string)($claims['clientId'] ?? '')]
+		);
+	}//end contactOf()
+
+	/**
+	 * Every contact whose address is the account's verified address; [] when
+	 * the address is not verified, none carries it or the read fails.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-links-through-the-organisation-they-chose-req-csw-001
+	 */
+	public function matchingContacts(ClientLinkConfig $config, array $account): array {
+		if ($this->verifiedEmail(config: $config, account: $account) === '') {
+			return [];
+		}
+
+		$matches = $this->contactsCarrying(config: $config, account: $account);
+		if ($matches === []) {
+			$this->noLink(reason: 'no contact carries the address', config: $config);
+		}
+
+		if (count($matches) >= self::MAX_CONTACTS) {
+			$this->logger->info('Portaliq read the most contacts for one address; more organisations may exist', ['max' => self::MAX_CONTACTS]);
+		}
+
+		return $matches;
+	}//end matchingContacts()
+
+	/**
+	 * The account's address when it is verified, else '' (and the step logged).
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live, for the log.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return string
+	 */
+	private function verifiedEmail(ClientLinkConfig $config, array $account): string {
 		$email = trim((string)($account['email'] ?? ''));
-		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
-			$reason = 'the account address is not verified';
-			if ($email === '') {
-				$reason = 'the account has no address';
-			}
-
-			$this->noLink(reason: $reason, config: $config);
-			return null;
+		if ($email !== '' && ($account['verifiedEmail'] ?? false) === true) {
+			return $email;
 		}
 
-		try {
-			$rows = $this->reader->readCollection(
-				register: $config->register,
-				schema: $config->contactSchema,
-				scopeField: $config->emailField,
-				subjectRef: $email,
-				organisation: (string)($account['organisation'] ?? ''),
-				limit: 3
-			);
-		} catch (Throwable $failure) {
-			$this->logger->warning('Portaliq could not read the contact persons', ['exception' => $failure]);
-			return null;
+		$reason = 'the account address is not verified';
+		if ($email === '') {
+			$reason = 'the account has no address';
 		}
 
-		$matches = array_values(array_filter(
-			$rows,
+		$this->noLink(reason: $reason, config: $config);
+		return '';
+	}//end verifiedEmail()
+
+	/**
+	 * The contacts whose address equals the account's, case-insensitively.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function contactsCarrying(ClientLinkConfig $config, array $account): array {
+		$email = trim((string)($account['email'] ?? ''));
+
+		return array_values(array_filter(
+			$this->contactRows(config: $config, account: $account),
 			static fn (mixed $row): bool => is_array($row) === true
 				&& strcasecmp(trim((string)($row[$config->emailField] ?? '')), $email) === 0
 		));
+	}//end contactsCarrying()
 
-		if (count($matches) !== 1) {
-			$reason = 'more than one contact carries the address';
-			if ($matches === []) {
-				$reason = 'no contact carries the address';
-			}
-
-			$this->noLink(reason: $reason, config: $config);
-			return null;
+	/**
+	 * The contact rows scoped to the account's address, or [] when the read fails.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function contactRows(ClientLinkConfig $config, array $account): array {
+		try {
+			return $this->reader->readCollection(
+				register: $config->register,
+				schema: $config->contactSchema,
+				scopeField: $config->emailField,
+				subjectRef: trim((string)($account['email'] ?? '')),
+				organisation: (string)($account['organisation'] ?? ''),
+				limit: self::MAX_CONTACTS
+			);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq could not read the contact persons', ['exception' => $failure]);
+			return [];
 		}
-
-		return $matches[0];
-	}//end contactOf()
+	}//end contactRows()
 
 	/**
 	 * Record why an account links to no client. Every step of the link fails
@@ -222,8 +303,10 @@ class ClientContactLink {
 	 * @param string           $client The client's id.
 	 *
 	 * @return array{organisationName: string|null, clientSince: string|null}
+	 *
+	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
-	private function clientClaims(ClientLinkConfig $config, string $client): array {
+	public function clientClaims(ClientLinkConfig $config, string $client): array {
 		$row = $this->clientRow(config: $config, client: $client);
 
 		return [
@@ -309,23 +392,4 @@ class ClientContactLink {
 
 		return '';
 	}//end idOf()
-
-	/**
-	 * The id a relation field holds: a plain id, or an object with one.
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
 }//end class
