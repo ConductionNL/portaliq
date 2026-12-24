@@ -464,6 +464,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
 		// 0.245.0 (portal 0.127.0): a messages blockLayout entry's `staffLine`/`staffLines`, the line beside the name of a message the organisation wrote (board conduction/PtTicket 'Conduction support'). Additive; past the open claims up to 0.244.0.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['staffLine']['type']);
+		// 0.240.0 (portal 0.123.0): `inboxSplit.tabs` may name `archived` and `tabNames.archived` its word, the tab of the messages a resident archived (board conduction/PtMessages Gearchiveerd). Additive; past main's 0.239.0 (inbox-empty-state).
+		$this->assertContains(needle: 'archived', haystack: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabNames']['properties']['archived']['type']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
@@ -615,7 +618,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.203.0 (portal 0.91.0): `previewAccounts`, the accounts a page editor may preview a Mijn page as (mijn-pages-on-grid REQ-MPG-009). Additive; empty offers the example residents only.
 		$this->assertSame(expected: ['account'], actual: self::$register['components']['schemas']['portal']['properties']['previewAccounts']['items']['required']);
 		// 0.206.0 (portal 0.92.0): `inboxSplit`'s list head, tabs, record filters and open-message layout (inbox-split-record-filters, board frankendesk/PtMessages). Additive.
-		$this->assertSame(expected: ['all', 'unread', 'files'], actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum']);
+		$this->assertSame(expected: ['all', 'unread', 'files'], actual: array_slice(self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum'], 0, 3));
 		// 0.209.0 (portal 0.93.0): a record head's `back` and a citizenCase block's `withdraw`, each dropping a button the
 		// portal words elsewhere (board rijkshuisstijl/PtCase). Additive; without them both buttons stand, as before.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['back']['type']);

@@ -4896,7 +4896,9 @@ OC.L10N.register(
         "Staff line": "Regel bij medewerkers",
         "The line beside the name of a message the organisation wrote that names no organisation of its own (messages block); per language in `staffLines`.": "De regel naast de naam van een bericht dat de organisatie schreef en dat zelf geen organisatie noemt (berichtenblok); per taal in `staffLines`.",
         "Staff lines": "Regels bij medewerkers per taal",
-        "`staffLine` per language, keyed by language code.": "`staffLine` per taal, met de taalcode als sleutel."
+        "`staffLine` per language, keyed by language code.": "`staffLine` per taal, met de taalcode als sleutel.",
+        "Archived for the tab names of the portal.": "Gearchiveerd voor de tabnamen van het portaal.",
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd)."
     },
     "nplurals=2; plural=(n != 1);"
 )
