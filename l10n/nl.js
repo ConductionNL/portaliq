@@ -1,6 +1,18 @@
 OC.L10N.register(
     "portaliq",
     {
+        "An SVG path on a 24 px grid for the mark above the sentence.": "Een SVG-pad op een raster van 24 px voor het teken boven de zin.",
+        "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.": "Hoogstens twee knoppen, elk een label en een route binnen de site; de eerste, of de knop die als primary is gemarkeerd, is de hoofdknop.",
+        "Empty inbox": "Lege inbox",
+        "Line per language": "Regel per taal",
+        "Line under it": "Regel eronder",
+        "Mark": "Teken",
+        "Sentence per language": "Zin per taal",
+        "The line under the sentence per language tag.": "De regel onder de zin per taalcode.",
+        "The line under the sentence.": "De regel onder de zin.",
+        "The sentence an empty inbox shows.": "De zin die een lege inbox toont.",
+        "The sentence per language tag.": "De zin per taalcode.",
+        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "Wat de inbox toont zolang er geen bericht in staat (bord conduction/PtMessagesEmpty): title de zin, lede de regel eronder, iconPath een SVG-pad voor het teken, actions hoogstens twee knoppen zoals greetingActions ({label, route, labels?, primary?}). titles en ledes bevatten de teksten per taal. Zonder title houdt de inbox zijn gewone regel.",
         "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.": "Een tweede bron waartegen het cijfer wordt afgezet, zoals de gecontracteerde plaatsen of opslag: app, collection, field (verplicht), en optioneel aggregate, format (bytes) en where, gelezen als een veldcijfer. De waarde vult {against} en wat overblijft (nooit onder nul) vult {left} in noteFrom, allebei in het eigen formaat, en een statusregel met share vergelijkt het getal van het cijfer als percentage ervan.",
         "Fold the matching rows: mean or sum.": "Vat de passende rijen samen: mean of sum.",
         "Keep only rows whose field is one of the in values.": "Houd alleen rijen waarvan field een van de in-waarden is.",
@@ -4880,19 +4892,7 @@ OC.L10N.register(
         "For an open column: the word every row draws.": "Voor een open-kolom: het woord dat elke rij tekent.",
         "For an open column: the word per language code.": "Voor een open-kolom: het woord per taalcode.",
         "Ask form": "Antwoordformulier",
-        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent.",
-        "An SVG path on a 24 px grid for the mark above the sentence.": "Een SVG-pad op een raster van 24 px voor het teken boven de zin.",
-        "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.": "Hoogstens twee knoppen, elk een label en een route binnen de site; de eerste, of de knop die als primary is gemarkeerd, is de hoofdknop.",
-        "Empty inbox": "Lege inbox",
-        "Line per language": "Regel per taal",
-        "Line under it": "Regel eronder",
-        "Mark": "Teken",
-        "Sentence per language": "Zin per taal",
-        "The line under the sentence per language tag.": "De regel onder de zin per taalcode.",
-        "The line under the sentence.": "De regel onder de zin.",
-        "The sentence an empty inbox shows.": "De zin die een lege inbox toont.",
-        "The sentence per language tag.": "De zin per taalcode.",
-        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "Wat de inbox toont zolang er geen bericht in staat (bord conduction/PtMessagesEmpty): title de zin, lede de regel eronder, iconPath een SVG-pad voor het teken, actions hoogstens twee knoppen zoals greetingActions ({label, route, labels?, primary?}). titles en ledes bevatten de teksten per taal. Zonder title houdt de inbox zijn gewone regel."
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent."
     },
     "nplurals=2; plural=(n != 1);"
 )
