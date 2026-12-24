@@ -88,24 +88,39 @@ class OwnRecordExtras {
 
 		$family = [];
 		foreach ((array)($answer['results'] ?? []) as $row) {
-			if (is_array($row) === false || trim((string)($row['name'] ?? '')) === '') {
-				continue;
+			$member = self::member(row: $row);
+			if ($member !== null) {
+				$family[] = $member;
 			}
-
-			$year = null;
-			if (is_int($row['birthYear'] ?? null) === true) {
-				$year = $row['birthYear'];
-			}
-
-			$family[] = [
-				'name'      => trim((string)$row['name']),
-				'relation'  => (string)($row['relation'] ?? ''),
-				'birthYear' => $year,
-			];
 		}
 
 		return $family;
 	}//end family()
+
+	/**
+	 * One relation of the provider's answer: its name, relation and birth year;
+	 * null for a row without a name.
+	 *
+	 * @param mixed $row One row of the provider's results.
+	 *
+	 * @return array{name: string, relation: string, birthYear: int|null}|null
+	 */
+	private static function member(mixed $row): ?array {
+		if (is_array($row) === false || trim((string)($row['name'] ?? '')) === '') {
+			return null;
+		}
+
+		$year = null;
+		if (is_int($row['birthYear'] ?? null) === true) {
+			$year = $row['birthYear'];
+		}
+
+		return [
+			'name'      => trim((string)$row['name']),
+			'relation'  => (string)($row['relation'] ?? ''),
+			'birthYear' => $year,
+		];
+	}//end member()
 
 	/**
 	 * The contact details of the resident's own account: the e-mail address
