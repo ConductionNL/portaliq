@@ -286,6 +286,18 @@ export function sizeWord(size, { spelled, locale }) {
 }
 
 /**
+ * The placeholder a size rule fills: `asOne` for a list of one item when the
+ * rule names it, else `as`.
+ *
+ * @param {{as: string, asOne?: string}} rule The size rule.
+ * @param {number} size The number of items in the list.
+ * @return {string} The placeholder.
+ */
+function sizePlaceholder(rule, size) {
+	return size === 1 && rule.asOne ? rule.asOne : rule.as
+}
+
+/**
  * The sizes one source's `sizes` rules set from its first own row: per rule
  * the number of items in its list field, under its field `as`; a list of one
  * item goes under `asOne` instead when the rule names it, so the sentence can
@@ -300,8 +312,10 @@ function rowSizeWords(rules, { first, locale }) {
 	for (const rule of rules) {
 		const list = first[rule.field]
 		if (Array.isArray(list) && list.length > 0) {
-			const as = list.length === 1 && rule.asOne ? rule.asOne : rule.as
-			out[as] = sizeWord(list.length, { spelled: rule.spelled, locale })
+			out[sizePlaceholder(rule, list.length)] = sizeWord(list.length, {
+				spelled: rule.spelled,
+				locale,
+			})
 		}
 	}
 	return out
