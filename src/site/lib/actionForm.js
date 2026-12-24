@@ -184,6 +184,15 @@ function withText(option, description) {
 	return description === '' ? option : { ...option, description }
 }
 
+/** The words a form field may carry, each also per language under its plural key. */
+const FIELD_WORD_KEYS = [
+	'label',
+	'help',
+	'fallbackHelp',
+	'placeholder',
+	'otherLabel',
+]
+
 /**
  * The words of a raw field in the page language: its label, help and so on.
  *
@@ -193,7 +202,7 @@ function withText(option, description) {
  */
 function fieldWords(raw, locale) {
 	const out = {}
-	for (const one of ['label', 'help', 'placeholder', 'otherLabel']) {
+	for (const one of FIELD_WORD_KEYS) {
 		const words = wordsIn(raw, { locale, one })
 		if (words !== '') {
 			out[one] = words
@@ -207,7 +216,7 @@ function fieldWords(raw, locale) {
  *
  * @param {unknown} raw The stored field.
  * @param {string} locale The page language.
- * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ * @return {object|null} `{label?, help?, fallbackHelp?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
  */
 function fieldIn(raw, locale) {
 	if (!isObj(raw)) {
