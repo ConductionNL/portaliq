@@ -75,6 +75,7 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertSame('AANVRAAG-ABC12345', $call['mapping']['fixed']['externalReference']);
 		$this->assertArrayNotHasKey('statements', $call['mapping']['fixed']);
 		$this->assertSame('gemeente-x/bezwaar', $call['scope']);
+		$this->assertSame('k', $call['idempotencyKey']);
 		// The only writer is OpenRegister's submit service: one call, nothing else.
 		$this->assertCount(1, $fake->calls);
 	}//end testASubmitSendsTheMappedAnswersAndTheServerValuesAndWritesNothingInPortaliq()
