@@ -3590,7 +3590,9 @@
 									},
 									"title": "title",
 									"meta": "contractNumber",
+									"amount": "valuePerInterval",
 									"date": "startDate",
+									"until": "endDate",
 									"status": "status",
 									"statuses": {
 										"active": {
@@ -3836,7 +3838,9 @@
 									},
 									"title": "title",
 									"meta": "contractNumber",
+									"amount": "valuePerInterval",
 									"date": "startDate",
+									"until": "endDate",
 									"status": "status",
 									"statuses": {
 										"active": {

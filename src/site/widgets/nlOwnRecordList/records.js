@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -81,6 +81,7 @@ export function authoredSources(sources, locale = '') {
 			meta: fieldIn(entry.meta),
 			amount: fieldIn(entry.amount),
 			date: fieldIn(entry.date),
+			until: fieldIn(entry.until),
 			status: fieldIn(entry.status),
 			statuses: statusLabels(entry.statuses, language),
 			href: link ? link.href : '',
@@ -236,7 +237,7 @@ function recordEntry(source, key, row, index, locale) {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		date: dateText(dateValue, locale),
+		date: termText(dateText(dateValue, locale), untilText(source, row, locale)),
 		time: timeOf(dateValue),
 		href: source.href,
 		route: source.route,
@@ -295,6 +296,32 @@ function dateText(dateValue, locale) {
 	return typeof dateValue === 'string' && dateValue.trim() !== ''
 		? renderedFact(dateValue, 'date', locale)
 		: ''
+}
+
+/**
+ * The date cell of a row whose source names an end field: its term, start to
+ * end, as the board's contract list shows it ('1 jan 2026 – 31 dec 2026').
+ *
+ * @param {string} start The start date in words, '' when there is none.
+ * @param {string} end The end date in words, '' when there is none.
+ * @return {string} The start alone, the term, or '' when neither has words.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function termText(start, end) {
+	if (end === '') {
+		return start
+	}
+	return start === '' ? `– ${end}` : `${start} – ${end}`
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's end date in words, '' when the source has no end field or the row no end.
+ */
+function untilText(source, row, locale) {
+	return source.until ? dateText(row[source.until], locale) : ''
 }
 
 /**
