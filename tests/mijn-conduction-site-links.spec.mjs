@@ -137,9 +137,14 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 })
 
 test('each folder page lists exactly its own folder, in Dutch and English', () => {
-	for (const [route, app] of [
-		['/documenten/contracten', 'pipelinq'],
-		['/documenten/facturen', 'shillinq'],
+	// The contracts folder also lists the quotes waiting for a signature: a
+	// signed quote is the contract (contract-flow, 23 Dec 2026).
+	for (const [route, collections] of [
+		[
+			'/documenten/contracten',
+			['pipelinq:myQuotes', 'pipelinq:clientContracts'],
+		],
+		['/documenten/facturen', ['shillinq:salesInvoices']],
 	]) {
 		const pages = site.pages.filter((page) => page.route === route)
 		assert.deepEqual(pages.map((page) => page.locale).sort(), ['en', 'nl'])
@@ -147,10 +152,13 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 			const lists = page.body.widgets.filter(
 				(widget) => widget.widgetKey === 'nlOwnRecordList',
 			)
-			assert.equal(lists.length, 1)
 			assert.deepEqual(
-				lists[0].props.sources.map((source) => source.app),
-				[app],
+				lists.map((list) =>
+					list.props.sources
+						.map((source) => `${source.app}:${source.collection}`)
+						.join(','),
+				),
+				collections,
 			)
 			const folders = page.body.widgets.find(
 				(widget) => widget.widgetKey === 'nlLinkList',
