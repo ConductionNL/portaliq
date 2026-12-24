@@ -152,22 +152,34 @@ class FormRunDrafts implements FormRunDraftsInterface {
 		$step      = (string)($service->start(journeyId: $journey, submitter: $submitter)['step'] ?? '');
 		$runId     = $this->runIdOf(service: $service, journey: $journey, token: $run['token'], submitter: $submitter);
 
-		// A code that opens no run never becomes a run's credential: OpenRegister mints a fresh one.
-		$reference = $run['token'];
-		if ($runId === null) {
-			$reference = null;
-		}
-
 		return $service->save(
-			input: new JourneyStepInput(
-				journeyId: $journey,
-				stepId: $step,
-				answers: $run['answers'],
-				reference: $reference
-			),
+			input: $this->inputOf(run: $run + ['step' => $step, 'runId' => $runId]),
 			submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner)
 		);
 	}//end keep()
+
+	/**
+	 * The step input of a save.
+	 *
+	 * A code that opens no run never becomes a run's credential: OpenRegister mints a fresh one.
+	 *
+	 * @param array<string, mixed> $run The journey, step, answers, resume token and the run id found for it.
+	 *
+	 * @return JourneyStepInput
+	 */
+	private function inputOf(array $run): JourneyStepInput {
+		$reference = $run['token'];
+		if ($run['runId'] === null) {
+			$reference = null;
+		}
+
+		return new JourneyStepInput(
+			journeyId: $run['journey'],
+			stepId: $run['step'],
+			answers: $run['answers'],
+			reference: $reference
+		);
+	}//end inputOf()
 
 	/**
 	 * The successful save's answer: the dates, and the resume code when one was minted.
