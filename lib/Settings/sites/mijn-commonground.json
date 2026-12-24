@@ -1467,6 +1467,34 @@
 				"hidden": true
 			},
 			{
+				"type": "messages",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"display": "conversation",
+				"askOpen": true,
+				"oldestFirst": true,
+				"askLabel": "Je antwoord",
+				"askLabels": {
+					"en": "Your reply"
+				},
+				"askForm": {
+					"fields": {
+						"description": {
+							"placeholder": "Schrijf je antwoord.",
+							"placeholders": {
+								"en": "Write your reply."
+							},
+							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"helps": {
+								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
+							}
+						}
+					}
+				},
+				"place": "main"
+			},
+			{
 				"type": "collection",
 				"collection": "clientRequests",
 				"app": "pipelinq",
@@ -1670,6 +1698,14 @@
 				},
 				"apartFields": [
 					"relations"
+				],
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt",
+					"description",
+					"customerMessage"
 				]
 			},
 			{
