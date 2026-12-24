@@ -317,7 +317,23 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 			return null;
 		}
 
-		$domains = $this->domains(portal: $portal);
+		[$domains, $result, $changed] = $this->recheckedDomains(domains: $this->domains(portal: $portal));
+		if ($changed === true && $this->save(portal: $portal, domains: $domains) === false) {
+			return null;
+		}
+
+		return $result;
+	}//end reverify()
+
+	/**
+	 * Re-check every domain that was verified through its record.
+	 *
+	 * @param array<int, array<string, mixed>> $domains The portal's domain entries.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, string>>, 2: bool} The entries,
+	 *                                                                    what was found, whether anything changed.
+	 */
+	private function recheckedDomains(array $domains): array {
 		$result  = ['unbound' => [], 'missing' => []];
 		$changed = false;
 		foreach ($domains as $i => $domain) {
@@ -333,12 +349,8 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 			$changed = ($changed === true || $domains[$i] !== $domain);
 		}
 
-		if ($changed === true && $this->save(portal: $portal, domains: $domains) === false) {
-			return null;
-		}
-
-		return $result;
-	}//end reverify()
+		return [$domains, $result, $changed];
+	}//end recheckedDomains()
 
 	/**
 	 * One verified domain after a re-check, and what the re-check found.
