@@ -208,6 +208,46 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 	}//end testALineFieldKeepsItsColumnsAndTotals()
 
 	/**
+	 * A column keeps its word for a line without a value; an empty or
+	 * non-text one goes, and a total never carries one.
+	 *
+	 * @return void
+	 */
+	public function testALineColumnKeepsItsEmptyText(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'apps' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'updateVersion', 'label' => 'Beschikbaar', 'emptyText' => 'geen'],
+							['field' => 'usage', 'emptyText' => ''],
+							['field' => 'name', 'emptyText' => ['geen']],
+						],
+						'totals'  => [
+							['field' => 'total', 'emptyText' => 'geen'],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'format'  => 'lines',
+				'columns' => [
+					['field' => 'updateVersion', 'label' => 'Beschikbaar', 'emptyText' => 'geen'],
+					['field' => 'usage'],
+					['field' => 'name'],
+				],
+				'totals'  => [
+					['field' => 'total'],
+				],
+			],
+			actual: $normalised['fieldConfigs']['apps']
+		);
+	}//end testALineColumnKeepsItsEmptyText()
+
+	/**
 	 * A chip column keeps its words and its known tones per value; an unknown
 	 * tone goes, and a column of another render keeps neither.
 	 *

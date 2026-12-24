@@ -11,6 +11,8 @@
 // each app with its version and an 'Actief' chip): `render: 'chip'` with the
 // words per value in `valueLabels` and the colour per value in `tones`
 // (neutral, success, warning, error, info). A boolean reads by 'true'/'false'.
+// A column may name its word for a line without a value in `emptyText` (board
+// conduction/PtEnvironment: 'geen' under Beschikbaar when no newer release is out).
 //
 // Imports plain modules only, so tests/site-line-table.spec.mjs runs it as node.
 //
@@ -95,6 +97,9 @@ function chipTone(value, tones) {
 function lineCell(context) {
 	return (line, column) => {
 		const value = line[column.field]
+		if (isEmpty(value) && column.emptyText) {
+			return column.emptyText
+		}
 		if (column.render !== 'chip') {
 			return cellText(value, column.render, context)
 		}
@@ -104,6 +109,16 @@ function lineCell(context) {
 		}
 		return typeof value === 'boolean' ? '' : formatCell(value, 'text', context)
 	}
+}
+
+/**
+ * Whether a line holds no value for a column: absent, null or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isEmpty(value) {
+	return value === undefined || value === null || value === ''
 }
 
 /**
@@ -151,6 +166,9 @@ function columnsOf(config) {
 			field: c.field,
 			label: typeof c.label === 'string' ? c.label : '',
 			render: renderOf(c.render),
+			...(typeof c.emptyText === 'string' && c.emptyText !== ''
+				? { emptyText: c.emptyText }
+				: {}),
 			...(renderOf(c.render) === 'chip'
 				? { valueLabels: plainMap(c.valueLabels), tones: plainMap(c.tones) }
 				: {}),

@@ -8,7 +8,8 @@
  * REQ-CES-005). Each line gets `availableVersion` and
  * `availableVersionState`: `current`, `update` (a newer release exists),
  * `unknown` (the app is not in the store) or `unreadable` (the store could
- * not be read; `availableVersion` is then null, never a guess).
+ * not be read; `availableVersion` is then null, never a guess), and
+ * `updateVersion`, the newer release only when the state is `update`.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -96,12 +97,12 @@ class AppStoreLines {
 	 */
 	public static function marked(array $line, ?array $newest, array $config): array {
 		if ($newest === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable'];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unreadable', 'updateVersion' => null];
 		}
 
 		$available = ($newest[(string)($line[$config['idKey']] ?? '')] ?? null);
 		if ($available === null) {
-			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown'];
+			return $line + ['availableVersion' => null, 'availableVersionState' => 'unknown', 'updateVersion' => null];
 		}
 
 		$installed = (string)($line[$config['installedKey']] ?? '');
@@ -110,6 +111,14 @@ class AppStoreLines {
 			$state = 'update';
 		}
 
-		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
+		// The release to update to, only when it is newer than the installed one,
+		// so a column reads it as 'geen' for a current app (board
+		// conduction/PtEnvironment 'Beschikbaar').
+		$update = null;
+		if ($state === 'update') {
+			$update = $available;
+		}
+
+		return $line + ['availableVersion' => $available, 'availableVersionState' => $state, 'updateVersion' => $update];
 	}//end marked()
 }//end class

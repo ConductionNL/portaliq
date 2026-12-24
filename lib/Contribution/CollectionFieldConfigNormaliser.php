@@ -277,6 +277,15 @@ class CollectionFieldConfigNormaliser {
 			$line['emphasis'] = true;
 		}
 
+		// A column's word for a line without a value ('geen' under Beschikbaar
+		// on board conduction/PtEnvironment); totals leave an empty one out.
+		$emptyText = ($item['emptyText'] ?? null);
+		if ($withEmphasis === false && is_string($emptyText) === true && $emptyText !== ''
+			&& mb_strlen($emptyText) <= self::MAX_LABEL_LENGTH
+		) {
+			$line['emptyText'] = $emptyText;
+		}
+
 		return $line;
 	}//end lineEntry()
 
