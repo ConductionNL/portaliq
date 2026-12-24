@@ -4032,6 +4032,29 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
 - **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
 
+### Requirement: A fact may say a value in words
+
+A fact of the `nlOwnFacts` widget MAY name `valueLabels`, the words for a value
+its field holds, and per language `valueLabelsByLanguage.<lang>`, which win
+over the default words for that language. A value with words SHALL read as those
+words; a value without words, a non-text entry or an empty value SHALL stay as it
+is (board commonground/PtInvoices "Je contract": `billingInterval` `monthly`
+reads "per maand, opzegbaar per maand", `hostingLocation` `NL` reads "Nederland").
+
+#### Scenario: The contract's term in words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): monthly reads as the Dutch words, the English words on an English page.
+
+- **GIVEN** a fact on `billingInterval` with `valueLabels` `monthly: "per maand, opzegbaar per maand"`
+- **WHEN** the contract's `billingInterval` is `monthly`
+- **THEN** the fact reads "per maand, opzegbaar per maand"
+
+#### Scenario: A value without words
+@e2e exclude covered by tests/fact-value-labels.spec.mjs (node --test): quarterly stays quarterly.
+
+- **GIVEN** the same fact
+- **WHEN** the contract's `billingInterval` is `quarterly`
+- **THEN** the fact reads "quarterly"
+
 ### Requirement: A record form may send to an endpoint action
 
 A call to action with `withRecord` on a record page SHALL open the form of an
