@@ -393,34 +393,58 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		}
 
 		[$render, $subject, $desk] = $admitted;
-		$proof = ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature];
-		if ($this->companions->challengeFailed(site: $site, render: $render, answers: $answers, proof: $proof) === true) {
+
+		return $this->accept(
+			form: ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $route],
+			who: ['subject' => $subject, 'desk' => $desk],
+			sent: [
+				'answers'        => $answers,
+				'statements'     => $statements,
+				'verifiedEmails' => $verifiedEmails,
+				'proof'          => ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature],
+			]
+		);
+	}//end submit()
+
+	/**
+	 * Check the challenge and the answers of an admitted submission and deliver it.
+	 *
+	 * @param array<string, mixed> $form The form: `site`, `binding`, `render` and `route`.
+	 * @param array<string, mixed> $who  The submitter: `subject` and the desk employee's server values `desk`.
+	 * @param array<string, mixed> $sent What was sent: `answers`, `statements`, `verifiedEmails` and the challenge `proof`.
+	 *
+	 * @return JSONResponse The reference, the per-field errors, or a refusal.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md
+	 */
+	private function accept(array $form, array $who, array $sent): JSONResponse {
+		if ($this->companions->challengeFailed(site: $form['site'], render: $form['render'], answers: $sent['answers'], proof: $sent['proof']) === true) {
 			return new JSONResponse(['error' => 'challenge_failed'], Http::STATUS_FORBIDDEN);
 		}
 
 		$prepared = $this->checks->prepare(
-			render: $render,
-			site: $site,
-			route: $route,
-			answers: $answers,
-			subject: $subject,
-			statements: $statements,
-			verifiedEmails: $verifiedEmails
+			render: $form['render'],
+			site: $form['site'],
+			route: $form['route'],
+			answers: $sent['answers'],
+			subject: $who['subject'],
+			statements: $sent['statements'],
+			verifiedEmails: $sent['verifiedEmails']
 		);
 		if ($prepared instanceof JSONResponse) {
 			return $prepared;
 		}
 
 		return $this->delivery->deliver(
-			binding: $binding,
-			render: $render,
+			binding: $form['binding'],
+			render: $form['render'],
 			prepared: $prepared,
-			subject: $subject,
-			site: $site,
-			extra: $desk,
+			subject: $who['subject'],
+			site: $form['site'],
+			extra: $who['desk'],
 			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
 		);
-	}//end submit()
+	}//end accept()
 
 	/**
 	 * Whether the form takes this submission at all: available, submittable here,
