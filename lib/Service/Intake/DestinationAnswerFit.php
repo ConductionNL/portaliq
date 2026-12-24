@@ -67,11 +67,7 @@ final class DestinationAnswerFit {
 		$kept    = [];
 		$elsewhere = [];
 		foreach ($fields as $field) {
-			$name = '';
-			if (is_array($field) === true) {
-				$name = trim((string)($field['name'] ?? ''));
-			}
-
+			$name = $this->nameOf(field: $field);
 			$property = $this->propertyOf(field: (array)$field, name: $name, renames: $renames);
 			if ($at !== '' && $name !== '' && array_key_exists($property, $properties) === false) {
 				$elsewhere[] = $field;
@@ -86,6 +82,35 @@ final class DestinationAnswerFit {
 			return ['fields' => $kept, 'answers' => $answers];
 		}
 
+		return $this->withSummary(kept: $kept, elsewhere: $elsewhere, answers: $answers, at: $at);
+	}//end fitted()
+
+	/**
+	 * A field's trimmed name, or '' for a field that is no object.
+	 *
+	 * @param mixed $field The field.
+	 *
+	 * @return string
+	 */
+	private function nameOf(mixed $field): string {
+		if (is_array($field) === false) {
+			return '';
+		}
+
+		return trim((string)($field['name'] ?? ''));
+	}//end nameOf()
+
+	/**
+	 * The kept fields plus one summary field, holding the answers the destination has no place for.
+	 *
+	 * @param array<int, mixed>    $kept      The fields the destination has a place for.
+	 * @param array<int, mixed>    $elsewhere The fields it has none for.
+	 * @param array<string, mixed> $answers   The answers.
+	 * @param string               $at        The property the summary is written to.
+	 *
+	 * @return array{fields: array<int, mixed>, answers: array<string, mixed>}
+	 */
+	private function withSummary(array $kept, array $elsewhere, array $answers, string $at): array {
 		$names   = array_flip(array_map(static fn (array $field): string => (string)$field['name'], $elsewhere));
 		$summary = $this->summary(fields: $elsewhere, answers: $answers);
 		$answers = array_diff_key($answers, $names);
@@ -95,7 +120,7 @@ final class DestinationAnswerFit {
 		}
 
 		return ['fields' => $kept, 'answers' => $answers];
-	}//end fitted()
+	}//end withSummary()
 
 	/**
 	 * The destination property a field writes into.
