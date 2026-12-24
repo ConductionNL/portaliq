@@ -519,6 +519,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],
         ['name' => 'clientTeam#invite', 'url' => '/portal/api/team/invitations', 'verb' => 'POST'],
         ['name' => 'clientTeam#withdraw', 'url' => '/portal/api/team/{subjectRef}', 'verb' => 'DELETE'],
+        // A person at several clients lists their organisations and switches the one they read
+        // (client-organisation-switch REQ-CSW-002). Person from the bearer only; the choice is checked on the server.
+        ['name' => 'clientOrganisation#list', 'url' => '/portal/api/organisations', 'verb' => 'GET'],
+        ['name' => 'clientOrganisation#choose', 'url' => '/portal/api/organisations/active', 'verb' => 'PUT'],
         // The resident's saved draft of a create or endpoint action
         // (site-multi-step-forms T8). Subject from the bearer only.
         ['name' => 'portalDraft#index', 'url' => '/portal/api/drafts', 'verb' => 'GET'],
