@@ -24,6 +24,14 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Service\Intake\RecordChoiceBadge
  * @uses   \OCA\Portaliq\Service\Intake\PortalFieldLimits
+ * @uses   \OCA\Portaliq\Service\Intake\DutchFormats
+ * @uses   \OCA\Portaliq\Service\Intake\FileAnswer
+ * @uses   \OCA\Portaliq\Service\Intake\FormValidationRun
+ * @uses   \OCA\Portaliq\Service\Intake\LocationAnswer
+ * @uses   \OCA\Portaliq\Service\Intake\PortalFieldChecks
+ * @uses   \OCA\Portaliq\Service\Intake\PortalFormValidator
+ * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
+ * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  *
  * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
  */
