@@ -119,8 +119,8 @@ class PreviewPage {
 	/**
 	 * The rows one collection of the previewed page reads for the subject.
 	 *
-	 * @param array{request: IRequest, subject: array<string, mixed>, app: string} $read       The request, the previewed subject and the contributing app.
-	 * @param array<string, mixed>                                               $collection The collection.
+	 * @param array<string, mixed> $read       The request, the previewed subject and the contributing app.
+	 * @param array<string, mixed> $collection The collection.
 	 *
 	 * @return array<int, mixed>
 	 */
