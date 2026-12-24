@@ -8641,9 +8641,10 @@ button.pq-password-signin__lost {
  *   --nldesign-website-record-head-band-gap            from the line to the
  *                                                      page's content (24px)
  *
- * The band is a spread shadow clipped to the trail and head rows, so it
- * reaches the viewport's sides without moving anything and without painting
- * over a panel background of other parts of the page. The row gap between
+ * The band and its rule are spread shadows clipped to the trail and head
+ * rows. They reach the viewport's sides without moving anything, without
+ * widening the page (no box is positioned past it, so the page never scrolls
+ * sideways) and without painting over a panel background elsewhere. The row gap between
  * the trail and the head is covered by both.
  */
 @container style(--nldesign-website-record-head-band: on) {
@@ -8686,11 +8687,14 @@ button.pq-password-signin__lost {
 	.pq-site .pq-contribution-page > .pq-record__head--titled::after {
 		content: '';
 		position: absolute;
-		inset-inline: -100vmax;
+		inset-inline: 0;
 		inset-block-end: calc(
 			-1 * var(--nldesign-website-record-head-band-padding, 24px) - 1px
 		);
 		block-size: 1px;
 		background: var(--nldesign-website-record-head-band-rule-color, GrayText);
+		box-shadow: 0 0 0 100vmax
+			var(--nldesign-website-record-head-band-rule-color, GrayText);
+		clip-path: inset(0 -100vmax);
 	}
 }
