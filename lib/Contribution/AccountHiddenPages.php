@@ -123,21 +123,33 @@ class AccountHiddenPages implements AccountHiddenPagesInterface {
 
 		foreach (array_keys($hidden) as $key) {
 			if (isset($out[$key]) === false) {
-				[$app, $pageId] = explode(':', (string)$key, 2);
-				$out[$key]      = [
-					'page'        => (string)$key,
-					'app'         => $app,
-					'pageId'      => $pageId,
-					'label'       => $pageId,
-					'appLabel'    => $app,
-					'hidden'      => true,
-					'contributed' => false,
-				];
+				$out[$key] = $this->uncontributed(key: (string)$key);
 			}
 		}
 
 		return array_values($out);
 	}//end listFor()
+
+	/**
+	 * The row of a hidden page no app contributes any more.
+	 *
+	 * @param string $key The page key, `<app>:<pageId>`.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function uncontributed(string $key): array {
+		[$app, $pageId] = explode(':', $key, 2);
+
+		return [
+			'page'        => $key,
+			'app'         => $app,
+			'pageId'      => $pageId,
+			'label'       => $pageId,
+			'appLabel'    => $app,
+			'hidden'      => true,
+			'contributed' => false,
+		];
+	}//end uncontributed()
 
 	/**
 	 * Store the pages hidden for the account: well-formed `app:pageId` keys,
