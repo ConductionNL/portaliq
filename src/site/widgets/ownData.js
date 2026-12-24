@@ -166,55 +166,69 @@ async function fetchedRows(shell, collection) {
  * failed answers null, as {@link ownRows} does.
  *
  * @param {object|null} mijn The shell's data.
- * @param {object|null} collection A collection `ownCollection` found.
- * @param {Array<object>} rows The collection's rows.
+ * @param {{collection: object|null, rows: Array<object>}} read A collection `ownCollection` found and its rows.
  * @return {Promise<Array<object>|null>} The papers, or null.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
  */
-export async function ownPapers(mijn, collection, rows) {
-	const shell = ownShell(mijn)
-	if (!shell || !collection || !canFetch(shell, 'fetchCollectionDocuments')) {
+export async function ownPapers(mijn, read) {
+	const shell = papersShell(mijn, read.collection)
+	if (!shell) {
 		return null
 	}
-	const papers = []
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const id = rowId(row)
-		if (id === '') {
-			continue
-		}
-		const listed = await listedPapers(shell, collection, id)
-		if (listed === null) {
-			return null
-		}
-		papers.push(...listed)
+	const lists = []
+	for (const id of rowIds(read.rows)) {
+		lists.push(await listedPapers(shell, { collection: read.collection, id }))
 	}
-	return papers
+	return lists.includes(null) ? null : lists.flat()
+}
+
+/**
+ * @param {object|null} mijn The shell's data.
+ * @param {object|null} collection The collection.
+ * @return {object|null} The shell when it can list a row's papers, else null.
+ */
+function papersShell(mijn, collection) {
+	const shell = ownShell(mijn)
+	return shell && collection && canFetch(shell, 'fetchCollectionDocuments') ? shell : null
+}
+
+/**
+ * @param {Array<object>|undefined} rows The rows.
+ * @return {Array<string>} Their ids, a row without one left out.
+ */
+function rowIds(rows) {
+	return (Array.isArray(rows) ? rows : []).map(rowId).filter((id) => id !== '')
 }
 
 /**
  * @param {object} shell The shell's data.
- * @param {object} collection The collection.
- * @param {string} id The row id.
+ * @param {{collection: object, id: string}} row The collection and the row id.
  * @return {Promise<Array<object>|null>} The row's papers, null when the read failed.
  */
-async function listedPapers(shell, collection, id) {
+async function listedPapers(shell, row) {
 	try {
-		const answer = await shell.api.fetchCollectionDocuments(collection, id)
-		if (!answer || !Array.isArray(answer.documents)) {
-			return null
-		}
-		return answer.documents
-			.filter((entry) => entry && typeof entry === 'object' && String(entry.id || '') !== '')
-			.map((entry) => ({
-				id: `${id}:${entry.id}`,
-				title: entry.title,
-				date: entry.date,
-				group: entry.group,
-				paper: { rowId: id, entry },
-			}))
+		const answer = await shell.api.fetchCollectionDocuments(row.collection, row.id)
+		return Array.isArray(answer?.documents) ? papersOfRow(answer.documents, row.id) : null
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {Array<unknown>} documents The entries the app listed for the row.
+ * @param {string} id The row id.
+ * @return {Array<object>} One paper per entry with an id.
+ */
+function papersOfRow(documents, id) {
+	return documents
+		.filter((entry) => entry && typeof entry === 'object' && String(entry.id || '') !== '')
+		.map((entry) => ({
+			id: `${id}:${entry.id}`,
+			title: entry.title,
+			date: entry.date,
+			group: entry.group,
+			paper: { rowId: id, entry },
+		}))
 }
 
 /**

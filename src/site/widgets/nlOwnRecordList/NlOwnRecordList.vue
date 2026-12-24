@@ -317,24 +317,36 @@ export default {
 			const store = {}
 			let failed = false
 			for (const source of this.ownSources) {
-				const collection = ownCollection(
-					this.mijn,
-					source.app,
-					source.collection,
-				)
-				if (!collection) {
+				const rows = await this.readSource(source)
+				if (rows === undefined) {
 					continue
 				}
-				const read = await ownRows(this.mijn, collection)
-				const rows = source.papers && read !== null
-					? await ownPapers(this.mijn, collection, read)
-					: read
 				failed = failed || rows === null
 				store[sourceKey(source)] = rows || []
 			}
 			this.store = store
 			this.loading = false
 			this.failed = failed
+		},
+
+		/**
+		 * One source's rows, or for a papers source its rows' papers; null
+		 * when a read failed, undefined when the visitor was not handed the
+		 * collection.
+		 *
+		 * @param {object} source The source.
+		 * @return {Promise<Array<object>|null|undefined>} The rows.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+		 */
+		async readSource(source) {
+			const collection = ownCollection(this.mijn, source.app, source.collection)
+			if (!collection) {
+				return undefined
+			}
+			const rows = await ownRows(this.mijn, collection)
+			return source.papers && rows !== null
+				? ownPapers(this.mijn, { collection, rows })
+				: rows
 		},
 
 		/**

@@ -70,26 +70,49 @@ export function authoredSources(sources, locale = '') {
 		return []
 	}
 	const language = textLanguage(locale, MIJN_LANGUAGES)
-	return sources.filter(isReadableSource).map((entry) => {
-		const link = authoredLink(entry.href)
-		const papers = entry.papers === true
-		return {
-			app: textIn(entry.app),
-			collection: textIn(entry.collection),
-			papers,
-			groups: papers ? groupsIn(entry.groups) : [],
-			folder: textInLanguage(entry, 'folder', 'folders', language),
-			title: fieldIn(entry.title) || (papers ? 'title' : ''),
-			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-			meta: fieldIn(entry.meta),
-			amount: fieldIn(entry.amount),
-			date: fieldIn(entry.date) || (papers ? 'date' : ''),
-			status: fieldIn(entry.status),
-			statuses: statusLabels(entry.statuses, language),
-			href: link ? link.href : '',
-			route: link ? link.route : '',
-		}
-	})
+	return sources.filter(isReadableSource).map((entry) => ({
+		app: textIn(entry.app),
+		collection: textIn(entry.collection),
+		folder: textInLanguage(entry, 'folder', 'folders', language),
+		title: fieldIn(entry.title),
+		prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+		meta: fieldIn(entry.meta),
+		amount: fieldIn(entry.amount),
+		date: fieldIn(entry.date),
+		status: fieldIn(entry.status),
+		statuses: statusLabels(entry.statuses, language),
+		...linkOf(entry.href),
+		...papersOf(entry),
+	}))
+}
+
+/**
+ * @param {unknown} href The authored link.
+ * @return {{href: string, route: string}} The link and its in-site route, '' for none.
+ */
+function linkOf(href) {
+	const link = authoredLink(href)
+	return link ? { href: link.href, route: link.route } : { href: '', route: '' }
+}
+
+/**
+ * A papers source's keys: its folders, and the entry's own title and date
+ * fields unless the source names others.
+ *
+ * @param {object} entry One authored source.
+ * @return {object} `{papers, groups}`, plus `title` and `date` for a papers source.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ */
+function papersOf(entry) {
+	if (entry.papers !== true) {
+		return { papers: false, groups: [] }
+	}
+	return {
+		papers: true,
+		groups: groupsIn(entry.groups),
+		title: fieldIn(entry.title) || 'title',
+		date: fieldIn(entry.date) || 'date',
+	}
 }
 
 /**
@@ -102,8 +125,16 @@ function isReadableSource(entry) {
 		&& typeof entry === 'object'
 		&& textIn(entry.app) !== ''
 		&& textIn(entry.collection) !== ''
-		&& (fieldIn(entry.title) !== '' || entry.papers === true)
+		&& hasTitle(entry)
 	)
+}
+
+/**
+ * @param {object} entry One authored source.
+ * @return {boolean} Whether it names a title field, or lists papers (which carry their own title).
+ */
+function hasTitle(entry) {
+	return fieldIn(entry.title) !== '' || entry.papers === true
 }
 
 /**

@@ -217,6 +217,7 @@ test('signed out the block shows a sign-in prompt; signed in it reads only the c
 	const self = { mijn, store: {}, loading: false, failed: false }
 	self.signedIn = component.computed.signedIn.call(self)
 	self.ownSources = authoredSources(SOURCES, 'nl')
+	self.readSource = component.methods.readSource.bind(self)
 	await component.methods.load.call(self)
 	assert.deepEqual(
 		read,
@@ -503,8 +504,7 @@ test('the papers of a row are read through its own documents route; one failed r
 			'con-1': { documents: [{ id: '21', title: 'SLA', date: '2026-11-07', group: 'SLA' }, { title: 'no id' }] },
 			'con-2': { documents: [] },
 		}),
-		collection,
-		rows,
+		{ collection, rows },
 	)
 	assert.deepEqual(asked, [['clientContracts', 'con-1'], ['clientContracts', 'con-2']])
 	assert.deepEqual(papers, [
@@ -516,9 +516,9 @@ test('the papers of a row are read through its own documents route; one failed r
 			paper: { rowId: 'con-1', entry: { id: '21', title: 'SLA', date: '2026-11-07', group: 'SLA' } },
 		},
 	])
-	assert.equal(await ownPapers(shell({ 'con-1': null }), collection, rows), null)
-	assert.equal(await ownPapers(shell({ 'con-1': new Error('404') }), collection, rows), null)
-	assert.equal(await ownPapers({ api: {}, contributions: [] }, collection, rows), null)
+	assert.equal(await ownPapers(shell({ 'con-1': null }), { collection, rows }), null)
+	assert.equal(await ownPapers(shell({ 'con-1': new Error('404') }), { collection, rows }), null)
+	assert.equal(await ownPapers({ api: {}, contributions: [] }, { collection, rows }), null)
 })
 
 test('a paper row opens its download through its own row, never a link (REQ-CDO-007)', async () => {
