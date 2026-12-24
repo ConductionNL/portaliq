@@ -114,13 +114,28 @@ class CaseMessageEntries {
 			'senderOrganisation' => $this->text(value: ($entry['senderOrganisation'] ?? '')),
 			'read' => (($entry['read'] ?? false) === true),
 		];
+
+		return $this->withFiles(entry: $entry, message: $this->withSystemMark(entry: $entry, message: $message));
+	}//end entry()
+
+	/**
+	 * The message with the names of the files it came with, when the provider gives any.
+	 *
+	 * @param array<string, mixed> $entry   The provider's entry.
+	 * @param array<string, mixed> $message The message as held so far.
+	 *
+	 * @return array<string, mixed> The message, with `files` only when there are names.
+	 */
+	private function withFiles(array $entry, array $message): array {
 		$files = $this->fileNames(value: ($entry['files'] ?? null));
-		if ($files !== []) {
-			$message['files'] = $files;
+		if ($files === []) {
+			return $message;
 		}
 
-		return $this->withSystemMark(entry: $entry, message: $message);
-	}//end entry()
+		$message['files'] = $files;
+
+		return $message;
+	}//end withFiles()
 
 	/**
 	 * A system line ('Toegewezen aan Jules Bakker', board conduction/PtTicket)
