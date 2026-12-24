@@ -504,7 +504,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null The revision, '' when unknown, null to link nothing.
 	 *
-	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function fontStylesheetVersion(): ?string {
 		$id = $this->themeAppId();
@@ -513,9 +513,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 		}
 
 		try {
-			$uploaded = json_decode($this->config->getAppValue($id, 'custom_fonts', '{}'), true);
-			$assigned = json_decode($this->config->getAppValue($id, 'library_font_roles', '{}'), true);
-			if (empty($uploaded) === true && empty($assigned) === true) {
+			if ($this->themeAppHasFonts(id: $id) === false) {
 				return null;
 			}
 
@@ -525,6 +523,22 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 			return '';
 		}
 	}//end fontStylesheetVersion()
+
+	/**
+	 * Whether the theme app has an uploaded or assigned font.
+	 *
+	 * @param string $id The theme app id.
+	 *
+	 * @return bool True when at least one font is configured.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 */
+	private function themeAppHasFonts(string $id): bool {
+		$uploaded = json_decode($this->config->getAppValue($id, 'custom_fonts', '{}'), true);
+		$assigned = json_decode($this->config->getAppValue($id, 'library_font_roles', '{}'), true);
+
+		return empty($uploaded) === false || empty($assigned) === false;
+	}//end themeAppHasFonts()
 
 	/**
 	 * The token values a resolvable set declares, for the contrast check.
