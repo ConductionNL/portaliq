@@ -256,6 +256,33 @@ class PortalPageHeadsTest extends TestCase {
 
 
 	/**
+	 * A head keeps its filled eyebrow beside the filled title and lede, one
+	 * template or a list of up to three, also per language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-eyebrow-from-the-visitors-own-rows
+	 */
+	public function testFilledEyebrowIsKept(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'stackiq:clientEnvironments' => [
+					'eyebrow'       => 'Omgeving · {organisationName}',
+					'filledEyebrow' => ' Omgeving · {host} ',
+					'rows'          => [['app' => 'stackiq', 'collection' => 'clientEnvironments']],
+					'translations'  => ['en' => ['filledEyebrow' => ['Environment · {host}', '', 'a', 'b', 'c']]],
+				],
+			]
+		);
+
+		$head = $out['stackiq:clientEnvironments'];
+		self::assertSame(expected: 'Omgeving · {organisationName}', actual: $head['eyebrow']);
+		self::assertSame(expected: 'Omgeving · {host}', actual: $head['filledEyebrow']);
+		self::assertSame(expected: ['Environment · {host}', 'a', 'b'], actual: $head['translations']['en']['filledEyebrow']);
+	}//end testFilledEyebrowIsKept()
+
+
+	/**
 	 * Rows that are no list keep nothing; a head with only rows still projects.
 	 *
 	 * @return void
@@ -383,4 +410,67 @@ class PortalPageHeadsTest extends TestCase {
 			actual: $out
 		);
 	}//end testCountRules()
+
+
+	/**
+	 * A row may carry size rules (board conduction/PtEnvironment "met zeven
+	 * apps"): whole ones only, at most three, spelled only when true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+	 */
+	public function testSizeRules(): void {
+		$out = (new PortalPageHeads())->project(
+			heads: [
+				'stackiq:clientEnvironments' => [
+					'filledLede' => 'Met {appCount} apps',
+					'rows'       => [
+						[
+							'app'        => 'stackiq',
+							'collection' => 'clientEnvironments',
+							'sizes'      => [
+								['field' => 'apps'],
+								['field' => 'bad field', 'as' => 'b'],
+								'no rule',
+								['field' => ' apps ', 'as' => 'appCount', 'spelled' => true],
+								['field' => 'otherHosts', 'as' => 'hostCount', 'spelled' => 'yes'],
+								['field' => 'apps', 'as' => 'thirdCount'],
+								['field' => 'apps', 'as' => 'fourthCount'],
+							],
+						],
+						['app' => 'stackiq', 'collection' => 'clientEnvironments', 'sizes' => 'all'],
+						[
+							'app'        => 'stackiq',
+							'collection' => 'clientMaintenance',
+							'sizes'      => [['field' => 'bad field', 'as' => 'x']],
+							'counts'     => [['field' => 'status', 'values' => [], 'as' => 'y']],
+						],
+					],
+				],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				'stackiq:clientEnvironments' => [
+					'filledLede' => 'Met {appCount} apps',
+					'rows'       => [
+						[
+							'app'        => 'stackiq',
+							'collection' => 'clientEnvironments',
+							'sizes'      => [
+								['field' => 'apps', 'as' => 'appCount', 'spelled' => true],
+								['field' => 'otherHosts', 'as' => 'hostCount', 'spelled' => false],
+								['field' => 'apps', 'as' => 'thirdCount', 'spelled' => false],
+							],
+						],
+						['app' => 'stackiq', 'collection' => 'clientEnvironments'],
+						['app' => 'stackiq', 'collection' => 'clientMaintenance'],
+					],
+				],
+			],
+			actual: $out
+		);
+	}//end testSizeRules()
 }//end class

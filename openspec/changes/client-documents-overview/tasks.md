@@ -29,3 +29,7 @@
   with 'Nog geen bestand.' and 'Downloaden lukte niet.' beside it; mijn-conduction's invoice
   sources set it (shillinq `salesInvoices` declares `documents`; pipelinq `clientContracts` does not
   yet) (REQ-CDO-009, board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+- [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
+  `myBilling`: term in days after the invoice date; purchase order and contract number from the
+  newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
+  (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
