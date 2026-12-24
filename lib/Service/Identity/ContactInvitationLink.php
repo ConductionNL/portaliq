@@ -222,7 +222,7 @@ class ContactInvitationLink {
 			return PortalContactService::FAILED;
 		}
 
-		$this->linkBack(inviter: $inviter, newRef: $newRef, organisation: $organisation);
+		$this->linkBack(inviter: $inviter, newAccount: ['ref' => $newRef, 'organisation' => $organisation]);
 
 		return PortalContactService::SENT;
 	}//end join()
@@ -230,13 +230,12 @@ class ContactInvitationLink {
 	/**
 	 * Give the new account the inviter as a contact too.
 	 *
-	 * @param string $inviter      The inviter's subject reference.
-	 * @param string $newRef       The new account.
-	 * @param string $organisation The tenant.
+	 * @param string                                  $inviter    The inviter's subject reference.
+	 * @param array{ref: string, organisation: string} $newAccount The new account and the tenant.
 	 *
 	 * @return void
 	 */
-	private function linkBack(string $inviter, string $newRef, string $organisation): void {
+	private function linkBack(string $inviter, array $newAccount): void {
 		$inviterAccount = $this->accounts->bySubjectRef(subjectRef: $inviter);
 		if (($inviterAccount['status'] ?? '') === PortalAccountLookup::STATUS_VOID) {
 			$inviterAccount = null;
@@ -246,8 +245,8 @@ class ContactInvitationLink {
 			register: PortalContactService::REGISTER,
 			schema: PortalContactService::SCHEMA,
 			scopeField: 'owner',
-			subjectRef: $newRef,
-			organisation: $organisation,
+			subjectRef: $newAccount['ref'],
+			organisation: $newAccount['organisation'],
 			data: ['contactRef' => $inviter, 'role' => 'contact', 'displayName' => (string)($inviterAccount['displayName'] ?? ''), 'state' => 'approved']
 		);
 	}//end linkBack()

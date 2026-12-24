@@ -108,10 +108,10 @@ class PreviewPage {
 		$rows        = [];
 		foreach (self::pageCollections(contribution: $contribution, page: $page) as $id => $collection) {
 			$collections[$id] = self::readOnly(collection: $collection);
-			$rows[$id]        = $this->rowsOf(request: $request, subject: $subject, collection: $collection, app: $target['app']);
+			$rows[$id]        = $this->rowsOf(read: ['request' => $request, 'subject' => $subject, 'app' => $target['app']], collection: $collection);
 		}
 
-		$this->record(subject: $subject, portal: $portal, offered: $offered, target: $target);
+		$this->record(subject: $subject, facts: ['portal' => $portal, 'offered' => $offered, 'target' => $target]);
 
 		return ['page' => $page, 'collections' => $collections, 'rows' => $rows];
 	}//end read()
@@ -119,18 +119,16 @@ class PreviewPage {
 	/**
 	 * The rows one collection of the previewed page reads for the subject.
 	 *
-	 * @param IRequest             $request    The request.
-	 * @param array<string, mixed> $subject    The previewed subject.
-	 * @param array<string, mixed> $collection The collection.
-	 * @param string               $app        The contributing app.
+	 * @param array{request: IRequest, subject: array<string, mixed>, app: string} $read       The request, the previewed subject and the contributing app.
+	 * @param array<string, mixed>                                               $collection The collection.
 	 *
 	 * @return array<int, mixed>
 	 */
-	private function rowsOf(IRequest $request, array $subject, array $collection, string $app): array {
+	private function rowsOf(array $read, array $collection): array {
 		return $this->rows->rows(
-			request: $request,
-			subject: $subject,
-			match: ['collection' => $collection, 'app' => $app],
+			request: $read['request'],
+			subject: $read['subject'],
+			match: ['collection' => $collection, 'app' => $read['app']],
 			target: ['register' => (string)($collection['register'] ?? ''), 'schema' => (string)($collection['schema'] ?? '')]
 		);
 	}//end rowsOf()
@@ -139,13 +137,12 @@ class PreviewPage {
 	 * Audit that the editor previewed the account's page.
 	 *
 	 * @param array<string, mixed> $subject The previewed subject.
-	 * @param array<string, mixed> $portal  The portal.
-	 * @param array<string, mixed> $offered The offered preview account.
-	 * @param array<string, mixed> $target  The previewed app, page and editor.
+	 * @param array<string, mixed> $facts   The portal, the offered preview account and the target (app, page, editor).
 	 *
 	 * @return void
 	 */
-	private function record(array $subject, array $portal, array $offered, array $target): void {
+	private function record(array $subject, array $facts): void {
+		['portal' => $portal, 'offered' => $offered, 'target' => $target] = $facts;
 		$this->auditor->record(
 			verb: 'preview',
 			subjectRef: $target['editor'],
