@@ -97,16 +97,19 @@
 		"inboxSplit": {
 			"tabs": [
 				"all",
-				"unread"
+				"unread",
+				"archived"
 			],
 			"tabNames": {
 				"all": "Alles",
-				"unread": "Ongelezen"
+				"unread": "Ongelezen",
+				"archived": "Gearchiveerd"
 			},
 			"tabNamesByLanguage": {
 				"en": {
 					"all": "All",
-					"unread": "Unread"
+					"unread": "Unread",
+					"archived": "Archived"
 				}
 			},
 			"itemSender": true,
