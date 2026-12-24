@@ -162,7 +162,8 @@ class ClientContactLink {
 	/**
 	 * The contact to link through: of the contacts whose address is the
 	 * account's verified address, the one of the client the person chose,
-	 * else the first by client id; null when none carries it.
+	 * else of the client the account reads now, else the first by client id;
+	 * null when none carries it.
 	 *
 	 * @param ClientLinkConfig     $config  Where the contacts live.
 	 * @param array<string, mixed> $account The account.
@@ -175,9 +176,13 @@ class ClientContactLink {
 			return null;
 		}
 
+		// The chosen client first, then the one the account reads now, so a
+		// second client adding the person's address never moves them.
+		$claims = (array)(((array)($account['claims'] ?? []))[$config->app] ?? []);
+
 		return (new ClientContactChoice(clientField: $config->clientField))->pick(
 			matches: $matches,
-			chosen: (string)(((array)($account['claims'] ?? []))[$config->app][self::CHOSEN_CLAIM] ?? '')
+			preferred: [(string)($claims[self::CHOSEN_CLAIM] ?? ''), (string)($claims['clientId'] ?? '')]
 		);
 	}//end contactOf()
 
@@ -200,6 +205,10 @@ class ClientContactLink {
 		$matches = $this->contactsCarrying(config: $config, account: $account);
 		if ($matches === []) {
 			$this->noLink(reason: 'no contact carries the address', config: $config);
+		}
+
+		if (count($matches) >= self::MAX_CONTACTS) {
+			$this->logger->info('Portaliq read the most contacts for one address; more organisations may exist', ['max' => self::MAX_CONTACTS]);
 		}
 
 		return $matches;

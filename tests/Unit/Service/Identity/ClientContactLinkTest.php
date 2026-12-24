@@ -103,15 +103,16 @@ class ClientContactLinkTest extends TestCase {
 	 * @dataProvider chosenClients
 	 *
 	 * @param string $chosen   The chosen client claim, or ''.
+	 * @param string $current  The client the account reads now, or ''.
 	 * @param string $expected The client the claims name.
 	 */
-	public function testAPersonAtTwoClientsLinksThroughTheChosenOne(string $chosen, string $expected): void {
+	public function testAPersonAtTwoClientsLinksThroughTheChosenOne(string $chosen, string $current, string $expected): void {
 		$reader = $this->readerAnswering(rows: [
 			['id' => 'c-b', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-b'],
 			['id' => 'c-a', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-a'],
 		]);
 		$link    = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->noRecords(), logger: new NullLogger());
-		$account = array_replace(self::ACCOUNT, ['claims' => ['pipelinq' => [ClientContactLink::CHOSEN_CLAIM => $chosen]]]);
+		$account = array_replace(self::ACCOUNT, ['claims' => ['pipelinq' => [ClientContactLink::CHOSEN_CLAIM => $chosen, 'clientId' => $current]]]);
 
 		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: $account);
 
@@ -120,13 +121,16 @@ class ClientContactLinkTest extends TestCase {
 	}//end testAPersonAtTwoClientsLinksThroughTheChosenOne()
 
 	/**
-	 * @return array<string, array{0: string, 1: string}>
+	 * @return array<string, array{0: string, 1: string, 2: string}>
 	 */
 	public static function chosenClients(): array {
 		return [
-			'no choice'           => ['', 'client-a'],
-			'chose b'             => ['client-b', 'client-b'],
-			'chose a stranger'    => ['client-x', 'client-a'],
+			'no choice, no link yet'                     => ['', '', 'client-a'],
+			'chose b'                                    => ['client-b', '', 'client-b'],
+			'chose a stranger'                           => ['client-x', '', 'client-a'],
+			'no choice: the existing link to b is kept'  => ['', 'client-b', 'client-b'],
+			'the choice wins over the existing link'     => ['client-a', 'client-b', 'client-a'],
+			'an existing link no longer a contact'       => ['', 'client-x', 'client-a'],
 		];
 	}//end chosenClients()
 

@@ -47,16 +47,17 @@ class ClientContactChoiceTest extends TestCase {
 	public function testPickTakesTheChosenClientElseTheFirst(): void {
 		$choice = new ClientContactChoice(clientField: 'client');
 
-		$this->assertSame(expected: 'c1', actual: $choice->pick(matches: self::MATCHES, chosen: 'zeta')['id']);
-		$this->assertSame(expected: 'c3', actual: $choice->pick(matches: self::MATCHES, chosen: '')['id']);
-		$this->assertSame(expected: 'c3', actual: $choice->pick(matches: self::MATCHES, chosen: 'nobody')['id']);
+		$this->assertSame(expected: 'c1', actual: $choice->pick(matches: self::MATCHES, preferred: ['zeta'])['id']);
+		$this->assertSame(expected: 'c3', actual: $choice->pick(matches: self::MATCHES, preferred: [''])['id']);
+		$this->assertSame(expected: 'c3', actual: $choice->pick(matches: self::MATCHES, preferred: ['nobody'])['id']);
+		$this->assertSame(expected: 'c1', actual: $choice->pick(matches: self::MATCHES, preferred: ['nobody', 'zeta'])['id']);
 	}//end testPickTakesTheChosenClientElseTheFirst()
 
 	public function testPickWithoutAClientFallsBackToTheFirstMatchAndNullWithoutMatches(): void {
 		$choice = new ClientContactChoice(clientField: 'client');
 
-		$this->assertSame(expected: 'c2', actual: $choice->pick(matches: [['id' => 'c2']], chosen: '')['id']);
-		$this->assertNull(actual: $choice->pick(matches: [], chosen: 'zeta'));
+		$this->assertSame(expected: 'c2', actual: $choice->pick(matches: [['id' => 'c2']], preferred: [])['id']);
+		$this->assertNull(actual: $choice->pick(matches: [], preferred: ['zeta']));
 	}//end testPickWithoutAClientFallsBackToTheFirstMatchAndNullWithoutMatches()
 
 	public function testClientOfReadsAPlainIdOrAnObjectWithOne(): void {

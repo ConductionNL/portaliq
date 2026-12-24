@@ -110,13 +110,14 @@ class ClientOrganisationSwitchTest extends TestCase {
 		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: array_replace(self::ACCOUNT, ['verifiedEmail' => false])), clientId: 'client-b'));
 	}//end testAClientThePersonIsNoContactOfIsRefusedAndNothingIsWritten()
 
-	public function testAChoiceThatCannotBeStoredIsRefused(): void {
+	public function testAChoiceThatCannotBeStoredThrows(): void {
 		$accounts = $this->createMock(PortalAccountServiceInterface::class);
 		$accounts->method('setClaims')->willReturn(false);
 		$switch = new ClientOrganisationSwitch(link: $this->link(accounts: $accounts), accounts: $accounts);
 
+		$this->expectException(\RuntimeException::class);
 		$this->assertNull(actual: $switch->choose(who: new ClientAccountAtPortal(portal: self::PORTAL, account: self::ACCOUNT), clientId: 'client-b'));
-	}//end testAChoiceThatCannotBeStoredIsRefused()
+	}//end testAChoiceThatCannotBeStoredThrows()
 
 	/**
 	 * The link over two contacts of the same address, at client-a and client-b.

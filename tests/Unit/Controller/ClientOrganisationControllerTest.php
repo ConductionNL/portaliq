@@ -110,6 +110,16 @@ class ClientOrganisationControllerTest extends TestCase {
 		$this->assertSame(expected: ['error' => 'not_your_organisation'], actual: $response->getData());
 	}//end testARefusedChoiceIsForbidden()
 
+	public function testAChoiceThatIsNotStoredIsAServerError(): void {
+		$this->signedIn();
+		$this->switch->method('choose')->willThrowException(new \RuntimeException('down'));
+
+		$response = $this->controller->choose(clientId: 'client-b');
+
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'not_stored'], actual: $response->getData());
+	}//end testAChoiceThatIsNotStoredIsAServerError()
+
 	/**
 	 * The bearer resolves to s-1 and its account.
 	 *

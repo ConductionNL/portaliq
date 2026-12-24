@@ -66,20 +66,23 @@ final class ClientContactChoice {
 	}//end linked()
 
 	/**
-	 * The contact to link through: the chosen client's, else the first that
-	 * names a client, else the first match (which then links no client).
+	 * The contact to link through: that of the first preferred client the
+	 * person is still a contact of, else the first that names a client, else
+	 * the first match (which then links no client).
 	 *
-	 * @param array<int, array<string, mixed>> $matches The contacts carrying the address.
-	 * @param string                           $chosen  The client id the person chose, or ''.
+	 * @param array<int, array<string, mixed>> $matches   The contacts carrying the address.
+	 * @param array<int, string>               $preferred Client ids in order of preference: the chosen one, then the one read now.
 	 *
 	 * @return array<string, mixed>|null The contact, or null without matches.
 	 *
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-links-through-the-organisation-they-chose-req-csw-001
 	 */
-	public function pick(array $matches, string $chosen): ?array {
+	public function pick(array $matches, array $preferred): ?array {
 		$linked = $this->linked(matches: $matches);
-		if ($chosen !== '' && isset($linked[$chosen]) === true) {
-			return $linked[$chosen];
+		foreach ($preferred as $client) {
+			if ($client !== '' && isset($linked[$client]) === true) {
+				return $linked[$client];
+			}
 		}
 
 		return (array_values($linked)[0] ?? $matches[0] ?? null);

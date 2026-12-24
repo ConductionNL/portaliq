@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Serves the organisation switch of a person at several clients.
@@ -74,7 +75,8 @@ class ClientOrganisationController extends Controller implements PortalProtected
 	 * @param string $clientId The client to read.
 	 *
 	 * @return JSONResponse `{organisations}` with 200, 403 for a client the
-	 *                      person is no contact of, or 401 / 404 as `list`.
+	 *                      person is no contact of, 500 when the choice was
+	 *                      not stored, or 401 / 404 as `list`.
 	 *
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
@@ -87,13 +89,32 @@ class ClientOrganisationController extends Controller implements PortalProtected
 			return $account;
 		}
 
-		$account = $this->switch->choose(who: $this->atPortal(account: $account), clientId: trim($clientId));
-		if ($account === null) {
-			return new JSONResponse(data: ['error' => 'not_your_organisation'], statusCode: Http::STATUS_FORBIDDEN);
+		$account = $this->chosen(account: $account, clientId: trim($clientId));
+		if ($account instanceof JSONResponse) {
+			return $account;
 		}
 
 		return new JSONResponse(data: ['organisations' => $this->switch->organisations(who: $this->atPortal(account: $account))]);
 	}//end choose()
+
+	/**
+	 * The account after the switch, or why it did not switch: 403 for a
+	 * client the person is no contact of, 500 when the choice was not stored.
+	 *
+	 * @param array<string, mixed> $account  The signed-in account.
+	 * @param string               $clientId The client to read.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 */
+	private function chosen(array $account, string $clientId): array|JSONResponse {
+		try {
+			$account = $this->switch->choose(who: $this->atPortal(account: $account), clientId: $clientId);
+		} catch (RuntimeException) {
+			return new JSONResponse(data: ['error' => 'not_stored'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return ($account ?? new JSONResponse(data: ['error' => 'not_your_organisation'], statusCode: Http::STATUS_FORBIDDEN));
+	}//end chosen()
 
 	/**
 	 * The organisations the bearer is a contact of.

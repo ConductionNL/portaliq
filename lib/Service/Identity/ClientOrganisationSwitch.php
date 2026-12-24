@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Identity;
 
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use RuntimeException;
 
 /**
  * Lists and chooses the client a person at several clients reads.
@@ -83,7 +84,9 @@ class ClientOrganisationSwitch {
 	 *
 	 * @return array<string, mixed>|null The account as it now reads, or null
 	 *                                   when the person is no contact of that
-	 *                                   client or the choice cannot be stored.
+	 *                                   client.
+	 *
+	 * @throws RuntimeException When the choice cannot be stored.
 	 *
 	 * @spec openspec/changes/client-organisation-switch/specs/client-organisation-users/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-they-read-req-csw-002
 	 */
@@ -95,7 +98,7 @@ class ClientOrganisationSwitch {
 
 		$choice = [ClientContactLink::CHOSEN_CLAIM => $clientId];
 		if ($this->accounts->setClaims(account: $who->account, appId: $config->app, values: $choice) === false) {
-			return null;
+			throw new RuntimeException('The organisation choice could not be stored');
 		}
 
 		$account = $who->account;
