@@ -710,6 +710,11 @@ class PortalShellTest extends TestCase {
 		$this->assertSame([], $regions['footer'], 'a portal leaves its footer out on purpose');
 		$this->assertSame(['title' => 'Welkom'], $regions['hero'][0]['props']);
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
+		$this->assertSame(
+			['id' => 'hero-0', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 1],
+			array_intersect_key($regions['hero'][0], array_flip(['id', 'gridX', 'gridY', 'gridWidth', 'gridHeight'])),
+			'a widget without a grid cell is one full-width row at its place in the region'
+		);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
 

@@ -239,6 +239,21 @@ class PortalPageGrids {
 			}
 		}
 
+		return ['type' => 'grid', 'widgets' => self::withAdded(widgets: $widgets, blocks: $blocks, used: $used, app: $app, pageId: $pageId)];
+	}//end arranged()
+
+	/**
+	 * The kept widgets, then a full-width widget under them for each offered block no widget took.
+	 *
+	 * @param array<int, array<string, mixed>> $widgets The kept widgets.
+	 * @param array<int, array>                $blocks  The page's blocks.
+	 * @param array<int, bool>                 $used    The block indexes already placed.
+	 * @param string                           $app     The contributing app.
+	 * @param string                           $pageId  The page id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function withAdded(array $widgets, array $blocks, array $used, string $app, string $pageId): array {
 		$bottom = 0;
 		foreach ($widgets as $widget) {
 			$bottom = max($bottom, (int)($widget['gridY'] ?? 0) + (int)($widget['gridHeight'] ?? 0));
@@ -262,8 +277,8 @@ class PortalPageGrids {
 			$bottom += self::ADDED_HEIGHT;
 		}
 
-		return ['type' => 'grid', 'widgets' => $widgets];
-	}//end arranged()
+		return $widgets;
+	}//end withAdded()
 
 	/**
 	 * One widget in its stored shape when it may stand, else null. A widget that

@@ -50,24 +50,9 @@ final class ResidentMenuBadges {
 
 		$out = [];
 		foreach (array_slice($declared, 0, 20, true) as $name => $badge) {
-			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false || is_array($badge) === false) {
+			$one = $this->badge(name: $name, badge: $badge);
+			if ($one === null) {
 				continue;
-			}
-
-			$collection = $this->text(value: ($badge['collection'] ?? ''));
-			if (preg_match('/^[A-Za-z0-9_-]{1,120}$/', $collection) !== 1) {
-				continue;
-			}
-
-			$one   = ['collection' => $collection];
-			$where = $this->where(declared: ($badge['where'] ?? null));
-			if ($where !== []) {
-				$one['where'] = $where;
-			}
-
-			$label = $this->text(value: ($badge['label'] ?? ''));
-			if ($label !== '') {
-				$one['label'] = mb_substr($label, 0, 120);
 			}
 
 			$out[$name] = $one;
@@ -75,6 +60,38 @@ final class ResidentMenuBadges {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One badge: its collection, filter and label, or null when its name or collection is not valid.
+	 *
+	 * @param mixed $name  The menu entry it sits on.
+	 * @param mixed $badge The declared badge.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function badge(mixed $name, mixed $badge): ?array {
+		if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false || is_array($badge) === false) {
+			return null;
+		}
+
+		$collection = $this->text(value: ($badge['collection'] ?? ''));
+		if (preg_match('/^[A-Za-z0-9_-]{1,120}$/', $collection) !== 1) {
+			return null;
+		}
+
+		$one   = ['collection' => $collection];
+		$where = $this->where(declared: ($badge['where'] ?? null));
+		if ($where !== []) {
+			$one['where'] = $where;
+		}
+
+		$label = $this->text(value: ($badge['label'] ?? ''));
+		if ($label !== '') {
+			$one['label'] = mb_substr($label, 0, 120);
+		}
+
+		return $one;
+	}//end badge()
 
 	/**
 	 * A count's filter: field names to lists of plain values, at most 5

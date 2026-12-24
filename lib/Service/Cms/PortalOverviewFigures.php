@@ -99,28 +99,12 @@ class PortalOverviewFigures {
 				continue;
 			}
 
-			$label = $this->wording(entry: $figure, field: 'label');
-			if ($label === []) {
+			$one = $this->figure(figure: $figure);
+			if ($one === null) {
 				continue;
 			}
 
-			$one = [
-				...$this->keyed(figure: $figure),
-				...$label,
-				...$this->wordings(figure: $figure),
-			];
-
-			$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
-			if ($rules !== []) {
-				$one['stateRules'] = $rules;
-			}
-
-			$source = $this->source(source: ($figure['source'] ?? null));
-			if ($source !== null) {
-				$one['source'] = $source;
-			}
-
-			$out[] = [...$one, ...(new PortalFigureAgainst())->project(figures: $this, figure: $figure)];
+			$out[] = $one;
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -128,6 +112,38 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One figure with its words, state rules, source and comparison, or null when it has no label.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function figure(array $figure): ?array {
+		$label = $this->wording(entry: $figure, field: 'label');
+		if ($label === []) {
+			return null;
+		}
+
+		$one = [
+			...$this->keyed(figure: $figure),
+			...$label,
+			...$this->wordings(figure: $figure),
+		];
+
+		$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
+		if ($rules !== []) {
+			$one['stateRules'] = $rules;
+		}
+
+		$source = $this->source(source: ($figure['source'] ?? null));
+		if ($source !== null) {
+			$one['source'] = $source;
+		}
+
+		return [...$one, ...(new PortalFigureAgainst())->project(figures: $this, figure: $figure)];
+	}//end figure()
 
 	/**
 	 * A figure's `key`, when it has a valid one.

@@ -114,6 +114,19 @@ class PortalOverviewAside {
 			return null;
 		}
 
+		return $this->parts(block: $block, title: $title, text: $text);
+	}//end block()
+
+	/**
+	 * The block's parts that are set, in the order the site has always read.
+	 *
+	 * @param array<string, mixed> $block The block as stored.
+	 * @param string               $title The block's title.
+	 * @param string               $text  The block's text.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parts(array $block, string $title, string $text): array {
 		// An optional icon before the title, by its Material Design Icons
 		// name ("ShieldCheck"); the site draws only names it knows.
 		$icon = $block['icon'] ?? '';
@@ -139,5 +152,5 @@ class PortalOverviewAside {
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
-	}//end block()
+	}//end parts()
 }//end class

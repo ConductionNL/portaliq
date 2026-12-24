@@ -100,6 +100,21 @@ class PortalShell {
 		$overview = $this->overviewShell->project(portal: $portal);
 
 		return [
+			...$this->headerPart(portal: $portal),
+			...$this->overviewPart(overview: $overview, portal: $portal),
+			...$this->ownAreaPart(overview: $overview, portal: $portal),
+		];
+	}//end project()
+
+	/**
+	 * The header, its search and the greeting.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function headerPart(array $portal): array {
+		return [
 			'authentication' => $this->authentication(portal: $portal),
 			// The header's shape, and its shape while signed in (board commonground/PtTickets).
 			...$this->headerVariants(portal: $portal),
@@ -108,6 +123,19 @@ class PortalShell {
 			...$this->inbox->project(portal: $portal),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			...$this->greeting->project(portal: $portal),
+		];
+	}//end headerPart()
+
+	/**
+	 * What the overview shell contributes, and the details record.
+	 *
+	 * @param array<string, mixed> $overview The overview shell's projection.
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function overviewPart(array $overview, array $portal): array {
+		return [
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
 			'detailsCards' => $overview['detailsCards'],
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
@@ -130,6 +158,19 @@ class PortalShell {
 			'overview' => $overview['overview'],
 			// The portal's own head over an open record: status badge, meta line, intro.
 			'recordHeads' => $overview['recordHeads'],
+		];
+	}//end overviewPart()
+
+	/**
+	 * The own area's trail, tools, menu, footer, regions and words.
+	 *
+	 * @param array<string, mixed> $overview The overview shell's projection.
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function ownAreaPart(array $overview, array $portal): array {
+		return [
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			// The own area without a trail, and a portal whose `/` opens the own area.
 			...self::ownAreaFlags(portal: $portal),
@@ -149,7 +190,7 @@ class PortalShell {
 			// The portal's own words for the site's strings, per language (a je-portal's "je").
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
-	}//end project()
+	}//end ownAreaPart()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
@@ -355,27 +396,41 @@ class PortalShell {
 		foreach ($known as $region => $widgets) {
 			$served[$region] = [];
 			foreach ($widgets as $index => $widget) {
-				$props = ($widget['props'] ?? []);
-				if (is_array($props) === false) {
-					$props = [];
-				}
-
-				unset($props['style'], $props['class']);
-				$served[$region][] = [
-					'id'         => $this->text(value: ($widget['id'] ?? $region.'-'.$index)),
-					'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
-					'slot'       => $region,
-					'gridX'      => (int)($widget['gridX'] ?? 0),
-					'gridY'      => (int)($widget['gridY'] ?? $index),
-					'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
-					'gridHeight' => (int)($widget['gridHeight'] ?? 1),
-					'props'      => $props,
-				];
+				$served[$region][] = $this->servedWidget(widget: (array)$widget, region: (string)$region, index: (int)$index);
 			}
 		}
 
 		return $served;
 	}//end regions()
+
+	/**
+	 * One region widget as served: its grid cell and its props without style and class.
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 * @param string               $region The region it sits in.
+	 * @param int                  $index  Its place in the region.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function servedWidget(array $widget, string $region, int $index): array {
+		$props = ($widget['props'] ?? []);
+		if (is_array($props) === false) {
+			$props = [];
+		}
+
+		unset($props['style'], $props['class']);
+
+		return [
+			'id'         => $this->text(value: ($widget['id'] ?? $region.'-'.$index)),
+			'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
+			'slot'       => $region,
+			'gridX'      => (int)($widget['gridX'] ?? 0),
+			'gridY'      => (int)($widget['gridY'] ?? $index),
+			'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
+			'gridHeight' => (int)($widget['gridHeight'] ?? 1),
+			'props'      => $props,
+		];
+	}//end servedWidget()
 
 	/**
 	 * The portal's regions for the JSON response: an empty map stays `{}`.

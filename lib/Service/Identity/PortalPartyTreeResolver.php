@@ -177,6 +177,21 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			return ['nodes' => [], 'refused' => true, 'bound' => $bound];
 		}
 
+		$out = $this->levelledNodes(nodes: $nodes, identity: $identity, root: $root);
+
+		return ['nodes' => $out, 'refused' => false, 'bound' => $bound];
+	}//end treeFor()
+
+	/**
+	 * The tree's nodes as identifier, name and level, each organisation once.
+	 *
+	 * @param array<int|string, mixed> $nodes    The nodes the source returned.
+	 * @param string                   $identity The identity field.
+	 * @param string                   $root     The entity the mandate names.
+	 *
+	 * @return array<int, array{identifier: string, name: string|null, level: int}>
+	 */
+	private function levelledNodes(array $nodes, string $identity, string $root): array {
 		$out = [];
 		$seen = [];
 		foreach ($nodes as $node) {
@@ -198,8 +213,8 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			];
 		}
 
-		return ['nodes' => $out, 'refused' => false, 'bound' => $bound];
-	}//end treeFor()
+		return $out;
+	}//end levelledNodes()
 
 	/**
 	 * A held mandate with the organisations it reaches, when it reaches down.
