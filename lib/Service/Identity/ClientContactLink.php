@@ -165,6 +165,34 @@ class ClientContactLink {
 			return null;
 		}
 
+		$matches = $this->matching(config: $config, account: $account, email: $email);
+		if ($matches === null) {
+			return null;
+		}
+
+		if (count($matches) !== 1) {
+			$reason = 'more than one contact carries the address';
+			if ($matches === []) {
+				$reason = 'no contact carries the address';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
+			return null;
+		}
+
+		return $matches[0];
+	}//end contactOf()
+
+	/**
+	 * The contacts that carry the account's address, or null when the contacts could not be read.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 * @param string               $email   The account's verified address.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function matching(ClientLinkConfig $config, array $account, string $email): ?array {
 		try {
 			$rows = $this->reader->readCollection(
 				register: $config->register,
@@ -179,24 +207,12 @@ class ClientContactLink {
 			return null;
 		}
 
-		$matches = array_values(array_filter(
+		return array_values(array_filter(
 			$rows,
 			static fn (mixed $row): bool => is_array($row) === true
 				&& strcasecmp(trim((string)($row[$config->emailField] ?? '')), $email) === 0
 		));
-
-		if (count($matches) !== 1) {
-			$reason = 'more than one contact carries the address';
-			if ($matches === []) {
-				$reason = 'no contact carries the address';
-			}
-
-			$this->noLink(reason: $reason, config: $config);
-			return null;
-		}
-
-		return $matches[0];
-	}//end contactOf()
+	}//end matching()
 
 	/**
 	 * Record why an account links to no client. Every step of the link fails
