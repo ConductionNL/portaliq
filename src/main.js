@@ -67,6 +67,7 @@ import pinia from './pinia.js'
 // Both props coexist during the v1 → v2 transition.
 // Once fully migrated to v2, remove the customComponents import and prop.
 import registry from './registry.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 import {
 	bindConversationsCounter,
 	refreshConversationsCounter,
@@ -116,8 +117,12 @@ registerProposalQueueLeaf()
 
 // Register library-side icon set + lib translations once at bootstrap.
 registerIcons(appIcons)
+// With the app id, a library that reads its strings from portaliq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'portaliq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -281,7 +286,7 @@ app.use(pinia)
 // place on the same page (news-list-keeps-its-page).
 recordListFetches(useObjectStore(pinia))
 app.use(router)
-app.mount('#content')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))
 
 refreshConversationsCounter({
 	appRoot: generateUrl('/apps/portaliq'),
