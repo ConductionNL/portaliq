@@ -3244,7 +3244,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								},
 								{
 									"app": "shillinq",
@@ -3460,7 +3461,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								},
 								{
 									"app": "shillinq",
@@ -3622,7 +3624,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								}
 							],
 							"empty": "Er staat nog geen contract voor je klaar.",
@@ -3869,7 +3872,8 @@
 											}
 										}
 									},
-									"href": "/mijn/pipelinq/contracts"
+									"href": "/mijn/pipelinq/contracts",
+									"download": true
 								}
 							],
 							"empty": "There is no contract for you yet.",

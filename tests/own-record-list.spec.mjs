@@ -561,7 +561,7 @@ test('the download words are carried in every page language', () => {
 	assert.equal(strings.nl['No file yet.'], 'Nog geen bestand.')
 })
 
-test('mijn-conduction downloads invoices only, from a collection that declares documents', () => {
+test('mijn-conduction downloads invoices and contracts, from collections that declare documents', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -574,8 +574,20 @@ test('mijn-conduction downloads invoices only, from a collection that declares d
 		.flatMap((widget) => widget.props.sources || [])
 	const downloading = sources.filter((source) => source.download === true)
 	assert.ok(downloading.length > 0)
+	// Both collections declare a documents provider: shillinq salesInvoices
+	// (invoiceDocuments) and pipelinq clientContracts (contractDocuments).
+	const declaring = ['shillinq:salesInvoices', 'pipelinq:clientContracts']
 	for (const source of downloading) {
-		assert.equal(`${source.app}:${source.collection}`, 'shillinq:salesInvoices')
+		const key = `${source.app}:${source.collection}`
+		assert.ok(declaring.includes(key), key)
+	}
+	for (const key of declaring) {
+		assert.ok(
+			downloading.some(
+				(source) => `${source.app}:${source.collection}` === key,
+			),
+			key,
+		)
 	}
 })
 

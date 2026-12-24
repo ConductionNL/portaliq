@@ -29,3 +29,7 @@
   with 'Nog geen bestand.' and 'Downloaden lukte niet.' beside it; mijn-conduction's invoice
   sources set it (shillinq `salesInvoices` declares `documents`; pipelinq `clientContracts` does not
   yet) (REQ-CDO-009, board conduction/PtDocuments). Unit tested in `tests/own-record-list.spec.mjs`.
+- [x] 13. mijn-conduction's contract sources set `download: true` too, now that pipelinq
+  `clientContracts` declares `documents` (provider `contractDocuments`, the contract's shared
+  files) (REQ-CDO-009, board conduction/PtDocuments contract download). Guarded in
+  `tests/own-record-list.spec.mjs`.

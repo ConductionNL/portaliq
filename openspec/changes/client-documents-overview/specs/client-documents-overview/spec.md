@@ -119,7 +119,12 @@ page offers a download, and a source of a collection that declares no `documents
 - GIVEN Fatima of Gemeente Zuiddrecht has invoice 2026-118 with its pdf released
 - WHEN she presses the download button on the row 'Factuur 2026-118' on Documenten
 - THEN the invoice's pdf is saved
-- AND the contract rows of the same table have no download button
+
+#### Scenario: A contract downloads from the documents table
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs guards the sources, pipelinq ReleasedObjectFilesTest the papers
+- GIVEN Fatima of Gemeente Zuiddrecht has contract CN-2026-014 with its signed pdf shared
+- WHEN she presses the download button on the row of that contract on Documenten
+- THEN the signed contract's pdf is saved, read through pipelinq's `clientContracts` documents provider
 
 #### Scenario: An invoice without a file says so
 @e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the download
