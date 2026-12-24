@@ -116,6 +116,23 @@ class InboxMessageFieldsTest extends TestCase {
 	}//end testApplyFillsTheInboxShape()
 
 	/**
+	 * A named archive field reads as `archived`, true only when it holds true.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testANamedArchiveFieldReadsAsArchived(): void {
+		$fields = new InboxMessageFields();
+		$inbox  = $fields->normalise(collection: ['id' => 'myMessages', 'kind' => 'inbox', 'messageFields' => ['archived' => 'archivedByRecipient']]);
+
+		$this->assertSame(['archived' => 'archivedByRecipient'], $inbox['messageFields']);
+		$this->assertTrue($fields->apply(row: ['id' => 'p1', 'archivedByRecipient' => true], collection: $inbox)['archived']);
+		$this->assertFalse($fields->apply(row: ['id' => 'p2', 'archivedByRecipient' => 'yes'], collection: $inbox)['archived']);
+		$this->assertFalse($fields->apply(row: ['id' => 'p3'], collection: $inbox)['archived']);
+	}//end testANamedArchiveFieldReadsAsArchived()
+
+	/**
 	 * Without a declaration the row is untouched.
 	 *
 	 * @return void
