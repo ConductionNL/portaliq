@@ -277,8 +277,20 @@ class CollectionFieldConfigNormaliser {
 			$line['emphasis'] = true;
 		}
 
-		// A column's word for a line without a value ('geen' under Beschikbaar
-		// on board conduction/PtEnvironment); totals leave an empty one out.
+		return $this->withEmptyText(line: $line, item: $item, withEmphasis: $withEmphasis);
+	}//end lineEntry()
+
+	/**
+	 * A column's word for a line without a value ('geen' under Beschikbaar on
+	 * board conduction/PtEnvironment); a total leaves an empty one out.
+	 *
+	 * @param array<string, mixed> $line         The entry so far.
+	 * @param array<mixed>         $item         The declared entry.
+	 * @param bool                 $withEmphasis Whether the entry is a total (true) or a column (false).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withEmptyText(array $line, array $item, bool $withEmphasis): array {
 		$emptyText = ($item['emptyText'] ?? null);
 		if ($withEmphasis === false && is_string($emptyText) === true && $emptyText !== ''
 			&& mb_strlen($emptyText) <= self::MAX_LABEL_LENGTH
@@ -287,7 +299,7 @@ class CollectionFieldConfigNormaliser {
 		}
 
 		return $line;
-	}//end lineEntry()
+	}//end withEmptyText()
 
 	/**
 	 * A line entry with its known render; a `chip` column also keeps its
