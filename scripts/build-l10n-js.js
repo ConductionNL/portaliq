@@ -46,6 +46,9 @@
 
 'use strict'
 
+const {
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -280,7 +283,15 @@ function buildBackend(run, locale) {
 function buildLocale(run, locale) {
 	const jsFile = path.join(L10N_DIR, `${locale}.js`)
 	const doc = readCatalogue(locale)
-	const entries = browserEntries(locale, doc.translations)
+	// The library's strings ride in the app's own catalogue, so Nextcloud
+	// serves only the reader's language and nothing is bundled. The app wins
+	// on a shared key, also where its entry is an identity one that
+	// browserEntries drops: in English the app's key is its own text.
+	const library = libraryEntries(locale)
+	for (const key of Object.keys(doc.translations)) {
+		delete library[key]
+	}
+	const entries = { ...library, ...browserEntries(locale, doc.translations) }
 	const rendered = renderJs(run.id, { ...doc, translations: entries })
 	const current = fs.existsSync(jsFile) ? fs.readFileSync(jsFile, 'utf8') : null
 
