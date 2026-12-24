@@ -218,23 +218,34 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 			return null;
 		}
 
-		$codes = new InvitationCode();
-		$uuid  = $lookup->identifierOf(row: $account);
-		$code  = $codes->mint(random: $this->random);
-		$hash  = $this->secrets->codeHash(code: $code);
-		if ($uuid === null || $code === '' || $hash === '') {
-			return null;
-		}
-
+		$codes     = new InvitationCode();
+		$code      = $codes->mint(random: $this->random);
 		$expiresAt = ($now ?? new DateTimeImmutable())->add(new DateInterval(self::TTL))->format(DATE_ATOM);
-		// One live secret at a time: a new code ends an earlier link.
-		$written = $this->write(id: $uuid, data: ['claimCodeHash' => $hash, 'claimTokenHash' => '', 'claimExpiresAt' => $expiresAt]);
-		if ($written === false) {
+		$stored    = $this->storeCode(issue: ['id' => $lookup->identifierOf(row: $account), 'code' => $code, 'expiresAt' => $expiresAt]);
+		if ($stored === false) {
 			return null;
 		}
 
 		return ['code' => $codes->shown(code: $code), 'expiresAt' => $expiresAt];
 	}//end issueCode()
+
+	/**
+	 * Store the hash of a freshly minted code on its waiting account.
+	 *
+	 * One live secret at a time: a new code ends an earlier link.
+	 *
+	 * @param array{id: string|null, code: string, expiresAt: string} $issue The account's identifier, the code and its expiry.
+	 *
+	 * @return bool False when there is nothing to store it on or the write failed.
+	 */
+	private function storeCode(array $issue): bool {
+		$hash = $this->secrets->codeHash(code: $issue['code']);
+		if ($issue['id'] === null || $issue['code'] === '' || $hash === '') {
+			return false;
+		}
+
+		return $this->write(id: $issue['id'], data: ['claimCodeHash' => $hash, 'claimTokenHash' => '', 'claimExpiresAt' => $issue['expiresAt']]);
+	}//end storeCode()
 
 	/**
 	 * Redeem a secret for the person who is signed in.

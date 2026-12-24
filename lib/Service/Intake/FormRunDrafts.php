@@ -115,41 +115,88 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return ['ok' => false, 'status' => 503, 'error' => 'drafts_unavailable'];
 		}
 
-		$token = self::orNull(value: trim($code));
-		if ($subjectRef !== '') {
-			// A signed-in resident's run is theirs; a code plays no part.
-			$token = null;
+		// A signed-in resident's run is theirs; a code plays no part.
+		$token = null;
+		if ($subjectRef === '') {
+			$token = self::orNull(value: trim($code));
 		}
 
 		try {
-			$step  = (string)($service->start(journeyId: $journey, submitter: $submitter)['step'] ?? '');
-			$runId = $this->runIdOf(service: $service, journey: $journey, token: $token, submitter: $submitter);
-			if ($runId === null) {
-				// A code that opens no run never becomes a run's credential:
-				// OpenRegister mints a fresh one for the new run.
-				$token = null;
-			}
-
-			$saved = $service->save(
-				input: new JourneyStepInput(
-					journeyId: $journey,
-					stepId: $step,
-					answers: $this->visible->keptOf(render: $render, answers: $answers),
-					reference: $token
-				),
-				submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner)
+			$saved = $this->keep(
+				run: [
+					'service'   => $service,
+					'journey'   => $journey,
+					'submitter' => $submitter,
+					'token'     => $token,
+					'answers'   => $this->visible->keptOf(render: $render, answers: $answers),
+				]
 			);
 		} catch (Throwable $exception) {
 			return $this->refusalOf(exception: $exception);
 		}
 
+		return $this->savedOutcome(binding: $binding, saved: $saved);
+	}//end save()
+
+	/**
+	 * Write the answers into the journey's run, starting or finding it first.
+	 *
+	 * @param array<string, mixed> $run The service, journey, submitter, resume code token and kept answers.
+	 *
+	 * @return mixed What OpenRegister answers to the save.
+	 */
+	private function keep(array $run): mixed {
+		$service   = $run['service'];
+		$journey   = $run['journey'];
+		$submitter = $run['submitter'];
+		$step      = (string)($service->start(journeyId: $journey, submitter: $submitter)['step'] ?? '');
+		$runId     = $this->runIdOf(service: $service, journey: $journey, token: $run['token'], submitter: $submitter);
+
+		return $service->save(
+			input: $this->inputOf(run: $run + ['step' => $step, 'runId' => $runId]),
+			submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner)
+		);
+	}//end keep()
+
+	/**
+	 * The step input of a save.
+	 *
+	 * A code that opens no run never becomes a run's credential: OpenRegister mints a fresh one.
+	 *
+	 * @param array<string, mixed> $run The journey, step, answers, resume token and the run id found for it.
+	 *
+	 * @return JourneyStepInput
+	 */
+	private function inputOf(array $run): JourneyStepInput {
+		$reference = $run['token'];
+		if ($run['runId'] === null) {
+			$reference = null;
+		}
+
+		return new JourneyStepInput(
+			journeyId: $run['journey'],
+			stepId: $run['step'],
+			answers: $run['answers'],
+			reference: $reference
+		);
+	}//end inputOf()
+
+	/**
+	 * The successful save's answer: the dates, and the resume code when one was minted.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 * @param mixed                $saved   What OpenRegister answered to the save.
+	 *
+	 * @return array{ok: bool, status: int, savedAt?: string, keptUntil?: string|null, code?: string}
+	 */
+	private function savedOutcome(array $binding, mixed $saved): array {
 		$outcome = ['ok' => true, 'status' => 200] + $this->lifetime->datesOf(binding: $binding);
 		if (is_array($saved) === true && is_string($saved['token'] ?? null) === true && $saved['token'] !== '') {
 			$outcome['code'] = $saved['token'];
 		}
 
 		return $outcome;
-	}//end save()
+	}//end savedOutcome()
 
 	/**
 	 * The signed-in subject's own draft of the binding, or null.

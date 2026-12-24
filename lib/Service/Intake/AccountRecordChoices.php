@@ -232,25 +232,56 @@ class AccountRecordChoices {
 	private function collection(array $subject, string $app, string $id): ?array {
 		foreach (($this->registry->aggregateFor($subject)['contributions'] ?? []) as $contribution) {
 			$from = (string)($contribution['app'] ?? '');
-			if ($app !== '' && $from !== $app) {
+			if ($this->isFrom(from: $from, app: $app) === false) {
 				continue;
 			}
 
-			foreach ((array)($contribution['collections'] ?? []) as $collection) {
-				if (is_array($collection) === false || ($collection['id'] ?? '') !== $id || ($collection['anonymous'] ?? false) === true) {
-					continue;
-				}
-
-				if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
-					return null;
-				}
-
-				return ['collection' => $collection, 'app' => $from];
+			$collection = $this->offered(contribution: $contribution, id: $id);
+			if ($collection === null) {
+				continue;
 			}
+
+			if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
+				return null;
+			}
+
+			return ['collection' => $collection, 'app' => $from];
 		}
 
 		return null;
 	}//end collection()
+
+	/**
+	 * Whether a contribution of this app counts: any app does when none is named.
+	 *
+	 * @param string $from The contribution's app.
+	 * @param string $app  The app asked for, or '' for any.
+	 *
+	 * @return bool
+	 */
+	private function isFrom(string $from, string $app): bool {
+		return $app === '' || $from === $app;
+	}//end isFrom()
+
+	/**
+	 * The contribution's non-anonymous collection with this id, or null.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 * @param string               $id           The collection id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function offered(array $contribution, string $id): ?array {
+		foreach ((array)($contribution['collections'] ?? []) as $collection) {
+			if (is_array($collection) === false || ($collection['id'] ?? '') !== $id || ($collection['anonymous'] ?? false) === true) {
+				continue;
+			}
+
+			return $collection;
+		}
+
+		return null;
+	}//end offered()
 
 	/**
 	 * One row as an option, or null when it has no id.
