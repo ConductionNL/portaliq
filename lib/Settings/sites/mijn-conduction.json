@@ -820,6 +820,7 @@
 							"link": "/documenten"
 						},
 						"pipelinq:contracts",
+						"pipelinq:quotes",
 						"shillinq:salesInvoices"
 					]
 				},
@@ -866,6 +867,10 @@
 				"pipelinq:contracts": {
 					"nl": "Contracten",
 					"en": "Contracts"
+				},
+				"pipelinq:quotes": {
+					"nl": "Offertes",
+					"en": "Quotes"
 				},
 				"shillinq:salesInvoices": {
 					"nl": "Facturen",
@@ -919,7 +924,6 @@
 				"pipelinq:ownComplaints",
 				"pipelinq:customerLoyalty",
 				"pipelinq:customerBookings",
-				"pipelinq:quotes",
 				"pipelinq:leads",
 				"zaakafhandelapp:citizenZaken",
 				"zaakafhandelapp:citizenTaken",
@@ -1108,6 +1112,35 @@
 									"state": "{count} facturen vervallen deze maand",
 									"states": {
 										"en": "{count} invoices fall due this month"
+									}
+								}
+							]
+						},
+						{
+							"source": {
+								"app": "pipelinq",
+								"collection": "myQuotes",
+								"where": {
+									"field": "status",
+									"in": [
+										"sent"
+									]
+								}
+							},
+							"when": [
+								{
+									"from": 1,
+									"below": 2,
+									"state": "één offerte wacht op je handtekening",
+									"states": {
+										"en": "one quote waits for your signature"
+									}
+								},
+								{
+									"from": 2,
+									"state": "{count} offertes wachten op je handtekening",
+									"states": {
+										"en": "{count} quotes wait for your signature"
 									}
 								}
 							]
@@ -1688,7 +1721,7 @@
 					"reference",
 					"status",
 					"priority",
-					"category",
+					"appName",
 					"occurredAt",
 					"handlerName",
 					"followerNames",
@@ -1710,7 +1743,7 @@
 					"relations"
 				],
 				"fieldWords": {
-					"category": {
+					"appName": {
 						"label": "App",
 						"labels": {
 							"en": "App"
@@ -1768,7 +1801,8 @@
 					"reporterName",
 					"firstResponseAt",
 					"description",
-					"customerMessage"
+					"customerMessage",
+					"category"
 				]
 			},
 			{
@@ -3542,10 +3576,71 @@
 						}
 					},
 					{
-						"id": "mc-docs-contracten-all",
+						"id": "mc-docs-contracten-quotes",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Te tekenen",
+							"lede": "{count} offertes. Een getekende offerte is je contract.",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "myQuotes",
+									"folder": "Offertes",
+									"folders": {
+										"en": "Quotes"
+									},
+									"title": "title",
+									"meta": "number",
+									"amount": "total",
+									"date": "sentAt",
+									"status": "status",
+									"statuses": {
+										"sent": {
+											"label": "Te tekenen",
+											"labels": {
+												"en": "To sign"
+											}
+										},
+										"accepted": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"ordered": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"rejected": {
+											"label": "Afgewezen",
+											"labels": {
+												"en": "Declined"
+											}
+										},
+										"expired": {
+											"label": "Verlopen",
+											"labels": {
+												"en": "Expired"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/quotes"
+								}
+							],
+							"empty": "Er staat geen offerte voor je klaar."
+						}
+					},
+					{
+						"id": "mc-docs-contracten-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
@@ -3788,10 +3883,71 @@
 						}
 					},
 					{
-						"id": "mc-docs-contracten-en-all",
+						"id": "mc-docs-contracten-en-quotes",
 						"widgetKey": "nlOwnRecordList",
 						"gridX": 3,
 						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 4,
+						"props": {
+							"label": "Quotes to sign",
+							"lede": "{count} quotes. A signed quote is your contract.",
+							"sources": [
+								{
+									"app": "pipelinq",
+									"collection": "myQuotes",
+									"folder": "Offertes",
+									"folders": {
+										"en": "Quotes"
+									},
+									"title": "title",
+									"meta": "number",
+									"amount": "total",
+									"date": "sentAt",
+									"status": "status",
+									"statuses": {
+										"sent": {
+											"label": "Te tekenen",
+											"labels": {
+												"en": "To sign"
+											}
+										},
+										"accepted": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"ordered": {
+											"label": "Getekend",
+											"labels": {
+												"en": "Signed"
+											}
+										},
+										"rejected": {
+											"label": "Afgewezen",
+											"labels": {
+												"en": "Declined"
+											}
+										},
+										"expired": {
+											"label": "Verlopen",
+											"labels": {
+												"en": "Expired"
+											}
+										}
+									},
+									"href": "/mijn/pipelinq/quotes"
+								}
+							],
+							"empty": "There is no quote waiting for you."
+						}
+					},
+					{
+						"id": "mc-docs-contracten-en-all",
+						"widgetKey": "nlOwnRecordList",
+						"gridX": 3,
+						"gridY": 6,
 						"gridWidth": 9,
 						"gridHeight": 8,
 						"props": {
