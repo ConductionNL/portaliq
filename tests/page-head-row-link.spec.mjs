@@ -131,3 +131,8 @@ test('the merged row lets an earlier collection win a field both carry', () => {
 	)
 	assert.deepEqual(headRecord(undefined), {})
 })
+
+test('the link button draws the open-in-new arrow of the board', async () => {
+	const { headIconPath } = await import('../src/site/lib/pageHead.js')
+	assert.match(headIconPath({ icon: 'OpenInNew' }), /^M14,3V5H17\.59/)
+})

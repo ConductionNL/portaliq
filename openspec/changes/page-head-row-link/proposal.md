@@ -22,6 +22,6 @@ so the address of the visitor's own environment had nowhere to come from.
 Not in this change: the mijn-conduction site config. Once portaliq#5061 (PtEnvironment head and
 facts, which adds `rows` to the `stackiq:clientEnvironments` head) is merged, the head gets
 `{ "linkField": "host", "label": "Open de omgeving", "labels": { "en": "Open the environment" },
-"tone": "primary" }` before "Vraag een app aan".
+"icon": "OpenInNew" }` before "Vraag een app aan".
 
 Portal-level field this needs on an installed portal: `pageHeads`.
