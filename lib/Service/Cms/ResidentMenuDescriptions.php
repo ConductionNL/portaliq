@@ -116,9 +116,8 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach ($texts as $locale => $text) {
-			$trimmed = $this->text(value: $text);
-			if ($this->isLocale(locale: $locale) === true && $trimmed !== '') {
-				$out[$locale] = $trimmed;
+			if ($this->keeps(locale: $locale, text: $text) === true) {
+				$out[$locale] = trim((string)$text);
 			}
 		}
 
@@ -126,32 +125,20 @@ final class ResidentMenuDescriptions {
 	}//end texts()
 
 	/**
-	 * Whether a key is a language code such as `nl` or `en-GB`.
+	 * Whether a text is kept: its key is a language code such as `nl` or
+	 * `en-GB`, and it is a plain value that is not empty once trimmed.
 	 *
 	 * @param int|string $locale The key.
+	 * @param mixed      $text   The value.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 	 */
-	private function isLocale(int|string $locale): bool {
-		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
-	}//end isLocale()
-
-	/**
-	 * A scalar as trimmed text; anything else as empty.
-	 *
-	 * @param mixed $value The authored value.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
-	 */
-	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
-	}//end text()
+	private function keeps(int|string $locale, mixed $text): bool {
+		return is_string($locale) === true
+			&& preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1
+			&& is_scalar($text) === true
+			&& trim((string)$text) !== '';
+	}//end keeps()
 }//end class

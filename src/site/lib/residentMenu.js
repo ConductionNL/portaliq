@@ -1453,17 +1453,16 @@ function localeChain(locale) {
 }
 
 /**
- * The description a name carries in the map, in the first language it has, or ''.
+ * The texts a name carries in the map, or null when it carries none.
  *
  * @param {object} descriptions The map.
  * @param {*} name An item name or route.
- * @param {string[]} langs The languages, in order.
- * @return {string} The description, or ''.
+ * @return {object|null} The texts per language.
  */
-function descriptionNamed(descriptions, name, langs) {
+function describedBy(descriptions, name) {
 	return typeof name === 'string' && Object.hasOwn(descriptions, name)
-		? nameIn(descriptions[name], langs)
-		: ''
+		? descriptions[name]
+		: null
 }
 
 /**
@@ -1483,7 +1482,7 @@ export function descriptionOf(item, describe) {
 	}
 	const langs = localeChain(describe.locale)
 	for (const name of [item.key, item.link]) {
-		const text = descriptionNamed(descriptions, name, langs)
+		const text = nameIn(describedBy(descriptions, name), langs)
 		if (text !== '') {
 			return text
 		}
