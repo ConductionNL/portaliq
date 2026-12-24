@@ -76,6 +76,6 @@ class PortalAccountSecurityController extends Controller implements PortalProtec
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse($this->security->of(subject: $subject));
+		return new JSONResponse($this->security->protectionOf(subject: $subject));
 	}//end security()
 }//end class

@@ -37,13 +37,13 @@ class OwnSignInSecurityTest extends TestCase {
 	public function testANextcloudSignInWithAnAuthenticatorReadsOnWithTheManageLink(): void {
 		$this->assertSame(
 			expected: ['wayIn' => 'nextcloud', 'secondStep' => 'on', 'manageUrl' => self::MANAGE, 'signedInAt' => 1766534400],
-			actual: $this->security(states: ['totp' => true])->of(subject: self::NEXTCLOUD)
+			actual: $this->security(states: ['totp' => true])->protectionOf(subject: self::NEXTCLOUD)
 		);
 	}//end testANextcloudSignInWithAnAuthenticatorReadsOnWithTheManageLink()
 
 	public function testBackupCodesOrADisabledProviderReadOff(): void {
-		$this->assertSame(expected: 'off', actual: $this->security(states: ['backup_codes' => true, 'totp' => false])->of(subject: self::NEXTCLOUD)['secondStep']);
-		$this->assertSame(expected: 'off', actual: $this->security(states: [])->of(subject: self::NEXTCLOUD)['secondStep']);
+		$this->assertSame(expected: 'off', actual: $this->security(states: ['backup_codes' => true, 'totp' => false])->protectionOf(subject: self::NEXTCLOUD)['secondStep']);
+		$this->assertSame(expected: 'off', actual: $this->security(states: [])->protectionOf(subject: self::NEXTCLOUD)['secondStep']);
 	}//end testBackupCodesOrADisabledProviderReadOff()
 
 	public function testAnotherWayInClaimsNothingAndAsksNoUser(): void {
@@ -53,15 +53,15 @@ class OwnSignInSecurityTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['wayIn' => 'digid', 'secondStep' => 'unknown', 'manageUrl' => null, 'signedInAt' => 0],
-			actual: $security->of(subject: ['provider' => 'digid', 'subjectRef' => 'fatima'])
+			actual: $security->protectionOf(subject: ['provider' => 'digid', 'subjectRef' => 'fatima'])
 		);
 	}//end testAnotherWayInClaimsNothingAndAsksNoUser()
 
 	public function testAMissingUserOrAFailingRegistryReadsUnknown(): void {
-		$this->assertSame(expected: 'unknown', actual: $this->security(states: ['totp' => true], user: false)->of(subject: self::NEXTCLOUD)['secondStep']);
-		$this->assertNull($this->security(states: ['totp' => true], user: false)->of(subject: self::NEXTCLOUD)['manageUrl']);
-		$this->assertSame(expected: 'unknown', actual: $this->security(states: null)->of(subject: self::NEXTCLOUD)['secondStep']);
-		$this->assertSame(expected: 'unknown', actual: $this->security(states: ['totp' => true])->of(subject: ['provider' => 'nextcloud', 'subjectRef' => ''])['secondStep']);
+		$this->assertSame(expected: 'unknown', actual: $this->security(states: ['totp' => true], user: false)->protectionOf(subject: self::NEXTCLOUD)['secondStep']);
+		$this->assertNull($this->security(states: ['totp' => true], user: false)->protectionOf(subject: self::NEXTCLOUD)['manageUrl']);
+		$this->assertSame(expected: 'unknown', actual: $this->security(states: null)->protectionOf(subject: self::NEXTCLOUD)['secondStep']);
+		$this->assertSame(expected: 'unknown', actual: $this->security(states: ['totp' => true])->protectionOf(subject: ['provider' => 'nextcloud', 'subjectRef' => ''])['secondStep']);
 	}//end testAMissingUserOrAFailingRegistryReadsUnknown()
 
 	/**

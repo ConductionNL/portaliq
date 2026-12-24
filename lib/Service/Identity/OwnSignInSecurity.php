@@ -74,7 +74,7 @@ class OwnSignInSecurity {
 	 *
 	 * @spec openspec/specs/portal-profile/spec.md#requirement-the-account-page-shows-how-the-own-sign-in-is-protected-req-ipp-007
 	 */
-	public function of(array $subject): array {
+	public function protectionOf(array $subject): array {
 		$wayIn = (string)($subject['provider'] ?? '');
 		$user  = $this->nextcloudUserOf(subject: $subject);
 
@@ -84,7 +84,7 @@ class OwnSignInSecurity {
 			'manageUrl' => $this->manageUrlFor(user: $user),
 			'signedInAt' => (int)($subject['authTime'] ?? 0),
 		];
-	}//end of()
+	}//end protectionOf()
 
 	/**
 	 * The Nextcloud user behind a Nextcloud sign-in, else null.
