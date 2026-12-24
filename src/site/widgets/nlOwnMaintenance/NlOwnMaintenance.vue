@@ -268,7 +268,7 @@ export default {
 	justify-content: center;
 	inline-size: var(--nldesign-website-own-maintenance-card-mark-width, 3.25rem);
 	block-size: var(--nldesign-website-own-maintenance-card-mark-height, 3.75rem);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(
 		--nldesign-website-own-maintenance-card-mark-background,
 		CanvasText
@@ -327,7 +327,7 @@ export default {
 		--nldesign-website-account-greeting-eyebrow-mark-color,
 		currentColor
 	);
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	content: '';
 }
 
