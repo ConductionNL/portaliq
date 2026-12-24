@@ -62,27 +62,39 @@ final class ResidentMenuSummaries {
 
 		$out = [];
 		foreach (array_slice($declared, 0, self::MAX_SUMMARISED, true) as $name => $summary) {
-			$isItem = is_string($name) === true && preg_match(self::ITEM_NAME, $name) === 1;
-			if ($isItem === false || is_array($summary) === false) {
-				continue;
+			$one = $this->summary(name: $name, summary: $summary);
+			if ($one !== []) {
+				$out[$name] = $one;
 			}
-
-			$texts = (new ResidentMenuDescriptions())->project(declared: [$name => ($summary['texts'] ?? null)]);
-			if ($texts === []) {
-				continue;
-			}
-
-			$one    = ['texts' => $texts[$name]];
-			$counts = $this->counts(declared: ($summary['counts'] ?? null));
-			if ($counts !== []) {
-				$one['counts'] = $counts;
-			}
-
-			$out[$name] = $one;
 		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One summary in shape, or none when its key names no counted item or it
+	 * has no usable text.
+	 *
+	 * @param int|string $name    The item's key.
+	 * @param mixed      $summary The declared summary.
+	 *
+	 * @return array{texts?: array<string, string>, counts?: array<string, array<string, array<int, string>>>}
+	 */
+	private function summary(int|string $name, mixed $summary): array {
+		if (is_string($name) === false || preg_match(self::ITEM_NAME, $name) !== 1 || is_array($summary) === false) {
+			return [];
+		}
+
+		$texts = (new ResidentMenuDescriptions())->project(declared: [$name => ($summary['texts'] ?? null)]);
+		if ($texts === []) {
+			return [];
+		}
+
+		return array_filter(
+			['texts' => $texts[$name], 'counts' => $this->counts(declared: ($summary['counts'] ?? null))],
+			static fn (array $part): bool => $part !== []
+		);
+	}//end summary()
 
 	/**
 	 * The named counts: a name of letters to a `where` over the counted rows;
@@ -101,11 +113,22 @@ final class ResidentMenuSummaries {
 		$out    = [];
 		foreach (array_slice($declared, 0, 5, true) as $count => $where) {
 			$kept = $badges->where(declared: $where);
-			if (is_string($count) === true && preg_match('/^[A-Za-z]{1,40}$/', $count) === 1 && $count !== 'count' && $kept !== []) {
+			if ($this->isCountName(count: $count) === true && $kept !== []) {
 				$out[$count] = $kept;
 			}
 		}
 
 		return $out;
 	}//end counts()
+
+	/**
+	 * Whether a key names a count: letters only, and not the reserved `count`.
+	 *
+	 * @param int|string $count The key.
+	 *
+	 * @return bool
+	 */
+	private function isCountName(int|string $count): bool {
+		return is_string($count) === true && $count !== 'count' && preg_match('/^[A-Za-z]{1,40}$/', $count) === 1;
+	}//end isCountName()
 }//end class

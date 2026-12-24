@@ -55,11 +55,7 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach (array_slice($declared, 0, self::MAX_DESCRIBED, true) as $name => $texts) {
-			if (is_string($name) === false || $this->isItem(name: $name) === false) {
-				continue;
-			}
-
-			$described = $this->texts(texts: $texts);
+			$described = $this->described(name: $name, texts: $texts);
 			if ($described !== []) {
 				$out[$name] = $described;
 			}
@@ -67,6 +63,22 @@ final class ResidentMenuDescriptions {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * The texts of one declared item, or none when its key names no item.
+	 *
+	 * @param int|string $name  The item's key.
+	 * @param mixed      $texts The item's texts.
+	 *
+	 * @return array<string, string>
+	 */
+	private function described(int|string $name, mixed $texts): array {
+		if (is_string($name) === false || $this->isItem(name: $name) === false) {
+			return [];
+		}
+
+		return $this->texts(texts: $texts);
+	}//end described()
 
 	/**
 	 * Whether a key names an item: a section, `app:page`, a theme's navigation
@@ -102,16 +114,28 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach ($texts as $locale => $text) {
-			$trimmed = '';
-			if (is_scalar($text) === true) {
-				$trimmed = trim((string)$text);
-			}
-
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $trimmed !== '') {
+			$trimmed = $this->text(locale: $locale, text: $text);
+			if ($trimmed !== '') {
 				$out[$locale] = $trimmed;
 			}
 		}
 
 		return $out;
 	}//end texts()
+
+	/**
+	 * One text, trimmed, under a language code (`nl`, `en-GB`); '' otherwise.
+	 *
+	 * @param int|string $locale The language code.
+	 * @param mixed      $text   The text.
+	 *
+	 * @return string
+	 */
+	private function text(int|string $locale, mixed $text): string {
+		if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_scalar($text) === false) {
+			return '';
+		}
+
+		return trim((string)$text);
+	}//end text()
 }//end class

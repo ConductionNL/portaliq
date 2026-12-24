@@ -1336,12 +1336,12 @@ export function pageGroupOf(entry) {
  * group of more opens its items as a dropdown and leads to the first.
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
- * @param {string} title The menu's accessible name.
- * @param {{descriptions?: object, summaries?: object, locale?: string}|null} [describe] The portal's one-line descriptions of dropdown items (`residentMenu.descriptions`), its counted lines under a dropdown (`residentMenu.summaries`) and the page language.
+ * @param {string|{title: string, descriptions?: object, summaries?: object, badges?: object, recordRows?: object, locale?: string}} named The menu's accessible name, or that `title` with the portal's one-line descriptions of dropdown items (`residentMenu.descriptions`), its counted lines under a dropdown (`residentMenu.summaries`), the counts and rows those read, and the page language.
  * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
-export function residentBarMenu(groups, title, describe = null) {
+export function residentBarMenu(groups, named) {
+	const { title, ...describe } = namedMenu(named)
 	const items = listOf(groups)
 		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
 		.map((group) => barEntry(group, describe))
@@ -1354,6 +1354,17 @@ export function residentBarMenu(groups, title, describe = null) {
 		}
 	}
 	return items.length > 0 ? { title, items } : null
+}
+
+/**
+ * A bar menu's name and what its dropdowns read, from a plain title or an
+ * object that carries one.
+ *
+ * @param {string|object|null|undefined} named The title, or `{title, ...}`.
+ * @return {object} `{title, ...}`.
+ */
+function namedMenu(named) {
+	return typeof named === 'string' ? { title: named } : named || {}
 }
 
 /**
@@ -1401,17 +1412,24 @@ export function descriptionOf(item, describe) {
 	if (!descriptions || typeof descriptions !== 'object' || !item) {
 		return ''
 	}
-	const lang = String(describe.locale || '')
-	const langs = [lang, lang.split('-')[0]]
-	for (const name of [item.key, item.link]) {
-		if (typeof name === 'string' && Object.hasOwn(descriptions, name)) {
-			const text = nameIn(descriptions[name], langs)
-			if (text !== '') {
-				return text
-			}
-		}
-	}
-	return ''
+	const langs = langsOf(describe.locale)
+	const texts = [item.key, item.link]
+		.filter(
+			(name) => typeof name === 'string' && Object.hasOwn(descriptions, name),
+		)
+		.map((name) => nameIn(descriptions[name], langs))
+	return texts.find((text) => text !== '') || ''
+}
+
+/**
+ * The page language and its base, the order a text is looked up in.
+ *
+ * @param {string|undefined} locale The page language.
+ * @return {Array<string>} The languages.
+ */
+function langsOf(locale) {
+	const lang = String(locale || '')
+	return [lang, lang.split('-')[0]]
 }
 
 /**
@@ -1469,20 +1487,22 @@ export function summaryOf(items, describe) {
 	if (!summaries || typeof summaries !== 'object' || !Array.isArray(items)) {
 		return ''
 	}
-	for (const item of items) {
-		const rows = summarisedRows(item?.key, describe)
-		if (rows.length > 0) {
-			const lang = String(describe.locale || '')
-			const text = nameIn(summaries[item.key].texts, [
-				lang,
-				lang.split('-')[0],
-			])
-			return text === ''
-				? ''
-				: filledSummary(text, rows, summaries[item.key].counts)
-		}
-	}
-	return ''
+	const item = items.find((one) => summarisedRows(one?.key, describe).length > 0)
+	return item ? summaryLine(item.key, describe) : ''
+}
+
+/**
+ * The line of one summarised item that has counted rows.
+ *
+ * @param {string} key The item's name (`app:page`).
+ * @param {{summaries: object, locale?: string}} describe The summaries, counts, rows and page language.
+ * @return {string} The line, or '' without a text in the page language.
+ */
+function summaryLine(key, describe) {
+	const { texts, counts } = describe.summaries[key]
+	const text = nameIn(texts, langsOf(describe.locale))
+	const rows = summarisedRows(key, describe)
+	return text === '' ? '' : filledSummary(text, { rows, counts })
 }
 
 /**
@@ -1511,11 +1531,10 @@ function summarisedRows(key, describe) {
  * A summary's text with its counts filled in.
  *
  * @param {string} text The text.
- * @param {Array<object>} rows The counted rows.
- * @param {Record<string, object>|undefined} counts The named counts, each a `where`.
+ * @param {{rows: Array<object>, counts?: Record<string, object>}} counted The counted rows and the named counts, each a `where`.
  * @return {string} The line.
  */
-function filledSummary(text, rows, counts) {
+function filledSummary(text, { rows, counts }) {
 	const values = { count: rows.length }
 	for (const [name, where] of Object.entries(counts || {})) {
 		values[name] = rowsWhere(rows, where).length

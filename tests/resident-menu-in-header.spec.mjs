@@ -310,7 +310,7 @@ test("a dropdown item carries the portal's one-line description in the page lang
 			'/mijn/taken': { nl: 'Wat je nog moet doen' },
 		},
 	}
-	const menu = residentBarMenu(GROUPS, 'Mijn omgeving', describe)
+	const menu = residentBarMenu(GROUPS, { title: 'Mijn omgeving', ...describe })
 	const group = menu.items.find((entry) => Array.isArray(entry.items))
 	const [cases, tasks] = group.items
 	assert.equal(cases.description, 'Your open cases')
@@ -327,7 +327,7 @@ test("a dropdown item carries the portal's one-line description in the page lang
 	// Without descriptions the menu is as before.
 	assert.deepEqual(
 		residentBarMenu(GROUPS, 'Mijn omgeving'),
-		residentBarMenu(GROUPS, 'Mijn omgeving', { descriptions: {} }),
+		residentBarMenu(GROUPS, { title: 'Mijn omgeving', descriptions: {} }),
 	)
 })
 
@@ -338,7 +338,7 @@ test("the dropdown draws the description under the child's name", () => {
 		/v-if="child\.description"[\s\S]*data-testid="site-menu-description"/,
 	)
 	const app = read('src', 'site', 'App.vue')
-	assert.match(app, /descriptions: this\.site\?\.residentMenu\?\.descriptions/)
+	assert.match(app, /descriptions: menu\.descriptions/)
 })
 
 test('mijn-conduction describes its Tickets dropdown in nl and en', () => {
@@ -387,7 +387,10 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 			],
 		},
 	}
-	const [tickets] = residentBarMenu(groups, 'Mijn omgeving', describe).items
+	const [tickets] = residentBarMenu(groups, {
+		title: 'Mijn omgeving',
+		...describe,
+	}).items
 	assert.equal(tickets.summary, '3 open, 1 waiting for you {other}')
 	assert.equal(
 		summaryOf(groups[0].items, { ...describe, locale: 'nl' }),
@@ -399,8 +402,11 @@ test('a dropdown carries the portal summary line of its counted item (PtChrome)'
 	assert.equal(summaryOf(groups[0].items, null), '')
 	assert.equal(
 		Object.hasOwn(
-			residentBarMenu(groups, 'Mijn omgeving', { ...describe, summaries: {} })
-				.items[0],
+			residentBarMenu(groups, {
+				title: 'Mijn omgeving',
+				...describe,
+				summaries: {},
+			}).items[0],
 			'summary',
 		),
 		false,
@@ -411,7 +417,7 @@ test('the dropdown draws the summary line and mijn-conduction declares it', () =
 	const vue = read('src', 'site', 'components', 'SiteMenu.vue')
 	assert.match(vue, /v-if="item\.summary"[\s\S]*data-testid="site-menu-summary"/)
 	const app = read('src', 'site', 'App.vue')
-	assert.match(app, /summaries: this\.site\?\.residentMenu\?\.summaries/)
+	assert.match(app, /summaries: menu\.summaries/)
 	const site = JSON.parse(read('lib', 'Settings', 'sites', 'mijn-conduction.json'))
 	const summary =
 		site.portal.residentMenu.summaries['pipelinq:organisationRequests']
