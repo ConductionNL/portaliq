@@ -471,6 +471,22 @@ class PortalShell {
 			return null;
 		}
 
+		if ($depth === 0 && array_is_list($value) === true) {
+			return null;
+		}
+
+		return self::plainBranch(value: $value, depth: $depth);
+	}//end plainTree()
+
+	/**
+	 * The plain entries of an array, one level deeper, capped at 40.
+	 *
+	 * @param array<mixed> $value The array.
+	 * @param int          $depth How deep the array sits.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function plainBranch(array $value, int $depth): array {
 		$out = [];
 		foreach (array_slice($value, 0, 40, true) as $key => $item) {
 			$kept = self::plainTree(value: $item, depth: $depth + 1);
@@ -479,12 +495,8 @@ class PortalShell {
 			}
 		}
 
-		if ($depth === 0 && array_is_list($value) === true) {
-			return null;
-		}
-
 		return $out;
-	}//end plainTree()
+	}//end plainBranch()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.
