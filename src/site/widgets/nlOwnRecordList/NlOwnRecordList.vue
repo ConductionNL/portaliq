@@ -136,7 +136,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { staysInSite } from '../../components/mijn/links.js'
 import { mijnTranslator } from '../../components/mijn/translator.js'
-import { ownCollection, ownRows, ownShell } from '../ownData.js'
+import { ownCollection, ownPapers, ownRows, ownShell } from '../ownData.js'
 import {
 	authoredSources,
 	countedLede,
@@ -146,6 +146,7 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from './records.js'
 
 import '@utrecht/link-css/dist/index.css'
@@ -324,9 +325,12 @@ export default {
 				if (!collection) {
 					continue
 				}
-				const rows = await ownRows(this.mijn, collection)
+				const read = await ownRows(this.mijn, collection)
+				const rows = source.papers && read !== null
+					? await ownPapers(this.mijn, collection, read)
+					: read
 				failed = failed || rows === null
-				store[`${source.app}:${source.collection}`] = rows || []
+				store[sourceKey(source)] = rows || []
 			}
 			this.store = store
 			this.loading = false
@@ -342,10 +346,32 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		open(event, row) {
+			if (row.paper) {
+				event.preventDefault()
+				this.download(row.paper)
+				return
+			}
 			if (staysInSite(event, row)) {
 				event.preventDefault()
 				this.$emit('navigate', row.route)
 			}
+		},
+
+		/**
+		 * Open one paper through the per-object route of its own row; the
+		 * server lists the row's papers again and streams only a listed one.
+		 *
+		 * @param {{app: string, collection: string, rowId: string, entry: object}} paper The paper.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+		 */
+		async download(paper) {
+			const shell = ownShell(this.mijn)
+			const collection = ownCollection(this.mijn, paper.app, paper.collection)
+			if (!shell || !collection || typeof shell.api.downloadCollectionDocument !== 'function') {
+				return
+			}
+			await shell.api.downloadCollectionDocument(collection, paper.rowId, paper.entry)
 		},
 	},
 }

@@ -159,6 +159,65 @@ async function fetchedRows(shell, collection) {
 }
 
 /**
+ * The papers every row of a collection lists, through the per-object documents
+ * route that proves the row is the visitor's before the app is asked
+ * (REQ-SCR-002). Each paper is one row `{id, title, date, group, paper}`, where
+ * `paper` holds the row id and the listed entry the download needs. A read that
+ * failed answers null, as {@link ownRows} does.
+ *
+ * @param {object|null} mijn The shell's data.
+ * @param {object|null} collection A collection `ownCollection` found.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Promise<Array<object>|null>} The papers, or null.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-the-papers-of-a-collection-s-rows-req-cdo-007
+ */
+export async function ownPapers(mijn, collection, rows) {
+	const shell = ownShell(mijn)
+	if (!shell || !collection || !canFetch(shell, 'fetchCollectionDocuments')) {
+		return null
+	}
+	const papers = []
+	for (const row of Array.isArray(rows) ? rows : []) {
+		const id = rowId(row)
+		if (id === '') {
+			continue
+		}
+		const listed = await listedPapers(shell, collection, id)
+		if (listed === null) {
+			return null
+		}
+		papers.push(...listed)
+	}
+	return papers
+}
+
+/**
+ * @param {object} shell The shell's data.
+ * @param {object} collection The collection.
+ * @param {string} id The row id.
+ * @return {Promise<Array<object>|null>} The row's papers, null when the read failed.
+ */
+async function listedPapers(shell, collection, id) {
+	try {
+		const answer = await shell.api.fetchCollectionDocuments(collection, id)
+		if (!answer || !Array.isArray(answer.documents)) {
+			return null
+		}
+		return answer.documents
+			.filter((entry) => entry && typeof entry === 'object' && String(entry.id || '') !== '')
+			.map((entry) => ({
+				id: `${id}:${entry.id}`,
+				title: entry.title,
+				date: entry.date,
+				group: entry.group,
+				paper: { rowId: id, entry },
+			}))
+	} catch {
+		return null
+	}
+}
+
+/**
  * @param {Array<string>|undefined} ids The collection ids.
  * @return {Array<string>} The ids, each once.
  */

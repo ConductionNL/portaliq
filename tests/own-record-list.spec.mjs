@@ -20,7 +20,9 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	sourceKey,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
+import { ownPapers } from '../src/site/widgets/ownData.js'
 
 const SOURCES = [
 	{
@@ -435,4 +437,113 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+test('a papers source lists the papers of every row by their folder, its own folders only (REQ-CDO-007)', () => {
+	const sources = authoredSources(
+		[
+			{ app: 'pipelinq', collection: 'clientContracts', papers: true, groups: ['SLA', 'Privacy'] },
+			{ app: 'pipelinq', collection: 'clientContracts', title: 'title', folder: 'Contracten' },
+		],
+		'nl',
+	)
+	assert.equal(sources[0].title, 'title')
+	assert.equal(sources[0].date, 'date')
+	assert.equal(sourceKey(sources[0]), 'pipelinq:clientContracts:papers')
+	assert.equal(sourceKey(sources[1]), 'pipelinq:clientContracts')
+	const store = {
+		'pipelinq:clientContracts': [{ id: 'con-1', title: 'Hosting 2026', startDate: '2026-01-01' }],
+		'pipelinq:clientContracts:papers': [
+			{ id: 'con-1:21', title: 'SLA 2026', date: '2026-11-07', group: 'SLA', paper: { rowId: 'con-1', entry: { id: '21', title: 'SLA 2026' } } },
+			{ id: 'con-1:22', title: 'Verwerkersovereenkomst', date: '2026-11-08', group: 'Privacy', paper: { rowId: 'con-1', entry: { id: '22', title: 'Verwerkersovereenkomst' } } },
+			{ id: 'con-1:23', title: 'Contract getekend', date: '2026-11-09', group: 'Contracten', paper: { rowId: 'con-1', entry: { id: '23', title: 'Contract getekend' } } },
+		],
+	}
+	const rows = recordRows(sources, store, 'nl')
+	assert.deepEqual(
+		rows.map((row) => [row.title, row.folder]),
+		[
+			['Verwerkersovereenkomst', 'Privacy'],
+			['SLA 2026', 'SLA'],
+			['Hosting 2026', 'Contracten'],
+		],
+		'the signed contract is no SLA or Privacy paper, so the papers source leaves it out',
+	)
+	assert.deepEqual(rows[1].paper, {
+		app: 'pipelinq',
+		collection: 'clientContracts',
+		rowId: 'con-1',
+		entry: { id: '21', title: 'SLA 2026' },
+	})
+	assert.equal(rows[1].href, '#')
+	assert.equal(rows[2].paper, undefined)
+	assert.equal(recordCount(sources, store), 3)
+	assert.deepEqual(authoredSources([{ app: 'pipelinq', collection: 'clientContracts' }]), [], 'a rows source still needs a title field')
+})
+
+test('the papers of a row are read through its own documents route; one failed read fails the source (REQ-CDO-007)', async () => {
+	const asked = []
+	const shell = (answers) => ({
+		locale: 'nl',
+		api: {
+			async fetchCollectionDocuments(collection, id) {
+				asked.push([collection.id, id])
+				if (answers[id] instanceof Error) {
+					throw answers[id]
+				}
+				return answers[id]
+			},
+		},
+		contributions: [{ app: 'pipelinq', collections: [{ id: 'clientContracts' }] }],
+	})
+	const collection = { id: 'clientContracts' }
+	const rows = [{ id: 'con-1' }, { title: 'no id' }, { id: 'con-2' }]
+	const papers = await ownPapers(
+		shell({
+			'con-1': { documents: [{ id: '21', title: 'SLA', date: '2026-11-07', group: 'SLA' }, { title: 'no id' }] },
+			'con-2': { documents: [] },
+		}),
+		collection,
+		rows,
+	)
+	assert.deepEqual(asked, [['clientContracts', 'con-1'], ['clientContracts', 'con-2']])
+	assert.deepEqual(papers, [
+		{
+			id: 'con-1:21',
+			title: 'SLA',
+			date: '2026-11-07',
+			group: 'SLA',
+			paper: { rowId: 'con-1', entry: { id: '21', title: 'SLA', date: '2026-11-07', group: 'SLA' } },
+		},
+	])
+	assert.equal(await ownPapers(shell({ 'con-1': null }), collection, rows), null)
+	assert.equal(await ownPapers(shell({ 'con-1': new Error('404') }), collection, rows), null)
+	assert.equal(await ownPapers({ api: {}, contributions: [] }, collection, rows), null)
+})
+
+test('a paper row opens its download through its own row, never a link (REQ-CDO-007)', async () => {
+	const { loadSfc } = await import('./support/render-sfc.mjs')
+	const component = await loadSfc('src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue')
+	const downloads = []
+	const mijn = {
+		locale: 'nl',
+		api: {
+			async downloadCollectionDocument(collection, id, entry) {
+				downloads.push([collection.id, id, entry.id])
+				return { ok: true }
+			},
+		},
+		contributions: [{ app: 'pipelinq', collections: [{ id: 'clientContracts' }] }],
+	}
+	let prevented = false
+	const self = { mijn, $emit() {} }
+	self.download = component.methods.download.bind(self)
+	component.methods.open.call(
+		self,
+		{ preventDefault: () => { prevented = true } },
+		{ paper: { app: 'pipelinq', collection: 'clientContracts', rowId: 'con-1', entry: { id: '21' } } },
+	)
+	await new Promise((resolve) => setTimeout(resolve, 0))
+	assert.equal(prevented, true)
+	assert.deepEqual(downloads, [['clientContracts', 'con-1', '21']])
 })
