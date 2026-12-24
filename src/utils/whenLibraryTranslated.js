@@ -13,6 +13,8 @@
  *
  * @param {Promise|null|undefined} ready What registerTranslations() returned.
  * @param {() => void} mount Mounts the app.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md
  */
 export function whenLibraryTranslated(ready, mount) {
 	if (ready && typeof ready.then === 'function') {
