@@ -129,6 +129,14 @@
 				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
 				"actions": [
 					{
+						"label": "Stuur je eerste bericht",
+						"labels": {
+							"en": "Send your first message"
+						},
+						"route": "/bericht",
+						"primary": true
+					},
+					{
 						"label": "Naar je tickets",
 						"labels": {
 							"en": "Go to your tickets"
@@ -4138,6 +4146,124 @@
 								"signIn": "Log in to ask for maintenance to be moved.",
 								"missing": "You cannot ask for a move from the portal right now. Mail info@conduction.nl and we sort it out.",
 								"sent": "Your request is a ticket now. We agree a new date with you in that ticket.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "Een bericht aan je team",
+			"summary": "Stuur je team bij Conduction een bericht. Je bericht wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Stuur je team een bericht",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je bericht komt bij je team bij Conduction terecht en wordt een ticket. In dat ticket lees je het antwoord en praat je verder.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je je team laten weten?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in om je team een bericht te sturen.",
+								"missing": "Je kunt nu geen bericht sturen vanuit het portaal. Mail info@conduction.nl, dan lezen we het daar.",
+								"sent": "Je bericht staat als ticket klaar. Je team antwoordt in dat ticket.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "A message to your team",
+			"summary": "Send your team at Conduction a message. Your message becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Send your team a message",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your message reaches your team at Conduction and becomes a ticket. You read the answer in that ticket and carry on the conversation there.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to tell your team?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Sign in to send your team a message.",
+								"missing": "You cannot send a message from the portal right now. Mail info@conduction.nl and we read it there.",
+								"sent": "Your message is in as a ticket. Your team answers in that ticket.",
 								"questions": "Go to your tickets"
 							}
 						}
