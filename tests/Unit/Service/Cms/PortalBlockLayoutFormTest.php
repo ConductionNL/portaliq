@@ -94,6 +94,42 @@ class PortalBlockLayoutFormTest extends TestCase {
 	}//end testAFormKeepsItsStepsAndWords()
 
 	/**
+	 * A field keeps the help line it falls back to when the record has no word for it.
+	 *
+	 * @return void
+	 */
+	public function testAFieldKeepsItsFallbackHelp(): void {
+		$out = (new PortalBlockLayoutForm())->forEntry(
+			entry: [
+				'form' => [
+					'fields' => [
+						'description' => [
+							'help'          => 'Je antwoord gaat naar {handlerName}.',
+							'fallbackHelp'  => ' Je antwoord gaat naar je behandelaar. ',
+							'fallbackHelps' => ['en' => 'Your reply goes to your handler.', 'english' => 'x'],
+						],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'form' => [
+					'fields' => [
+						'description' => [
+							'help'          => 'Je antwoord gaat naar {handlerName}.',
+							'fallbackHelp'  => 'Je antwoord gaat naar je behandelaar.',
+							'fallbackHelps' => ['en' => 'Your reply goes to your handler.'],
+						],
+					],
+				],
+			],
+			actual: $out,
+		);
+	}//end testAFieldKeepsItsFallbackHelp()
+
+	/**
 	 * Only an action block keeps a form, beside its behindButton; both client portals walk the new-ticket form in three steps.
 	 *
 	 * @return void
