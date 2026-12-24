@@ -330,7 +330,8 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 	 *
 	 * @param array<int, array<string, mixed>> $domains The portal's domain entries.
 	 *
-	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, string>>, 2: bool} The entries, what was found, whether anything changed.
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, string>>, 2: bool} The entries,
+	 *                                                                    what was found, whether anything changed.
 	 */
 	private function recheckedDomains(array $domains): array {
 		$result  = ['unbound' => [], 'missing' => []];
