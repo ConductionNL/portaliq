@@ -3948,7 +3948,9 @@
 									},
 									"title": "title",
 									"meta": "contractNumber",
+									"amount": "valuePerInterval",
 									"date": "startDate",
+									"until": "endDate",
 									"status": "status",
 									"statuses": {
 										"active": {
@@ -3958,9 +3960,9 @@
 											}
 										},
 										"expiring": {
-											"label": "Loopt af",
+											"label": "Eindigt {until}",
 											"labels": {
-												"en": "Ending"
+												"en": "Ends {until}"
 											}
 										},
 										"renewed": {
@@ -4309,7 +4311,9 @@
 									},
 									"title": "title",
 									"meta": "contractNumber",
+									"amount": "valuePerInterval",
 									"date": "startDate",
+									"until": "endDate",
 									"status": "status",
 									"statuses": {
 										"active": {
@@ -4319,9 +4323,9 @@
 											}
 										},
 										"expiring": {
-											"label": "Loopt af",
+											"label": "Eindigt {until}",
 											"labels": {
-												"en": "Ending"
+												"en": "Ends {until}"
 											}
 										},
 										"renewed": {
