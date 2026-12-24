@@ -26,17 +26,13 @@ export function languageCardOptions(entries, descriptions) {
 }
 
 /**
- * The address a chosen card opens, or '' for the language already in effect.
+ * The address a chosen card opens, or '' for a language the portal lacks.
  *
  * @param {Array<{locale: string, href: string}>} entries The switch's entries.
  * @param {string} locale The chosen language.
- * @param {string} current The language in effect.
  * @return {string} The address to open, or ''.
  */
-export function addressOfChoice(entries, locale, current) {
-	if (locale === current) {
-		return ''
-	}
+export function addressOfChoice(entries, locale) {
 	const entry = (Array.isArray(entries) ? entries : []).find(
 		(candidate) => candidate.locale === locale,
 	)
