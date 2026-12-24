@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	archiveCall,
 	messagesOnTab,
 	splitTabs,
 	withArchived,
@@ -64,10 +65,13 @@ test('without the archived tab named, nothing changes for a message never archiv
 })
 
 test('archiving and taking back changes only that message', () => {
-	const archived = withArchived(messages, 'a', true)
+	const archived = withArchived(messages, { id: 'a', archived: true })
 	assert.equal(archived[0].archived, true)
 	assert.equal(archived[1], messages[1])
-	assert.equal(withArchived(archived, 'a', false)[0].archived, false)
+	assert.equal(
+		withArchived(archived, { id: 'a', archived: false })[0].archived,
+		false,
+	)
 })
 
 test('the open message offers Archiveer only for a row its server marks archivable', () => {
@@ -83,4 +87,21 @@ test('the open message offers Archiveer only for a row its server marks archivab
 	)
 	assert.match(strings, /Archive: 'Archiveer'/)
 	assert.match(strings, /Archived: 'Gearchiveerd'/)
+})
+
+test('the archive call is PUT to archive and DELETE to take back, none without an address', () => {
+	const row = {
+		id: 'p1',
+		_source: {
+			register: 'pipelinq',
+			schema: 'ticket',
+			collection: 'myMessages',
+		},
+	}
+	assert.deepEqual(archiveCall(row, true), {
+		method: 'PUT',
+		path: '/inbox/pipelinq/ticket/p1/archive?collection=myMessages',
+	})
+	assert.equal(archiveCall(row, false).method, 'DELETE')
+	assert.equal(archiveCall({ id: 'x' }, true), null)
 })

@@ -60,6 +60,12 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	public const RECORD = ['recordField', 'recordCollection'];
 
 	/**
+	 * The named fields that set a row flag instead of copying their value,
+	 * by the row key they set.
+	 */
+	private const FLAGS = ['readAt' => 'read', 'archived' => 'archived'];
+
+	/**
 	 * The extra message fields a collection names at its top level, and the
 	 * row key each one is served under. `threadField` names the field that
 	 * holds the id of the message that opened the conversation.
@@ -279,13 +285,8 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 */
 	private function withMessageFields(array $row, array $fields): array {
 		foreach ($fields as $key => $field) {
-			if ($key === 'readAt') {
-				$row['read'] = $this->filled(value: ($row[$field] ?? null));
-				continue;
-			}
-
-			if ($key === 'archived') {
-				$row['archived'] = (($row[$field] ?? null) === true);
+			if (array_key_exists($key, self::FLAGS) === true) {
+				$row[self::FLAGS[$key]] = $this->flagOf(key: $key, value: ($row[$field] ?? null));
 				continue;
 			}
 
@@ -296,6 +297,25 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 
 		return $row;
 	}//end withMessageFields()
+
+	/**
+	 * The row flag a named field sets: `read` when the read date holds a
+	 * value, `archived` only when the archive field holds true.
+	 *
+	 * @param string $key   `readAt` or `archived`.
+	 * @param mixed  $value The app's own field value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function flagOf(string $key, mixed $value): bool {
+		if ($key === 'archived') {
+			return $value === true;
+		}
+
+		return $this->filled(value: $value);
+	}//end flagOf()
 
 	/**
 	 * Copy the extra fields onto the row; the action only when it stays in the portal.

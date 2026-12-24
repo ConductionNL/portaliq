@@ -210,7 +210,6 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 */
 	private function projectRow(array $row, array $collection, array $contribution): array {
 		$appId = (string)($contribution['app'] ?? '');
-		$label = (string)($contribution['label'] ?? $appId);
 
 		// The app's own field names onto the inbox's (portaliq#702),
 		// before the sort and the unread count read them.
@@ -224,22 +223,9 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 		// this exact row through the mark-read endpoint (which is
 		// parametrised on register/schema, disambiguated the SAME
 		// way as every other scoped endpoint via `?collection=`).
-		$row['_source'] = [
-			'appId' => $appId,
-			'label' => $label,
-			'register' => (string)($collection['register'] ?? ''),
-			'schema' => (string)($collection['schema'] ?? ''),
-			'collection' => (string)($collection['id'] ?? ''),
-		];
+		$row['_source'] = $this->sourceOf(collection: $collection, contribution: $contribution);
 		if (self::residentMayDelete(collection: $collection) === true) {
 			$row['_source']['deletable'] = true;
-		}
-
-		// A collection that names its archive field lets the resident archive
-		// the row (board conduction/PtMessages "Archiveer").
-		$archived = ($collection['messageFields']['archived'] ?? null);
-		if (is_string($archived) === true && $archived !== '') {
-			$row['_source']['archivable'] = true;
 		}
 
 		$reply = $this->replyOf(collection: $collection, contribution: $contribution);
@@ -260,6 +246,38 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 
 		return $row;
 	}//end projectRow()
+
+	/**
+	 * The provenance envelope of a row: appId and label per spec, plus the
+	 * register, schema and collection id the SPA needs to address this exact
+	 * row through the mark-read and archive endpoints (disambiguated the same
+	 * way as every other scoped endpoint, via `?collection=`). A collection
+	 * that names its archive field marks the row archivable (board
+	 * conduction/PtMessages "Archiveer").
+	 *
+	 * @param array<string, mixed> $collection   The inbox collection.
+	 * @param array<string, mixed> $contribution The contribution it belongs to.
+	 *
+	 * @return array<string, mixed> The envelope.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function sourceOf(array $collection, array $contribution): array {
+		$appId  = (string)($contribution['app'] ?? '');
+		$source = [
+			'appId'      => $appId,
+			'label'      => (string)($contribution['label'] ?? $appId),
+			'register'   => (string)($collection['register'] ?? ''),
+			'schema'     => (string)($collection['schema'] ?? ''),
+			'collection' => (string)($collection['id'] ?? ''),
+		];
+		$archived = ($collection['messageFields']['archived'] ?? null);
+		if (is_string($archived) === true && $archived !== '') {
+			$source['archivable'] = true;
+		}
+
+		return $source;
+	}//end sourceOf()
 
 	/**
 	 * One inbox message, projected exactly as its row in the merged inbox.

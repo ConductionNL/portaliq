@@ -295,7 +295,7 @@ function myCasesAnswer(res, json) {
  * @param {string} suffix The action's path suffix.
  * @return {string|null} The path.
  */
-function inboxMessagePath(message, suffix) {
+export function inboxMessagePath(message, suffix) {
 	const source = message._source || {}
 	const id = inboxIdOf(message)
 	if (!id || !source.register || !source.schema) {
@@ -1230,24 +1230,6 @@ export function createPortalApi(config, store = {}) {
 				return { ok: false, status: 0 }
 			}
 			return send({ method: 'DELETE', path }, {})
-		},
-
-		/**
-		 * Archive ONE inbox message, or take it out of the archive again
-		 * (board conduction/PtMessages "Archiveer"). Only an inbox collection
-		 * that names `messageFields.archived` can; another answers 409.
-		 *
-		 * @param {object} message The message row (`_source` names register, schema and collection).
-		 * @param {boolean} archived True to archive, false to take it back.
-		 * @return {Promise<object>} `{ ok, data }`, or `{ ok: false, status }`.
-		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
-		 */
-		async setMessageArchived(message, archived) {
-			const path = inboxMessagePath(message, '/archive')
-			if (path === null) {
-				return { ok: false, status: 0 }
-			}
-			return send({ method: archived ? 'PUT' : 'DELETE', path }, {})
 		},
 
 		/**

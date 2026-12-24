@@ -865,6 +865,7 @@ import { siteHref } from '../../components/mijn/siteHref.js'
 import {
 	aboutOf,
 	actionOf,
+	archiveCall,
 	attachmentsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
@@ -923,6 +924,13 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+// The word a fixed split-inbox tab carries when the portal names none.
+const SPLIT_TAB_WORDS = {
+	unread: 'New',
+	files: 'With attachment',
+	archived: 'Archived',
+}
+
 export default {
 	name: 'InboxPage',
 
@@ -1426,13 +1434,7 @@ export default {
 			if (named !== '') {
 				return named
 			}
-			if (tab.kind === 'unread') {
-				return this.tr('New')
-			}
-			if (tab.kind === 'archived') {
-				return this.tr('Archived')
-			}
-			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+			return this.tr(SPLIT_TAB_WORDS[tab.kind] || 'All')
 		},
 
 		/**
@@ -1880,14 +1882,15 @@ export default {
 		 */
 		async setArchived(message, archived) {
 			const id = rowId(message)
-			if (!id || this.busyId === id) {
+			const call = archiveCall(message, archived)
+			if (!id || call === null || this.busyId === id) {
 				return
 			}
 			this.busyId = id
-			const result = await this.api.setMessageArchived(message, archived)
+			const result = await this.api.request(call.method, call.path)
 			this.busyId = null
 			if (result?.ok) {
-				this.messages = withArchived(this.messages, id, archived)
+				this.messages = withArchived(this.messages, { id, archived })
 			}
 		},
 

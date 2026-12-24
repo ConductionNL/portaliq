@@ -2637,9 +2637,9 @@ class ContributionControllerTest extends TestCase {
 			}
 		);
 
-		$controller = $this->controller(aggregate: $aggregate, writer: $writer);
-		$archived   = $controller->archiveMessage('pipelinq', 'portalMessage', 'p-1');
-		$restored   = $controller->unarchiveMessage('pipelinq', 'portalMessage', 'p-1');
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer, params: ['register' => 'pipelinq', 'schema' => 'portalMessage']);
+		$archived   = $controller->archiveMessage('p-1');
+		$restored   = $controller->unarchiveMessage('p-1');
 
 		$this->assertSame(Http::STATUS_OK, $archived->getStatus());
 		$this->assertSame(['object' => ['id' => 'p-1', 'archivedByRecipient' => true]], $archived->getData());
@@ -2663,11 +2663,11 @@ class ContributionControllerTest extends TestCase {
 	public function testArchiveRefusesACollectionWithoutAnArchiveField(): void {
 		$never = $this->createMock(PortalObjectWriter::class);
 		$never->expects($this->never())->method('updateObject');
-		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->archiveMessage('portaliq', 'portalMessage', 'm-1');
+		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never, params: ['register' => 'portaliq', 'schema' => 'portalMessage'])->archiveMessage('m-1');
 		$this->assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
 		$this->assertSame(['error' => 'archive_not_supported'], $refused->getData());
 
-		$outside = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->unarchiveMessage('dossiq', 'zaak', 'z-1');
+		$outside = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never, params: ['register' => 'dossiq', 'schema' => 'zaak'])->unarchiveMessage('z-1');
 		$this->assertSame(Http::STATUS_FORBIDDEN, $outside->getStatus());
 
 		$aggregate = $this->aggregate(
@@ -2677,7 +2677,7 @@ class ContributionControllerTest extends TestCase {
 		);
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->once())->method('updateObject')->willReturn(null);
-		$foreign = $this->controller(aggregate: $aggregate, writer: $writer)->archiveMessage('pipelinq', 'portalMessage', 'not-mine');
+		$foreign = $this->controller(aggregate: $aggregate, writer: $writer, params: ['register' => 'pipelinq', 'schema' => 'portalMessage'])->archiveMessage('not-mine');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $foreign->getStatus());
 	}//end testArchiveRefusesACollectionWithoutAnArchiveField()
 
