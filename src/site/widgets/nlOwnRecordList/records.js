@@ -16,6 +16,9 @@ import { authoredLink } from '../../components/mijn/links.js'
 import { renderedFact } from '../nlOwnFacts/facts.js'
 import { rowId } from '../ownData.js'
 
+/** The data badge states a status may take as its tone. */
+const STATUS_TONES = ['neutral', 'success', 'warning', 'error', 'info']
+
 /** The most rows the table shows. */
 export const MAX_ROWS = 50
 
@@ -62,7 +65,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, kind: string, meta: string, amount: string, date: string, status: string, statuses: object, tones: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -78,15 +81,30 @@ export function authoredSources(sources, locale = '') {
 			folder: textInLanguage(entry, 'folder', 'folders', language),
 			title: fieldIn(entry.title),
 			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+			kind: kindIn(entry.kind),
 			meta: fieldIn(entry.meta),
 			amount: fieldIn(entry.amount),
 			date: fieldIn(entry.date),
 			status: fieldIn(entry.status),
 			statuses: statusLabels(entry.statuses, language),
+			tones: statusTones(entry.statuses),
 			href: link ? link.href : '',
 			route: link ? link.route : '',
 		}
 	})
+}
+
+/**
+ * The file type a source's documents download as, shown as a short badge
+ * beside each row's title (the board's "PDF").
+ *
+ * @param {unknown} value The authored `kind`.
+ * @return {string} At most six letters or digits in capitals, empty otherwise.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-each-document-row-names-its-file-type-req-cdo-008
+ */
+export function kindIn(value) {
+	const kind = textIn(value).toUpperCase()
+	return /^[A-Z0-9]{1,6}$/.test(kind) ? kind : ''
 }
 
 /**
@@ -120,6 +138,31 @@ function statusLabels(statuses, language) {
 		}
 	}
 	return labels
+}
+
+/**
+ * The tones a source names per status value (board conduction/PtDocuments: a
+ * status mark in its colour beside the word). A tone outside the data badge's
+ * states is left out, so the status reads as plain words.
+ *
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @return {Object<string, string>} The tone per status value.
+ */
+function statusTones(statuses) {
+	const tones = {}
+	if (!statuses || typeof statuses !== 'object') {
+		return tones
+	}
+	for (const [value, label] of Object.entries(statuses)) {
+		if (
+			label
+			&& typeof label === 'object'
+			&& STATUS_TONES.includes(label.tone)
+		) {
+			tones[value] = label.tone
+		}
+	}
+	return tones
 }
 
 /**
@@ -249,14 +292,16 @@ function recordEntry(source, key, row, index, locale) {
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, kind: string, folder: string, amount: string, status: string, statusTone: string}} The lines.
  */
 function rowLines(source, row, locale) {
 	return {
 		meta: metaOf(source, row),
+		kind: source.kind || '',
 		folder: source.folder,
 		amount: amountOf(source, row, locale),
 		status: source.statuses[statusOf(source, row)] || '',
+		statusTone: source.tones?.[statusOf(source, row)] || '',
 	}
 }
 

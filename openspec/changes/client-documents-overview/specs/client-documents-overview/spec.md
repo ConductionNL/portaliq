@@ -102,3 +102,16 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - WHEN she opens the folder Facturen in the 'Mappen' card
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
+
+### Requirement: Each document row names its file type (REQ-CDO-008)
+A source of the documents table MAY name the file type its documents download as (`kind`, at most
+six letters or digits, such as `PDF`). Every row of that source MUST show that type as a short badge
+in front of its name. A source without a valid `kind` MUST show no badge, so a row never claims a
+type nobody configured. mijn-conduction's contracts and invoices download as PDF. Board:
+conduction/PtDocuments.
+
+#### Scenario: A contract row shows PDF
+@e2e exclude render check in the conduction demo first; tests/own-record-list.spec.mjs covers the badge
+- GIVEN Fatima is on Documenten and her contract source names `kind: PDF`
+- WHEN the table shows her contract CON-2024-031
+- THEN the row shows the badge PDF in front of the contract's name
