@@ -3937,6 +3937,11 @@ one names "De organisatie". The mark is round unless the portal gives its shape 
 `--nldesign-website-messages-mark-shape`; the resident's own mark is muted. Below 480px the marks
 are left out. A messages block without the display keeps the "U schreef" lines.
 
+The entry MAY also give `staffLine` (and `staffLines` per language): the line after the name of a
+message the organisation wrote when the app gives no `senderOrganisation` for it ("Conduction
+support"). A message that names its own organisation keeps that one, and the resident's own
+message never takes the staff line. The server keeps both words trimmed on a messages entry only.
+
 #### Scenario: Ticket T-2026-0871 on Mijn Conduction as board conduction/PtTicket
 - **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `display: "conversation"`
 - **AND** pipelinq answers the opening message with `senderName` "Fatima el Idrissi" and an answer with `senderName` "Jules Bakker"
@@ -3944,6 +3949,14 @@ are left out. A messages block without the display keeps the "U schreef" lines.
 - **THEN** the first card reads "Fatima el Idrissi" with the mark "FI" and "9 dec, 11:20"
 - **AND** the answer reads "Jules Bakker" with the mark "JB"
 - **AND** a portal without the display still reads "U schreef" and "De organisatie schreef"
+
+#### Scenario: Conduction posts on ticket T-2026-0871 name the support desk
+- **GIVEN** portal `mijn-conduction` lays out the `clientRequests` messages block with `staffLine` "Conduction support"
+- **AND** pipelinq answers a staff answer from "Jules Bakker" without a `senderOrganisation`
+- **WHEN** Fatima opens ticket T-2026-0871
+- **THEN** the answer reads "Jules Bakker" followed by "Conduction support"
+- **AND** Fatima's own message has no line after her name
+- **AND** a message that names its own organisation still reads that organisation
 
 ### Requirement: A conversation shows the app's system lines between the messages
 
