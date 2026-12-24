@@ -1357,6 +1357,80 @@
 				"headLink": {
 					"label": "Alle tickets",
 					"page": "organisationRequests"
+				},
+				"lead": [
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"new",
+								"open",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"one": "1 open.",
+						"many": "{count} open."
+					},
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"awaiting_customer"
+							]
+						},
+						"one": "1 wacht op jou.",
+						"many": "{count} wachten op jou."
+					},
+					{
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"text": "Reactietijd deze maand: {average}."
+					}
+				],
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 waits for you.",
+							"many": "{count} wait for you."
+						},
+						{
+							"average": {
+								"from": "occurredAt",
+								"to": "firstResponseAt"
+							},
+							"since": {
+								"field": "occurredAt",
+								"period": "month"
+							},
+							"text": "Reply time this month: {average}."
+						}
+					]
 				}
 			},
 			{

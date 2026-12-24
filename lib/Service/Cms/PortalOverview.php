@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\BlockLead;
 use OCA\Portaliq\Contribution\HeadLink;
 
 /**
@@ -287,6 +288,7 @@ class PortalOverview {
 			...$this->rowsOf(block: $block, display: $display),
 			...$this->where(block: $block, type: $type),
 			...(new HeadLink())->keys(block: $block),
+			...(new BlockLead())->keys(block: $block),
 		];
 	}//end collectionKeys()
 

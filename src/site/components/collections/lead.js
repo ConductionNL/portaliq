@@ -8,10 +8,14 @@
 // zuidwaard/PtInvoices opens Facturen with "Eén factuur staat open: € 185 ...,
 // te betalen voor 12 december."
 //
+// A lead may instead say the mean time between two moments of its rows
+// (`average`, `since`, `text` with `{average}`), board conduction/PtHome.
+//
 // Imports plain modules only, so tests/collection-lead.spec.mjs runs it as node.
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 
+import { averageMinutes, formatDuration } from '../mijn/blockNotes.js'
 import { filled } from './detailNotes.js'
 
 /**
@@ -77,6 +81,36 @@ function wordingOf(lead, { matched, total }) {
 }
 
 /**
+ * The mean time between two moments of the matching rows (of this month,
+ * with `since`) in the lead's `text`, or '' when no row holds both moments.
+ * Board conduction/PtHome: "Reactietijd deze maand: 1 uur 40."
+ *
+ * @param {object} lead The lead (`average`, `since`, `text`).
+ * @param {Array<object>} rows The rows that match its `where`.
+ * @param {{locale: string, today?: Date}} context How to write it, and today.
+ * @return {string}
+ * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+ */
+function averageSentence(lead, rows, context) {
+	if (typeof lead.text !== 'string') {
+		return ''
+	}
+	const minutes = averageMinutes(
+		rows,
+		lead.average,
+		{ since: lead.since },
+		context?.today ?? new Date(),
+	)
+	if (minutes === null) {
+		return ''
+	}
+	return lead.text.replace(
+		/\{average\}/g,
+		formatDuration(minutes, context?.locale ?? ''),
+	)
+}
+
+/**
  * The sentence one lead says about the rows, or ''.
  *
  * @param {object} lead The lead (`one`, `many`, `none`, `where`).
@@ -88,6 +122,9 @@ function sentenceOf(lead, { rows, context }) {
 		return ''
 	}
 	const matching = rows.filter((row) => counts(row, lead.where))
+	if (isObject(lead.average)) {
+		return averageSentence(lead, matching, context)
+	}
 	const wording = wordingOf(lead, { matched: matching.length, total: rows.length })
 	if (wording === 'one') {
 		return filled(lead.one, matching[0], context)
@@ -118,4 +155,23 @@ export function collectionLead(collection, rows, context) {
 		.map((one) => sentenceOf(one, { rows, context }))
 		.filter((sentence) => sentence !== '')
 		.join(' ')
+}
+
+/**
+ * A block's own lead in place of its collection's: `leads[lang]` in the page
+ * language, else its `lead`; null when it declares none (board
+ * conduction/PtHome "Open tickets").
+ *
+ * @param {{lead?: object, leads?: Object<string, object>}|null} block The block.
+ * @param {string} locale The page language (`nl`, `en-GB`).
+ * @return {object|null}
+ * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+ */
+export function blockLead(block, locale) {
+	const lang = String(locale || '').split('-')[0]
+	const own = block?.leads?.[lang]
+	if (isObject(own)) {
+		return own
+	}
+	return isObject(block?.lead) ? block.lead : null
 }
