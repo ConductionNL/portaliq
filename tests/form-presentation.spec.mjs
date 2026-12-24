@@ -101,31 +101,29 @@ test('a compact form keeps the required fields apart from the optional ones, in 
 
 test('a one-page form numbers its steps as blocks, loose fields last, the review left out', () => {
 	const steps = requestAction().steps
-	const blocks = numberedBlocks(
+	const blocks = numberedBlocks({
 		steps,
-		['title', 'requestType', 'environment', 'description'],
-		() => true,
-		'Overige vragen',
-	)
+		fields: ['title', 'requestType', 'environment', 'description'],
+		otherTitle: 'Overige vragen',
+	})
 	assert.deepEqual(blocks, [
 		{ number: 1, legend: 'Wat vraag je aan', fields: ['title', 'requestType'] },
 		{ number: 2, legend: 'Je omgeving', fields: ['environment'] },
 		{ number: 3, legend: 'Overige vragen', fields: ['description'] },
 	])
 	// A step whose fields are all hidden gives no block and takes no number.
-	const hidden = numberedBlocks(
+	const hidden = numberedBlocks({
 		steps,
-		['title', 'requestType', 'environment'],
-		(f) => f !== 'environment',
-		'x',
-	)
+		fields: ['title', 'requestType'],
+		otherTitle: 'x',
+	})
 	assert.deepEqual(
 		hidden.map((b) => b.number),
 		[1],
 	)
 	// Without steps: one unnumbered block.
 	assert.deepEqual(
-		numberedBlocks(undefined, ['a', 'b'], () => true, 'x'),
+		numberedBlocks({ steps: undefined, fields: ['a', 'b'], otherTitle: 'x' }),
 		[{ number: 0, legend: '', fields: ['a', 'b'] }],
 	)
 })

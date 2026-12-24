@@ -188,7 +188,12 @@ export default {
 	},
 
 	computed: {
-		/** The block's own presentation, else the portal's (PtForm). */
+		/**
+		 * The block's own presentation, else the portal's (PtForm).
+		 *
+		 * @return {string} The presentation handed to the form.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
+		 */
 		shownPresentation() {
 			return chosenPresentation(this.presentation, this.siteFormPresentation())
 		},

@@ -835,12 +835,11 @@ export default {
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
 		 */
 		pageBlocks() {
-			return numberedBlocks(
-				this.action.steps,
-				this.shownFields,
-				() => true,
-				this.translate('Other questions'),
-			)
+			return numberedBlocks({
+				steps: this.action.steps,
+				fields: this.shownFields,
+				otherTitle: this.translate('Other questions'),
+			})
 		},
 
 		/**

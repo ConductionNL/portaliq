@@ -74,44 +74,64 @@ export function splitOptional(fields, isRequired) {
 }
 
 /**
- * The numbered blocks of a one-page form: one per declared step that still
- * shows a field, numbered from 1 in order; the review step is left out, the
- * page itself is the review. Without steps, one unnumbered block holds every
- * shown field.
+ * The steps that ask something: declared, not the review, with a field list.
  *
  * @param {Array<object>|undefined} steps The steps the action declares.
- * @param {string[]} fields Every field of the form, in order.
- * @param {(field: string) => boolean} isShown Whether a field is on screen.
- * @param {string} otherTitle The legend of the block for loose fields.
- * @return {Array<{number: number, legend: string, fields: string[]}>} The blocks.
+ * @return {Array<object>} The steps with fields.
  */
-export function numberedBlocks(steps, fields, isShown, otherTitle) {
-	const all = (Array.isArray(fields) ? fields : []).filter(isShown)
-	const declared = (Array.isArray(steps) ? steps : []).filter(
+function stepsWithFields(steps) {
+	return (Array.isArray(steps) ? steps : []).filter(
 		(step) =>
 			step
 			&& typeof step === 'object'
 			&& step.review !== true
 			&& Array.isArray(step.fields),
 	)
-	if (declared.length === 0) {
-		return all.length === 0 ? [] : [{ number: 0, legend: '', fields: all }]
-	}
+}
+
+/**
+ * One block per step that still holds a shown field; a field sits in the
+ * first step that names it.
+ *
+ * @param {Array<object>} steps The steps with fields.
+ * @param {string[]} shown The fields on screen.
+ * @return {Array<{legend: string, fields: string[]}>} The blocks, unnumbered.
+ */
+function stepBlocks(steps, shown) {
 	const placed = new Set()
 	const blocks = []
-	for (const step of declared) {
-		const own = step.fields.filter(
-			(field) => all.includes(field) && !placed.has(field),
-		)
+	for (const step of steps) {
+		const own = step.fields.filter((f) => shown.includes(f) && !placed.has(f))
 		own.forEach((field) => placed.add(field))
 		if (own.length > 0) {
-			blocks.push({
-				legend: typeof step.title === 'string' ? step.title : '',
-				fields: own,
-			})
+			const legend = typeof step.title === 'string' ? step.title : ''
+			blocks.push({ legend, fields: own })
 		}
 	}
-	const loose = all.filter((field) => !placed.has(field))
+	return blocks
+}
+
+/**
+ * The numbered blocks of a one-page form: one per declared step that still
+ * shows a field, numbered from 1 in order; the review step is left out, the
+ * page itself is the review. Fields in no step form a last block. Without
+ * steps, one unnumbered block holds every shown field.
+ *
+ * @param {object} form The form.
+ * @param {Array<object>|undefined} form.steps The steps the action declares.
+ * @param {string[]} form.fields The fields on screen, in order.
+ * @param {string} form.otherTitle The legend of the block for loose fields.
+ * @return {Array<{number: number, legend: string, fields: string[]}>} The blocks.
+ */
+export function numberedBlocks({ steps, fields, otherTitle }) {
+	const shown = Array.isArray(fields) ? fields : []
+	const declared = stepsWithFields(steps)
+	if (declared.length === 0) {
+		return shown.length === 0 ? [] : [{ number: 0, legend: '', fields: shown }]
+	}
+	const blocks = stepBlocks(declared, shown)
+	const placed = new Set(blocks.flatMap((block) => block.fields))
+	const loose = shown.filter((field) => !placed.has(field))
 	if (loose.length > 0) {
 		blocks.push({ legend: otherTitle, fields: loose })
 	}

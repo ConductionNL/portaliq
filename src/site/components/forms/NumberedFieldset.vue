@@ -49,6 +49,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The words a screen reader hears before the title.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-site-form-may-be-presented-in-steps-on-one-page-or-compact
 		 */
 		numberLabel() {
 			return this.numberText !== '' ? this.numberText : `${this.number}.`
