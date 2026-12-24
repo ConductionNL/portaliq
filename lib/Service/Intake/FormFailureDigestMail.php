@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
+use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
@@ -72,24 +73,8 @@ class FormFailureDigestMail {
 	 */
 	public function send(string $address, array $portal, array $forms): bool {
 		$name  = trim((string)($portal['title'] ?? $portal['slug'] ?? ''));
-		$count = (string)array_sum(array_map(static fn (array $form): int => count($form['codes']), $forms));
 		$l     = $this->l10n->get(AppIdentity::APP_ID, (string)(((array)($portal['locales'] ?? []))[0] ?? 'nl'));
-		$text  = [
-			'subject' => $l->t('Form submits that failed: %1$s', [$name]),
-			'body' => $l->t(
-				'%1$s submits on %2$s did not reach their destination in the past 24 hours. The residents kept their answers and saw the error code.',
-				[$count, $name]
-			),
-		];
-		if ($this->renderer !== null) {
-			$text = $this->renderer->render(
-				portal: (string)($portal['slug'] ?? ''),
-				key: self::TEMPLATE,
-				values: ['portal' => $name, 'count' => $count],
-				subject: $text['subject'],
-				body: $text['body']
-			);
-		}
+		$text  = $this->wording(portal: $portal, forms: $forms, name: $name, l: $l);
 
 		try {
 			$mail = $this->mailer->createEMailTemplate('portaliq.form.failuredigest', []);
@@ -113,6 +98,38 @@ class FormFailureDigestMail {
 			return false;
 		}
 	}//end send()
+
+	/**
+	 * The digest's subject and body, in the portal's language and through its mail template when it has one.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 * @param array<string, array{title: string, codes: array<int, string>}> $forms The failed forms, per route.
+	 * @param string               $name   The portal's name.
+	 * @param IL10N                $l      The portal's language.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function wording(array $portal, array $forms, string $name, IL10N $l): array {
+		$count = (string)array_sum(array_map(static fn (array $form): int => count($form['codes']), $forms));
+		$text  = [
+			'subject' => $l->t('Form submits that failed: %1$s', [$name]),
+			'body' => $l->t(
+				'%1$s submits on %2$s did not reach their destination in the past 24 hours. The residents kept their answers and saw the error code.',
+				[$count, $name]
+			),
+		];
+		if ($this->renderer !== null) {
+			$text = $this->renderer->render(
+				portal: (string)($portal['slug'] ?? ''),
+				key: self::TEMPLATE,
+				values: ['portal' => $name, 'count' => $count],
+				subject: $text['subject'],
+				body: $text['body']
+			);
+		}
+
+		return $text;
+	}//end wording()
 
 	/**
 	 * One line per form: its name, its address, how often it failed and the codes.
