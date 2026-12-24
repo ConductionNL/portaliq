@@ -1484,6 +1484,22 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * How the bearer's own sign-in is protected: the way in, whether a
+		 * second step is on, where to manage it and when this session signed in
+		 * (portal-profile REQ-IPP-007).
+		 *
+		 * @return {Promise<{wayIn: string, secondStep: string, manageUrl: string|null, signedInAt: number}|null>} Null when refused.
+		 */
+		async fetchOwnSecurity() {
+			try {
+				const json = await get('/identity/security')
+				return json && typeof json.secondStep === 'string' ? json : null
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * Save the resident's own notice choices.
 		 *
 		 * @param {object} preferences Kind to `{email, push}` booleans.

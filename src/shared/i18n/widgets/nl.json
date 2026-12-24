@@ -177,6 +177,8 @@
 	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "De ingelogde persoon: initialen, naam, de organisatie waarvoor die optreedt en het e-mailadres van het account.",
 	"Your notices": "Je meldingen",
 	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Per soort melding een schakelaar: krijgt de ingelogde persoon er een e-mail over.",
+	"Your sign-in": "Je inloggen",
+	"How the signed-in person signs in, whether a second step is on, and a link to manage it.": "Hoe de ingelogde persoon inlogt, of een tweede stap aan staat, en een link om die te beheren.",
 	"Next planned maintenance": "Volgend gepland onderhoud",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Het volgende geplande onderhoud van je eigen omgeving in één regel: wanneer, wat er verandert en hoe lang hij uit de lucht is.",
 	"People of your own record": "Mensen bij je eigen gegevens",

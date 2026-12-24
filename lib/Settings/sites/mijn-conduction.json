@@ -3129,7 +3129,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 5,
 						"props": {
 							"heading": "Instellingen",
 							"display": "side",
@@ -3145,6 +3145,10 @@
 								{
 									"label": "Taal en weergave",
 									"href": "#mc-account-language"
+								},
+								{
+									"label": "Beveiliging",
+									"href": "#mc-account-security"
 								},
 								{
 									"label": "Team",
@@ -3190,6 +3194,17 @@
 								"en": "Het portaal in het Engels"
 							}
 						}
+					},
+					{
+						"id": "mc-account-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Beveiliging"
+						}
 					}
 				]
 			}
@@ -3234,7 +3249,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 5,
 						"props": {
 							"heading": "Settings",
 							"display": "side",
@@ -3250,6 +3265,10 @@
 								{
 									"label": "Language and display",
 									"href": "#mc-account-language"
+								},
+								{
+									"label": "Security",
+									"href": "#mc-account-en-security"
 								},
 								{
 									"label": "Team",
@@ -3294,6 +3313,17 @@
 								"nl": "The portal in Dutch",
 								"en": "The portal in English"
 							}
+						}
+					},
+					{
+						"id": "mc-account-en-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Security"
 						}
 					}
 				]

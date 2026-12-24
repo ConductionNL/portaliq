@@ -14,6 +14,17 @@
 
 export default {
 	nl: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Je logt in met je Nextcloud-account.',
+		"You sign in through your organisation's account.":
+			'Je logt in via het account van je organisatie.',
+		'Second step': 'Tweede stap',
+		On: 'Aan',
+		Off: 'Uit',
+		Manage: 'Beheer',
+		'This session': 'Deze sessie',
+		'Signed in on {date}': 'Ingelogd op {date}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -303,6 +314,17 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'You sign in with your Nextcloud account.',
+		"You sign in through your organisation's account.":
+			"You sign in through your organisation's account.",
+		'Second step': 'Second step',
+		On: 'On',
+		Off: 'Off',
+		Manage: 'Manage',
+		'This session': 'This session',
+		'Signed in on {date}': 'Signed in on {date}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -582,6 +604,17 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Vous vous connectez avec votre compte Nextcloud.',
+		"You sign in through your organisation's account.":
+			'Vous vous connectez via le compte de votre organisation.',
+		'Second step': 'Deuxième étape',
+		On: 'Activée',
+		Off: 'Désactivée',
+		Manage: 'Gérer',
+		'This session': 'Cette session',
+		'Signed in on {date}': 'Connecté le {date}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -868,6 +901,17 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
+		"You sign in through your organisation's account.":
+			'Sie melden sich über das Konto Ihrer Organisation an.',
+		'Second step': 'Zweiter Schritt',
+		On: 'Aktiv',
+		Off: 'Inaktiv',
+		Manage: 'Verwalten',
+		'This session': 'Diese Sitzung',
+		'Signed in on {date}': 'Angemeldet am {date}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',
