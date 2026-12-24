@@ -4131,6 +4131,60 @@
 								"href": "/mijn/pipelinq/organisationRequests"
 							}
 						}
+					},
+					{
+						"id": "mc-docs-facturen-terms",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"label": "Betaalafspraken",
+							"app": "shillinq",
+							"collection": "myBilling",
+							"fields": [
+								{
+									"field": "paymentTermDays",
+									"label": "Termijn",
+									"suffix": "dagen na de factuurdatum"
+								},
+								{
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contract",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-question",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Klopt er iets niet?",
+							"text": "Stel een vraag over een factuur. De betaaltermijn loopt pas weer als we hebben geantwoord.",
+							"buttons": [
+								{
+									"label": "Vraag stellen over een factuur",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -4439,6 +4493,60 @@
 								"label": "Ask for a document",
 								"href": "/mijn/pipelinq/organisationRequests"
 							}
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-terms",
+						"widgetKey": "nlOwnFacts",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"label": "Payment terms",
+							"app": "shillinq",
+							"collection": "myBilling",
+							"fields": [
+								{
+									"field": "paymentTermDays",
+									"label": "Term",
+									"suffix": "days after the invoice date"
+								},
+								{
+									"field": "purchaseOrderNumber",
+									"label": "Purchase order",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contract",
+									"from": {
+										"app": "pipelinq",
+										"collection": "clientContracts"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-docs-facturen-en-question",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Something not right?",
+							"text": "Ask a question about an invoice. The payment term only runs again once we have answered.",
+							"buttons": [
+								{
+									"label": "Ask about an invoice",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
 						}
 					}
 				]
