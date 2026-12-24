@@ -214,12 +214,27 @@ final class FormStepsRun {
 			}
 		}
 
-		$items    = [];
-		$declared = ($note['items'] ?? []);
-		if (is_array($declared) === false) {
-			$declared = [];
+		$items = $this->noteItems(declared: ($note['items'] ?? []));
+		if ($items !== []) {
+			$out['items'] = $items;
 		}
 
+		return $out;
+	}//end note()
+
+	/**
+	 * The items of a note that have words.
+	 *
+	 * @param mixed $declared The declared items.
+	 *
+	 * @return list<string> The cleaned items.
+	 */
+	private function noteItems(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$items = [];
 		foreach ($declared as $item) {
 			$value = $this->text->clean(value: $item);
 			if ($value !== '') {
@@ -227,12 +242,8 @@ final class FormStepsRun {
 			}
 		}
 
-		if ($items !== []) {
-			$out['items'] = $items;
-		}
-
-		return $out;
-	}//end note()
+		return $items;
+	}//end noteItems()
 
 	/**
 	 * Whether a step's fields can be kept: a review names none, any other

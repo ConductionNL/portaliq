@@ -55,20 +55,9 @@ class PortalHeadRows {
 
 		$out = [];
 		foreach ($rows as $one) {
-			if (is_array($one) === false) {
-				continue;
-			}
-
-			$app        = $this->trimmed(value: ($one['app'] ?? ''));
-			$collection = $this->trimmed(value: ($one['collection'] ?? ''));
-			if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) === 1
-				&& preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) === 1
-			) {
-				$out[] = array_merge(
-					['app' => $app, 'collection' => $collection],
-					$this->every(every: ($one['every'] ?? null)),
-					$this->counts(counts: ($one['counts'] ?? null))
-				);
+			$row = $this->collection(one: $one);
+			if ($row !== null) {
+				$out[] = $row;
 			}
 
 			if (count($out) === 3) {
@@ -78,6 +67,33 @@ class PortalHeadRows {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One collection as written, or null when it is not a valid one.
+	 *
+	 * @param mixed $one The collection as written.
+	 *
+	 * @return array<string, mixed>|null The collection with its `every` and `counts` rules.
+	 */
+	private function collection(mixed $one): ?array {
+		if (is_array($one) === false) {
+			return null;
+		}
+
+		$app        = $this->trimmed(value: ($one['app'] ?? ''));
+		$collection = $this->trimmed(value: ($one['collection'] ?? ''));
+		if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/', $app) !== 1
+			|| preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $collection) !== 1
+		) {
+			return null;
+		}
+
+		return array_merge(
+			['app' => $app, 'collection' => $collection],
+			$this->every(every: ($one['every'] ?? null)),
+			$this->counts(counts: ($one['counts'] ?? null))
+		);
+	}//end collection()
 
 	/**
 	 * The head's templates filled from own rows (`filledTitle`,
