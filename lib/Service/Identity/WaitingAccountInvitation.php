@@ -312,19 +312,65 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 			return self::LOCKED;
 		}
 
-		$organisation = (string)$account['organisation'];
-		$waitingId    = $lookup->identifierOf(row: ($this->secrets->find(secret: $secret, organisation: $organisation, moment: $moment) ?? []));
+		$found     = $this->secrets->find(secret: $secret, organisation: (string)$account['organisation'], moment: $moment);
+		$waitingId = $lookup->identifierOf(row: ($found ?? []));
 		if ($waitingId === null) {
 			$this->attempts->fail(account: $account, accountId: $accountId, jti: $jti, now: $moment);
 			return self::NOT_VALID;
 		}
 
+		$result = $this->claimLocked(account: $account, waitingId: $waitingId, secret: $secret, moment: $moment, lookup: $lookup, subject: $subject);
+		return $this->settled(result: $result, account: $account, accountId: $accountId, waitingId: $waitingId, jti: $jti);
+	}//end redeemLocked()
+
+	/**
+	 * A claim's answer; a claimed account also clears the failed attempts and audits the takeover.
+	 *
+	 * @param string               $result    What the claim answered.
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $accountId The caller's account id.
+	 * @param string               $waitingId The waiting account.
+	 * @param string               $jti       The session's token id.
+	 *
+	 * @return string The answer.
+	 */
+	private function settled(string $result, array $account, string $accountId, string $waitingId, string $jti): string {
+		if ($result !== self::CLAIMED) {
+			return $result;
+		}
+
+		$this->attempts->clear(account: $account, accountId: $accountId);
+		$this->recordTakeover(account: $account, waitingId: $waitingId, jti: $jti);
+
+		return self::CLAIMED;
+	}//end settled()
+
+	/**
+	 * Claim the waiting account under its lock, released whatever happens; BUSY when another request holds it.
+	 *
+	 * @param array<string, mixed> $account   The caller's account.
+	 * @param string               $waitingId The waiting account the secret opened.
+	 * @param string               $secret    The secret, trimmed.
+	 * @param DateTimeImmutable    $moment    The moment.
+	 * @param PortalAccountLookup  $lookup    The account finder.
+	 * @param array<string, mixed> $subject   The session.
+	 *
+	 * @return string BUSY, or what the claim answers: CLAIMED, NOT_VALID or CONFLICT.
+	 */
+	private function claimLocked(
+		array $account,
+		string $waitingId,
+		#[SensitiveParameter] string $secret,
+		DateTimeImmutable $moment,
+		PortalAccountLookup $lookup,
+		array $subject,
+	): string {
 		if ($this->lock->acquire(accountId: $waitingId) === false) {
 			return self::BUSY;
 		}
 
 		try {
-			$result = $this->claims->claim(
+			return $this->claims->claim(
 				account: $account,
 				waitingId: $waitingId,
 				secret: $secret,
@@ -335,16 +381,7 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 		} finally {
 			$this->lock->release(accountId: $waitingId);
 		}
-
-		if ($result !== self::CLAIMED) {
-			return $result;
-		}
-
-		$this->attempts->clear(account: $account, accountId: $accountId);
-		$this->recordTakeover(account: $account, waitingId: $waitingId, jti: $jti);
-
-		return self::CLAIMED;
-	}//end redeemLocked()
+	}//end claimLocked()
 
 	/**
 	 * Audit who took over which waiting account, in which session, and when.
