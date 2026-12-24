@@ -135,6 +135,20 @@ class PortalBlockNotes {
 			return null;
 		}
 
+		return $this->composed(note: $note, collection: $collection, words: $words, widget: $widget);
+	}//end note()
+
+	/**
+	 * A valid note put together: its collection and app, words, pointer, placing, figures, widget and translations.
+	 *
+	 * @param array<string, mixed>  $note       The note as stored.
+	 * @param string                $collection The collection it counts.
+	 * @param array<string, string> $words      The note's words.
+	 * @param mixed                 $widget     The note's widget, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function composed(array $note, string $collection, array $words, mixed $widget): array {
 		$one = ['collection' => $collection];
 		$app = $this->siteText->text(value: ($note['app'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
@@ -157,7 +171,7 @@ class PortalBlockNotes {
 		}
 
 		return $one;
-	}//end note()
+	}//end composed()
 
 	/**
 	 * Where a note's label points: a `route` on the portal, else the
@@ -350,39 +364,19 @@ class PortalBlockNotes {
 	 * @return array<string, string> The words that are set.
 	 */
 	private function words(array $words): array {
-		$out   = [];
-		$title = $this->siteText->text(value: ($words['title'] ?? ''), length: self::LABEL_LENGTH);
-		$text  = $this->siteText->text(value: ($words['text'] ?? ''), length: self::TEXT_LENGTH);
-		$label = $this->siteText->text(value: ($this->link(words: $words)['label'] ?? ($words['label'] ?? '')), length: self::LABEL_LENGTH);
-		if ($title !== '') {
-			$out['title'] = $title;
-		}
+		// The sentence for a person a placeholder has nothing for: no mandate to name in
+		// "U handelt ook namens {mandates}"; a figure filled from the record and its short line
+		// ("Dag {termDay} van {termDays}", "uiterlijk {termUntil}").
+		$set = [
+			'title'      => $this->siteText->text(value: ($words['title'] ?? ''), length: self::LABEL_LENGTH),
+			'text'       => $this->siteText->text(value: ($words['text'] ?? ''), length: self::TEXT_LENGTH),
+			'label'      => $this->siteText->text(value: ($this->link(words: $words)['label'] ?? ($words['label'] ?? '')), length: self::LABEL_LENGTH),
+			'emptyText'  => $this->siteText->text(value: ($words['emptyText'] ?? ''), length: self::TEXT_LENGTH),
+			'figure'     => $this->siteText->text(value: ($words['figure'] ?? ''), length: self::LABEL_LENGTH),
+			'figureNote' => $this->siteText->text(value: ($words['figureNote'] ?? ''), length: self::LABEL_LENGTH),
+		];
 
-		if ($text !== '') {
-			$out['text'] = $text;
-		}
-
-		if ($label !== '') {
-			$out['label'] = $label;
-		}
-
-		// The sentence for a person a placeholder has nothing for: no
-		// mandate to name in "U handelt ook namens {mandates}".
-		$emptyText = $this->siteText->text(value: ($words['emptyText'] ?? ''), length: self::TEXT_LENGTH);
-		if ($emptyText !== '') {
-			$out['emptyText'] = $emptyText;
-		}
-
-		// A figure filled from the record and its short line ("Dag {termDay}
-		// van {termDays}", "uiterlijk {termUntil}").
-		foreach (['figure', 'figureNote'] as $key) {
-			$value = $this->siteText->text(value: ($words[$key] ?? ''), length: self::LABEL_LENGTH);
-			if ($value !== '') {
-				$out[$key] = $value;
-			}
-		}
-
-		return $out;
+		return array_filter($set, static fn (string $value): bool => $value !== '');
 	}//end words()
 
 	/**
