@@ -1245,7 +1245,18 @@
 							&& blockNoteOf(item)
 						"
 						:note="blockNoteOf(item)"
-						@navigate="$emit('navigate', $event)" />
+						@navigate="$emit('navigate', $event)">
+						<!-- The live widgets the note names, as beside or under the
+						     page (board conduction/PtEnvironment "Opslag",
+						     "Gebruikers" under the environment). -->
+						<GridFreeWidget
+							v-for="widget in blockNoteOf(item).widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
+					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
