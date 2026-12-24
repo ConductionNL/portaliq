@@ -270,7 +270,7 @@ class PortalPageHeadsTest extends TestCase {
 					'eyebrow'       => 'Omgeving · {organisationName}',
 					'filledEyebrow' => ' Omgeving · {host} ',
 					'rows'          => [['app' => 'stackiq', 'collection' => 'clientEnvironments']],
-					'translations'  => ['en' => ['filledEyebrow' => ['Environment · {host}', '', 'a', 'b', 'c']]],
+					'translations'  => ['en' => ['filledEyebrow' => ['Environment · {host}', '', 'a', 'b', 'c', 'd']]],
 				],
 			]
 		);
@@ -278,7 +278,7 @@ class PortalPageHeadsTest extends TestCase {
 		$head = $out['stackiq:clientEnvironments'];
 		self::assertSame(expected: 'Omgeving · {organisationName}', actual: $head['eyebrow']);
 		self::assertSame(expected: 'Omgeving · {host}', actual: $head['filledEyebrow']);
-		self::assertSame(expected: ['Environment · {host}', 'a', 'b'], actual: $head['translations']['en']['filledEyebrow']);
+		self::assertSame(expected: ['Environment · {host}', 'a', 'b', 'c'], actual: $head['translations']['en']['filledEyebrow']);
 	}//end testFilledEyebrowIsKept()
 
 
@@ -309,7 +309,7 @@ class PortalPageHeadsTest extends TestCase {
 		$out = (new PortalPageHeads())->project(
 			heads: [
 				'inv' => [
-					'filledTitle' => [' € {valuePerInterval} per maand, {allPaid} ', '', 7, '€ {valuePerInterval} per maand', 'c', 'd'],
+					'filledTitle' => [' € {valuePerInterval} per maand, {allPaid} ', '', 7, '€ {valuePerInterval} per maand', 'c', 'd', 'e'],
 					'filledLede'  => [],
 					'rows'        => [
 						[
@@ -333,7 +333,7 @@ class PortalPageHeadsTest extends TestCase {
 		self::assertSame(
 			expected: [
 				'inv' => [
-					'filledTitle' => ['€ {valuePerInterval} per maand, {allPaid}', '€ {valuePerInterval} per maand', 'c'],
+					'filledTitle' => ['€ {valuePerInterval} per maand, {allPaid}', '€ {valuePerInterval} per maand', 'c', 'd'],
 					'rows'        => [
 						[
 							'app'        => 'shillinq',
