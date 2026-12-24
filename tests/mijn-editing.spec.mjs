@@ -36,19 +36,21 @@ test('a block without a known collection falls back to its widget name, then its
 	assert.notEqual(titles({ type: 'richText' }), '')
 })
 
-const deps = (data, calls = []) => ({
-	mijn: { app: 'my app', page: 'zaken/open', outline: { page: { title: 'Zaken' } } },
-	portal: 'zuid',
-	firstDraft: () => ({ blocks: [] }),
-	get: async (url, options) => {
-		calls.push({ url, options })
-		return { data }
-	},
-	post: async (url, object) => calls.push({ post: url, object }),
-	put: async (url, object, options) => calls.push({ put: url, object, options }),
-	del: async () => {},
-	instanceUrl: (path) => `https://nc.test${path}`,
-})
+function deps(data, calls = []) {
+	return {
+		mijn: { app: 'my app', page: 'zaken/open', outline: { page: { title: 'Zaken' } } },
+		portal: 'zuid',
+		firstDraft: () => ({ blocks: [] }),
+		get: async (url, options) => {
+			calls.push({ url, options })
+			return { data }
+		},
+		post: async (url, object) => calls.push({ post: url, object }),
+		put: async (url, object, options) => calls.push({ put: url, object, options }),
+		del: async () => {},
+		instanceUrl: (path) => `https://nc.test${path}`,
+	}
+}
 
 test('the saver reads the grid through the editing context of the encoded route', async () => {
 	const calls = []
