@@ -277,14 +277,21 @@ final class BlockNoteFigures {
 			return null;
 		}
 
-		$out   = ['from' => array_slice($from, 0, 4), 'until' => $until];
-		$ended = ($term['endedField'] ?? null);
-		if ($this->isFieldValue(value: $ended) === true) {
-			$out['endedField'] = $ended;
-		}
-
-		return $out;
+		return ['from' => array_slice($from, 0, 4), 'until' => $until] + $this->endedField(term: $term);
 	}//end recordTerm()
+
+	/**
+	 * The term's `endedField`, filled once the record has ended, when it is a field name.
+	 *
+	 * @param array<string, mixed> $term The term as stored.
+	 *
+	 * @return array<string, string> `['endedField' => name]`, or [] without one.
+	 */
+	private function endedField(array $term): array {
+		$ended = ($term['endedField'] ?? null);
+
+		return $this->isFieldValue(value: $ended) === true ? ['endedField' => $ended] : [];
+	}//end endedField()
 
 	/**
 	 * The term's `from` fields that are field names, one or a list, in order.
