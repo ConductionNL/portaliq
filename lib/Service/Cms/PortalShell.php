@@ -66,6 +66,7 @@ class PortalShell {
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
 	 * @param PortalGreetingShell   $greeting        The greeting, account label and details intro fields.
 	 * @param PortalInboxShell      $inbox           The inbox fields and the notice kinds My details sums up.
+	 * @param PortalSupport         $supportContent  The support hours and the outage line.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -77,6 +78,7 @@ class PortalShell {
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
 		private readonly PortalGreetingShell $greeting=new PortalGreetingShell(),
 		private readonly PortalInboxShell $inbox=new PortalInboxShell(),
+		private readonly PortalSupport $supportContent=new PortalSupport(),
 	) {
 	}//end __construct()
 
@@ -181,7 +183,7 @@ class PortalShell {
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
-			'footer'         => $this->footerContent->project(portal: $portal),
+			...$this->footerBlocks(portal: $portal),
 			'regions'        => $this->publicRegions(portal: $portal),
 			// The portal's help for its forms and for each part of Mijn omgeving
 			// (help-texts-and-form-help).
@@ -191,6 +193,23 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end ownAreaPart()
+
+	/**
+	 * The footer and, beside it, when support answers and whom to call in an
+	 * outage, shown on every signed-in page (REQ-CSP-005).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed> `footer` and `support`.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+	 */
+	private function footerBlocks(array $portal): array {
+		return [
+			'footer'  => $this->footerContent->project(portal: $portal),
+			'support' => $this->supportContent->project(support: ($portal['support'] ?? null)),
+		];
+	}//end footerBlocks()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
