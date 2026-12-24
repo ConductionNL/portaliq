@@ -67,6 +67,11 @@ class MovePortalAuditEntries implements IRepairStep {
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
+	 * The schema PagedSchemaRead reads.
+	 */
+	private const SCHEMA = self::OLD_SCHEMA;
+
+	/**
 	 * Logged when the old schema cannot be read.
 	 */
 	private const EMPTY_PAGE_LOG = 'Portaliq: no old proof records to move';
@@ -92,7 +97,7 @@ class MovePortalAuditEntries implements IRepairStep {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		PortalRegisterContextInterface $context,
+		private readonly PortalRegisterContextInterface $context,
 		private readonly AuditTrailServiceInterface $trail,
 		private readonly LoggerInterface $logger,
 	) {

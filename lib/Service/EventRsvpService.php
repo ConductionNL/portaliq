@@ -78,7 +78,7 @@ class EventRsvpService implements EventRsvpServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		ContainerInterface $container,
+		private readonly ContainerInterface $container,
 		EventFeedReader $feedReader,
 		private readonly LoggerInterface $logger,
 	) {

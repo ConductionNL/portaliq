@@ -101,7 +101,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 *                                              listener does not report them.
 	 */
 	public function __construct(
-		ContainerInterface $container,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?PortalSchemaReader $schemaReader = null,
 		private readonly ?PortalWriteContext $writeContext = null,

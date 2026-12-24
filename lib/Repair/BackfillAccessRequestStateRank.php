@@ -72,6 +72,11 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 	private const MAX_PAGES = 10000;
 
 	/**
+	 * Logged when the schema cannot be read.
+	 */
+	private const EMPTY_PAGE_LOG = 'Portaliq: no access requests to rank';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister's object service, which may be absent.
@@ -80,7 +85,7 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		PortalRegisterContextInterface $context,
+		private readonly PortalRegisterContextInterface $context,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
