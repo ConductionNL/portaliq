@@ -55,11 +55,7 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach (array_slice($declared, 0, self::MAX_DESCRIBED, true) as $name => $texts) {
-			if (is_string($name) === false || $this->isItem(name: $name) === false) {
-				continue;
-			}
-
-			$described = $this->texts(texts: $texts);
+			$described = $this->described(name: $name, texts: $texts);
 			if ($described !== []) {
 				$out[$name] = $described;
 			}
@@ -67,6 +63,24 @@ final class ResidentMenuDescriptions {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One item's texts, or none when its key names no item.
+	 *
+	 * @param int|string $name  The key.
+	 * @param mixed      $texts The item's texts.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+	 */
+	private function described(int|string $name, mixed $texts): array {
+		if (is_string($name) === false || $this->isItem(name: $name) === false) {
+			return [];
+		}
+
+		return $this->texts(texts: $texts);
+	}//end described()
 
 	/**
 	 * Whether a key names an item: a section, `app:page`, a theme's navigation
@@ -102,16 +116,42 @@ final class ResidentMenuDescriptions {
 
 		$out = [];
 		foreach ($texts as $locale => $text) {
-			$trimmed = '';
-			if (is_scalar($text) === true) {
-				$trimmed = trim((string)$text);
-			}
-
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $trimmed !== '') {
+			$trimmed = $this->text(value: $text);
+			if ($this->isLocale(locale: $locale) === true && $trimmed !== '') {
 				$out[$locale] = $trimmed;
 			}
 		}
 
 		return $out;
 	}//end texts()
+
+	/**
+	 * Whether a key is a language code such as `nl` or `en-GB`.
+	 *
+	 * @param int|string $locale The key.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+	 */
+	private function isLocale(int|string $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
+	}//end isLocale()
+
+	/**
+	 * A scalar as trimmed text; anything else as empty.
+	 *
+	 * @param mixed $value The authored value.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+	 */
+	private function text(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end text()
 }//end class

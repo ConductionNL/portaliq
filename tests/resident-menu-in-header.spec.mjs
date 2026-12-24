@@ -19,6 +19,7 @@ import {
 	badgeRows,
 	descriptionOf,
 	residentBarMenu,
+	withDescriptions,
 	withPortalBadges,
 } from '../src/site/lib/residentMenu.js'
 
@@ -234,7 +235,7 @@ test('the shell puts the bar menu in the header and empties the side column', ()
 	)
 	assert.match(
 		app,
-		/ownBarMenu\(\) \{\n\t+if \(!this\.residentMenuInHeader\) \{\n\t+return null/,
+		/ownBarMenu\(\) \{\n\t+const lib = this\.residentMenuInHeader \? this\.residentMenuLib : null\n\t+if \(!lib\) \{\n\t+return null/,
 	)
 })
 
@@ -309,7 +310,7 @@ test("a dropdown item carries the portal's one-line description in the page lang
 			'/mijn/taken': { nl: 'Wat je nog moet doen' },
 		},
 	}
-	const menu = residentBarMenu(GROUPS, 'Mijn omgeving', describe)
+	const menu = withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), describe)
 	const group = menu.items.find((entry) => Array.isArray(entry.items))
 	const [cases, tasks] = group.items
 	assert.equal(cases.description, 'Your open cases')
@@ -326,7 +327,9 @@ test("a dropdown item carries the portal's one-line description in the page lang
 	// Without descriptions the menu is as before.
 	assert.deepEqual(
 		residentBarMenu(GROUPS, 'Mijn omgeving'),
-		residentBarMenu(GROUPS, 'Mijn omgeving', { descriptions: {} }),
+		withDescriptions(residentBarMenu(GROUPS, 'Mijn omgeving'), {
+			descriptions: {},
+		}),
 	)
 })
 

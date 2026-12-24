@@ -43,6 +43,14 @@ class PortalResidentMenu {
 	public const MAX_LEFT_OUT = 60;
 
 	/**
+	 * The on/off settings projected only when true: only the declared groups (a
+	 * contributed page the layout does not place is left out instead of standing
+	 * under its app's own name), the menu in the header bar instead of beside the
+	 * content, and the acting-for chooser beside the name in the header.
+	 */
+	private const SWITCHES = ['onlyDeclared', 'inHeader', 'actingForInHeader'];
+
+	/**
 	 * The resident menu's card label, groups and left-out items, each only
 	 * when the portal names them.
 	 *
@@ -81,20 +89,12 @@ class PortalResidentMenu {
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
 
-		// Only the declared groups: a contributed page the layout does not place is left
-		// out instead of standing under its app's own name (env-portal-match-1220).
-		if (($menu['onlyDeclared'] ?? false) === true) {
-			$projected['onlyDeclared'] = true;
-		}
-
-		// The menu in the header bar instead of beside the content, only when asked for.
-		if (($menu['inHeader'] ?? false) === true) {
-			$projected['inHeader'] = true;
-		}
-
-		// The acting-for chooser beside the name in the header, only when asked for.
-		if (($menu['actingForInHeader'] ?? false) === true) {
-			$projected['actingForInHeader'] = true;
+		// Only the declared groups (env-portal-match-1220), the menu in the header bar,
+		// and the acting-for chooser beside the name: each only when asked for.
+		foreach (self::SWITCHES as $switch) {
+			if (($menu[$switch] ?? false) === true) {
+				$projected[$switch] = true;
+			}
 		}
 
 		return $projected;
