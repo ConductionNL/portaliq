@@ -792,6 +792,12 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import {
+	chooseOrganisation as chooseOrganisationAt,
+	forgetOrganisations,
+	loadOrganisations as loadOrganisationList,
+	organisations as organisationList,
+} from './lib/organisationSwitch.js'
 import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
@@ -1151,8 +1157,6 @@ export default {
 
 			// The inbox's unread count after a page changed it, else null.
 			unreadOverride: null,
-			// The person's organisations for the account menu's switch (headerTools.organisationSwitch).
-			organisations: [],
 			devError: '',
 			// The page on screen is behind the portal's sign-in.
 			signInNeeded: false,
@@ -2112,6 +2116,16 @@ export default {
 					setToken: storeSessionToken,
 				},
 			]
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		organisations() {
+			return organisationList.value
 		},
 
 		/**
@@ -3307,7 +3321,7 @@ export default {
 		 */
 		forgetAccount() {
 			this.overviewTasksRead = null
-			this.organisations = []
+			forgetOrganisations()
 			this.account = {
 				loading: false,
 				contributions: null,
@@ -3633,33 +3647,21 @@ export default {
 		 *
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 		 */
-		async loadOrganisations() {
-			if (
-				this.headerTools.organisationSwitch !== true
-				|| !this.api?.listOrganisations
-			) {
-				this.organisations = []
-				return
-			}
-			this.organisations = await this.organisationApi.listOrganisations()
+		loadOrganisations() {
+			const on = this.headerTools.organisationSwitch === true
+			return loadOrganisationList(on ? this.organisationApi : null)
 		},
 
 		/**
-		 * Read for another organisation: the server checks and stores the
-		 * choice, then the page loads again so every read takes it.
+		 * Read for another organisation (lib/organisationSwitch.js).
 		 *
 		 * @param {string} clientId The chosen organisation's client id.
 		 * @return {Promise<void>} Resolves when chosen.
 		 *
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 		 */
-		async chooseOrganisation(clientId) {
-			if (!this.organisationApi) {
-				return
-			}
-			if (await this.organisationApi.chooseOrganisation(clientId)) {
-				window.location.reload()
-			}
+		chooseOrganisation(clientId) {
+			return chooseOrganisationAt(this.organisationApi, clientId)
 		},
 
 		async signOut() {

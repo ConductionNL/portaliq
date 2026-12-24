@@ -254,7 +254,9 @@ test('the account menu starts with the organisations as radio items, only with t
 	assert.match(header, /switchOrganisations\(\) \{\s*return this\.headerTools\.organisationSwitch === true/)
 	const app = read('src/site/App.vue')
 	assert.match(app, /@chooseOrganisation="chooseOrganisation"/)
-	assert.match(app, /if \(await this\.organisationApi\.chooseOrganisation\(clientId\)\) \{\s*window\.location\.reload\(\)/)
+	assert.match(app, /return chooseOrganisationAt\(this\.organisationApi, clientId\)/)
+	const lib = read('src/site/lib/organisationSwitch.js')
+	assert.match(lib, /if \(api && \(await api\.chooseOrganisation\(clientId\)\)\) \{\s*window\.location\.reload\(\)/)
 })
 
 test('the portal api reads and chooses organisations, an unreadable list draws nothing', async () => {
