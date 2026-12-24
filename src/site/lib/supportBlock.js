@@ -22,6 +22,14 @@ const textOf = (value) => (typeof value === 'string' ? value.trim() : '')
 const objectOr = (value) => (value && typeof value === 'object' ? value : {})
 
 /**
+ * The destination when a visitor can follow it, else an empty string.
+ *
+ * @param {string} href The configured destination.
+ * @return {string} The destination.
+ */
+const followable = (href) => (/^(tel:|mailto:|https:\/\/|\/)/.test(href) ? href : '')
+
+/**
  * The outage line, or null without words.
  *
  * @param {unknown} line The site's `support.outage`.
@@ -30,7 +38,7 @@ const objectOr = (value) => (value && typeof value === 'object' ? value : {})
 function outageOf(line) {
 	const own = objectOr(line)
 	const text = textOf(own.text)
-	return text ? { text, href: textOf(own.href) } : null
+	return text ? { text, href: followable(textOf(own.href)) } : null
 }
 
 /**

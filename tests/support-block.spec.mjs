@@ -55,3 +55,7 @@ test('the block words are in every site language bundle', () => {
 		assert.ok(bundle.Support, `${lang}: Support`)
 	}
 })
+
+test('an outage destination nobody can follow is dropped', () => {
+	assert.equal(supportBlockOf({ outage: { text: 'Bel', href: 'javascript:x' } }, true).outage.href, '')
+})
