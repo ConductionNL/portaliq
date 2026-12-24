@@ -14,13 +14,21 @@
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '')
 
 /**
+ * The value when it is an object, else an empty object.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+const objectOr = (value) => (value && typeof value === 'object' ? value : {})
+
+/**
  * The outage line, or null without words.
  *
  * @param {unknown} line The site's `support.outage`.
  * @return {{text: string, href: string}|null} The line.
  */
 function outageOf(line) {
-	const own = line && typeof line === 'object' ? line : {}
+	const own = objectOr(line)
 	const text = textOf(own.text)
 	return text ? { text, href: textOf(own.href) } : null
 }
@@ -34,7 +42,7 @@ function outageOf(line) {
  * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
  */
 export function supportBlockOf(support, signedIn) {
-	const own = signedIn && support && typeof support === 'object' ? support : {}
+	const own = objectOr(signedIn ? support : null)
 	const hours = textOf(own.hours)
 	const outage = outageOf(own.outage)
 	return hours || outage ? { hours, outage } : null
