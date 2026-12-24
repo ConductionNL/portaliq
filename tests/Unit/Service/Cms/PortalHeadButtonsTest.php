@@ -63,6 +63,32 @@ class PortalHeadButtonsTest extends TestCase {
 	}//end testButtonsKeepTargetWordsToneAndIcon()
 
 	/**
+	 * A button without an action or route keeps a valid `hostField`, a field of
+	 * the visitor's own row; an invalid field name keeps nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+	 */
+	public function testButtonKeepsAHostField(): void {
+		$out = (new PortalHeadButtons())->actions(
+			actions: [
+				['hostField' => ' host ', 'label' => 'Open de omgeving', 'icon' => 'OpenInNew'],
+				['hostField' => 'bad field', 'label' => 'Weg'],
+				['route' => '/aanvragen', 'hostField' => 'host', 'label' => 'Vraag een app aan'],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['hostField' => 'host', 'label' => 'Open de omgeving', 'icon' => 'OpenInNew'],
+				['route' => '/aanvragen', 'label' => 'Vraag een app aan'],
+			],
+			actual: $out
+		);
+	}//end testButtonKeepsAHostField()
+
+	/**
 	 * Tabs keep an in-site route and words, at most six.
 	 *
 	 * @return void
