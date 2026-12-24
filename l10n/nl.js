@@ -4892,7 +4892,9 @@ OC.L10N.register(
         "For an open column: the word every row draws.": "Voor een open-kolom: het woord dat elke rij tekent.",
         "For an open column: the word per language code.": "Voor een open-kolom: het woord per taalcode.",
         "Ask form": "Antwoordformulier",
-        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent."
+        "A messages block's reply form in the portal's own words (board conduction/PtTicket: the placeholder in 'Je antwoord'). Same shape as an action block's `form`; the site applies it only to fields the app's askAction declares.": "Het antwoordformulier van een berichtenblok in de eigen woorden van het portaal (bord conduction/PtTicket: de placeholder in 'Je antwoord'). Zelfde vorm als het `form` van een actieblok; de site past het alleen toe op velden die de askAction van de app kent.",
+        "Archived for the tab names of the portal.": "Gearchiveerd voor de tabnamen van het portaal.",
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Welke vaste tabs de lijst toont, in deze volgorde. Leeg toont alles, ongelezen en bestanden. archived toont de berichten die de inwoner archiveerde, die elk ander tabblad weglaat (bord conduction/PtMessages Gearchiveerd)."
     },
     "nplurals=2; plural=(n != 1);"
 )
