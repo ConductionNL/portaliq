@@ -181,13 +181,8 @@ class FieldWidgetNormaliser {
 			return $this->fitTimeChoices(config: $config, provider: $provider);
 		}
 
-		if ($config['widget'] === self::PILLS) {
-			return $this->fitPills(config: $config, provider: $provider);
-		}
-
-		// A tick fits any field: it answers true or nothing.
-		if ($config['widget'] === self::TICK) {
-			return $config;
+		if (in_array($config['widget'], [self::TICK, self::PILLS], true) === true) {
+			return $this->fitTickOrPills(config: $config, provider: $provider);
 		}
 
 		if (($config['input'] ?? null) !== 'date') {
@@ -198,8 +193,9 @@ class FieldWidgetNormaliser {
 	}//end fitWidget()
 
 	/**
-	 * Keep `pills` only on a field with options: a declared options provider,
-	 * or options a collection fills when the form is served (`optionsFrom`).
+	 * A tick fits any field: it answers true or nothing. Keep `pills` only on
+	 * a field with options: a declared options provider, or options a
+	 * collection fills when the form is served (`optionsFrom`).
 	 *
 	 * @param array<string, mixed> $config   The field config.
 	 * @param mixed                $provider The field's options provider, if any.
@@ -208,13 +204,13 @@ class FieldWidgetNormaliser {
 	 *
 	 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
 	 */
-	private function fitPills(array $config, mixed $provider): array {
-		if (is_array($provider) === false && isset($config['optionsFrom']) === false) {
+	private function fitTickOrPills(array $config, mixed $provider): array {
+		if ($config['widget'] === self::PILLS && is_array($provider) === false && isset($config['optionsFrom']) === false) {
 			unset($config['widget']);
 		}
 
 		return $config;
-	}//end fitPills()
+	}//end fitTickOrPills()
 
 	/**
 	 * Keep `timeChoices` only on a field whose options come from a collection
