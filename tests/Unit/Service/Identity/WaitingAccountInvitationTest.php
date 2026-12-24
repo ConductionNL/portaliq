@@ -856,6 +856,16 @@ class WaitingAccountInvitationTest extends TestCase {
 
 	}//end testAnEmptySecretFromTheSecureSourceMintsNoLink()
 
+	public function testAnEmptySecretFromTheSecureSourceMintsNoCode(): void {
+		$waiting = $this->seedWaiting();
+		$random  = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('');
+
+		$this->assertNull($this->service(random: $random)->issueCode(subjectRef: 'waiting-1', appId: 'learniq'));
+		$this->assertArrayNotHasKey('claimCodeHash', $this->rows[$waiting]);
+
+	}//end testAnEmptySecretFromTheSecureSourceMintsNoCode()
+
 	public function testALinkTheStoreDoesNotWriteIsNotHandedOut(): void {
 		$waiting = $this->seedWaiting();
 		$this->afterRead = function () use ($waiting): bool {
