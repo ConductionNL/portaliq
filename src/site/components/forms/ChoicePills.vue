@@ -69,6 +69,8 @@ export default {
 		 *
 		 * @param {object} option The option.
 		 * @return {object} The attributes.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
 		 */
 		radio(option) {
 			return {
