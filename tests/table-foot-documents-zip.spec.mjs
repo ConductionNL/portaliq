@@ -76,7 +76,6 @@ test('the contribution page draws the link and asks the zip for the held rows', 
 	const answer = await documentsExtrasApi(api).downloadDocumentsZip(
 		{ register: 'shillinq', schema: 'ARInvoice' },
 		[{ id: 'a1', title: 'F-1' }],
-		'documenten.zip',
 	)
 	assert.deepEqual(answer, { ok: false, status: 413 })
 	assert.deepEqual(calls, [

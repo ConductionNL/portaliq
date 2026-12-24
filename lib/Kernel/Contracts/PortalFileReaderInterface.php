@@ -122,14 +122,11 @@ interface PortalFileReaderInterface {
 	/**
 	 * One of an owned object's files itself, for packing several into one zip.
 	 *
-	 * @param string $register The register of the object.
-	 * @param string $schema   The schema of the object.
-	 * @param string $id       The object id.
-	 * @param string $fileId   The file's id.
+	 * @param array<string, mixed> $where Where the file lives: `register`, `schema`, `id`, `fileId`.
 	 *
 	 * @return \OCP\Files\File|null The file, or null.
 	 *
 	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	public function fileOf(string $register, string $schema, string $id, string $fileId): ?\OCP\Files\File;
+	public function fileOf(array $where): ?\OCP\Files\File;
 }//end interface

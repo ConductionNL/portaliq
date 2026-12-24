@@ -68,21 +68,49 @@ class CollectionDocumentsZip {
 	 * @param list<array{title?: string, entries: list<array<string, mixed>>}> $rows The proven rows, each with its listed entries (`title`, `file`).
 	 *
 	 * @return string The zip's path, '' when no row holds a file, or TOO_LARGE.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	public function pack(array $rows): string {
 		if (count($rows) > self::MAX_ROWS) {
 			return self::TOO_LARGE;
 		}
 
-		$files = $this->filesOf(rows: $rows);
+		$files = $this->named(found: $this->filesOf(rows: $rows));
+		if (is_string($files) === true || $files === []) {
+			return $this->emptyOr(files: $files);
+		}
+
+		return $this->written(files: $files);
+	}//end pack()
+
+	/**
+	 * TOO_LARGE as it is, '' for no files.
+	 *
+	 * @param array<string, \OCP\Files\File>|string $files The named files, or TOO_LARGE.
+	 *
+	 * @return string TOO_LARGE or ''.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function emptyOr(array|string $files): string {
 		if (is_string($files) === true) {
 			return $files;
 		}
 
-		if ($files === []) {
-			return '';
-		}
+		return '';
+	}//end emptyOr()
 
+	/**
+	 * Write the named files into a temporary zip.
+	 *
+	 * @param array<string, \OCP\Files\File> $files The files by their name in the zip.
+	 *
+	 * @return string The zip's path.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function written(array $files): string {
 		$path = (string) tempnam(sys_get_temp_dir(), 'portaliq-zip-');
 		$zip  = new ZipArchive();
 		$zip->open($path, ZipArchive::OVERWRITE);
@@ -93,36 +121,54 @@ class CollectionDocumentsZip {
 		$zip->close();
 
 		return $path;
-	}//end pack()
+	}//end written()
 
 	/**
-	 * The files to pack, keyed by their unique name in the zip, or TOO_LARGE.
+	 * Every file the rows' entries point at, with the titles that name it.
 	 *
 	 * @param list<array{title?: string, entries: list<array<string, mixed>>}> $rows The rows.
 	 *
-	 * @return array<string, \OCP\Files\File>|string The files, or TOO_LARGE.
+	 * @return list<array{file: \OCP\Files\File, titles: list<mixed>}> The found files.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	private function filesOf(array $rows): array|string {
-		$out   = [];
-		$bytes = 0;
+	private function filesOf(array $rows): array {
+		$found = [];
 		foreach ($rows as $row) {
 			foreach ($row['entries'] as $entry) {
 				$file = $this->fileOfEntry(entry: $entry);
-				if ($file === null) {
-					continue;
+				if ($file !== null) {
+					$found[] = ['file' => $file, 'titles' => [($row['title'] ?? ''), ($entry['title'] ?? '')]];
 				}
-
-				$bytes += (int) $file->getSize();
-				if ($bytes > self::MAX_BYTES) {
-					return self::TOO_LARGE;
-				}
-
-				$out[$this->uniqueName(taken: $out, name: $this->nameOf(row: $row, entry: $entry, file: $file))] = $file;
 			}
 		}
 
-		return $out;
+		return $found;
 	}//end filesOf()
+
+	/**
+	 * The found files keyed by their unique name in the zip, or TOO_LARGE past the byte bound.
+	 *
+	 * @param list<array{file: \OCP\Files\File, titles: list<mixed>}> $found The found files.
+	 *
+	 * @return array<string, \OCP\Files\File>|string The files, or TOO_LARGE.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function named(array $found): array|string {
+		$out   = [];
+		$bytes = 0;
+		foreach ($found as $one) {
+			$bytes += (int) $one['file']->getSize();
+			if ($bytes > self::MAX_BYTES) {
+				return self::TOO_LARGE;
+			}
+
+			$out[$this->uniqueName(taken: $out, name: $this->nameOf(titles: $one['titles'], file: $one['file']))] = $one['file'];
+		}
+
+		return $out;
+	}//end named()
 
 	/**
 	 * The file an entry points at, or null.
@@ -130,6 +176,8 @@ class CollectionDocumentsZip {
 	 * @param array<string, mixed> $entry The listed entry.
 	 *
 	 * @return \OCP\Files\File|null
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	private function fileOfEntry(array $entry): ?\OCP\Files\File {
 		$where = ($entry['file'] ?? null);
@@ -137,31 +185,25 @@ class CollectionDocumentsZip {
 			return null;
 		}
 
-		return $this->files->fileOf(
-			register: (string) ($where['register'] ?? ''),
-			schema: (string) ($where['schema'] ?? ''),
-			id: (string) ($where['id'] ?? ''),
-			fileId: (string) ($where['fileId'] ?? '')
-		);
+		return $this->files->fileOf(where: $where);
 	}//end fileOfEntry()
 
 	/**
 	 * `<row title> - <document title>.<ext>`, safe for a file name.
 	 *
-	 * @param array<string, mixed> $row   The row.
-	 * @param array<string, mixed> $entry The listed entry.
-	 * @param \OCP\Files\File      $file  The file.
+	 * @param list<mixed>     $titles The row's and the entry's title.
+	 * @param \OCP\Files\File $file   The file.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	private function nameOf(array $row, array $entry, \OCP\Files\File $file): string {
+	private function nameOf(array $titles, \OCP\Files\File $file): string {
 		$own   = (string) $file->getName();
-		$parts = array_filter(
-			[trim((string) ($row['title'] ?? '')), trim((string) ($entry['title'] ?? ''))],
-			static fn (string $part): bool => $part !== ''
-		);
-		$base = implode(' - ', $parts);
-		if ($parts === []) {
+		$trimmed = array_map(static fn (mixed $title): string => trim((string) $title), $titles);
+		$parts   = array_filter($trimmed, static fn (string $part): bool => $part !== '');
+		$base  = implode(' - ', $parts);
+		if ($base === '') {
 			$base = pathinfo($own, PATHINFO_FILENAME);
 		}
 
@@ -179,6 +221,8 @@ class CollectionDocumentsZip {
 	 * @param string $ext The extension.
 	 *
 	 * @return string Such as '.pdf', or ''.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	private function dotted(string $ext): string {
 		if ($ext === '') {
@@ -195,6 +239,8 @@ class CollectionDocumentsZip {
 	 * @param string               $name  The wanted name.
 	 *
 	 * @return string The free name.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	private function uniqueName(array $taken, string $name): string {
 		$dot  = $this->dotted(ext: pathinfo($name, PATHINFO_EXTENSION));

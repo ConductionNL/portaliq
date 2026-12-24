@@ -65,14 +65,21 @@ class PortalBlockLayoutFoot {
 			return [];
 		}
 
-		return [
-			'foot' => array_merge(
-				$out,
-				$this->named(foot: $foot, key: 'yearField'),
-				$this->words(foot: $foot, text: 'download')
-			),
-		];
+		return ['foot' => array_merge($out, $this->extras(foot: $foot))];
 	}//end forEntry()
+
+	/**
+	 * The foot's optional parts beside its sentence and sum: the year field and the download words.
+	 *
+	 * @param array<string, mixed> $foot The stored foot.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function extras(array $foot): array {
+		return array_merge($this->named(foot: $foot, key: 'yearField'), $this->words(foot: $foot, text: 'download'));
+	}//end extras()
 
 	/**
 	 * The foot's sum field and the words before its total, or nothing without a well formed sum field.

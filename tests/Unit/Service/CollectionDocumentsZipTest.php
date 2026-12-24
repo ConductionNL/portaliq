@@ -32,7 +32,8 @@ class CollectionDocumentsZipTest extends TestCase {
 	private function reader(array $known): PortalFileReaderInterface {
 		$reader = $this->createMock(PortalFileReaderInterface::class);
 		$reader->method('fileOf')->willReturnCallback(
-			function (string $register, string $schema, string $id, string $fileId) use ($known): ?File {
+			function (array $where) use ($known): ?File {
+				$fileId = (string) ($where['fileId'] ?? '');
 				if (isset($known[$fileId]) === false) {
 					return null;
 				}

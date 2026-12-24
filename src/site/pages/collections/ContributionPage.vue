@@ -1511,10 +1511,26 @@ function sessionStore() {
 /**
  * What a resident chose over the page's tables, each by block index: the
  * limited tables to see whole, the tab shown, the words typed in the search
- * field, the value each choice filter keeps, per field, and the page shown.
+ * field, the value each choice filter keeps, per field, and the page shown;
+ * and, by collection id, why the table's zip download failed.
  *
- * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object}}
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object, zipFailed: object}}
  */
+/**
+ * The sentence for a refused zip download: too large, or any other failure.
+ *
+ * @param {number} status The answer's status.
+ * @param {Function} tr The page's translator.
+ * @return {string} The sentence.
+ * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+ */
+function zipFailure(status, tr) {
+	if (status === 413) {
+		return tr('Too many documents for one zip; choose a shorter period.')
+	}
+	return tr('The documents could not be downloaded.')
+}
+
 function tableChoices() {
 	return {
 		expanded: {},
@@ -1522,6 +1538,7 @@ function tableChoices() {
 		searchQueries: {},
 		chosenFilters: {},
 		chosenPages: {},
+		zipFailed: {},
 	}
 }
 
@@ -1638,7 +1655,6 @@ export default {
 	data() {
 		return {
 			store: { ...(this.initialData || {}) },
-			zipFailed: {},
 			selected: { ...(this.initialSelected || {}) },
 			pending: null,
 			busyRow: null,
@@ -3510,27 +3526,32 @@ export default {
 		async downloadAll(item) {
 			const id = item.collection.id
 			this.zipFailed = { ...this.zipFailed, [id]: '' }
-			const rows = this.tableRowsChosen(item).map((row) => ({
-				id: String(row?.id ?? row?.['@self']?.id ?? ''),
-				title: recordTitle(row, item.collection.titleFields),
-			}))
 			const { documentsExtrasApi } =
 				await import('../../../shared/documentsExtrasApi.js')
 			const answer = await documentsExtrasApi(this.api).downloadDocumentsZip(
 				item.collection,
-				rows,
-				'documenten.zip',
+				this.zipRowsOf(item),
 			)
 			if (!answer.ok) {
 				this.zipFailed = {
 					...this.zipFailed,
-					[id]: this.tr(
-						answer.status === 413
-							? 'Too many documents for one zip; choose a shorter period.'
-							: 'The documents could not be downloaded.',
-					),
+					[id]: zipFailure(answer.status, this.tr),
 				}
 			}
+		},
+
+		/**
+		 * The rows the table holds, as the zip asks for them: id and title.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<{id: string, title: string}>} The rows.
+		 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+		 */
+		zipRowsOf(item) {
+			return this.tableRowsChosen(item).map((row) => ({
+				id: String(row?.id ?? row?.['@self']?.id ?? ''),
+				title: recordTitle(row, item.collection.titleFields),
+			}))
 		},
 
 		/**

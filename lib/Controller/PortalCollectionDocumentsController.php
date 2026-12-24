@@ -277,12 +277,25 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$packed = $this->packedRows(register: $register, schema: $schema, rows: array_slice($rows, 0, CollectionDocumentsZip::MAX_ROWS + 1));
+		$target = ['register' => $register, 'schema' => $schema];
+		$packed = $this->packedRows(target: $target, rows: array_slice($rows, 0, (CollectionDocumentsZip::MAX_ROWS + 1)));
 		if ($packed instanceof JSONResponse) {
 			return $packed;
 		}
 
-		$path = $this->zip->pack(rows: $packed);
+		return $this->zipAnswer(path: $this->zip->pack(rows: $packed));
+	}//end zip()
+
+	/**
+	 * The answer for a packed zip: the download, 413 with its sentence, or 404 when nothing was packed.
+	 *
+	 * @param string $path The zip's path, '' or TOO_LARGE.
+	 *
+	 * @return Response
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function zipAnswer(string $path): Response {
 		if ($path === CollectionDocumentsZip::TOO_LARGE) {
 			$message = $this->l10n->t('Too many documents for one zip; choose a shorter period.');
 			return new JSONResponse(['error' => 'too_large', 'message' => $message], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
@@ -296,47 +309,72 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 		unlink($path);
 
 		return new DataDownloadResponse($bytes, 'documenten-'.gmdate('Y-m-d').'.zip', 'application/zip');
-	}//end zip()
+	}//end zipAnswer()
 
 	/**
 	 * The proven rows with their packable entries; a row not the subject's own is left out.
 	 *
-	 * @param string            $register The register of the collection.
-	 * @param string            $schema   The schema of the collection.
-	 * @param array<int, mixed> $rows     The requested rows.
+	 * @param array{register: string, schema: string} $target The collection's register and schema.
+	 * @param array<int, mixed>                       $rows   The requested rows.
 	 *
 	 * @return JSONResponse|list<array{title: string, entries: list<array<string, mixed>>}> The 401 without a session, or the rows.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	private function packedRows(string $register, string $schema, array $rows): JSONResponse|array {
+	private function packedRows(array $target, array $rows): JSONResponse|array {
 		$out = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
+		foreach (array_filter($rows, 'is_array') as $row) {
+			$one = $this->packedRow(target: $target, row: $row);
+			if ($one instanceof JSONResponse) {
+				return $one;
 			}
 
-			$id     = (string)($row['id'] ?? '');
-			$proven = $this->proven(register: $register, schema: $schema, id: $id);
-			if ($proven instanceof JSONResponse && $proven->getStatus() === Http::STATUS_UNAUTHORIZED) {
-				return $proven;
+			if ($one !== null) {
+				$out[] = $one;
 			}
-
-			if ($proven instanceof JSONResponse || $id === '') {
-				continue;
-			}
-
-			$out[] = [
-				'title'   => (string)($row['title'] ?? ''),
-				'entries' => $this->documents->packableEntries(
-					subject: $proven['subject'],
-					app: $proven['app'],
-					documents: $proven['documents'],
-					object: ['register' => $register, 'schema' => $schema, 'id' => $id]
-				),
-			];
 		}
 
 		return $out;
 	}//end packedRows()
+
+	/**
+	 * One requested row with its packable entries, the 401 without a session, or null when it is not the subject's own.
+	 *
+	 * @param array{register: string, schema: string} $target The collection's register and schema.
+	 * @param array<string, mixed>                    $row    The requested row: `id`, `title`.
+	 *
+	 * @return JSONResponse|array{title: string, entries: list<array<string, mixed>>}|null
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function packedRow(array $target, array $row): JSONResponse|array|null {
+		$object = array_merge($target, ['id' => (string)($row['id'] ?? '')]);
+		$proven = $this->proven(register: $object['register'], schema: $object['schema'], id: $object['id']);
+		if ($proven instanceof JSONResponse) {
+			return $this->refusalOf(answer: $proven);
+		}
+
+		$opening = new DocumentOpening(subject: $proven['subject'], app: $proven['app'], documents: $proven['documents'], object: $object, documentId: '');
+
+		return ['title' => (string)($row['title'] ?? ''), 'entries' => $this->documents->packableEntries(proven: $opening)];
+	}//end packedRow()
+
+	/**
+	 * A 401 stops the zip; any other refusal (404) only leaves the row out.
+	 *
+	 * @param JSONResponse $answer The refusal.
+	 *
+	 * @return JSONResponse|null The 401, or null.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function refusalOf(JSONResponse $answer): ?JSONResponse {
+		if ($answer->getStatus() === Http::STATUS_UNAUTHORIZED) {
+			return $answer;
+		}
+
+		return null;
+	}//end refusalOf()
 
 	/**
 	 * One listed document of a proven object, as the documents service takes it.

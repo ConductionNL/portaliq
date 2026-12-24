@@ -63,11 +63,10 @@ export function documentsExtrasApi(api) {
 		 *
 		 * @param {object} collection Manifest collection: `{ register, schema }`.
 		 * @param {Array<{id: string, title: string}>} rows The rows the table holds.
-		 * @param {string} name The name to save it under.
 		 * @return {Promise<object>} `{ ok, status }`.
 		 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 		 */
-		async downloadDocumentsZip(collection, rows, name) {
+		async downloadDocumentsZip(collection, rows) {
 			const answer = await api.request(
 				'POST',
 				`/collections/${seg(collection?.register)}/${seg(collection?.schema)}/documents-zip`,
@@ -77,7 +76,7 @@ export function documentsExtrasApi(api) {
 			if (!answer.ok) {
 				return { ok: false, status: answer.status }
 			}
-			await saveBlob(answer.res, name || 'documenten.zip')
+			await saveBlob(answer.res, 'documenten.zip')
 			return { ok: true, status: answer.status }
 		},
 

@@ -151,33 +151,46 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	 * conditions still wait for acceptance, stays out. The download is recorded
 	 * once for the object when any entry goes in, as opening one would.
 	 *
-	 * @param array<string, mixed>                                $subject   The resolved subject.
-	 * @param string                                              $app       The contributing app.
-	 * @param array<string, mixed>                                $documents The collection's `documents` declaration.
-	 * @param array{register: string, schema: string, id: string} $object    The proven object.
+	 * @param DocumentOpening $proven The subject, app, declaration and proven object (no document id).
 	 *
 	 * @return list<array<string, mixed>> The entries, each with `title` and `file`.
 	 *
 	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	public function packableEntries(array $subject, string $app, array $documents, array $object): array {
-		$out = [];
-		foreach ($this->published->entries(appId: $app, method: (string)($documents['provider'] ?? ''), caseId: $object['id']) as $entry) {
-			$run = new DocumentOpening(subject: $subject, app: $app, documents: $documents, object: $object, documentId: (string)($entry['id'] ?? ''));
-			// An entry without a file is skipped by the packer, so only the hooks decide here.
-			if ($this->refusedByHook(run: $run) === true || $this->waitsForTerms(run: $run) === true) {
-				continue;
-			}
-
-			$out[] = $entry;
-		}
-
+	public function packableEntries(DocumentOpening $proven): array {
+		$method  = (string)($proven->documents['provider'] ?? '');
+		$entries = $this->published->entries(appId: $proven->app, method: $method, caseId: $proven->object['id']);
+		$out     = array_values(array_filter($entries, fn (array $entry): bool => $this->mayPack(proven: $proven, entry: $entry)));
 		if ($out !== []) {
-			$this->recordDownload(run: new DocumentOpening(subject: $subject, app: $app, documents: $documents, object: $object, documentId: ''));
+			$this->recordDownload(run: $proven);
 		}
 
 		return $out;
 	}//end packableEntries()
+
+	/**
+	 * Whether a listed entry may go into the zip: no `opened` hook refuses it
+	 * and no conditions wait for acceptance. An entry without a file is
+	 * skipped later by the packer.
+	 *
+	 * @param DocumentOpening      $proven The proven object.
+	 * @param array<string, mixed> $entry  The listed entry.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function mayPack(DocumentOpening $proven, array $entry): bool {
+		$run = new DocumentOpening(
+			subject: $proven->subject,
+			app: $proven->app,
+			documents: $proven->documents,
+			object: $proven->object,
+			documentId: (string)($entry['id'] ?? '')
+		);
+
+		return $this->refusedByHook(run: $run) === false && $this->waitsForTerms(run: $run) === false;
+	}//end mayPack()
 
 	/**
 	 * Whether a declared `terms` hook says the entry may not be downloaded yet.
@@ -185,6 +198,8 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	 * @param DocumentOpening $run The opening.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
 	private function waitsForTerms(DocumentOpening $run): bool {
 		if (isset($run->documents['terms']) === false) {

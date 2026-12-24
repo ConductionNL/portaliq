@@ -113,12 +113,9 @@ interface CollectionDocumentsInterface {
 	/**
 	 * The listed entries of one proven object that may go into a many-row zip, with their files.
 	 *
-	 * @param array<string, mixed>                                $subject   The resolved subject.
-	 * @param string                                              $app       The contributing app.
-	 * @param array<string, mixed>                                $documents The collection's `documents` declaration.
-	 * @param array{register: string, schema: string, id: string} $object    The proven object.
+	 * @param \OCA\Portaliq\Service\DocumentOpening $proven The subject, app, declaration and proven object.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	public function packableEntries(array $subject, string $app, array $documents, array $object): array;
+	public function packableEntries(\OCA\Portaliq\Service\DocumentOpening $proven): array;
 }//end interface

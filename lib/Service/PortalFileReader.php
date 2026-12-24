@@ -299,33 +299,51 @@ class PortalFileReader implements PortalFileReaderInterface {
 	 * (table-foot-documents-zip). The caller proves ownership first, as for
 	 * streamFile.
 	 *
-	 * @param string $register The register of the object.
-	 * @param string $schema   The schema of the object.
-	 * @param string $id       The object id.
-	 * @param string $fileId   The file's id.
+	 * @param array<string, mixed> $where Where the file lives: `register`, `schema`, `id`, `fileId`.
 	 *
 	 * @return File|null The file, or null when it is not one or cannot be resolved.
 	 *
 	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
 	 */
-	public function fileOf(string $register, string $schema, string $id, string $fileId): ?File {
+	public function fileOf(array $where): ?File {
 		$fileService = $this->fileService();
-		$entity      = $this->resolveObjectEntity(register: $register, schema: $schema, id: $id);
-		if ($fileService === null || $entity === null) {
+		if ($fileService === null) {
 			return null;
 		}
 
 		try {
-			$file = $fileService->getFile(object: $entity, file: $fileId);
+			return $this->resolvedFile(fileService: $fileService, where: $where);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR file resolve failed', ['reason' => $e->getMessage()]);
 			return null;
 		}
+	}//end fileOf()
 
+	/**
+	 * The file at `where` in the owned object's own folder, or null.
+	 *
+	 * @param object               $fileService OpenRegister's file service.
+	 * @param array<string, mixed> $where       Where the file lives.
+	 *
+	 * @return File|null
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	private function resolvedFile(object $fileService, array $where): ?File {
+		$entity = $this->resolveObjectEntity(
+			register: (string) ($where['register'] ?? ''),
+			schema: (string) ($where['schema'] ?? ''),
+			id: (string) ($where['id'] ?? '')
+		);
+		if ($entity === null) {
+			return null;
+		}
+
+		$file = $fileService->getFile(object: $entity, file: (string) ($where['fileId'] ?? ''));
 		if ($file instanceof File === false) {
 			return null;
 		}
 
 		return $file;
-	}//end fileOf()
+	}//end resolvedFile()
 }//end class

@@ -164,7 +164,7 @@ class CollectionDocumentsTest extends TestCase {
 		$service = $this->service();
 		$this->audit->expects($this->once())->method('download');
 
-		$entries = $service->packableEntries(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT);
+		$entries = $service->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT, documentId: ''));
 
 		$this->assertSame('f1', $entries[0]['file']['fileId']);
 	}//end testPackableEntriesKeepTheFileAndRecordOneDownload()
@@ -177,8 +177,8 @@ class CollectionDocumentsTest extends TestCase {
 		$this->provider->answer = false;
 		$this->audit->expects($this->never())->method('download');
 
-		$this->assertSame([], $service->packableEntries(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT));
-		$this->assertSame([], $this->service()->packableEntries(subject: self::SUBJECT, app: 'decidiq', documents: ['provider' => 'papers', 'terms' => 'missingTermsHook'], object: self::OBJECT));
+		$this->assertSame([], $service->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT, documentId: '')));
+		$this->assertSame([], $this->service()->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: ['provider' => 'papers', 'terms' => 'missingTermsHook'], object: self::OBJECT, documentId: '')));
 	}//end testARefusedOrUnacceptedEntryStaysOutOfTheZip()
 
 	public function testTheListNeverSaysWhereAFileLives(): void {

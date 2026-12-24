@@ -23,7 +23,7 @@
  * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
  * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
  */
-export function footLine(foot, { shown, all, locale, documents = false }) {
+export function footLine(foot, { shown, all, locale, documents }) {
 	if (!(foot instanceof Object)) {
 		return { sentence: '', sumLabel: '', total: '', download: '' }
 	}
@@ -34,8 +34,23 @@ export function footLine(foot, { shown, all, locale, documents = false }) {
 		sentence: filled(String(foot.sentence ?? ''), counts),
 		sumLabel: total === '' ? '' : filled(String(foot.sumLabel ?? ''), counts),
 		total,
-		download: documents === true ? String(foot.download ?? '') : '',
+		download: downloadOf(foot, documents),
 	}
+}
+
+/**
+ * The foot's download words, only over a collection that lists documents.
+ *
+ * @param {{download?: string}} foot The block's foot.
+ * @param {boolean|undefined} documents Whether the collection lists documents.
+ * @return {string} The words, or ''.
+ * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+ */
+function downloadOf(foot, documents) {
+	if (documents !== true) {
+		return ''
+	}
+	return String(foot.download ?? '')
 }
 
 /**
