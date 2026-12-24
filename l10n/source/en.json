@@ -1,5 +1,17 @@
 {
     "translations": {
+        "An SVG path on a 24 px grid for the mark above the sentence.": "An SVG path on a 24 px grid for the mark above the sentence.",
+        "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.": "At most two buttons, each a label and an in-site route; the first, or the one marked primary, is the main one.",
+        "Empty inbox": "Empty inbox",
+        "Line per language": "Line per language",
+        "Line under it": "Line under it",
+        "Mark": "Mark",
+        "Sentence per language": "Sentence per language",
+        "The line under the sentence per language tag.": "The line under the sentence per language tag.",
+        "The line under the sentence.": "The line under the sentence.",
+        "The sentence an empty inbox shows.": "The sentence an empty inbox shows.",
+        "The sentence per language tag.": "The sentence per language tag.",
+        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.",
         "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.": "A second source the figure is measured against, such as the contracted seats or storage: app, collection, field (required), and optionally aggregate, format (bytes) and where, read like a field figure. Its value fills {against} and what remains (never below zero) fills {left} in noteFrom, both in its own format, and a state rule with share compares the figure's number as a percentage of it.",
         "Fold the matching rows: mean or sum.": "Fold the matching rows: mean or sum.",
         "Keep only rows whose field is one of the in values.": "Keep only rows whose field is one of the in values.",
@@ -4855,7 +4867,9 @@
         "The line under the sentence.": "The line under the sentence.",
         "The sentence an empty inbox shows.": "The sentence an empty inbox shows.",
         "The sentence per language tag.": "The sentence per language tag.",
-        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line."
+        "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.",
+        "Archived for the tab names of the portal.": "Archived for the tab names of the portal.",
+        "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd)."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
