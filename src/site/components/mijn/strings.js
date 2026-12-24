@@ -66,6 +66,11 @@ export default {
 		'Search documents': 'Zoek in documenten',
 		'No documents match your search.':
 			'Geen documenten gevonden met deze zoekterm.',
+		// client-documents-overview REQ-CDO-009: the download per row
+		Actions: 'Acties',
+		'Download {title}': 'Download {title}',
+		'No file yet.': 'Nog geen bestand.',
+		'Download failed.': 'Downloaden lukte niet.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
@@ -353,6 +358,11 @@ export default {
 		// client-documents-overview REQ-CDO-005: the search over the table
 		'Search documents': 'Search documents',
 		'No documents match your search.': 'No documents match your search.',
+		// client-documents-overview REQ-CDO-009: the download per row
+		Actions: 'Actions',
+		'Download {title}': 'Download {title}',
+		'No file yet.': 'No file yet.',
+		'Download failed.': 'Download failed.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
@@ -633,6 +643,11 @@ export default {
 		'Search documents': 'Rechercher dans les documents',
 		'No documents match your search.':
 			'Aucun document ne correspond à votre recherche.',
+		// client-documents-overview REQ-CDO-009: the download per row
+		Actions: 'Actions',
+		'Download {title}': 'Télécharger {title}',
+		'No file yet.': 'Pas encore de fichier.',
+		'Download failed.': 'Le téléchargement a échoué.',
 		Status: 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
@@ -920,6 +935,11 @@ export default {
 		'Search documents': 'In Dokumenten suchen',
 		'No documents match your search.':
 			'Keine Dokumente entsprechen Ihrer Suche.',
+		// client-documents-overview REQ-CDO-009: the download per row
+		Actions: 'Aktionen',
+		'Download {title}': '{title} herunterladen',
+		'No file yet.': 'Noch keine Datei.',
+		'Download failed.': 'Download fehlgeschlagen.',
 		Status: 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',

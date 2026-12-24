@@ -7078,6 +7078,41 @@ button.pq-password-signin__lost {
 	font-size: 14px;
 }
 
+/* The download per row (nlOwnRecordList source `download`; board
+   conduction/PtDocuments 'Acties'): a quiet icon button at the row's end. */
+.nl-own-record-list__actions {
+	text-align: end;
+	white-space: nowrap;
+}
+
+.nl-own-record-list__download {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 36px;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: var(--nldesign-border-radius-small, 6px);
+	background-color: transparent;
+	color: var(--nldesign-color-primary, currentcolor);
+	cursor: pointer;
+}
+
+.nl-own-record-list__download:hover {
+	border-color: var(--nldesign-color-border, currentcolor);
+}
+
+.nl-own-record-list__download:disabled {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+.nl-own-record-list__note {
+	display: block;
+	font-size: 13px;
+}
+
 /* The sender's initials before each row (inboxSplit.itemAvatar; board
    conduction/PtMessages). Hex is the Conduction motif, so only a portal that
    asks for it gets one; round is the neutral look. */
