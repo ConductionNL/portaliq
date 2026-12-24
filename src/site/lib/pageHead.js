@@ -285,6 +285,23 @@ function filledAlternative(template, record, { locale, last }) {
 }
 
 /**
+ * The visitor's first own row of each collection a head reads, merged: an
+ * earlier collection wins a field both carry.
+ *
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's `rows`, in order.
+ * @return {object} The merged row; empty when nothing was read.
+ * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
+ */
+export function headRecord(rowsPerCollection) {
+	const record = {}
+	for (const rows of [...(rowsPerCollection || [])].reverse()) {
+		const first = Array.isArray(rows) ? rows.find(isObject) : null
+		Object.assign(record, first || {})
+	}
+	return record
+}
+
+/**
  * The head's title and lede filled from the visitor's own rows: the first
  * row of each collection, an earlier collection winning a field both carry.
  * Each sentence of a template is filled whole or left out whole when a field
@@ -297,11 +314,7 @@ function filledAlternative(template, record, { locale, last }) {
  * @spec openspec/changes/page-head-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-fill-its-title-and-lede-from-the-visitors-own-rows
  */
 export function filledHead(head, rowsPerCollection, locale) {
-	const record = {}
-	for (const rows of [...(rowsPerCollection || [])].reverse()) {
-		const first = Array.isArray(rows) ? rows.find(isObject) : null
-		Object.assign(record, first || {})
-	}
+	const record = headRecord(rowsPerCollection)
 	Object.assign(record, everyWords(head?.rows || [], rowsPerCollection, locale))
 	Object.assign(record, countWords(head?.rows || [], rowsPerCollection))
 	const fill = (given) => {
@@ -354,7 +367,11 @@ export function headActions(actions, locale) {
 					: {}),
 			}
 		})
-		.filter((one) => (one.action !== '' || one.route) && one.label !== '')
+		.filter(
+			(one) =>
+				(one.action !== '' || one.route || one.linkField)
+				&& one.label !== '',
+		)
 }
 
 /** At most this many tabs under a head. */
@@ -454,7 +471,69 @@ const HEAD_ROUTE = /^\/(?!\/)[^\s:]{0,199}$/
 function headTarget(one) {
 	const action = String(one.action || '').trim()
 	const route = action === '' ? headRoute(one.route) : ''
-	return route !== '' ? { action, route } : { action }
+	if (route !== '') {
+		return { action, route }
+	}
+	const linkField = action === '' ? String(one.linkField || '').trim() : ''
+	return FIELD_NAME.test(linkField) ? { action, linkField } : { action }
+}
+
+/** A bare host name: labels of letters, digits and hyphens, at least one dot. */
+const LINK_HOST =
+	/^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/
+
+/**
+ * The address a row field gives a head button: a bare host name opens over
+ * https, an https address opens as it is; anything else (another scheme, a
+ * path, a script) gives ''.
+ *
+ * @param {unknown} value The row field's value.
+ * @return {string} The https address, or ''.
+ * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
+ */
+export function rowLinkHref(value) {
+	const given = typeof value === 'string' ? value.trim() : ''
+	if (LINK_HOST.test(given)) {
+		return `https://${given.toLowerCase()}/`
+	}
+	if (!/^https:\/\//i.test(given)) {
+		return ''
+	}
+	try {
+		const url = new URL(given)
+		return url.protocol === 'https:'
+			&& LINK_HOST.test(url.hostname)
+			&& url.username === ''
+			&& url.password === ''
+			? url.href
+			: ''
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * The head's buttons with the address each `linkField` button takes from the
+ * visitor's first own row of the head's rows (board conduction/PtEnvironment
+ * "Open de omgeving" opens the environment's host). A link button whose row
+ * holds no safe address is left out; every other button stays as it is.
+ *
+ * @param {Array<object>|null} actions The head's buttons, as headActions gives them.
+ * @param {object|null} record The first own row per collection, merged (filledHead `record`).
+ * @return {Array<object>} The buttons, link buttons with an `href`.
+ * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
+ */
+export function linkedHeadButtons(actions, record) {
+	const own = isObject(record) ? record : {}
+	return (Array.isArray(actions) ? actions : [])
+		.map((one) => {
+			if (!one?.linkField) {
+				return one
+			}
+			const href = rowLinkHref(own[one.linkField])
+			return href !== '' ? { ...one, href } : null
+		})
+		.filter(Boolean)
 }
 
 /**
@@ -585,5 +664,5 @@ export function drawableHeadButtons(listHead) {
  */
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
-	return words !== '' && Boolean(button.action || button.route)
+	return words !== '' && Boolean(button.action || button.route || button.href)
 }

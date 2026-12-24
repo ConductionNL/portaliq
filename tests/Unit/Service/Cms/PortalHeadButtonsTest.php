@@ -63,6 +63,33 @@ class PortalHeadButtonsTest extends TestCase {
 	}//end testButtonsKeepTargetWordsToneAndIcon()
 
 	/**
+	 * A button may open the address a field of the visitor's own row gives;
+	 * a field name that is not a plain name is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
+	 */
+	public function testButtonMayOpenAnAddressFromARowField(): void {
+		$out = (new PortalHeadButtons())->actions(
+			actions: [
+				['linkField' => ' host ', 'label' => 'Open de omgeving', 'tone' => 'primary', 'icon' => 'OpenInNew'],
+				['linkField' => 'javascript:alert(1)', 'label' => 'Weg'],
+				['linkField' => 'host', 'label' => ''],
+				['action' => 'createRequest', 'linkField' => 'host', 'label' => 'Actie wint'],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['linkField' => 'host', 'label' => 'Open de omgeving', 'tone' => 'primary', 'icon' => 'OpenInNew'],
+				['action' => 'createRequest', 'label' => 'Actie wint'],
+			],
+			actual: $out
+		);
+	}//end testButtonMayOpenAnAddressFromARowField()
+
+	/**
 	 * Tabs keep an in-site route and words, at most six.
 	 *
 	 * @return void

@@ -623,7 +623,10 @@ test('a page that owns its heading titles its list with the filled title, else t
 		/\{\{ listHead\.title \|\| \(entry \? entry\.label : ''\) \}\}/,
 	)
 	const area = read('src/site/components/AccountArea.vue')
-	assert.match(area, /listHeadOf\(head, this\.headLede, this\.headFilled\.title\)/)
+	assert.match(
+		area,
+		/listHeadOf\(\s*\{ \.\.\.head, actions: this\.linkedHeadActions \},\s*this\.headLede,\s*this\.headFilled\.title,?\s*\)/,
+	)
 })
 
 test('mijn-commonground titles its tickets page with the open and waiting counts', () => {
@@ -654,7 +657,7 @@ test('a page that owns its heading draws the portal head around its list title (
 	assert.match(page, /@click="pressListHeadButton\(button\)"/)
 	assert.match(
 		page,
-		/pressListHeadButton\(button\) \{\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
+		/pressListHeadButton\(button\) \{\s*if \(button\.href\) \{[\s\S]*?\}\s*if \(button\.action\) \{\s*this\.openFromAction\(button\.action\)/,
 	)
 	// Its buttons count as the head's: the table's export and the form
 	// behind a button are not drawn a second time.

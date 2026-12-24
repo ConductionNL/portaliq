@@ -94,13 +94,15 @@ class PortalHeadButtons {
 
 	/**
 	 * What a head button opens: the call to action it names, else the page
-	 * of the site its route names; null when it names neither.
+	 * of the site its route names, else the address a field of the visitor's
+	 * own row gives; null when it names none.
 	 *
 	 * @param array<array-key, mixed> $one The button as stored.
 	 *
-	 * @return array<string, string>|null `['action' => name]`, `['route' => path]` or null.
+	 * @return array<string, string>|null `['action' => name]`, `['route' => path]`, `['linkField' => field]` or null.
 	 *
 	 * @spec openspec/changes/page-head-route-button/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-a-page-of-the-site
+	 * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
 	 */
 	private function headTarget(array $one): ?array {
 		$action = $this->trimmed(value: ($one['action'] ?? null));
@@ -111,6 +113,14 @@ class PortalHeadButtons {
 		$route = $this->headRoute(route: ($one['route'] ?? null));
 		if ($route !== '') {
 			return ['route' => $route];
+		}
+
+		// A field of the visitor's own row whose host the button opens
+		// (board conduction/PtEnvironment "Open de omgeving"); the site turns
+		// it into an https address, never another scheme.
+		$linkField = $this->trimmed(value: ($one['linkField'] ?? null));
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $linkField) === 1) {
+			return ['linkField' => $linkField];
 		}
 
 		return null;

@@ -210,7 +210,10 @@
 						data-testid="site-account-head-actions">
 						<button
 							v-for="button in headButtons"
-							:key="(button.action || button.route) + button.label"
+							:key="
+								(button.action || button.route || button.href)
+								+ button.label
+							"
 							type="button"
 							class="utrecht-button"
 							:class="[
@@ -303,6 +306,8 @@ import { sectionOf } from '../lib/help.js'
 import {
 	filledHead,
 	headIconPath,
+	headRecord,
+	linkedHeadButtons,
 	listHeadOf,
 	pageHeadFor,
 	tabRowMenuRoute,
@@ -459,7 +464,11 @@ export default {
 		ownedListHead() {
 			const head = this.ownsHeading && !this.pageTitled ? this.pageHead : null
 			return head
-				? listHeadOf(head, this.headLede, this.headFilled.title)
+				? listHeadOf(
+						{ ...head, actions: this.linkedHeadActions },
+						this.headLede,
+						this.headFilled.title,
+					)
 				: null
 		},
 
@@ -474,7 +483,22 @@ export default {
 			if (this.ownsHeading || this.pageTitled) {
 				return []
 			}
-			return this.pageHead?.actions || []
+			return this.linkedHeadActions
+		},
+
+		/**
+		 * The page head's buttons, each `linkField` button with the address
+		 * its row field gives (board conduction/PtEnvironment "Open de
+		 * omgeving"); a link button without a safe address is left out.
+		 *
+		 * @return {Array<object>} The buttons.
+		 * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
+		 */
+		linkedHeadActions() {
+			return linkedHeadButtons(
+				this.pageHead?.actions || [],
+				headRecord(this.headRowsRead),
+			)
 		},
 
 		/**
@@ -870,6 +894,10 @@ export default {
 		},
 
 		pressHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openHeadAction(button.action)
 				return

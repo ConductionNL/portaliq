@@ -70,7 +70,9 @@
 				data-testid="site-account-head-actions">
 				<button
 					v-for="button in listHeadButtons"
-					:key="(button.action || button.route) + button.label"
+					:key="
+						(button.action || button.route || button.href) + button.label
+					"
 					type="button"
 					class="utrecht-button"
 					:class="[
@@ -2548,13 +2550,19 @@ export default {
 		/**
 		 * A head button this page draws: one with a call to action opens it,
 		 * one with only a route opens that page of the site, as the shell's
-		 * head buttons do.
+		 * head buttons do; one with an address from the visitor's own row
+		 * opens it in a new tab.
 		 *
-		 * @param {{action?: string, route?: string}} button The head button.
+		 * @param {{action?: string, route?: string, href?: string}} button The head button.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 * @spec openspec/changes/page-head-row-link/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-an-address-from-the-visitors-own-row
 		 */
 		pressListHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openFromAction(button.action)
 				return
