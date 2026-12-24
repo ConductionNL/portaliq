@@ -108,14 +108,44 @@ class PreviewPage {
 		$rows        = [];
 		foreach (self::pageCollections(contribution: $contribution, page: $page) as $id => $collection) {
 			$collections[$id] = self::readOnly(collection: $collection);
-			$rows[$id]        = $this->rows->rows(
-				request: $request,
-				subject: $subject,
-				match: ['collection' => $collection, 'app' => $target['app']],
-				target: ['register' => (string)($collection['register'] ?? ''), 'schema' => (string)($collection['schema'] ?? '')]
-			);
+			$rows[$id]        = $this->rowsOf(request: $request, subject: $subject, collection: $collection, app: $target['app']);
 		}
 
+		$this->record(subject: $subject, portal: $portal, offered: $offered, target: $target);
+
+		return ['page' => $page, 'collections' => $collections, 'rows' => $rows];
+	}//end read()
+
+	/**
+	 * The rows one collection of the previewed page reads for the subject.
+	 *
+	 * @param IRequest             $request    The request.
+	 * @param array<string, mixed> $subject    The previewed subject.
+	 * @param array<string, mixed> $collection The collection.
+	 * @param string               $app        The contributing app.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function rowsOf(IRequest $request, array $subject, array $collection, string $app): array {
+		return $this->rows->rows(
+			request: $request,
+			subject: $subject,
+			match: ['collection' => $collection, 'app' => $app],
+			target: ['register' => (string)($collection['register'] ?? ''), 'schema' => (string)($collection['schema'] ?? '')]
+		);
+	}//end rowsOf()
+
+	/**
+	 * Audit that the editor previewed the account's page.
+	 *
+	 * @param array<string, mixed> $subject The previewed subject.
+	 * @param array<string, mixed> $portal  The portal.
+	 * @param array<string, mixed> $offered The offered preview account.
+	 * @param array<string, mixed> $target  The previewed app, page and editor.
+	 *
+	 * @return void
+	 */
+	private function record(array $subject, array $portal, array $offered, array $target): void {
 		$this->auditor->record(
 			verb: 'preview',
 			subjectRef: $target['editor'],
@@ -125,9 +155,7 @@ class PreviewPage {
 			id: $offered['id'],
 			detail: ['account' => $offered['id'], 'portal' => (string)($portal['slug'] ?? '')]
 		);
-
-		return ['page' => $page, 'collections' => $collections, 'rows' => $rows];
-	}//end read()
+	}//end record()
 
 	/**
 	 * The subject a session of this account would carry, without a session:
