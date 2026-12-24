@@ -42,7 +42,7 @@ class PortalNoteWidgetTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['widgetKey' => 'nlOwnApps', 'props' => ['label' => 'Je omgeving', 'limit' => 5, 'ratio' => 0.5, 'open' => true, 'long' => str_repeat('a', 80)]],
+			expected: ['widgetKey' => 'nlOwnApps', 'props' => ['label' => 'Je omgeving', 'limit' => 5, 'ratio' => 0.5, 'open' => true, 'long' => str_repeat('a', 80), 'nested' => ['a' => 'b']]],
 			actual: $out
 		);
 	}//end testAWidgetKeepsItsKeyAndPlainProps()
