@@ -124,20 +124,28 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		bool $verifiedEmail = false,
 	): array|string {
 		$organisation = $this->organisationAsked(portal: $portal, organisation: $organisation);
-		if (in_array($organisation, ['unknown_portal', 'no_organisation'], true) === true) {
-			return $organisation;
-		}
-
-		$asked = $this->askRefusal(required: [$appId, $uid, $portal, $audience, $organisation], uid: $uid);
-		if ($asked !== null) {
-			return $asked;
-		}
-
-		$refusal = $this->portalRefusal(slug: $portal, organisation: $organisation);
+		$refusal = $this->refusal(appId: $appId, uid: $uid, portal: $portal, audience: $audience, organisation: $organisation);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		$contact = ['email' => $email, 'displayName' => $displayName, 'verifiedEmail' => $verifiedEmail];
+
+		return $this->placed(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
+	}//end provision()
+
+	/**
+	 * Answer for an account that exists, refuse one whose address is held, else write the new one.
+	 *
+	 * @param string $appId         The dispatching app, recorded as the provisioner.
+	 * @param string $uid           The Nextcloud user id.
+	 * @param string $audience      The audience.
+	 * @param string $organisation  The tenant.
+	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
+	 *
+	 * @return array{subjectRef: string, status: string, isNew: bool}|string
+	 */
+	private function placed(string $appId, string $uid, string $audience, string $organisation, array $contact): array|string {
 		$lookup = new PortalAccountLookup(reader: $this->reader);
 		$existing = $lookup->bySubjectRef(subjectRef: $uid);
 		if ($existing !== null) {
@@ -149,20 +157,36 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		// subjectRef. Writing a second account beside it would split the
 		// person in two; taking it over would move its claims without the
 		// claim step's checks. Either way: refused.
-		if ($this->addressHeld(email: $email, organisation: $organisation) === true) {
+		if ($this->addressHeld(email: $contact['email'], organisation: $organisation) === true) {
 			return 'conflict';
 		}
 
-		return $this->create(
-			appId: $appId,
-			uid: $uid,
-			audience: $audience,
-			organisation: $organisation,
-			email: $email,
-			displayName: $displayName,
-			verifiedEmail: $verifiedEmail
-		);
-	}//end provision()
+		return $this->create(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
+	}//end placed()
+
+	/**
+	 * Why the request is refused before any account is looked up: no tenant, a missing field or an unusable portal.
+	 *
+	 * @param string $appId        The asking app.
+	 * @param string $uid          The Nextcloud user.
+	 * @param string $portal       The portal slug, or ''.
+	 * @param string $audience     The audience.
+	 * @param string $organisation The tenant, or a refusal word from the tenant lookup.
+	 *
+	 * @return string|null The refusal word, or null to go on.
+	 */
+	private function refusal(string $appId, string $uid, string $portal, string $audience, string $organisation): ?string {
+		if (in_array($organisation, ['unknown_portal', 'no_organisation'], true) === true) {
+			return $organisation;
+		}
+
+		$asked = $this->askRefusal(required: [$appId, $uid, $portal, $audience, $organisation], uid: $uid);
+		if ($asked !== null) {
+			return $asked;
+		}
+
+		return $this->portalRefusal(slug: $portal, organisation: $organisation);
+	}//end refusal()
 
 	/**
 	 * The tenant to provision in: the one asked for, else the portal's; a refusal word when the portal has none.
@@ -384,40 +408,12 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	 * @param string $uid          The Nextcloud user id.
 	 * @param string $audience     The audience.
 	 * @param string $organisation The tenant.
-	 * @param string $email        A contact address, or ''.
-	 * @param string $displayName  The name, or ''.
-	 * @param bool   $verifiedEmail Whether an operator vouched for the address.
+	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the fields of the row it writes.
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a field of the row, carried as is.
 	 */
-	private function create(
-		string $appId,
-		string $uid,
-		string $audience,
-		string $organisation,
-		string $email,
-		string $displayName,
-		bool $verifiedEmail,
-	): array|string {
-		$data = [
-			'subjectRef'    => $uid,
-			'audience'      => $audience,
-			'organisation'  => $organisation,
-			'displayName'   => $displayName,
-			'status'        => self::STATUS_ACTIVE,
-			'provisionedBy' => $appId,
-			'provisionedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-		];
-		if ($email !== '') {
-			// Not verified unless an operator vouches for it: an app says where
-			// to write, not that the person proved the address, and a Nextcloud
-			// user can change their own address, so that is no proof either.
-			$data['email'] = $email;
-			$data['verifiedEmail'] = $verifiedEmail;
-		}
+	private function create(string $appId, string $uid, string $audience, string $organisation, array $contact): array|string {
+		$data = $this->rowData(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
 
 		$created = $this->writer->createObject(
 			register: self::REGISTER,
@@ -433,4 +429,36 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 
 		return ['subjectRef' => $uid, 'status' => self::STATUS_ACTIVE, 'isNew' => true];
 	}//end create()
+
+	/**
+	 * The account row: its identity, status and provenance, and the address when one was given.
+	 *
+	 * @param string $appId         The dispatching app, recorded as the provisioner.
+	 * @param string $uid           The Nextcloud user id.
+	 * @param string $audience      The audience.
+	 * @param string $organisation  The tenant.
+	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowData(string $appId, string $uid, string $audience, string $organisation, array $contact): array {
+		$data = [
+			'subjectRef'    => $uid,
+			'audience'      => $audience,
+			'organisation'  => $organisation,
+			'displayName'   => $contact['displayName'],
+			'status'        => self::STATUS_ACTIVE,
+			'provisionedBy' => $appId,
+			'provisionedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+		];
+		if ($contact['email'] !== '') {
+			// Not verified unless an operator vouches for it: an app says where
+			// to write, not that the person proved the address, and a Nextcloud
+			// user can change their own address, so that is no proof either.
+			$data['email'] = $contact['email'];
+			$data['verifiedEmail'] = $contact['verifiedEmail'];
+		}
+
+		return $data;
+	}//end rowData()
 }//end class
