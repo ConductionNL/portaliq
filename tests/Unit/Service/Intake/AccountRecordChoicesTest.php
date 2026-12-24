@@ -115,6 +115,30 @@ class AccountRecordChoicesTest extends TestCase {
 		$this->assertSame([], $render['fields'][0]['options']);
 	}
 
+	public function testNoAppNamedTakesTheCollectionOfAnyApp(): void {
+		$field = $this->field();
+		unset($field['options']['app']);
+		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$field]], subject: $this->subject());
+
+		$this->assertCount(2, $render['fields'][0]['options']);
+		$this->assertSame('planninq', $this->reads[0]['contributingApp']);
+	}
+
+	public function testAnAnonymousCollectionOfTheSameIdIsSkippedForTheNextOne(): void {
+		$collection = ['id' => 'clientInstallations', 'register' => 'planninq', 'schema' => 'installation', 'scopeField' => 'client', 'scopeClaim' => 'clientRef'];
+		$registry   = $this->createMock(PortalContributionRegistryInterface::class);
+		$registry->method('aggregateFor')->willReturn(
+			['contributions' => [['app' => 'planninq', 'collections' => [['anonymous' => true, 'register' => 'public'] + $collection, $collection]]]]
+		);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->once())->method('readCollection')->with('planninq')->willReturn($this->rows());
+
+		$choices = new AccountRecordChoices(registry: $registry, reader: $reader, l10n: $this->createMock(IL10N::class));
+		$render  = $choices->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertCount(2, $render['fields'][0]['options']);
+	}
+
 	public function testOtherFieldsAreLeftAlone(): void {
 		$plain  = ['name' => 'since', 'type' => 'select', 'options' => ['vandaag', 'gisteren']];
 		$render = $this->choices(rows: $this->rows())->filled(render: ['fields' => [$plain]], subject: $this->subject());
