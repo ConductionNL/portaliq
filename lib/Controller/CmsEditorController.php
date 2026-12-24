@@ -134,24 +134,36 @@ class CmsEditorController extends Controller {
 		$normalised = '/'.ltrim((string)($route ?? ''), '/');
 		$mijn       = self::mijnPageOf(route: $normalised);
 		if ($mijn !== null) {
-			// A Mijn page is edited by the page editor groups only; a portal
-			// administrator who is not one is not offered it (mijn-pages-on-grid REQ-MPG-007).
-			if ($editor === false) {
-				return $this->uncacheable(payload: ['canEdit' => false]);
-			}
-
-			$payload         = $this->context(pageId: null);
-			$payload['mijn'] = $mijn + [
-				'grid'    => $this->pageGrids?->forEditor(portal: (string)$resolved['slug'], app: $mijn['app'], page: $mijn['page']),
-				'outline' => $this->outlines?->outline(app: $mijn['app'], page: $mijn['page']),
-			];
-			return $this->uncacheable(payload: $payload);
+			return $this->mijnContext(mijn: $mijn, editor: $editor, portal: (string)$resolved['slug']);
 		}
 
 		$pageId = $this->reader->identify(portal: (string)$resolved['slug'], route: $normalised);
 
 		return $this->uncacheable(payload: $this->context(pageId: $pageId));
 	}//end editingContext()
+
+	/**
+	 * The editing context of a Mijn page: the page editor groups only, a portal
+	 * administrator who is not one is not offered it (mijn-pages-on-grid REQ-MPG-007).
+	 *
+	 * @param array{app: string, page: string} $mijn   The Mijn page the route names.
+	 * @param bool                             $editor Whether the visitor is a page editor.
+	 * @param string                           $portal The serving portal's slug.
+	 *
+	 * @return JSONResponse The uncacheable context.
+	 */
+	private function mijnContext(array $mijn, bool $editor, string $portal): JSONResponse {
+		if ($editor === false) {
+			return $this->uncacheable(payload: ['canEdit' => false]);
+		}
+
+		$payload         = $this->context(pageId: null);
+		$payload['mijn'] = $mijn + [
+			'grid'    => $this->pageGrids?->forEditor(portal: $portal, app: $mijn['app'], page: $mijn['page']),
+			'outline' => $this->outlines?->outline(app: $mijn['app'], page: $mijn['page']),
+		];
+		return $this->uncacheable(payload: $payload);
+	}//end mijnContext()
 
 
 	/**
