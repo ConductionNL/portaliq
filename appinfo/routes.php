@@ -419,6 +419,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contribution#markRead', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/read', 'verb' => 'PATCH'],
         // inbox-mark-unread: the same guards, only `read` back to false.
         ['name' => 'contribution#markUnread', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/read', 'verb' => 'DELETE'],
+        // Archive ONE of the resident's own inbox messages (board conduction/PtMessages): the
+        // same guards, only the collection's own `messageFields.archived` field is written.
+        ['name' => 'contribution#archiveMessage', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/archive', 'verb' => 'PUT'],
+        ['name' => 'contribution#unarchiveMessage', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/archive', 'verb' => 'DELETE'],
         // Delete ONE of the resident's own inbox messages: portaliq's own notices,
         // or an app's inbox that declares `deletable: true`; ownership and tenant
         // re-verified, a shared row refused (inbox-delete-own-messages).
