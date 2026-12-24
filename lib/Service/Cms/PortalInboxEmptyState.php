@@ -60,8 +60,18 @@ class PortalInboxEmptyState {
 			return null;
 		}
 
+		return ['title' => $title] + $this->shape(empty: $empty);
+	}//end project()
+
+	/**
+	 * Everything of a worded empty state but its sentence.
+	 *
+	 * @param array<mixed> $empty The portal's `inboxSplit.empty`.
+	 *
+	 * @return array<string, mixed> `titles`, `lede`, `ledes`, `iconPath`, `actions` and `aside`.
+	 */
+	private function shape(array $empty): array {
 		return [
-			'title'    => $title,
 			'titles'   => $this->perLanguage(value: ($empty['titles'] ?? null)),
 			'lede'     => $this->text(value: ($empty['lede'] ?? '')),
 			'ledes'    => $this->perLanguage(value: ($empty['ledes'] ?? null)),
@@ -69,7 +79,7 @@ class PortalInboxEmptyState {
 			'actions'  => (new PortalGreetingActions())->project(actions: ($empty['actions'] ?? null)),
 			'aside'    => (new PortalNoteWidget())->project(widget: ($empty['aside'] ?? null)),
 		];
-	}//end project()
+	}//end shape()
 
 	/**
 	 * A text per language: keys are language tags, values plain text.

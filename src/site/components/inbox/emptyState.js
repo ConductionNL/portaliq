@@ -25,8 +25,18 @@ export function inboxEmptyStateFor(empty, locale) {
 	if (title === '') {
 		return null
 	}
+	return { title, ...shapeOf(empty, locale) }
+}
+
+/**
+ * Everything of a worded empty state but its sentence.
+ *
+ * @param {object} empty The portal's `inboxSplit.empty`.
+ * @param {string} locale The page language.
+ * @return {object} `lede`, `iconPath`, `actions` and `aside`.
+ */
+function shapeOf(empty, locale) {
 	return {
-		title,
 		lede: portalTextIn(empty.lede, empty.ledes, locale),
 		iconPath: typeof empty.iconPath === 'string' ? empty.iconPath : '',
 		actions: greetingActionsFor(empty.actions, locale),

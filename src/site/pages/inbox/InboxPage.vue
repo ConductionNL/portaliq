@@ -906,6 +906,19 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+/**
+ * The contributions as a list, whether the aggregate or the list is given.
+ *
+ * @param {object|Array<object>|null} all The contributions aggregate or list.
+ * @return {Array<object>} The contributions.
+ */
+function contributionList(all) {
+	if (Array.isArray(all)) {
+		return all
+	}
+	return all?.contributions || []
+}
+
 export default {
 	name: 'InboxPage',
 
@@ -1057,13 +1070,12 @@ export default {
 		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
 		 */
 		emptyAsideContext() {
-			if (!this.session || !this.api || !this.emptyState?.aside) {
+			if (!this.session || !this.emptyState?.aside) {
 				return null
 			}
-			const all = this.contributions
 			return {
 				api: this.api,
-				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				contributions: contributionList(this.contributions),
 				nav: this.nav,
 				t: this.t,
 				locale: this.lang,
