@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.239.0"
+        "version": "0.240.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.239.0",
+                "version": "0.240.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.122.0",
+                "version": "0.123.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3776,8 +3776,8 @@
                             "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List titles", "description": "List titles for the portal."},
                             "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen).", "title": "List unread"},
                             "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List unreads", "description": "List unreads for the portal."},
-                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three.", "title": "Tabs"},
-                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files", "archived"]}, "maxItems": 4, "description": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).", "title": "Tabs"},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}, "archived": {"type": "string", "maxLength": 80, "title": "Archived", "description": "Archived for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
                             "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag.", "title": "Tab names by language"},
                             "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages.", "title": "Record tabs"},
                             "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it.", "title": "Tab counts"},
