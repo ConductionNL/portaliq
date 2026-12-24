@@ -87,29 +87,41 @@ class PageMenuKeys {
 	 */
 	private function flags(array $page): array {
 		$out = [];
-		if (array_key_exists('menu', $page) === true && $page['menu'] === false) {
+		if (($page['menu'] ?? null) === false) {
 			$out['menu'] = false;
 		}
 
-		if (array_key_exists('home', $page) === true && $page['home'] === true) {
-			$out['home'] = true;
+		if (($page['home'] ?? null) === true) {
+			return $out + ['home' => true];
 		}
 
-		if (isset($out['home']) === false && ($page['homeSection'] ?? null) === true) {
+		if (($page['homeSection'] ?? null) === true) {
 			$out['homeSection'] = true;
 		}
 
-		// The page's blocks join the resident's details page (board zuidwaard/PtAccount).
-		if (isset($out['home']) === false && ($page['detailsSection'] ?? null) === true) {
-			$out['detailsSection'] = true;
-			// A one-line lead such as "Klant sinds juni 2024 · klantnummer ...".
-			if (($page['detailsLead'] ?? null) === true) {
-				$out['detailsLead'] = true;
-			}
+		return $out + $this->detailsFlags(page: $page);
+	}//end flags()
+
+	/**
+	 * The flags of a page whose blocks join the resident's details page (board
+	 * zuidwaard/PtAccount): `detailsSection`, and `detailsLead` for a one-line
+	 * lead such as "Klant sinds juni 2024 · klantnummer ...".
+	 *
+	 * @param array<string, mixed> $page The declared page.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function detailsFlags(array $page): array {
+		if (($page['detailsSection'] ?? null) !== true) {
+			return [];
 		}
 
-		return $out;
-	}//end flags()
+		if (($page['detailsLead'] ?? null) === true) {
+			return ['detailsSection' => true, 'detailsLead' => true];
+		}
+
+		return ['detailsSection' => true];
+	}//end detailsFlags()
 
 	/**
 	 * The `perRecord` key, kept only when it names the page's record
