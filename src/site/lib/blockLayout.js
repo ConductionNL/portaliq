@@ -497,6 +497,25 @@ function applyAction({ changed, entry, locale }) {
 }
 
 /**
+ * Copies each named text of a layout entry, in the page language, onto the
+ * block being laid out when it holds text.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @param {Array<string>} keys The single keys; each may have a per-language twin `<key>s`.
+ * @return {void}
+ */
+function copyWords(changed, entry, locale, keys) {
+	for (const one of keys) {
+		const text = labelIn(entry, { locale, one })
+		if (text !== '') {
+			changed[one] = text
+		}
+	}
+}
+
+/**
  * A messages block whose reply form stays open under the conversation, with
  * its own label and field words (`askForm`) in the page language, and that
  * may read oldest first like a conversation (`oldestFirst: true`).
@@ -514,15 +533,8 @@ function applyMessages({ changed, entry, locale }) {
 	if (entry.oldestFirst === true) {
 		changed.oldestFirst = true
 	}
-	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
-	if (askLabel !== '') {
-		changed.askLabel = askLabel
-	}
-	// The words beside a staff post's name when the app names no organisation.
-	const staffOrganisation = labelIn(entry, { locale, one: 'staffOrganisation' })
-	if (staffOrganisation !== '') {
-		changed.staffOrganisation = staffOrganisation
-	}
+	// The reply form's label, and the words beside a staff post's name when the app names no organisation.
+	copyWords(changed, entry, locale, ['askLabel', 'staffOrganisation'])
 	// The reply form's own words per field (the placeholder in 'Je antwoord').
 	const askForm = actionFormIn(entry.askForm, locale)
 	if (askForm) {
