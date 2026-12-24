@@ -89,6 +89,7 @@
 				"filledEyebrow": "Omgeving · {host}",
 				"filledLede": [
 					"Nextcloud {nextcloudVersion} met {appCount} apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
+					"Nextcloud {nextcloudVersion} met {appOne} app van Conduction. {hostedInNetherlands}, door {hostingParty}.",
 					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}, door {hostingParty}.",
 					"Nextcloud {nextcloudVersion} met de apps van Conduction. {hostedInNetherlands}."
 				],
@@ -100,6 +101,7 @@
 							{
 								"field": "apps",
 								"as": "appCount",
+								"asOne": "appOne",
 								"spelled": true
 							}
 						],
@@ -143,6 +145,7 @@
 						"filledEyebrow": "Environment · {host}",
 						"filledLede": [
 							"Nextcloud {nextcloudVersion} with {appCount} apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
+							"Nextcloud {nextcloudVersion} with {appOne} app of Conduction. {hostedInNetherlands}, by {hostingParty}.",
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}, by {hostingParty}.",
 							"Nextcloud {nextcloudVersion} with the apps of Conduction. {hostedInNetherlands}."
 						]
@@ -1003,6 +1006,13 @@
 				"stackiq:clientEnvironmentBackups",
 				"stackiq:clientEnvironmentEvents"
 			]
+		},
+		"support": {
+			"hours": "Support op werkdagen van 8.30 tot 17.30 uur",
+			"outage": {
+				"text": "Storingen dag en nacht: 085 303 6840",
+				"href": "tel:+31853036840"
+			}
 		},
 		"footer": {
 			"description": "Vraag over je omgeving, je tickets of je contract? Bel of mail ons, we helpen je graag.",
