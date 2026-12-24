@@ -320,48 +320,67 @@
 					aria-labelledby="pq-inbox-split-title"
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
-						<p
-							v-if="
-								!splitFromLine
-								&& (chosen.senderRole || chosen._source?.label)
-							"
-							class="utrecht-paragraph pq-inbox-split__from">
-							<span
-								v-if="splitConfig.senderMark"
-								class="pq-inbox-split__mark"
-								aria-hidden="true"
-								>{{ splitConfig.senderMark }}</span
-							>{{ chosen.senderRole || chosen._source.label }}
-						</p>
-						<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
-							{{ chosen.subject || '' }}
-						</h2>
-						<p
-							v-if="splitFromLine"
-							class="utrecht-paragraph pq-inbox-split__from-line"
-							data-testid="inbox-split-from-line">
-							<span>{{ fromLineText(chosen) }}</span
-							><template v-if="aboutOf(chosen)">
-								· {{ tr('belongs to') }}
-								<a
-									v-if="openRouteOf(chosen)"
-									class="utrecht-link"
-									:href="hrefOf(openRouteOf(chosen))"
-									data-testid="inbox-split-about-link"
-									@click="onOpenClick($event, chosen.recordLink)"
-									>{{ aboutLine(chosen) }}</a
-								><span v-else>{{ aboutLine(chosen) }}</span>
-							</template>
-						</p>
-						<p
-							v-else-if="chosen.receivedAt"
-							class="utrecht-paragraph pq-inbox-split__received">
+						<div class="pq-inbox-split__head-text">
+							<p
+								v-if="
+									!splitFromLine
+									&& (chosen.senderRole || chosen._source?.label)
+								"
+								class="utrecht-paragraph pq-inbox-split__from">
+								<span
+									v-if="splitConfig.senderMark"
+									class="pq-inbox-split__mark"
+									aria-hidden="true"
+									>{{ splitConfig.senderMark }}</span
+								>{{ chosen.senderRole || chosen._source.label }}
+							</p>
+							<h2
+								id="pq-inbox-split-title"
+								class="pq-inbox-split__title">
+								{{ chosen.subject || '' }}
+							</h2>
+							<p
+								v-if="splitFromLine"
+								class="utrecht-paragraph pq-inbox-split__from-line"
+								data-testid="inbox-split-from-line">
+								<span>{{ fromLineText(chosen) }}</span
+								><template v-if="aboutOf(chosen)">
+									· {{ tr('belongs to') }}
+									<a
+										v-if="openRouteOf(chosen)"
+										class="utrecht-link"
+										:href="hrefOf(openRouteOf(chosen))"
+										data-testid="inbox-split-about-link"
+										@click="
+											onOpenClick($event, chosen.recordLink)
+										"
+										>{{ aboutLine(chosen) }}</a
+									><span v-else>{{ aboutLine(chosen) }}</span>
+								</template>
+							</p>
+							<p
+								v-else-if="chosen.receivedAt"
+								class="utrecht-paragraph pq-inbox-split__received">
+								{{
+									tr('Received {moment}', {
+										moment: moment(chosen.receivedAt),
+									})
+								}}
+							</p>
+						</div>
+						<button
+							v-if="chosen._source?.archivable === true"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-inbox-split__archive"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-archive"
+							@click="setArchived(chosen, chosen.archived !== true)">
 							{{
-								tr('Received {moment}', {
-									moment: moment(chosen.receivedAt),
-								})
+								chosen.archived === true
+									? tr('Take out of the archive')
+									: tr('Archive')
 							}}
-						</p>
+						</button>
 					</div>
 					<div
 						v-if="
@@ -824,6 +843,7 @@ import { takePlainClick } from '../../lib/plainClick.js'
 import {
 	aboutOf,
 	actionOf,
+	archiveCall,
 	attachmentsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
@@ -854,6 +874,7 @@ import {
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	withArchived,
 	withCounts,
 	withoutMessages,
 } from './inbox.js'
@@ -881,6 +902,13 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+// The word a fixed split-inbox tab carries when the portal names none.
+const SPLIT_TAB_WORDS = {
+	unread: 'New',
+	files: 'With attachment',
+	archived: 'Archived',
+}
+
 export default {
 	name: 'InboxPage',
 
@@ -1386,10 +1414,7 @@ export default {
 			if (named !== '') {
 				return named
 			}
-			if (tab.kind === 'unread') {
-				return this.tr('New')
-			}
-			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+			return this.tr(SPLIT_TAB_WORDS[tab.kind] || 'All')
 		},
 
 		/**
@@ -1823,6 +1848,29 @@ export default {
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
 				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Archive the open message, or take it out of the archive again
+		 * (board conduction/PtMessages "Archiveer"). A refused write keeps it where it was.
+		 *
+		 * @param {object} message The message.
+		 * @param {boolean} archived True to archive, false to take it back.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+		 */
+		async setArchived(message, archived) {
+			const id = rowId(message)
+			const call = archiveCall(message, archived)
+			if (!id || call === null || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.request(call.method, call.path)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = withArchived(this.messages, { id, archived })
 			}
 		},
 

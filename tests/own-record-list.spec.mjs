@@ -20,6 +20,8 @@ import {
 	recordRows,
 	rowLimit,
 	rowsMatching,
+	statusWithEnd,
+	termText,
 } from '../src/site/widgets/nlOwnRecordList/records.js'
 
 const SOURCES = [
@@ -170,11 +172,7 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 		)
 		assert.deepEqual(
 			folders.props.links.map((link) => link.href),
-			[
-				'/documenten',
-				'/documenten/contracten',
-				'/documenten/facturen',
-			],
+			['/documenten', '/documenten/contracten', '/documenten/facturen'],
 			'no folder without a source; each opens its own Documenten page (REQ-CDO-006)',
 		)
 		assert.equal(folders.props.links[0].current, true)
@@ -435,4 +433,86 @@ test('the documents page searches its table, nl and en (REQ-CDO-005)', () => {
 	for (const table of tables) {
 		assert.equal(table.props.search, true)
 	}
+})
+
+test('a source with an end field shows the term, start to end, and still sorts by the start (PtContracts)', () => {
+	const sources = authoredSources([{ ...SOURCES[0], until: 'endDate' }], 'nl')
+	const store = {
+		'pipelinq:clientContracts': [
+			{
+				id: 'c1',
+				title: 'Beheer',
+				startDate: '2026-01-01',
+				endDate: '2026-12-31',
+			},
+			{ id: 'c2', title: 'Hosting', startDate: '2026-03-01' },
+		],
+	}
+	const rows = recordRows(sources, store, 'nl')
+	assert.equal(rows[0].title, 'Hosting', 'newest start first')
+	assert.doesNotMatch(rows[0].date, /–/, 'no end, no term')
+	assert.match(rows[1].date, /2026 – .*2026/)
+	assert.equal(termText('', ''), '')
+	assert.equal(termText('1 jan', ''), '1 jan')
+	assert.equal(termText('', '31 dec'), '– 31 dec')
+	assert.equal(authoredSources(SOURCES, 'nl')[0].until, '')
+})
+
+test('the contracts page shows each contract with its term and its price, nl and en (PtContracts)', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const pages = site.pages.filter(
+		(page) => page.route === '/documenten/contracten',
+	)
+	assert.equal(pages.length, 2)
+	for (const page of pages) {
+		const contracts = page.body.widgets
+			.filter((widget) => widget.widgetKey === 'nlOwnRecordList')
+			.flatMap((widget) => widget.props.sources)
+			.filter((source) => source.collection === 'clientContracts')
+		assert.equal(contracts.length, 1, page.locale)
+		assert.equal(contracts[0].until, 'endDate')
+		assert.equal(contracts[0].amount, 'valuePerInterval')
+		assert.match(contracts[0].statuses.expiring.label, /\{until\}/)
+		assert.match(contracts[0].statuses.expiring.labels.en, /\{until\}/)
+	}
+})
+
+test('a status label may name the end date, and drops the placeholder when a row has none (PtContracts)', () => {
+	assert.equal(
+		statusWithEnd('Eindigt {until}', '31 dec 2026'),
+		'Eindigt 31 dec 2026',
+	)
+	assert.equal(statusWithEnd('Eindigt {until}', ''), 'Eindigt')
+	assert.equal(statusWithEnd('Lopend', '31 dec 2026'), 'Lopend')
+	const sources = authoredSources(
+		[
+			{
+				...SOURCES[0],
+				until: 'endDate',
+				statuses: { expiring: { label: 'Eindigt {until}' } },
+			},
+		],
+		'nl',
+	)
+	const rows = recordRows(
+		sources,
+		{
+			'pipelinq:clientContracts': [
+				{
+					id: 'c1',
+					title: 'Beheer',
+					status: 'expiring',
+					startDate: '2026-01-01',
+					endDate: '2026-12-31',
+				},
+			],
+		},
+		'nl',
+	)
+	assert.match(rows[0].status, /^Eindigt .*2026$/)
 })

@@ -10,6 +10,7 @@
 		:note="note"
 		aside
 		:level="level"
+		:mijn="mijn"
 		:actions="actions"
 		@navigate="$emit('navigate', $event)"
 		@action="$emit('action', $event)">
@@ -53,7 +54,7 @@ export default {
 		actions: { type: Array, default: () => [] },
 		/** The portal slug. */
 		portal: { type: String, default: '' },
-		/** The mijn context the widgets read. */
+		/** The mijn context the notes and their widgets read. */
 		mijn: { type: Object, default: null },
 		/** The page language. */
 		locale: { type: String, default: '' },

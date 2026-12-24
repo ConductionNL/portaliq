@@ -551,10 +551,15 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	// A free widget and one list of its own, and the two aside lists through their shared props.
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 2)
+	// A free widget, the widgets of a note under a block and of a foot-row note;
+	// the two aside lists through their shared props.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 3)
 	assert.equal((page.match(/v-bind="asideListProps"/g) || []).length, 2)
 	assert.match(page, /mijn: this\.mijnContext/)
+	// The side-column notes themselves read the visitor's own row for a chip
+	// (aside-note-chip), and so do their widgets.
+	const asideList = read('src/site/pages/collections/AsideNoteList.vue')
+	assert.equal((asideList.match(/:mijn="mijn"/g) || []).length, 2)
 	// The row-action dialog under a block takes one set of props, whichever block it sits under.
 	assert.equal((page.match(/v-bind="rowActionStepProps\(item\)"/g) || []).length, 2)
 	assert.match(page, /rowActionStepProps\(item\) \{\n\t\t\treturn \{\n\t\t\t\tpending: this\.pending,\n\t\t\t\tviewAction: item\.viewAction,/)
