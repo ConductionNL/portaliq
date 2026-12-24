@@ -1788,6 +1788,25 @@
 									}
 								},
 								{
+									"field": "billingInterval",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									},
+									"valueLabels": {
+										"monthly": "per maand, opzegbaar per maand",
+										"quarterly": "per kwartaal",
+										"annual": "per jaar"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"monthly": "monthly, cancel any month",
+											"quarterly": "per quarter",
+											"annual": "per year"
+										}
+									}
+								},
+								{
 									"field": "startDate",
 									"label": "Sinds",
 									"labels": {
@@ -1796,18 +1815,33 @@
 									"render": "date"
 								},
 								{
-									"field": "endDate",
-									"label": "Loopt tot",
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
 									"labels": {
-										"en": "Runs until"
-									},
-									"render": "date"
+										"en": "Purchase order"
+									}
 								},
 								{
-									"field": "contractNumber",
-									"label": "Contractnummer",
+									"field": "hostingLocation",
+									"label": "Data",
 									"labels": {
-										"en": "Contract number"
+										"en": "Data"
+									},
+									"from": {
+										"app": "stackiq",
+										"collection": "clientEnvironments"
+									},
+									"valueLabels": {
+										"NL": "Nederland",
+										"DE": "Duitsland",
+										"EU": "Europese Unie"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"NL": "the Netherlands",
+											"DE": "Germany",
+											"EU": "European Union"
+										}
 									}
 								}
 							]
