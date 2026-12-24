@@ -147,7 +147,9 @@ class EventRsvpService implements EventRsvpServiceInterface {
 		}
 
 		$existing = $this->findExistingRsvp(objectService: $objectService, eventId: $eventId, childRef: $childRef);
-		if ($response === 'yes' && $this->passesCapacity(objectService: $objectService, event: $event, eventId: $eventId, asked: $asked, existing: $existing) === true) {
+		$full = $response === 'yes'
+			&& $this->passesCapacity(objectService: $objectService, event: $event, eventId: $eventId, asked: $asked, existing: $existing);
+		if ($full === true) {
 			return self::REASON_FULL;
 		}
 
