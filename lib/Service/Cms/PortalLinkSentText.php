@@ -59,28 +59,41 @@ class PortalLinkSentText {
 		}
 
 		$kept['card'] = $card;
-		$steps        = $this->items(source: ($source['steps'] ?? null), withLink: false);
+
+		return $kept + $this->extras(source: $source);
+	}//end project()
+
+	/**
+	 * The optional parts: steps, help, tiles and the staff link, each only when it holds something.
+	 *
+	 * @param array<string, mixed> $source The authored `linkSent` block.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function extras(array $source): array {
+		$extra = [];
+		$steps = $this->items(source: ($source['steps'] ?? null), withLink: false);
 		if ($steps !== []) {
-			$kept['steps'] = $steps;
+			$extra['steps'] = $steps;
 		}
 
 		$help = $this->texts(source: ($source['help'] ?? null), keys: ['title', 'text']);
 		if (($help['text'] ?? '') !== '') {
-			$kept['help'] = $help;
+			$extra['help'] = $help;
 		}
 
 		$tiles = $this->items(source: ($source['tiles'] ?? null), withLink: true);
 		if ($tiles !== []) {
-			$kept['tiles'] = $tiles;
+			$extra['tiles'] = $tiles;
 		}
 
 		$staff = $this->texts(source: ($source['staffLink'] ?? null), keys: ['text', 'label', 'href']);
 		if (($staff['label'] ?? '') !== '' && $this->followable(href: ($staff['href'] ?? '')) === true) {
-			$kept['staffLink'] = $staff;
+			$extra['staffLink'] = $staff;
 		}
 
-		return $kept;
-	}//end project()
+		return $extra;
+	}//end extras()
 
 	/**
 	 * Steps or tiles: each a title and a text, a tile also a link that can
