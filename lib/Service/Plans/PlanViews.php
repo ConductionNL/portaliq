@@ -67,21 +67,8 @@ class PlanViews {
 		$done  = count(array_filter($actions, static fn (array $action): bool => ($action['status'] ?? '') === 'done'));
 		$open  = (count($actions) - $done);
 		$owner = (string)($plan['owner'] ?? '');
-		$role  = 'participant';
-		if ($owner === (string)($subject['subjectRef'] ?? '')) {
-			$role = 'owner';
-		}
-
-		$end      = substr((string)($plan['endDate'] ?? ''), 0, 10);
-		$sharedBy = '';
-		if ($role !== 'owner') {
-			$sharedBy = $this->nameOf(ref: $owner);
-		}
-
-		$names = [];
-		foreach (array_merge([$owner], $participants) as $ref) {
-			$names[] = ['ref' => $ref, 'displayName' => $this->nameOf(ref: $ref), 'isOwner' => ($ref === $owner)];
-		}
+		$role  = $this->roleOf(owner: $owner, subject: $subject);
+		$end   = substr((string)($plan['endDate'] ?? ''), 0, 10);
 
 		return [
 			'id'            => $this->rules->idOf(row: $plan),
@@ -91,14 +78,63 @@ class PlanViews {
 			'daysLeft'      => $this->rules->daysLeft(endDate: $end, today: $today),
 			'state'         => $this->rules->stateOf(plan: $plan, openActions: $open, today: $today),
 			'role'          => $role,
-			'sharedBy'      => $sharedBy,
+			'sharedBy'      => $this->sharedBy(role: $role, owner: $owner),
 			'openActions'   => $open,
 			'mineThisWeek'  => $this->mineThisWeek(actions: $actions, viewer: (string)($subject['subjectRef'] ?? ''), today: $today),
 			'doneActions'   => $done,
 			'totalActions'  => count($actions),
-			'participants'  => $names,
+			'participants'  => $this->participantNames(owner: $owner, participants: $participants),
 		];
 	}//end card()
+
+	/**
+	 * `owner` when the viewer owns the plan, else `participant`.
+	 *
+	 * @param string               $owner   The owner's subject reference.
+	 * @param array<string, mixed> $subject The session subject.
+	 *
+	 * @return string
+	 */
+	private function roleOf(string $owner, array $subject): string {
+		if ($owner === (string)($subject['subjectRef'] ?? '')) {
+			return 'owner';
+		}
+
+		return 'participant';
+	}//end roleOf()
+
+	/**
+	 * The owner's name for a viewer who does not own the plan, else ''.
+	 *
+	 * @param string $role  The viewer's role.
+	 * @param string $owner The owner's subject reference.
+	 *
+	 * @return string
+	 */
+	private function sharedBy(string $role, string $owner): string {
+		if ($role !== 'owner') {
+			return $this->nameOf(ref: $owner);
+		}
+
+		return '';
+	}//end sharedBy()
+
+	/**
+	 * The owner and the participants with their names.
+	 *
+	 * @param string             $owner        The owner's subject reference.
+	 * @param array<int, string> $participants The participants' subject references.
+	 *
+	 * @return array<int, array{ref: string, displayName: string, isOwner: bool}>
+	 */
+	private function participantNames(string $owner, array $participants): array {
+		$names = [];
+		foreach (array_merge([$owner], $participants) as $ref) {
+			$names[] = ['ref' => $ref, 'displayName' => $this->nameOf(ref: $ref), 'isOwner' => ($ref === $owner)];
+		}
+
+		return $names;
+	}//end participantNames()
 
 	/**
 	 * The note of a plan with its last editor's name.
