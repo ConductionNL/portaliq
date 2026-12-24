@@ -2307,7 +2307,9 @@
 					}
 				},
 				"intro": "Gemeld door {reporterName} op {occurredAt}. Behandeld door {handlerName}.",
-				"moments": ["occurredAt"],
+				"moments": [
+					"occurredAt"
+				],
 				"buttons": [
 					{
 						"action": "resolveRequest",
@@ -2949,6 +2951,10 @@
 								{
 									"label": "Organisatie",
 									"href": "#mc-team-organisation"
+								},
+								{
+									"label": "Je account",
+									"href": "/account"
 								}
 							]
 						}
@@ -3093,6 +3099,10 @@
 								{
 									"label": "Organisation",
 									"href": "#mc-team-en-organisation"
+								},
+								{
+									"label": "Your account",
+									"href": "/account"
 								}
 							]
 						}
@@ -3159,6 +3169,216 @@
 									"label": "Email address"
 								}
 							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/account",
+			"title": "Je account",
+			"summary": "Je eigen gegevens en welke meldingen je krijgt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-account-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je account",
+							"level": 1,
+							"eyebrow": "Account · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-account-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je eigen gegevens en welke meldingen je krijgt. Wie uit je organisatie meedoet, regel je bij Team.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-account-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Instellingen",
+							"display": "side",
+							"links": [
+								{
+									"label": "Mijn gegevens",
+									"href": "#mc-account-details"
+								},
+								{
+									"label": "Meldingen",
+									"href": "#mc-account-notices"
+								},
+								{
+									"label": "Taal en weergave",
+									"href": "#mc-account-language"
+								},
+								{
+									"label": "Team",
+									"href": "/team"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-account-details",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "Mijn gegevens"
+						}
+					},
+					{
+						"id": "mc-account-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 3,
+						"gridY": 5,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Taal en weergave",
+							"descriptions": {
+								"nl": "Het portaal in het Nederlands",
+								"en": "Het portaal in het Engels"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/account",
+			"title": "Your account",
+			"summary": "Your own details and which notifications you get.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-account-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your account",
+							"level": 1,
+							"eyebrow": "Account · {organisationName}"
+						}
+					},
+					{
+						"id": "mc-account-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your own details and which notifications you get. Who in your organisation takes part is managed under Team.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-account-en-rail",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Settings",
+							"display": "side",
+							"links": [
+								{
+									"label": "My details",
+									"href": "#mc-account-en-details"
+								},
+								{
+									"label": "Notifications",
+									"href": "#mc-account-en-notices"
+								},
+								{
+									"label": "Language and display",
+									"href": "#mc-account-language"
+								},
+								{
+									"label": "Team",
+									"href": "/team"
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-account-en-details",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "My details"
+						}
+					},
+					{
+						"id": "mc-account-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 3,
+						"gridY": 5,
+						"gridWidth": 9,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
+						}
+					},
+					{
+						"id": "mc-account-language",
+						"widgetKey": "nlLanguageNav",
+						"gridX": 3,
+						"gridY": 8,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"cards": true,
+							"heading": "Language and display",
+							"descriptions": {
+								"nl": "The portal in Dutch",
+								"en": "The portal in English"
+							}
 						}
 					}
 				]
