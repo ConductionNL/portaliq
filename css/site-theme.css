@@ -7058,18 +7058,36 @@ button.pq-password-signin__lost {
 }
 
 /* The file type of a document row (nlOwnRecordList source `kind`; board
-   conduction/PtDocuments 'PDF' in front of each document name). */
+   conduction/PtDocuments: a 36 by 41 house mark with 'PDF' in front of the
+   document name, the name and its meta stacked beside it). The mark takes the
+   portal's shape (--nldesign-website-house-mark-clip-path; none draws a plain
+   block) and the link colour. */
+.nl-own-record-list__named--kind {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+}
+
+.nl-own-record-list__words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
 .nl-own-record-list__kind {
-	display: inline-block;
-	margin-inline-end: 8px;
-	padding: 1px 6px;
-	border: 1px solid var(--nldesign-color-border, currentcolor);
-	border-radius: var(--nldesign-border-radius-small, 4px);
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.5625rem;
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	font-family: var(--nldesign-website-eyebrow-font-family, monospace);
-	font-size: 11px;
-	font-weight: 600;
+	font-size: 10px;
+	font-weight: 500;
 	letter-spacing: 0.04em;
-	vertical-align: middle;
+	color: var(--utrecht-document-background-color, Canvas);
+	background-color: var(--utrecht-link-color, LinkText);
 }
 
 /* The search over the own-record list (nlOwnRecordList `search`; board
