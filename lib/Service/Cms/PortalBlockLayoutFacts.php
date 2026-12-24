@@ -186,33 +186,60 @@ class PortalBlockLayoutFacts {
 	 * @return array<string, mixed> The join, or empty.
 	 */
 	private function join(mixed $join): array {
-		if (is_array($join) === false || is_array($join['facts'] ?? null) === false) {
+		$out = $this->joinCore(join: $join);
+		if ($out === []) {
 			return [];
 		}
 
-		$field    = $this->text(value: ($join['field'] ?? ''));
-		$label    = $this->text(value: ($join['label'] ?? ''));
-		$template = $this->text(value: ($join['template'] ?? ''));
-		$facts    = array_values(array_unique(array_filter(array_map(fn (mixed $fact): string => $this->text(value: $fact), $join['facts']))));
-		if (preg_match(self::FIELD, $field) !== 1 || $label === '' || str_contains($template, '{1}') === false
-			|| count($facts) < 2 || count($facts) > self::MAX_JOINED
-		) {
-			return [];
-		}
-
-		$out    = ['field' => $field, 'facts' => $facts, 'label' => $label, 'template' => $template];
-		$labels = $this->perLanguage(texts: ($join['labels'] ?? null), must: '');
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		$templates = $this->perLanguage(texts: ($join['templates'] ?? null), must: '{1}');
-		if ($templates !== []) {
-			$out['templates'] = $templates;
+		foreach (['labels' => '', 'templates' => '{1}'] as $key => $must) {
+			$texts = $this->perLanguage(texts: ($join[$key] ?? null), must: $must);
+			if ($texts !== []) {
+				$out[$key] = $texts;
+			}
 		}
 
 		return $out;
 	}//end join()
+
+	/**
+	 * The field, facts, label and template of a join, or empty when one is missing or out of range.
+	 *
+	 * @param mixed $join The join as stored.
+	 *
+	 * @return array<string, mixed> The core of the join, or empty.
+	 */
+	private function joinCore(mixed $join): array {
+		if (is_array($join) === false || is_array($join['facts'] ?? null) === false) {
+			return [];
+		}
+
+		$core = [
+			'field'    => $this->text(value: ($join['field'] ?? '')),
+			'facts'    => array_values(array_unique(array_filter(array_map(fn (mixed $fact): string => $this->text(value: $fact), $join['facts'])))),
+			'label'    => $this->text(value: ($join['label'] ?? '')),
+			'template' => $this->text(value: ($join['template'] ?? '')),
+		];
+		if ($this->isJoinable(core: $core) === false) {
+			return [];
+		}
+
+		return $core;
+	}//end joinCore()
+
+	/**
+	 * Whether a join core names a field, a label, a `{1}` template and two to four facts.
+	 *
+	 * @param array<string, mixed> $core The field, facts, label and template.
+	 *
+	 * @return bool
+	 */
+	private function isJoinable(array $core): bool {
+		return preg_match(self::FIELD, $core['field']) === 1
+			&& $core['label'] !== ''
+			&& str_contains($core['template'], '{1}') === true
+			&& count($core['facts']) >= 2
+			&& count($core['facts']) <= self::MAX_JOINED;
+	}//end isJoinable()
 
 	/**
 	 * Texts per language ('en', 'en-GB'), each kept only when it holds `$must`.
