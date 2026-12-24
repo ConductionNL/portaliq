@@ -12,15 +12,10 @@
 			:class="{ 'pq-choice-pill--checked': isChecked(option) }">
 			<input
 				:id="index === 0 ? id : `${id}-${index}`"
-				class="pq-choice-pill__input"
-				type="radio"
-				:name="id"
-				:value="String(option.value)"
-				:checked="isChecked(option)"
-				:disabled="disabled"
-				:aria-required="required ? 'true' : undefined"
-				:aria-invalid="invalid ? 'true' : undefined"
 				:data-testid="`${id}-pill-${option.value}`"
+				type="radio"
+				class="pq-choice-pill__input"
+				v-bind="radio(option)"
 				@change="choose(option)" />
 			<span class="pq-choice-pill__label">{{ option.label }}</span>
 		</label>
@@ -67,6 +62,23 @@ export default {
 		 */
 		isChecked(option) {
 			return String(option.value) === this.modelValue
+		},
+
+		/**
+		 * The radio's group, value and state.
+		 *
+		 * @param {object} option The option.
+		 * @return {object} The attributes.
+		 */
+		radio(option) {
+			return {
+				name: this.id,
+				value: String(option.value),
+				checked: this.isChecked(option),
+				disabled: this.disabled,
+				'aria-required': this.required ? 'true' : undefined,
+				'aria-invalid': this.invalid ? 'true' : undefined,
+			}
 		},
 
 		/**
