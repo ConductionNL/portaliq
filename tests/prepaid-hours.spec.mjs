@@ -36,7 +36,7 @@ const running = {
 }
 
 test('a strip card reads its hours left of the hours bought and the term, in Dutch', () => {
-	const [card] = prepaidCards([running], nl, { locale: 'nl', now: NOW })
+	const [card] = prepaidCards([running], { tr: nl, locale: 'nl', now: NOW })
 	assert.equal(card.title, 'Strippenkaart 40 uur')
 	assert.equal(card.number, 'SK-2026-014')
 	assert.equal(card.figure, '14,5 uur over van 40')
@@ -50,7 +50,7 @@ test('a strip card reads its hours left of the hours bought and the term, in Dut
 })
 
 test('the same card reads in English', () => {
-	const [card] = prepaidCards([running], en, { locale: 'en', now: NOW })
+	const [card] = prepaidCards([running], { tr: en, locale: 'en', now: NOW })
 	assert.equal(card.figure, '14.5 hours left of 40')
 	assert.equal(card.badge.text, 'Valid')
 	assert.equal(
@@ -60,14 +60,14 @@ test('the same card reads in English', () => {
 })
 
 test('a card with no hour left is used up, one past its term has ended', () => {
-	assert.equal(poolState(0, '2027-01-01', NOW), 'usedUp')
-	assert.equal(poolState(3, '2026-12-22', NOW), 'ended')
+	assert.equal(poolState({ left: 0, end: '2027-01-01', now: NOW }), 'usedUp')
+	assert.equal(poolState({ left: 3, end: '2026-12-22', now: NOW }), 'ended')
 	assert.equal(
-		poolState(3, '2026-12-23', NOW),
+		poolState({ left: 3, end: '2026-12-23', now: NOW }),
 		'running',
 		'the last day still counts',
 	)
-	assert.equal(poolState(3, '', NOW), 'running')
+	assert.equal(poolState({ left: 3, end: '', now: NOW }), 'running')
 })
 
 test('running cards come first, then the soonest end; a card without hours bought is left out', () => {
@@ -79,8 +79,7 @@ test('running cards come first, then the soonest end; a card without hours bough
 			{ ...running, id: 'none', purchasedHours: null },
 			null,
 		],
-		nl,
-		{ locale: 'nl', now: NOW },
+		{ tr: nl, locale: 'nl', now: NOW },
 	)
 	assert.deepEqual(
 		cards.map((card) => card.key),
@@ -91,7 +90,8 @@ test('running cards come first, then the soonest end; a card without hours bough
 })
 
 test('a placement may name other fields, and hours left never exceed hours bought', () => {
-	const [card] = prepaidCards([{ code: 'X1', bought: 10, left: 12 }], en, {
+	const [card] = prepaidCards([{ code: 'X1', bought: 10, left: 12 }], {
+		tr: en,
 		locale: 'en',
 		now: NOW,
 		fields: { numberField: 'code', boughtField: 'bought', leftField: 'left' },
@@ -99,19 +99,21 @@ test('a placement may name other fields, and hours left never exceed hours bough
 	assert.equal(card.figure, '10 hours left of 10')
 	assert.equal(card.title, 'X1')
 	assert.equal(card.term, '')
-	assert.equal(prepaidCards(null, en).length, 0)
+	assert.equal(prepaidCards(null, { tr: en }).length, 0)
 	assert.equal(hoursText(2.25, 'nl'), '2,25')
 })
 
 test('hours left are the live balance; without it the opening balance is read', () => {
-	const [live] = prepaidCards([{ ...running, openingBalanceHours: 30 }], en, {
+	const [live] = prepaidCards([{ ...running, openingBalanceHours: 30 }], {
+		tr: en,
 		locale: 'en',
 		now: NOW,
 	})
 	assert.equal(live.figure, '14.5 hours left of 40')
 	const { remainingHours, ...older } = running
 	assert.equal(remainingHours, 14.5)
-	const [fallback] = prepaidCards([{ ...older, openingBalanceHours: 30 }], en, {
+	const [fallback] = prepaidCards([{ ...older, openingBalanceHours: 30 }], {
+		tr: en,
 		locale: 'en',
 		now: NOW,
 	})

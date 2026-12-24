@@ -57,16 +57,10 @@
 			</ul>
 		</template>
 		<p
-			v-else-if="failed"
+			v-else-if="message"
 			class="utrecht-paragraph"
-			data-testid="nl-own-prepaid-hours-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-prepaid-hours-none">
-			{{ empty || tr('There is nothing to show here yet.') }}
+			:data-testid="`nl-own-prepaid-hours-${failed ? 'failed' : 'none'}`">
+			{{ message }}
 		</p>
 	</div>
 </template>
@@ -74,8 +68,8 @@
 <script>
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRowsMixin from '../ownRowsMixin.js'
+import ownTranslatorMixin from '../ownTranslatorMixin.js'
 import { prepaidCards } from './prepaidHours.js'
 
 import '@utrecht/heading-2-css/dist/index.css'
@@ -89,7 +83,7 @@ export default {
 
 	components: { DataBadge, SignInPrompt },
 
-	mixins: [ownRowsMixin],
+	mixins: [ownRowsMixin, ownTranslatorMixin],
 
 	props: {
 		/** The sentence when the visitor has no strip card yet. */
@@ -104,21 +98,24 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
 		 */
 		cards() {
-			return prepaidCards(this.rows, this.tr, {
+			return prepaidCards(this.rows, {
+				tr: this.tr,
 				locale: this.mijn?.locale || this.locale,
 				fields: this.fields || {},
 			})
 		},
 
 		/**
-		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @return {string} What the block says without cards: a failed read, else the placement's sentence; '' while reading.
+		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
 		 */
-		tr() {
-			return mijnTranslator(
-				this.mijn?.t || null,
-				this.mijn?.locale || this.locale,
-			)
+		message() {
+			if (this.failed) {
+				return this.tr('Not available right now.')
+			}
+			return this.loading
+				? ''
+				: this.empty || this.tr('There is nothing to show here yet.')
 		},
 	},
 }

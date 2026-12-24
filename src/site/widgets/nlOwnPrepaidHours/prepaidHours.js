@@ -61,12 +61,13 @@ export function hoursText(value, locale) {
  * The state of a pool: used up when no hour is left, ended when its term is
  * over, else running. A state is always said in words (the badge's text).
  *
- * @param {number} left The hours left.
- * @param {string} end The last day of the term, or ''.
- * @param {Date} now The moment to judge by.
+ * @param {object} pool The pool.
+ * @param {number} pool.left The hours left.
+ * @param {string} pool.end The last day of the term, or ''.
+ * @param {Date} [pool.now] The moment to judge by.
  * @return {'running'|'usedUp'|'ended'} The state.
  */
-export function poolState(left, end, now = new Date()) {
+export function poolState({ left, end, now = new Date() }) {
 	if (left <= 0) {
 		return 'usedUp'
 	}
@@ -78,6 +79,14 @@ export function poolState(left, end, now = new Date()) {
 	return 'running'
 }
 
+/**
+ * How a card's words are written.
+ *
+ * @typedef {object} WriteContext
+ * @property {(key: string, vars?: object) => string} tr The translator.
+ * @property {string} locale The page language.
+ */
+
 /** The badge words and tone per state. */
 const STATES = {
 	running: { text: 'Valid', tone: 'success' },
@@ -86,99 +95,83 @@ const STATES = {
 }
 
 /**
+ * One sentence of the term line for a day, '' without the day.
+ *
+ * @param {{key: string, day: string}} part The sentence's key and the day.
+ * @param {WriteContext} context How to write it.
+ * @return {string} The sentence.
+ */
+function daySentence({ key, day }, { tr, locale }) {
+	const date = longDate(day, locale)
+	return date ? tr(key, { date }) : ''
+}
+
+/**
  * The term line: "Gekocht op 1 september 2026. Geldig tot 1 september 2027."
  *
- * @param {string} start The first day, or ''.
- * @param {string} end The last day, or ''.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {string} locale The page language.
+ * @param {{start: string, end: string}} term The first and last day, each or ''.
+ * @param {WriteContext} context How to write it.
  * @return {string} The line, '' without either day.
  */
-function termLine(start, end, tr, locale) {
-	const bought = longDate(start, locale)
-	const until = longDate(end, locale)
+function termLine({ start, end }, context) {
 	return [
-		bought ? tr('Bought on {date}.', { date: bought }) : '',
-		until ? tr('Valid until {date}.', { date: until }) : '',
+		daySentence({ key: 'Bought on {date}.', day: start }, context),
+		daySentence({ key: 'Valid until {date}.', day: end }, context),
 	]
 		.filter((part) => part !== '')
 		.join(' ')
 }
 
 /**
- * A row's value for a configured field.
+ * A row's value for a configured field, as trimmed text.
  *
  * @param {object} row The row.
  * @param {string} field The field's name.
- * @return {unknown} The value.
+ * @return {string} The text, '' when absent.
  */
-function valueOf(row, field) {
-	return field ? row[field] : undefined
+function textOf(row, field) {
+	return String((field ? row[field] : undefined) ?? '').trim()
 }
 
 /**
- * The cards: one per pool with a bought figure, running pools first, then by
- * the end of their term (soonest first).
+ * A row's hours for a configured field, or null.
  *
- * @param {Array<object>|null} rows The visitor's pool rows.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {object} [options] How to read and write them.
- * @param {string} [options.locale] The page language.
- * @param {object} [options.fields] Field names, over DEFAULT_FIELDS.
- * @param {Date} [options.now] The moment to judge the state by.
- * @return {Array<object>} The cards.
- * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+ * @param {object} row The row.
+ * @param {string} field The field's name.
+ * @return {number|null} The hours.
  */
-export function prepaidCards(rows, tr, options = {}) {
-	if (!Array.isArray(rows)) {
-		return []
-	}
-	const locale = options.locale || 'nl'
-	const now = options.now || new Date()
-	const fields = { ...DEFAULT_FIELDS, ...(options.fields || {}) }
-	return rows
-		.filter((row) => row && typeof row === 'object')
-		.map((row, index) => card(row, index, { tr, locale, now, fields }))
-		.filter((item) => item !== null)
-		.sort(
-			(first, second) =>
-				Number(first.state !== 'running')
-					- Number(second.state !== 'running')
-				|| first.endsAt - second.endsAt,
-		)
+function hoursOf(row, field) {
+	return field ? hours(row[field]) : null
 }
 
 /**
- * One card, or null without a bought figure.
+ * The hours a row holds: bought, and left (the live balance, else the
+ * fallback field, never more than bought). Null without hours bought.
  *
  * @param {object} row The pool row.
- * @param {number} index Its place in the rows.
- * @param {object} context How to read and write it.
- * @param {(key: string, vars?: object) => string} context.tr The translator.
- * @param {string} context.locale The page language.
- * @param {Date} context.now The moment to judge the state by.
- * @param {object} context.fields The field names.
- * @return {object|null} The card.
+ * @param {object} fields The field names.
+ * @return {{bought: number, left: number}|null} The hours.
  */
-function card(row, index, { tr, locale, now, fields }) {
-	const bought = hours(valueOf(row, fields.boughtField))
+export function poolHours(row, fields) {
+	const bought = hoursOf(row, fields.boughtField)
 	if (bought === null || bought <= 0) {
 		return null
 	}
-	const leftRaw =
-		hours(valueOf(row, fields.leftField))
-		?? hours(valueOf(row, fields.leftFallbackField))
-	const left = Math.min(bought, leftRaw === null ? bought : leftRaw)
-	const end = String(valueOf(row, fields.endField) ?? '')
-	const state = poolState(left, end, now)
+	const left =
+		hoursOf(row, fields.leftField) ?? hoursOf(row, fields.leftFallbackField)
+	return { bought, left: Math.min(bought, left ?? bought) }
+}
+
+/**
+ * The words of a card's figures: left of bought, the badge and used.
+ *
+ * @param {{bought: number, left: number, state: string}} figures The hours and state.
+ * @param {WriteContext} context How to write them.
+ * @return {object} The figure, badge, usedShare and usedText.
+ */
+function figureWords({ bought, left, state }, { tr, locale }) {
 	const used = bought - left
-	const number = String(valueOf(row, fields.numberField) ?? '').trim()
-	const title = String(valueOf(row, fields.titleField) ?? '').trim()
 	return {
-		key: String(row.id ?? row.uuid ?? (number || index)),
-		number,
-		title: title || number || tr('Strip card'),
-		state,
 		badge: { text: tr(STATES[state].text), tone: STATES[state].tone },
 		figure: tr('{left} hours left of {bought}', {
 			left: hoursText(left, locale),
@@ -186,12 +179,109 @@ function card(row, index, { tr, locale, now, fields }) {
 		}),
 		usedShare: Math.min(1, used / bought),
 		usedText: tr('{used} hours used', { used: hoursText(used, locale) }),
-		term: termLine(
-			String(valueOf(row, fields.startField) ?? ''),
-			end,
-			tr,
-			locale,
-		),
+	}
+}
+
+/**
+ * A card's key: the row's id, else its number, else its place.
+ *
+ * @param {{row: object, index: number}} entry The pool row and its place.
+ * @param {string} number The card's number.
+ * @return {string} The key.
+ */
+function cardKey({ row, index }, number) {
+	return String(row.id ?? row.uuid ?? (number || index))
+}
+
+/**
+ * The name of a card: its number and title (the number, else 'Strip card',
+ * when there is no title) and its key.
+ *
+ * @param {{row: object, index: number}} entry The pool row and its place.
+ * @param {{fields: object, tr: (key: string) => string}} context The field names and translator.
+ * @return {{key: string, number: string, title: string}} The name.
+ */
+function cardName(entry, { fields, tr }) {
+	const number = textOf(entry.row, fields.numberField)
+	const title = textOf(entry.row, fields.titleField) || number || tr('Strip card')
+	return { key: cardKey(entry, number), number, title }
+}
+
+/**
+ * A card's term: the line and the moment it ends (for the order).
+ *
+ * @param {object} row The pool row.
+ * @param {object} context The writing context and field names.
+ * @return {{end: string, term: string, endsAt: number}} The term.
+ */
+function cardTerm(row, context) {
+	const end = textOf(row, context.fields.endField)
+	const start = textOf(row, context.fields.startField)
+	return {
+		end,
+		term: termLine({ start, end }, context),
 		endsAt: toDate(end)?.getTime() ?? Number.MAX_SAFE_INTEGER,
 	}
+}
+
+/**
+ * One card, or null without a bought figure.
+ *
+ * @param {{row: object, index: number}} entry The pool row and its place.
+ * @param {object} context The translator, page language, moment and field names.
+ * @return {object|null} The card.
+ */
+function card(entry, context) {
+	const held = poolHours(entry.row, context.fields)
+	if (held === null) {
+		return null
+	}
+	const { end, term, endsAt } = cardTerm(entry.row, context)
+	const state = poolState({ left: held.left, end, now: context.now })
+	return {
+		...cardName(entry, context),
+		state,
+		endsAt,
+		term,
+		...figureWords({ ...held, state }, context),
+	}
+}
+
+/**
+ * Running cards first, then by the end of their term (soonest first).
+ *
+ * @param {object} first One card.
+ * @param {object} second Another card.
+ * @return {number} The order.
+ */
+function byRunningThenEnd(first, second) {
+	const resting = (item) => Number(item.state !== 'running')
+	return resting(first) - resting(second) || first.endsAt - second.endsAt
+}
+
+/**
+ * The cards: one per pool with a bought figure, running pools first, then by
+ * the end of their term (soonest first).
+ *
+ * @param {Array<object>|null} rows The visitor's pool rows.
+ * @param {object} options How to read and write them.
+ * @param {(key: string, vars?: object) => string} options.tr The translator.
+ * @param {string} [options.locale] The page language.
+ * @param {object} [options.fields] Field names, over DEFAULT_FIELDS.
+ * @param {Date} [options.now] The moment to judge the state by.
+ * @return {Array<object>} The cards.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
+ */
+export function prepaidCards(rows, options) {
+	const context = {
+		tr: options.tr,
+		locale: options.locale || 'nl',
+		now: options.now || new Date(),
+		fields: { ...DEFAULT_FIELDS, ...options.fields },
+	}
+	return (Array.isArray(rows) ? rows : [])
+		.filter((row) => row && typeof row === 'object')
+		.map((row, index) => card({ row, index }, context))
+		.filter((item) => item !== null)
+		.sort(byRunningThenEnd)
 }
