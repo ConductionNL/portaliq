@@ -2182,6 +2182,27 @@
 			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
+				"title": "Opslag en gebruikers",
+				"text": "Back-ups tellen niet mee. Meer nodig? Vraag het aan via een ticket.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnUsage",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Storage and users",
+						"text": "Back-ups do not count. Need more? Ask for it with a ticket."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
 				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
