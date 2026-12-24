@@ -120,19 +120,8 @@ final class CmsPageLayout {
 	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
 	 */
 	private function trail(array $body): array {
-		$trail = [];
-		foreach ((array)($body['trail'] ?? []) as $crumb) {
-			$named = $this->crumb(crumb: $crumb);
-			if ($named === null) {
-				continue;
-			}
-
-			$trail[] = $named;
-			if (count($trail) === 5) {
-				break;
-			}
-		}
-
+		$named = array_map(fn (mixed $crumb): ?array => $this->crumb(crumb: $crumb), (array)($body['trail'] ?? []));
+		$trail = array_slice(array: array_values(array: array_filter(array: $named)), offset: 0, length: 5);
 		if ($trail === []) {
 			return [];
 		}
@@ -148,18 +137,30 @@ final class CmsPageLayout {
 	 * @return array{label: string, route: string}|null
 	 */
 	private function crumb(mixed $crumb): ?array {
+		$words = $this->words(crumb: $crumb);
+		if ($words === null || $words['label'] === '' || str_starts_with($words['route'], '/') === false
+			|| str_starts_with($words['route'], '//') === true
+		) {
+			return null;
+		}
+
+		return $words;
+	}//end crumb()
+
+	/**
+	 * The trimmed label and route of a crumb that holds both as strings, or null.
+	 *
+	 * @param mixed $crumb The stored crumb.
+	 *
+	 * @return array{label: string, route: string}|null
+	 */
+	private function words(mixed $crumb): ?array {
 		if (is_array($crumb) === false || is_string($crumb['label'] ?? null) === false
 			|| is_string($crumb['route'] ?? null) === false
 		) {
 			return null;
 		}
 
-		$label = trim($crumb['label']);
-		$route = trim($crumb['route']);
-		if ($label === '' || str_starts_with($route, '/') === false || str_starts_with($route, '//') === true) {
-			return null;
-		}
-
-		return ['label' => $label, 'route' => $route];
-	}//end crumb()
+		return ['label' => trim($crumb['label']), 'route' => trim($crumb['route'])];
+	}//end words()
 }//end class
