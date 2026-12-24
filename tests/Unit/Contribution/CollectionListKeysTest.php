@@ -133,6 +133,7 @@ class CollectionListKeysTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'secret', 'in' => ['open']]]));
 		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => []]]));
 		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => 'open']]));
+		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => ['open', true]]]));
 		$nested = ['rowsWhen' => ['field' => 'status', 'in' => ['open', ['done']]]];
 		$this->assertSame(expected: [], actual: $this->keys(block: $nested));
 		$tooMany = ['rowsWhen' => ['field' => 'status', 'in' => range(1, 21)]];

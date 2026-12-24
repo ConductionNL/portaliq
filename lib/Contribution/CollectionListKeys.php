@@ -139,18 +139,33 @@ class CollectionListKeys {
 		}
 
 		$values = ($when['in'] ?? null);
-		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
+		if ($this->isValueList(values: $values) === false) {
 			return [];
-		}
-
-		foreach ($values as $value) {
-			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
-				return [];
-			}
 		}
 
 		return ['rowsWhen' => ['field' => $when['field'], 'in' => array_values($values)]];
 	}//end rowsWhen()
+
+	/**
+	 * Whether a `rowsWhen.in` is a list of 1 to MAX_WHEN_VALUES strings or numbers.
+	 *
+	 * @param mixed $values The declared values.
+	 *
+	 * @return bool
+	 */
+	private function isValueList(mixed $values): bool {
+		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
+			return false;
+		}
+
+		foreach ($values as $value) {
+			if (is_scalar($value) === false || is_bool($value) === true) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isValueList()
 
 	/**
 	 * The block's own heading, trimmed, when it is a short non-blank string.
