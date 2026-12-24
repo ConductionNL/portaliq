@@ -18,11 +18,13 @@ import {
 	sortedMenuItems,
 } from '../src/editor/menuModel.js'
 
-const items = () => [
-	{ name: 'Zaken', link: '/zaken', order: 5, items: [{ name: 'Open', link: '/zaken/open' }] },
-	{ name: 'Home', link: '/', order: 1 },
-	{ name: 'Contact', link: '/contact', order: 9 },
-]
+function items() {
+	return [
+		{ name: 'Zaken', link: '/zaken', order: 5, items: [{ name: 'Open', link: '/zaken/open' }] },
+		{ name: 'Home', link: '/', order: 1 },
+		{ name: 'Contact', link: '/contact', order: 9 },
+	]
+}
 
 test('items come back in stored order, renumbered 0..n, sub-menu intact', () => {
 	const sorted = sortedMenuItems(items())
