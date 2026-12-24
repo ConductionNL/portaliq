@@ -1345,6 +1345,9 @@
 					"agreement",
 					"handlerName"
 				],
+				"rows": {
+					"subtitleTemplate": "{reference} \u00b7 {category}"
+				},
 				"where": {
 					"field": "status",
 					"in": [
