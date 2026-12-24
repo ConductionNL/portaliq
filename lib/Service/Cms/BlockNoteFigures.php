@@ -290,7 +290,11 @@ final class BlockNoteFigures {
 	private function endedField(array $term): array {
 		$ended = ($term['endedField'] ?? null);
 
-		return $this->isFieldValue(value: $ended) === true ? ['endedField' => $ended] : [];
+		if ($this->isFieldValue(value: $ended) === false) {
+			return [];
+		}
+
+		return ['endedField' => $ended];
 	}//end endedField()
 
 	/**
