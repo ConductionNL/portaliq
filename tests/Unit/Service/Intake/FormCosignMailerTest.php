@@ -39,6 +39,7 @@ use RuntimeException;
  * server is a false that never quotes the transport.
  *
  * @covers \OCA\Portaliq\Service\Intake\FormCosignMailer
+ * @uses \OCA\Portaliq\Service\Intake\FormSiteLanguage
  *
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
