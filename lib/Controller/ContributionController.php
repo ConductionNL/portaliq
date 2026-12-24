@@ -503,37 +503,53 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function optionRows(array $subject, array $aggregate): Closure {
 		return function (string $app, string $collectionId) use ($subject, $aggregate): ?array {
-			foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
-				if (is_array($contribution) === false || (string)($contribution['app'] ?? '') !== $app) {
-					continue;
-				}
-
-				foreach ((array)($contribution['collections'] ?? []) as $collection) {
-					if (is_array($collection) === false || (string)($collection['id'] ?? '') !== $collectionId) {
-						continue;
-					}
-
-					if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
-						return null;
-					}
-
-					try {
-						return $this->screenRows(
-							subject: $subject,
-							match: ['collection' => $collection, 'app' => $app],
-							register: (string)($collection['register'] ?? ''),
-							schema: (string)($collection['schema'] ?? '')
-						);
-					} catch (\Throwable $e) {
-						$this->logger->warning('[ContributionController] action field options unread: '.$e->getMessage());
-						return null;
-					}
-				}
+			$collection = $this->optionCollection(aggregate: $aggregate, app: $app, collectionId: $collectionId);
+			if ($collection === null
+				|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
+			) {
+				return null;
 			}
 
-			return null;
+			try {
+				return $this->screenRows(
+					subject: $subject,
+					match: ['collection' => $collection, 'app' => $app],
+					register: (string)($collection['register'] ?? ''),
+					schema: (string)($collection['schema'] ?? '')
+				);
+			} catch (\Throwable $e) {
+				$this->logger->warning('[ContributionController] action field options unread: '.$e->getMessage());
+				return null;
+			}
 		};
 	}//end optionRows()
+
+	/**
+	 * The collection `(app, collectionId)` as the subject's aggregate offers it, or null.
+	 *
+	 * @param array<string, mixed> $aggregate    The subject's aggregate.
+	 * @param string               $app          The contributing app.
+	 * @param string               $collectionId The collection id.
+	 *
+	 * @return array<string, mixed>|null The collection.
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	private function optionCollection(array $aggregate, string $app, string $collectionId): ?array {
+		foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
+			if (is_array($contribution) === false || (string)($contribution['app'] ?? '') !== $app) {
+				continue;
+			}
+
+			foreach ((array)($contribution['collections'] ?? []) as $collection) {
+				if (is_array($collection) === true && (string)($collection['id'] ?? '') === $collectionId) {
+					return $collection;
+				}
+			}
+		}
+
+		return null;
+	}//end optionCollection()
 
 	/**
 	 * Each converted contribution page with the published grid of the serving

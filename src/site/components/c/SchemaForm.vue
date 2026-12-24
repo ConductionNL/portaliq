@@ -906,6 +906,13 @@ export default {
 		 */
 		values: {
 			deep: true,
+			/**
+			 * Re-read the dependent fields' options after any answer changes.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+			 */
 			handler() {
 				this.followChosenRows()
 			},
