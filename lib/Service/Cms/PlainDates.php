@@ -102,11 +102,7 @@ class PlainDates {
 			return '';
 		}
 
-		$language = 'nl';
-		if (str_starts_with(strtolower($locale), 'en') === true) {
-			$language = 'en';
-		}
-
+		$language = $this->language(locale: $locale);
 		if (class_exists(IntlDateFormatter::class) === false) {
 			return $this->inWords(day: $day, language: $language);
 		}
@@ -119,6 +115,21 @@ class PlainDates {
 
 		return $text;
 	}//end readable()
+
+	/**
+	 * The language a locale reads in: English for `en*`, Dutch for anything else.
+	 *
+	 * @param string $locale The reader's locale.
+	 *
+	 * @return string `en` or `nl`.
+	 */
+	private function language(string $locale): string {
+		if (str_starts_with(strtolower($locale), 'en') === true) {
+			return 'en';
+		}
+
+		return 'nl';
+	}//end language()
 
 	/**
 	 * The date in words without the intl extension: `1 maart 2026` in Dutch,

@@ -108,14 +108,41 @@ class PreviewPage {
 		$rows        = [];
 		foreach (self::pageCollections(contribution: $contribution, page: $page) as $id => $collection) {
 			$collections[$id] = self::readOnly(collection: $collection);
-			$rows[$id]        = $this->rows->rows(
-				request: $request,
-				subject: $subject,
-				match: ['collection' => $collection, 'app' => $target['app']],
-				target: ['register' => (string)($collection['register'] ?? ''), 'schema' => (string)($collection['schema'] ?? '')]
-			);
+			$rows[$id]        = $this->rowsOf(read: ['request' => $request, 'subject' => $subject, 'app' => $target['app']], collection: $collection);
 		}
 
+		$this->record(subject: $subject, facts: ['portal' => $portal, 'offered' => $offered, 'target' => $target]);
+
+		return ['page' => $page, 'collections' => $collections, 'rows' => $rows];
+	}//end read()
+
+	/**
+	 * The rows one collection of the previewed page reads for the subject.
+	 *
+	 * @param array<string, mixed> $read       The request, the previewed subject and the contributing app.
+	 * @param array<string, mixed> $collection The collection.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function rowsOf(array $read, array $collection): array {
+		return $this->rows->rows(
+			request: $read['request'],
+			subject: $read['subject'],
+			match: ['collection' => $collection, 'app' => $read['app']],
+			target: ['register' => (string)($collection['register'] ?? ''), 'schema' => (string)($collection['schema'] ?? '')]
+		);
+	}//end rowsOf()
+
+	/**
+	 * Audit that the editor previewed the account's page.
+	 *
+	 * @param array<string, mixed> $subject The previewed subject.
+	 * @param array<string, mixed> $facts   The portal, the offered preview account and the target (app, page, editor).
+	 *
+	 * @return void
+	 */
+	private function record(array $subject, array $facts): void {
+		['portal' => $portal, 'offered' => $offered, 'target' => $target] = $facts;
 		$this->auditor->record(
 			verb: 'preview',
 			subjectRef: $target['editor'],
@@ -125,9 +152,7 @@ class PreviewPage {
 			id: $offered['id'],
 			detail: ['account' => $offered['id'], 'portal' => (string)($portal['slug'] ?? '')]
 		);
-
-		return ['page' => $page, 'collections' => $collections, 'rows' => $rows];
-	}//end read()
+	}//end record()
 
 	/**
 	 * The subject a session of this account would carry, without a session:

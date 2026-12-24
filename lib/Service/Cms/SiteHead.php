@@ -78,16 +78,28 @@ class SiteHead implements SiteHeadInterface {
 			return $head;
 		}
 
+		return $this->headOf(page: $page, names: ['portalTitle' => $portalTitle, 'canonical' => $canonical]);
+	}//end for()
+
+	/**
+	 * The head of a published page.
+	 *
+	 * @param array<string, mixed>                       $page  The published page.
+	 * @param array{portalTitle: string, canonical: string} $names The portal's name and the page's canonical URL.
+	 *
+	 * @return array{title: string, description: string, robots: string, canonical: string, ogImage: string}
+	 */
+	private function headOf(array $page, array $names): array {
 		$seo = (array)($page['seo'] ?? []);
 
 		return [
-			'title' => $this->titleOf(page: $page, portalTitle: $portalTitle),
+			'title' => $this->titleOf(page: $page, portalTitle: $names['portalTitle']),
 			'description' => $this->firstFilled(first: $seo['description'] ?? '', second: $page['summary'] ?? ''),
 			'robots' => $this->robotsOf(seo: $seo),
-			'canonical' => $canonical,
+			'canonical' => $names['canonical'],
 			'ogImage' => $this->imageUrl(value: (string)($seo['image'] ?? '')),
 		];
-	}//end for()
+	}//end headOf()
 
 	/**
 	 * The page's search title, or its title, followed by the portal's name.

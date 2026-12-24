@@ -139,11 +139,7 @@ class CollectionListKeys {
 		}
 
 		$values = ($when['in'] ?? null);
-		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
-			return [];
-		}
-
-		if ($this->allScalar(values: $values) === false) {
+		if ($this->isValueList(values: $values) === false) {
 			return [];
 		}
 
@@ -151,21 +147,25 @@ class CollectionListKeys {
 	}//end rowsWhen()
 
 	/**
-	 * Whether every value is a string, an int or a float.
+	 * Whether a `rowsWhen.in` is a list of 1 to MAX_WHEN_VALUES strings or numbers.
 	 *
-	 * @param array<int|string, mixed> $values The values.
+	 * @param mixed $values The declared values.
 	 *
 	 * @return bool
 	 */
-	private function allScalar(array $values): bool {
+	private function isValueList(mixed $values): bool {
+		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
+			return false;
+		}
+
 		foreach ($values as $value) {
-			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
+			if (is_scalar($value) === false || is_bool($value) === true) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end allScalar()
+	}//end isValueList()
 
 	/**
 	 * The block's own heading, trimmed, when it is a short non-blank string.
