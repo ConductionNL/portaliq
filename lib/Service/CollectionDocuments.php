@@ -164,7 +164,8 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 		$out = [];
 		foreach ($this->published->entries(appId: $app, method: (string)($documents['provider'] ?? ''), caseId: $object['id']) as $entry) {
 			$run = new DocumentOpening(subject: $subject, app: $app, documents: $documents, object: $object, documentId: (string)($entry['id'] ?? ''));
-			if (is_array($entry['file'] ?? null) === false || $this->refusedByHook(run: $run) === true || $this->waitsForTerms(run: $run) === true) {
+			// An entry without a file is skipped by the packer, so only the hooks decide here.
+			if ($this->refusedByHook(run: $run) === true || $this->waitsForTerms(run: $run) === true) {
 				continue;
 			}
 
