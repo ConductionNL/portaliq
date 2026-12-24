@@ -76,44 +76,48 @@ class PortalBlockLayoutFacts {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	public function forEntry(array $entry): array {
-		$out   = [];
-		$order = $this->order(order: ($entry['fieldOrder'] ?? null));
-		if ($order !== []) {
-			$out['fieldOrder'] = $order;
-		}
+		$out = [
+			'fieldOrder'  => $this->order(order: ($entry['fieldOrder'] ?? null)),
+			'joinFacts'   => $this->joins(joins: ($entry['joinFacts'] ?? null)),
+			'kindRoutes'  => $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null)),
+			'apartFields' => $this->apart(fields: ($entry['apartFields'] ?? null)),
+			'fieldWords'  => (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null)),
+		];
 
-		$joins = [];
-		if (is_array($entry['joinFacts'] ?? null) === true) {
-			foreach ($entry['joinFacts'] as $join) {
-				$kept = $this->join(join: $join);
-				if ($kept !== []) {
-					$joins[] = $kept;
-				}
-			}
-		}
-
-		if ($joins !== []) {
-			$out['joinFacts'] = array_slice($joins, 0, self::MAX_JOINS);
-		}
-
-		$routes = $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null));
-		if ($routes !== []) {
-			$out['kindRoutes'] = $routes;
-		}
-
-		$apart = $this->order(order: ($entry['apartFields'] ?? null));
-		$apart = array_values(array_filter($apart, static fn (string $name): bool => str_contains($name, ':') === false));
-		if ($apart !== []) {
-			$out['apartFields'] = $apart;
-		}
-
-		$words = (new PortalBlockLayoutFieldWords())->forWords(words: ($entry['fieldWords'] ?? null));
-		if ($words !== []) {
-			$out['fieldWords'] = $words;
-		}
-
-		return $out;
+		return array_filter($out, static fn (array $kept): bool => $kept !== []);
 	}//end forEntry()
+
+	/**
+	 * The kept joins, at most MAX_JOINS.
+	 *
+	 * @param mixed $joins The joinFacts as stored.
+	 *
+	 * @return array<int, array<string, mixed>> The kept joins.
+	 */
+	private function joins(mixed $joins): array {
+		if (is_array($joins) === false) {
+			return [];
+		}
+
+		$kept = array_filter(
+			array_map(fn (mixed $join): array => $this->join(join: $join), array_values($joins)),
+			static fn (array $one): bool => $one !== []
+		);
+
+		return array_slice(array_values($kept), 0, self::MAX_JOINS);
+	}//end joins()
+
+	/**
+	 * The fields drawn apart, without a colon in their name.
+	 *
+	 * @param mixed $fields The apartFields as stored.
+	 *
+	 * @return array<int, string> The kept names.
+	 */
+	private function apart(mixed $fields): array {
+		$names = $this->order(order: $fields);
+		return array_values(array_filter($names, static fn (string $name): bool => str_contains($name, ':') === false));
+	}//end apart()
 
 	/**
 	 * Where a link-rows field's rows lead, per kind: a kind word and an
