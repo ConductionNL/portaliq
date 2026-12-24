@@ -641,4 +641,26 @@ class PortalOverviewTest extends TestCase {
 		$this->assertSame('Je hebt geen open tickets.', $blocks[0]['empty']);
 		$this->assertSame(['en' => 'You have no open tickets.'], $blocks[0]['empties']);
 	}//end testABlockKeepsItsEmptySentence()
+
+	/**
+	 * @spec openspec/changes/overview-lead-average/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-lead-its-table-with-its-own-sentence
+	 */
+	public function testCollectionKeepsItsOwnWellFormedLead(): void {
+		$open    = ['where' => ['field' => 'status', 'values' => ['open']], 'many' => '{count} open,'];
+		$average = ['average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'], 'text' => 'Reactietijd deze maand: {average}.'];
+		$english = ['average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'], 'text' => 'Reply time this month: {average}.'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'lead' => [$open, $average], 'leads' => ['en' => [$english], 'EN-gb' => [$english], 'de' => ['many' => '{bad}']]],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'a', 'lead' => ['average' => ['from' => 'x'], 'text' => '{average}']],
+				['type' => 'inbox', 'lead' => [$open]],
+			]
+		);
+
+		$this->assertSame([['many' => '{count} open,', 'where' => $open['where']], $average], $blocks[0]['lead']);
+		$this->assertSame(['en' => [$english]], $blocks[0]['leads']);
+		$this->assertArrayNotHasKey('lead', $blocks[1]);
+		$this->assertArrayNotHasKey('leads', $blocks[1]);
+		$this->assertArrayNotHasKey('lead', $blocks[2]);
+	}//end testCollectionKeepsItsOwnWellFormedLead()
 }//end class
