@@ -1005,6 +1005,7 @@
 			{
 				"type": "figures",
 				"display": "overEdge",
+				"stateFirst": true,
 				"place": "top",
 				"figures": [
 					{
@@ -1197,6 +1198,19 @@
 						"notes": {
 							"en": "open tickets"
 						},
+						"noteCounted": "open tickets, {waitingCount} wacht op jou",
+						"noteCounteds": {
+							"en": "open tickets, {waitingCount} waiting on you"
+						},
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						],
 						"source": {
 							"app": "pipelinq",
 							"collection": "clientRequests",
@@ -1252,7 +1266,29 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen",
+						"contractApp": "shillinq",
+						"contractCollection": "subscriptions",
+						"storageField": "contractedStorageBytes",
+						"licencesField": "contractedSeats",
+						"notes": {
+							"storage": {
+								"note": "Back-ups tellen niet mee.",
+								"notes": {
+									"en": "Back-ups do not count."
+								},
+								"warning": "Bijna vol. Breid je opslag uit, of ruim oude versies op.",
+								"warnings": {
+									"en": "Almost full. Extend your storage, or clear out old versions."
+								}
+							},
+							"users": {
+								"warns": false,
+								"note": "{left} licenties vrij. Het aantal mag elke maand anders zijn.",
+								"notes": {
+									"en": "{left} licences free. The number may differ every month."
+								}
+							}
+						},
 						"link": {
 							"label": "Uitbreiden",
 							"labels": {
@@ -2240,15 +2276,20 @@
 				{
 					"order": 1,
 					"name": "Omgeving bestellen",
-					"link": "https://commonground.nu/pakketten"
+					"link": "/bestellen"
 				},
 				{
 					"order": 2,
+					"name": "Gebruikers toevoegen",
+					"link": "/gebruikers-en-groepen"
+				},
+				{
+					"order": 3,
 					"name": "Facturen",
 					"link": "/mijn/shillinq/salesInvoices"
 				},
 				{
-					"order": 3,
+					"order": 4,
 					"name": "De apps van DAWO",
 					"link": "https://commonground.nu/apps"
 				}
@@ -2271,8 +2312,18 @@
 				},
 				{
 					"order": 3,
+					"name": "Cookies",
+					"link": "/cookies"
+				},
+				{
+					"order": 4,
 					"name": "Open source",
 					"link": "https://github.com/ConductionNL"
+				},
+				{
+					"order": 5,
+					"name": "Verwerkersovereenkomst",
+					"link": "/mijn/pipelinq/contracts"
 				}
 			]
 		},
@@ -2316,15 +2367,20 @@
 				{
 					"order": 1,
 					"name": "Order an environment",
-					"link": "https://commonground.nu/pakketten"
+					"link": "/bestellen"
 				},
 				{
 					"order": 2,
+					"name": "Add users",
+					"link": "/gebruikers-en-groepen"
+				},
+				{
+					"order": 3,
 					"name": "Invoices",
 					"link": "/mijn/shillinq/salesInvoices"
 				},
 				{
-					"order": 3,
+					"order": 4,
 					"name": "The apps of DAWO",
 					"link": "https://commonground.nu/apps"
 				}
@@ -2347,8 +2403,18 @@
 				},
 				{
 					"order": 3,
+					"name": "Cookies",
+					"link": "/cookies"
+				},
+				{
+					"order": 4,
 					"name": "Open source",
 					"link": "https://github.com/ConductionNL"
+				},
+				{
+					"order": 5,
+					"name": "Processing agreement",
+					"link": "/mijn/pipelinq/contracts"
 				}
 			]
 		}
@@ -3243,6 +3309,76 @@
 								"sent": "Your request is a ticket now. We agree a new date with you in that ticket.",
 								"questions": "Go to your tickets"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/cookies",
+			"title": "Cookies",
+			"summary": "Welke cookies deze website plaatst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-cookies-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Cookies",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-cookies-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Deze website plaatst alleen cookies die nodig zijn om in te loggen en je taal te onthouden. We volgen je niet en plaatsen geen advertentiecookies."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/cookies",
+			"title": "Cookies",
+			"summary": "Which cookies this website sets.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-cookies-01-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Cookies",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-cookies-02-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This website only sets the cookies needed to log in and remember your language. We do not track you and set no advertising cookies."
 						}
 					}
 				]

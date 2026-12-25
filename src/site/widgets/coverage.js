@@ -1062,6 +1062,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The signed-in person's own notice choices as board conduction/PtTeam draws them ('Meldingen'): per kind a label, how it arrives and an e-mail switch that saves at once, over the account's own preferences (REQ-NAP-007).",
 	},
 	{
+		key: 'nlOwnSecurity',
+		composes: ['Description List', 'Link'],
+		why: "How the signed-in person's own sign-in is protected, as board conduction/PtAccount draws 'Beveiliging': the way in, whether a second step is on with a link to manage it in Nextcloud, and when this session signed in (portal-profile REQ-IPP-007).",
+	},
+	{
 		key: 'nlOwnPeople',
 		composes: ['Avatar', 'Link'],
 		why: "The people one of the signed-in visitor's own records names, as board conduction/PtHome draws 'Je team bij Conduction': initials, name, role and one action each, with a line under the list.",
