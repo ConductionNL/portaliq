@@ -300,11 +300,12 @@ import {
 import { sectionOf } from '../lib/help.js'
 import {
 	filledHead,
-	headHostHref,
 	headIconPath,
+	hostHeadButtons,
 	listHeadOf,
 	pageHeadFor,
 	tabRowMenuRoute,
+	withHostButtons,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
@@ -459,7 +460,11 @@ export default {
 			const owned = this.ownsHeading && !this.pageTitled ? this.pageHead : null
 			const head = owned ? { ...owned, eyebrow: this.headEyebrow } : null
 			return head
-				? listHeadOf(head, this.headLede, this.headFilled.title)
+				? listHeadOf(
+						withHostButtons(head, this.headRowsRead),
+						this.headLede,
+						this.headFilled.title,
+					)
 				: null
 		},
 
@@ -477,16 +482,7 @@ export default {
 			// A button that opens a host of the visitor's own row (board
 			// conduction/PtEnvironment "Open de omgeving") is left out until
 			// that row holds one.
-			return (this.pageHead?.actions || [])
-				.map((button) =>
-					button.hostField
-						? {
-								...button,
-								href: headHostHref(button, this.headRowsRead),
-							}
-						: button,
-				)
-				.filter((button) => !button.hostField || button.href)
+			return hostHeadButtons(this.pageHead?.actions, this.headRowsRead)
 		},
 
 		/**
