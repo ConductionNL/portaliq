@@ -280,6 +280,8 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 		 */
 		go(event) {
 			if (takePlainClick(event)) {

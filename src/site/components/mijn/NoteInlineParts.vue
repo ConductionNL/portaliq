@@ -53,6 +53,8 @@ export default {
 		 *
 		 * @param {string} route The route.
 		 * @return {string}
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -63,6 +65,8 @@ export default {
 		 *
 		 * @param {string} action The action.
 		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
 		 */
 		offers(action) {
 			return this.actions.includes(action)
@@ -74,6 +78,8 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {string} route The route.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
 		 */
 		goTo(event, route) {
 			if (takePlainClick(event)) {

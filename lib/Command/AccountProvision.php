@@ -109,6 +109,8 @@ class AccountProvision extends Command {
 	 * @param OutputInterface $output The command output.
 	 *
 	 * @return int 0 or 1; see the class.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$portal   = trim((string)$input->getArgument('portal'));

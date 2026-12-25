@@ -146,6 +146,7 @@
 			:rows="rows"
 			:value="modelValue"
 			v-bind="textControlAttrs"
+			:aria-labelledby="`${id}-label`"
 			@input="$emit('update:modelValue', $event.target.value)" />
 		<input
 			v-else
@@ -155,6 +156,7 @@
 			:class="{ 'utrecht-textbox--invalid': error !== '' }"
 			:value="modelValue"
 			v-bind="textControlAttrs"
+			:aria-labelledby="`${id}-label`"
 			@input="$emit('update:modelValue', $event.target.value)" />
 	</FieldShell>
 </template>
@@ -229,7 +231,11 @@ export default {
 	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
-		// What a day input and a date range share.
+		/**
+		 * What a day input and a date range share.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 */
 		dateGroupProps() {
 			return {
 				required: this.required,
@@ -241,14 +247,17 @@ export default {
 			}
 		},
 
-		// What a textarea and a text input share.
+		/**
+		 * What a textarea and a text input share.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 */
 		textControlAttrs() {
 			return {
 				placeholder: this.config.placeholder || undefined,
 				disabled: this.config.disabled === true,
 				'aria-required': this.ariaRequired,
 				'aria-invalid': this.error !== '' ? 'true' : undefined,
-				'aria-labelledby': `${this.id}-label`,
 				'aria-describedby': this.describedBy,
 			}
 		},

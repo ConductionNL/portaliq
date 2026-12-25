@@ -585,7 +585,11 @@ export default {
 	},
 
 	computed: {
-		// What the signed-in organisation chip is given.
+		/**
+		 * What the signed-in organisation chip is given.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 */
 		organisationChipProps() {
 			return {
 				organisation: this.headerTools.organisation,
@@ -593,7 +597,11 @@ export default {
 			}
 		},
 
-		// What the header tools tell the shell.
+		/**
+		 * What the header tools tell the shell.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 */
 		headerToolsListeners() {
 			return {
 				search: (term) => this.$emit('search', term),
@@ -944,6 +952,8 @@ export default {
 		 *
 		 * @param {object} menu The menu.
 		 * @return {object} The props of SiteMenu.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		menuProps(menu) {
 			return { menu, currentRoute: this.currentRoute }

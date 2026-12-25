@@ -1598,6 +1598,8 @@ export default {
 		 * What the notes lists of the aside share.
 		 *
 		 * @return {object} The props of AsideNoteList, bar notes and key prefix.
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
 		asideListProps() {
 			return {
@@ -4149,6 +4151,8 @@ export default {
 		 *
 		 * @param {object} item The resolved block.
 		 * @return {object} The props of RowActionStep, bar its key.
+		 *
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		rowActionStepProps(item) {
 			return {

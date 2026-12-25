@@ -78,6 +78,8 @@ export default {
 	computed: {
 		/**
 		 * @return {(key: string) => string} The translator for the page's language.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
 		 */
 		t() {
 			return createTranslator(this.locale)
@@ -85,6 +87,8 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the document carries any link at all.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
 		 */
 		hasLinks() {
 			const d = this.document
