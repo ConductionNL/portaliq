@@ -107,10 +107,17 @@ test('Mijn Conduction /team has a settings rail that jumps to each card', () => 
 		assert.ok(rail, page.locale)
 		assert.equal(rail.gridX, 0)
 		const ids = new Set(widgets.map((w) => w.id))
-		for (const link of rail.props.links) {
+		const routes = new Set(site.pages.map((p) => p.route))
+		// A jump goes to a card on the page; the other settings page
+		// (board conduction/PtAccount, /account) is a route of the site.
+		const jumps = rail.props.links.filter((link) => link.href.startsWith('#'))
+		for (const link of jumps) {
 			assert.ok(ids.has(link.href.replace(/^#/, '')), link.href)
 		}
-		assert.equal(rail.props.links.length, 4)
+		for (const link of rail.props.links.filter((l) => !l.href.startsWith('#'))) {
+			assert.ok(routes.has(link.href), link.href)
+		}
+		assert.equal(jumps.length, 4)
 		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
 			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
 		}
