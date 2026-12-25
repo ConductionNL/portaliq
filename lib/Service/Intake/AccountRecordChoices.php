@@ -90,16 +90,28 @@ class AccountRecordChoices {
 
 		$this->speakThePortalsLanguage(subject: (array)$subject);
 
+		$render['fields'] = $this->withFieldOptions(fields: $fields, subject: $subject);
+
+		return $render;
+	}//end filled()
+
+	/**
+	 * The fields with every account-record field's options filled.
+	 *
+	 * @param array<int|string, mixed>  $fields  The rendered form's fields.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function withFieldOptions(array $fields, ?array $subject): array {
 		foreach ($fields as $index => $field) {
 			if (is_array($field) === true && self::sourceOf(field: $field) !== null) {
 				$fields[$index] = $this->withOptions(field: $field, subject: $subject);
 			}
 		}
 
-		$render['fields'] = $fields;
-
-		return $render;
-	}//end filled()
+		return $fields;
+	}//end withFieldOptions()
 
 	/**
 	 * Write dates in the language the portal speaks to this visitor (the
@@ -174,7 +186,7 @@ class AccountRecordChoices {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $source, ?array $subject): array {
-		if ($subject === null || trim((string)($subject['subjectRef'] ?? '')) === '') {
+		if (self::hasSubjectRef(subject: $subject) === false) {
 			return [];
 		}
 
@@ -189,6 +201,19 @@ class AccountRecordChoices {
 			return [];
 		}
 	}//end rows()
+
+	/**
+	 * Whether there is a signed-in subject that names a subject reference.
+	 *
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $subject
+	 */
+	private static function hasSubjectRef(?array $subject): bool {
+		return $subject !== null && trim((string)($subject['subjectRef'] ?? '')) !== '';
+	}//end hasSubjectRef()
 
 	/**
 	 * Read the matched collection's rows for the subject.
@@ -273,15 +298,27 @@ class AccountRecordChoices {
 	 */
 	private function offered(array $contribution, string $id): ?array {
 		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (is_array($collection) === false || ($collection['id'] ?? '') !== $id || ($collection['anonymous'] ?? false) === true) {
-				continue;
+			if (self::isOffered(collection: $collection, id: $id) === true) {
+				return $collection;
 			}
-
-			return $collection;
 		}
 
 		return null;
 	}//end offered()
+
+	/**
+	 * Whether a declared collection is the non-anonymous one with this id.
+	 *
+	 * @param mixed  $collection The declared collection.
+	 * @param string $id         The collection id.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $collection
+	 */
+	private static function isOffered(mixed $collection, string $id): bool {
+		return is_array($collection) === true && ($collection['id'] ?? '') === $id && ($collection['anonymous'] ?? false) !== true;
+	}//end isOffered()
 
 	/**
 	 * One row as an option, or null when it has no id.
