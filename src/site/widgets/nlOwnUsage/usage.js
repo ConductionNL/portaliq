@@ -154,9 +154,11 @@ function line({ key, title, used, contracted, text }, tr) {
 			share: null,
 			percent: '',
 			warning: false,
+			words: { used: text(used) },
 		}
 	}
 	const share = used / contracted
+	const percent = `${Math.round(share * 100)}%`
 	return {
 		key,
 		title,
@@ -165,8 +167,14 @@ function line({ key, title, used, contracted, text }, tr) {
 			contracted: text(contracted),
 		}),
 		share: Math.min(1, share),
-		percent: `${Math.round(share * 100)}%`,
+		percent,
 		warning: share > WARNING_SHARE,
+		words: {
+			used: text(used),
+			contracted: text(contracted),
+			left: text(Math.max(0, contracted - used)),
+			percent,
+		},
 	}
 }
 
@@ -232,4 +240,113 @@ export function extendHref(href) {
 		return value
 	}
 	return ''
+}
+
+/**
+ * An authored text in the page language: `texts[language]` before `text`.
+ *
+ * @param {unknown} text The text in the site's own language.
+ * @param {unknown} texts The texts per language.
+ * @param {string} language The page language.
+ * @return {string} The text, or ''.
+ */
+function textIn(text, texts, language) {
+	const own =
+		texts && typeof texts === 'object' && !Array.isArray(texts)
+			? texts[language]
+			: undefined
+	const value = typeof own === 'string' && own.trim() !== '' ? own : text
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * The note under one line (board commonground/PtStart, "8 licenties vrij"):
+ * the placement's `notes[line.key]` as `{note, notes?, warning?, warnings?}`,
+ * the warning text while the line is in the warning tone, else the note. The
+ * placeholders `{used}`, `{contracted}`, `{left}` and `{percent}` take the
+ * line's own figures; a note naming a figure the line does not have (no
+ * contract, so nothing is left) is not drawn, never with a made-up number
+ * (REQ-CES-011).
+ *
+ * @param {object} item The line, as usageLines gives it.
+ * @param {unknown} notes The placement's notes per line key.
+ * @param {string} language The page language.
+ * @return {string} The note, or ''.
+ * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+export function usageNote(item, notes, language) {
+	const spec =
+		notes && typeof notes === 'object' && !Array.isArray(notes)
+			? notes[item?.key]
+			: null
+	if (!spec || typeof spec !== 'object') {
+		return ''
+	}
+	const plain = textIn(spec.note, spec.notes, language)
+	const warning = item.warning ? textIn(spec.warning, spec.warnings, language) : ''
+	const template = warning || plain
+	const words = item.words || {}
+	let complete = true
+	const note = template.replace(
+		/\{(used|contracted|left|percent)\}/g,
+		(match, name) => {
+			if (words[name] === undefined) {
+				complete = false
+				return match
+			}
+			return words[name]
+		},
+	)
+	return complete ? note : ''
+}
+
+/**
+ * Whether a line's note says the warning itself, so the line draws no chip.
+ *
+ * @param {object} item The line.
+ * @param {unknown} notes The placement's notes per line key.
+ * @param {string} language The page language.
+ * @return {boolean} Whether a warning note stands in for the chip.
+ * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+export function warningNoted(item, notes, language) {
+	if (!item?.warning) {
+		return false
+	}
+	const spec =
+		notes && typeof notes === 'object' && !Array.isArray(notes)
+			? notes[item.key]
+			: null
+	return (
+		!!spec
+		&& typeof spec === 'object'
+		&& textIn(spec.warning, spec.warnings, language) !== ''
+		&& usageNote(item, notes, language) !== ''
+	)
+}
+
+/**
+ * The lines with their notes: `note`, and `warningNoted` when a warning note
+ * stands in for the chip. A line whose notes say `warns: false` (licences that
+ * may differ every month) never takes the warning tone.
+ *
+ * @param {Array<object>} lines The lines, as usageLines gives them.
+ * @param {unknown} notes The placement's notes per line key.
+ * @param {string} language The page language.
+ * @return {Array<object>} The lines with `note` and `warningNoted`.
+ * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ */
+export function notedLines(lines, notes, language) {
+	const table =
+		notes && typeof notes === 'object' && !Array.isArray(notes) ? notes : {}
+	return lines.map((line) => {
+		const spec = table[line.key]
+		const quiet = spec && typeof spec === 'object' && spec.warns === false
+		const item = quiet ? { ...line, warning: false } : line
+		return {
+			...item,
+			note: usageNote(item, notes, language),
+			warningNoted: warningNoted(item, notes, language),
+		}
+	})
 }

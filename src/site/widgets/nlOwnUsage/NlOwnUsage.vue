@@ -37,7 +37,7 @@
 						item.percent
 					}}</span>
 					<DataBadge
-						v-if="item.warning"
+						v-if="item.warning && !item.warningNoted"
 						:text="tr('Almost full')"
 						state="warning" />
 					<a
@@ -57,6 +57,12 @@
 								inlineSize: `${Math.round(item.share * 100)}%`,
 							}" />
 					</span>
+					<span
+						v-if="item.note"
+						class="pq-usage__note"
+						data-testid="nl-own-usage-note"
+						>{{ item.note }}</span
+					>
 				</li>
 			</ul>
 		</template>
@@ -87,6 +93,7 @@ import ownRowsMixin from '../ownRowsMixin.js'
 import {
 	contractedFigures,
 	extendHref,
+	notedLines,
 	usageEnvironment,
 	usageLines,
 } from './usage.js'
@@ -116,6 +123,11 @@ export default {
 		extendHref: { type: String, default: '' },
 		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Uitbreiden"). */
 		link: { type: Object, default: null },
+		/**
+		 * A note under a line's bar, per line key (`storage`, `users`): `{note, notes?, warning?, warnings?}`,
+		 * with `{used}`, `{contracted}`, `{left}` and `{percent}`; `warns: false` keeps the line out of the warning tone (board commonground/PtStart "8 licenties vrij").
+		 */
+		notes: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -136,6 +148,7 @@ export default {
 		/**
 		 * @return {Array<object>} The storage and users lines.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+		 * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
 		 */
 		lines() {
 			const environment = usageEnvironment(this.rows, this.routeParam)
@@ -143,11 +156,15 @@ export default {
 				storageField: this.storageField,
 				licencesField: this.licencesField,
 			})
-			return usageLines(
-				environment,
-				contracted,
-				this.tr,
-				this.mijn?.locale || this.locale,
+			return notedLines(
+				usageLines(
+					environment,
+					contracted,
+					this.tr,
+					this.mijn?.locale || this.locale,
+				),
+				this.notes,
+				this.language,
 			)
 		},
 
@@ -234,6 +251,12 @@ export default {
 }
 
 .pq-usage__meta {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.875rem;
+}
+
+.pq-usage__note {
+	flex: 1 0 100%;
 	color: var(--utrecht-document-muted-color, inherit);
 	font-size: 0.875rem;
 }
