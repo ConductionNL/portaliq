@@ -29,6 +29,7 @@ import {
 	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
+	organisationOf,
 	senderOf,
 	withRecordHelp,
 	writerOf,
@@ -573,4 +574,12 @@ test('the page puts an open reply form under the messages, a closed ask above th
 	// The open reply form is named by its field: no heading, no cancel.
 	assert.match(action, /<h2\s+v-if="!alwaysOpen"\s+ref="formHeading"/)
 	assert.match(action, /:cancellable="!alwaysOpen"/)
+})
+
+test('a staff post without an organisation of its own reads the block\'s staff words', () => {
+	const block = { staffOrganisation: 'Conduction support' }
+	assert.equal(organisationOf({ fromResident: false, senderName: 'Jules' }, block), 'Conduction support')
+	assert.equal(organisationOf({ fromResident: false, senderOrganisation: 'Gemeente Zuiddrecht' }, block), 'Gemeente Zuiddrecht')
+	assert.equal(organisationOf({ fromResident: true, senderName: 'Fatima' }, block), '')
+	assert.equal(organisationOf({ fromResident: false }, null), '')
 })
