@@ -1,0 +1,61 @@
+{
+  "change": "client-environment-status",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5098,
+  "feature_branch": "feature/5098/client-environment-status",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0. Decide design.md Q1 (owner of the environment inventory): stackiq, 12 Dec 2026. Q2 is partly open; blocks reading unanswered services show \"unknown\".",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1. Read the stackiq collections `clientEnvironments`, `clientEnvironmentChecks`, `clientEnvironmentAvailability`, `clientEnvironmentBackups`, `clientMaintenance` and `clientEnvironmentEvents`, scoped on `pipelinq.clientI",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2. Signed-in page type `environment` with the facts, apps, storage, availability, back-up, changes and domain blocks (REQ-CES-002 to REQ-CES-006, REQ-CES-008 to REQ-CES-010). Availability block built: `nlOwnAvailability`",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3. App store reader for the newest version per app and Nextcloud version, cached, answering \"cannot read\" on failure (REQ-CES-005). `appStore: {field, platformField}` on a collection (AppStoreVersions).",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "4. Health block on the overview with the one-line summary (REQ-CES-003). Widget built: `nlOwnHealth` (group `mijn`, signed-in) reads the visitor's own `stackiq:clientEnvironmentChecks`, one row per service in board order",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "5. Maintenance block with agree and move, each answering or opening a `pipelinq:clientRequests` ticket (REQ-CES-007). Move built (14 Dec 2026): both client portals carry `/onderhoud-verplaatsen` (nl, en), a `contactForm`",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "6. Honest absence for every block (REQ-CES-011). Menu groups show only once their app contributes the page; an endpoint-read collection that does not answer lists nothing. The per-block wording waits on stackiq's pages.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "7. Self-hosted variant (REQ-CES-012), after Q5.",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "8. Overview tiles as site configuration, each tile naming its source (REQ-CES-013). Widget built (14 Dec 2026): `nlOwnTiles` (group `mijn`, signed-in) draws the placement's `tiles` in order, each a link with a state (aut",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "9. Tests: PHPUnit for the readers and the scoping, Playwright per scenario; drop each `@e2e exclude` line as its test lands. Done so far: PHPUnit for AppStoreVersions, PortalHiddenFields, EndpointCollectionSource and Cli",
+      "status": "pending"
+    }
+  ]
+}

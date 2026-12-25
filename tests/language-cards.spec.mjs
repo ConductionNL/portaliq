@@ -5,7 +5,7 @@
 // language-cards.spec.mjs: the language choice drawn as choice cards
 // (board conduction/PtAccount, 'Taal en weergave'). One card per portal
 // language with the author's line, and a chosen card opens the page in that
-// language; the language in effect opens nothing.
+// language; a language the portal lacks opens nothing.
 //
 // Usage:
 //   node --test tests/language-cards.spec.mjs
@@ -45,14 +45,14 @@ test('no entries or no lines draw no cards and no lines', () => {
 
 test('a chosen card opens the page in that language', () => {
 	assert.equal(
-		addressOfChoice(ENTRIES, 'en', 'nl'),
+		addressOfChoice(ENTRIES, 'en'),
 		'https://mijn.example/account?lang=en',
 	)
 })
 
-test('the language in effect, or one the portal lacks, opens nothing', () => {
-	assert.equal(addressOfChoice(ENTRIES, 'nl', 'nl'), '')
-	assert.equal(addressOfChoice(ENTRIES, 'de', 'nl'), '')
+test('a language the portal lacks opens nothing', () => {
+	assert.equal(addressOfChoice(null, 'nl'), '')
+	assert.equal(addressOfChoice(ENTRIES, 'de'), '')
 })
 
 test('the Mijn Conduction account page offers the language cards in both languages', () => {

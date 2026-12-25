@@ -159,7 +159,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
 		 */
 		choose(locale) {
-			const address = addressOfChoice(this.listed, locale, this.current)
+			if (locale === this.current) {
+				return
+			}
+			const address = addressOfChoice(this.listed, locale)
 			if (address && address !== '#' && typeof window !== 'undefined') {
 				window.location.assign(address)
 			}

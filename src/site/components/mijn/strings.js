@@ -25,6 +25,8 @@ export default {
 		Manage: 'Beheer',
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -115,7 +117,7 @@ export default {
 		'Database back-up': 'Back-up van de database',
 		'Copy elsewhere': 'Kopie op een andere plek',
 		'Restore test': 'Terugzettest',
-		'Last restore test': 'Laatste terugzettest',
+		'Last restore test': 'Laatste hersteltest',
 		'Address of the workplace': 'Adres van de werkplek',
 		'Other addresses': 'Andere adressen',
 		'Certificate valid until': 'Certificaat geldig tot',
@@ -325,6 +327,8 @@ export default {
 		Manage: 'Manage',
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -615,6 +619,8 @@ export default {
 		Manage: 'Gérer',
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -912,6 +918,8 @@ export default {
 		Manage: 'Verwalten',
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',

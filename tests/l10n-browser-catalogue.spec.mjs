@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
+const { LIBRARY_MARKER, libraryEntries } = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const { browserEntries, renderJs, SOURCE_LOCALE } = require('../scripts/build-l10n-js.js')
 
 test('the source locale drops entries equal to their key', () => {
@@ -54,7 +55,7 @@ test('an all-identity source catalogue renders as an empty registration', () => 
 	assert.match(js, /"nplurals=2; plural=\(n != 1\);"/)
 })
 
-test('the committed l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
+test('the committed l10n/en.js holds the non-identity entries of l10n/source/en.json plus the library entries', () => {
 	const json = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'en.json'), 'utf8'))
 	const js = readFileSync(join(ROOT, 'l10n', 'en.js'), 'utf8')
 	const body = js.match(/OC\.L10N\.register\(\s*"[^"]+"\s*,\s*(\{.*\})\s*,\s*"nplurals/s)
@@ -63,8 +64,26 @@ test('the committed l10n/en.js holds exactly the non-identity entries of l10n/so
 	const expected = Object.fromEntries(
 		Object.entries(json.translations).filter(([key, value]) => key !== value),
 	)
-	assert.deepEqual(served, expected)
-	assert.ok(Object.keys(json.translations).length > Object.keys(served).length)
+	// The app wins on every key it defines, identity entries included.
+	const library = libraryEntries('en')
+	for (const key of Object.keys(json.translations)) {
+		delete library[key]
+	}
+	assert.deepEqual(served, { ...library, ...expected })
+	assert.equal(served[LIBRARY_MARKER], '1')
+	assert.ok(Object.keys(json.translations).length > Object.keys(expected).length)
+})
+
+test('the committed l10n/nl.js holds the app catalogue plus the library entries', () => {
+	const json = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'))
+	const js = readFileSync(join(ROOT, 'l10n', 'nl.js'), 'utf8')
+	const body = js.match(/OC\.L10N\.register\(\s*"[^"]+"\s*,\s*(\{.*\})\s*,\s*"nplurals/s)
+	assert.notEqual(body, null)
+	const library = libraryEntries('nl')
+	for (const key of Object.keys(json.translations)) {
+		delete library[key]
+	}
+	assert.deepEqual(JSON.parse(body[1]), { ...library, ...json.translations })
 })
 
 // The admin bundle registers the English catalogue for keys the reader's
