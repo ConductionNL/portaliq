@@ -58,25 +58,61 @@ class OptionsFromDeclaration {
 			return $entry;
 		}
 
-		$source = $this->texts(declared: $declared, keys: self::NAMES);
-		$list   = $this->texts(declared: $declared, keys: self::LIST_NAMES);
-		if ($source === null || ($list === null && $this->namesAny(declared: $declared) === true)) {
+		$kept = $this->kept(declared: $declared);
+		if ($kept === null) {
 			return $entry;
-		}
-
-		$extra = $this->extras(declared: ($declared['extra'] ?? null));
-		if ($extra === null) {
-			return $entry;
-		}
-
-		$kept = $source + ($list ?? []);
-		if ($extra !== []) {
-			$kept['extra'] = $extra;
 		}
 
 		$entry['optionsFrom'] = $kept;
 		return $entry;
 	}//end apply()
+
+	/**
+	 * The sanitised declaration, or null when it is malformed.
+	 *
+	 * @param array<string, mixed> $declared The declared `optionsFrom`.
+	 *
+	 * @return array<string, mixed>|null The declaration to keep.
+	 */
+	private function kept(array $declared): ?array {
+		$kept  = $this->names(declared: $declared);
+		$extra = $this->extras(declared: ($declared['extra'] ?? []));
+		if ($kept === null || $extra === null) {
+			return null;
+		}
+
+		if ($extra !== []) {
+			$kept['extra'] = $extra;
+		}
+
+		return $kept;
+	}//end kept()
+
+	/**
+	 * The collection, value and label keys plus the list keys when both are
+	 * named, or null when a key is missing or only one list key is named.
+	 *
+	 * @param array<string, mixed> $declared The declared `optionsFrom`.
+	 *
+	 * @return array<string, string>|null The named keys.
+	 */
+	private function names(array $declared): ?array {
+		$source = $this->texts(declared: $declared, keys: self::NAMES);
+		$list   = $this->texts(declared: $declared, keys: self::LIST_NAMES);
+		if ($source === null) {
+			return null;
+		}
+
+		if ($list !== null) {
+			return $source + $list;
+		}
+
+		if ($this->namesAny(declared: $declared) === true) {
+			return null;
+		}
+
+		return $source;
+	}//end names()
 
 	/**
 	 * The named keys as trimmed non-empty text, or null when one is missing.
@@ -119,35 +155,42 @@ class OptionsFromDeclaration {
 	 * @return array<int, array<string, mixed>>|null The options.
 	 */
 	private function extras(mixed $declared): ?array {
-		if ($declared === null) {
-			return [];
-		}
-
 		if (is_array($declared) === false || array_is_list($declared) === false) {
 			return null;
 		}
 
-		$extras = [];
-		foreach ($declared as $option) {
-			if (is_array($option) === false) {
-				return null;
-			}
-
-			$texts = $this->texts(declared: $option, keys: ['value', 'label']);
-			if ($texts === null) {
-				return null;
-			}
-
-			$labels = $this->labels(declared: ($option['labels'] ?? null));
-			if ($labels !== []) {
-				$texts['labels'] = $labels;
-			}
-
-			$extras[] = $texts;
+		$extras = array_map(fn (mixed $option) => $this->extraOption(option: $option), $declared);
+		if (in_array(needle: null, haystack: $extras, strict: true) === true) {
+			return null;
 		}
 
 		return $extras;
 	}//end extras()
+
+	/**
+	 * One extra option `{value, label, labels?}`, or null when malformed.
+	 *
+	 * @param mixed $option The declared option.
+	 *
+	 * @return array<string, mixed>|null The option.
+	 */
+	private function extraOption(mixed $option): ?array {
+		if (is_array($option) === false) {
+			return null;
+		}
+
+		$texts = $this->texts(declared: $option, keys: ['value', 'label']);
+		if ($texts === null) {
+			return null;
+		}
+
+		$labels = $this->labels(declared: ($option['labels'] ?? null));
+		if ($labels !== []) {
+			$texts['labels'] = $labels;
+		}
+
+		return $texts;
+	}//end extraOption()
 
 	/**
 	 * An option's label per language: text values only.
@@ -163,11 +206,23 @@ class OptionsFromDeclaration {
 
 		$labels = [];
 		foreach ($declared as $language => $label) {
-			if (is_string($language) === true && is_string($label) === true && trim($label) !== '') {
+			if ($this->isLabel(language: $language, label: $label) === true) {
 				$labels[$language] = trim($label);
 			}
 		}
 
 		return $labels;
 	}//end labels()
+
+	/**
+	 * Whether a `labels` entry is a language key with a non-empty text label.
+	 *
+	 * @param mixed $language The key.
+	 * @param mixed $label    The value.
+	 *
+	 * @return bool True for a usable label.
+	 */
+	private function isLabel(mixed $language, mixed $label): bool {
+		return is_string($language) === true && is_string($label) === true && trim($label) !== '';
+	}//end isLabel()
 }//end class
