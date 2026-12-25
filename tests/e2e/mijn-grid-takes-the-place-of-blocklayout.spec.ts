@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-published-page-grid-must-take-the-place-of-blocklayout-for-its-page-req-mpg-008
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
