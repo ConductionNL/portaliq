@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
+use OCA\Portaliq\Contribution\BlockLead;
 use OCA\Portaliq\Contribution\HeadLink;
 
 /**
@@ -287,13 +288,15 @@ class PortalOverview {
 			...$this->rowsOf(block: $block, display: $display),
 			...$this->where(block: $block, type: $type),
 			...(new HeadLink())->keys(block: $block),
+			...(new BlockLead())->keys(block: $block),
 		];
 	}//end collectionKeys()
 
 	/**
 	 * How a collection block drawn as a list or as tiles reads its rows (its
 	 * `rows`, as blockLayout takes them): title, line, status and tone
-	 * (board commonground/PtStart "Gezondheid van je omgeving").
+	 * (board commonground/PtStart "Gezondheid van je omgeving"). A table
+	 * keeps only the line under its first cell, as a blockLayout table does.
 	 *
 	 * @param array<mixed> $block   The declared block.
 	 * @param string       $display The block's valid display, '' without one.
@@ -301,14 +304,41 @@ class PortalOverview {
 	 * @return array<string, array<string, mixed>> `['rows' => keys]`, or empty.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
 	 */
 	private function rowsOf(array $block, string $display): array {
-		if (in_array($display, ['list', 'tiles'], true) === false) {
+		if (in_array($display, ['list', 'tiles'], true) === true) {
+			return $this->rows->forEntry(entry: $block);
+		}
+
+		if ($display !== 'table') {
 			return [];
 		}
 
-		return $this->rows->forEntry(entry: $block);
+		return $this->tableLine(block: $block);
 	}//end rowsOf()
+
+	/**
+	 * A table's `rows`: only the line under its first cell (board conduction/PtHome
+	 * "Open tickets": T-2026-0871 · OpenCatalogi under the subject).
+	 *
+	 * @param array<mixed> $block The declared block.
+	 *
+	 * @return array<string, array<string, mixed>> `['rows' => line keys]`, or empty.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
+	 */
+	private function tableLine(array $block): array {
+		$line = array_intersect_key(
+			($this->rows->forEntry(entry: $block)['rows'] ?? []),
+			array_flip(['subtitleTemplate', 'subtitleTemplates'])
+		);
+		if ($line === []) {
+			return [];
+		}
+
+		return ['rows' => $line];
+	}//end tableLine()
 
 	/**
 	 * The rows a `collection` block keeps: those whose `field` holds one of
