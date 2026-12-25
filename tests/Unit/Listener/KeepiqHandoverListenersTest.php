@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Listener;
 
-use OCA\Keepiq\Event\ClientContactsRequestedEvent;
-use OCA\Keepiq\Event\PortalHandoverNoticeEvent;
+use OCA\Keepiq\Event\Handover\ClientContactsRequestedEvent;
+use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
 use OCA\Portaliq\Kernel\Contracts\NotificationDispatchServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Listener\ClientContactsListener;

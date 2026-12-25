@@ -56,10 +56,11 @@ class PortalBlockLayoutForm {
 	 * The words a field may carry, singular => per language.
 	 */
 	private const FIELD_WORDS = [
-		'label'       => 'labels',
-		'help'        => 'helps',
-		'placeholder' => 'placeholders',
-		'otherLabel'  => 'otherLabels',
+		'label'        => 'labels',
+		'help'         => 'helps',
+		'fallbackHelp' => 'fallbackHelps',
+		'placeholder'  => 'placeholders',
+		'otherLabel'   => 'otherLabels',
 	];
 
 	/**
