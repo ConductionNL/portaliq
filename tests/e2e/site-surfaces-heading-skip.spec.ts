@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'

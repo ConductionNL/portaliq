@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1614,6 +1614,10 @@
 				"askLabels": {
 					"en": "Your reply"
 				},
+				"staffOrganisation": "Conduction support",
+				"staffOrganisations": {
+					"en": "Conduction support"
+				},
 				"askForm": {
 					"fields": {
 						"description": {
@@ -2335,6 +2339,40 @@
 						"text": "Back-ups do not count. Need more? Ask for it with a ticket."
 					}
 				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Maintenance window",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"mark": "hex",
+							"actions": [
+								{
+									"label": "Lees het draaiboek",
+									"labels": {
+										"en": "Read the runbook"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verzet",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
 			},
 			{
 				"app": "stackiq",
