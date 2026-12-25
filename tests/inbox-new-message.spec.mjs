@@ -5,6 +5,7 @@
  * A new message from the inbox (openspec inbox-new-message, board
  * conduction/PtMessages "Nieuw bericht").
  */
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { endpointActionOf, missingField } from '../src/site/pages/inbox/compose.js'
