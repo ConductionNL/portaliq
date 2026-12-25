@@ -610,6 +610,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['actions']['items']['properties']['icon']['pattern']);
 		// 0.223.0 (portal 0.106.0): `headerTools.languagesInMenu`, the other languages in the account menu instead of a switch in the header (board conduction/PtHeader). Additive; unset, the header keeps its switch.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languagesInMenu']['default']);
+		// 0.247.0 (portal 0.130.0): `headerTools.accountEntryFirst`, the own area before the portal's own menu entries (board conduction/PtChrome: Account, Team, Uitloggen). Additive; unset, the entries come first.
+		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['accountEntryFirst']['default']);
 		// 0.224.0 (portal 0.107.0): a greeting action's `primary`, the main action when it is not the first button, and its `icon` (board conduction/PtHome: 'Nieuw ticket' second, filled, with a plus). Additive; unset, the first is the main action and no icon draws.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['primary']['default']);
 		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['icon']['pattern']);

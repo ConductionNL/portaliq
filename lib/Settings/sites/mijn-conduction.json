@@ -206,6 +206,7 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"accountEntryFirst": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{
