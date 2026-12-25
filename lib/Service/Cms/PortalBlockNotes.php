@@ -135,43 +135,63 @@ class PortalBlockNotes {
 			return null;
 		}
 
-		return $this->composed(note: $note, collection: $collection, words: $words, widget: $widget);
+		return $this->composed(note: $note, head: ['collection' => $collection, 'words' => $words, 'widget' => $widget]);
 	}//end note()
 
 	/**
 	 * A valid note put together: its collection and app, words, pointer, placing, figures, widget and translations.
 	 *
-	 * @param array<string, mixed>  $note       The note as stored.
-	 * @param string                $collection The collection it counts.
-	 * @param array<string, string> $words      The note's words.
-	 * @param mixed                 $widget     The note's widget, or null.
+	 * @param array<string, mixed>                                                      $note The note as stored.
+	 * @param array{collection: string, words: array<string, string>, widget: mixed} $head The collection it counts, its words and its widget (or null).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function composed(array $note, string $collection, array $words, mixed $widget): array {
-		$one = ['collection' => $collection];
-		$app = $this->siteText->text(value: ($note['app'] ?? ''), length: self::LABEL_LENGTH);
-		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
-			$one['app'] = $app;
-		}
-
-		$one     = $this->pointing(note: $note, one: array_merge($one, $words));
+	private function composed(array $note, array $head): array {
+		$one     = array_merge(['collection' => $head['collection']], $this->appOf(note: $note), $head['words']);
+		$one     = $this->pointing(note: $note, one: $one);
 		$figures = new BlockNoteFigures();
 		$one     = array_merge(
 			$one,
 			$this->placing(note: $note),
 			$figures->filling(note: $note),
-			array_filter(['widget' => $widget]),
+			array_filter(['widget' => $head['widget']]),
 			$figures->counting(note: $note)
 		);
 
-		$translations = $this->translations(translations: ($note['translations'] ?? null));
-		if ($translations !== []) {
-			$one['translations'] = $translations;
+		return array_merge($one, $this->translated(note: $note));
+	}//end composed()
+
+	/**
+	 * The note's app, when it names a valid app id.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, string> ['app' => id], or nothing.
+	 */
+	private function appOf(array $note): array {
+		$app = $this->siteText->text(value: ($note['app'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^[a-z][a-z0-9_]*$/', $app) === 1) {
+			return ['app' => $app];
 		}
 
-		return $one;
-	}//end composed()
+		return [];
+	}//end appOf()
+
+	/**
+	 * The note's translations, when it has any.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> ['translations' => ...], or nothing.
+	 */
+	private function translated(array $note): array {
+		$translations = $this->translations(translations: ($note['translations'] ?? null));
+		if ($translations === []) {
+			return [];
+		}
+
+		return ['translations' => $translations];
+	}//end translated()
 
 	/**
 	 * Where a note's label points: a `route` on the portal, else the
