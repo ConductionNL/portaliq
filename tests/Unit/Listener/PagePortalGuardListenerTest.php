@@ -50,7 +50,7 @@ class PagePortalGuardListenerTest extends TestCase {
 
 		$this->assertMatchesRegularExpression(
 			pattern: '/\[PageRouteGuardListener::class, PagePortalGuardListener::class\] as \$listener\) \{'
-				. '\s+\$bind->listen\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],/',
+				. '\s+\$bind->listenInOwnRegister\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],/',
 			string: $source
 		);
 	}

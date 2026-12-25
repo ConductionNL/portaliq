@@ -39,7 +39,7 @@ class PageRouteGuardListenerTest extends TestCase {
 		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php') . (string)file_get_contents(__DIR__ . '/../../../lib/Listener/CmsWriteGuardListenerRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
-			'/\[PageRouteGuardListener::class, PagePortalGuardListener::class\] as \$listener\) \{\s+\$bind->listen\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],/',
+			'/\[PageRouteGuardListener::class, PagePortalGuardListener::class\] as \$listener\) \{\s+\$bind->listenInOwnRegister\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],/',
 			$source
 		);
 	}

@@ -57,10 +57,9 @@ final class CmsWriteGuardListenerRegistrar {
 		$this->registerPageGuards(bind: $bind);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
-		$bind->listen(
+		$bind->listenInOwnRegister(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
 			listener: NoticeWriteGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
 		);
 
 		$this->registerPublicationReportGuard(bind: $bind);
@@ -79,33 +78,17 @@ final class CmsWriteGuardListenerRegistrar {
 	private function registerIdentityGuards(ListenerBinding $bind): void {
 		// A portal's logo, favicon and hero image: its own media only, and a
 		// favicon that is a PNG, SVG or ICO (portal-identity-from-the-admin).
-		$bind->listen(
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: PortalImagesGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
-		);
+		$bind->listenInOwnRegister(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalImagesGuardListener::class);
 
 		// A portal's organisation type: a concept of the TOOI scheme, its label
 		// stored beside it (portal-identity-from-the-admin REQ-PIA-003).
-		$bind->listen(
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: PortalOrganisationTypeListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
-		);
+		$bind->listenInOwnRegister(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalOrganisationTypeListener::class);
 
 		// A glossary term relates only to terms of its own portal (portal-cms-content-model).
-		$bind->listen(
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: GlossaryRelationGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
-		);
+		$bind->listenInOwnRegister(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: GlossaryRelationGuardListener::class);
 
 		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
-		$bind->listen(
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: BindingDestinationGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
-		);
+		$bind->listenInOwnRegister(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: BindingDestinationGuardListener::class);
 	}//end registerIdentityGuards()
 
 	/**
@@ -121,10 +104,9 @@ final class CmsWriteGuardListenerRegistrar {
 	 */
 	private function registerPageGuards(ListenerBinding $bind): void {
 		foreach ([PageRouteGuardListener::class, PagePortalGuardListener::class] as $listener) {
-			$bind->listen(
+			$bind->listenInOwnRegister(
 				events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
 				listener: $listener,
-				registers: ListenerBinding::OWN_REGISTER,
 			);
 		}
 	}//end registerPageGuards()
@@ -141,10 +123,9 @@ final class CmsWriteGuardListenerRegistrar {
 	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 	 */
 	private function registerPublicationReportGuard(ListenerBinding $bind): void {
-		$bind->listen(
+		$bind->listenInOwnRegister(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
 			listener: PortalReportOwnerGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
 		);
 	}//end registerPublicationReportGuard()
 }//end class
