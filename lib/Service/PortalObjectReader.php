@@ -631,11 +631,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	): ?array {
 		// An absent or malformed claim fails closed to null (→ 404), never an unscoped fetch.
 		$scope = $this->readScope(
-			id: $id,
-			subjectRef: $subjectRef,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			audience: $audience,
+			who: compact('id', 'subjectRef', 'scopeClaim', 'contributingApp', 'audience'),
 			organisation: $organisation
 		);
 		if ($scope === null) {
@@ -647,12 +643,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		$row = $this->withinFilter(row: $row, filter: $filter, scopeField: $scopeField);
 
 		$verified = $this->verifiedObject(
-			objectService: $objectService,
-			scopeField: $scopeField,
-			via: $via,
-			scopeValue: $scopeValue,
-			organisation: $organisation,
-			schema: $schema,
+			scope: compact('objectService', 'scopeField', 'via', 'scopeValue', 'organisation', 'schema'),
 			row: $row
 		);
 
@@ -662,44 +653,47 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	/**
 	 * The acting service and the scoping value for a read by id, resolved the same way readCollection does.
 	 *
-	 * @param string $id              The client-supplied object id/uuid.
-	 * @param string $subjectRef      The server-derived subject reference.
-	 * @param string $scopeClaim      Optional claim address.
-	 * @param string $contributingApp The app the contribution came from.
-	 * @param string $audience        The subject's audience.
-	 * @param string $organisation    The tenant to constrain to (may be empty).
+	 * @param array<string, string> $who The id, subjectRef, scopeClaim, contributingApp and audience of the read.
+	 * @param string                $organisation The tenant to constrain to (may be empty).
 	 *
 	 * @return array{0: object, 1: mixed}|null The service and the scope value, or null (→ 404).
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
 	 */
-	private function readScope(
-		string $id,
-		string $subjectRef,
-		string $scopeClaim,
-		string $contributingApp,
-		string $audience,
-		string $organisation
-	): ?array {
-		$objectService = $this->actingServiceForId(id: $id, organisation: $organisation);
-		if ($objectService === null) {
-			return null;
-		}
-
-		$scopeValue = $this->scopeValueFor(
-			objectService: $objectService,
-			subjectRef: $subjectRef,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			audience: $audience,
-			organisation: $organisation
-		);
+	private function readScope(array $who, string $organisation): ?array {
+		$objectService = $this->actingServiceForId(id: $who['id'], organisation: $organisation);
+		$scopeValue    = $this->scopeValueIn(objectService: $objectService, who: $who + ['organisation' => $organisation]);
 		if ($scopeValue === null) {
 			return null;
 		}
 
 		return [$objectService, $scopeValue];
 	}//end readScope()
+
+	/**
+	 * The scoping value for a read, or null when there is no acting service or no scope.
+	 *
+	 * @param object|null           $objectService The acting service, or null.
+	 * @param array<string, string> $who           The identity fields of the read plus its organisation.
+	 *
+	 * @return mixed The scope value, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function scopeValueIn(object|null $objectService, array $who): mixed {
+		if ($objectService === null) {
+			return null;
+		}
+
+		return $this->scopeValueFor(
+			objectService: $objectService,
+			subjectRef: $who['subjectRef'],
+			scopeClaim: $who['scopeClaim'],
+			contributingApp: $who['contributingApp'],
+			audience: $who['audience'],
+			organisation: $who['organisation']
+		);
+	}//end scopeValueIn()
 
 	/**
 	 * The verified row shaped down to the field whitelist, or null when nothing was verified.
@@ -747,49 +741,53 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * row runs through the SAME per-row ownership check every portal read
 	 * uses, so a foreign-owned row is dropped.
 	 *
-	 * @param object $objectService The acting OR object service.
-	 * @param string $scopeField The row field carrying the scope value.
-	 * @param mixed $via Optional one-hop join declaration.
-	 * @param string $scopeValue The resolved scoping value.
-	 * @param string $organisation The tenant to constrain to.
-	 * @param string $schema The schema slug.
-	 * @param array<string, mixed>|null $row The fetched row, or null when none passed the filter.
+	 * @param array<string, mixed>      $scope The objectService, scopeField, via, scopeValue, organisation and schema of the read.
+	 * @param array<string, mixed>|null $row   The fetched row, or null when none passed the filter.
 	 *
 	 * @return array<string, mixed>|null The verified row, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
 	 */
-	private function verifiedObject(
-		object $objectService,
-		string $scopeField,
-		mixed $via,
-		string $scopeValue,
-		string $organisation,
-		string $schema,
-		?array $row,
-	): ?array {
+	private function verifiedObject(array $scope, ?array $row): ?array {
 		if ($row === null) {
 			return null;
 		}
 
-		if ($via !== null) {
+		if ($scope['via'] !== null) {
 			return $this->verifyViaObject(
-				objectService: $objectService,
-				scopeField: $scopeField,
-				via: $via,
-				scopeValue: $scopeValue,
-				organisation: $organisation,
+				objectService: $scope['objectService'],
+				scopeField: $scope['scopeField'],
+				via: $scope['via'],
+				scopeValue: $scope['scopeValue'],
+				organisation: $scope['organisation'],
 				row: $row
 			);
 		}
 
-		$verified = $this->verifyScope(rows: [$row], scopeField: $scopeField, subjectRef: $scopeValue, organisation: $organisation, schema: $schema);
-		if (count($verified) === 0) {
-			return null;
-		}
-
-		return $verified[0];
+		return $this->firstVerified(scope: $scope, row: $row);
 	}//end verifiedObject()
+
+	/**
+	 * The row when it passes the direct ownership check, else null.
+	 *
+	 * @param array<string, mixed> $scope The scope of the read.
+	 * @param array<string, mixed> $row   The fetched row.
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
+	 */
+	private function firstVerified(array $scope, array $row): ?array {
+		$verified = $this->verifyScope(
+			rows: [$row],
+			scopeField: $scope['scopeField'],
+			subjectRef: $scope['scopeValue'],
+			organisation: $scope['organisation'],
+			schema: $scope['schema']
+		);
+
+		return $verified[0] ?? null;
+	}//end firstVerified()
 
 	/**
 	 * The row when it satisfies the collection's declared filter, else null:
