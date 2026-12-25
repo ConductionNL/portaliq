@@ -1085,6 +1085,12 @@ export default {
 .pq-mijn-home__overview-columns .pq-mijn-home__declared {
 	--nldesign-website-collection-table-border-width: 0px;
 	--nldesign-website-collection-table-padding-inline: 0px;
+	/* Nor the card the tickets page draws round its filters and table
+	   (board conduction/PtTickets): on PtHome 'Open tickets' that read as a
+	   second frame inside the overview card. */
+	--nldesign-website-collection-card-border-width: 0px;
+	--nldesign-website-collection-card-padding: 0px;
+	--nldesign-website-collection-card-background: transparent;
 	padding-block: var(--nldesign-website-overview-card-padding-block, 0);
 	padding-inline: var(--nldesign-website-overview-card-padding-inline, 0);
 	border: var(--nldesign-website-overview-card-border-width, 0) solid

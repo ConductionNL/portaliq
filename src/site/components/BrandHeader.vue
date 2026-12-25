@@ -802,6 +802,7 @@ export default {
 			return {
 				actions: this.headerTools.actions,
 				accountMenu: this.headerTools.accountMenu,
+				accountEntryFirst: this.headerTools.accountEntryFirst === true,
 				languageLinks: this.menuLanguageLinks,
 				menuItems: this.headerTools.menuItems || [],
 				accountMenuLabel: this.accountMenuLabel,

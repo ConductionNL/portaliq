@@ -204,3 +204,25 @@ test('a message the split inbox reads by itself stays open, so the next unread o
 	]
 	assert.equal(openBeside(inbox, 'a').id, 'a')
 })
+
+test('mijn-conduction words the line under its Berichten heading as board conduction/PtMessages does, in nl and en', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const split = site.portal.inboxSplit
+	assert.equal(
+		split.intro,
+		'Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.',
+	)
+	assert.equal(
+		split.intros.en,
+		'Conversations with your team at Conduction. Tickets have their own conversation.',
+	)
+	// The board's segmented control holds Alles and Ongelezen only.
+	assert.deepEqual(split.tabs, ['all', 'unread'])
+	// No count placeholder is left unfilled.
+	assert.doesNotMatch(withCounts(split.intro, { count: 3, unread: 2 }), /[{}]/)
+})

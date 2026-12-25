@@ -164,4 +164,38 @@ class CollectionLeadKeyTest extends TestCase {
 			$this->assertSame(expected: ['fields' => ['a']], actual: $normalised, message: $case);
 		}
 	}//end testMalformedConditionsDropTheLead()
+
+	/**
+	 * An average sentence keeps its two moments, its text with `{average}` as
+	 * its only place and its month; anything malformed drops it (board
+	 * conduction/PtHome "Reactietijd deze maand: 1 uur 40.").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/overview-lead-average/specs/portal-contribution-contract/spec.md#requirement-a-lead-sentence-may-say-the-mean-time-between-two-moments
+	 */
+	public function testAverageSentenceStays(): void {
+		$key     = new CollectionLeadKey();
+		$fields  = ['occurredAt', 'firstResponseAt', 'status'];
+		$average = ['from' => 'occurredAt', 'to' => 'firstResponseAt'];
+		$since   = ['field' => 'occurredAt', 'period' => 'month'];
+		$lead    = ['average' => $average, 'since' => $since, 'text' => ' Reactietijd deze maand: {average}. '];
+
+		$kept = $key->normalise(collection: ['fields' => $fields, 'lead' => [['many' => '{count} open.'], $lead]])['lead'];
+		$this->assertSame(expected: ['many' => '{count} open.'], actual: $kept[0]);
+		$this->assertSame(expected: ['average' => $average, 'text' => 'Reactietijd deze maand: {average}.', 'since' => $since], actual: $kept[1]);
+
+		$bad = [
+			'other place'      => [...$lead, 'text' => '{average} van {status}'],
+			'no place'         => [...$lead, 'text' => 'Snel.'],
+			'unprojected'      => [...$lead, 'average' => ['from' => 'occurredAt', 'to' => 'secretAt']],
+			'no to'            => [...$lead, 'average' => ['from' => 'occurredAt']],
+			'unknown period'   => [...$lead, 'since' => ['field' => 'occurredAt', 'period' => 'year']],
+			'average no array' => [...$lead, 'average' => 'occurredAt'],
+		];
+		foreach ($bad as $case => $declared) {
+			$normalised = $key->normalise(collection: ['fields' => $fields, 'lead' => $declared]);
+			$this->assertSame(expected: ['fields' => $fields], actual: $normalised, message: $case);
+		}
+	}//end testAverageSentenceStays()
 }//end class

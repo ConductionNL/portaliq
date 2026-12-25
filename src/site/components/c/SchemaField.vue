@@ -116,6 +116,15 @@
 			:disabled="config.disabled === true"
 			:selectPlaceholder="translate('Choose an option')"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+		<ChoicePills
+			v-else-if="input === 'select' && config.widget === 'pills'"
+			:id="id"
+			:options="options"
+			:modelValue="modelValue"
+			:required="required"
+			:invalid="error !== ''"
+			:disabled="config.disabled === true"
+			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<select
 			v-else-if="input === 'select'"
 			:id="id"
@@ -163,6 +172,7 @@
 
 <script>
 import ChoiceCards from '../forms/ChoiceCards.vue'
+import ChoicePills from '../forms/ChoicePills.vue'
 import CountStepper from '../forms/CountStepper.vue'
 import DateChoices from '../forms/DateChoices.vue'
 import DateInputGroup from '../forms/DateInputGroup.vue'
@@ -191,6 +201,7 @@ export default {
 
 	components: {
 		ChoiceCards,
+		ChoicePills,
 		CountStepper,
 		DateChoices,
 		DateInputGroup,
@@ -386,17 +397,20 @@ export default {
 		},
 
 		/**
-		 * Whether the field is a fieldset: a date, or choice cards.
+		 * Whether the field is a fieldset: a date, choice cards or choice pills.
 		 *
 		 * @return {boolean} True for a group.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
 		 */
 		group() {
 			return (
 				this.input === 'date'
 				|| (this.input === 'select'
-					&& ['choices', 'timeChoices'].includes(this.config.widget))
+					&& ['choices', 'timeChoices', 'pills'].includes(
+						this.config.widget,
+					))
 			)
 		},
 

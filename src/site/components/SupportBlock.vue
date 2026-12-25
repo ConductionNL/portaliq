@@ -12,8 +12,13 @@
 			<strong>{{ t('Support hours') }}</strong>
 			{{ block.hours }}
 		</p>
-		<p v-if="block.outage" class="pq-support__outage" data-testid="support-outage">
-			<a v-if="block.outage.href" :href="block.outage.href">{{ block.outage.text }}</a>
+		<p
+			v-if="block.outage"
+			class="pq-support__outage"
+			data-testid="support-outage">
+			<a v-if="block.outage.href" :href="block.outage.href">{{
+				block.outage.text
+			}}</a>
 			<template v-else>
 				{{ block.outage.text }}
 			</template>
@@ -41,7 +46,8 @@ export default {
 
 <style scoped>
 .pq-support {
-	padding-block: var(--default-grid-baseline, 4px) calc(var(--default-grid-baseline, 4px) * 4);
+	padding-block: var(--default-grid-baseline, 4px)
+		calc(var(--default-grid-baseline, 4px) * 4);
 	color: var(--color-main-text);
 }
 

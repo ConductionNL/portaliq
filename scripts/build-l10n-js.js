@@ -46,6 +46,9 @@
 
 'use strict'
 
+const {
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -268,6 +271,25 @@ function buildBackend(run, locale) {
 }
 
 /**
+ * The browser entries of a locale: the library's strings plus the app's own.
+ * The library's strings ride in the app's own catalogue, so Nextcloud serves
+ * only the reader's language and nothing is bundled. The app wins on a shared
+ * key, also where its entry is an identity one that browserEntries drops: in
+ * English the app's key is its own text.
+ *
+ * @param {string} locale - the locale name
+ * @param {Object<string, string|string[]>} translations - the app's translations
+ * @return {Object<string, string|string[]>} the entries to render
+ */
+function catalogueEntries(locale, translations) {
+	const library = libraryEntries(locale)
+	for (const key of Object.keys(translations)) {
+		delete library[key]
+	}
+	return { ...library, ...browserEntries(locale, translations) }
+}
+
+/**
  * Bring one locale's .js in line with its .json: report it current, record it
  * stale under --check, or write it. The source locale's .js carries only its
  * non-identity entries (see browserEntries).
@@ -280,7 +302,7 @@ function buildBackend(run, locale) {
 function buildLocale(run, locale) {
 	const jsFile = path.join(L10N_DIR, `${locale}.js`)
 	const doc = readCatalogue(locale)
-	const entries = browserEntries(locale, doc.translations)
+	const entries = catalogueEntries(locale, doc.translations)
 	const rendered = renderJs(run.id, { ...doc, translations: entries })
 	const current = fs.existsSync(jsFile) ? fs.readFileSync(jsFile, 'utf8') : null
 

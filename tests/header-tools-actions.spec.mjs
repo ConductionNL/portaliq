@@ -150,7 +150,8 @@ test('mijn-commonground moves its details from the tabs into the account menu', 
 	assert.ok(portal.residentMenu.leaveOut.includes('account'))
 	assert.ok(!portal.residentMenu.groups.some((g) => g.title === 'Je gegevens'))
 	const vue = read('src/site/components/chrome/HeaderTools.vue')
-	assert.match(vue, /v-for="item in menuItems"[\s\S]*role="menuitem"/)
+	assert.match(vue, /v-for="entry in leadingEntries"[\s\S]*role="menuitem"/)
+	assert.match(vue, /this\.menuItems\.map\(/)
 })
 
 // Board conduction/PtHeader: no language switch beside the bell; signed in,
@@ -162,10 +163,12 @@ test('languagesInMenu only holds with the account menu', () => {
 	assert.equal(headerToolsOf({ accountMenu: true }, {}).languagesInMenu, undefined)
 })
 
-test('mijn-conduction lists its languages in the account menu, mijn-commonground keeps its switch', () => {
+// Board conduction/PtChrome (portaliq#4973) moved mijn-conduction's languages
+// back into the header beside the bell, so neither site lists them in the menu.
+test('mijn-conduction and mijn-commonground keep their language switch in the header', () => {
 	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
 	const commonground = JSON.parse(read('lib/Settings/sites/mijn-commonground.json')).portal
-	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, true)
+	assert.equal(headerToolsOf(conduction.headerTools, {}).languagesInMenu, undefined)
 	assert.equal(headerToolsOf(commonground.headerTools, {}).languagesInMenu, undefined)
 })
 
@@ -188,4 +191,16 @@ test('a set may hang the menu after the logo on a wide header (board conduction/
 	)
 	const tokens = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.tokens
 	assert.equal(tokens['--nldesign-website-nav-margin-inline-end'], 'auto')
+})
+
+// Board conduction/PtChrome: the user menu reads Account, Team, Uitloggen.
+test('accountEntryFirst only holds with the account menu, and the menu draws the own area first', () => {
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: true }, {}).accountEntryFirst, true)
+	assert.equal(headerToolsOf({ accountEntryFirst: true }, {}).accountEntryFirst, undefined)
+	assert.equal(headerToolsOf({ accountMenu: true, accountEntryFirst: 'yes' }, {}).accountEntryFirst, undefined)
+	const conduction = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal
+	assert.equal(headerToolsOf(conduction.headerTools, {}).accountEntryFirst, true)
+	const tools = read('src/site/components/chrome/HeaderTools.vue')
+	assert.match(tools, /leadingEntries\(\) \{[\s\S]*?this\.accountLink && this\.accountEntryFirst[\s\S]*?return \[\.\.\.own, \.\.\.items\]/)
+	assert.match(tools, /v-if="accountLink && !accountEntryFirst"/)
 })

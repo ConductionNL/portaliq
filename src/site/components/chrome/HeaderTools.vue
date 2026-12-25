@@ -134,17 +134,23 @@
 					class="pq-header-tools__menu-list"
 					role="menu">
 					<!-- The portal's own entries (headerTools.menuItems), such
-					     as "Je gegevens" (board commonground/PtHeader). -->
+					     as "Je gegevens" (board commonground/PtHeader), with the
+					     own area before them when the portal asks for it
+					     (headerTools.accountEntryFirst, board conduction/PtChrome). -->
 					<li
-						v-for="item in menuItems"
-						:key="item.route"
+						v-for="entry in leadingEntries"
+						:key="entry.key"
 						role="none"
-						data-testid="site-account-menu-item">
+						:data-testid="
+							entry.own
+								? 'site-account-menu-own-area'
+								: 'site-account-menu-item'
+						">
 						<a
 							role="menuitem"
-							:href="hrefFor(item.route)"
-							@click.prevent="openMenuItem(item.route)"
-							>{{ item.label }}</a
+							:href="entry.href"
+							@click.prevent="openEntry(entry)"
+							>{{ entry.label }}</a
 						>
 					</li>
 					<!-- The other languages, when the portal lists them here
@@ -162,7 +168,7 @@
 							>{{ link.label }}</a
 						>
 					</li>
-					<li v-if="accountLink" role="none">
+					<li v-if="accountLink && !accountEntryFirst" role="none">
 						<a
 							role="menuitem"
 							:href="accountLink.href"
@@ -336,6 +342,8 @@ export default {
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */
 		accountMenu: { type: Boolean, default: false },
+		/** Whether the own area comes first in the menu, before the menu's own entries. */
+		accountEntryFirst: { type: Boolean, default: false },
 		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
@@ -368,6 +376,35 @@ export default {
 
 	computed: {
 		/**
+		 * The menu entries before the languages: the own area when it comes
+		 * first, then the portal's own entries.
+		 *
+		 * @return {Array<object>} The entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+		 */
+		leadingEntries() {
+			const own =
+				this.accountLink && this.accountEntryFirst
+					? [
+							{
+								key: 'own-area',
+								own: true,
+								href: this.accountLink.href,
+								label: this.accountLink.label,
+							},
+						]
+					: []
+			const items = this.menuItems.map((item) => ({
+				key: item.route,
+				own: false,
+				route: item.route,
+				href: this.hrefFor(item.route),
+				label: item.label,
+			}))
+			return [...own, ...items]
+		},
+
+		/**
 		 * @return {string} The box's hint and accessible name.
 		 */
 		hint() {
@@ -391,6 +428,22 @@ export default {
 		openAccountLink() {
 			this.accountMenuOpen = false
 			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/**
+		 * Open a leading menu entry: the own area or one of the portal's own entries.
+		 *
+		 * @param {{own: boolean, route?: string}} entry The entry.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+		 */
+		openEntry(entry) {
+			if (entry.own) {
+				this.openAccountLink()
+				return
+			}
+			this.openMenuItem(entry.route)
 		},
 
 		/**

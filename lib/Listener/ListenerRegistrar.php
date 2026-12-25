@@ -79,9 +79,10 @@ final class ListenerRegistrar {
 	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	private function registerBindingJourney(IRegistrationContext $context): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, BindingJourneyRefListener::class);
-		}
+		(new ListenerBinding(context: $context))->listenInOwnRegister(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: BindingJourneyRefListener::class,
+		);
 	}//end registerBindingJourney()
 
 	/**

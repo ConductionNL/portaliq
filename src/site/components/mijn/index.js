@@ -30,6 +30,8 @@ export const blocks = {
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
 	bars: () => import('./GradeBars.vue'),
+	// Day rows as availability over a period (board conduction/PtEnvironment).
+	availability: () => import('./AvailabilityDays.vue'),
 	chips: () => import('./MarkChips.vue'),
 	segments: () => import('./SegmentedFigure.vue'),
 	greeting: () => import('./GreetingBlock.vue'),

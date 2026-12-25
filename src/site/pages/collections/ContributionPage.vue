@@ -1300,6 +1300,7 @@ import {
 	rowIdOf,
 } from '../../components/collections/cells.js'
 import { blockEmptyText } from '../../components/collections/emptyState.js'
+import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1494,6 +1495,7 @@ export default {
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
+		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2672,8 +2674,12 @@ export default {
 		 */
 		displayComponent(display) {
 			return (
-				{ rows: 'DateRows', bars: 'GradeBars', chips: 'MarkChips' }[display]
-				|| null
+				{
+					rows: 'DateRows',
+					bars: 'GradeBars',
+					chips: 'MarkChips',
+					availability: 'AvailabilityDays',
+				}[display] || null
 			)
 		},
 
@@ -3311,7 +3317,11 @@ export default {
 			// the count is said once (board conduction/PtTickets).
 			// The foot line's total stands for the collection's own sums, so a
 			// total is said once (board commonground/PtInvoices).
-			const summed = withoutSumsTheFootSays(shown, item.block.foot)
+			const footed = withoutSumsTheFootSays(shown, item.block.foot)
+			// A block's own lead stands for the collection's (board
+			// conduction/PtHome "Open tickets").
+			const own = blockLead(item.block, this.locale)
+			const summed = own ? { ...footed, lead: own } : footed
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
 				const { lead, ...rest } = summed
 				return rest
