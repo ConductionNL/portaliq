@@ -189,13 +189,13 @@ class PortalOverviewTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				['type' => 'figures', 'figures' => $figure, 'stateFirst' => true],
 				['type' => 'figures', 'figures' => $figure],
 				['type' => 'figures', 'figures' => $figure],
 				['type' => 'greeting'],
 			],
-			$blocks
+			actual: $blocks
 		);
 	}//end testAFiguresBlockKeepsStateFirstOnlyAsTrue()
 
