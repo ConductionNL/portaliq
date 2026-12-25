@@ -104,17 +104,27 @@ class DestinationIntake implements DestinationIntakeInterface {
 			);
 		}
 
-		$context = [
-			'binding' => $binding,
-			'schema' => $this->schemas->readSchema(slug: $destination['schema']),
-			'subjectRef' => $subjectRef,
-			'server' => $server,
-			'idempotencyKey' => $idempotencyKey,
-		];
-		$context['gathered'] = $this->gatheredFor(context: $context, render: $render, answers: $answers);
+		$request = ['binding' => $binding, 'render' => $render, 'answers' => $answers];
+		$request += ['subjectRef' => $subjectRef, 'server' => $server, 'idempotencyKey' => $idempotencyKey];
 
-		return $this->send(destination: $destination, context: $context);
+		return $this->send(destination: $destination, context: $this->contextFor(destination: $destination, request: $request));
 	}//end submit()
+
+	/**
+	 * The facts one submit carries: the request, the destination schema and
+	 * the gathered fields and answers.
+	 *
+	 * @param array<string, mixed> $destination The destination the binding names.
+	 * @param array<string, mixed> $request     The `binding`, `render`, `answers`, `subjectRef`, `server` and `idempotencyKey`.
+	 *
+	 * @return array<string, mixed> The context send() reads.
+	 */
+	private function contextFor(array $destination, array $request): array {
+		$context             = $request;
+		$context['schema']   = $this->schemas->readSchema(slug: $destination['schema']);
+		$context['gathered'] = $this->gatheredFor(context: $context);
+		return $context;
+	}//end contextFor()
 
 	/**
 	 * Map the gathered answers onto the destination and submit them.
@@ -150,16 +160,19 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * place for become one summary (summaryAt), and a file bound for a file
 	 * property travels as its data address.
 	 *
-	 * @param array<string, mixed> $context The submit's `binding` and destination `schema`.
-	 * @param array<string, mixed> $render  What the binding renders to (its `fields`).
-	 * @param array<string, mixed> $answers The answers the portal's own checks accepted.
+	 * @param array<string, mixed> $context The submit's `binding`, destination `schema`, the `render` (its
+	 *                                      `fields`) and the `answers` the portal's own checks accepted.
 	 *
 	 * @return array{fields: array, answers: array}
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
-	private function gatheredFor(array $context, array $render, array $answers): array {
-		$gathered = $this->mapping->gathered(binding: $context['binding'], fields: (array)($render['fields'] ?? []), answers: $answers);
+	private function gatheredFor(array $context): array {
+		$gathered = $this->mapping->gathered(
+			binding: $context['binding'],
+			fields: (array)($context['render']['fields'] ?? []),
+			answers: $context['answers']
+		);
 		return (new DestinationAnswerFit())->fitted(
 			binding: $context['binding'],
 			fields: $gathered['fields'],
@@ -349,8 +362,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @return array<string, mixed>
 	 */
 	private function checkMapping(array $target, array $render): array {
-		$binding = $target['binding'];
-		$schema  = $this->schemas->readSchema(slug: $target['destination']['schema']);
+		[$binding, $schema] = [$target['binding'], $this->schemas->readSchema(slug: $target['destination']['schema'])];
 		$fitted = (new DestinationAnswerFit())->fitted(
 			binding: $binding,
 			fields: $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []))['fields'],
