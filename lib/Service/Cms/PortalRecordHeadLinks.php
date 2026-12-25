@@ -148,18 +148,6 @@ class PortalRecordHeadLinks {
 	 * @return array<string, string> The kept labels by locale.
 	 */
 	private function localLabels(mixed $own): array {
-		if (is_array($own) === false) {
-			return [];
-		}
-
-		$labels = [];
-		foreach ($own as $locale => $word) {
-			$text = $this->siteText->text(value: $word, length: self::LABEL_LENGTH);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
-				$labels[$locale] = $text;
-			}
-		}
-
-		return $labels;
+		return $this->siteText->perLanguage(values: $own, length: self::LABEL_LENGTH);
 	}//end localLabels()
 }//end class

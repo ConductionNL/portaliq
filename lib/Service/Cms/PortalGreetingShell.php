@@ -83,13 +83,24 @@ class PortalGreetingShell {
 		$out = [];
 		foreach ($lines as $locale => $line) {
 			$text = mb_substr(self::text(value: $line), 0, 300);
-			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+			if (self::isLanguageTag(locale: $locale) === true && $text !== '') {
 				$out[$locale] = $text;
 			}
 		}
 
 		return $out;
 	}//end lines()
+
+	/**
+	 * Whether a key is a language tag such as `nl` or `en-GB`.
+	 *
+	 * @param mixed $locale The key.
+	 *
+	 * @return bool True for a tag.
+	 */
+	private static function isLanguageTag(mixed $locale): bool {
+		return is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1;
+	}//end isLanguageTag()
 
 	/**
 	 * The placeholder names a portal sets in bold in the greeting line: names

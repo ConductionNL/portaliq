@@ -91,35 +91,47 @@ class PortalOrganisationCard {
 			return [];
 		}
 
-		return $this->parts(card: $card, title: $title, rows: $rows);
+		return $this->parts(card: $card, rows: $rows);
 	}//end project()
 
 	/**
 	 * The card's parts that are set, in the order the site has always read.
 	 *
-	 * @param array<string, mixed>      $card  The portal's `organisationCard`.
-	 * @param string                    $title The card's title.
-	 * @param array<int, array<string, mixed>> $rows  The card's rows.
+	 * @param array<string, mixed>             $card The portal's `organisationCard`.
+	 * @param array<int, array<string, mixed>> $rows The card's rows.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function parts(array $card, string $title, array $rows): array {
+	private function parts(array $card, array $rows): array {
 		// Only the parts that are set, in the order the site has always read.
 		return array_filter(
 			[
-				'title'     => $title,
-				'titles'    => $this->siteText->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
-				'placement' => $this->placement(card: $card),
-				'intro'     => $this->siteText->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
-				'intros'    => $this->siteText->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
-				'link'      => $this->siteText->link(link: ($card['link'] ?? null)),
-				'rows'      => $rows,
-				'note'      => $this->siteText->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH),
-				'notes'     => $this->siteText->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH),
+				...$this->headParts(card: $card),
+				'link'  => $this->siteText->link(link: ($card['link'] ?? null)),
+				'rows'  => $rows,
+				'note'  => $this->siteText->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH),
+				'notes' => $this->siteText->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH),
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
 	}//end parts()
+
+	/**
+	 * The card's head: its titles, placement and intros, unfiltered.
+	 *
+	 * @param array<string, mixed> $card The portal's `organisationCard`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function headParts(array $card): array {
+		return [
+			'title'     => $this->siteText->text(value: ($card['title'] ?? ''), length: self::LABEL_LENGTH),
+			'titles'    => $this->siteText->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
+			'placement' => $this->placement(card: $card),
+			'intro'     => $this->siteText->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
+			'intros'    => $this->siteText->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
+		];
+	}//end headParts()
 
 	/**
 	 * `aside` when the card sits in the side column, else empty.
@@ -182,17 +194,23 @@ class PortalOrganisationCard {
 			return null;
 		}
 
-		$one    = ['label' => $label, 'fact' => $fact];
-		$labels = $this->siteText->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH);
-		if ($labels !== []) {
-			$one['labels'] = $labels;
-		}
-
-		$change = $this->siteText->link(link: ($row['change'] ?? null));
-		if ($change !== []) {
-			$one['change'] = $change;
-		}
-
-		return $one;
+		return ['label' => $label, 'fact' => $fact, ...$this->rowExtras(row: $row)];
 	}//end row()
+
+	/**
+	 * A row's per-language labels and change link, each only when set.
+	 *
+	 * @param array<string, mixed> $row The authored row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowExtras(array $row): array {
+		return array_filter(
+			[
+				'labels' => $this->siteText->perLanguage(values: ($row['labels'] ?? null), length: self::LABEL_LENGTH),
+				'change' => $this->siteText->link(link: ($row['change'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== []
+		);
+	}//end rowExtras()
 }//end class
