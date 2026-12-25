@@ -53,16 +53,26 @@ export const audienceSelection = {
 	computed: {
 		/** The audience as a select option. */
 		audience: {
+			/**
+			 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
+			 */
 			get() {
 				return audienceOption(this.fields.audience)
 			},
 
+			/**
+			 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
+			 */
 			set(option) {
 				this.fields.audience = audienceValue(option)
 			},
 		},
 
-		/** The audiences to pick from. */
+		/**
+		 * The audiences to pick from.
+		 *
+		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
+		 */
 		audiences() {
 			return audienceOptions()
 		},
