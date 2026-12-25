@@ -85,7 +85,8 @@ class PlainPublicationSearch {
 		$pageSize = $this->pageSize(value: $props['pageSize'] ?? null);
 		$endpoint = $this->string(value: $props['endpoint'] ?? null, fallback: self::DEFAULT_ENDPOINT);
 		$detailRoute = '/' . trim($this->string(value: $props['detailRoute'] ?? null, fallback: '/publicatie'), '/');
-		$block = $this->frame(props: $props, route: $route, query: $query, page: $page, address: $address);
+		$request = ['route' => $route, 'query' => $query, 'page' => $page, 'address' => $address];
+		$block = $this->frame(props: $props, request: $request);
 
 		if ($this->reader->isLocal(endpoint: $endpoint) === false) {
 			return $block + $this->unavailable();
@@ -98,11 +99,15 @@ class PlainPublicationSearch {
 
 		$total = $found['total'];
 		$pages = max(1, (int)ceil($total / $pageSize));
-		$results = $this->rows(found: $found['results'], address: $address, detailRoute: $detailRoute, locale: $locale);
+		$results = $this->rows(
+			found: $found['results'],
+			context: ['address' => $address, 'detailRoute' => $detailRoute, 'locale' => $locale]
+		);
 
-		$links = $this->pageLinks(route: $route, query: $query, page: $page, pages: $pages, address: $address);
+		$paging = ['total' => $total, 'page' => $page, 'pages' => $pages];
+		$links = $this->pageLinks(at: ['route' => $route, 'query' => $query] + $paging, address: $address);
 
-		return $block + $links + $this->labels(total: $total, page: $page, pages: $pages) + [
+		return $block + $links + $this->labels(paging: $paging) + [
 			'state' => 'ok',
 			'sentence' => '',
 			'results' => $results,
@@ -112,42 +117,50 @@ class PlainPublicationSearch {
 	/**
 	 * The result count, the empty notice and the paging texts.
 	 *
-	 * @param int $total The number of matches.
-	 * @param int $page  The current page, from 1.
-	 * @param int $pages The number of pages.
+	 * @param array{total: int, page: int, pages: int} $paging The number of matches, the current page (from 1) and the number of pages.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function labels(int $total, int $page, int $pages): array {
-		$empty = '';
-		if ($total === 0) {
-			$empty = $this->l10n->t('No publications match this search.');
-		}
-
-		return [
-			'total' => $total,
-			'totalText' => $this->l10n->n('%n result', '%n results', $total),
-			'empty' => $empty,
-			'page' => $page,
-			'pages' => $pages,
+	private function labels(array $paging): array {
+		return $this->counts(paging: $paging) + [
 			'previousLabel' => $this->l10n->t('Previous page'),
 			'nextLabel' => $this->l10n->t('Next page'),
-			'pageText' => $this->l10n->t('Page %1$d of %2$d', [$page, $pages]),
+			'pageText' => $this->l10n->t('Page %1$d of %2$d', [$paging['page'], $paging['pages']]),
 		];
 	}//end labels()
 
 	/**
-	 * The form half of the block: what it shows whether or not the read works.
+	 * The totals half of the labels: the count, the empty notice and the page numbers.
 	 *
-	 * @param array<string, mixed> $props   The widget's props.
-	 * @param string               $route   The route of the page it is on.
-	 * @param string               $query   The request's `_search`.
-	 * @param int                  $page    The request's `_page`.
-	 * @param PlainAddress         $address The page's addresses.
+	 * @param array{total: int, page: int, pages: int} $paging The number of matches, the current page and the number of pages.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function frame(array $props, string $route, string $query, int $page, PlainAddress $address): array {
+	private function counts(array $paging): array {
+		$empty = '';
+		if ($paging['total'] === 0) {
+			$empty = $this->l10n->t('No publications match this search.');
+		}
+
+		return [
+			'total' => $paging['total'],
+			'totalText' => $this->l10n->n('%n result', '%n results', $paging['total']),
+			'empty' => $empty,
+			'page' => $paging['page'],
+			'pages' => $paging['pages'],
+		];
+	}//end counts()
+
+	/**
+	 * The form half of the block: what it shows whether or not the read works.
+	 *
+	 * @param array<string, mixed>                                                      $props   The widget's props.
+	 * @param array{route: string, query: string, page: int, address: PlainAddress} $request Route, `_search` term, `_page` and addresses.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function frame(array $props, array $request): array {
+		['route' => $route, 'query' => $query, 'page' => $page, 'address' => $address] = $request;
 		return [
 			'kind' => 'search',
 			'title' => $this->string(value: $props['title'] ?? null, fallback: ''),
@@ -165,44 +178,52 @@ class PlainPublicationSearch {
 	/**
 	 * The result rows as the page shows them.
 	 *
-	 * @param array<int, array<string, string>> $found       The rows read.
-	 * @param PlainAddress                      $address     The page's addresses.
-	 * @param string                            $detailRoute The detail page's route.
-	 * @param string                            $locale      The document language.
+	 * @param array<int, array<string, string>>                                $found   The rows read.
+	 * @param array{address: PlainAddress, detailRoute: string, locale: string} $context Addresses, detail route and document language.
 	 *
 	 * @return array<int, array<string, string>>
 	 */
-	private function rows(array $found, PlainAddress $address, string $detailRoute, string $locale): array {
+	private function rows(array $found, array $context): array {
 		$results = [];
 		foreach ($found as $result) {
-			$title = $result['title'];
-			if ($title === '') {
-				$title = $this->l10n->t('Untitled');
-			}
-
-			$results[] = [
-				'title' => $title,
-				'href' => $this->detailHref(address: $address, detailRoute: $detailRoute, id: $result['id']),
-				'date' => $this->dates->readable(value: $result['date'], locale: $locale),
-				'summary' => $result['summary'],
-			];
+			$results[] = $this->row(result: $result, context: $context);
 		}
 
 		return $results;
 	}//end rows()
 
 	/**
-	 * The previous and next addresses; '' where there is no such page.
+	 * One result row as the page shows it.
 	 *
-	 * @param string       $route   The route of the page it is on.
-	 * @param string       $query   The term.
-	 * @param int          $page    The current page.
-	 * @param int          $pages   The number of pages.
-	 * @param PlainAddress $address The page's addresses.
+	 * @param array<string, string>                                            $result  The row read.
+	 * @param array{address: PlainAddress, detailRoute: string, locale: string} $context Addresses, detail route and document language.
 	 *
 	 * @return array<string, string>
 	 */
-	private function pageLinks(string $route, string $query, int $page, int $pages, PlainAddress $address): array {
+	private function row(array $result, array $context): array {
+		$title = $result['title'];
+		if ($title === '') {
+			$title = $this->l10n->t('Untitled');
+		}
+
+		return [
+			'title' => $title,
+			'href' => $this->detailHref(address: $context['address'], detailRoute: $context['detailRoute'], id: $result['id']),
+			'date' => $this->dates->readable(value: $result['date'], locale: $context['locale']),
+			'summary' => $result['summary'],
+		];
+	}//end row()
+
+	/**
+	 * The previous and next addresses; '' where there is no such page.
+	 *
+	 * @param array{route: string, query: string, page: int, pages: int} $at      Route, term, current page and number of pages.
+	 * @param PlainAddress                                              $address The page's addresses.
+	 *
+	 * @return array<string, string>
+	 */
+	private function pageLinks(array $at, PlainAddress $address): array {
+		['route' => $route, 'query' => $query, 'page' => $page, 'pages' => $pages] = $at;
 		$previous = '';
 		if ($page > 1) {
 			$previous = $address->plain(route: $route, extra: $this->searchParams(query: $query, page: $page - 1));

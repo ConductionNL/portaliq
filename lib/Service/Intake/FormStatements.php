@@ -79,7 +79,7 @@ class FormStatements implements FormStatementsInterface {
 				continue;
 			}
 
-			$out[] = $this->statement(key: $key, declared: (array)$declared[$key], entry: (array)($texts[$key] ?? []));
+			$out[] = $this->statement(key: $key, given: ['declared' => (array)$declared[$key], 'entry' => (array)($texts[$key] ?? [])]);
 		}
 
 		return $out;
@@ -88,38 +88,38 @@ class FormStatements implements FormStatementsInterface {
 	/**
 	 * One asked statement: its key, whether it is required, the portal's text and version, and its step, links and translations when set.
 	 *
-	 * @param string               $key      The statement's key.
-	 * @param array<string, mixed> $declared The binding's entry for it.
-	 * @param array<string, mixed> $entry    The portal's wording for it.
+	 * @param string                                                  $key   The statement's key.
+	 * @param array{declared: array<string, mixed>, entry: array<string, mixed>} $given The binding's entry for it and the portal's wording for it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function statement(string $key, array $declared, array $entry): array {
-		$statement = [
+	private function statement(string $key, array $given): array {
+		return [
 			'key' => $key,
-			'required' => (($declared['required'] ?? false) === true),
-			'text' => trim((string)($entry['text'] ?? '')),
-			'version' => trim((string)($entry['version'] ?? '')),
-		];
+			'required' => (($given['declared']['required'] ?? false) === true),
+			'text' => trim((string)($given['entry']['text'] ?? '')),
+			'version' => trim((string)($given['entry']['version'] ?? '')),
+		] + $this->optionalParts(given: $given);
+	}//end statement()
+
+	/**
+	 * The parts of a statement that are only there when set: its step, links and translations.
+	 *
+	 * @param array{declared: array<string, mixed>, entry: array<string, mixed>} $given The binding's entry and the portal's wording.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function optionalParts(array $given): array {
 		// The step it is asked on, else the review; the words that link,
 		// such as "privacyverklaring" (board rijkshuisstijl/PtForm).
-		$step = trim((string)($declared['step'] ?? ''));
-		if ($step !== '') {
-			$statement['step'] = $step;
-		}
+		$parts = [
+			'step' => trim((string)($given['declared']['step'] ?? '')),
+			'links' => $this->links(declared: ($given['entry']['links'] ?? null)),
+			'translations' => $this->translations(declared: ($given['entry']['translations'] ?? null)),
+		];
 
-		$links = $this->links(declared: ($entry['links'] ?? null));
-		if ($links !== []) {
-			$statement['links'] = $links;
-		}
-
-		$translations = $this->translations(declared: ($entry['translations'] ?? null));
-		if ($translations !== []) {
-			$statement['translations'] = $translations;
-		}
-
-		return $statement;
-	}//end statement()
+		return array_filter($parts, static fn (mixed $part): bool => ($part !== '' && $part !== []));
+	}//end optionalParts()
 
 	/**
 	 * The words of a statement that link: each a text and a site-relative or
