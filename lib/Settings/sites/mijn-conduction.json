@@ -2248,10 +2248,43 @@
 				"place": "aside",
 				"title": "Back-ups",
 				"text": "Dagelijks, 30 dagen bewaard, versleuteld, tweede datacenter in Nederland. Herstel binnen 4 uur.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 3
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Laatste wijzigingen",
+				"text": "Updates en storingen, de nieuwste bovenaan.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnChanges",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentEvents",
+							"limit": 5
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Latest changes",
+						"text": "Updates and outages, newest first."
 					}
 				}
 			}
