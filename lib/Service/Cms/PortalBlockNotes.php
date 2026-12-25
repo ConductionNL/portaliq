@@ -41,7 +41,7 @@ class PortalBlockNotes {
 	/**
 	 * The ways a note's lines may draw besides plain lines.
 	 */
-	public const DISPLAYS = ['rows', 'terms', 'person'];
+	public const DISPLAYS = ['rows', 'terms', 'person', 'widget'];
 
 	/**
 	 * The tones a note may take besides plain.

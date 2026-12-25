@@ -13,7 +13,7 @@ import { formatTag } from '../../../shared/readingLanguage.js'
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms', 'person']
+const DISPLAYS = ['rows', 'terms', 'person', 'widget']
 
 /** The name of a call to action of the page a note's button may open. */
 const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
