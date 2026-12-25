@@ -1,0 +1,31 @@
+{
+  "change": "staff-only-app-menu-entry",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5136,
+  "feature_branch": "feature/5136/staff-only-app-menu-entry",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Remove the static `<navigation>` from `appinfo/info.xml`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`StaffNavigation` adds the entry for signed-in staff only, called from `Application::boot()`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Unit test: staff sees the entry, a signed-in non-staff user does not, nobody signed in adds nothing",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Live check on the demo: `noor` no longer sees Portaliq in the app menu, an administrator still does",
+      "status": "pending"
+    }
+  ]
+}

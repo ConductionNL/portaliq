@@ -1,0 +1,56 @@
+{
+  "change": "client-documents-overview",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5097,
+  "feature_branch": "feature/5097/client-documents-overview",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Generic block `nlOwnRecordList`: rows of several named collections in one table, newest",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. mijn-conduction `/documenten` page (nl, en) with the 'Mappen' card ('Alles' current) and the",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "5. Render check in the conduction demo: Documenten as fatima, nl and en.",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "6. The table counts its documents in the line under the heading (`{count}`), and an empty",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "7. A source may name an `amount` field (euros, own column only when a row has one); the",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "8. A placement may set `search: true`: 'Zoek in documenten' above the table narrows the rows",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "9. Each folder opens its own Documenten page: `/documenten/contracten` and",
+      "status": "done"
+    }
+  ]
+}
