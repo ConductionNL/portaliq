@@ -120,6 +120,22 @@ test('hours left are the live balance; without it the opening balance is read', 
 	assert.equal(fallback.figure, '30 hours left of 40')
 })
 
+test('a limit keeps the first cards after the order, so a limit of 1 shows the running card', () => {
+	const ended = { ...running, id: 'p0', periodEnd: '2026-01-01' }
+	const cards = prepaidCards([ended, running], {
+		tr: nl,
+		locale: 'nl',
+		now: NOW,
+		limit: 1,
+	})
+	assert.equal(cards.length, 1)
+	assert.equal(cards[0].key, 'p1')
+	assert.equal(
+		prepaidCards([ended, running], { tr: nl, locale: 'nl', now: NOW }).length,
+		2,
+	)
+})
+
 test('every word the block says is in all four languages', () => {
 	const source = readFileSync(
 		join(ROOT, 'src', 'site', 'widgets', 'nlOwnPrepaidHours', 'prepaidHours.js'),

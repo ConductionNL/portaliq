@@ -269,6 +269,7 @@ function byRunningThenEnd(first, second) {
  * @param {string} [options.locale] The page language.
  * @param {object} [options.fields] Field names, over DEFAULT_FIELDS.
  * @param {Date} [options.now] The moment to judge the state by.
+ * @param {number} [options.limit] How many cards at most, after the order; all without it.
  * @return {Array<object>} The cards.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
  */
@@ -284,4 +285,5 @@ export function prepaidCards(rows, options) {
 		.map((row, index) => card({ row, index }, context))
 		.filter((item) => item !== null)
 		.sort(byRunningThenEnd)
+		.slice(0, options.limit > 0 ? options.limit : undefined)
 }

@@ -94,7 +94,7 @@ export default {
 
 	computed: {
 		/**
-		 * @return {Array<object>} The cards, running first.
+		 * @return {Array<object>} The cards, running first, at most the placement's limit.
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-strip-cards-folder-shows-each-strip-card-with-the-hours-left-req-cdo-007
 		 */
 		cards() {
@@ -102,6 +102,7 @@ export default {
 				tr: this.tr,
 				locale: this.mijn?.locale || this.locale,
 				fields: this.fields || {},
+				limit: this.rowLimit,
 			})
 		},
 
