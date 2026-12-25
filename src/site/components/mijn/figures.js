@@ -481,21 +481,28 @@ const STATE_TONES = ['ok', 'info', 'warn', 'bad']
  */
 export function figureCountsOf(counts) {
 	return (Array.isArray(counts) ? counts : [])
-		.filter(
-			(count) =>
-				typeof count?.field === 'string'
-				&& count.field !== ''
-				&& typeof count?.as === 'string'
-				&& count.as !== ''
-				&& Array.isArray(count?.values)
-				&& count.values.length > 0,
-		)
+		.filter(isWholeCount)
 		.map((count) => ({
 			field: count.field,
 			values: count.values.map(String),
 			as: count.as,
 		}))
 		.slice(0, 3)
+}
+
+/**
+ * Whether a declared count has a field, a name and at least one value.
+ *
+ * @param {object} count The declared count.
+ * @return {boolean} Whether it is whole.
+ */
+function isWholeCount(count) {
+	return (
+		isText(count?.field)
+		&& isText(count?.as)
+		&& Array.isArray(count?.values)
+		&& count.values.length > 0
+	)
 }
 
 /**
@@ -510,26 +517,50 @@ export function figureCountsOf(counts) {
  * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
  */
 export function figureCountedNoteOf(figure, rows) {
-	const template =
-		typeof figure?.noteCounted === 'string' ? figure.noteCounted : ''
+	const template = isText(figure?.noteCounted) ? figure.noteCounted : ''
 	if (template === '' || !Array.isArray(rows)) {
 		return ''
 	}
+	const numbers = countsIn(figure?.counts, rows)
+	let missing = false
+	const note = template.replace(/\{([A-Za-z0-9._-]+)\}/g, (match, name) => {
+		missing = missing || !(numbers[name] > 0)
+		return String(numbers[name] ?? '')
+	})
+	return missing ? '' : note
+}
+
+/**
+ * How many rows each count lets through, by its name.
+ *
+ * @param {Array<object>|undefined} counts The figure's counts from {@link figureCountsOf}.
+ * @param {Array<object>} rows The rows of the figure's source.
+ * @return {object} The numbers by name.
+ */
+function countsIn(counts, rows) {
 	const numbers = {}
-	for (const count of figure?.counts || []) {
+	for (const count of counts || []) {
 		numbers[count.as] = rows.filter((row) =>
 			count.values.includes(String(row?.[count.field] ?? '')),
 		).length
 	}
-	let missing = false
-	const note = template.replace(/\{([A-Za-z0-9._-]+)\}/g, (match, name) => {
-		if (!(numbers[name] > 0)) {
-			missing = true
-			return ''
-		}
-		return String(numbers[name])
-	})
-	return missing ? '' : note
+	return numbers
+}
+
+/**
+ * The note a figure shows: the one filled from its value's row, else its
+ * note with counts, else its plain note (or its empty note).
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{fromRow: string, known: boolean, rows: Array<object>|null}} read The row note, whether the value is known and the rows.
+ * @return {string} The note.
+ */
+function shownNoteOf(figure, { fromRow, known, rows }) {
+	if (fromRow) {
+		return fromRow
+	}
+	const counted = known ? figureCountedNoteOf(figure, rows) : ''
+	return counted || figureNoteOf(figure, known)
 }
 
 /**
@@ -1106,8 +1137,7 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 		now,
 		measured,
 	})
-	const counted = known ? figureCountedNoteOf(figure, read) : ''
-	const note = fromRow || counted || figureNoteOf(figure, known)
+	const note = shownNoteOf(figure, { fromRow, known, rows: read })
 	const shown = { value, known, amount, share: measured.share, locale }
 	return { ...figure, known, note, ...shownWithState(figure, shown) }
 }

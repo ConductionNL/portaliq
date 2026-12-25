@@ -67,6 +67,23 @@ class PortalFigureCounts {
 			return [];
 		}
 
+		$out = array_slice($this->whole(figures: $figures, given: $given), 0, self::MAX_COUNTS);
+		if ($out === []) {
+			return [];
+		}
+
+		return ['counts' => $out];
+	}//end project()
+
+	/**
+	 * The whole counts of a list, in order.
+	 *
+	 * @param PortalOverviewFigures $figures The figures block, which checks identifiers.
+	 * @param list<mixed>           $given   The declared counts.
+	 *
+	 * @return list<array{field: string, values: list<string>, as: string}> The counts.
+	 */
+	private function whole(PortalOverviewFigures $figures, array $given): array {
 		$out = [];
 		foreach ($given as $count) {
 			$one = $this->count(figures: $figures, count: $count);
@@ -75,13 +92,8 @@ class PortalFigureCounts {
 			}
 		}
 
-		$out = array_slice($out, 0, self::MAX_COUNTS);
-		if ($out === []) {
-			return [];
-		}
-
-		return ['counts' => $out];
-	}//end project()
+		return $out;
+	}//end whole()
 
 	/**
 	 * One count, or null when it is not whole.
