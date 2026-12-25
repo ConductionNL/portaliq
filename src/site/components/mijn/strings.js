@@ -14,6 +14,8 @@
 
 export default {
 	nl: {
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -303,6 +305,8 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -582,6 +586,8 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -868,6 +874,8 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',
