@@ -177,6 +177,8 @@
 	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.",
 	"Your notices": "Your notices",
 	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Per kind of notice a switch: does the signed-in person get an e-mail for it.",
+	"Your sign-in": "Your sign-in",
+	"How the signed-in person signs in, whether a second step is on, and a link to manage it.": "How the signed-in person signs in, whether a second step is on, and a link to manage it.",
 	"Next planned maintenance": "Next planned maintenance",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "The next planned maintenance of your own environment in one line: when, what changes and how long it is down.",
 	"People of your own record": "People of your own record",

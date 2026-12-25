@@ -14,6 +14,19 @@
 
 export default {
 	nl: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Je logt in met je Nextcloud-account.',
+		'You sign in with DigiD.': 'Je logt in met DigiD.',
+		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Je logt in via het account van je organisatie.',
+		'Second step': 'Tweede stap',
+		On: 'Aan',
+		Off: 'Uit',
+		Manage: 'Beheer',
+		'This session': 'Deze sessie',
+		'Signed in on {date}': 'Ingelogd op {date}',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -307,6 +320,19 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'You sign in with your Nextcloud account.',
+		'You sign in with DigiD.': 'You sign in with DigiD.',
+		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
+		"You sign in through your organisation's account.":
+			"You sign in through your organisation's account.",
+		'Second step': 'Second step',
+		On: 'On',
+		Off: 'Off',
+		Manage: 'Manage',
+		'This session': 'This session',
+		'Signed in on {date}': 'Signed in on {date}',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -590,6 +616,19 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Vous vous connectez avec votre compte Nextcloud.',
+		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
+		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
+		"You sign in through your organisation's account.":
+			'Vous vous connectez via le compte de votre organisation.',
+		'Second step': 'Deuxième étape',
+		On: 'Activée',
+		Off: 'Désactivée',
+		Manage: 'Gérer',
+		'This session': 'Cette session',
+		'Signed in on {date}': 'Connecté le {date}',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
@@ -880,6 +919,19 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtAccount Beveiliging: nlOwnSecurity
+		'You sign in with your Nextcloud account.':
+			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
+		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
+		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
+		"You sign in through your organisation's account.":
+			'Sie melden sich über das Konto Ihrer Organisation an.',
+		'Second step': 'Zweiter Schritt',
+		On: 'Aktiv',
+		Off: 'Inaktiv',
+		Manage: 'Verwalten',
+		'This session': 'Diese Sitzung',
+		'Signed in on {date}': 'Angemeldet am {date}',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
