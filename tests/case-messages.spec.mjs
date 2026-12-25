@@ -23,14 +23,18 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	askBlockForRow,
 	askBlockOf,
+	askFormFor,
 	conversationMoment,
+	helpForRecord,
 	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
 	senderOf,
+	withRecordHelp,
 	writerOf,
 } from '../src/site/components/mijn/caseMessages.js'
 import { mijnTranslator } from '../src/site/components/mijn/translator.js'
+import { actionFormIn } from '../src/site/lib/actionForm.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
@@ -177,6 +181,90 @@ test('the ask cta carries the messages block reply form words', () => {
 		form,
 	)
 	assert.equal('form' in askBlockOf({ askAction: 'replyToRequest' }, nl), false)
+})
+
+test('a reply help line names a field of the open record, or falls back', () => {
+	const help =
+		'Je antwoord gaat naar {handlerName}. Iedereen met de rol Beheerder leest mee.'
+	const fallback =
+		'Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.'
+	assert.equal(
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: ' Joris ' }),
+		'Je antwoord gaat naar Joris. Iedereen met de rol Beheerder leest mee.',
+	)
+	assert.equal(
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: '' }),
+		fallback,
+	)
+	assert.equal(
+		helpForRecord({ help, fallbackHelp: fallback }, { handlerName: ['Joris'] }),
+		fallback,
+	)
+	assert.equal(helpForRecord({ help, fallbackHelp: fallback }, null), fallback)
+	assert.equal(
+		helpForRecord({ help }, {}),
+		'',
+		'no fallback: no line, never the token',
+	)
+	assert.equal(
+		helpForRecord({ help: 'Nummer {reference}' }, { reference: 418 }),
+		'Nummer 418',
+	)
+	assert.equal(
+		helpForRecord({ help: 'Geen veld', fallbackHelp: 'x' }, null),
+		'Geen veld',
+	)
+	assert.equal(
+		helpForRecord({ help: '{ niet een veld }', fallbackHelp: 'x' }, null),
+		'{ niet een veld }',
+	)
+})
+
+test('the ask cta fills the reply form help from the picked row', () => {
+	const form = actionFormIn(
+		{
+			fields: {
+				description: {
+					placeholder: 'Schrijf je antwoord.',
+					help: 'Je antwoord gaat naar {handlerName}.',
+					helps: { en: 'Your reply goes to {handlerName}.' },
+					fallbackHelp: 'Je antwoord gaat naar je behandelaar.',
+					fallbackHelps: { en: 'Your reply goes to your handler.' },
+				},
+			},
+		},
+		'en',
+	)
+	assert.equal(
+		form.fields.description.fallbackHelp,
+		'Your reply goes to your handler.',
+	)
+	const block = { askAction: 'replyToRequest', askForm: form }
+	assert.deepEqual(
+		withRecordHelp(askBlockForRow(block, nl, 'T-1'), { handlerName: 'Joris' })
+			.form.fields.description,
+		{ placeholder: 'Schrijf je antwoord.', help: 'Your reply goes to Joris.' },
+	)
+	assert.equal(
+		withRecordHelp(askBlockOf(block, nl), { handlerName: null }).form.fields
+			.description.help,
+		'Your reply goes to your handler.',
+	)
+	const bare = askFormFor(
+		{ fields: { description: { help: 'Naar {handlerName}.' } } },
+		{},
+	)
+	assert.deepEqual(
+		bare.fields.description,
+		{},
+		'no record word and no fallback: no help',
+	)
+	assert.equal(askFormFor(null, {}), null)
+	assert.equal(
+		block.askForm.fields.description.help,
+		'Your reply goes to {handlerName}.',
+		'the block is not changed',
+	)
 })
 
 test('on a list page the ask button follows the picked row, and waits for one', () => {

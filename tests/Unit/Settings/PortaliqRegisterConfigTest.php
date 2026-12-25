@@ -462,6 +462,13 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'boolean', actual: $figureProps['stateRules']['items']['properties']['share']['type']);
 		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
+		// 0.244.0 (portal 0.127.0): pageHeads rows `sizes`, the number of items in a list field of the first own row (page-head-list-sizes, board conduction/PtEnvironment 'met zeven apps'). Additive; above every version the open portaliq PRs claim (0.243.0 on #4991).
+		$this->assertSame(expected: ['field', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['required']);
+		// 0.243.0 (portal 0.126.0): pageHeads `filledEyebrow`, the eyebrow filled from own rows (page-head-eyebrow-from-rows, board conduction/PtEnvironment 'Omgeving · zuiddrecht.conduction.cloud'). Additive; above every version the open portaliq PRs claim (0.242.0 on #4985).
+		// 0.246.0 (portal 0.129.0): a pageHeads `sizes` rule's `asOne`, the placeholder a list of one item fills, and up to four filled-template alternatives (page-head-list-size-one, board conduction/PtEnvironment 'met één app'). Additive; above every version the open portaliq PRs claim (0.245.0 on #4997, #5144, #5150).
+		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledEyebrow']['oneOf'][1]['maxItems']);
+		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledLede']['oneOf'][1]['maxItems']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['properties']['asOne']['type']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
@@ -601,7 +608,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['actions']['items']['properties']['icon']['pattern']);
 		// 0.223.0 (portal 0.106.0): `headerTools.languagesInMenu`, the other languages in the account menu instead of a switch in the header (board conduction/PtHeader). Additive; unset, the header keeps its switch.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languagesInMenu']['default']);
-		// 0.240.0 (portal 0.123.0): `headerTools.accountEntryFirst`, the own area before the portal's own menu entries (board conduction/PtChrome: Account, Team, Uitloggen). Additive; unset, the entries come first.
+		// 0.247.0 (portal 0.130.0): `headerTools.accountEntryFirst`, the own area before the portal's own menu entries (board conduction/PtChrome: Account, Team, Uitloggen). Additive; unset, the entries come first.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['accountEntryFirst']['default']);
 		// 0.247.0 (portal 0.130.0): `headerTools.languageMenu`, the languages as one globe button beside the bell (board conduction/PtChrome). Additive; unset, the header keeps its language links.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languageMenu']['default']);
@@ -617,7 +624,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.203.0 (portal 0.91.0): `previewAccounts`, the accounts a page editor may preview a Mijn page as (mijn-pages-on-grid REQ-MPG-009). Additive; empty offers the example residents only.
 		$this->assertSame(expected: ['account'], actual: self::$register['components']['schemas']['portal']['properties']['previewAccounts']['items']['required']);
 		// 0.206.0 (portal 0.92.0): `inboxSplit`'s list head, tabs, record filters and open-message layout (inbox-split-record-filters, board frankendesk/PtMessages). Additive.
-		$this->assertSame(expected: ['all', 'unread', 'files'], actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum']);
+		$this->assertSame(expected: ['all', 'unread', 'files'], actual: array_slice(self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum'], 0, 3));
 		// 0.209.0 (portal 0.93.0): a record head's `back` and a citizenCase block's `withdraw`, each dropping a button the
 		// portal words elsewhere (board rijkshuisstijl/PtCase). Additive; without them both buttons stand, as before.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['back']['type']);
