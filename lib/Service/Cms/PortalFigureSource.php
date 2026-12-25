@@ -86,20 +86,36 @@ class PortalFigureSource {
 			return null;
 		}
 
-		$app        = $this->figures->identifier(value: ($source['app'] ?? ''));
-		$collection = $this->figures->identifier(value: ($source['collection'] ?? ''));
-		if ($app === '' || $collection === '') {
+		$target = $this->target(source: $source);
+		if ($target === []) {
 			return null;
 		}
 
-		$out   = ['app' => $app, 'collection' => $collection, ...$this->fieldPart(source: $source)];
-		$where = $this->where(source: $source);
-		if ($where !== []) {
-			$out['where'] = $where;
+		$out = [...$target, ...$this->fieldPart(source: $source), 'where' => $this->where(source: $source)];
+		if ($out['where'] === []) {
+			unset($out['where']);
 		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * A source's app and collection, or [] when either is missing.
+	 *
+	 * @param array<mixed> $source The figure's `source`.
+	 *
+	 * @return array<string, string>
+	 */
+	private function target(array $source): array {
+		$app        = $this->figures->identifier(value: ($source['app'] ?? ''));
+		$collection = $this->figures->identifier(value: ($source['collection'] ?? ''));
+
+		if ($app === '' || $collection === '') {
+			return [];
+		}
+
+		return ['app' => $app, 'collection' => $collection];
+	}//end target()
 
 	/**
 	 * A source's field, with its fold and format, or [] without a field.
