@@ -1,0 +1,31 @@
+{
+  "change": "resident-menu-only-declared",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5133,
+  "feature_branch": "feature/5133/resident-menu-only-declared",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "T01 `PortalResidentMenu` projects `onlyDeclared` (only `true`); register schema documents it.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "T02 `laidOut` leaves unplaced items out when `onlyDeclared`; App passes it.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "T03 mijn-conduction and mijn-commonground set it.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "T04 Render the signed-in header menu of both portals after the release: one row, no app tab.",
+      "status": "pending"
+    }
+  ]
+}

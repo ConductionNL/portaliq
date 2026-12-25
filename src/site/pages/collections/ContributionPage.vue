@@ -70,7 +70,9 @@
 				data-testid="site-account-head-actions">
 				<button
 					v-for="button in listHeadButtons"
-					:key="(button.action || button.route) + button.label"
+					:key="
+						(button.action || button.route || button.href) + button.label
+					"
 					type="button"
 					class="utrecht-button"
 					:class="[
@@ -1376,6 +1378,7 @@ import {
 	rowIdOf,
 } from '../../components/collections/cells.js'
 import { blockEmptyText } from '../../components/collections/emptyState.js'
+import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1567,6 +1570,7 @@ export default {
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
+		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2581,14 +2585,19 @@ export default {
 
 		/**
 		 * A head button this page draws: one with a call to action opens it,
-		 * one with only a route opens that page of the site, as the shell's
-		 * head buttons do.
+		 * one with only a route opens that page of the site, one with an
+		 * address from the visitor's own row opens it in a new tab, as the
+		 * shell's head buttons do.
 		 *
 		 * @param {{action?: string, route?: string}} button The head button.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		pressListHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openFromAction(button.action)
 				return
@@ -2738,8 +2747,12 @@ export default {
 		 */
 		displayComponent(display) {
 			return (
-				{ rows: 'DateRows', bars: 'GradeBars', chips: 'MarkChips' }[display]
-				|| null
+				{
+					rows: 'DateRows',
+					bars: 'GradeBars',
+					chips: 'MarkChips',
+					availability: 'AvailabilityDays',
+				}[display] || null
 			)
 		},
 
@@ -3370,7 +3383,11 @@ export default {
 			// the count is said once (board conduction/PtTickets).
 			// The foot line's total stands for the collection's own sums, so a
 			// total is said once (board commonground/PtInvoices).
-			const summed = withoutSumsTheFootSays(shown, item.block.foot)
+			const footed = withoutSumsTheFootSays(shown, item.block.foot)
+			// A block's own lead stands for the collection's (board
+			// conduction/PtHome "Open tickets").
+			const own = blockLead(item.block, this.locale)
+			const summed = own ? { ...footed, lead: own } : footed
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
 				const { lead, ...rest } = summed
 				return rest

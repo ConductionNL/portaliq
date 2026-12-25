@@ -185,6 +185,23 @@ the colour is never the only signal. Without `rows` the block MUST draw as befor
   `display: tiles` and rows titled by the service, the check's text under it and the state as status
 - **WHEN** Sanne opens `/mijn`
 - **THEN** she sees one tile per service with its state, not a table with column headers
+### Requirement: A collection table on the overview may draw a line under its first cell
+
+A `collection` block of the declared overview drawn as a `table` MAY carry `rows` with
+`subtitleTemplate` (and `subtitleTemplates` per stored status), as a blockLayout table does. The
+table MUST then draw that line under each row's first cell (board conduction/PtHome "Open tickets":
+"T-2026-0871 · OpenCatalogi" under the subject). The projector MUST keep only those two keys for a
+table; the other `rows` keys belong to a list or tiles and MUST be dropped. Without a line the
+table MUST draw as before.
+
+#### Scenario: Each open ticket names its number and app on the home page
+
+- **GIVEN** mijn-conduction's overview declares pipelinq's `clientRequests` as a table with
+  `rows.subtitleTemplate` "{reference} · {category}"
+- **WHEN** Fatima opens `/mijn`
+- **THEN** each row of "Open tickets" shows the ticket number and app under its subject, as on the
+  tickets page
+
 ### Requirement: A collection block on the overview may keep only the rows it names
 
 A `collection` block of the declared overview MAY carry `where: {field, in}`. The block MUST then

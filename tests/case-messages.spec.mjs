@@ -30,6 +30,7 @@ import {
 	initialsOf,
 	messagesInOrder,
 	newestMessagesFirst,
+	organisationOf,
 	senderOf,
 	withRecordHelp,
 	writerOf,
@@ -622,4 +623,12 @@ test('a message names the files it came with as chips under its text (board cond
 			'the chip stands under the text',
 		)
 	}
+})
+
+test('a staff post without an organisation of its own reads the block\'s staff words', () => {
+	const block = { staffOrganisation: 'Conduction support' }
+	assert.equal(organisationOf({ fromResident: false, senderName: 'Jules' }, block), 'Conduction support')
+	assert.equal(organisationOf({ fromResident: false, senderOrganisation: 'Gemeente Zuiddrecht' }, block), 'Gemeente Zuiddrecht')
+	assert.equal(organisationOf({ fromResident: true, senderName: 'Fatima' }, block), '')
+	assert.equal(organisationOf({ fromResident: false }, null), '')
 })

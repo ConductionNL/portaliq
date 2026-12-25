@@ -11,7 +11,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
+import {
+	asideNotesFor,
+	blockNoteFor,
+} from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 function site(name) {
@@ -32,17 +35,26 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 	test(`${name} puts access details and back-ups beside the environment`, () => {
 		const own = site(name).blockNotes
 		for (const locale of ['nl', 'en']) {
-			const notes = asideNotesFor(own, where, locale)
+			const notes = asideNotesFor(own, where, locale).filter(
+				(note) => note.display !== 'widget',
+			)
 			assert.deepEqual(
 				notes.map((note) => note.title),
 				[
 					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
 					'Back-ups',
+					...(name === 'mijn-conduction'
+						? [
+								locale === 'nl'
+									? 'Laatste wijzigingen'
+									: 'Latest changes',
+							]
+						: []),
 				],
 			)
 			for (const note of notes) {
-				assert.doesNotMatch(note.text, /—/)
-				assert.doesNotMatch(note.text, /\b(u|uw)\b/i)
+				assert.doesNotMatch(note.text ?? '', /—/)
+				assert.doesNotMatch(note.text ?? '', /\b(u|uw)\b/i)
 			}
 		}
 		const creds = own.find(
@@ -55,6 +67,46 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		assert.equal(creds.translations.en.label, 'View your access details')
 	})
 }
+
+test('mijn-conduction puts the maintenance window above the access details (board conduction/PtEnvironment "Onderhoudsvenster")', () => {
+	const own = site('mijn-conduction').blockNotes
+	for (const locale of ['nl', 'en']) {
+		const [first, second] = asideNotesFor(own, where, locale)
+		assert.equal(first.display, 'widget')
+		const widget = first.widget
+		assert.equal(widget.widgetKey, 'nlOwnMaintenance')
+		assert.equal(widget.props.collection, 'clientMaintenance')
+		assert.equal(widget.props.display, 'card')
+		assert.equal(widget.props.mark, 'hex')
+		assert.equal(widget.props.label, 'Maintenance window')
+		assert.deepEqual(
+			widget.props.actions.map((action) => action.href),
+			['/mijn/stackiq/clientMaintenance', '/onderhoud-verplaatsen'],
+		)
+		assert.equal(
+			second.title,
+			locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
+		)
+	}
+})
+
+test('mijn-conduction draws the back-up runs and the latest changes beside the environment (board conduction/PtEnvironment)', () => {
+	const notes = asideNotesFor(site('mijn-conduction').blockNotes, where, 'nl')
+	const widgetsOf = (title) =>
+		notes
+			.find((note) => note.title === title)
+			.widgets.map((widget) => [
+				widget.widgetKey,
+				widget.props.app,
+				widget.props.collection,
+			])
+	assert.deepEqual(widgetsOf('Back-ups'), [
+		['nlOwnBackups', 'stackiq', 'clientEnvironmentBackups'],
+	])
+	assert.deepEqual(widgetsOf('Laatste wijzigingen'), [
+		['nlOwnChanges', 'stackiq', 'clientEnvironmentEvents'],
+	])
+})
 
 test('mijn-conduction heads the environment page with its organisation', () => {
 	const head = site('mijn-conduction').pageHeads['stackiq:clientEnvironments']
@@ -117,21 +169,36 @@ test('Mijn commonground.nu words the stored hosting location in the page languag
 test('mijn-conduction puts storage and users under the environment (board conduction/PtEnvironment)', () => {
 	const own = site('mijn-conduction').blockNotes
 	for (const locale of ['nl', 'en']) {
-		const note = blockNoteFor(own, { app: 'stackiq', collection: 'clientEnvironments', type: 'detail' }, locale)
+		const note = blockNoteFor(
+			own,
+			{ app: 'stackiq', collection: 'clientEnvironments', type: 'detail' },
+			locale,
+		)
 		assert.ok(note)
-		assert.equal(note.title, locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users')
+		assert.equal(
+			note.title,
+			locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users',
+		)
 		assert.doesNotMatch(note.text, /—/)
 		assert.equal(note.widgets.length, 1)
 		assert.equal(note.widgets[0].widgetKey, 'nlOwnUsage')
 		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
 	}
 	// The side column keeps only its own notes.
-	assert.equal(asideNotesFor(own, where, 'nl').some((note) => note.title === 'Opslag en gebruikers'), false)
+	assert.equal(
+		asideNotesFor(own, where, 'nl').some(
+			(note) => note.title === 'Opslag en gebruikers',
+		),
+		false,
+	)
 })
 
 test('the contribution page draws the widgets of a note under a block', () => {
 	const page = readFileSync(
-		new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url),
+		new URL(
+			'../src/site/pages/collections/ContributionPage.vue',
+			import.meta.url,
+		),
 		'utf8',
 	)
 	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)

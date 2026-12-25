@@ -76,7 +76,13 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:accountEntryFirst="headerTools.accountEntryFirst === true"
 						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
+						:organisations="switchOrganisations"
+						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -87,6 +93,7 @@
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
@@ -316,7 +323,13 @@
 						:signOutLabel="signOutLabel"
 						:actions="headerTools.actions"
 						:accountMenu="headerTools.accountMenu"
+						:accountEntryFirst="headerTools.accountEntryFirst === true"
 						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
+						:organisations="switchOrganisations"
+						:organisationLabel="organisationLabel"
 						:menuItems="headerTools.menuItems || []"
 						:signIn="headerTools.signIn || ''"
 						:accountMenuLabel="accountMenuLabel"
@@ -327,6 +340,7 @@
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 				</template>
 				<div
@@ -560,6 +574,10 @@ export default {
 		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
 		/** The language switch's accessible name. */
 		languageLabel: { type: String, default: 'Taal' },
+		/** The person's organisations (`{clientId, organisationName, active}`) for the account menu's switch; fewer than two draws none. */
+		organisations: { type: Array, default: () => [] },
+		/** The organisation switch's accessible name. */
+		organisationLabel: { type: String, default: 'Organisatie' },
 		/**
 		 * The utility bar's line, as text or per language (`{nl, en}`); empty
 		 * draws no utility bar (header-utility-bar).
@@ -625,7 +643,7 @@ export default {
 		hrefFor: { type: Function, default: (route) => route },
 	},
 
-	emits: ['navigate', 'signout', 'search'],
+	emits: ['navigate', 'signout', 'search', 'chooseOrganisation'],
 
 	data() {
 		return { menuOpen: false }
@@ -790,13 +808,42 @@ export default {
 
 		/**
 		 * Whether the header draws the language switch: two or more languages,
-		 * unless the account menu lists them.
+		 * unless the account menu or the globe button beside the bell lists them.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
 		 */
 		headerShowsLanguages() {
-			return this.languageEntries.length > 1 && !this.languagesInMenu
+			return (
+				this.languageEntries.length > 1
+				&& !this.languagesInMenu
+				&& this.headerTools.languageMenu !== true
+			)
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch, when the
+		 * portal asks for it (headerTools.organisationSwitch); none otherwise.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		switchOrganisations() {
+			return this.headerTools.organisationSwitch === true
+				? this.organisations
+				: []
+		},
+
+		/**
+		 * The portal's languages for the globe button beside the bell, when
+		 * the portal asks for it (headerTools.languageMenu, board
+		 * conduction/PtChrome); none otherwise.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+		 */
+		languageMenuEntries() {
+			return this.headerTools.languageMenu === true ? this.languageEntries : []
 		},
 
 		/**

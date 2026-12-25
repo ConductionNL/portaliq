@@ -620,6 +620,38 @@ export default {
 	font-weight: 700;
 }
 
+/* On a phone the side menu is a row of tabs that scrolls sideways (boards
+   conduction/PtTeamPhone, PtDocumentsPhone and PtAccountPhone): one line,
+   no wrapping, and the bar of the current page moves under it. 48rem is
+   where the widget grid puts the menu above the content. */
+@media (max-width: 48rem) {
+	.nl-link-list--side {
+		padding: 0.375rem;
+	}
+
+	.nl-link-list--side .utrecht-link-list {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__item {
+		flex: none;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link {
+		min-block-size: 2.25rem;
+		font-size: 0.875rem;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		border-radius: 0.375rem;
+		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
+}
+
 .nl-link-list--inverse .utrecht-link-list__description {
 	color: inherit;
 }

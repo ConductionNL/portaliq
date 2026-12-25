@@ -7,3 +7,4 @@
 - [x] 1.4b Head buttons: `hostField` in `PortalHeadButtons`, `pageHead.js` (`headHostHref`, bare hosts only), `AccountArea` opens it in a new tab; schema `hostField`; mijn-conduction "Open de omgeving".
 - [x] 1.5 Tests: tests/page-heads.spec.mjs, PortalPageHeadsTest, PortalHeadButtonsTest.
 - [ ] 1.6 Render check: mijn-conduction Je omgeving at 1440 and 390, signed in.
+- [x] 1.7 `hostField` also accepts `https://` addresses (no credentials, other schemes refused); ContributionPage draws the button (`hostHeadButtons` in `pageHead.js`).
