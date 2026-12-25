@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * Malformed claim mappings and odd values give no claim instead of noise.
  *
  * @covers \OCA\Portaliq\Service\Identity\ObjectAccountFields
+ * @uses \OCA\Portaliq\Service\Identity\ObjectPathText
  */
 class ObjectAccountFieldsEdgesTest extends TestCase {
 
