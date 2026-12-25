@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-idle-window-must-warn-refresh-and-sign-out-req-srp-005
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	devLogin,
