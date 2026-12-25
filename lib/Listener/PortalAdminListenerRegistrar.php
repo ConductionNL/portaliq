@@ -73,6 +73,6 @@ final class PortalAdminListenerRegistrar {
 		$bind->listen(events: $portalAdminEvents, listener: PortalAdminListener::class);
 
 		// A submission's proof fields never change after the write (submission-row-actions).
-		$context->registerEventListener(ObjectUpdatingEvent::class, SubmissionWriteGuardListener::class);
+		$bind->listen(events: [ObjectUpdatingEvent::class], listener: SubmissionWriteGuardListener::class, registers: ListenerBinding::OWN_REGISTER);
 	}//end register()
 }//end class

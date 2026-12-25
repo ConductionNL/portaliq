@@ -54,15 +54,16 @@ final class CmsWriteGuardListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$bind = new ListenerBinding(context: $context);
 		$this->registerIdentityGuards(bind: $bind);
-		$this->registerPageGuards(context: $context);
+		$this->registerPageGuards(bind: $bind);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
 		$bind->listen(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
 			listener: NoticeWriteGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
 		);
 
-		$this->registerPublicationReportGuard(context: $context);
+		$this->registerPublicationReportGuard(bind: $bind);
 	}//end register()
 
 	/**
@@ -78,17 +79,33 @@ final class CmsWriteGuardListenerRegistrar {
 	private function registerIdentityGuards(ListenerBinding $bind): void {
 		// A portal's logo, favicon and hero image: its own media only, and a
 		// favicon that is a PNG, SVG or ICO (portal-identity-from-the-admin).
-		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalImagesGuardListener::class);
+		$bind->listen(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: PortalImagesGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
+		);
 
 		// A portal's organisation type: a concept of the TOOI scheme, its label
 		// stored beside it (portal-identity-from-the-admin REQ-PIA-003).
-		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalOrganisationTypeListener::class);
+		$bind->listen(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: PortalOrganisationTypeListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
+		);
 
 		// A glossary term relates only to terms of its own portal (portal-cms-content-model).
-		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: GlossaryRelationGuardListener::class);
+		$bind->listen(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: GlossaryRelationGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
+		);
 
 		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
-		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: BindingDestinationGuardListener::class);
+		$bind->listen(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: BindingDestinationGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
+		);
 	}//end registerIdentityGuards()
 
 	/**
@@ -96,16 +113,19 @@ final class CmsWriteGuardListenerRegistrar {
 	 * a portal that exists (portal-cms-admin-ui): both guards check every
 	 * create and update.
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * @param ListenerBinding $bind Registers on the context.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
 	 */
-	private function registerPageGuards(IRegistrationContext $context): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PageRouteGuardListener::class);
-			$context->registerEventListener($event, PagePortalGuardListener::class);
+	private function registerPageGuards(ListenerBinding $bind): void {
+		foreach ([PageRouteGuardListener::class, PagePortalGuardListener::class] as $listener) {
+			$bind->listen(
+				events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+				listener: $listener,
+				registers: ListenerBinding::OWN_REGISTER,
+			);
 		}
 	}//end registerPageGuards()
 
@@ -114,15 +134,17 @@ final class CmsWriteGuardListenerRegistrar {
 	 * (publication-error-reports-and-withheld-notices REQ-PER-001): the guard
 	 * checks every portal create and update.
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * @param ListenerBinding $bind Registers on the context.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 	 */
-	private function registerPublicationReportGuard(IRegistrationContext $context): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PortalReportOwnerGuardListener::class);
-		}
+	private function registerPublicationReportGuard(ListenerBinding $bind): void {
+		$bind->listen(
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: PortalReportOwnerGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
+		);
 	}//end registerPublicationReportGuard()
 }//end class
