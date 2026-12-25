@@ -207,6 +207,8 @@
 		"headerTools": {
 			"accountMenu": true,
 			"accountEntryFirst": true,
+			"languageMenu": true,
+			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{
@@ -4603,6 +4605,20 @@
 									"suffix": "dagen na de factuurdatum"
 								},
 								{
+									"field": "deliveryMethod",
+									"label": "Factuur",
+									"valueLabels": {
+										"email": "Pdf per e-mail",
+										"peppol": "E-factuur (UBL) via Peppol",
+										"post": "Per post",
+										"none": "Alleen in dit portaal"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Naar"
+								},
+								{
 									"field": "purchaseOrderNumber",
 									"label": "Inkoopnummer",
 									"from": {
@@ -4964,6 +4980,20 @@
 									"field": "paymentTermDays",
 									"label": "Term",
 									"suffix": "days after the invoice date"
+								},
+								{
+									"field": "deliveryMethod",
+									"label": "Invoice",
+									"valueLabels": {
+										"email": "PDF by e-mail",
+										"peppol": "E-invoice (UBL) through Peppol",
+										"post": "By post",
+										"none": "In this portal only"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Sent to"
 								},
 								{
 									"field": "purchaseOrderNumber",
