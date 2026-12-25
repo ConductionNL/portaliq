@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * @spec openspec/changes/table-rows-as-board/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-stand-out-in-bold
  * @spec openspec/changes/table-rows-as-board/specs/portal-contribution-contract/spec.md#requirement-a-set-may-give-a-tables-head-row-its-own-ground
  */
+
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'

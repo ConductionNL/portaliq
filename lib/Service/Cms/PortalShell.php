@@ -35,6 +35,29 @@ use stdClass;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class PortalShell {
+	/**
+	 * The overview shell's parts the shell passes on unchanged, in the order the site reads them:
+	 * the greeting's buttons, organisation and counted sentence (greeting-actions-from-the-portal);
+	 * the company's facts card (example-site-mijn-kvk T03); the facts the company checks and the side
+	 * column's blocks (overview-facts-check-and-aside, board kvk/PtHome); the portal's notes under an
+	 * app's block and their layout; the portal's own overview on /mijn (portal-declared-overview); and
+	 * the head over an open record (status badge, meta line, intro).
+	 *
+	 * @var list<string>
+	 */
+	private const OVERVIEW_KEYS = [
+		'greetingActions',
+		'greetingOrganisation',
+		'greetingCounts',
+		'organisationCard',
+		'factsCheck',
+		'overviewAside',
+		'blockNotes',
+		'blockLayout',
+		'overview',
+		'recordHeads',
+	];
+
 
 	/**
 	 * The header shapes a portal may choose. The first is the default.
@@ -137,30 +160,16 @@ class PortalShell {
 	 * @return array<string, mixed>
 	 */
 	private function overviewPart(array $overview, array $portal): array {
-		return [
-			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
-			'detailsCards' => $overview['detailsCards'],
-			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
-			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
-			// The buttons beside that greeting (greeting-actions-from-the-portal).
-			'greetingActions' => $overview['greetingActions'],
-			'greetingOrganisation' => $overview['greetingOrganisation'],
-			// The counted sentence after that line, counted by the site over the overview's cases.
-			'greetingCounts' => $overview['greetingCounts'],
-			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
-			'organisationCard' => $overview['organisationCard'],
-			// The facts the company checks, each with its change link, and the side column's own blocks
-			// (overview-facts-check-and-aside, board kvk/PtHome).
-			'factsCheck' => $overview['factsCheck'],
-			'overviewAside' => $overview['overviewAside'],
-			// The portal's own notes under a block an app contributes (an offer, a contract).
-			'blockNotes' => $overview['blockNotes'],
-			'blockLayout' => $overview['blockLayout'],
-			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
-			'overview' => $overview['overview'],
-			// The portal's own head over an open record: status badge, meta line, intro.
-			'recordHeads' => $overview['recordHeads'],
-		];
+		$passed = array_map(static fn (string $key): mixed => $overview[$key], self::OVERVIEW_KEYS);
+		return array_merge(
+			[
+				// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
+				'detailsCards'  => $overview['detailsCards'],
+				// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
+				'detailsRecord' => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
+			],
+			array_combine(self::OVERVIEW_KEYS, $passed)
+		);
 	}//end overviewPart()
 
 	/**
@@ -415,7 +424,7 @@ class PortalShell {
 		foreach ($known as $region => $widgets) {
 			$served[$region] = [];
 			foreach ($widgets as $index => $widget) {
-				$served[$region][] = $this->servedWidget(widget: (array)$widget, region: (string)$region, index: (int)$index);
+				$served[$region][] = $this->servedWidget(widget: (array)$widget, place: ['region' => (string)$region, 'index' => (int)$index]);
 			}
 		}
 
@@ -425,31 +434,40 @@ class PortalShell {
 	/**
 	 * One region widget as served: its grid cell and its props without style and class.
 	 *
-	 * @param array<string, mixed> $widget The stored widget.
-	 * @param string               $region The region it sits in.
-	 * @param int                  $index  Its place in the region.
+	 * @param array<string, mixed>              $widget The stored widget.
+	 * @param array{region: string, index: int} $place  The region it sits in and its place there.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function servedWidget(array $widget, string $region, int $index): array {
+	private function servedWidget(array $widget, array $place): array {
+		return [
+			'id'         => $this->text(value: ($widget['id'] ?? $place['region'].'-'.$place['index'])),
+			'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
+			'slot'       => $place['region'],
+			'gridX'      => (int)($widget['gridX'] ?? 0),
+			'gridY'      => (int)($widget['gridY'] ?? $place['index']),
+			'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
+			'gridHeight' => (int)($widget['gridHeight'] ?? 1),
+			'props'      => $this->servedProps(widget: $widget),
+		];
+	}//end servedWidget()
+
+	/**
+	 * A stored widget's props without style and class.
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function servedProps(array $widget): array {
 		$props = ($widget['props'] ?? []);
 		if (is_array($props) === false) {
-			$props = [];
+			return [];
 		}
 
 		unset($props['style'], $props['class']);
-
-		return [
-			'id'         => $this->text(value: ($widget['id'] ?? $region.'-'.$index)),
-			'widgetKey'  => $this->text(value: ($widget['widgetKey'] ?? '')),
-			'slot'       => $region,
-			'gridX'      => (int)($widget['gridX'] ?? 0),
-			'gridY'      => (int)($widget['gridY'] ?? $index),
-			'gridWidth'  => (int)($widget['gridWidth'] ?? 12),
-			'gridHeight' => (int)($widget['gridHeight'] ?? 1),
-			'props'      => $props,
-		];
-	}//end servedWidget()
+		return $props;
+	}//end servedProps()
 
 	/**
 	 * The portal's regions for the JSON response: an empty map stays `{}`.

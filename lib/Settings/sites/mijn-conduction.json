@@ -151,6 +151,16 @@
 						]
 					}
 				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving · {organisationName}",
+				"lede": "Sleutels en wachtwoorden die Conduction aan jou geeft. Je bekijkt elk gegeven één keer, hier, en nooit via mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment · {organisationName}",
+						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
+					}
+				}
 			}
 		},
 		"inboxSplit": {
@@ -195,13 +205,32 @@
 				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
 				"actions": [
 					{
+						"label": "Stuur je eerste bericht",
+						"labels": {
+							"en": "Send your first message"
+						},
+						"route": "/bericht",
+						"primary": true
+					},
+					{
 						"label": "Naar je tickets",
 						"labels": {
 							"en": "Go to your tickets"
 						},
 						"route": "/mijn/pipelinq/organisationRequests"
 					}
-				]
+				],
+				"aside": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Wie leest je bericht",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"note": "Je team leest je bericht op werkdagen tussen 8:30 en 17:30.",
+						"empty": "Je team staat hier zodra we het voor je hebben samengesteld."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -1609,6 +1638,10 @@
 				"askLabels": {
 					"en": "Your reply"
 				},
+				"staffOrganisation": "Conduction support",
+				"staffOrganisations": {
+					"en": "Conduction support"
+				},
 				"askForm": {
 					"fields": {
 						"description": {
@@ -2335,6 +2368,40 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Maintenance window",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"mark": "hex",
+							"actions": [
+								{
+									"label": "Lees het draaiboek",
+									"labels": {
+										"en": "Read the runbook"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verzet",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
@@ -2369,6 +2436,51 @@
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en slaat het op in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat Conduction ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and keep it in your own password vault. After that it is gone from here.\nWhat Conduction sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van je omgeving. Conduction heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via je eigen inlogdienst.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when your environment started. Conduction never had that password and cannot see it. Lost it? Recover it through your own sign-in service."
 					}
 				}
 			},
@@ -3660,7 +3772,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 5,
 						"props": {
 							"heading": "Instellingen",
 							"display": "side",
@@ -3676,6 +3788,10 @@
 								{
 									"label": "Taal en weergave",
 									"href": "#mc-account-language"
+								},
+								{
+									"label": "Beveiliging",
+									"href": "#mc-account-security"
 								},
 								{
 									"label": "Team",
@@ -3721,6 +3837,17 @@
 								"en": "Het portaal in het Engels"
 							}
 						}
+					},
+					{
+						"id": "mc-account-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Beveiliging"
+						}
 					}
 				]
 			}
@@ -3765,7 +3892,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 3,
-						"gridHeight": 4,
+						"gridHeight": 5,
 						"props": {
 							"heading": "Settings",
 							"display": "side",
@@ -3781,6 +3908,10 @@
 								{
 									"label": "Language and display",
 									"href": "#mc-account-language"
+								},
+								{
+									"label": "Security",
+									"href": "#mc-account-en-security"
 								},
 								{
 									"label": "Team",
@@ -3825,6 +3956,17 @@
 								"nl": "The portal in Dutch",
 								"en": "The portal in English"
 							}
+						}
+					},
+					{
+						"id": "mc-account-en-security",
+						"widgetKey": "nlOwnSecurity",
+						"gridX": 3,
+						"gridY": 10,
+						"gridWidth": 9,
+						"gridHeight": 2,
+						"props": {
+							"label": "Security"
 						}
 					}
 				]
@@ -5151,6 +5293,124 @@
 								"signIn": "Log in to ask for maintenance to be moved.",
 								"missing": "You cannot ask for a move from the portal right now. Mail info@conduction.nl and we sort it out.",
 								"sent": "Your request is a ticket now. We agree a new date with you in that ticket.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "Een bericht aan je team",
+			"summary": "Stuur je team bij Conduction een bericht. Je bericht wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Stuur je team een bericht",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je bericht komt bij je team bij Conduction terecht en wordt een ticket. In dat ticket lees je het antwoord en praat je verder.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je je team laten weten?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in om je team een bericht te sturen.",
+								"missing": "Je kunt nu geen bericht sturen vanuit het portaal. Mail info@conduction.nl, dan lezen we het daar.",
+								"sent": "Je bericht staat als ticket klaar. Je team antwoordt in dat ticket.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bericht",
+			"title": "A message to your team",
+			"summary": "Send your team at Conduction a message. Your message becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-message-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Send your team a message",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-message-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your message reaches your team at Conduction and becomes a ticket. You read the answer in that ticket and carry on the conversation there.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-message-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to tell your team?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Sign in to send your team a message.",
+								"missing": "You cannot send a message from the portal right now. Mail info@conduction.nl and we read it there.",
+								"sent": "Your message is in as a ticket. Your team answers in that ticket.",
 								"questions": "Go to your tickets"
 							}
 						}

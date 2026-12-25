@@ -36,6 +36,19 @@ use SensitiveParameter;
  * Joins the waiting account a secret opened.
  *
  * @spec openspec/specs/portal-identity-space/spec.md
+ *
+ * @psalm-type SecretSpend = array{
+ *     context: WaitingClaimContext,
+ *     rules: UnboundAccount|null,
+ *     secret: string,
+ *     waitingId: string,
+ *     moving: bool
+ * }
+ * @psalm-type SpentJoin = array{
+ *     context: WaitingClaimContext,
+ *     rules: UnboundAccount|null,
+ *     byLink: bool
+ * }
  */
 class WaitingAccountClaim {
 	/**
@@ -113,43 +126,34 @@ class WaitingAccountClaim {
 
 		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
 
-		return $this->spendAndJoin(join: $join, context: $context, rules: $rules, secret: $secret, waitingId: $waitingId, moving: $moving);
+		return $this->spendAndJoin(join: $join, claim: compact('context', 'rules', 'secret', 'waitingId', 'moving'));
 	}//end claim()
 
 	/**
 	 * Spend the secret, then join; a person moved to the invitation's audience is recorded.
 	 *
-	 * @param WaitingAccountJoin  $join      The join.
-	 * @param WaitingClaimContext $context   The claim.
-	 * @param UnboundAccount|null $rules     The move rules.
-	 * @param string              $secret    The secret.
-	 * @param string              $waitingId The waiting account.
-	 * @param bool                $moving    Whether the account moves audience.
+	 * @param WaitingAccountJoin $join  The join.
+	 * @param SecretSpend        $claim The claim, the move rules, the secret, the waiting account and whether the account
+	 *                                  moves audience.
 	 *
 	 * @return string CLAIMED or NOT_VALID.
 	 */
-	private function spendAndJoin(
-		WaitingAccountJoin $join,
-		WaitingClaimContext $context,
-		?UnboundAccount $rules,
-		#[SensitiveParameter] string $secret,
-		string $waitingId,
-		bool $moving,
-	): string {
-		if ($this->spend(id: $waitingId) === false) {
+	private function spendAndJoin(WaitingAccountJoin $join, #[SensitiveParameter] array $claim): string {
+		if ($this->spend(id: $claim['waitingId']) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
 		// A link was mailed to the invited address, so following it proves the
 		// address; a code came on paper and proves only the letter. The
 		// address then arrives unverified (security review L2).
-		$byLink = $this->secrets->isCode(secret: $secret) === false;
-		if ($this->joinSpent(join: $join, context: $context, rules: $rules, byLink: $byLink) === false) {
+		$byLink = $this->secrets->isCode(secret: $claim['secret']) === false;
+		$spent  = ['context' => $claim['context'], 'rules' => $claim['rules'], 'byLink' => $byLink];
+		if ($this->joinSpent(join: $join, spent: $spent) === false) {
 			return WaitingAccountInvitation::NOT_VALID;
 		}
 
-		if ($moving === true) {
-			$this->recordMove(context: $context);
+		if ($claim['moving'] === true) {
+			$this->recordMove(context: $claim['context']);
 		}
 
 		return WaitingAccountInvitation::CLAIMED;
@@ -158,22 +162,21 @@ class WaitingAccountClaim {
 	/**
 	 * Join the waiting account the secret was spent on.
 	 *
-	 * @param WaitingAccountJoin  $join    The join.
-	 * @param WaitingClaimContext $context The claim.
-	 * @param UnboundAccount|null $rules   The rules, or null when no move may happen.
-	 * @param bool                $byLink  Whether the mailed link, not a paper code, opened it.
+	 * @param WaitingAccountJoin $join  The join.
+	 * @param SpentJoin          $spent The claim, the rules (null when no move may happen) and whether the mailed link,
+	 *                                  not a paper code, opened it.
 	 *
 	 * @return bool Whether the account joined.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
-	private function joinSpent(WaitingAccountJoin $join, WaitingClaimContext $context, ?UnboundAccount $rules, bool $byLink): bool {
+	private function joinSpent(WaitingAccountJoin $join, array $spent): bool {
 		$joined = $join->joinWaiting(
-			account: $context->account,
-			waiting: $context->waiting,
+			account: $spent['context']->account,
+			waiting: $spent['context']->waiting,
 			reason: WaitingAccountInvitation::VOID_REASON,
-			addressProven: $byLink,
-			unbound: $rules
+			addressProven: $spent['byLink'],
+			unbound: $spent['rules']
 		);
 
 		return $joined !== null;
