@@ -72,28 +72,14 @@ class PortalPageHeads {
 	 * @return array<string, mixed>
 	 */
 	private function entry(array $head): array {
-		$entry        = $this->headWords(head: $head);
-		$translations = $this->headTranslations(translations: ($head['translations'] ?? []));
-		if ($translations !== []) {
-			$entry['translations'] = $translations;
-		}
+		$parts = [
+			'translations' => $this->headTranslations(translations: ($head['translations'] ?? [])),
+			'actions'      => (new PortalHeadButtons())->actions(actions: ($head['actions'] ?? [])),
+			'tabs'         => (new PortalHeadButtons())->tabs(tabs: ($head['tabs'] ?? [])),
+			'rows'         => (new PortalHeadRows())->project(rows: ($head['rows'] ?? null)),
+		];
 
-		$actions = (new PortalHeadButtons())->actions(actions: ($head['actions'] ?? []));
-		if ($actions !== []) {
-			$entry['actions'] = $actions;
-		}
-
-		$tabs = (new PortalHeadButtons())->tabs(tabs: ($head['tabs'] ?? []));
-		if ($tabs !== []) {
-			$entry['tabs'] = $tabs;
-		}
-
-		$rows = (new PortalHeadRows())->project(rows: ($head['rows'] ?? null));
-		if ($rows !== []) {
-			$entry['rows'] = $rows;
-		}
-
-		return $entry;
+		return [...$this->headWords(head: $head), ...array_filter($parts, fn (mixed $part): bool => $part !== [])];
 	}//end entry()
 
 	/**
