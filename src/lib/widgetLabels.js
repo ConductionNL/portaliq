@@ -81,6 +81,7 @@ const PUBLIC_LABELS = {
 	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlOwnRecordList: 'Je documenten uit meerdere bronnen',
 	nlOwnNotices: 'Je meldingen',
+	nlOwnSecurity: 'Je inloggen',
 	nlOwnAccount: 'Je eigen account',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
