@@ -488,10 +488,7 @@ export default {
 	emits: ['submitted', 'cancel'],
 
 	data() {
-		const options = {
-			...staticOptions(this.action),
-			...servedOptions(this.action, {}, pageLanguage()),
-		}
+		const options = this.startOptions()
 		return {
 			values: withSingleOptions(this.action, this.emptyValues(), options),
 			options,
@@ -919,10 +916,7 @@ export default {
 		},
 
 		'action.id': function () {
-			this.options = {
-				...staticOptions(this.action),
-				...servedOptions(this.action, {}, pageLanguage()),
-			}
+			this.options = this.startOptions()
 			this.values = this.startValues()
 			this.loadOptions()
 			this.prefillFromProfile()
@@ -954,6 +948,21 @@ export default {
 			return (
 				Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 			)
+		},
+
+		/**
+		 * The options a form starts with: the action's own, then those the
+		 * server filled in from a collection the subject reads.
+		 *
+		 * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		startOptions() {
+			return {
+				...staticOptions(this.action),
+				...servedOptions(this.action, { language: pageLanguage() }),
+			}
 		},
 
 		/**
@@ -1076,7 +1085,7 @@ export default {
 		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 		 */
 		followChosenRows() {
-			const served = servedOptions(this.action, this.values, pageLanguage())
+			const served = servedOptions(this.action, { values: this.values, language: pageLanguage() })
 			for (const [field, list] of Object.entries(served)) {
 				if (!this.configOf(field).optionsByRow) {
 					continue

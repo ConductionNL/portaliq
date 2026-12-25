@@ -63,27 +63,32 @@ function requestAction() {
 
 test('a served field is a select with its options; an extra reads in the page language', () => {
 	const action = requestAction()
-	const options = servedOptions(action, {}, 'en')
+	const options = servedOptions(action, { language: 'en' })
 	assert.deepEqual(options.environment, [
 		{ value: 'env-1', label: 'Productie' },
 		{ value: 'anders', label: 'Other' },
 	])
 	assert.equal(fieldInput(action, 'environment', options.environment), 'select')
-	assert.equal(servedOptions(action, {}, 'nl').environment[1].label, 'Anders')
+	assert.equal(
+		servedOptions(action, { language: 'nl' }).environment[1].label,
+		'Anders',
+	)
 	assert.equal('topic' in options, false, 'a field without optionsFrom has none')
 })
 
 test("a dependent field offers nothing until its row is chosen, then that row's options", () => {
 	const action = requestAction()
-	assert.deepEqual(servedOptions(action, {}, 'nl').affectedApp, [])
+	assert.deepEqual(servedOptions(action, { language: 'nl' }).affectedApp, [])
 	assert.deepEqual(
-		servedOptions(action, { environment: 'env-1' }, 'nl').affectedApp.map(
-			(o) => o.value,
-		),
+		servedOptions(action, {
+			values: { environment: 'env-1' },
+			language: 'nl',
+		}).affectedApp.map((o) => o.value),
 		['dossiq', 'opencatalogi'],
 	)
 	assert.deepEqual(
-		servedOptions(action, { environment: 'anders' }, 'nl').affectedApp,
+		servedOptions(action, { values: { environment: 'anders' }, language: 'nl' })
+			.affectedApp,
 		[],
 	)
 })
