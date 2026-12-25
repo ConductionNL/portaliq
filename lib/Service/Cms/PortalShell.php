@@ -696,25 +696,34 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge($out, self::languagesInMenu(tools: $tools));
+		return array_merge($out, self::accountMenuSwitches(tools: $tools));
 	}//end headerMenuTools()
 
 	/**
-	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 * The account menu's true-only switches: the other languages in the menu and the own area
+	 * first. Each holds only with the menu itself (boards conduction/PtHeader and PtChrome).
 	 *
 	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
-	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 * @return array<string, bool> `languagesInMenu` and `accountEntryFirst` when true, or nothing.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
 	 */
-	private static function languagesInMenu(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
+	private static function accountMenuSwitches(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true) {
 			return [];
 		}
 
-		return ['languagesInMenu' => true];
-	}//end languagesInMenu()
+		$out = [];
+		foreach (['languagesInMenu', 'accountEntryFirst'] as $switch) {
+			if (($tools[$switch] ?? false) === true) {
+				$out[$switch] = true;
+			}
+		}
+
+		return $out;
+	}//end accountMenuSwitches()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other

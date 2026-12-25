@@ -1,0 +1,31 @@
+{
+  "change": "client-portal-places-every-app-page",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5102,
+  "feature_branch": "feature/5102/client-portal-places-every-app-page",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Leave stackiq's four unplaced client pages out of the Mijn Conduction and Mijn commonground.nu menus",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Keep up to 60 left-out names in the projection (`PortalResidentMenu::MAX_LEFT_OUT`)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Unit test of the limit; node spec that both sites show no page under an app's name",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Live check on the Conduction demo: Fatima's menu reads Overzicht, Tickets, Documenten, Berichten, Omgeving, Team",
+      "status": "pending"
+    }
+  ]
+}
