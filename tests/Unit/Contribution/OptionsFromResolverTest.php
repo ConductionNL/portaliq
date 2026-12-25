@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
+use OCA\Portaliq\Contribution\OptionSource;
 use OCA\Portaliq\Contribution\OptionsFromResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -87,7 +88,7 @@ class OptionsFromResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testOffersTheRowsThenTheExtras(): void {
-		$options = (new OptionsFromResolver())->options(optionsFrom: $this->environment(), rows: self::ROWS, language: 'nl');
+		$options = (new OptionsFromResolver())->options(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), language: 'nl');
 		self::assertSame(
 			expected: [
 				['value' => 'env-1', 'label' => 'werkplek.noorderwaard.nl'],
@@ -105,7 +106,7 @@ class OptionsFromResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testWordsTheExtrasInThePageLanguage(): void {
-		$options = (new OptionsFromResolver())->options(optionsFrom: $this->environment(), rows: [], language: 'en');
+		$options = (new OptionsFromResolver())->options(source: new OptionSource(optionsFrom: $this->environment(), rows: []), language: 'en');
 		self::assertSame(expected: ['Other', 'Not applicable'], actual: array_column(array: $options, column_key: 'label'));
 	}//end testWordsTheExtrasInThePageLanguage()
 
@@ -115,7 +116,7 @@ class OptionsFromResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testOffersTheListOfEachRow(): void {
-		$byRow = (new OptionsFromResolver())->optionsByRow(optionsFrom: $this->apps(), rows: self::ROWS, language: 'nl');
+		$byRow = (new OptionsFromResolver())->optionsByRow(source: new OptionSource(optionsFrom: $this->apps(), rows: self::ROWS), language: 'nl');
 		self::assertSame(expected: ['env-1', 'env-2', 'env-3'], actual: array_keys(array: $byRow));
 		self::assertSame(expected: ['dossiq', 'openregister', 'anders', 'nvt'], actual: array_column(array: $byRow['env-1'], column_key: 'value'));
 		self::assertSame(expected: [['value' => 'files', 'label' => 'files']], actual: array_slice(array: $byRow['env-2'], offset: 0, length: 1));
@@ -129,14 +130,14 @@ class OptionsFromResolverTest extends TestCase {
 	 */
 	public function testOffersOnlyWhatItLists(): void {
 		$resolver = new OptionsFromResolver();
-		self::assertTrue(condition: $resolver->offers(optionsFrom: $this->environment(), rows: self::ROWS, value: 'env-2'));
-		self::assertTrue(condition: $resolver->offers(optionsFrom: $this->environment(), rows: self::ROWS, value: 'nvt'));
-		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->environment(), rows: self::ROWS, value: 'env-of-org-2'));
-		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->environment(), rows: self::ROWS, value: ''));
-		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->environment(), rows: self::ROWS, value: ['env-1']));
-		self::assertTrue(condition: $resolver->offers(optionsFrom: $this->apps(), rows: self::ROWS, value: 'dossiq', chosen: 'env-1'));
-		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->apps(), rows: self::ROWS, value: 'dossiq', chosen: 'env-2'));
-		self::assertFalse(condition: $resolver->offers(optionsFrom: $this->apps(), rows: self::ROWS, value: 'dossiq', chosen: null));
+		self::assertTrue(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), value: 'env-2'));
+		self::assertTrue(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), value: 'nvt'));
+		self::assertFalse(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), value: 'env-of-org-2'));
+		self::assertFalse(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), value: ''));
+		self::assertFalse(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), value: ['env-1']));
+		self::assertTrue(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->apps(), rows: self::ROWS, chosen: 'env-1'), value: 'dossiq'));
+		self::assertFalse(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->apps(), rows: self::ROWS, chosen: 'env-2'), value: 'dossiq'));
+		self::assertFalse(condition: $resolver->offers(source: new OptionSource(optionsFrom: $this->apps(), rows: self::ROWS, chosen: null), value: 'dossiq'));
 	}//end testOffersOnlyWhatItLists()
 
 	/**
@@ -155,11 +156,11 @@ class OptionsFromResolverTest extends TestCase {
 		$apps          = $this->apps();
 		$apps['extra'] = ['not an extra', ['value' => 'nvt', 'label' => 'N.v.t.']];
 
-		$byRow = $resolver->optionsByRow(optionsFrom: $apps, rows: $rows, language: 'nl');
+		$byRow = $resolver->optionsByRow(source: new OptionSource(optionsFrom: $apps, rows: $rows), language: 'nl');
 
 		self::assertSame(expected: ['env-4', 'env-5'], actual: array_keys(array: $byRow));
 		self::assertSame(expected: [['value' => 'nvt', 'label' => 'N.v.t.']], actual: $byRow['env-4']);
 		self::assertSame(expected: [['value' => 'filinq', 'label' => 'Filinq'], ['value' => 'nvt', 'label' => 'N.v.t.']], actual: $byRow['env-5']);
-		self::assertSame(expected: [], actual: $resolver->optionsByRow(optionsFrom: $this->environment(), rows: self::ROWS, language: 'nl'));
+		self::assertSame(expected: [], actual: $resolver->optionsByRow(source: new OptionSource(optionsFrom: $this->environment(), rows: self::ROWS), language: 'nl'));
 	}//end testSkipsWhatIsNotARowAnEntryOrAnExtra()
 }//end class

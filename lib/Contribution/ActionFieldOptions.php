@@ -123,11 +123,11 @@ class ActionFieldOptions {
 		}
 
 		if ((string) ($optionsFrom['list'] ?? '') !== '') {
-			$config['optionsByRow'] = $this->resolver->optionsByRow(optionsFrom: $optionsFrom, rows: $rows, language: '');
+			$config['optionsByRow'] = $this->resolver->optionsByRow(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows), language: '');
 			return $config;
 		}
 
-		$config['options'] = $this->resolver->options(optionsFrom: $optionsFrom, rows: $rows, language: '');
+		$config['options'] = $this->resolver->options(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows), language: '');
 		return $config;
 	}//end filledField()
 
@@ -162,7 +162,7 @@ class ActionFieldOptions {
 			}
 
 			$chosen = $this->chosenRow(optionsFrom: $optionsFrom, body: $body);
-			if ($this->resolver->offers(optionsFrom: $optionsFrom, rows: $rows, value: $value, chosen: $chosen) === false) {
+			if ($this->resolver->offers(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows, chosen: $chosen), value: $value) === false) {
 				return (string) $field;
 			}
 		}

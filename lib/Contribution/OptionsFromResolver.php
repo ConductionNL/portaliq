@@ -40,70 +40,43 @@ class OptionsFromResolver {
 	/**
 	 * The options for a field without `list`: the rows, then the extras.
 	 *
-	 * @param array<string, mixed>     $optionsFrom The normalised declaration.
-	 * @param array<int|string, mixed> $rows        The rows the subject reads.
-	 * @param string                   $language    The page language.
+	 * @param OptionSource $source   The declaration and the rows the subject reads.
+	 * @param string       $language The page language.
 	 *
 	 * @return list<array{value: string, label: string}> The options.
 	 *
-	* @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function options(array $optionsFrom, array $rows, string $language): array {
-		$options = [];
-		foreach ($rows as $row) {
-			$option = $this->optionOf(entry: $row, optionsFrom: $optionsFrom);
-			if ($option !== null) {
-				$options[$option['value']] = $option;
-			}
-		}
-
-		return array_merge(array_values(array: $options), $this->extras(optionsFrom: $optionsFrom, language: $language));
+	public function options(OptionSource $source, string $language): array {
+		return array_merge(
+			$this->entryOptions(entries: $source->rows, optionsFrom: $source->optionsFrom),
+			$this->extras(optionsFrom: $source->optionsFrom, language: $language)
+		);
 	}//end options()
 
 	/**
 	 * The options of a dependent field per chosen row id: the entries of the
 	 * row's `list` field, then the extras.
 	 *
-	 * @param array<string, mixed>     $optionsFrom The normalised declaration with `list`.
-	 * @param array<int|string, mixed> $rows        The rows the subject reads.
-	 * @param string                   $language    The page language.
+	 * @param OptionSource $source   The declaration with `list` and the rows the subject reads.
+	 * @param string       $language The page language.
 	 *
 	 * @return array<string, list<array{value: string, label: string}>> The options by row id.
 	 *
-	* @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function optionsByRow(array $optionsFrom, array $rows, string $language): array {
-		$listField = (string) ($optionsFrom['list'] ?? '');
-		if ($listField === '') {
+	public function optionsByRow(OptionSource $source, string $language): array {
+		if ($source->listField() === '') {
 			return [];
 		}
 
-		$extras = $this->extras(optionsFrom: $optionsFrom, language: $language);
+		$extras = $this->extras(optionsFrom: $source->optionsFrom, language: $language);
 		$byRow  = [];
-		foreach ($rows as $row) {
-			if (is_array(value: $row) === false) {
-				continue;
+		foreach ($source->rows as $row) {
+			$rowId = $this->rowId(row: $row);
+			if ($rowId !== '') {
+				$byRow[$rowId] = array_merge($this->rowOptions(row: $row, source: $source), $extras);
 			}
-
-			$rowId = $this->text(value: ($row['id'] ?? null));
-			if ($rowId === '') {
-				continue;
-			}
-
-			$entries = ($row[$listField] ?? []);
-			if (is_array(value: $entries) === false) {
-				$entries = [];
-			}
-
-			$options = [];
-			foreach ($entries as $entry) {
-				$option = $this->optionOf(entry: $entry, optionsFrom: $optionsFrom);
-				if ($option !== null) {
-					$options[$option['value']] = $option;
-				}
-			}
-
-			$byRow[$rowId] = array_merge(array_values(array: $options), $extras);
 		}
 
 		return $byRow;
@@ -111,37 +84,76 @@ class OptionsFromResolver {
 
 	/**
 	 * Whether a submitted value is one the field offers; for a dependent
-	 * field, among the options of the chosen row.
+	 * field, among the options of the row the source names as chosen.
 	 *
-	 * @param array<string, mixed>     $optionsFrom The normalised declaration.
-	 * @param array<int|string, mixed> $rows        The rows the subject reads.
-	 * @param mixed                    $value       The submitted value.
-	 * @param string|null              $chosen      The row id the `dependsOn` field holds, if any.
+	 * @param OptionSource $source The declaration, the rows and the chosen row id.
+	 * @param mixed        $value  The submitted value.
 	 *
 	 * @return bool Whether the value is offered.
 	 *
-	* @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function offers(array $optionsFrom, array $rows, mixed $value, ?string $chosen=null): bool {
+	public function offers(OptionSource $source, mixed $value): bool {
 		$wanted = $this->text(value: $value);
 		if ($wanted === '') {
 			return false;
 		}
 
-		$options = $this->options(optionsFrom: $optionsFrom, rows: $rows, language: '');
-		if ((string) ($optionsFrom['list'] ?? '') !== '') {
-			$byRow   = $this->optionsByRow(optionsFrom: $optionsFrom, rows: $rows, language: '');
-			$options = ($byRow[(string) $chosen] ?? []);
+		return in_array(needle: $wanted, haystack: array_column(array: $this->offered(source: $source), column_key: 'value'), strict: true);
+	}//end offers()
+
+	/**
+	 * The options a submitted value is checked against: the flat options, or
+	 * those of the chosen row for a dependent field.
+	 *
+	 * @param OptionSource $source The declaration, the rows and the chosen row id.
+	 *
+	 * @return list<array{value: string, label: string}> The options.
+	 */
+	private function offered(OptionSource $source): array {
+		if ($source->listField() === '') {
+			return $this->options(source: $source, language: '');
 		}
 
-		foreach ($options as $option) {
-			if ($option['value'] === $wanted) {
-				return true;
+		return ($this->optionsByRow(source: $source, language: '')[(string) $source->chosen] ?? []);
+	}//end offered()
+
+	/**
+	 * The options of one row's `list` field, without the extras.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param OptionSource         $source The declaration with `list`.
+	 *
+	 * @return list<array{value: string, label: string}> The options.
+	 */
+	private function rowOptions(array $row, OptionSource $source): array {
+		$entries = ($row[$source->listField()] ?? []);
+		if (is_array(value: $entries) === false) {
+			return [];
+		}
+
+		return $this->entryOptions(entries: $entries, optionsFrom: $source->optionsFrom);
+	}//end rowOptions()
+
+	/**
+	 * Rows or list entries as options, one per value.
+	 *
+	 * @param array<int|string, mixed> $entries     The rows or entries.
+	 * @param array<string, mixed>     $optionsFrom The declaration.
+	 *
+	 * @return list<array{value: string, label: string}> The options.
+	 */
+	private function entryOptions(array $entries, array $optionsFrom): array {
+		$options = [];
+		foreach ($entries as $entry) {
+			$option = $this->optionOf(entry: $entry, optionsFrom: $optionsFrom);
+			if ($option !== null) {
+				$options[$option['value']] = $option;
 			}
 		}
 
-		return false;
-	}//end offers()
+		return array_values(array: $options);
+	}//end entryOptions()
 
 	/**
 	 * One row or list entry as an option, or null without a value or label.
@@ -152,16 +164,8 @@ class OptionsFromResolver {
 	 * @return array{value: string, label: string}|null The option.
 	 */
 	private function optionOf(mixed $entry, array $optionsFrom): ?array {
-		if (is_string(value: $entry) === true) {
-			$text = trim(string: $entry);
-			if ($text === '') {
-				return null;
-			}
-
-			return ['value' => $text, 'label' => $text];
-		}
-
-		if (is_array(value: $entry) === false) {
+		$entry = $this->asEntry(entry: $entry, optionsFrom: $optionsFrom);
+		if ($entry === null) {
 			return null;
 		}
 
@@ -173,6 +177,41 @@ class OptionsFromResolver {
 
 		return ['value' => $value, 'label' => $label];
 	}//end optionOf()
+
+	/**
+	 * A row or entry as an array; a plain text entry is both its value and its label.
+	 *
+	 * @param mixed                $entry       The row or entry.
+	 * @param array<string, mixed> $optionsFrom The declaration.
+	 *
+	 * @return array<string, mixed>|null The entry, or null when it is neither text nor an array.
+	 */
+	private function asEntry(mixed $entry, array $optionsFrom): ?array {
+		if (is_string(value: $entry) === true) {
+			return [(string) ($optionsFrom['value'] ?? '') => $entry, (string) ($optionsFrom['label'] ?? '') => $entry];
+		}
+
+		if (is_array(value: $entry) === false) {
+			return null;
+		}
+
+		return $entry;
+	}//end asEntry()
+
+	/**
+	 * The id of a row as text, '' when the row is not an array or has no id.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return string The row id.
+	 */
+	private function rowId(mixed $row): string {
+		if (is_array(value: $row) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($row['id'] ?? null));
+	}//end rowId()
 
 	/**
 	 * The extra options in the page language.
