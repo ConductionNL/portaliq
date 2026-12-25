@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\Intake\AccountRecordChoices
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  * @uses   \OCA\Portaliq\Service\Intake\RecordChoiceBadge
+ * @uses   \OCA\Portaliq\Service\Intake\AccountRecordShape
  *
  * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
  */
