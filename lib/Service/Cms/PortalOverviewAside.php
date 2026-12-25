@@ -114,43 +114,62 @@ class PortalOverviewAside {
 			return null;
 		}
 
-		return $this->parts(block: $block, title: $title, text: $text);
+		return $this->parts(block: $block, words: ['title' => $title, 'text' => $text]);
 	}//end block()
 
 	/**
 	 * The block's parts that are set, in the order the site has always read.
 	 *
-	 * @param array<string, mixed> $block The block as stored.
-	 * @param string               $title The block's title.
-	 * @param string               $text  The block's text.
+	 * @param array<string, mixed>                $block The block as stored.
+	 * @param array{title: string, text: string} $words The block's title and text.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function parts(array $block, string $title, string $text): array {
-		// An optional icon before the title, by its Material Design Icons
-		// name ("ShieldCheck"); the site draws only names it knows.
-		$icon = $block['icon'] ?? '';
-		if (is_string($icon) === false || preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) !== 1) {
-			$icon = '';
-		}
-
-		$tone = '';
-		if (($block['tone'] ?? '') === 'tint') {
-			$tone = 'tint';
-		}
-
+	private function parts(array $block, array $words): array {
 		// Only the parts that are set, in the order the site has always read.
 		return array_filter(
 			[
-				'title'  => $title,
-				'text'   => $text,
+				'title'  => $words['title'],
+				'text'   => $words['text'],
 				'titles' => $this->siteText->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
 				'texts'  => $this->siteText->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
-				'tone'   => $tone,
-				'icon'   => $icon,
+				'tone'   => $this->tone(block: $block),
+				'icon'   => $this->icon(block: $block),
 				'link'   => $this->siteText->link(link: ($block['link'] ?? null)),
 			],
 			fn (mixed $part): bool => $part !== '' && $part !== []
 		);
 	}//end parts()
+
+	/**
+	 * The block's tone: 'tint', or '' for the plain block.
+	 *
+	 * @param array<string, mixed> $block The block as stored.
+	 *
+	 * @return string The tone.
+	 */
+	private function tone(array $block): string {
+		if (($block['tone'] ?? '') === 'tint') {
+			return 'tint';
+		}
+
+		return '';
+	}//end tone()
+
+	/**
+	 * An optional icon before the title, by its Material Design Icons name
+	 * ("ShieldCheck"); the site draws only names it knows.
+	 *
+	 * @param array<string, mixed> $block The block as stored.
+	 *
+	 * @return string The icon name, or '' when there is none or it is not a name.
+	 */
+	private function icon(array $block): string {
+		$icon = $block['icon'] ?? '';
+		if (is_string($icon) === false || preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) !== 1) {
+			return '';
+		}
+
+		return $icon;
+	}//end icon()
 }//end class
