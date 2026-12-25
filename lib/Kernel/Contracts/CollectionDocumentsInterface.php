@@ -109,4 +109,13 @@ interface CollectionDocumentsInterface {
 	 * @return bool True when the document may now be opened.
 	 */
 	public function accept(DocumentOpening $opening, string $version): bool;
+
+	/**
+	 * The listed entries of one proven object that may go into a many-row zip, with their files.
+	 *
+	 * @param \OCA\Portaliq\Service\DocumentOpening $proven The subject, app, declaration and proven object.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	public function packableEntries(\OCA\Portaliq\Service\DocumentOpening $proven): array;
 }//end interface

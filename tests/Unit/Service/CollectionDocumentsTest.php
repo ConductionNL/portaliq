@@ -157,6 +157,30 @@ class CollectionDocumentsTest extends TestCase {
 		return new CollectionDocuments($published, $this->files, $this->audit, $locator, $logger, new TimelineProviderMethod());
 	}
 
+	/**
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testPackableEntriesKeepTheFileAndRecordOneDownload(): void {
+		$service = $this->service();
+		$this->audit->expects($this->once())->method('download');
+
+		$entries = $service->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT, documentId: ''));
+
+		$this->assertSame('f1', $entries[0]['file']['fileId']);
+	}//end testPackableEntriesKeepTheFileAndRecordOneDownload()
+
+	/**
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testARefusedOrUnacceptedEntryStaysOutOfTheZip(): void {
+		$service = $this->service();
+		$this->provider->answer = false;
+		$this->audit->expects($this->never())->method('download');
+
+		$this->assertSame([], $service->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: self::DOCUMENTS, object: self::OBJECT, documentId: '')));
+		$this->assertSame([], $this->service()->packableEntries(proven: new DocumentOpening(subject: self::SUBJECT, app: 'decidiq', documents: ['provider' => 'papers', 'terms' => 'missingTermsHook'], object: self::OBJECT, documentId: '')));
+	}//end testARefusedOrUnacceptedEntryStaysOutOfTheZip()
+
 	public function testTheListNeverSaysWhereAFileLives(): void {
 		$entries = $this->service()->listFor(app: 'decidiq', documents: self::DOCUMENTS, id: 'a1');
 

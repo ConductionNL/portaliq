@@ -1775,7 +1775,11 @@
 					"sumLabels": {
 						"en": "Total {year}"
 					},
-					"yearField": "invoiceDate"
+					"yearField": "invoiceDate",
+					"download": "alles downloaden (zip)",
+					"downloads": {
+						"en": "download all (zip)"
+					}
 				}
 			},
 			{

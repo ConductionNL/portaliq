@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.257.0"
+        "version": "0.258.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.257.0",
+                "version": "0.258.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.140.0",
+                "version": "0.141.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5435,7 +5435,9 @@
                                         "sumField": {"type": "string", "maxLength": 80, "title": "Sum field", "description": "The field of the rows whose values add up to the total."},
                                         "sumLabel": {"type": "string", "maxLength": 80, "title": "Sum label", "description": "The words before the total, such as Totaal."},
                                         "sumLabels": {"type": "object", "title": "Sum labels", "description": "The words before the total per language, keyed by language code."},
-                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."}
+                                        "yearField": {"type": "string", "maxLength": 80, "title": "Year field", "description": "A date field of the rows: {year} in the sentence and the sum label reads the year of its newest value."},
+                                        "download": {"type": "string", "maxLength": 60, "title": "Download words", "description": "The words of the link that downloads the documents of every row the table holds as one zip, such as alles downloaden (zip). Drawn only when the collection lists documents."},
+                                        "downloads": {"type": "object", "title": "Download words per language", "description": "The download words per language, keyed by language code."}
                                     }
                                 },
                                 "tabs": {

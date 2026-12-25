@@ -57,6 +57,30 @@ export function documentsExtrasApi(api) {
 		},
 
 		/**
+		 * Save the documents of the rows a table holds as one zip (board
+		 * commonground/PtInvoices "alles downloaden (zip)"). The server proves
+		 * every row and leaves out what is not the signed-in person's own.
+		 *
+		 * @param {object} collection Manifest collection: `{ register, schema }`.
+		 * @param {Array<{id: string, title: string}>} rows The rows the table holds.
+		 * @return {Promise<object>} `{ ok, status }`.
+		 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+		 */
+		async downloadDocumentsZip(collection, rows) {
+			const answer = await api.request(
+				'POST',
+				`/collections/${seg(collection?.register)}/${seg(collection?.schema)}/documents-zip`,
+				{ rows },
+				true,
+			)
+			if (!answer.ok) {
+				return { ok: false, status: answer.status }
+			}
+			await saveBlob(answer.res, 'documenten.zip')
+			return { ok: true, status: answer.status }
+		},
+
+		/**
 		 * The media of an extra group the signed-in person may read;
 		 * OpenRegister decides which.
 		 *

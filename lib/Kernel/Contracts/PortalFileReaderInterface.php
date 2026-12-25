@@ -118,4 +118,15 @@ interface PortalFileReaderInterface {
 	 * @spec openspec/specs/supplier-portal/spec.md#scoped-file-download-re-verifies-ownership-before-serving-a-byte
 	 */
 	public function streamFile(string $register, string $schema, string $id, string $fileId): ?StreamResponse;
+
+	/**
+	 * One of an owned object's files itself, for packing several into one zip.
+	 *
+	 * @param array<string, mixed> $where Where the file lives: `register`, `schema`, `id`, `fileId`.
+	 *
+	 * @return \OCP\Files\File|null The file, or null.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function fileOf(array $where): ?\OCP\Files\File;
 }//end interface

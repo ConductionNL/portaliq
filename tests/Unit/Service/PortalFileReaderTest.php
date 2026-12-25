@@ -234,6 +234,38 @@ class PortalFileReaderTest extends TestCase {
 	}//end testStreamFileDelegatesToOpenRegistersStreamFileOnSuccess()
 
 	/**
+	 * fileOf hands back the owned object's file itself, for packing, and null for anything else.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testFileOfReturnsTheResolvedFileOrNull(): void {
+		$file = $this->createMock(\OCP\Files\File::class);
+		$found = new class($file) {
+			public function __construct(private readonly object $file) {
+			}//end __construct()
+
+			public function getFile(object $object, string $file): ?object {
+				return ($file === '42') ? $this->file : null;
+			}//end getFile()
+		};
+
+		$reader = new PortalFileReader($this->containerFor($found, new stdClass()), $this->createMock(LoggerInterface::class));
+		$this->assertSame($file, $reader->fileOf(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => '42']));
+		$this->assertNull($reader->fileOf(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => 'not-mine']));
+
+		$throws = new class {
+			public function getFile(object $object, string $file): ?object {
+				throw new RuntimeException('OR error');
+			}//end getFile()
+		};
+		$this->assertNull((new PortalFileReader($this->containerFor($throws, new stdClass()), $this->createMock(LoggerInterface::class)))->fileOf(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => '42']));
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('OR not installed'));
+		$this->assertNull((new PortalFileReader($container, $this->createMock(LoggerInterface::class)))->fileOf(['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => 'd-1', 'fileId' => '42']));
+	}//end testFileOfReturnsTheResolvedFileOrNull()
+
+	/**
 	 * The released listing asks OpenRegister for the object's shared files
 	 * only, so a file the organisation never published stays off the list.
 	 * The filter is OpenRegister's own (`getFiles(sharedFilesOnly: true)`),
