@@ -120,7 +120,11 @@ class PortalOverviewFigures {
 				$one['source'] = $source;
 			}
 
-			$out[] = [...$one, ...$this->measures(figure: $figure)];
+			$out[] = [
+				...$one,
+				...(new PortalFigureAgainst())->project(figures: $this, figure: $figure),
+				...(new PortalFigureCounts())->project(figures: $this, figure: $figure),
+			];
 			if (count($out) >= self::MAX_FIGURES) {
 				break;
 			}
@@ -128,20 +132,6 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
-
-	/**
-	 * What a figure is measured against and the counts its note names.
-	 *
-	 * @param array<string, mixed> $figure The declared figure.
-	 *
-	 * @return array<string, mixed> `against`, `shareAsValue` and `counts`, where given.
-	 */
-	private function measures(array $figure): array {
-		return [
-			...(new PortalFigureAgainst())->project(figures: $this, figure: $figure),
-			...(new PortalFigureCounts())->project(figures: $this, figure: $figure),
-		];
-	}//end measures()
 
 	/**
 	 * A figure's `key`, when it has a valid one.
