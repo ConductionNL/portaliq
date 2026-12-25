@@ -183,8 +183,10 @@ class PublicationReportService {
 			schema: self::SCHEMA,
 			data: $this->reportData(
 				portal: $portal,
-				input: $input,
-				publication: ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))]
+				submitted: [
+					'input'       => $input,
+					'publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))],
+				]
 			)
 		);
 		if ($report === null) {
@@ -199,13 +201,15 @@ class PublicationReportService {
 	/**
 	 * The stored fields of one report: only the declared ones, never an address or user agent.
 	 *
-	 * @param array<string, mixed>  $portal      The portal the report came from.
-	 * @param array<string, mixed>  $input       The submitted fields.
-	 * @param array<string, string> $publication The publication's `id` and `title`.
+	 * @param array<string, mixed> $portal    The portal the report came from.
+	 * @param array<string, mixed> $submitted The `input` fields and the `publication` (its `id` and `title`).
 	 *
 	 * @return array<string, string>
 	 */
-	private function reportData(array $portal, array $input, array $publication): array {
+	private function reportData(array $portal, array $submitted): array {
+		$input       = $submitted['input'];
+		$publication = $submitted['publication'];
+
 		return [
 			'portal'           => self::text(value: ($portal['slug'] ?? '')),
 			'publication'      => $publication['id'],

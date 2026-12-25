@@ -662,7 +662,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 */
 	private function readScope(array $who, string $organisation): ?array {
 		$objectService = $this->actingServiceForId(id: $who['id'], organisation: $organisation);
-		$scopeValue    = $this->scopeValueIn(objectService: $objectService, who: $who, organisation: $organisation);
+		$scopeValue    = $this->scopeValueIn(objectService: $objectService, who: $who + ['organisation' => $organisation]);
 		return ($scopeValue === null) ? null : [$objectService, $scopeValue];
 	}//end readScope()
 
@@ -670,14 +670,13 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * The scoping value for a read, or null when there is no acting service or no scope.
 	 *
 	 * @param object|null           $objectService The acting service, or null.
-	 * @param array<string, string> $who           The identity fields of the read.
-	 * @param string                $organisation  The tenant to constrain to.
+	 * @param array<string, string> $who           The identity fields of the read plus its organisation.
 	 *
 	 * @return mixed The scope value, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
 	 */
-	private function scopeValueIn(object|null $objectService, array $who, string $organisation): mixed {
+	private function scopeValueIn(object|null $objectService, array $who): mixed {
 		if ($objectService === null) {
 			return null;
 		}
@@ -688,7 +687,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			scopeClaim: $who['scopeClaim'],
 			contributingApp: $who['contributingApp'],
 			audience: $who['audience'],
-			organisation: $organisation
+			organisation: $who['organisation']
 		);
 	}//end scopeValueIn()
 
