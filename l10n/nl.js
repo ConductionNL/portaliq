@@ -4,7 +4,7 @@ OC.L10N.register(
         "Placeholder for one item": "Plaatshouder voor één item",
         "Filled instead of as when the list holds exactly one item, so the sentence can read in the singular: met {appOne} app van Conduction.": "Wordt ingevuld in plaats van as wanneer de lijst precies één item bevat, zodat de zin in het enkelvoud kan staan: met {appOne} app van Conduction.",
         "Support hours and outage line": "Supporttijden en storingslijn",
-        "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.": "Wanneer support bereikbaar is en wie je belt bij een storing, getoond op elke pagina van het ingelogde deel. Beide delen zijn optioneel; zonder een van beide wordt geen supportblok getoond.",
+        "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.": "Wanneer support bereikbaar is en wie je belt bij een storing, getoond op elke pagina van het ingelogde deel. Beide delen zijn optioneel; als beide ontbreken, wordt er geen supportblok getoond.",
         "Support hours": "Supporttijden",
         "When support answers, in the client's words.": "Wanneer support bereikbaar is, in de woorden van de klant.",
         "Outage line": "Storingslijn",
