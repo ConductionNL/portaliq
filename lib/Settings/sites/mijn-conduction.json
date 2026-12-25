@@ -2258,6 +2258,16 @@
 				"place": "aside",
 				"title": "Back-ups",
 				"text": "Dagelijks, 30 dagen bewaard, versleuteld, tweede datacenter in Nederland. Herstel binnen 4 uur.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnBackups",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentBackups",
+							"limit": 3
+						}
+					}
+				],
 				"translations": {
 					"en": {
 						"title": "Back-ups",
@@ -2307,6 +2317,29 @@
 					"en": {
 						"title": "Your administrator account is yours",
 						"text": "You created it yourself when your environment started. Conduction never had that password and cannot see it. Lost it? Recover it through your own sign-in service."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Laatste wijzigingen",
+				"text": "Updates en storingen, de nieuwste bovenaan.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnChanges",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentEvents",
+							"limit": 5
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Latest changes",
+						"text": "Updates and outages, newest first."
 					}
 				}
 			}
