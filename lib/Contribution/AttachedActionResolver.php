@@ -119,7 +119,7 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 				continue;
 			}
 
-			$contribution['collections'][$position] = $this->listedOn(collection: $collection, app: $app, attaching: $attaching);
+			$contribution['collections'][$position] = $this->listedOn(target: ['app' => $app, 'collection' => $collection], attaching: $attaching);
 		}
 
 		return $contribution;
@@ -128,17 +128,17 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	/**
 	 * The collection with the list of actions that attach to it, and no list when none does.
 	 *
-	 * @param array<string, mixed>             $collection The collection.
-	 * @param string                           $app        The app that owns the collection.
-	 * @param array<int, array<string, mixed>> $attaching  The attaching actions.
+	 * @param array{app: string, collection: array<string, mixed>} $target    The app that owns the collection, and the collection.
+	 * @param array<int, array<string, mixed>>                     $attaching The attaching actions.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function listedOn(array $collection, string $app, array $attaching): array {
+	private function listedOn(array $target, array $attaching): array {
+		$collection = $target['collection'];
 		unset($collection[self::KEY]);
 		$listed = [];
 		foreach ($attaching as $entry) {
-			if ($this->targets(entry: $entry, app: $app, collection: $collection) === true) {
+			if ($this->targets(entry: $entry, target: $target) === true) {
 				$listed[] = $entry['listed'];
 			}
 		}
@@ -165,15 +165,13 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-attached-action-must-be-able-to-name-one-collection-and-its-own-app-req-ato-001
 	 */
 	public function attachedAction(array $contributions, array $target, string $actionApp, string $actionId): ?array {
-		$collectionApp = $target['app'];
-		$collection    = $target['collection'];
-		if ($this->isListed(collection: $collection, actionApp: $actionApp, actionId: $actionId) === false) {
+		if ($this->isListed(collection: $target['collection'], action: ['app' => $actionApp, 'id' => $actionId]) === false) {
 			return null;
 		}
 
 		foreach ($this->attaching(contributions: $contributions) as $entry) {
 			$same = [$entry['app'], $entry['action']['id']] === [$actionApp, $actionId];
-			if ($same === true && $this->targets(entry: $entry, app: $collectionApp, collection: $collection) === true) {
+			if ($same === true && $this->targets(entry: $entry, target: $target) === true) {
 				return $entry['action'];
 			}
 		}
@@ -184,15 +182,14 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	/**
 	 * Whether the collection lists this app's action.
 	 *
-	 * @param array<string, mixed> $collection The collection.
-	 * @param string               $actionApp  The app of the action.
-	 * @param string               $actionId   The action id.
+	 * @param array<string, mixed>          $collection The collection.
+	 * @param array{app: string, id: string} $action     The app of the action, and its id.
 	 *
 	 * @return bool
 	 */
-	private function isListed(array $collection, string $actionApp, string $actionId): bool {
+	private function isListed(array $collection, array $action): bool {
 		foreach ((array)($collection[self::KEY] ?? []) as $entry) {
-			if (is_array($entry) === true && ($entry['app'] ?? '') === $actionApp && ($entry['id'] ?? '') === $actionId) {
+			if (is_array($entry) === true && [($entry['app'] ?? ''), ($entry['id'] ?? '')] === [$action['app'], $action['id']]) {
 				return true;
 			}
 		}
@@ -210,21 +207,33 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	private function attaching(array $contributions): array {
 		$out = [];
 		foreach ($contributions as $contribution) {
-			if (is_array($contribution) === false) {
-				continue;
-			}
-
-			$app = (string)($contribution['app'] ?? '');
-			foreach ((array)($contribution['actions'] ?? []) as $action) {
-				$entry = $this->attachment(app: $app, action: $action);
-				if ($entry !== null) {
-					$out[] = $entry;
-				}
+			if (is_array($contribution) === true) {
+				$out = array_merge($out, $this->attachmentsOf(contribution: $contribution));
 			}
 		}
 
 		return $out;
 	}//end attaching()
+
+	/**
+	 * The well-formed attaching actions of one contribution.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 *
+	 * @return array<int, array{app: string, target: string, schema: string, collection: string, action: array, listed: array}>
+	 */
+	private function attachmentsOf(array $contribution): array {
+		$app = (string)($contribution['app'] ?? '');
+		$out = [];
+		foreach ((array)($contribution['actions'] ?? []) as $action) {
+			$entry = $this->attachment(app: $app, action: $action);
+			if ($entry !== null) {
+				$out[] = $entry;
+			}
+		}
+
+		return $out;
+	}//end attachmentsOf()
 
 	/**
 	 * One action as an attachment, or null when it does not attach.
@@ -244,14 +253,7 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 			return null;
 		}
 
-		return [
-			'app' => $app,
-			'target' => $target['app'],
-			'schema' => $target['schema'],
-			'collection' => $target['collection'],
-			'action' => $action,
-			'listed' => $this->listedFor(app: $app, action: $action),
-		];
+		return ['app' => $app] + $target + ['action' => $action, 'listed' => $this->listedFor(app: $app, action: $action)];
 	}//end attachment()
 
 	/**
@@ -274,7 +276,7 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	 *
 	 * @param mixed $declared The declared `attachTo`.
 	 *
-	 * @return array{app: string, schema: string, collection: string}|null
+	 * @return array{target: string, schema: string, collection: string}|null
 	 */
 	private function attachTarget(mixed $declared): ?array {
 		if (is_array($declared) === false || $this->namesAppAndSchema(declared: $declared) === false) {
@@ -286,7 +288,7 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 			return null;
 		}
 
-		return ['app' => $declared['app'], 'schema' => $declared['schema'], 'collection' => $collection];
+		return ['target' => $declared['app'], 'schema' => $declared['schema'], 'collection' => $collection];
 	}//end attachTarget()
 
 	/**
@@ -323,14 +325,14 @@ class AttachedActionResolver implements AttachedActionResolverInterface {
 	 * Whether an attachment targets this collection of this app: the app and
 	 * the schema, and the collection id when the attachment names one.
 	 *
-	 * @param array{target: string, schema: string, collection: string} $entry      The attachment.
-	 * @param string                                                     $app        The app that owns the collection.
-	 * @param array<string, mixed>                                       $collection The collection.
+	 * @param array{target: string, schema: string, collection: string} $entry  The attachment.
+	 * @param array{app: string, collection: array<string, mixed>}       $target The app that owns the collection, and the collection.
 	 *
 	 * @return bool
 	 */
-	private function targets(array $entry, string $app, array $collection): bool {
-		if ($entry['target'] !== $app || $entry['schema'] !== (string)($collection['schema'] ?? '')) {
+	private function targets(array $entry, array $target): bool {
+		$collection = $target['collection'];
+		if ($entry['target'] !== $target['app'] || $entry['schema'] !== (string)($collection['schema'] ?? '')) {
 			return false;
 		}
 
