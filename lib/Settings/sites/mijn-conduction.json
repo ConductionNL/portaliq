@@ -151,6 +151,16 @@
 						]
 					}
 				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving · {organisationName}",
+				"lede": "Sleutels en wachtwoorden die Conduction aan jou geeft. Je bekijkt elk gegeven één keer, hier, en nooit via mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment · {organisationName}",
+						"lede": "Keys and passwords Conduction hands to you. You view each one once, here, and never by mail."
+					}
+				}
 			}
 		},
 		"inboxSplit": {
@@ -1632,6 +1642,10 @@
 				"askLabels": {
 					"en": "Your reply"
 				},
+				"staffOrganisation": "Conduction support",
+				"staffOrganisations": {
+					"en": "Conduction support"
+				},
 				"askForm": {
 					"fields": {
 						"description": {
@@ -2358,6 +2372,40 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Maintenance window",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"mark": "hex",
+							"actions": [
+								{
+									"label": "Lees het draaiboek",
+									"labels": {
+										"en": "Read the runbook"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verzet",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
@@ -2392,6 +2440,51 @@
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en slaat het op in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat Conduction ziet | Wanneer je het bekijkt en of je bevestigt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and keep it in your own password vault. After that it is gone from here.\nWhat Conduction sees | When you view it and whether you confirm. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Contactpersonen met de rol beheer.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Team](/team)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "Contacts with the administrator role.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Team](/team)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van je omgeving. Conduction heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via je eigen inlogdienst.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when your environment started. Conduction never had that password and cannot see it. Lost it? Recover it through your own sign-in service."
 					}
 				}
 			},
