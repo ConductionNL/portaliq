@@ -337,14 +337,10 @@ class AccountRecordChoices {
 		$badges = new RecordChoiceBadge();
 		$state  = $badges->state(row: $row, source: $source);
 
-		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
-		if ($label === '') {
-			$label = $id;
-		}
-
+		$label  = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
 		$option = [
 			'value' => $id,
-			'label' => $label,
+			'label' => ($label !== '' ? $label : $id),
 			'description' => $this->filledIn(template: $badges->descriptionTemplate(source: $source, state: $state), row: $row),
 		];
 
@@ -367,26 +363,40 @@ class AccountRecordChoices {
 	public function filledIn(string $template, array $row): string {
 		$parts = [];
 		foreach (explode(' · ', $template) as $part) {
-			$empty  = false;
-			$filled = (string)preg_replace_callback(
-				'/\{([A-Za-z0-9_]+)\}/',
-				function (array $found) use ($row, &$empty): string {
-					$value = $this->valueText(value: ($row[$found[1]] ?? null));
-					if ($value === '') {
-						$empty = true;
-					}
-
-					return $value;
-				},
-				$part
-			);
-			if ($empty === false && trim($filled) !== '') {
-				$parts[] = trim($filled);
+			$filled = $this->filledPart(part: $part, row: $row);
+			if ($filled !== '') {
+				$parts[] = $filled;
 			}
 		}
 
 		return implode(' · ', $parts);
 	}//end filledIn()
+
+	/**
+	 * One part of a template filled in, or '' when one of its fields is empty.
+	 *
+	 * @param string               $part The part between ` · ` separators.
+	 * @param array<string, mixed> $row  The row.
+	 *
+	 * @return string
+	 */
+	private function filledPart(string $part, array $row): string {
+		$empty  = false;
+		$filled = (string)preg_replace_callback(
+			'/\{([A-Za-z0-9_]+)\}/',
+			function (array $found) use ($row, &$empty): string {
+				$value = $this->valueText(value: ($row[$found[1]] ?? null));
+				if ($value === '') {
+					$empty = true;
+				}
+
+				return $value;
+			},
+			$part
+		);
+
+		return $empty === true ? '' : trim($filled);
+	}//end filledPart()
 
 	/**
 	 * A row value as text: a date in the visitor's language, any other scalar as is.
