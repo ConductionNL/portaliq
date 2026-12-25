@@ -473,6 +473,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledEyebrow']['oneOf'][1]['maxItems']);
 		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledLede']['oneOf'][1]['maxItems']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['properties']['asOne']['type']);
+		// 0.240.0 (portal 0.123.0): `inboxSplit.empty.aside`, the live widget beside the empty inbox (inbox-empty-state 2.2, 'Wie leest je bericht'). Additive; past main's 0.239.0.
+		$this->assertSame(expected: ['widgetKey'], actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['properties']['aside']['required']);
 		// 0.247.0 (portal 0.130.0): an overview collection block's own `lead` and `leads`, with an average sentence (overview-lead-average, board conduction/PtHome 'Reactietijd deze maand'). Additive; past main's 0.246.0.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['leads']['type']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).

@@ -359,6 +359,7 @@
     "check:detail-title-is-the-h1": "node --test tests/detail-title-is-the-h1.spec.mjs",
     "check:site-inbox-pages": "node --test tests/site-inbox-pages.spec.mjs",
     "check:schema-form": "node --test tests/schema-form.spec.mjs",
+    "check:action-field-options": "node --test tests/action-field-options.spec.mjs",
     "check:create-action-follow-up": "node --test tests/create-action-follow-up.spec.mjs",
     "check:submission-key": "node --test tests/submission-key.spec.mjs",
     "check:portal-subject-rate-limit": "node --test tests/portal-subject-rate-limit.spec.mjs",

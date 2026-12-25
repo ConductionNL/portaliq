@@ -68,6 +68,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Contribution\EndpointDraftSchema
  * @uses   \OCA\Portaliq\Contribution\FieldMap
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses \OCA\Portaliq\Contribution\ActionFieldOptions
  */
 class ContributionControllerDraftSendTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'sanne', 'audience' => 'resident', 'organisation' => '', 'trust' => 'low', 'jti' => 'jti-1'];
