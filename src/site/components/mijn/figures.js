@@ -470,6 +470,9 @@ export function againstOf(against) {
 /** The tones a value-driven state chip may take. */
 const STATE_TONES = ['ok', 'info', 'warn', 'bad']
 
+/** At most this many counts per figure, as PortalFigureCounts::MAX_COUNTS. */
+const MAX_COUNTS = 3
+
 /**
  * A figure's `counts`, each `{field, values, as}`: how many of its own rows
  * hold one of `values` in `field`, set under the name `as`. A count that is
@@ -487,7 +490,7 @@ export function figureCountsOf(counts) {
 			values: count.values.map(String),
 			as: count.as,
 		}))
-		.slice(0, 3)
+		.slice(0, MAX_COUNTS)
 }
 
 /**
