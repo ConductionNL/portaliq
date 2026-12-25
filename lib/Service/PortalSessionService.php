@@ -288,7 +288,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			return null;
 		}
 
-		$this->recordLogin(subjectRef: $subjectRef, organisation: $organisation, jti: $issued['jti'], provider: $provider);
+		$this->recordLogin(login: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $issued['jti'], 'provider' => $provider]);
 
 		return $issued;
 	}//end issueSession()
@@ -298,30 +298,23 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * sign-in is an audit entry with the account, the method and the moment
 	 * (sign-in-with-an-email-link REQ-IWI-012).
 	 *
-	 * @param string $subjectRef   The account's subject reference.
-	 * @param string $organisation The organisation.
-	 * @param string $jti          The new session's token id.
-	 * @param string $provider     The way in, or an empty string.
+	 * @param array{subjectRef: string, organisation: string, jti: string, provider: string} $login The account's subject
+	 *        reference, the organisation, the new session's token id and the way in (or an empty string).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#11
 	 */
-	private function recordLogin(string $subjectRef, string $organisation, string $jti, string $provider): void {
-		$detail = [];
-		if ($provider !== '') {
-			$detail = ['method' => $provider];
-		}
-
+	private function recordLogin(array $login): void {
 		$this->auditor->record(
 			verb: 'login',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
+			subjectRef: $login['subjectRef'],
+			organisation: $login['organisation'],
 			register: self::SESSION_REGISTER,
 			schema: self::SESSION_SCHEMA,
-			id: $jti,
-			jti: $jti,
-			detail: $detail
+			id: $login['jti'],
+			jti: $login['jti'],
+			detail: ($login['provider'] !== '') ? ['method' => $login['provider']] : []
 		);
 	}//end recordLogin()
 
@@ -382,9 +375,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		$expiresAt = (int)($this->jwt->validate($token)['exp'] ?? 0);
 
 		$this->storeSession(
-			identity: $identity + ['trust' => $trust, 'jti' => $jti],
-			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime],
-			way: (string)($context['provider'] ?? '')
+			identity: $identity + ['trust' => $trust, 'jti' => $jti, 'way' => (string)($context['provider'] ?? '')],
+			times: ['issuedAt' => $now->format(DATE_ATOM), 'expiresAt' => $expiresAt, 'authTime' => $originAuthTime]
 		);
 
 		return [
@@ -399,33 +391,33 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	/**
 	 * Persist the row of a freshly minted session.
 	 *
-	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string} $identity The subject, tenant and token id.
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string, way: string} $identity The subject,
+	 *        tenant, token id and the way in (an OIDC provider, `email-link`, `nextcloud`, or '').
 	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
-	 * @param string $way The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
 	 *
 	 * @return void
 	 */
-	private function storeSession(array $identity, array $times, string $way): void {
+	private function storeSession(array $identity, array $times): void {
 		$this->writer->createObject(
 			register: self::SESSION_REGISTER,
 			schema: self::SESSION_SCHEMA,
 			scopeField: '',
 			subjectRef: $identity['subjectRef'],
 			organisation: $identity['organisation'],
-			data: $this->sessionRow(identity: $identity, times: $times, way: $way)
+			data: $this->sessionRow(identity: $identity, times: $times)
 		);
 	}//end storeSession()
 
 	/**
 	 * The stored row of a freshly minted session.
 	 *
-	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string} $identity The subject, tenant and token id.
+	 * @param array{subjectRef: string, audience: string, organisation: string, trust: string, jti: string, way: string} $identity The subject,
+	 *        tenant, token id and the way in (an OIDC provider, `email-link`, `nextcloud`, or '').
 	 * @param array{issuedAt: string, expiresAt: int, authTime: int} $times The issue time (ATOM) and the unix expiry and origin login times.
-	 * @param string $way The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function sessionRow(array $identity, array $times, string $way): array {
+	private function sessionRow(array $identity, array $times): array {
 		$iso = static fn (int $timestamp): string => (new DateTimeImmutable('@' . $timestamp))->format(DATE_ATOM);
 
 		$who = array_intersect_key($identity, array_flip(['subjectRef', 'audience', 'organisation', 'jti']));
@@ -440,7 +432,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			// apart on Mijn gegevens (sign-out-on-a-device).
 			'device' => (new DeviceLabel())->forUserAgent(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
 			// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
-			'way' => $way,
+			'way' => $identity['way'],
 		];
 	}//end sessionRow()
 
@@ -575,7 +567,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			scopeField: '',
 			subjectRef: $subjectRef,
 			organisation: $organisation,
-			data: $this->referenceRow(subjectRef: $subjectRef, organisation: $organisation, jti: $jti, times: [$now, $expiresAt])
+			data: $this->referenceRow(identity: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'jti' => $jti], times: [$now, $expiresAt])
 		);
 
 		$this->auditor->record(
@@ -594,19 +586,18 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	/**
 	 * The stored row of a freshly minted reference session (low trust, client audience).
 	 *
-	 * @param string                                     $subjectRef   The subject reference of the spent link.
-	 * @param string                                     $organisation The tenant.
-	 * @param string                                     $jti          The new session's token id.
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The subject reference of the spent
+	 *        link, the tenant and the new session's token id.
 	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $times The issue and expiry moments.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function referenceRow(string $subjectRef, string $organisation, string $jti, array $times): array {
+	private function referenceRow(array $identity, array $times): array {
 		return [
-			'subjectRef' => $subjectRef,
+			'subjectRef' => $identity['subjectRef'],
 			'audience' => 'client',
-			'organisation' => $organisation,
-			'jti' => $jti,
+			'organisation' => $identity['organisation'],
+			'jti' => $identity['jti'],
 			'trustLevel' => 'low',
 			'issuedAt' => $times[0]->format(DATE_ATOM),
 			'expiresAt' => $times[1]->format(DATE_ATOM),
