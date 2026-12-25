@@ -95,6 +95,45 @@ class ClientContactLinkTest extends TestCase {
 		);
 	}//end testOneContactWithAClientStampsTheClientClaims()
 
+	/**
+	 * A person who is the contact of two clients links through the first by
+	 * client id until they choose, then through the one they chose; a choice
+	 * of a client they are no contact of is ignored.
+	 *
+	 * @dataProvider chosenClients
+	 *
+	 * @param string $chosen   The chosen client claim, or ''.
+	 * @param string $current  The client the account reads now, or ''.
+	 * @param string $expected The client the claims name.
+	 */
+	public function testAPersonAtTwoClientsLinksThroughTheChosenOne(string $chosen, string $current, string $expected): void {
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'c-b', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-b'],
+			['id' => 'c-a', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-a'],
+		]);
+		$link    = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->noRecords(), logger: new NullLogger());
+		$account = array_replace(self::ACCOUNT, ['claims' => ['pipelinq' => [ClientContactLink::CHOSEN_CLAIM => $chosen, 'clientId' => $current]]]);
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: $account);
+
+		$this->assertSame(expected: $expected, actual: $claims['clientId']);
+		$this->assertSame(expected: 'c-' . substr($expected, -1), actual: $claims['contactId']);
+	}//end testAPersonAtTwoClientsLinksThroughTheChosenOne()
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function chosenClients(): array {
+		return [
+			'no choice, no link yet'                     => ['', '', 'client-a'],
+			'chose b'                                    => ['client-b', '', 'client-b'],
+			'chose a stranger'                           => ['client-x', '', 'client-a'],
+			'no choice: the existing link to b is kept'  => ['', 'client-b', 'client-b'],
+			'the choice wins over the existing link'     => ['client-a', 'client-b', 'client-a'],
+			'an existing link no longer a contact'       => ['', 'client-x', 'client-a'],
+		];
+	}//end chosenClients()
+
 	public function testTheClientNameIsReadWhenTheClientSchemaIsNamed(): void {
 		$portal = self::PORTAL;
 		$portal['clientLink']['clientSchema'] = 'client';
@@ -206,10 +245,6 @@ class ClientContactLinkTest extends TestCase {
 	public static function noSingleClient(): array {
 		return [
 			'no contact'            => [[]],
-			'two contacts'          => [[
-				['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'a'],
-				['id' => 'c2', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'b'],
-			]],
 			'a contact of no client' => [[['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl']]],
 			'another address'        => [[['id' => 'c1', 'email' => 'someone@zuiddrecht.nl', 'client' => 'a']]],
 		];
@@ -242,7 +277,6 @@ class ClientContactLinkTest extends TestCase {
 			'unverified'    => [$one, array_replace(self::ACCOUNT, ['verifiedEmail' => false]), 'the account address is not verified'],
 			'no address'    => [$one, array_replace(self::ACCOUNT, ['email' => '']), 'the account has no address'],
 			'no contact'    => [[], self::ACCOUNT, 'no contact carries the address'],
-			'two contacts'  => [array_merge($one, [['id' => 'c2', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'b']]), self::ACCOUNT, 'more than one contact carries the address'],
 			'no client'     => [[['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl']], self::ACCOUNT, 'the contact names no client'],
 		];
 	}//end noLinkReasons()
