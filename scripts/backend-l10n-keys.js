@@ -340,7 +340,9 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
-			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+			(entry.json || []).some(
+				(rel) => !fs.existsSync(path.join(REPO_ROOT, rel)),
+			)
 		) {
 			problems.push(`site names a json file that does not exist: ${site}`)
 		} else if (
@@ -376,10 +378,14 @@ function scan(root = REPO_ROOT) {
 		}
 	}
 	const declared = declaredSites(root)
-	for (const rel of [...new Set(Object.values(declared).flatMap((entry) => entry.json || []))]) {
+	for (const rel of [
+		...new Set(Object.values(declared).flatMap((entry) => entry.json || [])),
+	]) {
 		const file = path.join(root, rel)
 		if (fs.existsSync(file)) {
-			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) => literals.add(l))
+			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) =>
+				literals.add(l),
+			)
 		}
 	}
 	const external = Object.values(declared)

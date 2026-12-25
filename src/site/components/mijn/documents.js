@@ -51,10 +51,16 @@ export function fileType(entry) {
 	if (known) {
 		return known
 	}
-	const match = /\.([A-Za-z0-9]{2,5})$/.exec(
-		String(entry?.title || entry?.name || ''),
-	)
+	const match = /\.([A-Za-z0-9]{2,5})$/.exec(nameOf(entry))
 	return match ? match[1].toUpperCase() : ''
+}
+
+/**
+ * @param {object} entry The document.
+ * @return {string} Its title, else its name, '' without either.
+ */
+function nameOf(entry) {
+	return String(entry?.title || entry?.name || '')
 }
 
 /**
@@ -122,6 +128,21 @@ export function momentInWords(value, tr, locale = 'nl') {
 }
 
 /**
+ * @param {object} entry The document.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @param {string} kind The portal's organisation type label.
+ * @return {string} "From you", or "From <the organisation>".
+ */
+function fromWords(entry, tr, locale, kind) {
+	return entry?.kind === 'yours'
+		? tr('From you')
+		: tr('From {organisation}', {
+				organisation: organisationKind(kind, locale),
+			})
+}
+
+/**
  * The line under a document's name: who added it and when, then its type
  * and size. "Van het waterschap, 2 oktober 2026. PDF, 84 kB".
  *
@@ -134,18 +155,25 @@ export function momentInWords(value, tr, locale = 'nl') {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-names-its-organisation-type-from-tooi-req-pia-003
  */
 export function fileLine(entry, tr, locale = 'nl', kind = '') {
-	const from =
-		entry?.kind === 'yours'
-			? tr('From you')
-			: tr('From {organisation}', {
-					organisation: organisationKind(kind, locale),
-				})
+	const from = fromWords(entry, tr, locale, kind)
 	const day = fullDay(entry?.date, locale)
 	const who = day ? `${from}, ${day}` : from
 	const facts = [fileType(entry), sizeInWords(entry?.size, locale)]
 		.filter(Boolean)
 		.join(', ')
 	return facts ? `${who}. ${facts}` : `${who}.`
+}
+
+/**
+ * @param {object} entry The document.
+ * @param {string} field The row field the block groups by.
+ * @return {string} The field's text or number as a heading, '' without one.
+ */
+function headingOf(entry, field) {
+	const raw = entry?.[field]
+	return typeof raw === 'string' || typeof raw === 'number'
+		? String(raw).trim()
+		: ''
 }
 
 /**
@@ -163,14 +191,19 @@ export function groupDocuments(entries, field) {
 	if (!field || typeof field !== 'string') {
 		return list.length > 0 ? [{ heading: '', entries: list }] : []
 	}
+	return groupByHeading(list, field)
+}
+
+/**
+ * @param {Array<object>} list The documents.
+ * @param {string} field The row field the block groups by.
+ * @return {Array<{heading: string, entries: Array<object>}>} One group per heading, first seen first.
+ */
+function groupByHeading(list, field) {
 	const groups = []
 	const byHeading = new Map()
 	for (const entry of list) {
-		const raw = entry?.[field]
-		const heading =
-			typeof raw === 'string' || typeof raw === 'number'
-				? String(raw).trim()
-				: ''
+		const heading = headingOf(entry, field)
 		if (!byHeading.has(heading)) {
 			const group = { heading, entries: [] }
 			byHeading.set(heading, group)
@@ -245,7 +278,9 @@ export function eachRecordBlock(block, row) {
  */
 export function togetherRows(block, rows) {
 	const list = Array.isArray(rows) ? rows : []
-	return block?.rowWhen ? list.filter((row) => meetsRowWhen(block.rowWhen, row)) : list
+	return block?.rowWhen
+		? list.filter((row) => meetsRowWhen(block.rowWhen, row))
+		: list
 }
 
 /**

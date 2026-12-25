@@ -173,7 +173,9 @@ async function cardStates(picker: Locator): Promise<CardState[]> {
 			greyed: el.getAttribute('aria-disabled') === 'true',
 			draggable: el.getAttribute('draggable') ?? '',
 			reason:
-				el.querySelector('[data-testid="cn-widget-picker-card-reason"]')?.textContent?.trim() ?? '',
+				el
+					.querySelector('[data-testid="cn-widget-picker-card-reason"]')
+					?.textContent?.trim() ?? '',
 		})),
 	)
 }
@@ -353,7 +355,9 @@ test.describe('portal page editing', () => {
 		await expect(button).toHaveAttribute('aria-expanded', 'false')
 
 		// In the header row beside the signed-in pill (REQ-PGW-004).
-		await expect(page.getByTestId('site-header').getByTestId('cn-buildiq-square')).toBeVisible()
+		await expect(
+			page.getByTestId('site-header').getByTestId('cn-buildiq-square'),
+		).toBeVisible()
 
 		await button.click()
 		await expect(button).toHaveAttribute('aria-expanded', 'true')
@@ -464,10 +468,16 @@ test.describe('portal page editing', () => {
 		// shown, after every card that can be placed, each with its reason.
 		const cards = await cardStates(picker)
 		const greyed = cards.filter((card) => card.greyed)
-		expect(greyed.length, 'the app catalogue must be offered, not hidden').toBeGreaterThan(0)
+		expect(
+			greyed.length,
+			'the app catalogue must be offered, not hidden',
+		).toBeGreaterThan(0)
 		const lastPlaceable = cards.map((card) => card.greyed).lastIndexOf(false)
 		const firstGreyed = cards.findIndex((card) => card.greyed)
-		expect(firstGreyed, 'greyed cards stand after the available ones').toBeGreaterThan(lastPlaceable)
+		expect(
+			firstGreyed,
+			'greyed cards stand after the available ones',
+		).toBeGreaterThan(lastPlaceable)
 		for (const card of greyed) {
 			expect(card.reason, `${card.testid} says why`).not.toBe('')
 			expect(card.draggable, `${card.testid} cannot be dragged`).toBe('false')
@@ -481,7 +491,9 @@ test.describe('portal page editing', () => {
 
 		// The search finds the heading by its Dutch synonym.
 		await picker.getByRole('textbox').first().fill('kop')
-		await expect(picker.getByTestId('cn-widget-picker-card-nlHeading')).toBeVisible()
+		await expect(
+			picker.getByTestId('cn-widget-picker-card-nlHeading'),
+		).toBeVisible()
 		await expect(picker.getByTestId('cn-widget-picker-hits')).not.toBeEmpty()
 
 		// A click only selects: nothing lands on the page.
@@ -648,7 +660,9 @@ test.describe('portal page editing in place', () => {
 		// places it at the first free spot.
 		let picker = await openPicker(page, 'site-edit-add')
 		await picker.getByTestId('cn-widget-picker-card-nlParagraph').click()
-		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toHaveCount(0)
+		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toHaveCount(
+			0,
+		)
 		await picker.getByTestId('cn-widget-picker-add').click()
 		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toBeVisible()
 		await picker.getByTestId('cn-widget-picker-cancel').click()
@@ -661,17 +675,25 @@ test.describe('portal page editing in place', () => {
 		await dialog.getByTestId('field-list-form-text').fill('Tekst uit de kiezer')
 		await dialog.getByTestId('cn-widget-style-save').click()
 		await expect(dialog).toHaveCount(0)
-		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toContainText(
-			'Tekst uit de kiezer',
-		)
+		await expect(
+			page.getByTestId('designer-widget-nlParagraph-1'),
+		).toContainText('Tekst uit de kiezer')
 
 		// BY DRAG: the Kop card dropped on the first row of the grid. Its
 		// text is required and empty, so the dialog opens on it.
-		await page.getByTestId('designer-canvas').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+		await page
+			.getByTestId('designer-canvas')
+			.evaluate((el) => el.scrollIntoView({ block: 'start' }))
 		picker = await openPicker(page, 'site-edit-add')
 		const grid = await page.getByTestId('designer-canvas').boundingBox()
 		expect(grid, 'the grid is on screen').not.toBeNull()
-		await dragCard(page, picker, 'cn-widget-picker-card-nlHeading', grid!.x + 40, grid!.y + 12)
+		await dragCard(
+			page,
+			picker,
+			'cn-widget-picker-card-nlHeading',
+			grid!.x + 40,
+			grid!.y + 12,
+		)
 		await configureNewWidget(page, 'Kop uit de kiezer')
 		await expect(page.getByTestId('designer-widget-nlHeading-1')).toContainText(
 			'Kop uit de kiezer',
@@ -695,11 +717,14 @@ test.describe('portal page editing in place', () => {
 		const draftParagraph = drafted.draftBody.widgets.find(
 			(w: any) => w.widgetKey === 'nlParagraph',
 		)
-		expect(draftParagraph?.props?.text, 'the draft holds the clicked widget').toBe(
-			'Tekst uit de kiezer',
-		)
 		expect(
-			drafted.body.widgets.some((w: any) => ['nlHeading', 'nlParagraph'].includes(w.widgetKey)),
+			draftParagraph?.props?.text,
+			'the draft holds the clicked widget',
+		).toBe('Tekst uit de kiezer')
+		expect(
+			drafted.body.widgets.some((w: any) =>
+				['nlHeading', 'nlParagraph'].includes(w.widgetKey),
+			),
 			'the live body has none of the new widgets',
 		).toBe(false)
 		const draftText = drafted.draftBody.widgets.find(
@@ -728,7 +753,9 @@ test.describe('portal page editing in place', () => {
 			published.body.widgets.find((w: any) => w.id === 'fixture-text').gridX,
 		).toBe(1)
 		expect(
-			published.body.widgets.filter((w: any) => ['nlHeading', 'nlParagraph'].includes(w.widgetKey)).length,
+			published.body.widgets.filter((w: any) =>
+				['nlHeading', 'nlParagraph'].includes(w.widgetKey),
+			).length,
 			'publishing puts both new widgets on the live page',
 		).toBe(2)
 		const hero = published.body.widgets.find((w: any) => w.id === 'fixture-hero')
@@ -812,7 +839,10 @@ test.describe('portal page editing in place', () => {
 		const picker = await openPicker(page, 'site-edit-add')
 		const cards = await cardStates(picker)
 		const greyed = cards.filter((card) => card.greyed)
-		expect(greyed.length, 'the other widgets are shown, not hidden').toBeGreaterThan(0)
+		expect(
+			greyed.length,
+			'the other widgets are shown, not hidden',
+		).toBeGreaterThan(0)
 		for (const card of greyed) {
 			expect(card.reason, `${card.testid} says why`).not.toBe('')
 			expect(card.draggable, `${card.testid} cannot be dragged`).toBe('false')
@@ -840,11 +870,16 @@ test.describe('portal page editing in place', () => {
  * equal bytes; a pair that differs is kept beside the baseline to look at.
  */
 const PIXELS = process.env.PORTALIQ_PIXELS ?? ''
-const PIXELS_DIR = process.env.PORTALIQ_PIXELS_DIR ?? path.join(__dirname, 'test-results', 'site-pixels')
+const PIXELS_DIR =
+	process.env.PORTALIQ_PIXELS_DIR
+	?? path.join(__dirname, 'test-results', 'site-pixels')
 const WIDTHS = [1440, 390]
 
 test.describe('the example site before and after', () => {
-	test.skip(PIXELS !== 'before' && PIXELS !== 'after', 'set PORTALIQ_PIXELS=before|after to compare two builds')
+	test.skip(
+		PIXELS !== 'before' && PIXELS !== 'after',
+		'set PORTALIQ_PIXELS=before|after to compare two builds',
+	)
 
 	// @e2e portal-page-designer::the-example-site-looks-the-same
 	test('S7: every published page of the example site renders the same at 1440 px and 390 px', async ({
@@ -857,22 +892,35 @@ test.describe('the example site before and after', () => {
 			.map((p: Record<string, string>) => p.route)
 			.filter((route: string) => !/e2e|probe/.test(route))
 		await api.dispose()
-		expect(routes.length, 'the example site has published pages').toBeGreaterThan(0)
+		expect(
+			routes.length,
+			'the example site has published pages',
+		).toBeGreaterThan(0)
 
 		mkdirSync(PIXELS_DIR, { recursive: true })
 		const differing: string[] = []
 		for (const width of WIDTHS) {
 			// A visitor: no session, so no buildiq square either.
-			const context = await browser.newContext({ viewport: { width, height: 900 } })
+			const context = await browser.newContext({
+				viewport: { width, height: 900 },
+			})
 			const page = await context.newPage()
 			for (const route of routes) {
 				await page.goto(`${SITE}?route=${encodeURIComponent(route)}`)
-				await expect(page.getByTestId('site-page')).toBeVisible({ timeout: 30_000 })
+				await expect(page.getByTestId('site-page')).toBeVisible({
+					timeout: 30_000,
+				})
 				// The site polls, so the network never idles; fonts and a short
 				// settle let the late blocks (news, counts) draw first.
-				await page.evaluate(async () => { await document.fonts.ready })
+				await page.evaluate(async () => {
+					await document.fonts.ready
+				})
 				await page.waitForTimeout(5_000)
-				const shot = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' })
+				const shot = await page.screenshot({
+					fullPage: true,
+					animations: 'disabled',
+					caret: 'hide',
+				})
 				const name = `${width}${route.replace(/\//g, '_') || '_'}.png`
 				const baseline = path.join(PIXELS_DIR, name)
 				if (PIXELS === 'before') {

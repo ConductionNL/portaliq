@@ -44,6 +44,11 @@ class PortalBlockNotes {
 	public const DISPLAYS = ['rows', 'terms', 'person'];
 
 	/**
+	 * The tones a note may take besides plain.
+	 */
+	public const TONES = ['tint', 'inverse'];
+
+	/**
 	 * The placeholders a note fills without a record: the signed-in person,
 	 * whom they act for, their registered address and their masked BSN.
 	 *
@@ -109,7 +114,10 @@ class PortalBlockNotes {
 
 		$collection = $this->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
 		$words      = $this->words(words: $note);
-		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1 || isset($words['text']) === false) {
+		$widget     = (new PortalNoteWidget())->projectAll(widget: ($note['widget'] ?? null));
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1
+			|| (isset($words['text']) === false && $widget === null)
+		) {
 			return null;
 		}
 
@@ -119,25 +127,15 @@ class PortalBlockNotes {
 			$one['app'] = $app;
 		}
 
-		$one   = array_merge($one, $words);
-		$link  = $this->link(words: $note);
-		$route = $this->text(value: ($link['route'] ?? ''), length: self::TEXT_LENGTH);
-		if (isset($one['label']) === true && preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
-			$one['route'] = $route;
-		}
-
-		// Without a route, a label may name the button that opens a call to
-		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
-		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
-		if (isset($one['route']) === false && isset($one['label']) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
-			$one['action'] = $action;
-		}
-
-		if (isset($one['route']) === false && isset($one['action']) === false) {
-			unset($one['label']);
-		}
-
-		$one = array_merge($one, $this->placing(note: $note), $this->filling(note: $note));
+		$one     = $this->pointing(note: $note, one: array_merge($one, $words));
+		$figures = new BlockNoteFigures();
+		$one     = array_merge(
+			$one,
+			$this->placing(note: $note),
+			$figures->filling(note: $note),
+			array_filter(['widget' => $widget]),
+			$figures->counting(note: $note)
+		);
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
 		if ($translations !== []) {
@@ -146,6 +144,39 @@ class PortalBlockNotes {
 
 		return $one;
 	}//end note()
+
+	/**
+	 * Where a note's label points: a `route` on the portal, else the
+	 * `action` that opens a call to action of the page; a label that points
+	 * nowhere is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 * @param array<string, mixed> $one  The note so far, with its words.
+	 *
+	 * @return array<string, mixed> The note with its route or action.
+	 */
+	private function pointing(array $note, array $one): array {
+		if (isset($one['label']) === false) {
+			return $one;
+		}
+
+		$route = $this->text(value: ($this->link(words: $note)['route'] ?? ''), length: self::TEXT_LENGTH);
+		if (preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
+			$one['route'] = $route;
+			return $one;
+		}
+
+		// Without a route, a label may name the button that opens a call to
+		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
+		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
+			$one['action'] = $action;
+			return $one;
+		}
+
+		unset($one['label']);
+		return $one;
+	}//end pointing()
 
 	/**
 	 * Where the note stands: the block's `type` when the note is for one
@@ -159,47 +190,114 @@ class PortalBlockNotes {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
 	private function placing(array $note): array {
+		$chip = (new BlockNoteChip())->project(note: $note);
+
+		return $this->kind(note: $note) + $this->look(note: $note) + $this->icon(note: $note) + $this->position(note: $note) + $chip;
+	}//end placing()
+
+	/**
+	 * The note's `type` (a plain identifier) and `place`.
+	 *
+	 * `place: aside` stands the note in the side column; `place: foot` stands
+	 * it as a card in a row of cards under the page's blocks (board
+	 * commonground/PtTickets: "Storingen en onderhoud", "Reactietijden" and
+	 * "Zelf oplossen" under the ticket box); `place: action` is a line in the
+	 * card the collection's `detailAction` draws under a record (board
+	 * zuidwaard/PtInvoices: "Zuidwaard rekent geen kosten voor iDEAL.").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, string> The type and place, each only when set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function kind(array $note): array {
 		$out  = [];
 		$type = $this->text(value: ($note['type'] ?? ''), length: self::LABEL_LENGTH);
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $type) === 1) {
 			$out['type'] = $type;
 		}
 
-		if (($note['place'] ?? null) === 'aside') {
-			$out['place'] = 'aside';
+		$place = ($note['place'] ?? null);
+		if (in_array($place, ['aside', 'foot', 'action'], true) === true) {
+			$out['place'] = $place;
 		}
 
-		// `place: action`: a line in the card the collection's `detailAction`
-		// draws under a record (board zuidwaard/PtInvoices: "Zuidwaard rekent
-		// geen kosten voor iDEAL.").
-		if (($note['place'] ?? null) === 'action') {
-			$out['place'] = 'action';
-		}
+		return $out;
+	}//end kind()
 
-		// How the lines draw, with or without a record: `rows` (a head and a
-		// line under it), `terms` (a small term over its value) or `person`
-		// (a tile with initials beside a name and its line).
+	/**
+	 * How the note draws: its `display` and its `tone`.
+	 *
+	 * `display`: `rows` (a head and a line under it), `terms` (a small term
+	 * over its value) or `person` (a tile with initials beside a name and its
+	 * line). `tone: tint`: in the side column among record cards, a card on
+	 * the set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
+	 * `tone: inverse`: a card on the set's primary colour, its words light and
+	 * its button in the accent (board conduction/PtTickets "Storing? Bel
+	 * direct.").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> The display and tone, each only when known.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function look(array $note): array {
+		$out     = [];
 		$display = ($note['display'] ?? null);
 		if (in_array($display, self::DISPLAYS, true) === true) {
 			$out['display'] = $display;
 		}
 
-		// `tone: tint`: in the side column among record cards, a card on the
-		// set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
-		if (($note['tone'] ?? null) === 'tint') {
-			$out['tone'] = 'tint';
+		if (in_array(($note['tone'] ?? null), self::TONES, true) === true) {
+			$out['tone'] = $note['tone'];
 		}
 
-		// `at: top`: in the side column, above the blocks placed there (board
-		// kvk/PtStatus "Termijn" over "Afspraak"). Without it a note stands
-		// under them, where every note stood before.
+		return $out;
+	}//end look()
+
+	/**
+	 * Where the note stands in the side column (`at`) and which placeholders
+	 * read in bold (`emphasis`).
+	 *
+	 * `at: top`: above the blocks placed there (board kvk/PtStatus "Termijn"
+	 * over "Afspraak"); without it a note stands under them, where every note
+	 * stood before. `emphasis`: the viewer placeholders whose values read in
+	 * bold ("U handelt ook namens **J. van Dam**").
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> The position and emphasis, each only when set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function position(array $note): array {
+		$out = [];
 		if (($note['at'] ?? null) === 'top') {
 			$out['at'] = 'top';
 		}
 
-		// The placeholders whose values read in bold ("U handelt ook namens
-		// **J. van Dam**").
-		$emphasis = array_values(
+		$emphasis = $this->emphasis(note: $note);
+		if ($emphasis !== []) {
+			$out['emphasis'] = $emphasis;
+		}
+
+		return $out;
+	}//end position()
+
+	/**
+	 * The note's `emphasis`: the viewer placeholders it names, each once.
+	 * Anything else than a viewer placeholder is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return list<mixed> The placeholders whose values read in bold.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function emphasis(array $note): array {
+		return array_values(
 			array_unique(
 				array_filter(
 					(array) ($note['emphasis'] ?? []),
@@ -207,71 +305,28 @@ class PortalBlockNotes {
 				)
 			)
 		);
-		if ($emphasis !== []) {
-			$out['emphasis'] = $emphasis;
-		}
-
-		return $out;
-	}//end placing()
+	}//end emphasis()
 
 	/**
-	 * How a side-column note is filled from the open record: `fromRecord`
-	 * and the `term` it counts (`from`, one field or a list
-	 * tried in order, `until`, and `endedField`, filled once the record has
-	 * ended). Each only when well formed, and none
-	 * unless the note is filled from the record.
+	 * The note's `icon`: a Material Design Icons name drawn before the
+	 * title; on an inverse note a tile above it (board conduction/PtTickets:
+	 * the orange hexagon with the alert sign over "Storing? Bel direct.").
+	 * Anything else than such a name is dropped.
 	 *
 	 * @param array<string, mixed> $note The note as stored.
 	 *
-	 * @return array<string, mixed> The settings that are set.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+	 * @return array<string, string> The icon, only when it is a name.
 	 */
-	private function filling(array $note): array {
-		if (($note['fromRecord'] ?? null) !== true) {
-			return [];
+	private function icon(array $note): array {
+		$icon = ($note['icon'] ?? null);
+		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
+			return ['icon' => $icon];
 		}
 
-		$out = ['fromRecord' => true];
+		return [];
+	}//end icon()
 
-		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
-		if (($note['figureDisplay'] ?? null) === 'bar') {
-			$out['figureDisplay'] = 'bar';
-		}
 
-		$term = ($note['term'] ?? null);
-		if (is_array($term) === false) {
-			return $out;
-		}
-
-		$from  = array_values(
-			array_filter(
-				(array) ($term['from'] ?? []),
-				fn (mixed $field): bool => is_string($field) === true && $this->isField(name: $field) === true
-			)
-		);
-		$until = ($term['until'] ?? null);
-		if ($from !== [] && is_string($until) === true && $this->isField(name: $until) === true) {
-			$out['term'] = ['from' => array_slice($from, 0, 4), 'until' => $until];
-			$ended       = ($term['endedField'] ?? null);
-			if (is_string($ended) === true && $this->isField(name: $ended) === true) {
-				$out['term']['endedField'] = $ended;
-			}
-		}
-
-		return $out;
-	}//end filling()
-
-	/**
-	 * Whether a name is a field name a record may carry.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return bool True for a field name.
-	 */
-	private function isField(string $name): bool {
-		return preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1;
-	}//end isField()
 
 	/**
 	 * The words of a note or of one of its languages: `{title?, text?, label?}`.

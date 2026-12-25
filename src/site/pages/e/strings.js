@@ -9,25 +9,33 @@
 
 export default {
 	nl: {
-		'Last active {when} · signed in with the link of {date}': 'Laatst actief {when} · ingelogd via de link van {date}',
-		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'U logt in met een link die wij naar uw e-mailadres sturen. Er is geen wachtwoord dat u kunt vergeten of dat gestolen kan worden. Een link werkt 15 minuten en één keer.',
+		'Last active {when} · signed in with the link of {date}':
+			'Laatst actief {when} · ingelogd via de link van {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.':
+			'U logt in met een link die wij naar uw e-mailadres sturen. Er is geen wachtwoord dat u kunt vergeten of dat gestolen kan worden. Een link werkt 15 minuten en één keer.',
 		'Signing in and security': 'Inloggen en veiligheid',
-		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'Op deze apparaten bent u ingelogd. Log uit op een apparaat dat u niet meer gebruikt.',
-		'Your devices could not be loaded.': 'Uw apparaten konden niet worden geladen.',
+		'These are the devices you are signed in on. Sign out on a device you no longer use.':
+			'Op deze apparaten bent u ingelogd. Log uit op een apparaat dat u niet meer gebruikt.',
+		'Your devices could not be loaded.':
+			'Uw apparaten konden niet worden geladen.',
 		'This device': 'Dit apparaat',
 		'Sign out': 'Uitloggen',
 		'Sign out on {device}': 'Uitloggen op {device}',
 		'Sign out everywhere': 'Overal uitloggen',
-		'Is there a device you do not recognise? Sign out everywhere and call us.': 'Herkent u een apparaat niet? Log overal uit en bel ons.',
+		'Is there a device you do not recognise? Sign out everywhere and call us.':
+			'Herkent u een apparaat niet? Log overal uit en bel ons.',
 		'{device} is signed out.': '{device} is uitgelogd.',
-		'The device could not be signed out.': 'Uitloggen op dat apparaat is niet gelukt.',
-		'Not every device could be signed out. Try again.': 'Niet op elk apparaat is het uitloggen gelukt. Probeer het opnieuw.',
-		'Phone': 'Telefoon',
-		'Tablet': 'Tablet',
-		'Computer': 'Computer',
+		'The device could not be signed out.':
+			'Uitloggen op dat apparaat is niet gelukt.',
+		'Not every device could be signed out. Try again.':
+			'Niet op elk apparaat is het uitloggen gelukt. Probeer het opnieuw.',
+		Phone: 'Telefoon',
+		Tablet: 'Tablet',
+		Computer: 'Computer',
 		'Unknown device': 'Onbekend apparaat',
-		'today': 'vandaag',
-		'Last active {when} · signed in on {date}': 'Laatst actief {when} · ingelogd op {date}',
+		today: 'vandaag',
+		'Last active {when} · signed in on {date}':
+			'Laatst actief {when} · ingelogd op {date}',
 		'Last active {when}': 'Laatst actief {when}',
 		'More actions for this case': 'Meer acties voor deze zaak',
 		'You can no longer do this on this case.':
@@ -250,19 +258,28 @@ export default {
 		'Change details': 'Gegevens wijzigen',
 		'Download everything': 'Alles downloaden',
 		'Asking for your data…': 'Je gegevens worden aangevraagd…',
-		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.': 'We maken één zip van je gegevens. Binnen een uur krijg je een e-mail met een link om hem te downloaden.',
-		'You asked for your data less than an hour ago. The link is in your e-mail.': 'Je hebt je gegevens minder dan een uur geleden aangevraagd. De link staat in je e-mail.',
-		'We have no e-mail address to send the link to. Add one first.': 'We hebben geen e-mailadres om de link naar te sturen. Voeg er eerst een toe.',
-		'Your data could not be requested. Try again later.': 'Je gegevens konden niet worden aangevraagd. Probeer het later opnieuw.',
+		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.':
+			'We maken één zip van je gegevens. Binnen een uur krijg je een e-mail met een link om hem te downloaden.',
+		'You asked for your data less than an hour ago. The link is in your e-mail.':
+			'Je hebt je gegevens minder dan een uur geleden aangevraagd. De link staat in je e-mail.',
+		'We have no e-mail address to send the link to. Add one first.':
+			'We hebben geen e-mailadres om de link naar te sturen. Voeg er eerst een toe.',
+		'Your data could not be requested. Try again later.':
+			'Je gegevens konden niet worden aangevraagd. Probeer het later opnieuw.',
 		'Your data is being downloaded…': 'Je gegevens worden gedownload…',
 		'Your data has been downloaded.': 'Je gegevens zijn gedownload.',
-		'This download link no longer works. Ask for your data again.': 'Deze downloadlink werkt niet meer. Vraag je gegevens opnieuw aan.',
+		'This download link no longer works. Ask for your data again.':
+			'Deze downloadlink werkt niet meer. Vraag je gegevens opnieuw aan.',
 		'Messages and notifications': 'Berichten en meldingen',
-		'Messages': 'Berichten',
-		'E-mail about a new message is on.': 'E-mail bij een nieuw bericht staat aan.',
-		'E-mail about a new message is off.': 'E-mail bij een nieuw bericht staat uit.',
-		'E-mail about a change on a case is on.': 'E-mail bij een wijziging in een zaak staat aan.',
-		'E-mail about a change on a case is off.': 'E-mail bij een wijziging in een zaak staat uit.',
+		Messages: 'Berichten',
+		'E-mail about a new message is on.':
+			'E-mail bij een nieuw bericht staat aan.',
+		'E-mail about a new message is off.':
+			'E-mail bij een nieuw bericht staat uit.',
+		'E-mail about a change on a case is on.':
+			'E-mail bij een wijziging in een zaak staat aan.',
+		'E-mail about a change on a case is off.':
+			'E-mail bij een wijziging in een zaak staat uit.',
 		'News is on.': 'Nieuws staat aan.',
 		'News is off.': 'Nieuws staat uit.',
 		'You change this under Messages.': 'Aanpassen kan bij Berichten.',
@@ -388,25 +405,31 @@ export default {
 		'{name} has been added to your case.': '{name} is aan uw zaak toegevoegd.',
 	},
 	en: {
-		'Last active {when} · signed in with the link of {date}': 'Last active {when} · signed in with the link of {date}',
-		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.',
+		'Last active {when} · signed in with the link of {date}':
+			'Last active {when} · signed in with the link of {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.':
+			'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.',
 		'Signing in and security': 'Signing in and security',
-		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'These are the devices you are signed in on. Sign out on a device you no longer use.',
+		'These are the devices you are signed in on. Sign out on a device you no longer use.':
+			'These are the devices you are signed in on. Sign out on a device you no longer use.',
 		'Your devices could not be loaded.': 'Your devices could not be loaded.',
 		'This device': 'This device',
 		'Sign out': 'Sign out',
 		'Sign out on {device}': 'Sign out on {device}',
 		'Sign out everywhere': 'Sign out everywhere',
-		'Is there a device you do not recognise? Sign out everywhere and call us.': 'Is there a device you do not recognise? Sign out everywhere and call us.',
+		'Is there a device you do not recognise? Sign out everywhere and call us.':
+			'Is there a device you do not recognise? Sign out everywhere and call us.',
 		'{device} is signed out.': '{device} is signed out.',
 		'The device could not be signed out.': 'The device could not be signed out.',
-		'Not every device could be signed out. Try again.': 'Not every device could be signed out. Try again.',
-		'Phone': 'Phone',
-		'Tablet': 'Tablet',
-		'Computer': 'Computer',
+		'Not every device could be signed out. Try again.':
+			'Not every device could be signed out. Try again.',
+		Phone: 'Phone',
+		Tablet: 'Tablet',
+		Computer: 'Computer',
 		'Unknown device': 'Unknown device',
-		'today': 'today',
-		'Last active {when} · signed in on {date}': 'Last active {when} · signed in on {date}',
+		today: 'today',
+		'Last active {when} · signed in on {date}':
+			'Last active {when} · signed in on {date}',
 		'Last active {when}': 'Last active {when}',
 		'More actions for this case': 'More actions for this case',
 		'You can no longer do this on this case.':
@@ -630,19 +653,26 @@ export default {
 		'Change details': 'Change details',
 		'Download everything': 'Download everything',
 		'Asking for your data…': 'Asking for your data…',
-		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.': 'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.',
-		'You asked for your data less than an hour ago. The link is in your e-mail.': 'You asked for your data less than an hour ago. The link is in your e-mail.',
-		'We have no e-mail address to send the link to. Add one first.': 'We have no e-mail address to send the link to. Add one first.',
-		'Your data could not be requested. Try again later.': 'Your data could not be requested. Try again later.',
+		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.':
+			'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.',
+		'You asked for your data less than an hour ago. The link is in your e-mail.':
+			'You asked for your data less than an hour ago. The link is in your e-mail.',
+		'We have no e-mail address to send the link to. Add one first.':
+			'We have no e-mail address to send the link to. Add one first.',
+		'Your data could not be requested. Try again later.':
+			'Your data could not be requested. Try again later.',
 		'Your data is being downloaded…': 'Your data is being downloaded…',
 		'Your data has been downloaded.': 'Your data has been downloaded.',
-		'This download link no longer works. Ask for your data again.': 'This download link no longer works. Ask for your data again.',
+		'This download link no longer works. Ask for your data again.':
+			'This download link no longer works. Ask for your data again.',
 		'Messages and notifications': 'Messages and notifications',
-		'Messages': 'Messages',
+		Messages: 'Messages',
 		'E-mail about a new message is on.': 'E-mail about a new message is on.',
 		'E-mail about a new message is off.': 'E-mail about a new message is off.',
-		'E-mail about a change on a case is on.': 'E-mail about a change on a case is on.',
-		'E-mail about a change on a case is off.': 'E-mail about a change on a case is off.',
+		'E-mail about a change on a case is on.':
+			'E-mail about a change on a case is on.',
+		'E-mail about a change on a case is off.':
+			'E-mail about a change on a case is off.',
 		'News is on.': 'News is on.',
 		'News is off.': 'News is off.',
 		'You change this under Messages.': 'You change this under Messages.',

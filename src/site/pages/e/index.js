@@ -101,7 +101,7 @@ export async function confirmEmailFromLink({
 }) {
 	// Without a confirmation link in the address, the account module is not
 	// asked for at all: every first visit reaches here (public-bundle-budget).
-	if (!String(location?.hash || '').startsWith('#confirm-email=')) {
+	if (!hasConfirmLink(location)) {
 		return null
 	}
 	const { consumeConfirmEmail, refusalText } =
@@ -111,9 +111,31 @@ export async function confirmEmailFromLink({
 		return null
 	}
 	const answer = await api.confirmEmail(secret)
-	return answer && answer.ok
+	return confirmOutcome(Boolean(answer?.ok), t, refusalText)
+}
+
+/**
+ * The message the page shows after an e-mail confirmation.
+ *
+ * @param {boolean} confirmed Whether the address was confirmed.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @param {(reason: string) => string} refusalText The text of a refusal.
+ * @return {{role: string, text: string}} The outcome.
+ */
+function confirmOutcome(confirmed, t, refusalText) {
+	return confirmed
 		? { role: 'status', text: t('Your e-mail address is confirmed.') }
 		: { role: 'alert', text: t(refusalText('link_not_valid')) }
+}
+
+/**
+ * Whether the address carries an e-mail confirmation link.
+ *
+ * @param {Location|object|undefined} location The window location.
+ * @return {boolean} True when it does.
+ */
+function hasConfirmLink(location) {
+	return String(location?.hash || '').startsWith('#confirm-email=')
 }
 
 /**

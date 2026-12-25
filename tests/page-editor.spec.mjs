@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { missingRequired } from '../src/editor/fieldListForm.js'
+import { formLacksDestination, missingRequired } from '../src/editor/fieldListForm.js'
 import {
 	createEditHistory,
 	createPageEditor,
@@ -280,10 +280,12 @@ test('the designer delegates to the editor core', () => {
 test('nothing outside src/editor imports an editor file other than its index', () => {
 	for (const file of ['src/views/PageLayoutDesigner.vue']) {
 		const source = readFileSync(join(ROOT, file), 'utf8')
-		// PageGridEditor.vue is the one exception: node cannot load a .vue
-		// file, so index.js cannot re-export it.
+		// PageGridEditor.vue and registerPortalWidgets.js are the exceptions:
+		// node cannot load a .vue file, so index.js cannot re-export the one
+		// nor the other, which imports the site's WidgetGrid.vue and
+		// FieldListForm.vue to register the gallery's forms.
 		const deep = source.match(
-			/from '[^']*\/editor\/(?!index\.js'|PageGridEditor\.vue')[^']+'/g,
+			/from '[^']*\/editor\/(?!index\.js'|PageGridEditor\.vue'|registerPortalWidgets\.js')[^']+'/g,
 		)
 		assert.equal(deep, null, `${file} imports ${deep}`)
 	}
@@ -605,6 +607,19 @@ test('a new widget opens its dialog only with a form and an empty required field
 		'a key without a form never opens it',
 	)
 	assert.equal(configuresOnAdd(null, lookups({}, required)), false)
+})
+
+test('a new form widget with nowhere to send to opens its dialog', () => {
+	const lookups = {
+		formFor: () => ({}),
+		fieldsFor: () => [{ name: 'title', kind: 'string' }, { name: 'formId', kind: 'string' }],
+		missingRequired,
+		lacksDestination: formLacksDestination,
+	}
+	assert.equal(configuresOnAdd({ widgetKey: 'form', props: {} }, lookups), true)
+	assert.equal(configuresOnAdd({ widgetKey: 'form', props: { formId: 'f-1' } }, lookups), false)
+	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
+	assert.match(source, /lacksDestination: formLacksDestination/)
 })
 
 test('the editor configures through the kit settings window, with no inspector', () => {

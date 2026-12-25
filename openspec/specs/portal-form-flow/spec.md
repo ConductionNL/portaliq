@@ -16,14 +16,17 @@ A published form field of type `group` with `repeat` SHALL render as a list of i
 #### Scenario: Two neighbours are the minimum
 - **WHEN** the street party form declares `repeat.min: 2` and the resident adds one neighbour and presses "Volgende stap"
 - **THEN** the error summary says "Voeg nog 1 bewoner toe" and links to "Nog een bewoner toevoegen"
+- @e2e exclude covered by tests/form-flow.spec.mjs 'the add button goes at the maximum and the minimum says what is missing' (node)
 
 #### Scenario: Removing an item
 - **WHEN** the resident chooses "Verwijderen" on "Bewoner 2"
 - **THEN** the card is gone and the remaining cards are numbered again from 1
+- @e2e exclude covered by tests/form-flow.spec.mjs 'removing an item numbers the rest from 1 again' (node)
 
 #### Scenario: The server checks each item
 - **WHEN** a submission arrives with a neighbour whose required name is empty
 - **THEN** the server refuses it and names the item and the field
+- @e2e exclude covered by PortalFormValidatorTest::testTheServerChecksEachItemAndNamesItAndTheField (phpunit)
 
 ### Requirement: A calculated value is worked out by the server (REQ-FFL-002)
 
@@ -36,6 +39,7 @@ A field with `calculate` SHALL show the value the portal works out from earlier 
 #### Scenario: A tampered value
 - **WHEN** a submission sends `einddatum` as 1 January 2030
 - **THEN** the stored submission holds 1 November 2027
+- @e2e exclude covered by PortalFormCalculatorTest::testATamperedValueIsReplacedByTheServersOwnResult (phpunit)
 
 #### Scenario: An unknown operation
 - **WHEN** a published form declares `calculate.op: "power"`

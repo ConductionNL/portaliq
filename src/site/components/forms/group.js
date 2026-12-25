@@ -176,10 +176,19 @@ export function itemErrors(field, item, template = GROUP_WORDS.required) {
 	const errors = {}
 	for (const sub of Array.isArray(field.fields) ? field.fields : []) {
 		if (isLeftEmpty(sub, item)) {
-			errors[sub.name] = template.split('{field}').join(sub.label || sub.name)
+			errors[sub.name] = messageFor(template, sub)
 		}
 	}
 	return errors
+}
+
+/**
+ * @param {string} template The message, with `{field}`.
+ * @param {{name: string, label?: string}} sub A sub-field.
+ * @return {string} The message for the sub-field.
+ */
+function messageFor(template, sub) {
+	return template.split('{field}').join(sub.label || sub.name)
 }
 
 /**
@@ -206,15 +215,21 @@ function isLeftEmpty(sub, item) {
 export function groupCountErrors(fields, values, words = GROUP_WORDS) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		const message =
-			field && field.type === 'group'
-				? countError(field, { values, words })
-				: ''
+		const message = groupMessage(field, { values, words })
 		if (message !== '') {
 			errors[field.name] = message
 		}
 	}
 	return errors
+}
+
+/**
+ * @param {object|null} field A field.
+ * @param {{values: Record<string, unknown>|null, words: {addMore: string, tooMany: string}}} check The values per field name and the sentences.
+ * @return {string} The count error when the field is a group, else ''.
+ */
+function groupMessage(field, check) {
+	return field && field.type === 'group' ? countError(field, check) : ''
 }
 
 /**

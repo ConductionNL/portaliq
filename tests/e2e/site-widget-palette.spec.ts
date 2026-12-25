@@ -221,7 +221,9 @@ async function openDesigner(page: Page, request: APIRequestContext): Promise<voi
 async function openPicker(page: Page): Promise<Locator> {
 	await page.getByTestId('designer-add-widget').click()
 	const picker = page.getByTestId('cn-widget-picker')
-	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: A_WHILE })
+	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({
+		timeout: A_WHILE,
+	})
 	return picker
 }
 
@@ -237,7 +239,7 @@ test.describe('site-widget-palette', () => {
 		}
 	})
 
-	// @e2e site-nlds-widget-palette::an-editor-looks-for-a-heading
+	// @e2e portal-page-designer::an-editor-looks-for-a-heading
 	//
 	// THE SHARED PICKER (nextcloud-vue CnWidgetPicker, pages-on-shared-widget-
 	// gallery) replaced the palette: its kinds are the groups, its search
@@ -259,7 +261,9 @@ test.describe('site-widget-palette', () => {
 
 		// An author types the word for the thing, not the component's name.
 		await picker.getByTestId('cn-widget-picker-search').fill('kop')
-		await expect(picker.getByTestId('cn-widget-picker-card-nlHeading')).toBeVisible({
+		await expect(
+			picker.getByTestId('cn-widget-picker-card-nlHeading'),
+		).toBeVisible({
 			timeout: BRIEFLY,
 		})
 		// THE PLURAL IS PART OF THE ASSERTION: "2 widget found" is the defect
@@ -275,7 +279,7 @@ test.describe('site-widget-palette', () => {
 		})
 	})
 
-	// @e2e site-nlds-widget-palette::a-heading-dropped-at-the-top
+	// @e2e portal-page-designer::a-heading-dropped-at-the-top
 	// @e2e portal-page-designer::the-grid-stays-reachable-while-the-palette-is-open
 	// @e2e openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#the-grid-stays-reachable-while-the-palette-is-open
 	//
@@ -311,15 +315,24 @@ test.describe('site-widget-palette', () => {
 		await picker.getByTestId('cn-widget-picker-card-nlHeading').hover()
 		await page.mouse.down()
 		await page.mouse.move(x, y, { steps: 12 })
-		await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible({ timeout: BRIEFLY })
-		const covering = await page.evaluate(([px, py]) => {
-			const at = document.elementFromPoint(px, py)
-			const canvasEl = document.querySelector('[data-testid="designer-canvas"]')
-			if (at && canvasEl && canvasEl.contains(at)) {
-				return ''
-			}
-			return at ? `${at.tagName.toLowerCase()}[data-testid=${at.getAttribute('data-testid') || ''}]` : 'nothing'
-		}, [x, y])
+		await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible({
+			timeout: BRIEFLY,
+		})
+		const covering = await page.evaluate(
+			([px, py]) => {
+				const at = document.elementFromPoint(px, py)
+				const canvasEl = document.querySelector(
+					'[data-testid="designer-canvas"]',
+				)
+				if (at && canvasEl && canvasEl.contains(at)) {
+					return ''
+				}
+				return at
+					? `${at.tagName.toLowerCase()}[data-testid=${at.getAttribute('data-testid') || ''}]`
+					: 'nothing'
+			},
+			[x, y],
+		)
 		expect(
 			covering,
 			'the canvas must take the pointer where this test drops; something else is on top of it',
@@ -343,6 +356,42 @@ test.describe('site-widget-palette', () => {
 			page.getByTestId('cn-widget-picker'),
 			'the picker closed itself on the drop, so the next widget costs a reopen',
 		).toBeVisible()
+	})
+
+	// @e2e portal-page-designer::cancel-on-a-new-widgets-first-dialog-removes-it
+	//
+	// A FORM CARD'S FIELDS ARE READ FROM FormBlock'S PROPS, so none is marked
+	// required and the first-dialog rule never fired: the form landed with
+	// nowhere to send to, and the visitor read "Dit formulier is niet
+	// beschikbaar.". A form without a bound form row and without fields of its
+	// own now opens the dialog, and Cancel there takes it off again.
+	test('a new form with nowhere to send to opens its dialog, and Cancel removes it', async ({
+		page,
+		request,
+	}) => {
+		await openDesigner(page, request)
+		const picker = await openPicker(page)
+		await picker.getByTestId('cn-widget-picker-search').fill('form')
+		const card = picker.getByTestId('cn-widget-picker-card-form')
+		await expect(card).toBeVisible({ timeout: BRIEFLY })
+		await card.click()
+		await picker.getByTestId('cn-widget-picker-add').click()
+
+		const canvas = page.getByTestId('designer-canvas')
+		await expect(canvas.locator('[data-widget-key="form"]')).toHaveCount(1, {
+			timeout: BRIEFLY,
+		})
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(
+			dialog,
+			'a form placed with nowhere to send to must open its settings first',
+		).toBeVisible({ timeout: BRIEFLY })
+		await dialog.getByTestId('cn-widget-style-cancel').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(
+			canvas.locator('[data-widget-key="form"]'),
+			'Cancel on the first dialog takes the new form off the page',
+		).toHaveCount(0)
 	})
 
 	// @e2e portal-page-designer::escape-closes-the-palette-and-gives-focus-back
@@ -375,7 +424,7 @@ test.describe('site-widget-palette', () => {
 		).toBeFocused({ timeout: BRIEFLY })
 	})
 
-	// @e2e site-nlds-widget-palette::keyboard-only
+	// @e2e portal-page-designer::keyboard-only
 	test('a widget can be placed with the keyboard alone', async ({
 		page,
 		request,
@@ -400,7 +449,10 @@ test.describe('site-widget-palette', () => {
 		// The dialog places its own first focus once open; keys sent before
 		// that land on whatever it then moves focus away from.
 		await expect
-			.poll(() => dialog.evaluate((el) => el.contains(document.activeElement)), { timeout: BRIEFLY })
+			.poll(
+				() => dialog.evaluate((el) => el.contains(document.activeElement)),
+				{ timeout: BRIEFLY },
+			)
 			.toBe(true)
 		await dialog.getByTestId('field-list-form-text').fill('Kop met toetsen')
 		await dialog.getByTestId('cn-widget-style-save').press('Enter')

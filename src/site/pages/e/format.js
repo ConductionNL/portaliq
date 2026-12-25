@@ -50,8 +50,22 @@ export function dayInYear(value, locale, today = new Date()) {
 	if (date.getFullYear() !== today.getFullYear()) {
 		return longDate(value, locale)
 	}
+	return dayAndMonth(date, locale)
+}
+
+/**
+ * A date as day and month, the ISO date where the browser refuses the locale.
+ *
+ * @param {Date} date The date.
+ * @param {string} locale The reader's locale.
+ * @return {string} The day and month.
+ */
+function dayAndMonth(date, locale) {
 	try {
-		return new Intl.DateTimeFormat(locale || 'nl', { day: 'numeric', month: 'long' }).format(date)
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'long',
+		}).format(date)
 	} catch {
 		return date.toISOString().slice(0, 10)
 	}

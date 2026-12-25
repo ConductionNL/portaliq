@@ -130,7 +130,7 @@ class AppInfoDependenciesTest extends TestCase {
 
 	/**
 	 * The Nextcloud major versions the quality workflow actually tests, read
-	 * from `nextcloud-test-refs` in .github/workflows/code-quality.yml.
+	 * from `nextcloud-test-refs` in .github/workflows/ci.yml.
 	 *
 	 * Returns the integers behind `stableNN`. An empty result is treated as a
 	 * failure by the callers rather than as "no constraint" — a matrix this
@@ -144,8 +144,8 @@ class AppInfoDependenciesTest extends TestCase {
 	 * @return int[]
 	 */
 	private function testedNextcloudMajors(): array {
-		$path = $this->repoRoot() . '/.github/workflows/code-quality.yml';
-		$this->assertFileExists($path, 'code-quality.yml is missing');
+		$path = $this->repoRoot() . '/.github/workflows/ci.yml';
+		$this->assertFileExists($path, 'ci.yml is missing');
 
 		$lines = file($path, (FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 		$majors = [];
@@ -200,7 +200,7 @@ class AppInfoDependenciesTest extends TestCase {
 
 		$this->assertNotEmpty(
 			$majors,
-			'Could not read any stableNN from nextcloud-test-refs in code-quality.yml. '
+			'Could not read any stableNN from nextcloud-test-refs in ci.yml. '
 			. 'Every other assertion in this file depends on this list, so an unreadable '
 			. 'matrix is a failure, not an exemption.'
 		);
@@ -269,14 +269,14 @@ class AppInfoDependenciesTest extends TestCase {
 	}//end testEveryTestedVersionIsInsideTheDeclaredRange()
 
 	/**
-	 * The PHP floor stays at 8.3, which is what the NC 32 baseline is for.
+	 * The PHP floor is 8.4 (raised fleet-wide on 16 Dec 2026).
 	 *
 	 * @return void
 	 */
 	public function testPhpFloorIsDeclared(): void {
 		$nodes = $this->infoXml()->xpath('/info/dependencies/php');
 		$this->assertNotEmpty($nodes, 'appinfo/info.xml declares no <php> dependency');
-		$this->assertSame('8.3', (string)$nodes[0]['min-version'], 'PHP floor must stay 8.3');
+		$this->assertSame('8.4', (string)$nodes[0]['min-version'], 'PHP floor must stay 8.4');
 
 	}//end testPhpFloorIsDeclared()
 

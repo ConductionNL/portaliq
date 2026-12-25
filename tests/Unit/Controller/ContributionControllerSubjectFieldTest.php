@@ -118,6 +118,25 @@ class ContributionControllerSubjectFieldTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A sensitive answer is kept by no cache on its way to the browser
+	 * (keepiq portal-handover); any other answer carries no such header.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	public function testASensitiveAnswerIsRelayedWithNoStore(): void {
+		$sent     = [];
+		$response = $this->controller(action: $this->action(['sensitive' => true]), scopeValue: 'learner-profile-7', sent: $sent)->action('learniq', 'submitTest');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('no-store, max-age=0', $response->getHeaders()['Cache-Control'] ?? null);
+		$this->assertSame('no-cache', $response->getHeaders()['Pragma'] ?? null);
+
+		$sent  = [];
+		$plain = $this->controller(action: $this->action(), scopeValue: 'learner-profile-7', sent: $sent)->action('learniq', 'submitTest');
+		$this->assertNotSame('no-store, max-age=0', $plain->getHeaders()['Cache-Control'] ?? null);
+	}//end testASensitiveAnswerIsRelayedWithNoStore()
+
 	public function testStampWithoutFieldsAndNoStampWithoutSubjectField(): void {
 		$action = $this->action();
 		unset($action['fields']);

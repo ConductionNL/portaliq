@@ -68,12 +68,22 @@ function iban(value) {
 	if (code.startsWith('NL') && code.length !== 18) {
 		return null
 	}
+	return mod97(code.slice(4) + code.slice(0, 4)) === 1 ? code : null
+}
+
+/**
+ * The ISO 7064 mod 97 remainder of a rearranged IBAN, letters as 10 to 35.
+ *
+ * @param {string} text The digits and capital letters.
+ * @return {number} The remainder.
+ */
+function mod97(text) {
 	let remainder = 0
-	for (const char of code.slice(4) + code.slice(0, 4)) {
+	for (const char of text) {
 		const number = /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char
 		remainder = Number(String(remainder) + number) % 97
 	}
-	return remainder === 1 ? code : null
+	return remainder
 }
 
 /**

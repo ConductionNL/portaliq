@@ -182,6 +182,27 @@ export function takeIdleSignOut(store) {
 }
 
 /**
+ * Record the silent attempt, before it is made.
+ *
+ * @param {Storage|null} store sessionStorage.
+ * @return {boolean} False when this session already tried or storage refuses.
+ */
+function claimSilentAttempt(store) {
+	if (!store) {
+		return false
+	}
+	try {
+		if (store.getItem(SILENT_TRIED_KEY) === '1') {
+			return false
+		}
+		store.setItem(SILENT_TRIED_KEY, '1')
+	} catch {
+		return false
+	}
+	return true
+}
+
+/**
  * The silent sign-in address to try on load, or '' when the organisation did
  * not turn it on or this browser session already tried. The attempt is
  * recorded before it is made, so a refused attempt never loops; without
@@ -194,15 +215,7 @@ export function takeIdleSignOut(store) {
  */
 export function silentSignInUrl(config, store) {
 	const provider = String(config?.silentSignIn || '')
-	if (provider === '' || !store) {
-		return ''
-	}
-	try {
-		if (store.getItem(SILENT_TRIED_KEY) === '1') {
-			return ''
-		}
-		store.setItem(SILENT_TRIED_KEY, '1')
-	} catch {
+	if (provider === '' || !claimSilentAttempt(store)) {
 		return ''
 	}
 	return `${loginStartUrl(config.apiBase, signinOrganisation(config), provider, 'oidc', config.organisationSlug)}&silent=1`

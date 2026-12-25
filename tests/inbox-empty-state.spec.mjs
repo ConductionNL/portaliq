@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// inbox-empty-state.spec.mjs: what the inbox shows while it holds no message,
+// as the portal words it (inbox-empty-state, board conduction/PtMessagesEmpty):
+// a mark, a sentence, a line under it and at most two in-site buttons.
+//
+// Usage:
+//   node --test tests/inbox-empty-state.spec.mjs
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { inboxEmptyStateFor } from '../src/site/components/inbox/emptyState.js'
+
+const empty = {
+	title: 'Je hebt nog geen berichten',
+	titles: { en: 'You have no messages yet' },
+	lede: 'Hier zie je je gesprekken met je team.',
+	ledes: { en: 'Your conversations with your team show here.' },
+	iconPath: 'M12 2L21 7V17L12 22L3 17V7Z',
+	actions: [
+		{
+			label: 'Stuur je eerste bericht',
+			labels: { en: 'Send your first message' },
+			route: '/mijn/inbox',
+		},
+		{ label: 'Naar je tickets', route: '/mijn/pipelinq/organisationRequests' },
+		{ label: 'Derde', route: '/derde' },
+	],
+}
+
+test('the sentence, line and buttons follow the page language', () => {
+	const nl = inboxEmptyStateFor(empty, 'nl')
+	assert.equal(nl.title, 'Je hebt nog geen berichten')
+	assert.equal(nl.lede, 'Hier zie je je gesprekken met je team.')
+	assert.equal(nl.iconPath, empty.iconPath)
+	assert.deepEqual(
+		nl.actions.map((action) => [action.label, action.primary]),
+		[
+			['Stuur je eerste bericht', true],
+			['Naar je tickets', false],
+		],
+	)
+	const en = inboxEmptyStateFor(empty, 'en')
+	assert.equal(en.title, 'You have no messages yet')
+	assert.equal(en.actions[0].label, 'Send your first message')
+})
+
+test('without a sentence there is no empty state', () => {
+	assert.equal(inboxEmptyStateFor(null, 'nl'), null)
+	assert.equal(inboxEmptyStateFor({ lede: 'Alleen een regel' }, 'nl'), null)
+})
+
+test('the inbox draws the empty state before its plain line', () => {
+	const page = readFileSync(
+		new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(
+		page,
+		/<InboxEmptyState\s+v-if="messages\.length === 0 && emptyState"/,
+	)
+	assert.match(
+		page,
+		/<p v-else-if="messages\.length === 0" class="utrecht-paragraph pq-empty">/,
+	)
+})
+
+test('mijn-conduction words its empty inbox', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const state = inboxEmptyStateFor(site.portal.inboxSplit.empty, 'nl')
+	assert.equal(state.title, 'Je hebt nog geen berichten')
+	assert.deepEqual(
+		state.actions.map((action) => action.route),
+		['/mijn/pipelinq/organisationRequests'],
+	)
+	assert.equal(
+		inboxEmptyStateFor(site.portal.inboxSplit.empty, 'en').title,
+		'You have no messages yet',
+	)
+})

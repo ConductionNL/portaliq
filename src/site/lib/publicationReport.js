@@ -115,18 +115,30 @@ export function reportsUrlFrom(apiBase) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function formProblem(form) {
-	const description = String(form?.description || '').trim()
+	const description = textOf(form?.description).trim()
 	if (description === '') {
 		return 'empty'
 	}
 	if ([...description].length > MAX_DESCRIPTION) {
 		return 'tooLong'
 	}
-	const email = String(form?.contactEmail || '').trim()
-	if (email !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) === false) {
-		return 'badEmail'
-	}
-	return ''
+	return badEmail(textOf(form?.contactEmail).trim()) ? 'badEmail' : ''
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} The value as text, '' when it is falsy.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * @param {string} email A trimmed address.
+ * @return {boolean} True for an address that is given and malformed.
+ */
+function badEmail(email) {
+	return email !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) === false
 }
 
 /**
@@ -139,12 +151,12 @@ export function formProblem(form) {
  */
 export function reportBody(report) {
 	const body = {
-		portal: String(report.portal || ''),
-		publication: String(report.publication || ''),
-		document: String(report.document || ''),
-		description: String(report.description || '').trim(),
+		portal: textOf(report.portal),
+		publication: textOf(report.publication),
+		document: textOf(report.document),
+		description: textOf(report.description).trim(),
 	}
-	const email = String(report.contactEmail || '').trim()
+	const email = textOf(report.contactEmail).trim()
 	if (email !== '') {
 		body.contactEmail = email
 	}

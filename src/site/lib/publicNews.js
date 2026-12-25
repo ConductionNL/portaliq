@@ -7,6 +7,7 @@
 //
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { adoptSessionToken } from './authApi.js'
 import { getContent, unlessMissing } from './contentRequest.js'
 
@@ -24,6 +25,7 @@ function get(path, query) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 	return getContent({ path, query, headers })
 }
 

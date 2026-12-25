@@ -52,10 +52,9 @@ export function withoutRemoveAction(collection, actions) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-must-be-able-to-remove-one-item-req-myd-003
  */
 export async function removeItem(api, collection, row, itemId) {
-	const action =
-		collection && collection.itemList ? collection.itemList.removeAction : ''
+	const action = collection?.itemList?.removeAction || ''
 	const rowId = row && (row.id || row['@self']?.id)
-	if (!action || !rowId || !itemId || !api) {
+	if (![action, rowId, itemId, api].every(Boolean)) {
 		return { ok: false, status: 0 }
 	}
 	const result = await api.forwardRowAction(collection, rowId, action, { itemId })

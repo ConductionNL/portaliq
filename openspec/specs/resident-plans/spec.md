@@ -17,10 +17,12 @@ The portal SHALL offer "Samenwerken" to a signed-in resident: the plans they own
 #### Scenario: Two running plans
 - **WHEN** Sanne owns "Schuldhulp op orde" and Linda Smit shared "Terug naar werk" with her
 - **THEN** Samenwerken shows both, "Door u gemaakt" on the first and "Door Linda Smit met u gedeeld" on the second
+- @e2e exclude covered by tests/example-resident.spec.mjs 'Plannen: the portal switches on plans, contacts and actions, and Sanne has two running plans and one done' (node)
 
 #### Scenario: Someone else's plan
 - **WHEN** a resident who is not a participant requests the plan by its id
 - **THEN** the portal refuses it
+- @e2e exclude covered by PortalPlanServiceTest::testSomeoneElsesPlanIsNotFound (phpunit)
 
 ### Requirement: A plan starts empty or from a template the municipality sets up (REQ-SPL-002)
 
@@ -29,10 +31,12 @@ The portal SHALL offer "Samenwerken" to a signed-in resident: the plans they own
 #### Scenario: Debt help from a template
 - **WHEN** Sanne starts "Schuldhulp op orde" with Mark Jansen on 1 September 2026
 - **THEN** the plan has the template's goal, five actions and end date 27 October 2026, and Mark sees it
+- @e2e exclude covered by PortalPlanServiceTest::testDebtHelpFromATemplate (phpunit)
 
 #### Scenario: Not a contact
 - **WHEN** a request adds a participant who is not an approved contact of the owner
 - **THEN** the portal refuses it
+- @e2e exclude covered by PortalPlanServiceTest::testNotAContact (phpunit)
 
 ### Requirement: Participants share the goal, actions, note and file versions (REQ-SPL-003)
 
@@ -41,6 +45,7 @@ Every participant SHALL be able to change the goal, add and edit the plan's acti
 #### Scenario: Mark uploads a new budget plan
 - **WHEN** Mark uploads a new Budgetplan.pdf on 6 October
 - **THEN** the plan lists "Versie 2, nieuwste" by Mark and keeps "Versie 1" under "Eerdere versies (1)"
+- @e2e exclude covered by PortalPlanServiceTest::testMarkUploadsANewBudgetPlan (phpunit)
 
 #### Scenario: A participant cannot remove the owner
 - **WHEN** Mark tries to remove Sanne from the plan

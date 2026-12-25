@@ -45,9 +45,7 @@ const WORDS = {
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function fileWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**

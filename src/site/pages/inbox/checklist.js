@@ -48,22 +48,39 @@ function checklistItem(raw) {
 	if (itemId === '') {
 		return null
 	}
-	const label = typeof raw.label === 'string' ? raw.label.trim() : ''
 	const choices = Array.isArray(raw.choices)
 		? raw.choices.map((choice) => String(choice))
 		: []
-	let kind = CHECKLIST_KINDS.includes(raw.kind) ? raw.kind : 'text'
-	if (kind === 'choice' && choices.length === 0) {
-		kind = 'text'
-	}
 	return {
 		itemId,
-		label: label || itemId,
-		kind,
+		label: trimmedString(raw.label) || itemId,
+		kind: kindOf(raw.kind, choices),
 		required: raw.required === true,
 		choices,
-		helpText: typeof raw.helpText === 'string' ? raw.helpText.trim() : '',
+		helpText: trimmedString(raw.helpText),
 	}
+}
+
+/**
+ * A string trimmed, '' for anything else.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The trimmed string.
+ */
+function trimmedString(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * The kind an item is asked as: a choice without choices is a text.
+ *
+ * @param {unknown} kind The kind the task names.
+ * @param {Array<string>} choices The item's choices.
+ * @return {string} The kind.
+ */
+function kindOf(kind, choices) {
+	const known = CHECKLIST_KINDS.includes(kind) ? kind : 'text'
+	return known === 'choice' && choices.length === 0 ? 'text' : known
 }
 
 /**
@@ -101,23 +118,30 @@ export function checklistResponses(checklist, answers) {
 	const out = []
 	for (const item of checklist?.items || []) {
 		const text = answerText(answers, item.itemId)
-		if (text === '') {
-			continue
-		}
-		if (item.kind === 'number') {
-			const number = Number(text.replace(',', '.'))
-			out.push(
-				Number.isFinite(number)
-					? { itemId: item.itemId, numericValue: number }
-					: { itemId: item.itemId, value: text },
-			)
-		} else if (item.kind === 'choice') {
-			out.push({ itemId: item.itemId, choice: text })
-		} else {
-			out.push({ itemId: item.itemId, value: text })
+		if (text !== '') {
+			out.push(responseOf(item, text))
 		}
 	}
 	return out
+}
+
+/**
+ * The answer of one item as the app takes it.
+ *
+ * @param {{itemId: string, kind: string}} item The item.
+ * @param {string} text The answer, not empty.
+ * @return {object} The response.
+ */
+function responseOf(item, text) {
+	if (item.kind === 'number') {
+		const number = Number(text.replace(',', '.'))
+		return Number.isFinite(number)
+			? { itemId: item.itemId, numericValue: number }
+			: { itemId: item.itemId, value: text }
+	}
+	return item.kind === 'choice'
+		? { itemId: item.itemId, choice: text }
+		: { itemId: item.itemId, value: text }
 }
 
 /**
@@ -132,21 +156,28 @@ export function checklistResponses(checklist, answers) {
 export function checklistProblems(checklist, answers) {
 	const out = {}
 	for (const item of checklist?.items || []) {
-		const text = answerText(answers, item.itemId)
-		if (text === '') {
-			if (item.required) {
-				out[item.itemId] = 'Answer this item.'
-			}
-			continue
-		}
-		if (
-			item.kind === 'number'
-			&& !Number.isFinite(Number(text.replace(',', '.')))
-		) {
-			out[item.itemId] = 'Fill in a number.'
+		const problem = problemOf(item, answerText(answers, item.itemId))
+		if (problem) {
+			out[item.itemId] = problem
 		}
 	}
 	return out
+}
+
+/**
+ * What keeps one item from being sent, or '' when nothing does.
+ *
+ * @param {{kind: string, required: boolean}} item The item.
+ * @param {string} text The answer, trimmed.
+ * @return {string} The message key.
+ */
+function problemOf(item, text) {
+	if (text === '') {
+		return item.required ? 'Answer this item.' : ''
+	}
+	const notNumber =
+		item.kind === 'number' && !Number.isFinite(Number(text.replace(',', '.')))
+	return notNumber ? 'Fill in a number.' : ''
 }
 
 /**

@@ -88,11 +88,19 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
-test('visitors read the maintenance notice, and an expired one is gone', async ({
+// @e2e site-portal-parity::a-running-maintenance-notice
+// @e2e portal-notices::a-notice-disappears-when-its-window-ends
+// @e2e portal-notices::a-draft-is-not-shown
+// @e2e portal-notices::visitors-read-about-planned-maintenance
+test('visitors read the maintenance notice, and an expired or draft one is gone', async ({
 	page,
 	request,
 }) => {
 	await writeNotice(request, {})
+	await writeNotice(request, {
+		message: 'This notice is still a draft.',
+		status: 'draft',
+	})
 	await writeNotice(request, {
 		message: 'This notice has ended.',
 		startsAt: new Date(Date.now() - 7200 * 1000).toISOString(),
@@ -111,6 +119,7 @@ test('visitors read the maintenance notice, and an expired one is gone', async (
 		'Saturday from 22:00 to 02:00 you cannot submit requests.',
 	)
 	expect(messages).not.toContain('This notice has ended.')
+	expect(messages).not.toContain('This notice is still a draft.')
 
 	await page.goto(`${APP}/site?portal=${ENABLED}`)
 	await expect(page.getByTestId('site-notices')).toContainText(
@@ -119,8 +128,29 @@ test('visitors read the maintenance notice, and an expired one is gone', async (
 	await expect(page.getByTestId('site-notices')).not.toContainText(
 		'This notice has ended.',
 	)
+	await expect(page.getByTestId('site-notices')).not.toContainText(
+		'This notice is still a draft.',
+	)
+
+	// Above the content: the notice band sits higher on the page than the
+	// page body, on the home page and on an inner page alike.
+	for (const route of ['', '&route=/over-ons']) {
+		await page.goto(`${APP}/site?portal=${ENABLED}${route}`)
+		const notices = page.getByTestId('site-notices')
+		const content = page.getByTestId('site-page')
+		await expect(notices).toContainText('Saturday from 22:00 to 02:00')
+		await expect(content).toBeVisible()
+		const noticeBox = await notices.boundingBox()
+		const contentBox = await content.boundingBox()
+		expect(noticeBox).not.toBeNull()
+		expect(contentBox).not.toBeNull()
+		expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(
+			contentBox!.y + 1,
+		)
+	}
 })
 
+// @e2e portal-notices::a-closed-notice-stays-closed-while-browsing
 test('a closed notice stays closed while browsing, and a second one still shows', async ({
 	page,
 	request,
@@ -144,6 +174,16 @@ test('a closed notice stays closed while browsing, and a second one still shows'
 	)
 	await expect(page.getByTestId('site-notices')).toContainText(
 		'The phone line is closed on Monday.',
+	)
+
+	// Another page of the same site: the closed notice stays closed, the
+	// second one still shows.
+	await page.goto(`${APP}/site?portal=${ENABLED}&route=/over-ons`)
+	await expect(page.getByTestId('site-notices')).toContainText(
+		'The phone line is closed on Monday.',
+	)
+	await expect(page.getByTestId('site-notices')).not.toContainText(
+		'Saturday from 22:00 to 02:00',
 	)
 })
 

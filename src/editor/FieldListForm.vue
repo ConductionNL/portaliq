@@ -38,7 +38,7 @@
 				<label :for="idOf(field)">{{ labelOf(field) }}</label>
 			</template>
 			<template v-else>
-				<label :for="idOf(field)">
+				<label :id="`${idOf(field)}-label`" :for="idOf(field)">
 					{{ labelOf(field) }}
 					<span v-if="field.required" class="field-list-form__required">
 						{{ t('portaliq', '(required)') }}
@@ -109,6 +109,7 @@ import MarkdownField from './MarkdownField.vue'
 import PublicSourcePicker from './PublicSourcePicker.vue'
 import {
 	controlOf,
+	formLacksDestination,
 	fromControlValue,
 	missingRequired,
 	selectOptions,
@@ -291,7 +292,18 @@ export default {
 			for (const name of missingRequired(this.fields, this.content)) {
 				const field = this.fields.find((entry) => entry.name === name)
 				problems.push(
-					this.t('portaliq', 'Fill in {field}.', { field: this.labelOf(field) }),
+					this.t('portaliq', 'Fill in {field}.', {
+						field: this.labelOf(field),
+					}),
+				)
+			}
+
+			if (formLacksDestination(this.widgetKey, this.content)) {
+				problems.push(
+					this.t(
+						'portaliq',
+						'Add a field, or enter the id of the form to send to.',
+					),
 				)
 			}
 

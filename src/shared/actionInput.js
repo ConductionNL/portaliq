@@ -42,11 +42,20 @@ export function inputFields(action) {
 	}
 	const stamped = stampedFields(action)
 	const configs = action.fieldConfigs || {}
-	return action.fields.filter(
-		(field) =>
-			typeof field === 'string'
-			&& !stamped.has(field)
-			&& (configs[field] || {}).visible !== false,
+	return action.fields.filter((field) => isAsked(field, stamped, configs))
+}
+
+/**
+ * @param {*} field A field of the action.
+ * @param {Set<string>} stamped The fields the server stamps.
+ * @param {object} configs The action's field configs.
+ * @return {boolean} Whether the resident fills it in.
+ */
+function isAsked(field, stamped, configs) {
+	return (
+		typeof field === 'string'
+		&& !stamped.has(field)
+		&& (configs[field] || {}).visible !== false
 	)
 }
 

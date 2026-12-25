@@ -109,7 +109,11 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
  * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
+ * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
+ * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\ActionKeyRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\CollectionActionResolvers::class)]
 class ContributionControllerLandingDestinationTest extends TestCase {
 
 	private const ACTION = [

@@ -218,6 +218,11 @@ foreach ([
 	'Service\\Object\\DiscardDraftRequest' => 'Service/Object/DiscardDraftRequest.php',
 	'Service\\Form\\FormSubmitter' => 'Service/Form/FormSubmitter.php',
 	'Service\\Form\\FormSubmission' => 'Service/Form/FormSubmission.php',
+	// What the journey service's answer(), save() and resume() take (openregister main): their stubs
+	// sit under tests/Stubs/OpenRegister, which composer's OCA\\OpenRegister\\ => tests/Stubs/ mapping
+	// never reaches, so without these lines the intake draft and journey tests ran into a missing class.
+	'Service\\Form\\JourneyStepInput' => 'Service/Form/JourneyStepInput.php',
+	'Service\\Form\\JourneyRunLookup' => 'Service/Form/JourneyRunLookup.php',
 	// What FormDestinationValidator::validate() takes (openregister main, 25 Nov 2026).
 	'Service\\Form\\FormDestination' => 'Service/Form/FormDestination.php',
 	// The concept register's reader (portal-identity-from-the-admin 3.1).
@@ -264,6 +269,16 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent', 'D
 }
 
 unset($integriqStubEvent);
+
+foreach (['ClientContactsRequestedEvent', 'PortalHandoverNoticeEvent'] as $keepiqStubEvent) {
+	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
+		&& class_exists('\\OCA\\Keepiq\\Event\\Handover\\' . $keepiqStubEvent) === false
+	) {
+		require_once __DIR__ . '/Stubs/Keepiq/Event/Handover/' . $keepiqStubEvent . '.php';
+	}
+}
+
+unset($keepiqStubEvent);
 
 // Nextcloud runtime doubles (OC, Doctrine DBAL constants) for a run without Nextcloud.
 require_once __DIR__ . '/Stubs/Nextcloud/runtime.php';

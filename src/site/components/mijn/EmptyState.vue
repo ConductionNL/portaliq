@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009

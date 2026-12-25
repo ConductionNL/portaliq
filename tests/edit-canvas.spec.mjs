@@ -95,6 +95,20 @@ test('a duplicate comes back in the stored shape with its props', () => {
 	assert.deepEqual(folded.added[0].props, { text: 'Hallo' })
 })
 
+// cov-pw-d4 13 Dec: the editor names a widget's actions menu by `title`, else
+// its type: the canvas lends it the author's name, never stored back.
+test('each widget carries its author name as title, and a duplicate does not store it', () => {
+	const names = { nlText: 'Tekst', nlImage: 'Afbeelding' }
+	const page = toEditPage(PAGE, 12, (key) => names[key])
+	assert.deepEqual(page.widgets.map((widget) => widget.title), ['Tekst', 'Afbeelding'])
+	assert.equal(toEditPage(PAGE).widgets[0].title, undefined)
+	page.widgets.push({ ...JSON.parse(JSON.stringify(page.widgets[0])), id: 'a-copy', gridY: 6 })
+	const folded = foldEditPage(PAGE, page)
+	assert.equal(folded.added.length, 1)
+	assert.equal('title' in folded.added[0], false)
+	assert.deepEqual(folded.removed, [])
+})
+
 // Tasks 2.1-2.3: the canvas drives the controller, whose undo stays one step per edit.
 async function controllerWith(widgets) {
 	const stored = { title: 'Over ons', route: '/over-ons', portal: 'p', status: 'published', '@self': { updated: '2026-12-08T10:00:00+00:00' }, body: { type: 'grid', widgets } }

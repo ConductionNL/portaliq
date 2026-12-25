@@ -132,14 +132,17 @@ class PageMenuKeys {
 	/**
 	 * The `badge` declaration: a count in the menu entry of how many rows a
 	 * collection of the same contribution holds ("Oudergesprekken 1"), with
-	 * an optional `label` for screen readers in which `{count}` is filled in.
-	 * Nothing when it names no collection of the contribution, so a badge can
-	 * never count another app's rows.
+	 * an optional `label` for screen readers in which `{count}` is filled in,
+	 * and an optional `where` that counts only the rows whose field holds one
+	 * of the named values: keepiq counts only the handovers that wait
+	 * (`{"status": "sent"}`). Nothing when it names no collection of the
+	 * contribution, so a badge can never count another app's rows.
 	 *
 	 * @param mixed              $declared      The declared value.
 	 * @param array<int, string> $collectionIds The contribution's collection ids.
 	 *
-	 * @return array<string, array{collection: string, label?: string}> `['badge' => ...]`, or [] to drop it.
+	 * @return array<string, array{collection: string, label?: string, where?: array<string, array<int, string|int|float|bool>>}>
+	 *     `['badge' => ...]`, or [] to drop it.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
 	 */
@@ -154,8 +157,49 @@ class PageMenuKeys {
 			$out['label'] = trim($label);
 		}
 
+		$where = $this->where(declared: ($declared['where'] ?? null));
+		if ($where !== []) {
+			$out['where'] = $where;
+		}
+
 		return ['badge' => $out];
 	}//end badge()
+
+	/**
+	 * A badge's `where`: per field name the values a counted row holds there,
+	 * a single value read as a list of one. A field whose values are not all
+	 * scalars is dropped; a `where` that is no map, or keeps no field, is
+	 * dropped whole, so the badge counts every row as before.
+	 *
+	 * @param mixed $declared The declared value.
+	 *
+	 * @return array<string, array<int, string|int|float|bool>> The kept fields, possibly none.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	private function where(mixed $declared): array {
+		if (is_array($declared) === false || array_is_list($declared) === true) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($declared as $field => $values) {
+			if (is_string($field) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
+				continue;
+			}
+
+			if (is_array($values) === false) {
+				$values = [$values];
+			}
+
+			$kept   = array_values(array_filter($values, static fn ($value): bool => is_scalar($value) === true));
+			if ($kept !== [] && count($kept) === count($values) && array_is_list($values) === true) {
+				$out[$field] = $kept;
+			}
+		}
+
+		return $out;
+	}//end where()
 
 	/**
 	 * The `records` declaration, or null when it names no collection of the

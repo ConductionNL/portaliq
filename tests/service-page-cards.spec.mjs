@@ -21,6 +21,7 @@ import {
 	MAX_NOTE_ITEMS,
 	noteButtonsFor,
 	noteDisplay,
+	noteHeadingTag,
 	noteItems,
 	noteText,
 	noteTone,
@@ -154,5 +155,29 @@ test('Mijn Lindenmark\'s Verhuizing doorgeven follows board frankendesk/PtServic
 	for (const locale of ['nl', 'en', 'fr', 'de']) {
 		const faq = site.pages.find((page) => page.route === '/veelgestelde-vragen' && page.locale === locale)
 		assert.ok(faq.body.widgets.length >= 8, locale)
+	}
+})
+
+test('a toned note carries the page heading only when it asks for level 1', () => {
+	assert.equal(noteHeadingTag(1), 'h1')
+	assert.equal(noteHeadingTag('1'), 'h1')
+	assert.equal(noteHeadingTag(2), 'h2')
+	assert.equal(noteHeadingTag(undefined), 'h2')
+	assert.equal(noteHeadingTag(3), 'h2')
+})
+
+test('mijn-commonground draws its signed-out start as a dark card with the h1 and a badge beside the sign-in card', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	for (const page of site.pages.filter((p) => p.route === '/')) {
+		const widgets = page.body.widgets
+		const note = widgets.find((w) => w.widgetKey === 'nlNote')
+		assert.ok(note, `${page.locale}: the start page has a note`)
+		assert.equal(note.props.tone, 'inverse')
+		assert.equal(note.props.headingLevel, 1)
+		assert.equal(note.props.badge, 'powered by Conduction')
+		assert.equal(note.props.items.length, 3)
+		assert.equal(widgets.filter((w) => w.widgetKey === 'nlHeading' && w.props.level === 1).length, 0, `${page.locale}: one h1 only`)
+		const signIn = widgets.find((w) => w.widgetKey === 'nlSignIn')
+		assert.ok(signIn.gridX >= note.gridX + note.gridWidth, `${page.locale}: the sign-in card stands right of the note`)
 	}
 })

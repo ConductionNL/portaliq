@@ -181,6 +181,9 @@ foreach ([
 	'Service\\Object\\DiscardDraftRequest' => 'Service/Object/DiscardDraftRequest.php',
 	'Service\\Form\\FormSubmitter' => 'Service/Form/FormSubmitter.php',
 	'Service\\Form\\FormSubmission' => 'Service/Form/FormSubmission.php',
+	// What JourneyRunService::answer()/save()/resume() take (openregister main, 13 Dec 2026).
+	'Service\\Form\\JourneyStepInput' => 'Service/Form/JourneyStepInput.php',
+	'Service\\Form\\JourneyRunLookup' => 'Service/Form/JourneyRunLookup.php',
 	// What FormDestinationValidator::validate() takes (openregister main, 25 Nov 2026).
 	'Service\\Form\\FormDestination' => 'Service/Form/FormDestination.php',
 	// The concept register's reader (portal-identity-from-the-admin 3.1).
@@ -224,6 +227,16 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent', 'D
 }
 
 unset($integriqStubEvent);
+
+foreach (['ClientContactsRequestedEvent', 'PortalHandoverNoticeEvent'] as $keepiqStubEvent) {
+	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
+		&& class_exists('\\OCA\\Keepiq\\Event\\Handover\\' . $keepiqStubEvent) === false
+	) {
+		require_once __DIR__ . '/Stubs/Keepiq/Event/Handover/' . $keepiqStubEvent . '.php';
+	}
+}
+
+unset($keepiqStubEvent);
 
 // OpenRegister's tree request and find options (PartyTreeSource builds them by
 // class name, so portaliq stays installable without OpenRegister). The stubs

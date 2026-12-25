@@ -41,6 +41,7 @@ namespace OCA\Portaliq\AppInfo;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\Portaliq\Listener\McpToolProvidersListener;
+use OCA\Portaliq\Listener\StaffNavigationListener;
 use OCA\Portaliq\Middleware\ApiContractMiddleware;
 use OCA\Portaliq\Middleware\ParameterRangeMiddleware;
 use OCA\Portaliq\Middleware\PortalAuthMiddleware;
@@ -55,6 +56,7 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IRequest;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use OCA\Portaliq\Listener\ListenerRegistrar;
 use OCA\Portaliq\Contribution\ContributionContractRegistrar;
 use OCA\Portaliq\Listener\FormDependentsRegistrar;
@@ -121,6 +123,12 @@ class Application extends App implements IBootstrap {
 		// the event OpenRegister dispatches when it builds its tool catalogue.
 		$context->registerEventListener(RegisterMcpToolProvidersEvent::class, McpToolProvidersListener::class);
 
+		// The app menu offers portaliq only to users the dashboard lets in
+		// (admin-ui: an app never offers a menu entry its user cannot open).
+		// Added when Nextcloud first reads its menu, never in boot(): every
+		// other request (an API call, cron, another app) skips the staff check.
+		$context->registerEventListener(LoadAdditionalEntriesEvent::class, StaffNavigationListener::class);
+
 		// Fail-closed bearer guard for PortalProtected controllers (e.g.
 		// ContributionController). Public auth-edge routes are untouched.
 		$context->registerMiddleware(PortalAuthMiddleware::class);
@@ -186,6 +194,7 @@ class Application extends App implements IBootstrap {
 	 */
 	public function boot(IBootContext $context): void {
 		$container = $context->getAppContainer();
+
 		$request   = $container->get(IRequest::class);
 		// Only the bare address of the instance can be redirected; every
 		// other request (an API call, another app's page) leaves boot here

@@ -33,7 +33,7 @@ class CollectionColumnsNormaliser {
 	/**
 	 * Allowed column render kinds; anything else normalises to `text`.
 	 */
-	private const RENDER_KINDS = ['text', 'date', 'datetime', 'badge', 'currency', 'boolean', 'link', 'qr', 'user'];
+	private const RENDER_KINDS = ['text', 'date', 'datetime', 'badge', 'currency', 'boolean', 'link', 'qr', 'user', 'meter', 'recent'];
 
 	/**
 	 * Constructor.

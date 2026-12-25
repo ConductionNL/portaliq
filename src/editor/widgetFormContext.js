@@ -45,19 +45,52 @@ export function kindsFrom(own, context) {
 
 /**
  * Whether a newly placed widget opens its dialog at once: it has a form and
- * a required field its defaults leave empty (REQ-PGW-002, the cancel rule).
+ * its defaults leave a required field empty, or (a `form`) name nowhere to
+ * send to (REQ-PGW-002, the cancel rule).
  *
  * @param {object} placement The new placement, `{widgetKey, props}`.
  * @param {object} lookups The lookups.
  * @param {(key: string) => object|null} lookups.formFor The key's registry form.
  * @param {(key: string) => Array<object>} lookups.fieldsFor The key's fields.
  * @param {(fields: Array<object>, content: object) => Array<string>} lookups.missingRequired The empty required fields.
+ * @param {(key: string, content: object) => boolean} [lookups.lacksDestination] Whether the content names nowhere to send to.
  * @return {boolean} True when the dialog opens.
  */
-export function configuresOnAdd(placement, { formFor, fieldsFor, missingRequired }) {
+export function configuresOnAdd(
+	placement,
+	{ formFor, fieldsFor, missingRequired, lacksDestination },
+) {
 	if (!placement || !formFor(placement.widgetKey)) {
 		return false
 	}
-	const fields = fieldsFor(placement.widgetKey) || []
-	return missingRequired(fields, placement.props || {}).length > 0
+	const content = placement.props || {}
+	return (
+		hasMissingRequired(placement.widgetKey, content, {
+			fieldsFor,
+			missingRequired,
+		}) || isMissingDestination(lacksDestination, placement.widgetKey, content)
+	)
+}
+
+/**
+ * @param {string} widgetKey The widget.
+ * @param {object} content Its content.
+ * @param {{fieldsFor: Function, missingRequired: Function}} lookups The field lookups.
+ * @return {boolean} Whether a required field is empty.
+ */
+function hasMissingRequired(widgetKey, content, { fieldsFor, missingRequired }) {
+	return missingRequired(fieldsFor(widgetKey) || [], content).length > 0
+}
+
+/**
+ * @param {Function|undefined} lacksDestination Tells whether a widget lacks its destination.
+ * @param {string} widgetKey The widget.
+ * @param {object} content Its content.
+ * @return {boolean} Whether the check exists and says it lacks one.
+ */
+function isMissingDestination(lacksDestination, widgetKey, content) {
+	return (
+		typeof lacksDestination === 'function'
+		&& lacksDestination(widgetKey, content)
+	)
 }

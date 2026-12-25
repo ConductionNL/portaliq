@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { specChecks } from '../scripts/run-spec-checks.mjs'
 import strings from '../src/site/pages/inbox/strings.js'
 import { hasArchive } from '../src/site/pages/inbox/translation.js'
 import { t } from './support/page-instance.mjs'
@@ -149,9 +150,7 @@ test('every string has a Dutch value and the check runs with the specs', () => {
 		assert.equal(strings.en[key], key, `en identity for ${key}`)
 		assert.ok(strings.nl[key] && strings.nl[key] !== key, `nl value for ${key}`)
 	}
-	const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-	assert.match(
-		pkg.scripts['check:specs'],
-		/check:news-title-and-newsletter-translation/,
+	assert.ok(
+		specChecks(ROOT).includes('check:news-title-and-newsletter-translation'),
 	)
 })

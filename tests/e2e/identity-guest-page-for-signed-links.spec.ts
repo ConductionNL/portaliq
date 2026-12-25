@@ -20,6 +20,7 @@ const SITE = '/apps/portaliq/site?portal=e2e-guest'
 const LINK = '#guest/shillinq/pay-invoice/signed-token-1'
 
 test.describe('identity-guest-page-for-signed-links', () => {
+	// @e2e portal-guest-actions::a-customer-pays-from-the-invoice-mail
 	test('A customer pays from the invoice mail', async ({ page }) => {
 		await page.route(
 			'**/portal/api/guest/shillinq/pay-invoice/preview',
@@ -58,6 +59,7 @@ test.describe('identity-guest-page-for-signed-links', () => {
 		)
 	})
 
+	// @e2e portal-guest-actions::a-booking-that-can-no-longer-be-withdrawn
 	test('A booking that can no longer be withdrawn', async ({ page }) => {
 		await page.route('**/portal/api/guest/**/preview', (route) =>
 			route.fulfill({

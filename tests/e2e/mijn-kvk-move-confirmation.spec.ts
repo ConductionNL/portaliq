@@ -27,7 +27,8 @@ const SITE = '/index.php/apps/portaliq/site?portal=mijn-kvk'
 const KVK_NUMBER = '90918342'
 
 const adminHeaders = {
-	Authorization: 'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
+	Authorization:
+		'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
 	'OCS-APIRequest': 'true',
 }
 
@@ -37,7 +38,9 @@ const adminHeaders = {
  * @param request The API context.
  * @return The login name and password, or null when the set is not there.
  */
-async function businessAccount(request: APIRequestContext): Promise<{ login: string, password: string } | null> {
+async function businessAccount(
+	request: APIRequestContext,
+): Promise<{ login: string; password: string } | null> {
 	const list = await request.get(
 		`/index.php/apps/openregister/api/objects/dossiq/kvkCompany?kvkNumber=${KVK_NUMBER}&_limit=5`,
 		{ headers: adminHeaders },
@@ -46,30 +49,41 @@ async function businessAccount(request: APIRequestContext): Promise<{ login: str
 		return null
 	}
 	const body = await list.json()
-	const company = (body.results || []).find((row: Record<string, unknown>) => String(row.kvkNumber) === KVK_NUMBER)
+	const company = (body.results || []).find(
+		(row: Record<string, unknown>) => String(row.kvkNumber) === KVK_NUMBER,
+	)
 	if (!company) {
 		return null
 	}
-	const created = await request.post('/index.php/apps/portaliq/api/accounts/for-object', {
-		headers: { ...adminHeaders, 'Content-Type': 'application/json' },
-		data: {
-			register: 'dossiq',
-			schema: 'kvkCompany',
-			objectId: company.id ?? company['@self']?.id,
-			email: `e2e-move-${Date.now()}@example.test`,
-			displayName: 'Petra Kwakkel',
-			audience: 'business',
-			claimFields: { kvkNumber: 'kvkNumber', legalForm: 'legalForm' },
+	const created = await request.post(
+		'/index.php/apps/portaliq/api/accounts/for-object',
+		{
+			headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+			data: {
+				register: 'dossiq',
+				schema: 'kvkCompany',
+				objectId: company.id ?? company['@self']?.id,
+				email: `e2e-move-${Date.now()}@example.test`,
+				displayName: 'Petra Kwakkel',
+				audience: 'business',
+				claimFields: { kvkNumber: 'kvkNumber', legalForm: 'legalForm' },
+			},
 		},
-	})
+	)
 	expect(created.ok(), await created.text()).toBe(true)
 	const account = await created.json()
 	return { login: account.loginName, password: account.initialPassword }
 }
 
-test('a business sends its move and sees its kenmerk at once, then finds the case in Mijn zaken', async ({ page, request }) => {
+test('a business sends its move and sees its kenmerk at once, then finds the case in Mijn zaken', async ({
+	page,
+	request,
+}) => {
 	const start = await request.get(SITE)
-	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await start.text()).includes('Mijn KVK'),
+		'The mijn-kvk example site is not installed.',
+	)
 	const account = await businessAccount(request)
 	test.skip(account === null, 'The kvk example set is not installed.')
 
@@ -81,7 +95,9 @@ test('a business sends its move and sees its kenmerk at once, then finds the cas
 	await page.fill('#password', account!.password)
 	await page.locator('button[type=submit]').click()
 	await page.waitForURL(/apps\//)
-	await page.goto(`/index.php/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=${encodeURIComponent(SITE)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=${encodeURIComponent(SITE)}`,
+	)
 	await expect(page.getByText('Kwakkel Advies B.V.').first()).toBeVisible()
 
 	await page.goto(`${SITE}&route=${encodeURIComponent('/verhuizing-doorgeven')}`)
@@ -95,7 +111,9 @@ test('a business sends its move and sees its kenmerk at once, then finds the cas
 	await page.getByTestId('intake-form-next').click()
 	await expect(page.getByText('Stationsplein')).toBeVisible()
 
-	const answered = page.waitForResponse((response) => response.url().includes('/portal/api/intake/submit'))
+	const answered = page.waitForResponse((response) =>
+		response.url().includes('/portal/api/intake/submit'),
+	)
 	await page.getByTestId('intake-form-submit').click()
 	const submit = await answered
 	expect(submit.status()).toBe(200)
@@ -105,13 +123,17 @@ test('a business sends its move and sees its kenmerk at once, then finds the cas
 
 	// The confirmation replaces the review step, with the kenmerk the server gave.
 	await expect(page.getByTestId('intake-form-done')).toBeVisible()
-	await expect(page.getByTestId('intake-form-reference')).toHaveText(sent.reference)
+	await expect(page.getByTestId('intake-form-reference')).toHaveText(
+		sent.reference,
+	)
 	await expect(page.getByTestId('intake-form-submit')).toHaveCount(0)
 
 	// The case exists now, not after a cron run: Mijn zaken lists it and its page shows it.
 	await page.goto(`${SITE}&route=${encodeURIComponent('/mijn/cases')}`)
 	await expect(page.getByText(`Zaak ${sent.reference}`)).toBeVisible()
-	await page.goto(`${SITE}&route=${encodeURIComponent(`/mijn/dossiq/mijnZaken/${sent.id}`)}`)
+	await page.goto(
+		`${SITE}&route=${encodeURIComponent(`/mijn/dossiq/mijnZaken/${sent.id}`)}`,
+	)
 	await expect(page.getByText(`Uw zaak · ${sent.reference}`)).toBeVisible()
 	await expect(page.getByText('Ontvangen').first()).toBeVisible()
 	expect(pageErrors).toEqual([])

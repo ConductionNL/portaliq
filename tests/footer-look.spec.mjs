@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { footerContentOf, footerIn } from '../src/site/lib/shellData.js'
+import { footerBarLinks, footerContentOf, footerIn } from '../src/site/lib/shellData.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -38,7 +38,7 @@ test('a light footer without its brand column keeps its look in every language',
 test('the footer block leaves the brand column out and marks the light ground', () => {
 	const vue = read('src/site/components/FooterColumns.vue')
 	assert.match(vue, /'pq-footer--light': content\.ground === 'light'/)
-	assert.match(vue, /const brand = this\.content\.brandColumn !== false\s*\?/)
+	assert.match(vue, /const\s*brand\s*=\s*this\.content\.brandColumn\s*!==\s*false\s*\?/)
 	const css = read('css/site-theme.css')
 	assert.match(css, /\.ac-footer\.pq-footer--light > \.pq-footer__band--content \{[^}]*border-block-start: 4px solid var\(--nldesign-color-primary\)/)
 	assert.match(css, /\.ac-footer\.pq-footer--light > \.pq-footer__band--content ul \{[^}]*list-style: none/)
@@ -52,4 +52,39 @@ test('the ministry portal draws board PtFooter: light ground, no brand column', 
 	const footer = register.components.schemas.portal.properties.footer.properties
 	assert.deepEqual(footer.ground.enum, ['brand', 'light'])
 	assert.equal(footer.brandColumn.type, 'boolean')
+})
+
+test('a footer drawn as one row keeps its layout in every language and drops any other', () => {
+	const footer = { layout: 'bar', colophon: 'Voorbeeld B.V.', translations: { en: { colophon: 'Example Ltd.' } } }
+	for (const locale of ['nl', 'en', 'en-GB']) {
+		assert.equal(footerContentOf({ footer: footerIn(footer, locale) }).layout, 'bar', locale)
+	}
+	assert.equal('layout' in footerContentOf({ footer: { layout: 'columns' } }), false)
+	assert.equal('layout' in footerContentOf({ footer: { layout: 'stack' } }), false)
+})
+
+test('the bar lists every menu link once, then the legal links no menu carries', () => {
+	const menus = [
+		{ title: 'Hulp', items: [{ name: 'Support', link: '/support' }, { name: 'Privacy', link: '/privacy' }] },
+		{ title: 'Leeg', items: [{ name: '', link: '/nergens' }, { name: 'Zonder adres', link: '' }] },
+	]
+	const legal = [{ label: 'Privacy', href: '/privacy' }, { label: 'Toegankelijkheid', href: '/toegankelijkheid' }]
+	assert.deepEqual(footerBarLinks(menus, legal), [
+		{ label: 'Support', href: '/support' },
+		{ label: 'Privacy', href: '/privacy' },
+		{ label: 'Toegankelijkheid', href: '/toegankelijkheid' },
+	])
+	assert.deepEqual(footerBarLinks(undefined, undefined), [])
+})
+
+test('the client portal of Conduction draws board conduction/PtFooter as one row', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	assert.equal(site.portal.footer.layout, 'bar')
+	assert.match(site.portal.footer.colophon, /KVK \d{8}/)
+	const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
+	assert.deepEqual(register.components.schemas.portal.properties.footer.properties.layout.enum, ['columns', 'bar'])
+	const vue = read('src/site/components/FooterColumns.vue')
+	assert.match(vue, /v-if="content\.layout === 'bar'"/)
+	const css = read('css/site-theme.css')
+	assert.match(css, /\.pq-footer--bar \.pq-footer__bar \{[^}]*min-block-size: 72px/)
 })

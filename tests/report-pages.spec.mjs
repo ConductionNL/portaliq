@@ -204,7 +204,7 @@ test('the thread draws the status the app declares as a pill, and its other fact
 	assert.deepEqual(block.computed.otherFacts.call({ thread: null }), [])
 	const source = readFileSync(THREAD, 'utf8')
 	assert.match(source, /data-testid="report-thread-status"/)
-	assert.match(source, /class="pq-report-thread__status"\s+data-testid="report-thread-status">\{\{ statusFact\.value \}\}<\/span>/)
+	assert.match(source, /class="\s*pq-report-thread__status\s*"\s+data-testid="\s*report-thread-status\s*"\s*>\s*\{\s*\{\s*statusFact\.value\s*,?\s*\},?\s*\}\s*<\/span\s*>\s*/)
 })
 
 test('both blocks are public widgets the host hands the portal, and the designer names them', async () => {

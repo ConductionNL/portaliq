@@ -148,8 +148,8 @@ class SiteShellTheme {
 	 * an unthemed portal would quietly restyle a page that must render
 	 * unstyled, and an unthemed page names no bundled family.
 	 *
-	 * @return array{bridge: string, fonts: string, dark: string, logoInverse: string, emblem: string, emblemGrey: string} The stylesheets
-	 *         (relative to the theme app's `css/`) and the logo variants (absolute).
+	 * @return array{bridge: string, fonts: string, dark: string, logoInverse: string, emblem: string, emblemGrey: string,
+	 *     emblemInverse: string} The stylesheets (relative to the theme app's `css/`) and the logo variants (absolute).
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-must-link-the-theme-apps-public-bridge-before-a-resolved-token-set-req-stb-001
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-must-link-the-faces-the-theme-app-bundles-req-stb-002
@@ -157,7 +157,7 @@ class SiteShellTheme {
 	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
 	 */
 	public function appSheets(): array {
-		$none = ['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''];
+		$none = ['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => '', 'emblemInverse' => ''];
 		if ($this->stylesheet() === '') {
 			return $none;
 		}
@@ -176,6 +176,9 @@ class SiteShellTheme {
 				// The emblem in grey, for a set whose watermark carries no
 				// tint, or '' (example-site-zuiddrecht).
 				'emblemGrey'  => $this->logoUrl(variant: 'emblem-grey'),
+				// The emblem in white, for a dark ground such as the full-bleed
+				// sign-in lockup, or '' (sign-in-lockup-carries-the-emblem).
+				'emblemInverse' => $this->logoUrl(variant: 'emblem-white'),
 			];
 		} catch (\Throwable) {
 			return $none;

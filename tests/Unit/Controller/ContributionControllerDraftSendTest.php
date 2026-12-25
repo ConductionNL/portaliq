@@ -129,7 +129,7 @@ class ContributionControllerDraftSendTest extends TestCase {
 		$writer = $this->writer();
 		$writer->expects($this->once())->method('createObject')->willReturn(['id' => 'new-1']);
 		$drafts = $this->createMock(ActionDraft::class);
-		$drafts->method('find')->willThrowException(new \RuntimeException('lookup failed'));
+		$drafts->method('existing')->willThrowException(new \RuntimeException('lookup failed'));
 		$controller = $this->controller(writer: $writer, outcome: [], found: null, drafts: $drafts);
 
 		$this->assertSame(['object' => ['id' => 'new-1']], $controller->create('dossiq', 'case')->getData());

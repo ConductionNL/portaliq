@@ -47,11 +47,13 @@ For a change rule that names its recipients by an account claim, portaliq SHALL 
 - **GIVEN** rows with a resolving slug and the default organisation, rows already restamped, and rows without a slug or with an unknown slug
 - **WHEN** the command runs without `--apply`
 - **THEN** it prints the counts per organisation and lists the unresolved rows, and no row is written
+- @e2e exclude covered by PortalOrganisationRestampTest::testTheDryRunCountsPerOrganisationAndWritesNothing (phpunit)
 
 #### Scenario: The apply restamps only what resolves
 - **GIVEN** the same rows
 - **WHEN** the command runs with `--apply`
 - **THEN** only the rows with a resolving slug that sit in the default organisation or in none get the organisation uuid, rows in another organisation are listed and not moved, and a failed write makes the command exit 1
+- @e2e exclude covered by PortalOrganisationRestampTest::testTheApplyRestampsOnlyTheRowsThatResolveAndDiffer (phpunit)
 
 ### Requirement: Every schema declares how it is kept apart (REQ-OPO-001)
 
@@ -116,6 +118,7 @@ portal already holds, and SHALL NOT publish the portal.
 - **WHEN** an administrator provisions a portal for `org-c` with the same host
 - **THEN** the request is refused with "This web address is already used by another portal." and nothing is written
 - e2e: `tests/e2e/operate-portals-per-organisation.spec.ts`
+- @e2e exclude covered by tests/portal-provisioning.spec.mjs 'a taken host, a taken slug, a refused caller and a failure each read their own sentence' (node)
 
 ### Requirement: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)
 

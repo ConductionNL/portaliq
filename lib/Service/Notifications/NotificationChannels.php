@@ -62,7 +62,7 @@ class NotificationChannels implements NotificationChannelsInterface {
 	 *
 	 * @var string
 	 */
-	public const KIND_NEWS = 'news';
+	public const KIND_NEWS = NotificationChannelsInterface::KIND_NEWS;
 
 	/**
 	 * A rule key of the news kind: an app's key whose last part is `news`.

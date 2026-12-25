@@ -4,8 +4,29 @@
   -->
 
 <template>
+	<!-- A block that wrote its own empty sentence keeps its card frame and
+	     heading and says that sentence (board conduction/PtHome 'Je
+	     omgeving', env-portal-match-1220 C); never "Select an item." on an
+	     overview that has no list to choose from. -->
+	<div
+		v-if="!row && !quietWhenEmpty && emptyText"
+		class="pq-detail pq-detail--empty"
+		:class="`pq-detail--${layout}`"
+		data-testid="detail-card-empty">
+		<div v-if="label" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+		</div>
+		<p class="utrecht-paragraph pq-detail__empty">
+			{{ emptyText }}
+		</p>
+	</div>
 	<p
-		v-if="!row && !quietWhenEmpty"
+		v-else-if="!row && !quietWhenEmpty"
 		class="utrecht-paragraph pq-detail__empty"
 		data-testid="detail-card-empty">
 		<em>{{ t('Select an item.') }}</em>
@@ -47,7 +68,9 @@
 				class="utrecht-link pq-detail__link"
 				data-testid="detail-card-link"
 				:href="linkHref"
-				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
+				@click.prevent="$emit('navigate', link.route)"
+				>{{ link.label }}</a
+			>
 		</div>
 		<!-- The fields as a description list (site-mijn-omgeving-components
 		     REQ-SMO-005, design D2). -->
@@ -64,6 +87,27 @@
 					:value="String(detailRow[field.field] ?? '')"
 					:column="field"
 					:locale="locale" />
+			</template>
+			<!-- A `meter` field draws its bar (meter-render). -->
+			<template
+				v-for="field in meterFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<MeterValue
+					:value="detailRow[field.field]"
+					:label="field.label || ''"
+					:pausedNote="field.note || ''"
+					:locale="locale" />
+			</template>
+			<!-- A `links` field draws its rows, each a title over one line
+			     (detail-link-rows, board conduction/PtTicket 'Hoort bij'). -->
+			<template
+				v-for="field in linkFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
 			</template>
 		</DescriptionList>
 
@@ -85,7 +129,11 @@
 							:key="column.field"
 							scope="col"
 							class="utrecht-table__header-cell"
-							:class="{ 'pq-detail__num': c > 0 && column.render !== 'text' }">
+							:class="{
+								'pq-detail__num':
+									c > 0
+									&& !['text', 'chip'].includes(column.render),
+							}">
 							{{ column.label }}
 						</th>
 					</tr>
@@ -100,8 +148,22 @@
 							v-for="(cell, c) in cells"
 							:key="c"
 							class="utrecht-table__cell"
-							:class="{ 'pq-detail__num': c > 0 && table.columns[c].render !== 'text' }">
-							{{ cell }}
+							:class="{
+								'pq-detail__num':
+									c > 0
+									&& !['text', 'chip'].includes(
+										table.columns[c].render,
+									),
+							}">
+							<DataBadge
+								v-if="
+									table.columns[c].render === 'chip' && cell !== ''
+								"
+								:text="cell"
+								:state="table.tones[r][c]" />
+							<template v-else>
+								{{ cell }}
+							</template>
 						</td>
 					</tr>
 				</tbody>
@@ -129,8 +191,12 @@
 			v-if="offeredCard"
 			class="pq-detail__action"
 			data-testid="detail-card-action">
-			<div v-if="offeredCard.label || offeredCard.text" class="pq-detail__action-head">
-				<h3 v-if="offeredCard.label" class="utrecht-heading-4 pq-detail__action-label">
+			<div
+				v-if="offeredCard.label || offeredCard.text"
+				class="pq-detail__action-head">
+				<h3
+					v-if="offeredCard.label"
+					class="utrecht-heading-4 pq-detail__action-label">
 					{{ offeredCard.label }}
 				</h3>
 				<span v-if="offeredCard.text" class="pq-detail__action-text">
@@ -145,7 +211,10 @@
 					@click="$emit('action', offeredCard.action, detailRow)">
 					{{ offeredCard.button }}
 				</button>
-				<span v-if="actionNote" class="pq-detail__action-text" data-testid="detail-card-action-note">
+				<span
+					v-if="actionNote"
+					class="pq-detail__action-text"
+					data-testid="detail-card-action-note">
 					{{ actionNote }}
 				</span>
 			</div>
@@ -253,23 +322,58 @@
 			:entries="timeline ? timeline.entries || [] : null"
 			:t="t"
 			:locale="locale" />
+
+		<!-- Link rows drawn apart, after the timeline (blockLayout
+		     `apartFields`, board conduction/PtTicket 'Hoort bij'). Where the
+		     timeline is a block of its own, `apartTarget` is the place after
+		     it and the rows are a card of their own there. -->
+		<Teleport defer :to="apartTarget || 'body'" :disabled="!apartTarget">
+			<section
+				v-for="field in apartLinks"
+				:key="`apart-${field.field}`"
+				class="pq-detail__apart"
+				:class="{ 'pq-detail__apart--own': !!apartTarget }"
+				data-testid="detail-card-apart">
+				<h3 v-if="field.label" class="utrecht-heading-4">
+					{{ field.label }}
+				</h3>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
+			</section>
+		</Teleport>
 	</div>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import DataBadge from '../mijn/DataBadge.vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
+import LinkRowsValue from './LinkRowsValue.vue'
+import MeterValue from './MeterValue.vue'
 import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
-import { siteHref } from '../mijn/rows.js'
-import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
+import { siteHref } from '../mijn/siteHref.js'
+import {
+	detailFields,
+	fieldsWorded,
+	formatCell,
+	rowIdOf,
+	templated,
+} from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
-import { factEntries, isFactListFieldOf, joinedFacts, orderedFields } from './factList.js'
+import {
+	factEntries,
+	isFactListFieldOf,
+	joinedFacts,
+	orderedFields,
+} from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
+import { isLinkRowsFieldOf, linkRowsOf } from './linkRows.js'
 
 let uploadCounter = 0
 
@@ -317,13 +421,16 @@ export default {
 	name: 'DetailCard',
 
 	components: {
+		DataBadge,
 		DescriptionList,
 		ItemList,
+		LinkRowsValue,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('./PdfDownloadButton.vue'),
 		),
 
+		MeterValue,
 		QrValue,
 		SlotHost,
 		TimelineList,
@@ -340,6 +447,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing while no row is selected: the table above already invites a choice. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** The block's own sentence for no record (blockLayout `empty`/`empties`), or '': then the card asks to select an item. */
+		emptyText: { type: String, default: '' },
 		/** The portal api. */
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */
@@ -366,10 +475,21 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		// The fields the card keeps alone; every field when empty (board
+		// commonground/PtStart 'Apps' draws one field of a record with many).
+		only: { type: Array, default: () => [] },
 		/** The fields (and facts, `<field>:<label>`) drawn first, in this order (blockLayout `fieldOrder`). */
 		fieldOrder: { type: Array, default: () => [] },
 		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
 		joinFacts: { type: Array, default: () => [] },
+		/** Where a `links` field's rows lead, per kind (blockLayout `kindRoutes`). */
+		kindRoutes: { type: Object, default: () => ({}) },
+		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
+		apartFields: { type: Array, default: () => [] },
+		/** Where the apart link rows go instead of the card: the selector of the place after the page's own timeline block ('' keeps them in the card). */
+		apartTarget: { type: String, default: '' },
+		/** The block's own label and render per field (blockLayout `fieldWords`, board conduction/PtTicket 'Gemeld 9 december, 11:20'). */
+		fieldWords: { type: Object, default: () => ({}) },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -404,7 +524,9 @@ export default {
 			if (!this.editAction || !this.detailRow) {
 				return null
 			}
-			return offersRowAction(this.editAction, this.detailRow) ? this.editAction : null
+			return offersRowAction(this.editAction, this.detailRow)
+				? this.editAction
+				: null
 		},
 
 		/**
@@ -416,7 +538,12 @@ export default {
 		 */
 		offeredCard() {
 			const card = this.cardAction
-			if (!card || !card.action || !this.detailRow || !offersRowAction(card.action, this.detailRow)) {
+			if (
+				!card
+				|| !card.action
+				|| !this.detailRow
+				|| !offersRowAction(card.action, this.detailRow)
+			) {
 				return null
 			}
 			const button = filled(card.buttonTemplate || '', this.detailRow, {
@@ -426,7 +553,12 @@ export default {
 			if (button === '') {
 				return null
 			}
-			return { action: card.action, label: card.label || '', text: card.text || '', button }
+			return {
+				action: card.action,
+				label: card.label || '',
+				text: card.text || '',
+				button,
+			}
 		},
 
 		/**
@@ -435,7 +567,9 @@ export default {
 		 * @return {string}
 		 */
 		editAriaLabel() {
-			return this.label ? this.t('Change {label}', { label: this.label }) : this.t('Change')
+			return this.label
+				? this.t('Change {label}', { label: this.label })
+				: this.t('Change')
 		},
 
 		linkHref() {
@@ -463,24 +597,44 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			const context = { locale: this.locale, t: this.t }
-			const entries = detailFields(this.collection, row)
+			const entries = fieldsWorded(
+				detailFields(this.collection, row),
+				this.fieldWords,
+			)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
-				.filter((field) => !this.omit.includes(field.field))
+				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
-				.flatMap((field) => isFactListFieldOf(this.collection, field.field)
-					? factEntries(field.field, row[field.field], context)
-					: [{
-						...field,
-						text: templated(formatCell(row[field.field], field.render, {
-							...context,
-							valueLabels: field.valueLabels,
-						}), field.template, row),
-					}])
+				.flatMap((field) =>
+					isLinkRowsFieldOf(this.collection, field.field)
+						? this.linkEntry(field, row[field.field])
+						: isFactListFieldOf(this.collection, field.field)
+							? factEntries(field.field, row[field.field], context)
+							: [
+									{
+										...field,
+										text: templated(
+											formatCell(
+												row[field.field],
+												field.render,
+												{
+													...context,
+													valueLabels: field.valueLabels,
+												},
+											),
+											field.template,
+											row,
+										),
+									},
+								],
+				)
 				.filter((field) => field.text !== '')
 			// Facts the block reads as one, and the block's order (board
 			// rijkshuisstijl/PtCase: Periode on one line, Contact last).
-			return orderedFields(joinedFacts(entries, this.joinFacts), this.fieldOrder)
+			return orderedFields(
+				joinedFacts(entries, this.joinFacts),
+				this.fieldOrder,
+			)
 		},
 
 		/**
@@ -490,11 +644,14 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		facts() {
-			return this.fields.map((field) => ({
+			return this.factFields.map((field) => ({
 				key: field.field,
 				label: field.label,
 				value: field.text,
-				slot: field.render === 'qr',
+				slot:
+					field.render === 'qr'
+					|| field.render === 'meter'
+					|| field.render === 'links',
 			}))
 		},
 
@@ -507,6 +664,37 @@ export default {
 		},
 
 		/**
+		 * @return {Array<object>} The fields that render as a meter.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+		 */
+		meterFields() {
+			return this.fields.filter((field) => field.render === 'meter')
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as link rows.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		linkFields() {
+			return this.factFields.filter((field) => field.render === 'links')
+		},
+
+		/**
+		 * @return {Array<object>} The fields drawn among the facts: all but the link rows drawn apart.
+		 */
+		factFields() {
+			return this.fields.filter((field) => !this.isApart(field))
+		},
+
+		/**
+		 * @return {Array<object>} The link-rows fields drawn as a section of their own.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		apartLinks() {
+			return this.fields.filter((field) => this.isApart(field))
+		},
+
+		/**
 		 * The detail fields that read as a table of lines, with a line each.
 		 *
 		 * @return {Array<object>}
@@ -516,7 +704,10 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
-				.map((field) => lineTable(this.collection, field.field, row, context))
+				.filter((field) => this.kept(field.field))
+				.map((field) =>
+					lineTable(this.collection, field.field, row, context),
+				)
 				.filter((table) => table !== null)
 		},
 
@@ -543,7 +734,10 @@ export default {
 			immediate: true,
 			handler(action) {
 				if (action) {
-					addEdit(this.pqDetailsEdits, { el: this.$el || null, open: this.openEdit })
+					addEdit(this.pqDetailsEdits, {
+						el: this.$el || null,
+						open: this.openEdit,
+					})
 				} else {
 					removeEdit(this.pqDetailsEdits, this.openEdit)
 				}
@@ -563,7 +757,9 @@ export default {
 		this.readFull()
 		this.readTimeline()
 		// The offer registered before the card had an element: give it its place.
-		const offer = this.pqDetailsEdits?.offers.find((o) => o.open === this.openEdit)
+		const offer = this.pqDetailsEdits?.offers.find(
+			(o) => o.open === this.openEdit,
+		)
 		if (offer) {
 			offer.el = this.$el
 		}
@@ -574,6 +770,65 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether the block keeps a field: every field without `only`, else
+		 * the fields it names.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		kept(name) {
+			return this.only.length === 0 || this.only.includes(name)
+		},
+
+		/**
+		 * Whether a field reads among the facts: kept and not omitted.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		shown(name) {
+			return !this.omit.includes(name) && this.kept(name)
+		},
+
+		/**
+		 * A `links` field as one entry with its rows, or none without a row.
+		 *
+		 * @param {object} field The field.
+		 * @param {unknown} value The field's value.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		/**
+		 * Whether a field is a link-rows field drawn apart.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 */
+		isApart(field) {
+			return (
+				field.render === 'links'
+				&& (this.apartFields || []).includes(field.field)
+			)
+		},
+
+		linkEntry(field, value) {
+			const rows = linkRowsOf(value, this.kindRoutes || {})
+			if (rows.length === 0) {
+				return []
+			}
+			return [
+				{
+					...field,
+					render: 'links',
+					rows,
+					text: rows.map((item) => item.title).join(', '),
+				},
+			]
+		},
+
 		/**
 		 * Open the card's edit form, as its own 'Change' does.
 		 *
@@ -693,6 +948,27 @@ export default {
 </script>
 
 <style scoped>
+/* A card-layout detail on its own surface (boards conduction/PtHome 'Je
+   omgeving', a white card with a cobalt-200 border on the grey ground).
+   Every look is a set token; unset, the card draws flat as before. */
+.pq-detail--card {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
+/* Apart link rows after a timeline block of their own: a card like the
+   detail card (board conduction/PtTicket 'Hoort bij'). */
+.pq-detail__apart--own {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
 /* Board kvk/PtStatus 'Al je gegevens': 15, weight 500, not underlined (a
    link standing alone at the end of the heading, not inside running text).
    Only a portal that sets blockLayout `link` draws it; a theme may override. */
@@ -700,7 +976,10 @@ export default {
 	margin-inline-start: auto;
 	font-size: var(--nldesign-website-record-link-font-size, 0.9375rem);
 	font-weight: var(--nldesign-website-record-link-font-weight, 500);
-	text-decoration-line: var(--nldesign-website-record-link-text-decoration-line, none);
+	text-decoration-line: var(
+		--nldesign-website-record-link-text-decoration-line,
+		none
+	);
 }
 
 .pq-detail__fields {

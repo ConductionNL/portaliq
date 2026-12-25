@@ -113,8 +113,10 @@ final class SchemaIdMemo {
 	 * @param string $schemaId The schema id.
 	 *
 	 * @return array{application: string, slug: string}|null
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-public-content-reads-must-be-cached-keyed-by-audience
 	 */
-	private function ownerOf(object $mapper, string $schemaId): ?array {
+	public function ownerOf(object $mapper, string $schemaId): ?array {
 		if (ctype_digit($schemaId) === false || method_exists($mapper, 'find') === false) {
 			return null;
 		}

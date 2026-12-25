@@ -41,9 +41,9 @@ use Throwable;
  */
 class ProductVariants {
 	/**
-	 * The register of the portal's catalogue entries.
+	 * The register of the portal's catalogue entries: opencatalogi's 'publication' register.
 	 */
-	private const REGISTER = 'opencatalogi';
+	private const REGISTER = 'publication';
 
 	/**
 	 * The schema of one catalogue entry.

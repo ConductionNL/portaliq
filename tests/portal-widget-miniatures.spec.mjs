@@ -52,7 +52,7 @@ test('content that is not an object gives no props, and a key without a componen
 
 test('every portal widget is registered through the renderer, the library’s own renderers stay', () => {
 	const register = read('src/editor/registerPortalWidgets.js')
-	assert.match(register, /renderer: library\?\.renderer \|\| portalWidgetRenderer\(type, publicWidgetFor\(type\)\)/)
+	assert.match(register, /renderer:\s*library\?\.renderer\s*\|\|\s*portalWidgetRenderer\(\s*type,\s*publicWidgetFor\(\s*type,?\s*\),?\s*\)/)
 })
 
 test('the widgets that read data carry a sample they draw without a request', () => {

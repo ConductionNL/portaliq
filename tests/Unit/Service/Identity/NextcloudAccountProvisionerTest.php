@@ -150,6 +150,52 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	}//end testANewAccountIsActiveUnderTheUserId()
 
 	/**
+	 * An operator who vouches for the address writes it verified; the app's
+	 * event above never does.
+	 *
+	 * @return void
+	 */
+	public function testAnOperatorVouchedAddressIsWrittenVerified(): void {
+		$this->writer->expects($this->once())
+			->method('createObject')
+			->with(
+				$this->identicalTo('portaliq'),
+				$this->identicalTo('portalAccount'),
+				$this->identicalTo(''),
+				$this->identicalTo(''),
+				$this->identicalTo('academie'),
+				$this->callback(
+					static fn (array $data): bool => $data['subjectRef'] === 'training-deelnemer-151'
+						&& $data['email'] === 'linda@example.org'
+						&& $data['verifiedEmail'] === true
+						&& $data['provisionedBy'] === 'occ'
+				)
+			)
+			->willReturn(['uuid' => 'a1']);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn([]);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('userExists')->willReturn(true);
+		$portals = $this->createMock(PublishedPortals::class);
+		$portals->method('allPublishedPortals')->willReturn([self::PORTAL]);
+		$portals->method('freshPublishedPortals')->willReturn([self::PORTAL]);
+
+		$answer = (new NextcloudAccountProvisioner($reader, $this->writer, $users, $portals))->provision(
+			appId: 'occ',
+			uid: 'training-deelnemer-151',
+			portal: 'warmtepompacademie',
+			audience: 'participant',
+			organisation: '',
+			email: 'linda@example.org',
+			displayName: 'Linda Jansen',
+			verifiedEmail: true
+		);
+
+		$this->assertSame(['subjectRef' => 'training-deelnemer-151', 'status' => 'active', 'isNew' => true], $answer);
+	}//end testAnOperatorVouchedAddressIsWrittenVerified()
+
+	/**
 	 * Without an address the account is written without one, and a write
 	 * that fails answers unavailable.
 	 *

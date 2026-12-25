@@ -118,3 +118,146 @@ export function withOwnBlockWords(page, texts, locale) {
 		}),
 	}
 }
+
+/**
+ * Map the values of a `valueLabels` object through `word`.
+ *
+ * @param {object} labels The value labels, by stored value.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The labels with the portal's words.
+ */
+function wordedValueLabels(labels, word) {
+	const out = {}
+	for (const [value, text] of Object.entries(labels)) {
+		out[value] = word(text)
+	}
+	return out
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} True for a non-null object (an array too).
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * One column or field config with the portal's words for its `label` and
+ * its `valueLabels`.
+ *
+ * @param {object} config The column or field config.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The config with the portal's words.
+ */
+function wordedFieldConfig(config, word) {
+	if (!isObject(config)) {
+		return config
+	}
+	const changed = { ...config }
+	if (typeof config.label === 'string') {
+		changed.label = word(config.label)
+	}
+	if (isObject(config.valueLabels)) {
+		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
+	}
+	return changed
+}
+
+/**
+ * A contribution with the portal's own words for what the app wrote on its
+ * collections: each collection's `label`, the `label` and `valueLabels` of
+ * its columns and of its `fieldConfigs`, whose text, exactly as the app sent
+ * it, is a key of the portal's `texts` for the page language. The app words
+ * its collections once for every portal ("Verzoeken van uw organisatie",
+ * "Wacht op uw reactie"), so a je-portal keys them by that text, the same
+ * way as a block's words (withOwnBlockWords). Without own words the
+ * contribution is returned as is.
+ *
+ * @param {object|null|undefined} contribution The contribution.
+ * @param {object|null|undefined} texts The portal's `texts`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The contribution with the portal's words.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portals-own-words-reach-what-an-app-writes-on-its-pages-req-ptx-002
+ */
+export function withOwnCollectionWords(contribution, texts, locale) {
+	const own = portalTextsFor(texts, locale)
+	if (!hasCollectionsAndWords(contribution, own)) {
+		return contribution
+	}
+	const word = (value) => {
+		const mine = typeof value === 'string' ? own[value] : undefined
+		return typeof mine === 'string' && mine !== '' ? mine : value
+	}
+	return {
+		...contribution,
+		collections: contribution.collections.map((collection) =>
+			wordedCollection(collection, word),
+		),
+	}
+}
+
+/**
+ * Whether a contribution has collections and the portal has words of its own.
+ *
+ * @param {object|null} contribution The contribution.
+ * @param {object} own The portal's own words.
+ * @return {boolean} True when there is something to word.
+ */
+function hasCollectionsAndWords(contribution, own) {
+	return (
+		Boolean(contribution)
+		&& Array.isArray(contribution.collections)
+		&& Object.keys(own).length > 0
+	)
+}
+
+/**
+ * One collection with the portal's words for its label, columns and field configs.
+ *
+ * @param {object} collection The collection.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The collection with the portal's words.
+ */
+function wordedCollection(collection, word) {
+	if (!isObject(collection)) {
+		return collection
+	}
+	const changed = { ...collection }
+	if (typeof collection.label === 'string') {
+		changed.label = word(collection.label)
+	}
+	return wordedMembers(changed, word)
+}
+
+/**
+ * A collection copy with the portal's words for its columns and field configs.
+ *
+ * @param {object} changed The collection copy.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The same copy, worded.
+ */
+function wordedMembers(changed, word) {
+	if (Array.isArray(changed.columns)) {
+		changed.columns = changed.columns.map((column) =>
+			wordedFieldConfig(column, word),
+		)
+	}
+	if (isObject(changed.fieldConfigs)) {
+		changed.fieldConfigs = wordedConfigs(changed.fieldConfigs, word)
+	}
+	return changed
+}
+
+/**
+ * @param {object} fieldConfigs The configs by field.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The configs with the portal's words.
+ */
+function wordedConfigs(fieldConfigs, word) {
+	const configs = {}
+	for (const [field, config] of Object.entries(fieldConfigs)) {
+		configs[field] = wordedFieldConfig(config, word)
+	}
+	return configs
+}

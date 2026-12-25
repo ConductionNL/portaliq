@@ -45,6 +45,25 @@ const BOARD = {
 	hrefFor: (route) => `/site${route}?portal=mijn-zuidwaard`,
 }
 
+/**
+ * The header's action: its classes in any order, its address and its label.
+ *
+ * @param {string} html The rendered header.
+ * @param {string[]} classes The classes the action carries.
+ * @param {string} href Its address.
+ * @param {string} label Its label.
+ */
+function assertAction(html, classes, href, label) {
+	const tag = html.match(/<a class="([^"]*pq-site__header-action[^"]*)" href="([^"]*)"[^>]*>\s*([^<]*?)\s*<\/a>/)
+	assert.ok(tag, 'the header draws its action')
+	const drawn = tag[1].split(/\s+/)
+	for (const name of classes) {
+		assert.ok(drawn.includes(name), name)
+	}
+	assert.equal(tag[2].replace(/&amp;/g, '&'), href)
+	assert.equal(tag[3], label)
+}
+
 test('a configured text reads in the page language, else Dutch, else nothing', () => {
 	assert.equal(inLanguage(' Bel ons ', 'en'), 'Bel ons')
 	assert.equal(inLanguage({ nl: 'Bel ons', en: 'Call us' }, 'en-GB'), 'Call us')
@@ -63,7 +82,7 @@ test('the header draws the utility bar with the languages and the way in, and th
 	const utility = html.slice(html.indexOf('site-header-utility'), html.indexOf('ac-header__navigation-main'))
 	assert.match(utility, /data-testid="nl-language-nav"/)
 	assert.equal(html.split('data-testid="nl-language-nav"').length - 1, 1)
-	assert.match(html, /class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-site__header-action" href="\/site\/offerte-aanvragen\?portal=mijn-zuidwaard"[^>]*>\s*Request a quote/)
+	assertAction(html, ['utrecht-button-link', 'utrecht-button-link--html-a', 'utrecht-button-link--secondary-action'], '/site/offerte-aanvragen?portal=mijn-zuidwaard', 'Request a quote')
 	assert.match(html, /class="sr-only logo-text" data-testid="site-title"/)
 })
 
@@ -100,6 +119,30 @@ test('Mijn Zuidwaard configures the board header in both languages, the quote ou
 	assert.match(app, /:hrefFor="hrefForRoute"/)
 })
 
+test('a label stands over the portal name, and the lockup may drop its rule', async () => {
+	// board conduction/PtHeader: a small 'Conduction' over 'Mijn Conduction', no rule.
+	const props = {
+		title: 'Mijn Conduction',
+		variant: 'single',
+		lockup: true,
+		lockupWithoutRule: true,
+		eyebrow: { nl: 'Conduction', en: 'Conduction' },
+		languages: LANGUAGES,
+	}
+	const html = await renderSfc('src/site/components/BrandHeader.vue', props, STUBS)
+	assert.match(
+		html,
+		/<span class="(pq-site__title-stack(--eyebrow)? ?){2}"><span class="pq-site__eyebrow" data-testid="site-header-eyebrow">Conduction<\/span><span class="logo-text" data-testid="site-title">\s*Mijn Conduction\s*<\/span>/,
+	)
+	assert.doesNotMatch(html, /site-header-lockup-rule/)
+	const ruled = await renderSfc('src/site/components/BrandHeader.vue', { ...props, lockupWithoutRule: false }, STUBS)
+	assert.match(ruled, /site-header-lockup-rule/)
+	const plain = await renderSfc('src/site/components/BrandHeader.vue', { ...props, eyebrow: '' }, STUBS)
+	assert.doesNotMatch(plain, /site-header-eyebrow|pq-site__title-stack/)
+	const wordmark = await renderSfc('src/site/components/BrandHeader.vue', { ...props, logoOnly: true }, STUBS)
+	assert.doesNotMatch(wordmark, /site-header-eyebrow/)
+})
+
 test('a subtitle stands under the portal name in the page language, never with a wordmark', async () => {
 	// board frankendesk/PtHeader: 'Ministerie van Burgerzaken en Binnenland' under 'Mijn Lindenmark'.
 	const props = {
@@ -111,11 +154,43 @@ test('a subtitle stands under the portal name in the page language, never with a
 	const html = await renderSfc('src/site/components/BrandHeader.vue', props, STUBS)
 	assert.match(
 		html,
-		/<span class="pq-site__title-stack"><span class="logo-text" data-testid="site-title">\s*Mijn Lindenmark\s*<\/span><span class="pq-site__subtitle" data-testid="site-header-subtitle">Ministry of Civil Affairs and the Interior<\/span>/,
+		/<span class="pq-site__title-stack">(<!---->)?<span class="logo-text" data-testid="site-title">\s*Mijn Lindenmark\s*<\/span><span class="pq-site__subtitle" data-testid="site-header-subtitle">Ministry of Civil Affairs and the Interior<\/span>/,
 	)
 	const nl = await renderSfc('src/site/components/BrandHeader.vue', { ...props, languages: { ...LANGUAGES, current: 'nl' } }, STUBS)
 	assert.match(nl, /site-header-subtitle">Ministerie van Burgerzaken en Binnenland</)
 	const wordmark = await renderSfc('src/site/components/BrandHeader.vue', { ...props, logoOnly: true }, STUBS)
 	assert.doesNotMatch(wordmark, /site-header-subtitle/)
 	assert.match(wordmark, /class="sr-only logo-text" data-testid="site-title"/)
+})
+
+// Board commonground/PtHeader: "Omgeving aanvragen" is a filled button to the
+// public site's request form, and only a visitor sees it (PtStart draws none).
+test('an action may lead to another site over https, filled, for visitors only', async () => {
+	const action = {
+		label: { nl: 'Omgeving aanvragen', en: 'Request an environment' },
+		href: 'https://commonground.nu/aanvragen',
+		appearance: 'primary',
+		signedOutOnly: true,
+	}
+	const html = await renderSfc('src/site/components/BrandHeader.vue', { ...BOARD, utilityLine: '', action, languages: LANGUAGES }, STUBS)
+	assertAction(html, ['utrecht-button-link', 'utrecht-button-link--html-a', 'utrecht-button-link--primary-action'], 'https://commonground.nu/aanvragen', 'Request an environment')
+
+	const signedIn = await renderSfc('src/site/components/BrandHeader.vue', { ...BOARD, utilityLine: '', action, session: { displayName: 'Sanne' }, languages: LANGUAGES }, STUBS)
+	assert.doesNotMatch(signedIn, /site-header-action/, 'a visitor action is gone once signed in')
+
+	for (const href of ['http://commonground.nu/aanvragen', 'javascript:alert(1)', '//commonground.nu', 'https://']) {
+		const off = await renderSfc('src/site/components/BrandHeader.vue', { ...BOARD, utilityLine: '', action: { ...action, href }, languages: LANGUAGES }, STUBS)
+		assert.doesNotMatch(off, /site-header-action/, href)
+	}
+})
+
+test('Mijn commonground.nu draws the board header on one row', () => {
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-commonground.json'), 'utf8'))
+	assert.equal(site.portal.headerVariant, 'single')
+	const [header] = site.portal.regions.header
+	assert.equal(header.widgetKey, 'brandHeader')
+	assert.deepEqual(header.props.subtitle, { nl: 'DAWO, zelf gehost', en: 'DAWO, self-hosted' })
+	assert.equal(header.props.action.href, 'https://commonground.nu/aanvragen')
+	assert.equal(header.props.action.appearance, 'primary')
+	assert.equal(header.props.action.signedOutOnly, true)
 })

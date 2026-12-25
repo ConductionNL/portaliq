@@ -115,6 +115,8 @@ class CollectionConfigNormaliser {
 		$collection = (new CollectionFieldConfigNormaliser())->normalise(collection: $collection);
 		// The sums under its table (board zuidwaard/PtInvoices).
 		$collection = (new CollectionSumsKey())->normalise(collection: $collection);
+		// Installed apps marked against the app store (client-environment-status REQ-CES-005).
+		$collection = (new CollectionAppStoreKey())->normalise(collection: $collection);
 		// The sentence above its table (board zuidwaard/PtInvoices).
 		$collection = (new CollectionLeadKey())->normalise(collection: $collection);
 		// The notes under one record's card (board zuidwaard/PtInvoices).
@@ -341,7 +343,8 @@ class CollectionConfigNormaliser {
 	 * `filesDownload` into the scoped file-download block
 	 * (portal-document-download); `exportPdf` offers the collection's list and records
 	 * as a PDF (cases-export-own-data-pdf); `deletable` lets a resident delete their
-	 * own messages from a `kind: inbox` collection (inbox-delete-own-messages).
+	 * own messages from a `kind: inbox` collection (inbox-delete-own-messages);
+	 * `filesShared` narrows `filesDownload` to the files shared with the subject.
 	 * Only an explicit true enables any of them; a malformed or absent value
 	 * means false (fail-closed).
 	 *
@@ -352,7 +355,7 @@ class CollectionConfigNormaliser {
 	 * @spec openspec/specs/supplier-portal/spec.md#download-is-opt-in-per-collection-fail-closed
 	 */
 	private function normaliseFileFlags(array $collection): array {
-		foreach (['filesUpload', 'filesDownload', 'deletable', 'exportPdf'] as $flag) {
+		foreach (['filesUpload', 'filesDownload', 'filesShared', 'deletable', 'exportPdf'] as $flag) {
 			if (array_key_exists($flag, $collection) === true) {
 				$collection[$flag] = ($collection[$flag] === true || $collection[$flag] === 'true');
 			}

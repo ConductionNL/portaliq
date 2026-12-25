@@ -78,10 +78,10 @@ test('Mijn Zuidwaard places the maintenance contract under the installations, nl
 
 test('the page draws the note under a collection block or a detail card', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<BlockNote\s+v-if="\(item.kind === 'table' \|\| item.kind === 'detail'\) && blockNoteOf\(item\)"/)
+	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail',?\s*\)\s*&&\s*blockNoteOf\(\s*item,?\s*\)\s*"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
-	const shell = read('lib/Service/Cms/PortalShell.php')
-	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
+	const shell = read('lib/Service/Cms/PortalOverviewShell.php')
+	assert.match(shell, /'blockNotes'\s+=> \(new PortalBlockNotes\(\)\)->project/)
 })
 
 // A side-column note filled from the open record: the term card and who sees
@@ -296,7 +296,7 @@ test('the page passes the mandates held to its side-column notes, and the note d
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /actingFor\.mandates/)
 	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{\s*locale: this\.lang,\s*viewer,\s*mandates,/)
-	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong v-if="part\.strong"/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong\s*v-if="\s*part\.strong\s*"/)
 })
 
 // Uw gegevens names the registered address (board rijkshuisstijl/PtOverview).
@@ -466,5 +466,145 @@ test('a line\'s action opens what the case screen offers, also without its withd
 	const screen = read('src/site/components/e/CitizenCase.vue')
 	// The confirmation hangs on what may be withdrawn, not on the drawn button.
 	assert.match(screen, /v-if="withdrawalOffer\.kind === 'button' && confirming"/)
-	assert.match(screen, /\$emit\('offers', kind === 'button' \? \{ withdraw: \(\) => this\.openWithdraw\(\) \} : \{\}\)/)
+	assert.match(screen, /\$emit\(\s*'offers',\s*kind\s*===\s*'button'\s*\?\s*\{\s*withdraw:\s*\(\s*,?\s*\)\s*=>\s*this\.openWithdraw\(\s*,?\s*\)\s*,?\s*\}\s*:\s*\{\s*,?\s*\},?\s*\)/)
+})
+
+// A note's button may open a form an action block keeps behind its button
+// (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket").
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+
+const { noteActionOpens } = await import('../src/site/components/mijn/blockNotes.js')
+
+test('a note action opens a head button first, then a form behind a button, else nothing', () => {
+	assert.equal(noteActionOpens('replyToMessage', { head: ['replyToMessage'], forms: ['replyToMessage'] }), 'head')
+	assert.equal(noteActionOpens('createRequest', { head: [], forms: ['createRequest'] }), 'form')
+	assert.equal(noteActionOpens('createRequest', { head: ['other'], forms: [] }), '')
+	assert.equal(noteActionOpens('', { head: [''], forms: [''] }), '')
+	assert.equal(noteActionOpens('createRequest', null), '')
+})
+
+test('the page opens a form behind a button from a note, and the block opens it', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /item\.kind\s*===\s*'action'\s*&&\s*item\.block\?\.behindButton\s*===\s*true\s*&&\s*item\.block\?\.action/)
+	assert.match(page, /noteActionOpens\(note\.action, this\.noteActionTargets\) !== ''/)
+	assert.match(page, /noteActionOpens\(\s*action,\s*this\.noteActionTargets,?\s*\)\s*===\s*'form',?\s*\)\s*\{\s*this\.headPick\s*=\s*\{\s*key:\s*'',\s*action,/)
+	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\)\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
+	const block = read('src/site/components/c/ActionBlock.vue')
+	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
+})
+
+// A side-column note may draw a live widget under its title (board
+// commonground/PtTickets "Storingen en onderhoud": the environment's state).
+// @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+test('an aside note keeps a public widget, by key and props', async () => {
+	const { asideNotesFor, noteWidgetOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: { widgetKey: 'nlOwnHealth', props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true } },
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widget, {
+		id: 'note-nlOwnHealth',
+		widgetKey: 'nlOwnHealth',
+		props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true },
+	})
+	assert.equal(shown.title, 'Storingen en onderhoud')
+	// Without a widget the same note has no text and is not drawn.
+	assert.deepEqual(asideNotesFor([{ ...note, widget: undefined }], where, 'nl'), [])
+	// An editor-only or unknown-shaped key draws nothing.
+	assert.equal(noteWidgetOf({ widget: { widgetKey: 'mijnCases' } }), null)
+	assert.equal(noteWidgetOf({ widget: { widgetKey: '' } }), null)
+	assert.equal(noteWidgetOf({ widget: ['nlOwnHealth'] }), null)
+	assert.deepEqual(noteWidgetOf({ widget: { widgetKey: 'nlOwnChanges', props: [1] } }).props, {})
+})
+
+test('mijn-commonground puts the environment state under the tickets', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((one) => one.title === 'Storingen en onderhoud')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.place, 'foot')
+	assert.equal(note.collection, 'clientRequests')
+	assert.equal(note.widget[0].widgetKey, 'nlOwnHealth')
+	assert.equal(note.widget[0].props.summaryOnly, true)
+	assert.equal(note.widget[1].widgetKey, 'nlOwnMaintenance')
+	assert.equal(note.widget[1].props.collection, 'clientMaintenance')
+	assert.equal(note.translations.en.title, 'Outages and maintenance')
+})
+
+test('the side column hands the note its widget', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
+})
+
+// A live widget in a side note reads the signed-in visitor's rows: it gets the
+// shell's data, as WidgetGrid hands it, so a signed-in visitor never sees
+// "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
+test('a side note hands its live widgets the signed-in data', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	// Four live-widget placements (side column above and under, the foot row,
+	// a note under a block), the two side-column notes themselves for a chip
+	// read from the visitor's own row (aside-note-chip), and one more.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 7)
+	assert.match(page, /mijnContext\(\) \{\n\t\t\tif \(!this\.session \|\| !this\.api\) \{\n\t\t\t\treturn null/)
+	const free = read('src/site/pages/collections/GridFreeWidget.vue')
+	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)
+})
+
+// A side-column note may draw several live widgets in order (board
+// commonground/PtTickets "Storingen en onderhoud": the state, then the next
+// planned maintenance).
+// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+test('an aside note keeps a list of at most three widgets, in order', async () => {
+	const { asideNotesFor, noteWidgetsOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const health = { widgetKey: 'nlOwnHealth', props: { summaryOnly: true } }
+	const next = { widgetKey: 'nlOwnMaintenance', props: { app: 'stackiq', collection: 'clientMaintenance' } }
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: [health, { widgetKey: 'mijnCases' }, next],
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widgets.map((one) => one.widgetKey), ['nlOwnHealth', 'nlOwnMaintenance'])
+	assert.equal(shown.widget.widgetKey, 'nlOwnHealth')
+	// One widget still comes as a list of one.
+	assert.deepEqual(noteWidgetsOf({ widget: health }).map((one) => one.id), ['note-nlOwnHealth'])
+	// At most three; the same widget twice gets its own id.
+	assert.deepEqual(
+		noteWidgetsOf({ widget: [health, health, next, next] }).map((one) => one.id),
+		['note-nlOwnHealth', 'note-nlOwnHealth-2', 'note-nlOwnMaintenance'],
+	)
+	assert.deepEqual(noteWidgetsOf({ widget: [] }), [])
+	assert.deepEqual(noteWidgetsOf({}), [])
+})
+
+test('Mijn commonground.nu tickets: "Zelf oplossen" is three links to pages the site has (board commonground/PtTickets)', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((n) => n.title === 'Zelf oplossen')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.app, 'pipelinq')
+	assert.equal(note.collection, 'clientRequests')
+	const pages = new Set(site.pages.map((page) => page.route))
+	const areas = new Set(Object.keys(site.portal.residentMenu.labels).map((key) => `/mijn/${key.replace(':', '/')}`))
+	for (const text of [note.text, note.translations.en.text]) {
+		const lines = text.split('\n')
+		assert.equal(lines.length, 3)
+		for (const line of lines) {
+			const parts = lineParts(line)
+			assert.equal(parts.length, 1, line)
+			assert.ok(parts[0].route, line)
+			assert.ok(pages.has(parts[0].route) || areas.has(parts[0].route), `${parts[0].route} is a page of the site`)
+		}
+	}
+	assert.equal(lineWords(note.text.split('\n')[0]), 'Een bestand terugzetten uit de back-up')
+	assert.equal(lineWords(note.translations.en.text.split('\n')[2]), 'Turn an app on or off')
 })

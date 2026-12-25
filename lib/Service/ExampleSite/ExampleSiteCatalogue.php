@@ -66,7 +66,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 		$ids = [];
 		foreach ((array)glob($this->folder() . '/*.json') as $file) {
 			$id = basename((string)$file, '.json');
-			if ($this->find(id: $id) !== null) {
+			if ($this->byId(id: $id) !== null) {
 				$ids[] = $id;
 			}
 		}
@@ -90,7 +90,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function find(string $id): ?array {
+	public function byId(string $id): ?array {
 		$site = $this->decoded(id: $id);
 		if ($site === null || $this->namesAPortal(site: $site) === false) {
 			return null;
@@ -107,7 +107,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 		$site['forms'] = $this->pagesWithTheirApps(value: $site['forms']);
 
 		return $site;
-	}//end find()
+	}//end byId()
 
 	/**
 	 * Keep an object that needs an app only when that app is installed, and
@@ -146,13 +146,26 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	/**
 	 * The file with this id, parsed, when it names itself by that id.
 	 *
+	 * The id is matched against a slug pattern before it reaches the path.
+	 *
 	 * @param string $id The site's id.
 	 *
 	 * @return array<string, mixed>|null
 	 */
 	private function decoded(string $id): ?array {
+		if (preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
+			return null;
+		}
+
+		// The id was matched against a slug pattern above: no path or URL can pass.
+		// phpcs:disable Squiz.Commenting.InlineComment.DocBlock -- psalm reads taint escapes only from a doc block.
+		/**
+		 * @psalm-taint-escape file
+		 * @psalm-taint-escape ssrf
+		 */
 		$file = $this->folder() . '/' . $id . '.json';
-		if (preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1 || is_file($file) === false) {
+		// phpcs:enable Squiz.Commenting.InlineComment.DocBlock
+		if (is_file($file) === false) {
 			return null;
 		}
 

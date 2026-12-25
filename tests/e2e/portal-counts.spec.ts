@@ -277,6 +277,7 @@ test.describe('the portal shows live counts, as an anonymous visitor would see t
 	test.setTimeout(120_000)
 
 	// REQ-HTL-004, scenario "Counts link into the search".
+	// @e2e portal-federated-search::counts-link-into-the-search
 	test('REQ-HTL-004: each category shows its count and links to the search with that category set', async ({
 		page,
 	}) => {
@@ -310,6 +311,7 @@ test.describe('the portal shows live counts, as an anonymous visitor would see t
 	})
 
 	// REQ-HTL-004, scenario "An officer sees the public count".
+	// @e2e portal-federated-search::an-officer-sees-the-public-count
 	test('REQ-HTL-004: a signed-in officer sees the public count, not the count with drafts', async ({
 		page,
 	}) => {

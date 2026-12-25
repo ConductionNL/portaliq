@@ -390,7 +390,10 @@ export default {
 }
 
 .pq-cosign__problem {
-	color: var(--utrecht-feedback-danger-color, var(--color-error-text, var(--color-error)));
+	color: var(
+		--utrecht-feedback-danger-color,
+		var(--color-error-text, var(--color-error))
+	);
 }
 
 .pq-cosign__actions {

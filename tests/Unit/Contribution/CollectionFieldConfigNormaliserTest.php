@@ -139,6 +139,8 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 					'adres'    => ['label' => 'Adres', 'format' => 'address'],
 					'iban'     => ['label' => 'Rekening', 'format' => 'iban', 'template' => '{value} · {ibanHolder}'],
 					'feiten'   => ['format' => 'facts'],
+					'antwoord' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+					'hoortBij' => ['format' => 'links'],
 					'other'    => ['label' => 'X', 'format' => 'html', 'template' => 'no value here'],
 				],
 			]
@@ -151,6 +153,8 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 				'adres'    => ['label' => 'Adres', 'format' => 'address'],
 				'iban'     => ['label' => 'Rekening', 'format' => 'iban', 'template' => '{value} · {ibanHolder}'],
 				'feiten'   => ['format' => 'facts'],
+				'antwoord' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'hoortBij' => ['format' => 'links'],
 				'other'    => ['label' => 'X'],
 			],
 			actual: $normalised['fieldConfigs']
@@ -202,4 +206,45 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			actual: $normalised['fieldConfigs']
 		);
 	}//end testALineFieldKeepsItsColumnsAndTotals()
+
+	/**
+	 * A chip column keeps its words and its known tones per value; an unknown
+	 * tone goes, and a column of another render keeps neither.
+	 *
+	 * @return void
+	 */
+	public function testAChipColumnKeepsItsWordsAndKnownTones(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'apps' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'name', 'label' => 'App', 'tones' => ['x' => 'success']],
+							[
+								'field'       => 'enabled',
+								'label'       => 'Status',
+								'render'      => 'chip',
+								'valueLabels' => ['true' => 'Actief', 'false' => 'Uit'],
+								'tones'       => ['true' => 'success', 'false' => 'neutral', 'other' => 'purple'],
+							],
+						],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				['field' => 'name', 'label' => 'App'],
+				[
+					'field'       => 'enabled',
+					'label'       => 'Status',
+					'render'      => 'chip',
+					'valueLabels' => ['true' => 'Actief', 'false' => 'Uit'],
+					'tones'       => ['true' => 'success', 'false' => 'neutral'],
+				],
+			],
+			actual: $normalised['fieldConfigs']['apps']['columns']
+		);
+	}//end testAChipColumnKeepsItsWordsAndKnownTones()
 }//end class

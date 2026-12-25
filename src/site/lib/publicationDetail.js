@@ -43,7 +43,7 @@ const PERIOD_LINES = {
  * @return {boolean} True for null, '', an empty list or an empty object.
  */
 function isEmpty(value) {
-	if (value === null || value === undefined || value === '') {
+	if ([null, undefined, ''].includes(value)) {
 		return true
 	}
 
@@ -399,16 +399,9 @@ export function commentPeriodLine(publication, t) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-list-and-offer-every-document-for-download-req-wsd-005
  */
 export function humanSize(bytes) {
-	if (bytes === null || bytes === undefined || bytes === '') {
-		return ''
-	}
+	const size = [null, undefined, ''].includes(bytes) ? NaN : Number(bytes)
 
-	const size = Number(bytes)
-	if (Number.isFinite(size) === false || size < 0) {
-		return ''
-	}
-
-	return sizeWords(size)
+	return Number.isFinite(size) && size >= 0 ? sizeWords(size) : ''
 }
 
 /**
@@ -435,14 +428,19 @@ function sizeWords(size) {
  */
 function fileType(file) {
 	const extension = String(file.extension || '').trim()
-	if (extension !== '') {
-		return extension.toUpperCase()
-	}
 
+	return (extension !== '' ? extension : nameExtension(file)).toUpperCase()
+}
+
+/**
+ * @param {object} file A file object.
+ * @return {string} The extension its title or name ends in, or ''.
+ */
+function nameExtension(file) {
 	const match = String(file.title || file.name || '').match(
 		/\.([A-Za-z0-9]{1,8})$/,
 	)
-	return match ? match[1].toUpperCase() : ''
+	return match ? match[1] : ''
 }
 
 /**
@@ -623,17 +621,46 @@ function detailItem(value, names = {}) {
  */
 function relatedName(value, names) {
 	if (typeof value === 'string') {
-		return typeof names[value] === 'string' ? names[value] : ''
+		return knownName(names, value) ?? ''
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return ''
-	}
-	const id = value.id ?? value['@self']?.id
-	if (typeof id === 'string' && typeof names[id] === 'string') {
-		return names[id]
+	return isPlainRecord(value) ? embeddedName(value, names) : ''
+}
+
+/**
+ * The known name of an id.
+ *
+ * @param {Record<string, string>} names Id to name.
+ * @param {unknown} id The id.
+ * @return {string|undefined} The name, or undefined when the id has none.
+ */
+function knownName(names, id) {
+	return typeof id === 'string' && typeof names[id] === 'string'
+		? names[id]
+		: undefined
+}
+
+/**
+ * The name of an embedded related object: its id's known name, else its title or name.
+ *
+ * @param {object} value The embedded object.
+ * @param {Record<string, string>} names Id to name.
+ * @return {string} The name, or ''.
+ */
+function embeddedName(value, names) {
+	const known = knownName(names, value.id ?? value['@self']?.id)
+	if (known !== undefined) {
+		return known
 	}
 	const own = value.title ?? value.name
 	return typeof own === 'string' ? own.trim() : ''
+}
+
+/**
+ * @param {unknown} value Anything.
+ * @return {boolean} True for an object that is not an array.
+ */
+function isPlainRecord(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 /**
@@ -652,11 +679,7 @@ function relatedName(value, names) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function allDetailRows(publication, { t, names = {} } = {}) {
-	if (
-		!publication
-		|| typeof publication !== 'object'
-		|| Array.isArray(publication)
-	) {
+	if (isPlainRecord(publication) === false) {
 		return []
 	}
 
@@ -685,11 +708,28 @@ export function allDetailRows(publication, { t, names = {} } = {}) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalFrom(status, body, publications) {
-	if (status !== 410 || !publications || publications.withheldNotices !== true) {
+	if (status !== 410 || !noticesShown(publications)) {
 		return null
 	}
 
-	const row = body && typeof body === 'object' ? body : {}
+	return withdrawalTexts(body && typeof body === 'object' ? body : {})
+}
+
+/**
+ * @param {object|null} publications The site record's `publications`.
+ * @return {boolean} True while the portal shows withheld notices.
+ */
+function noticesShown(publications) {
+	return Boolean(publications) && publications.withheldNotices === true
+}
+
+/**
+ * The date, public reason and title of a withdrawal answer that hold text.
+ *
+ * @param {object} row The read's answer.
+ * @return {{withdrawnAt?: string, publicReason?: string, title?: string}} The trimmed texts.
+ */
+function withdrawalTexts(row) {
 	const withdrawal = {}
 	for (const key of ['withdrawnAt', 'publicReason', 'title']) {
 		if (typeof row[key] === 'string' && row[key].trim() !== '') {
@@ -697,6 +737,23 @@ export function withdrawalFrom(status, body, publications) {
 		}
 	}
 	return withdrawal
+}
+
+const WITHDRAWN_WORDS = {
+	en: {
+		heading: 'Publication withdrawn',
+		plain: 'This publication was withdrawn.',
+		dated: (date) => `This publication was withdrawn on ${date}`,
+		reasonLabel: 'Reason',
+		titleLabel: 'Title',
+	},
+	nl: {
+		heading: 'Publicatie ingetrokken',
+		plain: 'Deze publicatie is ingetrokken.',
+		dated: (date) => `Deze publicatie is ingetrokken op ${date}`,
+		reasonLabel: 'Reden',
+		titleLabel: 'Titel',
+	},
 }
 
 /**
@@ -709,28 +766,29 @@ export function withdrawalFrom(status, body, publications) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalLines(withdrawal, locale) {
-	const english = readsEnglish(locale)
+	const words = WITHDRAWN_WORDS[readsEnglish(locale) ? 'en' : 'nl']
 	const date = withdrawal?.withdrawnAt
 		? readableDate(withdrawal.withdrawnAt, locale)
 		: ''
-	let sentence = english
-		? 'This publication was withdrawn.'
-		: 'Deze publicatie is ingetrokken.'
-	if (date !== '') {
-		sentence = english
-			? `This publication was withdrawn on ${date}`
-			: `Deze publicatie is ingetrokken op ${date}`
-	}
 	return {
-		heading: english ? 'Publication withdrawn' : 'Publicatie ingetrokken',
-		sentence,
-		reasonLabel: english ? 'Reason' : 'Reden',
-		reason: withdrawal?.publicReason || '',
-		titleLabel: english ? 'Title' : 'Titel',
-		title: withdrawal?.title || '',
+		heading: words.heading,
+		sentence: date !== '' ? words.dated(date) : words.plain,
+		reasonLabel: words.reasonLabel,
+		reason: orEmpty(withdrawal?.publicReason),
+		titleLabel: words.titleLabel,
+		title: orEmpty(withdrawal?.title),
 	}
 }
 
+/**
+ * @param {unknown} value Anything.
+ * @return {unknown} The value, or '' when it is falsy.
+ */
+function orEmpty(value) {
+	return value || ''
+}
+
+/** The words of the withdrawal page per language. */
 /**
  * The documents held back from a publication, with their grounds, while the
  * portal shows withheld notices (publication-error-reports-and-withheld-notices
@@ -750,7 +808,7 @@ export function withdrawalLines(withdrawal, locale) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
  */
 export function withheldDocumentsOf(publication, publications, locale = 'nl') {
-	if (!publications || publications.withheldNotices !== true) {
+	if (!noticesShown(publications)) {
 		return []
 	}
 
@@ -789,18 +847,8 @@ function withheldReference(row, locale) {
  * @return {Array<{code: string, label: string}>} Its grounds, in the read's order.
  */
 function withheldGrounds(row) {
-	const details = Array.isArray(row.groundDetails) ? row.groundDetails : []
-	const labels = {}
-	for (const detail of details) {
-		if (detail && typeof detail.code === 'string') {
-			labels[detail.code.trim()] =
-				typeof detail.label === 'string' ? detail.label.trim() : ''
-		}
-	}
-
-	const codes = (Array.isArray(row.grounds) ? row.grounds : [])
-		.filter((code) => typeof code === 'string' && code.trim() !== '')
-		.map((code) => code.trim())
+	const labels = groundLabels(row)
+	const codes = groundCodes(row)
 	for (const code of Object.keys(labels)) {
 		if (code !== '' && codes.includes(code) === false) {
 			codes.push(code)
@@ -808,4 +856,37 @@ function withheldGrounds(row) {
 	}
 
 	return codes.map((code) => ({ code, label: labels[code] || '' }))
+}
+
+/**
+ * @param {unknown} value Anything.
+ * @return {Array} The value when it is an array, else an empty array.
+ */
+function asArray(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * @param {object} row One `withheld` entry.
+ * @return {Record<string, string>} The label of each ground code that `groundDetails` names.
+ */
+function groundLabels(row) {
+	const labels = {}
+	for (const detail of asArray(row.groundDetails)) {
+		if (detail && typeof detail.code === 'string') {
+			labels[detail.code.trim()] =
+				typeof detail.label === 'string' ? detail.label.trim() : ''
+		}
+	}
+	return labels
+}
+
+/**
+ * @param {object} row One `withheld` entry.
+ * @return {Array<string>} Its non-blank ground codes, trimmed, in the read's order.
+ */
+function groundCodes(row) {
+	return asArray(row.grounds)
+		.filter((code) => typeof code === 'string' && code.trim() !== '')
+		.map((code) => code.trim())
 }

@@ -45,8 +45,15 @@ test('the whole list, when opened, still leaves the first row out', () => {
 		join(ROOT, 'src/site/pages/collections/ContributionPage.vue'),
 		'utf8',
 	)
+	// The opened list is the tab's rows (collection tabs, after the block's
+	// own `where`, then its search and choice filters), sorted, without the
+	// rows the highlight already shows.
 	assert.match(
 		source,
-		/rows: skipRows\(sortRows\(this\.rowsOf\(item\), sort\), item\.block\)/,
+		/const (?:rows|matched) = (?:rowsMatching\(\s*)?rowsInTab\(\s*item\.block\.tabs,\s*(?:rowsWhere\(\s*item\.block\.where,\s*)?this\.rowsOf\(item\)\)?,\s*this\.chosenTabs\[item\.index\],?\s*\)/,
+	)
+	assert.match(
+		source,
+		/rows: skipRows\(sortRows\(rows, sort\), item\.block\)/,
 	)
 })

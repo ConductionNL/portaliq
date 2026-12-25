@@ -56,7 +56,9 @@ export function addressLine(details) {
 	if (!details || details.available !== true || details.kind !== 'person') {
 		return ''
 	}
-	return addressLines(details.person?.address).filter((line) => line !== '').join(', ')
+	return addressLines(details.person?.address)
+		.filter((line) => line !== '')
+		.join(', ')
 }
 
 /**
@@ -70,7 +72,7 @@ export function addressLine(details) {
  * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
  */
 export function maskedBsn(details) {
-	if (!details || details.available !== true || details.kind !== 'person') {
+	if (details?.available !== true || details.kind !== 'person') {
 		return ''
 	}
 	const masked = String(details.person?.bsnMasked || '')
@@ -117,32 +119,139 @@ export function detailsCardsIn(cards, locale) {
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return cards
-		.filter((card) => card && typeof card === 'object' && String(card.title || '') !== '')
-		.map((card) => {
-			const all = card.translations && typeof card.translations === 'object' ? card.translations : {}
-			const own = all[lang] || all[base] || {}
-			const rows = (Array.isArray(card.rows) ? card.rows : []).map((row, index) => {
-				const words = (Array.isArray(own.rows) && own.rows[index]) || {}
-				return {
-					title: String(words.title || row.title || ''),
-					meta: String(words.meta || row.meta || ''),
-					route: String(row.route || ''),
-					action: row.action === 'exportAll' ? 'exportAll' : '',
-				}
-			})
-			const raw = String(own.text || card.text || '')
-			const link = card.link && card.link.route
-				? { label: String(own.label || card.link.label || ''), route: String(card.link.route) }
-				: null
-			// A line that names a link the card does not have reads without it.
-			const text = link ? raw : raw.replace('{link}', '').replace(/\s+([.,;:!?])/g, '$1').trim()
-			const at = link ? text.indexOf('{link}') : -1
-			return {
-				title: String(own.title || card.title),
-				rows,
-				before: at >= 0 ? text.slice(0, at) : (link ? text + (text ? ' ' : '') : text),
-				link,
-				after: at >= 0 ? text.slice(at + '{link}'.length) : '',
-			}
-		})
+		.filter((card) => isTitledCard(card))
+		.map((card) => detailsCardIn(card, lang, base))
+}
+
+/**
+ * Whether a card is an object with a title.
+ *
+ * @param {unknown} card The card.
+ * @return {boolean} True when it has one.
+ */
+function isTitledCard(card) {
+	return (
+		Boolean(card) && typeof card === 'object' && String(card.title || '') !== ''
+	)
+}
+
+/**
+ * One card's words: the card's own translation for the language, else the
+ * portal's wording.
+ *
+ * @param {object} card The card.
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {object} The translation, or none.
+ */
+function ownWords(card, lang, base) {
+	const all =
+		card.translations && typeof card.translations === 'object'
+			? card.translations
+			: {}
+	return all[lang] || all[base] || {}
+}
+
+/**
+ * A card's rows, each worded by the translation at its position.
+ *
+ * @param {object} card The card.
+ * @param {object} own The card's translation.
+ * @return {Array<object>} The rows.
+ */
+function cardRows(card, own) {
+	return (Array.isArray(card.rows) ? card.rows : []).map((row, index) =>
+		cardRow(row, (Array.isArray(own.rows) && own.rows[index]) || {}),
+	)
+}
+
+/**
+ * One row of a card, worded by its translation.
+ *
+ * @param {object} row The row.
+ * @param {object} words The translation at the row's position.
+ * @return {object} The row.
+ */
+function cardRow(row, words) {
+	return {
+		title: wordsOr(words.title, row.title),
+		meta: wordsOr(words.meta, row.meta),
+		route: String(row.route || ''),
+		action: row.action === 'exportAll' ? 'exportAll' : '',
+	}
+}
+
+/**
+ * A translated text, else the portal's own, as a string.
+ *
+ * @param {unknown} translated The translation.
+ * @param {unknown} own The portal's own wording.
+ * @return {string} The text, '' when neither is given.
+ */
+function wordsOr(translated, own) {
+	return String(translated || own || '')
+}
+
+/**
+ * A card's closing line split around `{link}`, so the link sits inline;
+ * a line that names a link the card does not have reads without it.
+ *
+ * @param {string} raw The closing line.
+ * @param {object|null} link The card's link, or none.
+ * @return {{before: string, after: string}} The text either side of the link.
+ */
+function lineAround(raw, link) {
+	if (!link) {
+		const text = raw
+			.replace('{link}', '')
+			.replace(/\s+([.,;:!?])/g, '$1')
+			.trim()
+		return { before: text, after: '' }
+	}
+	const at = raw.indexOf('{link}')
+	if (at >= 0) {
+		return {
+			before: raw.slice(0, at),
+			after: raw.slice(at + '{link}'.length),
+		}
+	}
+	return { before: raw + (raw ? ' ' : ''), after: '' }
+}
+
+/**
+ * A card's link in the page language, or null when it has no route.
+ *
+ * @param {object} card The card.
+ * @param {object} own The card's translation.
+ * @return {{label: string, route: string}|null} The link.
+ */
+function cardLink(card, own) {
+	if (!card.link?.route) {
+		return null
+	}
+	return {
+		label: String(own.label || card.link.label || ''),
+		route: String(card.link.route),
+	}
+}
+
+/**
+ * One card in the page language.
+ *
+ * @param {object} card The card.
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {object} The card.
+ */
+function detailsCardIn(card, lang, base) {
+	const own = ownWords(card, lang, base)
+	const link = cardLink(card, own)
+	const { before, after } = lineAround(String(own.text || card.text || ''), link)
+	return {
+		title: String(own.title || card.title),
+		rows: cardRows(card, own),
+		before,
+		link,
+		after,
+	}
 }

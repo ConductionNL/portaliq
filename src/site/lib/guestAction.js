@@ -61,9 +61,7 @@ const STRINGS = Object.freeze({
  * @spec openspec/changes/archive/2026-10-01-identity-guest-page-for-signed-links/tasks.md#T06
  */
 export function guestStrings(lang) {
-	return readsEnglish(lang)
-		? STRINGS.en
-		: STRINGS.nl
+	return readsEnglish(lang) ? STRINGS.en : STRINGS.nl
 }
 
 /**

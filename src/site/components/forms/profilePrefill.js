@@ -43,6 +43,17 @@ export function filledFields(before, after, action) {
 }
 
 /**
+ * One profile detail as trimmed text.
+ *
+ * @param {object|null} profile The resident's details, or null.
+ * @param {string} key The detail.
+ * @return {string} The text, '' when it is none.
+ */
+function profileText(profile, key) {
+	return profile && typeof profile[key] === 'string' ? profile[key].trim() : ''
+}
+
+/**
  * The values with each empty prefill field taken from the profile.
  *
  * @param {Record<string, string>} values The form's values.
@@ -53,8 +64,7 @@ export function filledFields(before, after, action) {
 export function withProfile(values, action, profile) {
 	const out = { ...values }
 	for (const [field, key] of prefillFields(action)) {
-		const value =
-			profile && typeof profile[key] === 'string' ? profile[key].trim() : ''
+		const value = profileText(profile, key)
 		if (value !== '' && String(out[field] ?? '').trim() === '') {
 			out[field] = value
 		}

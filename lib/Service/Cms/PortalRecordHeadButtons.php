@@ -56,6 +56,11 @@ class PortalRecordHeadButtons {
 	private const PRESET_LENGTH = 200;
 
 	/**
+	 * The longest address a link button may carry.
+	 */
+	private const HREF_LENGTH = 300;
+
+	/**
 	 * The head's buttons: `[{action, label, preset?, translations?}]`, each
 	 * naming the action of a call to action on the page, at most
 	 * {@see self::MAX_BUTTONS}. One without an action or a label is left out.
@@ -98,25 +103,14 @@ class PortalRecordHeadButtons {
 			return null;
 		}
 
-		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
 		$words  = $this->buttonWords(words: $button);
-		if ($this->isName(name: $action) === false || isset($words['label']) === false) {
+		$target = $this->target(button: $button);
+		if ($target === null || isset($words['label']) === false) {
 			return null;
 		}
 
-		$one          = array_merge(['action' => $action], $words);
-		$translations = [];
-		foreach ($this->map(value: ($button['translations'] ?? null)) as $locale => $own) {
-			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($own) === false) {
-				continue;
-			}
-
-			$ownWords = $this->buttonWords(words: $own);
-			if ($ownWords !== []) {
-				$translations[$locale] = $ownWords;
-			}
-		}
-
+		$one          = array_merge($target, $words);
+		$translations = $this->buttonTranslations(translations: ($button['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
@@ -128,6 +122,29 @@ class PortalRecordHeadButtons {
 
 		return $one;
 	}//end button()
+
+	/**
+	 * A button's words per language, each language only when it has words.
+	 *
+	 * @param mixed $translations The button's `translations`.
+	 *
+	 * @return array<string, array<string, string>> The words by language.
+	 */
+	private function buttonTranslations(mixed $translations): array {
+		$out = [];
+		foreach ($this->map(value: $translations) as $locale => $own) {
+			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($own) === false) {
+				continue;
+			}
+
+			$ownWords = $this->buttonWords(words: $own);
+			if ($ownWords !== []) {
+				$out[$locale] = $ownWords;
+			}
+		}
+
+		return $out;
+	}//end buttonTranslations()
 
 	/**
 	 * The words of a button or of one of its languages: `{label?, preset?}`,
@@ -188,6 +205,32 @@ class PortalRecordHeadButtons {
 	private function isName(string $name): bool {
 		return preg_match('/^[A-Za-z_][A-Za-z0-9_-]{0,79}$/', $name) === 1;
 	}//end isName()
+
+	/**
+	 * What a button does: the action it runs, else the address it opens
+	 * (`href`, board commonground/PtEnvironment: "Open de werkplek" opens
+	 * https://{host}). An address is a path in the site or an https address,
+	 * either may name record fields; null when the button names neither.
+	 *
+	 * @param array $button The button.
+	 *
+	 * @return array<string, string>|null The target.
+	 *
+	 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+	 */
+	private function target(array $button): ?array {
+		$action = $this->text(value: ($button['action'] ?? ''), length: 80);
+		if ($this->isName(name: $action) === true) {
+			return ['action' => $action];
+		}
+
+		$href = $this->text(value: ($button['href'] ?? ''), length: self::HREF_LENGTH);
+		if (preg_match('~^(https://|/(?!/))[^\s"\'<>]*$~', $href) === 1) {
+			return ['href' => $href];
+		}
+
+		return null;
+	}//end target()
 
 	/**
 	 * A scalar as trimmed text of at most $length characters, else ''.

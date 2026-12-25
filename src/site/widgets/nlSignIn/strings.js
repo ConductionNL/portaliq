@@ -24,7 +24,7 @@ export default {
 		signIn: 'Se connecter',
 		goTo: 'Aller à {name}',
 		ownArea: 'Aller à votre espace personnel',
-		none: "Ce portail ne propose pas encore de moyen de connexion.",
+		none: 'Ce portail ne propose pas encore de moyen de connexion.',
 		or: 'ou',
 		demoMark: 'DÉMO',
 	},

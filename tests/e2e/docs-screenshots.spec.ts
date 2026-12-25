@@ -109,12 +109,20 @@ async function shoot(
 }
 
 /** A full-page capture, for the site pages the tutorials walk through. */
-async function shootFull(page: Page, track: 'user' | 'admin', file: string): Promise<void> {
+async function shootFull(
+	page: Page,
+	track: 'user' | 'admin',
+	file: string,
+): Promise<void> {
 	const dir = path.join(SHOT_ROOT, track)
 	if (!fs.existsSync(dir)) {
 		fs.mkdirSync(dir, { recursive: true })
 	}
-	await page.screenshot({ path: path.join(dir, file), fullPage: true, type: 'png' })
+	await page.screenshot({
+		path: path.join(dir, file),
+		fullPage: true,
+		type: 'png',
+	})
 }
 
 // Capture flows are independent — each test navigates on its own (the user
@@ -167,7 +175,11 @@ function siteUrl(route: string): string {
 }
 
 /** Open a page of the site and wait until its blocks have rendered. */
-async function openSitePage(page: Page, route: string, ready: string): Promise<void> {
+async function openSitePage(
+	page: Page,
+	route: string,
+	ready: string,
+): Promise<void> {
 	await page.goto(siteUrl(route), { waitUntil: 'load' })
 	await page.locator(ready).first().waitFor({ state: 'visible', timeout: 90_000 })
 	// Lists and counts arrive after the page itself.
@@ -185,14 +197,22 @@ async function startForm(page: Page): Promise<void> {
 		await guest.click()
 	}
 	await start.click()
-	await page.locator('[data-testid^="intake-field-"]').first().waitFor({ state: 'visible', timeout: 90_000 })
+	await page
+		.locator('[data-testid^="intake-field-"]')
+		.first()
+		.waitFor({ state: 'visible', timeout: 90_000 })
 	await page.waitForTimeout(1500)
 }
 
 /** The in-site route of the first link on the page whose address holds `part`. */
 async function firstRoute(page: Page, part: string): Promise<string> {
-	const href = await page.locator(`a[href*="${part}"]`).first().getAttribute('href', { timeout: 60_000 })
-	return new URL(String(href), 'http://site.invalid').searchParams.get('route') || '/'
+	const href = await page
+		.locator(`a[href*="${part}"]`)
+		.first()
+		.getAttribute('href', { timeout: 60_000 })
+	return (
+		new URL(String(href), 'http://site.invalid').searchParams.get('route') || '/'
+	)
 }
 
 /** Sign in as Sanne de Vries through the demo sign-in, then land on Mijn overzicht. */
@@ -217,12 +237,20 @@ test.describe('docs: resident tutorial (Zuiddrecht)', () => {
 	test('RZ forms', async ({ page }) => {
 		test.setTimeout(300_000)
 		await page.setViewportSize({ width: 1440, height: 900 })
-		await openSitePage(page, '/woo-verzoek-indienen', '[data-testid="form-intro-start"]')
+		await openSitePage(
+			page,
+			'/woo-verzoek-indienen',
+			'[data-testid="form-intro-start"]',
+		)
 		await shootFull(page, 'user', 'resident-07-woo-start.png')
 		await startForm(page)
 		await shootFull(page, 'user', 'resident-07-woo-form.png')
 		await signInAsSanne(page)
-		await openSitePage(page, '/buurtfeest-aanvragen', '[data-testid="form-intro-start"], [data-testid^="intake-field-"]')
+		await openSitePage(
+			page,
+			'/buurtfeest-aanvragen',
+			'[data-testid="form-intro-start"], [data-testid^="intake-field-"]',
+		)
 		await startForm(page)
 		await shootFull(page, 'user', 'resident-06-buurtfeest-form.png')
 	})
@@ -254,12 +282,17 @@ test.describe('docs: resident tutorial (Zuiddrecht)', () => {
 		await shootFull(page, 'user', 'resident-10-woo-search.png')
 		const publication = await firstRoute(page, 'publicatie%2F')
 		await openSitePage(page, publication, 'main h1')
-		await page.getByRole('heading', { name: 'Alle gegevens' }).waitFor({ state: 'visible', timeout: 60_000 })
+		await page
+			.getByRole('heading', { name: 'Alle gegevens' })
+			.waitFor({ state: 'visible', timeout: 60_000 })
 		await shootFull(page, 'user', 'resident-11-publication.png')
 	})
 
 	test('RZ dark mode', async ({ browser }) => {
-		const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } })
+		const context = await browser.newContext({
+			colorScheme: 'dark',
+			viewport: { width: 1440, height: 900 },
+		})
 		const page = await context.newPage()
 		await openSitePage(page, '/afval', 'main h1')
 		await shootFull(page, 'user', 'resident-09-dark-mode.png')
@@ -271,8 +304,12 @@ test.describe('docs: staff tutorial (conversations)', () => {
 	test('SC conversations', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await signIn(page)
-		await page.goto('/index.php/apps/portaliq/conversations', { waitUntil: 'load' })
-		await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {})
+		await page.goto('/index.php/apps/portaliq/conversations', {
+			waitUntil: 'load',
+		})
+		await page
+			.waitForLoadState('domcontentloaded', { timeout: 30_000 })
+			.catch(() => {})
 		await page.waitForTimeout(2000)
 		// A fresh instance opens the app's setup dialog and Nextcloud's own
 		// first-run wizard over the page; close both before the shutter opens.
@@ -294,7 +331,10 @@ test.describe('docs: staff tutorial (conversations)', () => {
 				}
 			}
 		}
-		await page.getByRole('heading', { name: 'Conversations' }).first().waitFor({ state: 'visible', timeout: 60_000 })
+		await page
+			.getByRole('heading', { name: 'Conversations' })
+			.first()
+			.waitFor({ state: 'visible', timeout: 60_000 })
 		await page.waitForTimeout(1500)
 		await shoot(page, 'user', 'staff-01-conversations.png')
 	})
@@ -310,27 +350,42 @@ test.describe('docs: staff tutorial (one conversation)', () => {
 	const staffPass = process.env.DOCS_STAFF_PASSWORD ?? ''
 
 	test('SC one conversation', async ({ page }) => {
-		test.skip(staffUser === '' || staffPass === '', 'DOCS_STAFF_USER and DOCS_STAFF_PASSWORD name a staff member with conversations')
+		test.skip(
+			staffUser === '' || staffPass === '',
+			'DOCS_STAFF_USER and DOCS_STAFF_PASSWORD name a staff member with conversations',
+		)
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await page.goto('/index.php/login')
 		await page.locator('input[name="user"]').fill(staffUser)
 		await page.locator('input[name="password"]').fill(staffPass)
-		await page.locator('button[type="submit"], input[type="submit"]').first().click()
+		await page
+			.locator('button[type="submit"], input[type="submit"]')
+			.first()
+			.click()
 		await page.waitForURL((url) => !/\/login(\?|$|\/)/.test(url.pathname))
-		await page.goto('/index.php/apps/portaliq/conversations', { waitUntil: 'load' })
+		await page.goto('/index.php/apps/portaliq/conversations', {
+			waitUntil: 'load',
+		})
 		const rows = page.getByTestId('conversation-row')
 		await rows.first().waitFor({ state: 'visible', timeout: 60_000 })
 		// Close a tour or a dialog a fresh account opens over the page.
 		await page.waitForTimeout(2500)
 		for (let round = 0; round < 6; round++) {
-			if (await page.locator('.cn-walkthrough, [data-testid="cn-modal"]').count() === 0) {
+			if (
+				(await page
+					.locator('.cn-walkthrough, [data-testid="cn-modal"]')
+					.count()) === 0
+			) {
 				break
 			}
 			await page.keyboard.press('Escape')
 			await page.waitForTimeout(500)
 		}
 		await rows.first().click()
-		await page.getByTestId('conversation-message').first().waitFor({ state: 'visible', timeout: 60_000 })
+		await page
+			.getByTestId('conversation-message')
+			.first()
+			.waitFor({ state: 'visible', timeout: 60_000 })
 		await shoot(page, 'user', 'staff-02-conversation.png')
 	})
 })

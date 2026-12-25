@@ -45,15 +45,23 @@ export function saveBody(providers, broker, secret) {
 	const body = {
 		routes,
 		broker: {
-			startUrl: String(broker?.startUrl || '').trim(),
-			exchangeUrl: String(broker?.exchangeUrl || '').trim(),
-			consumerId: String(broker?.consumerId || '').trim(),
+			startUrl: trimmed(broker?.startUrl),
+			exchangeUrl: trimmed(broker?.exchangeUrl),
+			consumerId: trimmed(broker?.consumerId),
 		},
 	}
-	if (String(secret || '').trim() !== '') {
-		body.secret = String(secret).trim()
+	if (trimmed(secret) !== '') {
+		body.secret = trimmed(secret)
 	}
 	return body
+}
+
+/**
+ * @param {*} value A typed value.
+ * @return {string} The value as trimmed text, '' for none.
+ */
+function trimmed(value) {
+	return String(value || '').trim()
 }
 
 /**

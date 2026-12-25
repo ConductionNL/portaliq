@@ -55,13 +55,17 @@
 					{{ words.hereWithCode }}
 				</p>
 				<div class="pq-report-thread__head">
-					<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
+					<h2
+						class="utrecht-heading-3"
+						data-testid="report-thread-subject">
 						{{ thread.report.subject || words.yourReport }}
 					</h2>
 					<span
 						v-if="statusFact"
 						class="pq-report-thread__status"
-						data-testid="report-thread-status">{{ statusFact.value }}</span>
+						data-testid="report-thread-status"
+						>{{ statusFact.value }}</span
+					>
 				</div>
 				<dl
 					v-if="otherFacts.length > 0"
@@ -69,7 +73,13 @@
 					data-testid="report-thread-facts">
 					<template v-for="fact in otherFacts" :key="fact.key">
 						<dt>{{ fact.label || fact.key }}</dt>
-						<dd>{{ fact.kind === 'date' ? day(fact.value) || fact.value : fact.value }}</dd>
+						<dd>
+							{{
+								fact.kind === 'date'
+									? day(fact.value) || fact.value
+									: fact.value
+							}}
+						</dd>
 					</template>
 				</dl>
 				<p v-if="thread.report.receivedAt" class="utrecht-paragraph">
@@ -269,7 +279,10 @@ export default {
 		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
 		 */
 		statusFact() {
-			return (this.thread?.facts || []).find((fact) => fact.kind === 'status') || null
+			return (
+				(this.thread?.facts || []).find((fact) => fact.kind === 'status')
+				|| null
+			)
 		},
 
 		/**
@@ -277,7 +290,9 @@ export default {
 		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
 		 */
 		otherFacts() {
-			return (this.thread?.facts || []).filter((fact) => fact.kind !== 'status')
+			return (this.thread?.facts || []).filter(
+				(fact) => fact.kind !== 'status',
+			)
 		},
 	},
 

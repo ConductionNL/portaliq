@@ -21,6 +21,13 @@ export const NOTE_TONES = ['subtle', 'inverse', 'card', 'tint']
 /** The ways a toned note may draw: `''` (heading, text, list, buttons) or `action` (buttons, the text beside them). */
 export const NOTE_DISPLAYS = ['', 'action']
 
+/**
+ * The marks a toned note's list may carry before each line in place of a
+ * bullet: `emblem` is the set's emblem (board commonground/PtSignIn: the
+ * CG mark before each of the three lines).
+ */
+export const NOTE_ITEM_MARKS = ['emblem']
+
 /** The most buttons one note carries. */
 export const MAX_NOTE_BUTTONS = 3
 
@@ -34,6 +41,15 @@ export const MAX_NOTE_ITEMS = 12
  */
 export function noteTone(tone) {
 	return NOTE_TONES.includes(tone) ? tone : ''
+}
+
+/**
+ * @param {number|string} level The authored heading level.
+ * @return {string} `h1` when the note carries the page heading, `h2` otherwise.
+ * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-page-heading-and-a-badge
+ */
+export function noteHeadingTag(level) {
+	return Number(level) === 1 ? 'h1' : 'h2'
 }
 
 /**
@@ -73,20 +89,32 @@ export function noteButtons(buttons) {
  */
 export function noteItems(items) {
 	return (Array.isArray(items) ? items : [])
-		.map((item) => {
-			if (typeof item === 'string') {
-				const label = item.trim()
-				return label === '' ? null : { label, link: null }
-			}
-			const label = String(item?.label ?? '').trim()
-			if (label === '') {
-				return null
-			}
-			const link = authoredLink(item?.href)
-			return { label, link: link || null }
-		})
+		.map(noteItem)
 		.filter(Boolean)
 		.slice(0, MAX_NOTE_ITEMS)
+}
+
+/**
+ * @param {string|object} item One authored line.
+ * @return {{label: string, link: object|null}|null} The line, null when empty.
+ */
+function noteItem(item) {
+	if (typeof item === 'string') {
+		return lineItem(item.trim(), null)
+	}
+	return lineItem(String(item?.label ?? '').trim(), item?.href)
+}
+
+/**
+ * @param {string} label The line's words.
+ * @param {unknown} href The authored address, or null for a plain line.
+ * @return {{label: string, link: object|null}|null} The line, null when it has no words.
+ */
+function lineItem(label, href) {
+	if (label === '') {
+		return null
+	}
+	return { label, link: authoredLink(href) || null }
 }
 
 /**
@@ -104,12 +132,29 @@ export function noteItems(items) {
  * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor
  */
 export function noteText({ text, textSignedIn, signedIn, name }) {
-	const own = String(textSignedIn ?? '').trim()
-	const who = String(name ?? '').trim()
-	if (signedIn === true && own !== '' && (who !== '' || !own.includes('{name}'))) {
+	const own = trimmed(textSignedIn)
+	const who = trimmed(name)
+	if (signedIn === true && usableOwn(own, who)) {
 		return own.split('{name}').join(who)
 	}
 	return String(text ?? '')
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} It as trimmed text, '' when absent.
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * @param {string} own The signed-in text.
+ * @param {string} who The visitor's name, or ''.
+ * @return {boolean} Whether the signed-in text can be read for this visitor.
+ */
+function usableOwn(own, who) {
+	return own !== '' && (who !== '' || !own.includes('{name}'))
 }
 
 /**
@@ -126,4 +171,13 @@ export function noteText({ text, textSignedIn, signedIn, name }) {
 export function noteButtonsFor({ buttons, buttonsSignedIn, signedIn }) {
 	const own = noteButtons(buttonsSignedIn)
 	return signedIn === true && own.length > 0 ? own : noteButtons(buttons)
+}
+
+/**
+ * @param {string} mark The authored list mark.
+ * @return {string} `emblem`, or '' for the plain bullet.
+ * @spec openspec/specs/site-look/spec.md#requirement-a-toned-note-may-carry-the-sets-logo-and-mark-its-lines-with-the-emblem
+ */
+export function noteItemMark(mark) {
+	return NOTE_ITEM_MARKS.includes(mark) ? mark : ''
 }
