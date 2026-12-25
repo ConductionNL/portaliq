@@ -4894,6 +4894,10 @@
         "The sentence an empty inbox shows.": "The sentence an empty inbox shows.",
         "The sentence per language tag.": "The sentence per language tag.",
         "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.": "What the inbox shows while it holds no message (board conduction/PtMessagesEmpty): title the sentence, lede the line under it, iconPath an SVG path for the mark, actions at most two buttons like greetingActions ({label, route, labels?, primary?}). titles and ledes hold the texts per language. Without a title the inbox keeps its plain line.",
+        "On a messages block: the words beside a staff post's name when the app names no organisation for it; per language in `staffOrganisations`.": "On a messages block: the words beside a staff post's name when the app names no organisation for it; per language in `staffOrganisations`.",
+        "Staff organisation": "Staff organisation",
+        "Staff organisation per language": "Staff organisation per language",
+        "`staffOrganisation` per language, keyed by language code.": "`staffOrganisation` per language, keyed by language code.",
         "Archived for the tab names of the portal.": "Archived for the tab names of the portal.",
         "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd)."
     },
