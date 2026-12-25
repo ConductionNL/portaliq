@@ -522,7 +522,7 @@
     "@utrecht/textarea-css": "^4.1.0",
     "@utrecht/textbox-css": "^4.1.0",
     "@utrecht/tooltip-css": "3.0.1",
-    "@utrecht/unordered-list-css": "3.1.1",
+    "@utrecht/unordered-list-css": "4.0.0",
     "@vueuse/core": "^15.1.0",
     "axios": "^1.22.0",
     "babel-loader": "^10.1.1",
