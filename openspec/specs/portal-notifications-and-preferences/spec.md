@@ -599,6 +599,27 @@ whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on
 - THEN the answer is 409 `unread_not_supported` and nothing is written
 - @e2e exclude covered by ContributionControllerTest::testMarkUnreadRefusesACollectionWithItsOwnReadDate (phpunit)
 
+### Requirement: A resident may archive a message
+The portal SHALL let a resident archive one of their own inbox messages, and take it out of the
+archive again, with the guards of mark-read: an inbox collection the subject may read, its trust
+level re-checked, and a write of only the collection's own archive field (`messageFields.archived`),
+true to archive and false to take it back, on the subject's own row (another resident's message, or
+none, answers 404). An inbox collection that names no archive field SHALL refuse with 409
+`archive_not_supported` and write nothing. The inbox row SHALL carry `archived`, true only when that
+field holds true.
+
+#### Scenario: Fatima archives the upgrade plan
+- GIVEN the Mijn Conduction inbox collection names `messageFields.archived`
+- WHEN Fatima chooses "Archiveer" on "Plan voor de upgrade naar Nextcloud 32"
+- THEN only that field is written true on her own message and the row reads `archived: true`
+- @e2e exclude covered by ContributionControllerTest::testArchiveWritesOnlyTheDeclaredArchiveFieldOnTheSubjectsOwnMessage (phpunit)
+
+#### Scenario: an inbox without an archive field
+- GIVEN an inbox collection that names no `messageFields.archived`
+- WHEN a resident asks to archive one of its messages
+- THEN the answer is 409 `archive_not_supported` and nothing is written
+- @e2e exclude covered by ContributionControllerTest::testArchiveRefusesACollectionWithoutAnArchiveField (phpunit)
+
 ### Requirement: The message a split inbox opens by itself may count as read
 A split inbox whose portal sets `inboxSplit.readOnOpen` SHALL mark the message it opens by itself
 read, as it does for a message the resident chooses. Without the option it SHALL stay unread until

@@ -91,6 +91,99 @@ export function writerOf(message, tr) {
 }
 
 /**
+ * A field of the record in words: a filled string, trimmed, or a finite
+ * number; '' for anything else (empty, a list, an object).
+ *
+ * @param {object|null|undefined} record The record.
+ * @param {string} name The field.
+ * @return {string}
+ */
+function recordWord(record, name) {
+	const value = (record || {})[name]
+	if (typeof value === 'number') {
+		return Number.isFinite(value) ? String(value) : ''
+	}
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * A help line with each `{field}` filled from the record ("Je antwoord gaat
+ * naar {handlerName}." -> "Je antwoord gaat naar Joris."). When one named
+ * field is empty, or there is no record, the field's `fallbackHelp` stands
+ * instead, or no help line at all; a placeholder is never shown as text.
+ *
+ * @param {{help?: string, fallbackHelp?: string}} words The help line and the line without the record's words.
+ * @param {object|null|undefined} record The open record.
+ * @return {string}
+ * @spec openspec/changes/reply-help-names-record-field/specs/portal-contribution-contract/spec.md#requirement-a-reply-forms-help-line-may-name-a-field-of-the-open-record
+ */
+export function helpForRecord(words, record) {
+	let missing = false
+	const filled = String(words?.help || '').replace(
+		/\{([A-Za-z][A-Za-z0-9_]{0,63})\}/g,
+		(token, name) => {
+			const word = recordWord(record, name)
+			missing = missing || word === ''
+			return word
+		},
+	)
+	return missing ? String(words?.fallbackHelp || '') : filled
+}
+
+/**
+ * One reply form field with its help line filled from the open record and
+ * `fallbackHelp` gone; without a help line left, the field has none.
+ *
+ * @param {object|null|undefined} field The field's words.
+ * @param {object|null|undefined} record The open record.
+ * @return {object}
+ */
+function fieldForRecord(field, record) {
+	const { fallbackHelp, ...rest } = field || {}
+	if (!rest.help) {
+		return rest
+	}
+	const help = helpForRecord({ help: rest.help, fallbackHelp }, record)
+	delete rest.help
+	return help === '' ? rest : { ...rest, help }
+}
+
+/**
+ * The reply form with every field's help line filled from the open record
+ * (helpForRecord), and `fallbackHelp` gone; null without a form.
+ *
+ * @param {object|null|undefined} form The block's `askForm`: `{steps, fields}`.
+ * @param {object|null|undefined} record The open record.
+ * @return {object|null}
+ * @spec openspec/changes/reply-help-names-record-field/specs/portal-contribution-contract/spec.md#requirement-a-reply-forms-help-line-may-name-a-field-of-the-open-record
+ */
+export function askFormFor(form, record) {
+	if (!form || typeof form !== 'object') {
+		return null
+	}
+	const fields = Object.fromEntries(
+		Object.entries(form.fields || {}).map(([name, field]) => [
+			name,
+			fieldForRecord(field, record),
+		]),
+	)
+	return { ...form, fields }
+}
+
+/**
+ * The ask cta with its reply form's help lines filled from the open record
+ * (askFormFor); an ask without a form, or no ask, comes back as it is.
+ *
+ * @param {object|null} ask The ask cta (askBlockOf, askBlockForRow).
+ * @param {object|null|undefined} record The open record or the picked row.
+ * @return {object|null}
+ * @spec openspec/changes/reply-help-names-record-field/specs/portal-contribution-contract/spec.md#requirement-a-reply-forms-help-line-may-name-a-field-of-the-open-record
+ */
+export function withRecordHelp(ask, record) {
+	return ask && ask.form ? { ...ask, form: askFormFor(ask.form, record) } : ask
+}
+
+/**
  * The cta block that opens the ask action for the open record, or null
  * when the messages block names none.
  *
