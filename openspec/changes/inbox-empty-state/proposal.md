@@ -17,11 +17,14 @@ to action. The portal shows only the plain line "No messages.".
   carries it); `InboxEmptyState.vue` draws it while the inbox holds no
   message, else the plain line stays.
 - mijn-conduction words its empty inbox, with "Naar je tickets".
+- The board's primary "Stuur je eerste bericht" opens mijn-conduction's
+  `/bericht` page: the message goes through pipelinq `createRequest` (filed
+  under Support) and becomes a ticket, which keeps its own conversation.
+- `inboxSplit.empty` MAY carry `aside`, a public live site widget drawn beside
+  the card; mijn-conduction places its team (nlOwnPeople) as "Wie leest je
+  bericht". Register 0.240.0, portal 0.123.0.
 - Register 0.239.0, portal 0.122.0 (`inboxSplit.empty`).
 
 ## Not in this change
 
-- The board's primary "Stuur je eerste bericht": mijn-conduction has no route
-  to write a new message to the team yet, so only "Naar je tickets" stands.
-- The side card "Wie leest je bericht" (the people block beside the inbox)
-  and the Dark and Phone twins' own rules.
+- The Dark and Phone twins' own rules.
