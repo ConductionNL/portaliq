@@ -631,6 +631,7 @@
 	"Approved at": "Approuvé le",
 	"Unlisted": "Non répertorié",
 	"Language": "Langue",
+	"Organisation": "Organisation",
 	"Legal links": "Mentions légales",
 	"Plain summary level": "Niveau du résumé en langage clair",
 	"Public URL": "URL publique",
@@ -692,5 +693,7 @@
 	"Notifications": "Notifications",
 	"Notifications, {count} new": "Notifications, {count} nouvelles",
 	"Help": "Aide",
-	"Menu of {name}": "Menu de {name}"
+	"Menu of {name}": "Menu de {name}",
+	"Support hours": "Heures du support",
+	"Support": "Support"
 }

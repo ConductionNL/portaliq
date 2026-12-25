@@ -1,0 +1,26 @@
+{
+  "change": "portal-chrome-lockup-and-split-sign-in",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5127,
+  "feature_branch": "feature/5127/portal-chrome-lockup-and-split-sign-in",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Header `eyebrow` and `lockupWithoutRule`; both client portals set their lockup. Verify: `tests/header-utility-bar.spec.mjs`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. `signInPage.layout: \"split\"` with the panel's eyebrow, text, badges, poweredBy and tone; both client portals set it in NL and EN. Verify: `tests/site-chrome.spec.mjs`.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Render both sign-in pages and headers against the boards on a running instance, then merge the requirements into `openspec/specs/site-chrome` and archive.",
+      "status": "pending"
+    }
+  ]
+}

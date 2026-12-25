@@ -120,6 +120,8 @@ import {
 	maintenanceCard,
 	nextWindow,
 	plannedLine,
+	windowSpanCard,
+	withFieldHrefs,
 } from './maintenance.js'
 
 import '@utrecht/button-link-css/dist/index.css'
@@ -144,6 +146,8 @@ export default {
 		mark: { type: String, default: '' },
 		/** `link` draws the card's links as text links (board conduction/PtHome "Bekijk het plan"); '' as buttons, the first the main one. */
 		linkStyle: { type: String, default: '' },
+		/** `window` titles the card with the window's time span and names the new versions in its text (board conduction/PtEnvironment "Donderdag 18 december, 20:00 tot 22:00"); '' titles it with the update and its moment. */
+		cardTitle: { type: String, default: '' },
 	},
 
 	computed: {
@@ -176,11 +180,13 @@ export default {
 		 * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
 		 */
 		cardBody() {
-			return maintenanceCard(
-				nextWindow(this.rows, this.routeParam),
-				this.tr,
-				this.mijn?.locale || this.locale,
-			)
+			const next = nextWindow(this.rows, this.routeParam)
+			const locale = this.mijn?.locale || this.locale
+			const span =
+				this.cardTitle === 'window'
+					? windowSpanCard(next, { tr: this.tr, locale })
+					: null
+			return span || maintenanceCard(next, this.tr, locale)
 		},
 
 		/**
@@ -189,7 +195,7 @@ export default {
 		 */
 		links() {
 			return cardActions(
-				this.actions,
+				withFieldHrefs(this.actions, nextWindow(this.rows, this.routeParam)),
 				textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES),
 			)
 		},

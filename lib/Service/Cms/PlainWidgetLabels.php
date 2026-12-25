@@ -107,6 +107,7 @@ class PlainWidgetLabels {
 		'nlOwnRecordList'    => 'Je documenten uit meerdere bronnen',
 		'nlOwnAccount'       => 'Je eigen account',
 		'nlOwnNotices'       => 'Je meldingen',
+		'nlOwnSecurity'      => 'Je inloggen',
 		'nlParagraph'        => 'Alinea',
 		'nlPortalCounts'     => 'Aantallen',
 		'nlProductFinder'    => 'Productzoeker',

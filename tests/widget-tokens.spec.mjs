@@ -239,6 +239,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board commonground/PtInvoices: the month bars; NL Design System ships
 		// no chart CSS. Layout and theme tokens only.
 		'nlOwnMonthBars',
+		// board conduction/PtAccount: the sign-in protection card, rows of a
+		// label, a value and a link; layout and tokens only.
+		'nlOwnSecurity',
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',

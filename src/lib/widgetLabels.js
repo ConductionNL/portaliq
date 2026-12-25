@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -82,6 +82,7 @@ const PUBLIC_LABELS = {
 	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlOwnRecordList: 'Je documenten uit meerdere bronnen',
 	nlOwnNotices: 'Je meldingen',
+	nlOwnSecurity: 'Je inloggen',
 	nlOwnAccount: 'Je eigen account',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -81,6 +81,7 @@ import { metaOf as ownMonthBarsMeta } from './nlOwnMonthBars/meta.js'
 import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
 import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
 import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
+import { metaOf as ownSecurityMeta } from './nlOwnSecurity/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
 import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
@@ -199,6 +200,7 @@ export const metas = {
 	nlOwnDomain: ownDomainMeta,
 	nlOwnRecordList: ownRecordListMeta,
 	nlOwnNotices: ownNoticesMeta,
+	nlOwnSecurity: ownSecurityMeta,
 	nlOwnAccount: ownAccountMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
