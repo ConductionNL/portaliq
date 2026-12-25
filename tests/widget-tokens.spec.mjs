@@ -236,6 +236,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// board conduction/PtTeam: the notice switches; Utrecht ships no
 		// switch CSS. Layout and tokens only.
 		'nlOwnNotices',
+		// board conduction/PtAccount: the sign-in protection card, rows of a
+		// label, a value and a link; layout and tokens only.
+		'nlOwnSecurity',
 		// board conduction/PtTeam: the own account card, a composition of a
 		// hexagon avatar, a heading and a read-only field; layout and tokens only.
 		'nlOwnAccount',
