@@ -343,6 +343,7 @@
     "check:array-cells": "node --test tests/array-cells.spec.mjs",
     "check:details-sections": "node --test tests/details-sections.spec.mjs",
     "check:action-field-tick": "node --test tests/action-field-tick.spec.mjs",
+    "check:choice-pills-field": "node --test tests/choice-pills-field.spec.mjs",
     "check:collection-sums": "node --test tests/collection-sums.spec.mjs",
     "check:collection-lead": "node --test tests/collection-lead.spec.mjs",
     "check:collection-table-narrow": "node --test tests/collection-table-narrow.spec.mjs",

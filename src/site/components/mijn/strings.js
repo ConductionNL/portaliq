@@ -16,6 +16,8 @@ export default {
 	nl: {
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Gepland: {what}.',
 		'No maintenance planned.': 'Geen onderhoud gepland.',
@@ -307,6 +309,8 @@ export default {
 	en: {
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Planned: {what}.',
 		'No maintenance planned.': 'No maintenance planned.',
@@ -588,6 +592,8 @@ export default {
 	fr: {
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Prévu : {what}.',
 		'No maintenance planned.': 'Aucune maintenance prévue.',
@@ -876,6 +882,8 @@ export default {
 	de: {
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
+		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
+		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
 		'Planned: {what}.': 'Geplant: {what}.',
 		'No maintenance planned.': 'Keine Wartung geplant.',
