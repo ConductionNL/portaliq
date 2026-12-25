@@ -194,7 +194,7 @@ final class OwnSessions implements OwnSessionsInterface {
 		$now  = time();
 		foreach ($page['rows'] as $row) {
 			$id = (new RowIdLookup())->firstUuidOrId(row: $row);
-			if ($id !== null && $this->isLive(row: $row, subjectRef: $subjectRef, organisation: $organisation, now: $now) === true) {
+			if ($id !== null && $this->isLive(row: $row, owner: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'now' => $now]) === true) {
 				$live[] = ['id' => $id, 'row' => $row];
 			}
 		}
@@ -205,23 +205,21 @@ final class OwnSessions implements OwnSessionsInterface {
 	/**
 	 * Whether a session row belongs to the subject (and organisation), is not revoked and has not expired.
 	 *
-	 * @param array<string, mixed> $row          The session row.
-	 * @param string               $subjectRef   The subject.
-	 * @param string               $organisation The organisation, or '' for any.
-	 * @param int                  $now          The current time.
+	 * @param array<string, mixed>                                      $row   The session row.
+	 * @param array{subjectRef: string, organisation: string, now: int} $owner The subject, the organisation ('' for any) and the current time.
 	 *
 	 * @return bool
 	 */
-	private function isLive(array $row, string $subjectRef, string $organisation, int $now): bool {
-		if (($row['subjectRef'] ?? null) !== $subjectRef) {
+	private function isLive(array $row, array $owner): bool {
+		if (($row['subjectRef'] ?? null) !== $owner['subjectRef']) {
 			return false;
 		}
 
-		if ($organisation !== '' && ($row['organisation'] ?? null) !== $organisation) {
+		if ($owner['organisation'] !== '' && ($row['organisation'] ?? null) !== $owner['organisation']) {
 			return false;
 		}
 
-		return $this->isRevoked(row: $row) === false && $this->expiresAt(row: $row) > $now;
+		return $this->isRevoked(row: $row) === false && $this->expiresAt(row: $row) > $owner['now'];
 	}//end isLive()
 
 	/**
