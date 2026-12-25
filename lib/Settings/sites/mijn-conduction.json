@@ -206,6 +206,9 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"accountEntryFirst": true,
+			"languageMenu": true,
+			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{
@@ -479,10 +482,26 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
+				"Soort": "Kind",
+				"Gehost door": "Host",
+				"Locatie": "Location",
+				"Ondersteuning": "Support",
+				"Certificaat geldig tot": "Certificate valid until",
+				"Klant sinds": "Client since",
+				"Eigen omgeving": "Own environment",
+				"Zelf gehost": "Self-hosted",
+				"Gepland": "Planned",
+				"Opgeheven": "Closed down",
+				"Nederland": "Netherlands",
+				"Europese Unie": "European Union",
+				"Verenigde Staten": "United States",
+				"Elders": "Elsewhere",
 				"Wacht op uw reactie": "Waiting for your reply",
 				"Wacht op je reactie": "Waiting for your answer"
 			},
 			"nl": {
+				"Nextcloud-versie": "Nextcloud",
+				"Gehost door": "Host",
 				"Wacht op uw reactie": "Wacht op je reactie",
 				"Wacht op je reactie": "Wacht op jouw antwoord",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
@@ -1444,6 +1463,80 @@
 				"headLink": {
 					"label": "Alle tickets",
 					"page": "organisationRequests"
+				},
+				"lead": [
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"new",
+								"open",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"one": "1 open.",
+						"many": "{count} open."
+					},
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"awaiting_customer"
+							]
+						},
+						"one": "1 wacht op jou.",
+						"many": "{count} wachten op jou."
+					},
+					{
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"text": "Reactietijd deze maand: {average}."
+					}
+				],
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 waits for you.",
+							"many": "{count} wait for you."
+						},
+						{
+							"average": {
+								"from": "occurredAt",
+								"to": "firstResponseAt"
+							},
+							"since": {
+								"field": "occurredAt",
+								"period": "month"
+							},
+							"text": "Reply time this month: {average}."
+						}
+					]
 				}
 			},
 			{

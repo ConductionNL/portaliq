@@ -1,0 +1,36 @@
+{
+  "change": "portal-action-form-steps",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5126,
+  "feature_branch": "feature/5126/portal-action-form-steps",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`actionFormIn` / `withActionForm` in `src/site/lib/actionForm.js`, applied in `ActionBlock` and `laidOut`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`PortalBlockLayoutForm` keeps the shape server-side; register declares `form`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Both client portals configure the new-ticket form as board conduction/PtRequest",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Tests: `tests/action-form.spec.mjs`, `PortalBlockLayoutFormTest`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "RENDER CHECK on the laptop: /tickets, 'Nieuw ticket' on both client portals",
+      "status": "pending"
+    }
+  ]
+}

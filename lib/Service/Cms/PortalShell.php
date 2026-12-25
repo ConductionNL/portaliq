@@ -696,25 +696,40 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge($out, self::languagesInMenu(tools: $tools));
+		return array_merge($out, self::headerFlags(tools: $tools));
 	}//end headerMenuTools()
 
 	/**
-	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 * The header's on/off switches, each passed only as true. The account-menu ones only hold with
+	 * the menu itself: the other languages in the menu (board conduction/PtHeader) and the own area
+	 * first and the organisation switch (board conduction/PtChrome). The globe language button
+	 * beside the bell holds on its own (board conduction/PtChrome).
 	 *
 	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
-	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 * @return array<string, bool> Each switch that is on, as `name => true`.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 	 */
-	private static function languagesInMenu(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
-			return [];
-		}
+	private static function headerFlags(array $tools): array {
+		$menu    = (($tools['accountMenu'] ?? false) === true);
+		$allowed = [
+			'languagesInMenu'    => $menu,
+			'accountEntryFirst'  => $menu,
+			'languageMenu'       => true,
+			'organisationSwitch' => $menu,
+		];
+		$on      = array_filter(
+			array: $allowed,
+			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
+			mode: ARRAY_FILTER_USE_BOTH
+		);
 
-		return ['languagesInMenu' => true];
-	}//end languagesInMenu()
+		return array_fill_keys(keys: array_keys(array: $on), value: true);
+	}//end headerFlags()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
