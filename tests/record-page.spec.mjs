@@ -527,6 +527,25 @@ test("an open record shows the child's name, the way back and only her blocks", 
 	)
 })
 
+test("the way back reads the menu's name for the list page", async () => {
+	const html = await renderPage({
+		initialSelected: { parentChildren: vera },
+		nav: [
+			{ key: 'learniq:parentChildren', label: 'Onze kinderen' },
+			{ key: 'other:parentChildren', label: 'Niet deze' },
+		],
+	})
+	assert.match(html, /data-testid="record-back"[^>]*>\s*Terug naar Onze kinderen/)
+})
+
+test('without a menu entry for the list the way back reads the collection label', async () => {
+	const html = await renderPage({
+		initialSelected: { parentChildren: vera },
+		nav: [{ key: 'other:parentChildren', label: 'Niet deze' }],
+	})
+	assert.match(html, /data-testid="record-back"[^>]*>\s*Terug naar Mijn kinderen/)
+})
+
 test('kpi cards read the latest school year, with details and a worded mark', async () => {
 	const html = await renderPage({ initialSelected: { parentChildren: vera } })
 	const cards = html.match(/<li class="pq-kpi__card[^"]*"[^]*?<\/li>/g) || []
