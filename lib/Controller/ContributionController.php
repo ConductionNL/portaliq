@@ -644,7 +644,8 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$message = $this->inboxMessage(ref: ['register' => $register, 'schema' => $schema, 'id' => $id], inbox: ['subject' => $subject, 'match' => $match]);
+		$ref     = ['register' => $register, 'schema' => $schema, 'id' => $id];
+		$message = $this->inboxMessage(ref: $ref, inbox: ['subject' => $subject, 'match' => $match]);
 		if ($message === null) {
 			return $notFound;
 		}
@@ -655,8 +656,9 @@ class ContributionController extends Controller implements PortalProtected {
 	/**
 	 * One inbox message, as its inbox row is projected, or null when the row is not the subject's.
 	 *
-	 * @param array{register: string, schema: string, id: string}         $ref   The register and schema of the inbox collection, and the message id.
-	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox collection with its app.
+	 * @param array{register: string, schema: string, id: string} $ref The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox
+	 *        collection with its app.
 	 *
 	 * @return array<string, mixed>|null The message, or null when it is not the subject's.
 	 */
@@ -679,8 +681,9 @@ class ContributionController extends Controller implements PortalProtected {
 	 * object(), narrowed by the collection's own filter as the inbox list is.
 	 * Null when the subject cannot be scoped to the collection, or the row is not theirs.
 	 *
-	 * @param array{register: string, schema: string, id: string}         $ref   The register and schema of the inbox collection, and the message id.
-	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox collection with its app.
+	 * @param array{register: string, schema: string, id: string} $ref The register and schema of the inbox collection, and the message id.
+	 * @param array{subject: array<string, mixed>, match: array<string, mixed>} $inbox The portal subject, and the authorised inbox
+	 *        collection with its app.
 	 *
 	 * @return array<string, mixed>|null The row, or null when it is not the subject's.
 	 */
@@ -700,7 +703,8 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end inboxRow()
 
 	/**
-	 * The scope arguments of an inbox collection's read: its scope field and claim, the subject's reference, organisation and audience, and the collection's own via, fields and filter.
+	 * The scope arguments of an inbox collection's read: its scope field and claim, the subject's reference,
+	 * organisation and audience, and the collection's own via, fields and filter.
 	 *
 	 * @param array<string, mixed> $subject    The portal subject.
 	 * @param array<string, mixed> $collection The inbox collection.

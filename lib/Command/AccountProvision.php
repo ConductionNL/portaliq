@@ -147,7 +147,8 @@ class AccountProvision extends Command {
 	/**
 	 * Ask the provisioner for the account.
 	 *
-	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The Nextcloud user id, the portal id, the audience, the address (or '') and whether the address was vouched for.
+	 * @param array{uid: string, portal: string, audience: string, email: string, verified: bool} $account The Nextcloud user id, the portal id,
+	 *        the audience, the address (or '') and whether the address was vouched for.
 	 *
 	 * @return array{isNew: bool}|string The answer, or the refusal code.
 	 */

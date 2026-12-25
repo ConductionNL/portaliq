@@ -411,7 +411,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * Check the challenge and the answers of an admitted submission and deliver it.
 	 *
 	 * @param array<string, mixed> $form The form: `site`, `binding`, `render` and `route`.
-	 * @param array<string, mixed> $sent What was sent: the `subject` and the desk employee's server values `desk`, the `answers`, `statements`, `verifiedEmails` and the challenge `proof`.
+	 * @param array<string, mixed> $sent What was sent: the `subject` and the desk employee's server values `desk`, the `answers`,
+	 *        `statements`, `verifiedEmails` and the challenge `proof`.
 	 *
 	 * @return JSONResponse The reference, the per-field errors, or a refusal.
 	 *
