@@ -940,6 +940,13 @@
 				"stackiq:clientEnvironmentEvents"
 			]
 		},
+		"support": {
+			"hours": "Werkdagen 8.00 tot 18.00 uur",
+			"outage": {
+				"text": "Storingen: 24 uur per dag, support@commonground.nu",
+				"href": "mailto:support@commonground.nu"
+			}
+		},
 		"footer": {
 			"description": "Vraag over je omgeving, je gebruikers of je contract? Mail ons, we helpen je graag.",
 			"colophon": "Common Ground is het programma van de Vereniging van Nederlandse Gemeenten. commonground.nu wordt aangeboden door Conduction B.V. powered by Conduction",
@@ -1461,6 +1468,34 @@
 				"hidden": true
 			},
 			{
+				"type": "messages",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"display": "conversation",
+				"askOpen": true,
+				"oldestFirst": true,
+				"askLabel": "Je antwoord",
+				"askLabels": {
+					"en": "Your reply"
+				},
+				"askForm": {
+					"fields": {
+						"description": {
+							"placeholder": "Schrijf je antwoord.",
+							"placeholders": {
+								"en": "Write your reply."
+							},
+							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"helps": {
+								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
+							}
+						}
+					}
+				},
+				"place": "main"
+			},
+			{
 				"type": "collection",
 				"collection": "clientRequests",
 				"app": "pipelinq",
@@ -1664,6 +1699,14 @@
 				},
 				"apartFields": [
 					"relations"
+				],
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt",
+					"description",
+					"customerMessage"
 				]
 			},
 			{
@@ -1782,6 +1825,25 @@
 									}
 								},
 								{
+									"field": "billingInterval",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									},
+									"valueLabels": {
+										"monthly": "per maand, opzegbaar per maand",
+										"quarterly": "per kwartaal",
+										"annual": "per jaar"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"monthly": "monthly, cancel any month",
+											"quarterly": "per quarter",
+											"annual": "per year"
+										}
+									}
+								},
+								{
 									"field": "startDate",
 									"label": "Sinds",
 									"labels": {
@@ -1790,18 +1852,33 @@
 									"render": "date"
 								},
 								{
-									"field": "endDate",
-									"label": "Loopt tot",
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
 									"labels": {
-										"en": "Runs until"
-									},
-									"render": "date"
+										"en": "Purchase order"
+									}
 								},
 								{
-									"field": "contractNumber",
-									"label": "Contractnummer",
+									"field": "hostingLocation",
+									"label": "Data",
 									"labels": {
-										"en": "Contract number"
+										"en": "Data"
+									},
+									"from": {
+										"app": "stackiq",
+										"collection": "clientEnvironments"
+									},
+									"valueLabels": {
+										"NL": "Nederland",
+										"DE": "Duitsland",
+										"EU": "Europese Unie"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"NL": "the Netherlands",
+											"DE": "Germany",
+											"EU": "European Union"
+										}
 									}
 								}
 							]
@@ -2020,13 +2097,22 @@
 				"buttons": [
 					{
 						"action": "resolveRequest",
-						"label": "Zet op opgelost",
+						"label": "Sluiten",
 						"translations": {
 							"en": {
-								"label": "Mark as resolved"
+								"label": "Close"
 							}
 						},
 						"secondary": true
+					},
+					{
+						"action": "approveRequest",
+						"label": "Akkoord geven",
+						"translations": {
+							"en": {
+								"label": "Approve"
+							}
+						}
 					}
 				],
 				"translations": {

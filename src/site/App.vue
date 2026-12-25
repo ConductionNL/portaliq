@@ -611,6 +611,13 @@
 			</div>
 		</main>
 
+		<!-- The support hours and the outage line, on every signed-in page,
+		     from the site's configuration (client-support-contract REQ-CSP-005). -->
+		<SupportBlock
+			v-if="supportBlock && !fullPageSignIn && !closedBootHold"
+			:block="supportBlock"
+			:t="t" />
+
 		<!-- THE FOOTER REGION. Its default is one `footerColumns` block
 		     (REQ-PTB-005); a portal or page can replace it or leave it empty. -->
 		<!-- A closed portal's sign-in is the whole page: its languages and
@@ -706,6 +713,7 @@ import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
+import SupportBlock from './components/SupportBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
 import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
@@ -829,6 +837,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
+import { supportBlockOf } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -1052,6 +1061,7 @@ export default {
 		ActingForBar,
 		BrandHeader,
 		FooterColumns,
+		SupportBlock,
 		GuestActionPage,
 		EmailLinkSent,
 		WayInLink,
@@ -2374,6 +2384,18 @@ export default {
 		 */
 		registerRoute() {
 			return registerRouteOf(this.site)
+		},
+
+		/**
+		 * The support hours and outage line the site configures, only while
+		 * a client is signed in.
+		 *
+		 * @return {object|null} `{hours, outage}`, or null.
+		 *
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+		 */
+		supportBlock() {
+			return supportBlockOf(this.site?.support, this.session !== null)
 		},
 
 		/**
