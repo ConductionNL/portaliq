@@ -1,7 +1,9 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
+ */
+
+/**
  * The signed-in visitor's data as the shell hands it to a Mijn omgeving
  * widget: `{api, contributions, nav, t, locale}`, or null signed out or
  * without the portal api, so a widget then reads nothing.
