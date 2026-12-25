@@ -3024,7 +3024,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Nieuw ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Nieuw ticket · {organisationName}"
 						}
 					},
 					{
@@ -3165,7 +3166,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "New ticket",
-							"level": 1
+							"level": 1,
+							"eyebrow": "New ticket · {organisationName}"
 						}
 					},
 					{
