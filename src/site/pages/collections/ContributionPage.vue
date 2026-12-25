@@ -1524,14 +1524,6 @@ function sessionStore() {
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
  */
 /**
- * What a resident chose over the page's tables, each by block index: the
- * limited tables to see whole, the tab shown, the words typed in the search
- * field, the value each choice filter keeps, per field, and the page shown;
- * and, by collection id, why the table's zip download failed.
- *
- * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object, zipFailed: object}}
- */
-/**
  * The sentence for a refused zip download: too large, or any other failure.
  *
  * @param {number} status The answer's status.
@@ -1546,6 +1538,14 @@ function zipFailure(status, tr) {
 	return tr('The documents could not be downloaded.')
 }
 
+/**
+ * What a resident chose over the page's tables, each by block index: the
+ * limited tables to see whole, the tab shown, the words typed in the search
+ * field, the value each choice filter keeps, per field, and the page shown;
+ * and, by collection id, why the table's zip download failed.
+ *
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object, zipFailed: object}}
+ */
 function tableChoices() {
 	return {
 		expanded: {},
