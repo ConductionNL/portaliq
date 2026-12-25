@@ -3776,8 +3776,8 @@
                             "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List titles", "description": "List titles for the portal."},
                             "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen).", "title": "List unread"},
                             "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List unreads", "description": "List unreads for the portal."},
-                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three.", "title": "Tabs"},
-                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files", "archived"]}, "maxItems": 4, "description": "Which fixed tabs the list shows, in this order. Empty shows all, unread and files. archived lists the messages the resident archived, which every other tab leaves out (board conduction/PtMessages Gearchiveerd).", "title": "Tabs"},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}, "archived": {"type": "string", "maxLength": 80, "title": "Archived", "description": "Archived for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
                             "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag.", "title": "Tab names by language"},
                             "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages.", "title": "Record tabs"},
                             "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it.", "title": "Tab counts"},
@@ -3876,10 +3876,27 @@
                             "organisation": { "type": "string", "title": "Organisation chip", "description": "Route the chip with the signed-in organisation opens: a building, the organisation's name and a chevron left of the languages (board commonground/PtHeader). Without it, or without an organisation in the session, there is no chip." }
                         }
                     },
+                    "support": {
+                        "title": "Support hours and outage line",
+                        "type": "object",
+                        "description": "When support answers and whom to call during an outage, shown on every page of the signed-in area. Both parts are optional; without either, no support block is drawn.",
+                        "properties": {
+                            "hours": { "type": "string", "title": "Support hours", "description": "When support answers, in the client's words.", "example": "ma-vr 08:30-17:00" },
+                            "outage": {
+                                "type": "object",
+                                "title": "Outage line",
+                                "description": "The line to use during an outage: its words and, optionally, where it leads (tel:, mailto:, https: or a path).",
+                                "properties": {
+                                    "text": { "type": "string", "title": "Outage line text", "description": "The words of the line, with the number to call.", "example": "Storingen dag en nacht: 085 303 6840" },
+                                    "href": { "type": "string", "title": "Outage line destination", "description": "Where the line leads, such as tel:+31853036840." }
+                                }
+                            }
+                        }
+                    },
                     "pageHeads": {
                         "title": "Words around an own-area page's title",
                         "type": "object",
-                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and a title and lede filled from the visitor's own rows (filledTitle, filledLede over rows: [{app, collection}]).",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}), and buttons beside the title (actions: [{action, label, labels, tone}]) that open a call to action of the page, or with route instead of action a page of the site; tabs to sibling pages (tabs: [{route, label, labels}]); and an eyebrow, title and lede filled from the visitor's own rows (filledEyebrow, filledTitle, filledLede over rows: [{app, collection}]).",
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
@@ -3888,15 +3905,23 @@
                                 "filledTitle": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Title filled from own rows",
                                     "description": "A title template with {field} placeholders, filled from the first row of each collection under rows (an earlier collection wins a field both carry); a sentence naming an empty field is left out, and without any the page keeps its menu label. A list is tried in order: an alternative counts when all its sentences filled, the last one also in part. Board commonground/PtInvoices: [€ {valuePerInterval} per maand, {allPaid}; € {valuePerInterval} per maand]."
                                 },
+                                "filledEyebrow": {
+                                    "oneOf": [
+                                        { "type": "string" },
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
+                                    ],
+                                    "title": "Eyebrow filled from own rows",
+                                    "description": "An eyebrow template filled as filledTitle; without a filled sentence the plain eyebrow stays. Board conduction/PtEnvironment: Omgeving · {host}."
+                                },
                                 "filledLede": {
                                     "oneOf": [
                                         { "type": "string" },
-                                        { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+                                        { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
                                     ],
                                     "title": "Lede filled from own rows",
                                     "description": "A lede template filled as filledTitle; without a filled sentence the plain lede stays."
@@ -3939,6 +3964,22 @@
                                                         "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
                                                     }
                                                 }
+                                            },
+                                            "sizes": {
+                                                "type": "array",
+                                                "title": "Lists of the first own row counted",
+                                                "description": "Up to three sizes: the number of items in the list field of the collection's first own row fills the placeholder named as, spelled out as a word up to twelve when spelled is true; an empty or missing list leaves the sentence naming it out. Board conduction/PtEnvironment: met {appCount} apps van Conduction.",
+                                                "maxItems": 3,
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": ["field", "as"],
+                                                    "properties": {
+                                                        "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "as": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                                                        "spelled": { "type": "boolean" },
+                                                        "asOne": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "title": "Placeholder for one item", "description": "Filled instead of as when the list holds exactly one item, so the sentence can read in the singular: met {appOne} app van Conduction." }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -3961,13 +4002,14 @@
                                 },
                                 "actions": {
                                     "title": "Buttons beside the title",
-                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names; tone is the look: primary, secondary or danger.",
+                                    "description": "Buttons drawn beside the page title, each opening the call to action it names (as a side note's button does), or without one the page of the site its route names, or the host a field of the visitor's own row holds (hostField); tone is the look: primary, secondary or danger.",
                                     "type": "array",
                                     "items": {
                                         "type": "object",
                                         "properties": {
                                             "action": { "type": "string", "title": "Call to action", "description": "The call to action of the page the button opens." },
                                             "route": { "type": "string", "title": "Route", "description": "Without an action: the page of the site the button opens, a path such as /bestellen.", "maxLength": 200, "pattern": "^/(?!/)[^\\s:]{0,199}$" },
+                                            "hostField": { "type": "string", "title": "Host field", "description": "Without an action or route: the field of the visitor's first own row (rows) that holds a host, such as host; the button opens https://<host> in a new tab, and is left out when the row has no valid host. Board conduction/PtEnvironment: Open de omgeving.", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
                                             "label": { "type": "string" },
                                             "labels": { "type": "object" },
                                             "tone": { "type": "string", "enum": ["primary", "secondary", "danger"] },

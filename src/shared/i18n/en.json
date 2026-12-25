@@ -693,5 +693,7 @@
 	"Notifications": "Notifications",
 	"Notifications, {count} new": "Notifications, {count} new",
 	"Help": "Help",
-	"Menu of {name}": "Menu of {name}"
+	"Menu of {name}": "Menu of {name}",
+	"Support hours": "Support hours",
+	"Support": "Support"
 }
