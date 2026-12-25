@@ -445,6 +445,54 @@ before. Board conduction/PtChrome orders the menu Account, Team, Uitloggen.
 - THEN the menu reads Account, Team, Uitloggen in that order
 - @e2e exclude needs a signed-in portal session; pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
 
+### Requirement: A portal may offer its languages as one button beside the bell
+
+A portal whose `headerTools.languageMenu` is true and that lists two or more languages MUST draw
+them in the header as one button with a globe and the current language's code (NL, EN), beside
+the bell while signed in and before the way in while signed out. The button MUST carry an
+accessible name with the current language in full and open a list (`role="menu"`) of the portal's
+languages, each a link (`menuitemradio`, `hreflang`, `lang`) to the same page in that language,
+the current one checked. Escape closes the list. With the button on, the header draws no row of
+language links. Without it the header keeps its language links as before. Board
+conduction/PtChrome moves the language choice out of the user menu next to the bell.
+
+#### Scenario: Mijn Conduction names its language beside the bell
+
+- GIVEN the portal mijn-conduction with locales nl and en and headerTools.languageMenu true
+- WHEN Fatima, signed in on a Dutch page, looks at the header
+- THEN a button with a globe and "NL" stands beside the bell, named "Taal: Nederlands"
+- AND the header draws no NL | EN links
+- AND opening it lists Nederlands (checked) and English, English linking to the page in English
+- @e2e exclude needs a signed-in portal session; pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
+### Requirement: A person at several clients switches the organisation from the account menu
+
+A portal whose `headerTools.organisationSwitch` is true and whose `headerTools.accountMenu` is on
+MUST, for a signed-in person who is a contact at two or more clients, list those organisations at
+the top of the account menu as a group (`role="group"`, named "Organisatie") of `menuitemradio`
+entries with the organisation's initials and name, the active one checked, followed by a
+separator. The site MUST read the organisations from `GET /portal/api/organisations` and send a
+choice to `PUT /portal/api/organisations/active`; the server checks the choice
+(client-organisation-switch REQ-CSW-002). After the server takes it the page MUST load again, so
+every read follows the chosen organisation. Choosing the active one changes nothing. With one
+organisation, an unreadable list, or the setting off, no switch is drawn.
+
+#### Scenario: Fatima reads for Noorderwaard instead of Conduction
+
+- GIVEN the portal mijn-conduction with organisationSwitch, and Fatima a contact at Conduction (active) and Noorderwaard
+- WHEN she opens the account menu
+- THEN the menu starts with Conduction (checked) and Noorderwaard, then a separator, Account, Team, Uitloggen
+- WHEN she chooses Noorderwaard
+- THEN the site sends PUT /portal/api/organisations/active with Noorderwaard's client id and loads the page again
+- @e2e exclude needs a signed-in portal session at two clients; pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
+#### Scenario: One organisation draws no switch
+
+- GIVEN a person who is a contact at one client
+- WHEN they open the account menu
+- THEN it holds no organisation entries and no separator
+- @e2e exclude needs a signed-in portal session; pinned by tests/header-tools-actions.spec.mjs
+
 ### Requirement: A portal may add its own entries to the account menu
 
 A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per

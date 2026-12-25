@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // Board conduction/PtInvoices: beside the invoices, Mijn Conduction states the
-// client's own payment agreement (the term from shillinq's myBilling, the
-// purchase order and contract number from the client's contract) and offers
-// to ask about an invoice. Every value comes from the client's own rows; the
-// site writes no number of its own.
+// client's own payment agreement (from shillinq's myBilling the term, how
+// invoices arrive and where to; from the client's contract the purchase order
+// and contract number) and offers to ask about an invoice. Every value comes
+// from the client's own rows; the site writes no number of its own.
 //
 // @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-invoices-page-states-the-clients-payment-agreement-req-cdo-008
 
@@ -41,10 +41,24 @@ test('the invoices page states the payment agreement in Dutch and English', () =
 		const facts = authoredFacts(props.fields, page.locale)
 		assert.deepEqual(
 			facts.map((fact) => fact.field),
-			['paymentTermDays', 'purchaseOrderNumber', 'contractNumber'],
+			[
+				'paymentTermDays',
+				'deliveryMethod',
+				'invoiceEmail',
+				'purchaseOrderNumber',
+				'contractNumber',
+			],
 		)
 		assert.ok(facts[0].suffix !== '', 'the term says what the days count from')
-		for (const fact of facts.slice(1)) {
+		for (const fact of facts.slice(1, 3)) {
+			assert.equal(fact.from, null, `${fact.field} reads myBilling itself`)
+		}
+		assert.deepEqual(
+			Object.keys(facts[1].valueLabels).sort(),
+			['email', 'none', 'peppol', 'post'],
+			'every way an invoice can arrive has words',
+		)
+		for (const fact of facts.slice(3)) {
 			assert.deepEqual(fact.from, {
 				app: 'pipelinq',
 				collection: 'clientContracts',
