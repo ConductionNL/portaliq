@@ -71,29 +71,48 @@ class PortalLinkSentText {
 	 * @return array<string, mixed>
 	 */
 	private function extras(array $source): array {
-		$extra = [];
-		$steps = $this->items(source: ($source['steps'] ?? null), withLink: false);
-		if ($steps !== []) {
-			$extra['steps'] = $steps;
-		}
-
-		$help = $this->texts(source: ($source['help'] ?? null), keys: ['title', 'text']);
-		if (($help['text'] ?? '') !== '') {
-			$extra['help'] = $help;
-		}
-
-		$tiles = $this->items(source: ($source['tiles'] ?? null), withLink: true);
-		if ($tiles !== []) {
-			$extra['tiles'] = $tiles;
-		}
-
-		$staff = $this->texts(source: ($source['staffLink'] ?? null), keys: ['text', 'label', 'href']);
-		if (($staff['label'] ?? '') !== '' && $this->followable(href: ($staff['href'] ?? '')) === true) {
-			$extra['staffLink'] = $staff;
-		}
-
-		return $extra;
+		// Every part is an array, so array_filter drops exactly the empty ones.
+		return array_filter(
+			[
+				'steps'     => $this->items(source: ($source['steps'] ?? null), withLink: false),
+				'help'      => $this->help(source: $source),
+				'tiles'     => $this->items(source: ($source['tiles'] ?? null), withLink: true),
+				'staffLink' => $this->staffLink(source: $source),
+			]
+		);
 	}//end extras()
+
+	/**
+	 * The help block, or nothing when it has no text.
+	 *
+	 * @param array<string, mixed> $source The authored `linkSent` block.
+	 *
+	 * @return array<string, string>
+	 */
+	private function help(array $source): array {
+		$help = $this->texts(source: ($source['help'] ?? null), keys: ['title', 'text']);
+		if (($help['text'] ?? '') === '') {
+			return [];
+		}
+
+		return $help;
+	}//end help()
+
+	/**
+	 * The staff link, or nothing when it has no label or cannot be followed.
+	 *
+	 * @param array<string, mixed> $source The authored `linkSent` block.
+	 *
+	 * @return array<string, string>
+	 */
+	private function staffLink(array $source): array {
+		$staff = $this->texts(source: ($source['staffLink'] ?? null), keys: ['text', 'label', 'href']);
+		if (($staff['label'] ?? '') === '' || $this->followable(href: ($staff['href'] ?? '')) === false) {
+			return [];
+		}
+
+		return $staff;
+	}//end staffLink()
 
 	/**
 	 * Steps or tiles: each a title and a text, a tile also a link that can
