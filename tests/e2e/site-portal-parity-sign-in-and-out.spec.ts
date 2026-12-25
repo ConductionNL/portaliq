@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-sign-out-must-end-the-session-at-the-edge-and-at-the-broker-req-srp-006
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-button-link-carries-its-stylesheet
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
