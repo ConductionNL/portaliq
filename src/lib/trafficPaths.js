@@ -398,8 +398,16 @@ export function chooseNode(trail, step, path) {
 	if (trail[step] !== path) {
 		next.push(path)
 	}
-	while (next.length > 0 && next[next.length - 1] === null) {
-		next.pop()
+	return withoutTrailingNulls(next)
+}
+
+/**
+ * @param {Array<string|null>} trail A trail.
+ * @return {Array<string|null>} The same trail, trailing nulls dropped (in place).
+ */
+function withoutTrailingNulls(trail) {
+	while (trail.length > 0 && trail[trail.length - 1] === null) {
+		trail.pop()
 	}
-	return next
+	return trail
 }

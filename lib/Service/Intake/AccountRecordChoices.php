@@ -126,6 +126,8 @@ class AccountRecordChoices {
 	 * @param array<string, mixed> $field The field.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
 	 */
 	public static function sourceOf(array $field): ?array {
 		$options = ($field['options'] ?? null);
@@ -251,11 +253,8 @@ class AccountRecordChoices {
 			return null;
 		}
 
-		$badgeField = trim((string)($source['badge'] ?? ''));
-		$state      = '';
-		if ($badgeField !== '' && is_scalar($row[$badgeField] ?? null) === true) {
-			$state = (string)$row[$badgeField];
-		}
+		$badges = new RecordChoiceBadge();
+		$state  = $badges->state(row: $row, source: $source);
 
 		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
 		if ($label === '') {
@@ -265,37 +264,11 @@ class AccountRecordChoices {
 		$option = [
 			'value' => $id,
 			'label' => $label,
-			'description' => $this->filledIn(template: $this->descriptionTemplate(source: $source, state: $state), row: $row),
+			'description' => $this->filledIn(template: $badges->descriptionTemplate(source: $source, state: $state), row: $row),
 		];
 
-		$badge = trim((string)(((array)($source['badgeLabels'] ?? []))[$state] ?? ''));
-		if ($badge !== '') {
-			$option['badge'] = $badge;
-			$tone = trim((string)(((array)($source['badgeTones'] ?? []))[$state] ?? ''));
-			if ($tone !== '') {
-				$option['badgeTone'] = $tone;
-			}
-		}
-
-		return $option;
+		return $badges->withBadge(option: $option, source: $source, state: $state);
 	}//end option()
-
-	/**
-	 * The second line's template: the one for the row's badge state, else the field's own.
-	 *
-	 * @param array<string, mixed> $source The field's options declaration.
-	 * @param string               $state  The row's value in the badge field.
-	 *
-	 * @return string
-	 */
-	private function descriptionTemplate(array $source, string $state): string {
-		$byState = (array)($source['descriptions'] ?? []);
-		if ($state !== '' && is_string($byState[$state] ?? null) === true) {
-			return $byState[$state];
-		}
-
-		return (string)($source['description'] ?? '');
-	}//end descriptionTemplate()
 
 	/**
 	 * A template with each `{field}` replaced by the row's value; a date is
@@ -307,6 +280,8 @@ class AccountRecordChoices {
 	 * @param array<string, mixed> $row      The row.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
 	 */
 	public function filledIn(string $template, array $row): string {
 		$parts = [];
@@ -347,10 +322,13 @@ class AccountRecordChoices {
 		$text = trim((string)$value);
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $text) === 1) {
 			// Noon UTC, so no time zone moves the day; IL10N takes a timestamp.
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $text.' 12:00', new DateTimeZone('UTC'));
-			if ($date !== false) {
-				return (string)$this->l10n->l('date', $date->getTimestamp(), ['width' => 'long']);
+			try {
+				$date = new DateTimeImmutable($text.' 12:00:00', new DateTimeZone('UTC'));
+			} catch (Throwable) {
+				return $text;
 			}
+
+			return (string)$this->l10n->l('date', $date->getTimestamp(), ['width' => 'long']);
 		}
 
 		return $text;

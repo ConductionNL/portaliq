@@ -160,8 +160,8 @@ test.describe('site-mijn-switching', () => {
 		)
 	})
 
-	// @e2e site-mijn-omgeving::vera-groep-6
-	// @e2e site-mijn-omgeving::access-without-an-end-date
+	// @e2e portal-contribution-contract::vera-groep-6
+	// @e2e portal-contribution-contract::access-without-an-end-date
 	test('a family page: the switcher subtitle from the group, a text from the record, tiles for the open child', async ({
 		page,
 		request,

@@ -130,13 +130,12 @@ be withdrawable from the same surface via
 - **GIVEN** a `propose-change` action whose `proposable` list includes `phone`, on a detail row currently showing `phone: 0600000000`
 - **WHEN** the guardian changes `phone` to `0611111111` and submits with a note
 - **THEN** the request body carries exactly `changes: [{property: "phone", proposedValue: "0611111111"}]` and the note, and no other field
-- @e2e exclude frontend submission shape — covered by a component test asserting the built request body
+- @e2e exclude covered by tests/propose-change.spec.mjs 'only the changed field is proposed' (node)
 
 #### Scenario: A guardian withdraws a queued proposal
 - **GIVEN** a queued proposal the guardian made, shown in their own proposals list
 - **WHEN** the guardian withdraws it
 - **THEN** `POST /portal/api/proposals/{id}/withdraw` is called and the list no longer offers a withdraw action on it
-- @e2e exclude frontend/backend already covered — `ProposalService::withdraw()` PHPUnit, this scenario asserts the button's presence follows state
 
 ### Requirement: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)
 
@@ -164,12 +163,14 @@ be withdrawable from the same surface via
 - **GIVEN** a user without read access to case 2026-0082
 - **WHEN** the case page would place the widget
 - **THEN** the widget shows nothing
+- @e2e exclude covered by tests/proposal-queue-widget.spec.mjs 'a user who may not read the record sees nothing, a failure is an error' (node)
 
 #### Scenario: The case page lists the tab for whoever may review or propose
 - **GIVEN** a colleague with read but no review right on case 2026-0082, whose proposable properties are `applicantPhone` and `applicantEmail`
 - **WHEN** the case page asks `GET /apps/portaliq/api/proposals/context` for the case
 - **THEN** the answer carries `available: true`, so the Proposals tab is listed for them although the reviewer queue answers them 403
 - **AND** a reader who may neither review nor propose there gets `available: false`, and the tab is absent
+- @e2e exclude covered by ProposalControllerTest::testTheContextNamesTheReviewRightAndTheProposableValues and ProposalControllerTest::testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose (phpunit)
 
 ### Requirement: A colleague lists their own proposals on a record (REQ-CPC-002)
 

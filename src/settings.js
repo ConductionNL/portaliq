@@ -23,6 +23,7 @@ import {
 import { createApp } from 'vue'
 import AdminRoot from './views/AdminRoot.vue'
 import pinia from './pinia.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS, as in main.js: webpack tree-shakes the library's own style
 // side effect from the aliased package, so without this import the admin
@@ -32,7 +33,7 @@ import pinia from './pinia.js'
 
 // The library's own catalogue (shell chrome). main.js registers it for the
 // app pages; this entry is a separate bundle.
-registerTranslations()
+const libraryTranslationsReady = registerTranslations({ appId: 'portaliq' })
 
 loadTranslations('portaliq', () => {
 	const app = createApp(AdminRoot)
@@ -40,5 +41,7 @@ loadTranslations('portaliq', () => {
 	// in Vue 3 the pinia instance IS the plugin.
 	app.mixin({ methods: { t, n } })
 	app.use(pinia)
-	app.mount('#portaliq-settings')
+	whenLibraryTranslated(libraryTranslationsReady, () =>
+		app.mount('#portaliq-settings'),
+	)
 })

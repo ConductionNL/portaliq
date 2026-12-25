@@ -20,6 +20,14 @@
 		class="nl-signin-card"
 		:class="`nl-signin-card--${['light', 'outline'].includes(tone) ? tone : 'inverse'}`"
 		data-testid="nl-sign-in">
+		<!-- A small label over the card's heading, such as the platform's
+		     address (board commonground/PtSignIn: platform.commonground.nu). -->
+		<p
+			v-if="eyebrow"
+			class="nl-signin-card__eyebrow"
+			data-testid="nl-sign-in-eyebrow">
+			{{ eyebrow }}
+		</p>
 		<h2 v-if="heading" class="utrecht-heading-3 nl-signin-card__heading">
 			{{ heading }}
 		</h2>
@@ -98,7 +106,8 @@
 					class="utrecht-link nl-signin-card__note-link"
 					:href="noteAnchor.href"
 					data-testid="nl-sign-in-note-link"
-					@click="openNote">{{ noteAnchor.label }}</a
+					@click="openNote"
+					>{{ noteAnchor.label }}</a
 				></template
 			>
 		</p>
@@ -174,6 +183,8 @@ export default {
 	props: {
 		/** The heading above the buttons or on the card. */
 		heading: { type: String, default: '' },
+		/** A small label over the card's heading; empty shows none. */
+		eyebrow: { type: String, default: '' },
 		/** The ways in the portal declares: `{id, label, href}`, from the host. */
 		ways: { type: Array, default: () => [] },
 		/** What is said when the portal declares none. */
@@ -625,6 +636,19 @@ export default {
 /* A set may space the title, intro and note apart from the card's one gap and
    give the title its own line (board kvk/PtStart: 10px under a 28px title line,
    20px above the note); a set that names none keeps the card's gap. */
+.nl-signin-card__eyebrow {
+	margin: 0 0 4px;
+	color: var(--nldesign-color-accent, var(--nldesign-color-primary));
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.nl-signin-card--inverse .nl-signin-card__eyebrow {
+	color: inherit;
+}
+
 .nl-signin-card--outline .nl-signin-card__heading {
 	line-height: var(
 		--nldesign-website-signin-heading-line-height,
@@ -637,7 +661,8 @@ export default {
 		var(
 				--nldesign-website-signin-intro-gap,
 				var(--nldesign-website-signin-card-gap, 0.875rem)
-			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+			) -
+			var(--nldesign-website-signin-card-gap, 0.875rem)
 	);
 }
 
@@ -646,7 +671,8 @@ export default {
 		var(
 				--nldesign-website-signin-note-gap,
 				var(--nldesign-website-signin-card-gap, 0.875rem)
-			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+			) -
+			var(--nldesign-website-signin-card-gap, 0.875rem)
 	);
 }
 

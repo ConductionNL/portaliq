@@ -52,9 +52,7 @@ const WORDS = {
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function locationWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**
@@ -99,13 +97,21 @@ export function isPoint(value) {
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function storedPlace(value) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isPlainObject(value)) {
 		return { address: '', point: null }
 	}
 	return {
 		address: typeof value.address === 'string' ? value.address : '',
 		point: isPoint(value.point) ? value.point : null,
 	}
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null, non-array object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 /**

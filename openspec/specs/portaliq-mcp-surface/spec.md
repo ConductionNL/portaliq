@@ -33,6 +33,7 @@ scaffold and removed.
 - WHEN hand-written tools are listed
 - THEN every one originates from `PortaliqToolProvider`
 - AND neither `portaliq.ping` nor `portaliq.describeApp` appears
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testOnlyTheGovernedProviderIsRegistered (phpunit)
 
 #### Scenario: An unannotated curated tool is a defect, not a default
 
@@ -40,6 +41,7 @@ scaffold and removed.
 - WHEN its annotations are inspected
 - THEN it MUST declare `scope` and `reach` explicitly
 - AND a read tool MUST carry `readOnlyHint: true` so hermiq's fail-closed classifier does not grant-lock it as write/destructive
+- @e2e exclude covered by PortaliqToolProviderTest::testEveryToolDeclaresScopeReachAndHints (phpunit)
 
 ### Requirement: A curated read-only dialect on the portal inbox
 The system MUST declare `x-openregister-mcp` on `portalMessage` with the `search` and `get` verbs only, `scope: 'read'`, `readOnlyHint: true`, and `search.filters` naming only real declared properties of the schema.
@@ -58,6 +60,7 @@ a real downside.
 - GIVEN every `x-openregister-mcp` block in `portaliq_register.json`
 - WHEN the derived catalog is built
 - THEN it MUST contain no tool id ending in `.create`, `.update` or `.delete`
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testNoWriteToolIsDerivable (phpunit)
 
 #### Scenario: A message read cannot cross subjects
 - GIVEN a derived tool call always runs as a Nextcloud user under OpenRegister RBAC, and a portal subject's bearer reaches no tool
@@ -79,6 +82,7 @@ LLM prompt. `exampleDocument` is the app template's reference content type, not 
 - WHEN an agent enumerates available tools
 - THEN no `portaliq.portalaccount.*` and no `portaliq.portalsession.*` tool MUST appear
 - AND no tool returning an IdP claims blob or a session `jti` MUST exist
+- @e2e exclude covered by PortaliqMcpSurfaceTest::testIdentityAndSessionObjectsAreNotTools (phpunit)
 
 ### Requirement: Derived read dialects cover the operational record
 
@@ -104,6 +108,7 @@ its refusal of `update`/`delete`.
 - GIVEN every `x-openregister-mcp` block in `lib/Settings/portaliq_register.json`
 - WHEN the derived catalog is built
 - THEN it MUST contain no derived tool id ending in `.create`, `.update` or `.delete`
+- @e2e exclude covered by McpDocumentationTest::testTheDerivedCatalogueStaysReadOnly (phpunit)
 
 ### Requirement: Every staff write action is a curated tool governed by scope and reach
 
@@ -136,6 +141,7 @@ tool invocation MUST NOT bypass any server-side authorization the equivalent UI 
 - WHEN the underlying service path re-checks authority server-side
 - THEN the action fails closed exactly as the admin UI would
 - AND no session object, `jti` or claims blob appears in the tool result either way
+- @e2e exclude covered by PortaliqToolProviderTest::testRevokingSessionsFailsClosedForANonAdmin (phpunit); the granted path: PortaliqToolProviderTest::testRevokingSessionsAnswersCountsAndAuditsTheFact (phpunit)
 
 ### Requirement: High-impact writes require a human approval gate
 
@@ -181,12 +187,14 @@ portal visitors are not Nextcloud users; agents act for internal staff only.)
 - WHEN it is presented to any MCP listing or invocation path for `portaliq`
 - THEN the request is rejected as unauthenticated
 - AND the rejection is identical for a valid and an invalid bearer — no oracle about bearer validity
+- @e2e exclude covered by PortalBearerReachesNoToolTest::testTheSameBearerIsRefusedByEveryToolLikeAForgedOne (phpunit)
 
 #### Scenario: The edge carries no MCP surface
 
 - GIVEN the full route table and the `#[PublicPage]` controller set
 - WHEN audited
 - THEN no `/portal/*` route and no public controller method lists, proxies or invokes an MCP tool
+- @e2e exclude covered by PortalEdgeMcpTest::testNoEdgeControllerReachesMcp (phpunit)
 
 ### Requirement: Every tool invocation leaves an app-side audit record
 
@@ -209,6 +217,7 @@ grant denials are the governor's records and MUST NOT be double-written by porta
 - GIVEN `AuditTrailService` cannot write (OpenRegister unavailable)
 - WHEN a granted tool executes
 - THEN the action completes and the audit gap is logged for reconciliation
+- @e2e exclude covered by PortaliqToolProviderTest::testAnAuditOutageDoesNotBlockTheAction (phpunit)
 
 ## Non-Functional Requirements
 

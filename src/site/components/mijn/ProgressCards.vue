@@ -57,7 +57,7 @@
 import DataBadge from './DataBadge.vue'
 import { cardStatus } from './cardStatus.js'
 import { cardParts } from './displays.js'
-import { mijnTranslator } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-show-its-rows-as-cards-with-a-progress-figure-req-smo-028

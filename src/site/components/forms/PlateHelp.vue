@@ -41,7 +41,10 @@ export default {
 <style scoped>
 .pq-plate-help {
 	border-inline-start: 4px solid
-		var(--nldesign-color-primary-light, var(--utrecht-color-blue-300, currentcolor));
+		var(
+			--nldesign-color-primary-light,
+			var(--utrecht-color-blue-300, currentcolor)
+		);
 	margin-block-start: 0.5rem;
 	padding-block: 0.25rem;
 	padding-inline-start: 1rem;

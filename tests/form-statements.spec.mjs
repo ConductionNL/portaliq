@@ -161,6 +161,7 @@ test('site: sending is stopped on a required statement that is not ticked', asyn
 		text: { statementRequired: 'Vink deze verklaring aan voordat u verstuurt.' },
 		isShownField: () => true,
 		checkFields: () => ({}),
+		blockedBeforeSend: screen.methods.blockedBeforeSend,
 	}
 	await screen.methods.submit.call(vm)
 

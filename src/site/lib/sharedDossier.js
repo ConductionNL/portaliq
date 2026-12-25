@@ -83,21 +83,34 @@ function safeHref(value) {
  * @spec openspec/specs/site-shared-dossier/spec.md#requirement-the-page-must-show-only-what-the-share-answers-req-ssd-002
  */
 export function sharedDossierView(body) {
-	const source = body && typeof body === 'object' ? body : {}
+	const source = isObject(body) ? body : {}
 	const items = Array.isArray(source.items) ? source.items : []
 	return {
-		title: typeof source.title === 'string' ? source.title : '',
-		description:
-			typeof source.description === 'string' ? source.description : '',
-		items: items
-			.filter((item) => item && typeof item === 'object')
-			.map((item) => ({
-				id: String(item.id || ''),
-				title: String(item.title || ''),
-				href: safeHref(item.url),
-				note: String(item.note || ''),
-			})),
+		title: stringOf(source.title),
+		description: stringOf(source.description),
+		items: items.filter(isObject).map((item) => ({
+			id: String(item.id || ''),
+			title: String(item.title || ''),
+			href: safeHref(item.url),
+			note: String(item.note || ''),
+		})),
 	}
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {boolean} Whether it is a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} The value when it is a string, else ''.
+ */
+function stringOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -121,14 +134,22 @@ export async function fetchSharedDossier(token, fetchImpl, root = '/index.php') 
 			root + SHARED_DOSSIER_ENDPOINT + encodeURIComponent(token),
 			{ headers: { Accept: 'application/json' }, credentials: 'omit' },
 		)
-		if (response.status === 404) {
-			return { status: 'notFound' }
-		}
-		if (!response.ok) {
-			return { status: 'error' }
-		}
-		return { status: 'ok', dossier: sharedDossierView(await response.json()) }
+		return await dossierOutcome(response)
 	} catch {
 		return { status: 'error' }
 	}
+}
+
+/**
+ * @param {{status: number, ok: boolean, json: function(): Promise<object>}} response The endpoint's answer.
+ * @return {Promise<object>} The outcome, shaped as `fetchSharedDossier()` returns it.
+ */
+async function dossierOutcome(response) {
+	if (response.status === 404) {
+		return { status: 'notFound' }
+	}
+	if (!response.ok) {
+		return { status: 'error' }
+	}
+	return { status: 'ok', dossier: sharedDossierView(await response.json()) }
 }

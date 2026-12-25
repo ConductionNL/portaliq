@@ -21,6 +21,26 @@ import ProposalQueueWidget from './ProposalQueueWidget.vue'
 const mountedApps = new Map()
 
 /**
+ * @param {Element|null|undefined} el A host element.
+ * @return {boolean} Whether there is no element or it already has the surface.
+ */
+function isMounted(el) {
+	return el === undefined || el === null || mountedApps.has(el) === true
+}
+
+/**
+ * @param {object} context The forwarded context.
+ * @return {{register: string, schema: string, objectId: string}} The record's words.
+ */
+function recordWords(context) {
+	return {
+		register: String(context.register || ''),
+		schema: String(context.schema || ''),
+		objectId: String(context.objectId || ''),
+	}
+}
+
+/**
  * Root the review surface at a host-owned element. Idempotent per element.
  *
  * @spec openspec/specs/change-proposal-queue/spec.md
@@ -29,14 +49,12 @@ const mountedApps = new Map()
  * @return {void}
  */
 export function mount(el, props) {
-	if (el === undefined || el === null || mountedApps.has(el) === true) {
+	if (isMounted(el)) {
 		return
 	}
 	const context = props || {}
 	const app = createApp(ProposalQueueWidget, {
-		register: String(context.register || ''),
-		schema: String(context.schema || ''),
-		objectId: String(context.objectId || ''),
+		...recordWords(context),
 		onHeader: typeof context.onHeader === 'function' ? context.onHeader : null,
 		onSummary:
 			typeof context.onSummary === 'function' ? context.onSummary : null,

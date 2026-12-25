@@ -1,0 +1,449 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<!--
+	The apps installed in one of the visitor's own environments, on a CMS
+	page (client-environment-status task 2, REQ-CES-005): per app its name,
+	installed version, the newest version in the app store and a state in a
+	data badge whose text says it. The rows are the visitor's own
+	`clientEnvironments` (stackiq), so another organisation's environment
+	never shows (REQ-CES-001). A failed read says "Not available right now."
+	(REQ-CES-011). Signed out the widget shows a sign-in prompt and reads
+	nothing (REQ-SNW-012).
+-->
+<template>
+	<div
+		class="nl-own-apps"
+		:class="{
+			'nl-own-apps--card': display === 'card',
+			'nl-own-apps--grid': display === 'grid',
+		}"
+		data-testid="nl-own-apps">
+		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
+		<template v-else-if="display === 'card' || display === 'grid'">
+			<!-- Board conduction/PtHome "Je omgeving": the heading with the
+			     environment's line under it and one link beside it, then per
+			     app a mark, its name and use, its version and its state. -->
+			<div class="pq-apps__head">
+				<div>
+					<h2 v-if="label" class="utrecht-heading-3 pq-apps__label">
+						{{ label }}
+					</h2>
+					<p
+						v-if="ledeText && display === 'card'"
+						class="pq-apps__lede"
+						data-testid="nl-own-apps-lede">
+						{{ ledeText }}
+					</p>
+				</div>
+				<a
+					v-if="headLink"
+					class="utrecht-link pq-apps__link"
+					:href="headLink.href"
+					data-testid="nl-own-apps-link"
+					@click="follow($event, headLink)"
+					>{{ headLink.label }}</a
+				>
+			</div>
+			<!-- Board commonground/PtStart "Apps": the apps as tiles, a mark
+			     over each name, four in a row, the line under them. -->
+			<ul
+				v-if="items.length > 0"
+				class="pq-apps"
+				:class="display === 'grid' ? 'pq-apps--grid' : 'pq-apps--card'">
+				<li
+					v-for="item in items"
+					:key="item.key"
+					class="pq-apps__row"
+					data-testid="nl-own-apps-row">
+					<span class="pq-apps__mark" aria-hidden="true">{{
+						markOf(item.name)
+					}}</span>
+					<span v-if="display === 'grid'" class="pq-apps__name">{{
+						item.name
+					}}</span>
+					<template v-else>
+						<span class="pq-apps__words">
+							<span class="pq-apps__name">{{ item.name }}</span>
+							<span v-if="item.usage" class="pq-apps__use">{{
+								item.usage
+							}}</span>
+						</span>
+						<span v-if="item.installed" class="pq-apps__installed">{{
+							`v${item.installed}`
+						}}</span>
+						<DataBadge
+							v-if="item.state"
+							:text="item.state"
+							:state="item.tone" />
+					</template>
+				</li>
+			</ul>
+			<!-- The card keeps its frame and heading without apps and says
+			     why in a calm sentence. -->
+			<p
+				v-else-if="!loading"
+				class="utrecht-paragraph pq-apps__empty"
+				data-testid="nl-own-apps-none">
+				{{
+					failed
+						? tr('Not available right now.')
+						: emptyText || tr('There is nothing to show here yet.')
+				}}
+			</p>
+			<p
+				v-if="ledeText && display === 'grid' && items.length > 0"
+				class="pq-apps__lede pq-apps__lede--under"
+				data-testid="nl-own-apps-lede">
+				{{ ledeText }}
+			</p>
+		</template>
+		<template v-else-if="items.length > 0">
+			<WidgetHeading
+				:label="label"
+				:link="link"
+				:language="language"
+				@navigate="$emit('navigate', $event)" />
+			<ul class="pq-apps">
+				<li
+					v-for="item in items"
+					:key="item.key"
+					class="pq-apps__row"
+					data-testid="nl-own-apps-row">
+					<span class="pq-apps__name">{{ item.name }}</span>
+					<span v-if="item.installed" class="pq-apps__version">{{
+						tr('Installed {version}', { version: item.installed })
+					}}</span>
+					<span v-if="item.available" class="pq-apps__version">{{
+						tr('Available {version}', { version: item.available })
+					}}</span>
+					<DataBadge
+						v-if="item.state"
+						:text="item.state"
+						:state="item.tone" />
+					<span v-if="item.usage" class="pq-apps__usage">{{
+						item.usage
+					}}</span>
+				</li>
+			</ul>
+		</template>
+		<p
+			v-else-if="failed"
+			class="utrecht-paragraph"
+			data-testid="nl-own-apps-failed">
+			{{ tr('Not available right now.') }}
+		</p>
+		<p
+			v-else-if="!loading"
+			class="utrecht-paragraph"
+			data-testid="nl-own-apps-none">
+			{{ tr('There is nothing to show here yet.') }}
+		</p>
+	</div>
+</template>
+
+<script>
+import DataBadge from '../../components/mijn/DataBadge.vue'
+import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import WidgetHeading from '../WidgetHeading.vue'
+import { textLanguage } from '../../../shared/readingLanguage.js'
+import { longDate } from '../../components/mijn/dates.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
+import { staysInSite } from '../../components/mijn/links.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
+import ownRows from '../ownRowsMixin.js'
+import {
+	appItems,
+	appMark,
+	cardLink,
+	environmentLede,
+	installedApps,
+	localText,
+} from './apps.js'
+
+import '@utrecht/paragraph-css/dist/index.css'
+
+/**
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
+ */
+export default {
+	name: 'NlOwnApps',
+
+	components: { DataBadge, SignInPrompt, WidgetHeading },
+
+	mixins: [ownRows],
+
+	props: {
+		/** The row field that lists the installed apps. */
+		appsField: { type: String, default: 'apps' },
+		/** `card` draws the block as board conduction/PtHome "Je omgeving", `grid` as tiles (board commonground/PtStart "Apps"); '' as a plain list. */
+		display: { type: String, default: '' },
+		/** The line under the heading, `{field}` from the environment row: one text or `{nl, en}`. */
+		lede: { type: [String, Object], default: '' },
+		/** The link beside the heading: `{label, labels?, href}`, a path in the site. */
+		link: { type: Object, default: null },
+		/** What the card says without apps: one text or `{nl, en}`. */
+		empty: { type: [String, Object], default: '' },
+	},
+
+	emits: ['navigate'],
+
+	computed: {
+		/**
+		 * @return {Array<object>} The installed apps as rows.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
+		 */
+		items() {
+			const locale = this.mijn?.locale || this.locale
+			return appItems(
+				installedApps(this.rows, this.routeParam, this.appsField),
+				this.tr,
+				(value) => longDate(value, locale),
+			)
+		},
+
+		/**
+		 * @return {string} The page language the authored texts are read in.
+		 */
+		language() {
+			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
+		},
+
+		/**
+		 * @return {string} The line under the card's heading, or ''.
+		 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+		 */
+		ledeText() {
+			return environmentLede(this.rows, {
+				lede: this.lede,
+				routeParam: this.routeParam,
+				language: this.language,
+			})
+		},
+
+		/**
+		 * @return {string} What the card says without apps, in the page language, or ''.
+		 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+		 */
+		emptyText() {
+			return localText(this.empty, this.language)
+		},
+
+		/**
+		 * @return {{label: string, href: string, route: string}|null} The link beside the card's heading.
+		 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+		 */
+		headLink() {
+			return cardLink(this.link, this.language)
+		},
+
+		/**
+		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		tr() {
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
+		},
+	},
+
+	methods: {
+		/**
+		 * The mark of an app in the card.
+		 *
+		 * @param {string} name The app's name.
+		 * @return {string} The mark.
+		 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+		 */
+		markOf(name) {
+			return appMark(name)
+		},
+
+		/**
+		 * Follow the card's link inside the site; a modified click opens it as the browser would.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The link.
+		 * @return {void}
+		 * @spec openspec/changes/environment-apps-card/specs/client-environment-status/spec.md#requirement-the-apps-block-may-draw-as-a-card-with-the-environment-line
+		 */
+		follow(event, link) {
+			if (staysInSite(event, link)) {
+				event.preventDefault()
+				this.$emit('navigate', link.route)
+			}
+		},
+	},
+}
+</script>
+
+<style scoped>
+.pq-apps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-apps__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	padding-block: 0.5rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+}
+
+.pq-apps__name {
+	flex: 1 1 10rem;
+	font-weight: 600;
+}
+
+.pq-apps__version,
+.pq-apps__usage {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.875rem;
+}
+
+.pq-apps__usage {
+	flex-basis: 100%;
+}
+
+/* The card of board conduction/PtHome "Je omgeving". The mark's shape is
+   the set's (`--nldesign-website-own-apps-mark-clip-path`): a hexagon for
+   Conduction, a plain square elsewhere. */
+.pq-apps__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding-block-end: var(
+		--nldesign-website-own-apps-head-padding-block-end,
+		0.75rem
+	);
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+}
+
+.pq-apps__label {
+	margin: 0;
+}
+
+.pq-apps__lede {
+	margin: 0.125rem 0 0;
+	color: var(--utrecht-document-muted-color, inherit);
+	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
+	font-size: var(--nldesign-website-own-apps-lede-font-size, 0.75rem);
+}
+
+/* The head link takes the shared head-link tokens, like WidgetHeading. */
+.pq-apps__link {
+	font-size: var(--nldesign-website-head-link-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-head-link-font-weight, inherit);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-apps__link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
+}
+
+.pq-apps--card .pq-apps__row {
+	flex-wrap: nowrap;
+	gap: 0.75rem;
+	padding-block: var(--nldesign-website-own-apps-row-padding-block, 0.75rem);
+}
+
+.pq-apps__mark {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-own-apps-mark-size, 2.25rem);
+	block-size: var(--nldesign-website-own-apps-mark-block-size, 2.25rem);
+	clip-path: var(--nldesign-website-own-apps-mark-clip-path, none);
+	border-radius: var(--nldesign-website-own-apps-mark-border-radius, 4px);
+	background-color: var(
+		--nldesign-website-own-apps-mark-background-color,
+		var(--utrecht-button-primary-action-background-color, CanvasText)
+	);
+	color: var(
+		--nldesign-website-own-apps-mark-color,
+		var(--utrecht-button-primary-action-color, Canvas)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.pq-apps__words {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.pq-apps__words > .pq-apps__name {
+	flex: none;
+}
+
+.pq-apps__use {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.8125rem;
+}
+
+.pq-apps__empty {
+	margin-block: 0.75rem 0;
+}
+
+.pq-apps--grid {
+	display: grid;
+	grid-template-columns: repeat(
+		var(--nldesign-website-own-apps-grid-columns, 4),
+		minmax(0, 1fr)
+	);
+	row-gap: var(--nldesign-website-own-apps-grid-row-gap, 0.75rem);
+	column-gap: var(--nldesign-website-own-apps-grid-column-gap, 0.5rem);
+	padding-block-start: 0.75rem;
+}
+
+.pq-apps--grid .pq-apps__row {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0.375rem;
+	padding-block: 0;
+	border-block-end: 0;
+	text-align: center;
+}
+
+.pq-apps--grid .pq-apps__name {
+	flex: none;
+	font-size: var(--nldesign-website-own-apps-grid-name-font-size, 0.75rem);
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.nl-own-apps--grid .pq-apps__head {
+	padding-block-end: 0;
+	border-block-end: 0;
+}
+
+.pq-apps__lede--under {
+	margin-block-start: 0.75rem;
+}
+
+.pq-apps__installed {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-family: var(--nldesign-website-own-apps-lede-font-family, inherit);
+	font-size: 0.75rem;
+}
+</style>

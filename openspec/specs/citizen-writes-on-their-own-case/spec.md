@@ -20,6 +20,7 @@ field outside that set SHALL be refused.
 - **WHEN** the citizen opens the case in the portal
 - **THEN** those two fields are editable and every other field is read-only
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenWritableSetResolverTest::testOnlyTheDeclaredFieldsAreWritable (phpunit)
 
 #### Scenario: A write outside the set is refused
 - **GIVEN** the same case
@@ -70,12 +71,14 @@ case.
 - **WHEN** the citizen adds a file from the portal
 - **THEN** the file is on the case, recorded as the citizen's
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenCaseControllerTest::testAnAanvullingReachesTheCaseAsTheirs (phpunit)
 
 #### Scenario: Nothing already on the case is replaced
 - **GIVEN** a case with a document the municipality added
 - **WHEN** the citizen adds a document of the same name
 - **THEN** both documents exist and neither is overwritten
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by CitizenCaseControllerTest::testADocumentOfTheSameNameDoesNotOverwrite (phpunit)
 
 ### Requirement: A task is published to the citizen and its answer returns to the process (REQ-CWOC-004)
 
@@ -95,6 +98,7 @@ task SHALL NOT be answerable twice.
 - **WHEN** the citizen opens it again
 - **THEN** the answer is shown and no second answer is accepted
 - e2e: `tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts`
+- @e2e exclude covered by PortalTaskProxyControllerTest::testASecondAnswerIsRefusedWithASentence (phpunit)
 
 #### Scenario: A deadline is visible before it passes
 - **GIVEN** a task with a deadline
@@ -147,7 +151,6 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Deze zaak is afgerond op 14 oktober 2026." with the status and the decision to download
 - AND it shows "Een vraag over deze zaak?" with a message field and "Bericht sturen"
 - AND it does not show "Wilt u iets aanvullen?" or a way to add a document or withdraw
-- @e2e exclude the question block is drawn on portaliq/ZaakAfgerond; pinned by the node test for the ended case once the site renders it
 
 #### Scenario: A withdrawn Woo request takes no more changes
 - GIVEN a resident withdrew their Woo request in the portal
@@ -155,17 +158,18 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Ingetrokken op" with the date and the status
 - AND it does not show "Wilt u iets aanvullen?"
 - AND it offers "Een vraag over deze zaak?" with "Bericht sturen", as a closed case does
-- @e2e exclude pinned by `CitizenWritableSetResolverTest::testAWithdrawnCaseHasEndedAndInvitesNothing` and the node test "site: an ended case shows its state, never an invitation to add to it"; the live check on :8090 is in the PR
 
 #### Scenario: A case closed by staff takes nothing more
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final
 - WHEN the resident opens the case or sends a change
 - THEN nothing is writable, the change is refused with the neutral sentence, and no withdrawal is offered
+- @e2e exclude covered by CitizenCaseControllerTest::testACaseItsCollectionMarksClosedHasEnded (phpunit)
 
 #### Scenario: A running case keeps its sentences
 - GIVEN a running case whose amendment window has closed
 - WHEN the resident opens it
 - THEN the screen shows the case type's sentence for the closed window
+- @e2e exclude covered by CitizenWritableSetResolverTest::testARunningCaseKeepsTheCaseTypesSentences (phpunit)
 
 ### Requirement: The case screen receives only the fields its collection declares
 
@@ -183,6 +187,7 @@ The server MUST project the case it returns from the case screen's read, its ame
 - GIVEN the collection declares `fields: "title"`
 - WHEN the resident opens the case
 - THEN the case carries only `id` and `@self`
+- @e2e exclude covered by CitizenCaseControllerTest::testAMalformedDeclarationShowsOnlyTheIdentifiers (phpunit)
 
 ### Requirement: A resident's writes on her own case are limited per case and per identity (REQ-CWL-001)
 
@@ -234,6 +239,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **THEN** dossiq receives the answer through `beantwoordVraag`
 - **AND** the banner reads "Wij hebben uw antwoord. De behandelaar kijkt ernaar."
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "the resident answers the question on the case"
+- @e2e exclude covered by tests/citizen-case-question.spec.mjs 'site: the resident answers the question on the case' (node)
 
 #### Scenario: A question on another case is not shown
 <!-- @e2e exclude Scope at the API seam; proven by CitizenCaseControllerTest::testQuestionsOfAnotherCaseAreNotAnswered. -->
@@ -242,6 +248,7 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **THEN** `questions` is empty
 
 #### Scenario: A refused answer says so
+@e2e exclude Node: tests/citizen-case-question.spec.mjs (site: a refused answer says the question was dealt with and reads the case again)
 - **GIVEN** a question the handler closed a moment ago
 - **WHEN** the resident sends an answer
 - **THEN** the page says "Deze vraag is al afgehandeld." and reloads the case
@@ -255,12 +262,13 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **WHEN** the resident opens the case
 - **THEN** the Gegevens show that sentence where the decision date would be
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "a paused term shows the sentence"
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'decisionDateRows puts the sentence after the decision dates' (node)
 
 #### Scenario: Markup in the sentence stays text
-<!-- @e2e exclude Escaping; proven by casePage.spec.js termNoteRows, which renders "<b>x</b>" as literal text. -->
 - **GIVEN** a `termNote` that contains `<b>`
 - **WHEN** the case page renders it
 - **THEN** the angle brackets show as text
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'site: markup in the sentence stays text' (node)
 
 ### Requirement: The case links to where its result is public (REQ-WDM-003)
 
@@ -271,9 +279,10 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **WHEN** the resident opens the case
 - **THEN** the page shows the link "Bekijk wat openbaar is gemaakt"
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "the case links to the publication"
+- @e2e exclude covered by tests/woo-dossier-in-my-cases.spec.mjs 'resultLinkOf: an https link with its label, the default words without one, nothing else' (node)
 
 #### Scenario: A link to a foreign host is not shown
-<!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAForeignHostIsDropped. -->
+<!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAnyOtherLinkIsDroppedWithOneWarning ("foreign host" case). -->
 - **GIVEN** a `resultLink` with url `http://example.com/x`
 - **WHEN** the case page is built
 - **THEN** no link is shown and one warning is logged
@@ -293,11 +302,13 @@ When a case has ended and the field its collection names as `outcome.labelField`
 - **GIVEN** an ended case whose `labelField` holds `3f1c2a9e-8b7d-4c1e-9a2b-5d6e7f8a9b0c`
 - **WHEN** the case page renders
 - **THEN** no outcome is shown
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a reference is never an outcome: a uuid, a URL or a $ref object' (node)
 
 #### Scenario: A running case has no outcome yet
 - **GIVEN** a running case
 - **WHEN** the resident opens it
 - **THEN** no "Uitkomst" heading is shown
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a running case has no outcome yet' (node)
 
 ### Requirement: A collection names the fields of its outcome (REQ-COC-002)
 
@@ -319,8 +330,10 @@ A `citizenCase` block that declares `display: outcome` SHALL render only the out
 - **WHEN** she opens the case
 - **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"
 - **AND** the block shows no status, documents or withdraw button
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'the case screen with display outcome: only the ended case outcome, nothing for a running case' (node)
 
 #### Scenario: A running case
 - **GIVEN** a running case
 - **WHEN** a block with `display: outcome` renders
 - **THEN** it renders nothing
+- @e2e exclude covered by tests/case-outcome.spec.mjs 'a running case has no outcome yet' (node)

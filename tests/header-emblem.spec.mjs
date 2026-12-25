@@ -143,3 +143,23 @@ test('the emblem header names no colour of its own', () => {
 	assert.match(block, /\.pq-site__emblem-band \{[^}]*background-color: var\(--nldesign-color-primary\)/)
 	assert.doesNotMatch(block.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b/i)
 })
+
+test('a lockup sets the masthead name over its subtitle', async () => {
+	const lockup = { ...BOARD, title: 'Mijn commonground.nu', variant: 'single', lockup: true, lockupWithoutRule: true }
+	const html = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ ...lockup, mastheadName: 'commonground.nu', subtitle: { nl: 'DAWO, zelf gehost', en: 'DAWO, self-hosted' } },
+		STUBS,
+	)
+	assert.match(html, /data-testid="site-title">\s*commonground\.nu\s*</)
+	assert.match(html, /data-testid="site-header-subtitle">DAWO, zelf gehost</)
+	const plain = await renderSfc('src/site/components/BrandHeader.vue', { ...lockup, subtitle: 'DAWO, zelf gehost' }, STUBS)
+	assert.match(plain, /data-testid="site-title">\s*Mijn commonground\.nu\s*</)
+})
+
+test('mijn-commonground names its masthead commonground.nu over DAWO', () => {
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-commonground.json'), 'utf8'))
+	const header = site.portal.regions.header[0]
+	assert.equal(header.props.mastheadName, 'commonground.nu')
+	assert.deepEqual(header.props.subtitle, { nl: 'DAWO, zelf gehost', en: 'DAWO, self-hosted' })
+})

@@ -13,6 +13,8 @@
 // the row under the subject's scope and refuses a row outside `rowWhen`. These
 // helpers keep the screen honest, they are not the authority.
 
+import { revealedFields } from './sensitiveReveal.js'
+
 /**
  * Whether a resolved row action is an endpoint row action (forwarded to its
  * leaf app) rather than a `type: update` transition (a PATCH).
@@ -417,24 +419,105 @@ export async function runRowAction(
 	api,
 	{ collection, row, action, answers = {}, files = [] },
 ) {
-	const rowId = row && (row.id || row['@self']?.id)
-	if (!rowId || !api) {
-		return {
-			redirect: null,
-			messageKey: outcomeKey({ ok: false, status: 0, body: {} }),
+	const rowId = rowIdOf(row)
+	if (![api, rowId].every(Boolean)) {
+		return refusedOutcome()
+	}
+	if (isSourced(collection)) {
+		return sourcedRowAction(api, { collection, rowId, action, answers })
+	}
+	const result = await forwardRow(api, collection, rowId, action, {
+		answers,
+		upload: uploadOf(action, files),
+	})
+	return rowActionOutcome(result)
+}
+
+/**
+ * @param {object|null} row The row.
+ * @return {string|undefined} The row's id.
+ */
+function rowIdOf(row) {
+	return row && (row.id || row['@self']?.id)
+}
+
+/**
+ * @param {object|null} collection The collection.
+ * @return {boolean} Whether its app answers it itself (`source`).
+ */
+function isSourced(collection) {
+	return Boolean(collection?.source?.app)
+}
+
+/**
+ * The outcome of a run that could not start.
+ *
+ * @return {{redirect: null, messageKey: string}} The outcome.
+ */
+function refusedOutcome() {
+	return {
+		redirect: null,
+		messageKey: outcomeKey({ ok: false, status: 0, body: {} }),
+	}
+}
+
+/**
+ * Forward a row action, with its files when it has any.
+ *
+ * @param {object} api The portal api.
+ * @param {object} collection The collection.
+ * @param {string} rowId The row's id.
+ * @param {object} action The row action.
+ * @param {{answers: object, upload: object|null}} sent The answers and the upload.
+ * @return {Promise<object>} The forward's answer.
+ */
+function forwardRow(api, collection, rowId, action, { answers, upload }) {
+	// An action attached to the collection names the app that answers it
+	// (`actionApp`, a record head's "Zet op opgelost"); the server proves the
+	// row through the collection's scope before that app hears of it.
+	const actionApp = typeof action.actionApp === 'string' ? action.actionApp : ''
+	if (upload) {
+		return api.forwardRowAction(
+			collection,
+			rowId,
+			action.id,
+			answers,
+			actionApp,
+			upload,
+		)
+	}
+	return actionApp
+		? api.forwardRowAction(collection, rowId, action.id, answers, actionApp)
+		: api.forwardRowAction(collection, rowId, action.id, answers)
+}
+
+/**
+ * Run a row action of a collection its app answers itself (`source`): the
+ * row is not in a register the portal can prove it against, so the row id
+ * goes to the app under the action's `rowField` and the app proves the row
+ * (keepiq portal-handover). A sensitive action's answer comes back as the
+ * values to reveal, never as a message.
+ *
+ * @param {object} api The portal api (forwardAction).
+ * @param {object} run What to run.
+ * @param {object} run.collection The sourced collection.
+ * @param {string} run.rowId The row's id.
+ * @param {object} run.action The row action.
+ * @param {object} run.answers What the dialog collected.
+ * @return {Promise<object>} The outcome, with `revealed` for a sensitive action that answered.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+ */
+async function sourcedRowAction(api, { collection, rowId, action, answers }) {
+	const result = await api.forwardAction(collection.source.app, action.id, {
+		...answers,
+		[action.rowField]: rowId,
+	})
+	if (action.sensitive === true && result.ok) {
+		const revealed = revealedFields(result.body)
+		if (revealed.length > 0) {
+			return { redirect: null, messageKey: '', revealed }
 		}
 	}
-	const upload = uploadOf(action, files)
-	const result = upload
-		? await api.forwardRowAction(
-				collection,
-				rowId,
-				action.id,
-				answers,
-				'',
-				upload,
-			)
-		: await api.forwardRowAction(collection, rowId, action.id, answers)
 	return rowActionOutcome(result)
 }
 
@@ -482,11 +565,8 @@ function rowActionOutcome(result) {
  * @return {Promise<{redirect: string|null, messageKey: string}>}
  */
 export async function runAction(api, app, action) {
-	if (!api || !app || !action || !action.id) {
-		return {
-			redirect: null,
-			messageKey: outcomeKey({ ok: false, status: 0, body: {} }),
-		}
+	if (![api, app, action?.id].every(Boolean)) {
+		return refusedOutcome()
 	}
 	const result = await api.forwardAction(app, action.id, {})
 	const redirect = redirectTarget(result)

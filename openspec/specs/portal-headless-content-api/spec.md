@@ -21,6 +21,7 @@ website.
 - **GIVEN** a published page at `/contact`
 - **WHEN** it is requested anonymously for that website
 - **THEN** the page is returned with its title, metadata and body
+- @e2e exclude covered by CmsReaderTest::testCachedPagesAndGlossaryAreServedFromTheCache and ContentControllerTest::testAFoundPageIsReturnedUnchanged (phpunit)
 
 #### Scenario: An unpublished page is not served
 
@@ -28,12 +29,14 @@ website.
 - **WHEN** it is requested anonymously
 - **THEN** it is not returned, and the response does not distinguish it from a
   route that does not exist
+- @e2e exclude covered by CmsReaderTest::testADraftIsNeverServedPublicly and ContentControllerTest::testAMissingPageIsTheSameNotFound (phpunit)
 
 #### Scenario: The menu tree preserves order and nesting
 
 - **GIVEN** a menu with ordered two-level items
 - **WHEN** it is read
 - **THEN** the order and nesting are preserved as stored
+- @e2e exclude covered by CmsReaderTest::testMenusAreOrderedAndTruncatedToTwoLevels (phpunit)
 
 ### Requirement: A markdown page MUST be served as markdown
 
@@ -46,6 +49,7 @@ SHALL NOT convert it to HTML.
 - **WHEN** it is read through the API
 - **THEN** the response carries the markdown source, byte-identical to what was
   stored
+- @e2e exclude covered by CmsReaderTest::testAMarkdownPageIsReturnedAsSource (phpunit)
 
 #### Scenario: A grid page returns its widget placements
 
@@ -53,6 +57,7 @@ SHALL NOT convert it to HTML.
 - **WHEN** it is read
 - **THEN** its widget entries are returned in the canonical
   `$defs.widgetEntry` shape
+- @e2e exclude covered by CmsReaderTest::testGridWidgetsAreOrderedByRowThenColumn (phpunit)
 
 ### Requirement: Responses MUST be cached with the audience in the key
 
@@ -65,6 +70,7 @@ published content SHALL be marked publicly cacheable.
 - **GIVEN** one route requested anonymously and authenticated
 - **WHEN** both are served from cache
 - **THEN** each receives its own variant
+- @e2e exclude covered by CmsContentCacheTest::testAnonymousAndAuthenticatedReadsNeverShareAnEntry (phpunit)
 
 #### Scenario: The audience component is load-bearing
 
@@ -72,6 +78,7 @@ published content SHALL be marked publicly cacheable.
 - **WHEN** the separation test runs
 - **THEN** it FAILS — the control that proves the key does the work, observed
   before the key is trusted
+- @e2e exclude covered by CmsReaderTest::testAudienceIsPartOfTheCacheKey and CmsContentCacheTest::testAnonymousAndAuthenticatedReadsNeverShareAnEntry (phpunit)
 
 #### Scenario: Headers permit only the sharing that is safe
 
@@ -79,6 +86,7 @@ published content SHALL be marked publicly cacheable.
 - **WHEN** their headers are inspected
 - **THEN** the first forbids shared caching and the second permits it, each
   stated once with no contradictory second directive
+- @e2e exclude covered by ContentControllerTest::testAnAnonymousResponseIsPubliclyCacheable and ::testAnAuthenticatedResponseIsNeverShared (phpunit)
 
 ### Requirement: A write MUST invalidate the affected cache entries
 
@@ -90,18 +98,21 @@ waiting for expiry.
 - **GIVEN** a cached page
 - **WHEN** the page object is updated
 - **THEN** the next request returns the new content
+- @e2e exclude covered by CmsContentCacheTest::testANotFoundIsCachedAndAWriteMakesTheNewPageVisibleAtOnce (phpunit)
 
 #### Scenario: A menu change invalidates the pages that render it
 
 - **GIVEN** cached pages for a website
 - **WHEN** its menu is updated
 - **THEN** the affected entries are invalidated
+- @e2e exclude covered by CmsContentCacheTest::testAMenuWriteDropsThePageEntriesOfThatPortalOnly (phpunit)
 
 #### Scenario: Invalidation is scoped to the website
 
 - **GIVEN** two websites with cached content
 - **WHEN** one site's page is updated
 - **THEN** the other site's entries are untouched
+- @e2e exclude covered by CmsContentCacheTest::testAMenuWriteDropsThePageEntriesOfThatPortalOnly (phpunit)
 
 ### Requirement: The anonymous read path MUST be throttled
 
@@ -113,12 +124,14 @@ Public content endpoints SHALL be rate-limited per source.
 - **THEN** further requests are refused
 - **AND** the refusal is confirmed by two independent discriminators, because
   an absent success is not by itself evidence that throttling fired
+- @e2e exclude covered by HeadlessConformanceTest::testEveryContentRouteIsPublicAndRateLimited (the AnonRateLimit attribute; Nextcloud core's middleware enforces it) (phpunit)
 
 #### Scenario: A cache hit does not bypass the limit
 
 - **GIVEN** a route already cached
 - **WHEN** requests exceed the rate
 - **THEN** they are still refused — serving from cache is not an exemption
+- @e2e exclude covered by HeadlessConformanceTest::testEveryContentRouteIsPublicAndRateLimited (the limit is declared on the route, ahead of the cache read) (phpunit)
 
 ### Requirement: The API MUST be sufficient for a renderer that is not ours
 
@@ -131,9 +144,11 @@ API. A conformance check SHALL fail when one is not.
 - **WHEN** an external consumer builds from the public API alone
 - **THEN** it reproduces the navigation, pages and glossary
 - **AND** it reaches into no Portaliq internal
+- @e2e exclude covered by HeadlessConformanceTest::testEverythingThePortalReadsOfTheContentApiIsARoutedPath and ::testTheContractRoutesAreAllThere (phpunit)
 
 #### Scenario: A renderer-only capability is reported
 
 - **GIVEN** a capability present in the built-in portal and absent from the API
 - **WHEN** the conformance check runs
 - **THEN** it fails, naming the capability
+- @e2e exclude covered by HeadlessConformanceTest::testEverythingThePortalReadsOfTheContentApiIsARoutedPath (phpunit)

@@ -158,6 +158,27 @@ class ContributionControllerRefusalsTest extends TestCase {
 	}//end testMarkUnreadRefusalsAndAFailingWrite()
 
 	/**
+	 * Archiving needs a session and a resolvable scope; neither refusal writes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testArchiveNeedsASessionAndAResolvableScope(): void {
+		$aggregate = $this->aggregate(collections: [self::INBOX + ['messageFields' => ['archived' => 'archived']]]);
+		$route     = ['register' => 'portaliq', 'schema' => 'notice'];
+		$writer    = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->never())->method('updateObject');
+
+		$anonymous = $this->controller(aggregate: $aggregate, subject: null, params: $route)->archiveMessage('m-1');
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+
+		$unscoped = $this->controller(aggregate: $aggregate, params: $route, with: ['reader' => $this->readerResolving(null), 'writer' => $writer])->unarchiveMessage('m-1');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $unscoped->getStatus());
+		$this->assertSame(['error' => 'not_found'], $unscoped->getData());
+	}//end testArchiveNeedsASessionAndAResolvableScope()
+
+	/**
 	 * Deleting needs a resolvable scope, and a throwing delete is logged and answered 500.
 	 *
 	 * @return void

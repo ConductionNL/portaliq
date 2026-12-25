@@ -25,10 +25,13 @@
 			class="utrecht-checkbox utrecht-checkbox--html-input"
 			:checked="modelValue === 'true'"
 			:disabled="config.disabled === true"
+			:aria-labelledby="`${id}-label`"
 			:aria-required="ariaRequired"
 			:aria-invalid="error !== '' ? 'true' : undefined"
 			:aria-describedby="describedBy"
-			@change="$emit('update:modelValue', $event.target.checked ? 'true' : '')" />
+			@change="
+				$emit('update:modelValue', $event.target.checked ? 'true' : '')
+			" />
 		<FileUpload
 			v-else-if="input === 'file'"
 			:id="id"

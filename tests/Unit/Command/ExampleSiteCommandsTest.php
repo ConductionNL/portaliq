@@ -78,6 +78,16 @@ class ExampleSiteCommandsTest extends TestCase {
 		$this->assertStringContainsString('Written but not kept: portal zuiddrecht: headerSearch.label', $text);
 		$this->assertStringContainsString('The theme app does not offer the set "zuiddrecht"', $text);
 		$this->assertStringContainsString('occ maintenance:repair', $text);
+		$this->assertStringNotContainsString('OpenRegister refused', $text);
+
+		// With OpenRegister's reason in the report, the reason is printed too.
+		$report['refusal'] = 'create portal: Validation failed';
+		$installer = $this->createMock(ExampleSiteInstaller::class);
+		$installer->method('install')->willReturn($report);
+		$output = new BufferedOutput();
+		$code = (new ExampleSiteInstall(new ExampleSiteCatalogue(), $installer))->run(new ArrayInput(['site' => 'zuiddrecht']), $output);
+		$this->assertSame(2, $code);
+		$this->assertStringContainsString('OpenRegister refused: create portal: Validation failed', $output->fetch());
 	}//end testInstallExitsTwoWhenSomethingDidNotArrive()
 
 	/**
@@ -93,7 +103,7 @@ class ExampleSiteCommandsTest extends TestCase {
 		$output = new BufferedOutput();
 		$command = new ExampleSiteInstall(new ExampleSiteCatalogue(), $installer);
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'nergens']), $output));
-		$this->assertStringContainsString('Sites you can install: mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
+		$this->assertStringContainsString('Sites you can install: mijn-commonground, mijn-conduction, mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
 
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'zuiddrecht']), $output));
 		$text = $output->fetch();
@@ -151,7 +161,7 @@ class ExampleSiteCommandsTest extends TestCase {
 		$this->assertStringContainsString('OpenRegister is not available, so nothing was deleted', $output->fetch());
 
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'nergens']), $output));
-		$this->assertStringContainsString('Sites this app ships: mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
+		$this->assertStringContainsString('Sites this app ships: mijn-commonground, mijn-conduction, mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
 	}//end testRemoveReportsWhatWasDeleted()
 
 	/**

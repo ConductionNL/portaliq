@@ -51,16 +51,6 @@ class SchoolBlockKeys {
 	private const MAX_TEXT = 60;
 
 	/**
-	 * The most segments one bar shows.
-	 */
-	private const MAX_SEGMENTS = 5;
-
-	/**
-	 * The tones a segment may have.
-	 */
-	private const TONES = ['positive', 'waiting', 'warning'];
-
-	/**
 	 * A tasks block's highlight keys.
 	 *
 	 * @param array<string, mixed> $block      The declared block.
@@ -133,17 +123,7 @@ class SchoolBlockKeys {
 			$out['textFields'] = $text;
 		}
 
-		$formats = [];
-		foreach ((array)($block['subtitleFormats'] ?? []) as $field => $format) {
-			if (in_array($field, $subtitleFields, true) === true
-				&& is_string($format) === true
-				&& str_contains($format, '{value}') === true
-				&& mb_strlen($format) <= self::MAX_TEXT
-			) {
-				$formats[$field] = $format;
-			}
-		}
-
+		$formats = $this->subtitleFormats(declared: ($block['subtitleFormats'] ?? []), subtitleFields: $subtitleFields);
 		if ($formats !== []) {
 			$out['subtitleFormats'] = $formats;
 		}
@@ -160,6 +140,30 @@ class SchoolBlockKeys {
 
 		return $out;
 	}//end datedRowKeys()
+
+	/**
+	 * The subtitle formats of the block's subtitle fields: text with a
+	 * `{value}` placeholder, at most {@see self::MAX_TEXT} characters.
+	 *
+	 * @param mixed             $declared       The block's `subtitleFormats`.
+	 * @param array<int, mixed> $subtitleFields The kept subtitle fields.
+	 *
+	 * @return array<string, string> The formats by field.
+	 */
+	private function subtitleFormats(mixed $declared, array $subtitleFields): array {
+		$formats = [];
+		foreach ((array) $declared as $field => $format) {
+			if (in_array($field, $subtitleFields, true) === true
+				&& is_string($format) === true
+				&& str_contains($format, '{value}') === true
+				&& mb_strlen($format) <= self::MAX_TEXT
+			) {
+				$formats[$field] = $format;
+			}
+		}
+
+		return $formats;
+	}//end subtitleFormats()
 
 	/**
 	 * A dated rows block's `undatedWhen`: a projected `field` and the values
@@ -206,54 +210,8 @@ class SchoolBlockKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function segmentedKeys(array $block): array {
-		if (($block['display'] ?? null) !== 'segmented') {
-			return [];
-		}
-
-		$segments = $this->segments(declared: ($block['segments'] ?? null));
-		if ($segments === []) {
-			return [];
-		}
-
-		$out = ['display' => 'segmented', 'segments' => array_slice($segments, 0, self::MAX_SEGMENTS)];
-		if ($this->isName(value: ($block['totalField'] ?? null)) === true) {
-			$out['totalField'] = $block['totalField'];
-		}
-
-		$target = ($block['target'] ?? null);
-		if ((is_int($target) === true || is_float($target) === true) && $target > 0) {
-			$out['target'] = $target;
-		}
-
-		return $out + $this->texts(block: $block, keys: ['unit']);
+		return (new SegmentedBlockKeys())->keys(block: $block);
 	}//end segmentedKeys()
-
-	/**
-	 * The well-formed segments, each `{field, label, tone}`.
-	 *
-	 * @param mixed $declared The declared segments.
-	 *
-	 * @return array<int, array{field: string, label: string, tone: string}>
-	 */
-	private function segments(mixed $declared): array {
-		$segments = [];
-		foreach ((array)$declared as $segment) {
-			if (is_array($segment) === false || $this->isName(value: ($segment['field'] ?? null)) === false
-				|| $this->isName(value: ($segment['label'] ?? null)) === false
-			) {
-				continue;
-			}
-
-			$tone = 'positive';
-			if (in_array(($segment['tone'] ?? null), self::TONES, true) === true) {
-				$tone = $segment['tone'];
-			}
-
-			$segments[] = ['field' => $segment['field'], 'label' => trim($segment['label']), 'tone' => $tone];
-		}
-
-		return $segments;
-	}//end segments()
 
 	/**
 	 * A calendar block's display.
@@ -317,17 +275,6 @@ class SchoolBlockKeys {
 
 		return $out;
 	}//end texts()
-
-	/**
-	 * Whether a value is a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private function isName(mixed $value): bool {
-		return is_string($value) === true && trim($value) !== '';
-	}//end isName()
 
 	/**
 	 * Whether a field is one the collection projects.

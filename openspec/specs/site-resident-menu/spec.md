@@ -14,12 +14,14 @@ The site's resident menu MUST put every contributed page that declares a `group`
 - AND dossiq's "Mijn uren" declares no group
 - WHEN a signed-in resident opens a `/mijn` page
 - THEN the menu shows "Mijn zaken en verzoeken" with both items, then "Dossiq" with "Mijn uren"
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'pages with the same group share one heading across apps, in the order they first appear' (node)
 
 #### Scenario: Two items of one name are told apart
 - GIVEN dossiq contributes "Mijn afspraken" in the group "Mijn zaken en verzoeken"
 - AND the portal has its own "Mijn afspraken" under "Uw gegevens"
 - WHEN the menu renders
 - THEN dossiq's item reads "Mijn afspraken (Dossiq)" and the portal's keeps its name
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'two items of one name in a shared group are told apart by their app' (node)
 
 ### Requirement: The blue bar must carry the website's pages only (REQ-SRM-001)
 
@@ -111,17 +113,18 @@ items out of the resident menu and drop a group that is then empty. `overview` M
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
+@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
 
 #### Scenario: Mijn Zuidwaard keeps the board's menu
-@e2e exclude PHPUnit PortalResidentMenuTest::testTheLimitsHold; the live menu checked on Mijn Zuidwaard
 - GIVEN mijn-zuidwaard's layout Overzicht, Mijn project, Afspraken, Facturen, Berichten, Mijn gegevens and a `leaveOut` of 28 names, among them shillinq's quotes, orders, contracts and payment pages and pipelinq's customer card and bookings
 - WHEN Wilma Brands opens her own area
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
+@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before
@@ -137,6 +140,7 @@ that row chosen, with the row's `records.subtitleFields` joined by " · " as a s
 - GIVEN a page "Mijn kind" in group "Mijn kinderen", per record of the children, subtitle fields cohort and teacher
 - WHEN the menu renders for Vera (Groep 7, Meester Daan) and Sami (Groep 4)
 - THEN "Mijn kinderen" holds "Vera" with "Groep 7 · Meester Daan" and "Sami" with "Groep 4"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a per-record page in a group lists each row as an item with its subtitle' (node)
 
 ### Requirement: A menu entry may show the count of a collection
 
@@ -149,11 +153,13 @@ button MUST show the total of all counts.
 - GIVEN a page "Oudergesprekken" with a badge on a collection holding one row
 - WHEN the menu renders
 - THEN the entry shows "1" and reads "1 te plannen"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a page counts the rows of the collection its badge names, once they are known' (node)
 
 #### Scenario: Rows not known yet
 - GIVEN the badge collection has not loaded
 - WHEN the menu renders
 - THEN the entry shows no count
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'a page counts the rows of the collection its badge names, once they are known' (node)
 
 ### Requirement: The menu may open with whom the resident acts for
 
@@ -165,6 +171,7 @@ name. Otherwise it MUST show no card.
 - GIVEN a portal with card label "U regelt het voor" and a session for Jansen Installatietechniek BV
 - WHEN the menu renders
 - THEN it opens with "U regelt het voor" and "Jansen Installatietechniek BV"
+- @e2e exclude covered by tests/resident-menu-badges.spec.mjs 'the menu renders sublines, the organisation card and the total on the phone button' (node)
 
 ### Requirement: A portal may lay out the resident menu and its cases page
 A portal MAY declare `residentMenu.groups`: an ordered list of groups, each a `title` and its
@@ -186,10 +193,10 @@ they were.
 - AND Toegang tot zaken MUST follow in the site's own Mijn zaken en verzoeken group
 
 #### Scenario: Mijn zaken as rows
-@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs renders the page
 - GIVEN a portal with `myCases.display: rows` and a contribution whose cases collection names a due field
 - WHEN Mijn zaken renders
 - THEN each case MUST be a row with "Uiterlijk klaar op" and the day in words
+- @e2e exclude covered by tests/zuiddrecht-resident-boards.spec.mjs 'Mijn zaken as rows when the portal says so, folder cards otherwise' (node)
 
 ### Requirement: A group title may name itself in each language of the site
 A group in `residentMenu.groups` MAY declare `titles`: its heading in another language of the
@@ -221,11 +228,12 @@ before.
 - AND the overview has no menu column beside it
 
 #### Scenario: Signed out
+@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs
 - GIVEN the same portal
 - WHEN a visitor who is not signed in opens the start page
 - THEN the header shows no resident items
 
-#### Scenario: Nothing declared
+#### Scenario: Nothing declared keeps the resident menu beside the content
 - GIVEN a portal without `residentMenu.inHeader`
 - WHEN a signed-in resident opens `/mijn`
 - THEN the bar shows the website's pages and the resident menu stands beside the content
@@ -265,11 +273,13 @@ route. A link to another site, a protocol-relative link or a link without a name
 - GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`
 - WHEN the portal record is projected for the site
 - THEN the group holds no item for it
+- @e2e exclude covered by PortalResidentMenuTest::testAGroupMayHoldAPlainLink (phpunit)
 
 #### Scenario: a link reads its name in the page language
 - GIVEN `{name: "Wijziging doorgeven", names: {en: "Report a change"}, link: "/verhuizing-doorgeven"}`
 - WHEN the page language is `en-GB`
 - THEN the item is named "Report a change"
+- @e2e exclude covered by tests/resident-menu-link-items.spec.mjs 'a link item reads its name in the page language' (node)
 
 ### Requirement: The resident menu in the header marks the list a record was opened from
 When a portal draws the resident menu in the header bar, the bar SHALL mark the same item the side menu would: on a
@@ -279,3 +289,4 @@ case opened from "Mijn zaken" that is the "Mijn zaken" item. A portal without `i
 - GIVEN mijn-kvk with `residentMenu.inHeader: true` and a "Mijn zaken" group holding `cases`
 - WHEN Fenna opens a case from Mijn zaken (route `/mijn/dossiq/mijnZaken/<id>`)
 - THEN the "Mijn zaken" tab carries `aria-current="page"`
+- @e2e exclude covered by tests/site-resident-menu.spec.mjs 'on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of its own item stays its own' (node)

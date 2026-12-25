@@ -23,7 +23,7 @@ export function refusalKind(error) {
 		return 'conflict'
 	}
 	const status = error?.response?.status
-	if (status === 401 || status === 403) {
+	if ([401, 403].includes(status)) {
 		return 'forbidden'
 	}
 	if (!error?.response && error?.message) {

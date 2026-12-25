@@ -705,9 +705,9 @@ class PortalManifestNormaliserTest extends TestCase {
 		$out = $this->normaliser()->normalise(
 			[
 				'collections' => [
-					['id' => 'a', 'schema' => 's', 'filesDownload' => true],
+					['id' => 'a', 'schema' => 's', 'filesDownload' => true, 'filesShared' => true],
 					['id' => 'b', 'schema' => 's', 'filesDownload' => 'true'],
-					['id' => 'c', 'schema' => 's', 'filesDownload' => 1],
+					['id' => 'c', 'schema' => 's', 'filesDownload' => 1, 'filesShared' => 1],
 					['id' => 'd', 'schema' => 's'],
 				],
 				'actions' => [],
@@ -719,6 +719,9 @@ class PortalManifestNormaliserTest extends TestCase {
 		$this->assertTrue($out['collections'][1]['filesDownload']);
 		$this->assertFalse($out['collections'][2]['filesDownload']);
 		$this->assertArrayNotHasKey('filesDownload', $out['collections'][3]);
+		// filesShared narrows a download the same fail-closed way.
+		$this->assertTrue($out['collections'][0]['filesShared']);
+		$this->assertFalse($out['collections'][2]['filesShared']);
 
 	}//end testFilesDownloadIsCoercedToAStrictBoolean()
 

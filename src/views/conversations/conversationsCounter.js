@@ -38,7 +38,11 @@ export function bindConversationsCounter(manifest) {
 			return item
 		}
 		const entry = { ...item }
-		Object.defineProperty(entry, 'count', { get: () => unread.value, enumerable: true, configurable: true })
+		Object.defineProperty(entry, 'count', {
+			get: () => unread.value,
+			enumerable: true,
+			configurable: true,
+		})
 		return entry
 	})
 }

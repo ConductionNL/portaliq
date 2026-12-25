@@ -115,10 +115,14 @@
 									|| entry.action.id
 								}}</span>
 								<span
-									v-if="entry.action.summary || entry.action.description"
+									v-if="
+										entry.action.summary
+										|| entry.action.description
+									"
 									class="pq-theme__sub"
 									>{{
-										entry.action.summary || entry.action.description
+										entry.action.summary
+										|| entry.action.description
 									}}</span
 								>
 							</span>
@@ -147,10 +151,14 @@
 									|| entry.action.id
 								}}</span>
 								<span
-									v-if="entry.action.summary || entry.action.description"
+									v-if="
+										entry.action.summary
+										|| entry.action.description
+									"
 									class="pq-theme__sub"
 									>{{
-										entry.action.summary || entry.action.description
+										entry.action.summary
+										|| entry.action.description
 									}}</span
 								>
 							</span>
@@ -173,7 +181,9 @@
 								|| entry.action.id
 							}}</strong>
 							<span
-								v-if="entry.action.summary || entry.action.description"
+								v-if="
+									entry.action.summary || entry.action.description
+								"
 								class="pq-theme__sub"
 								>{{
 									entry.action.summary || entry.action.description
@@ -377,7 +387,8 @@ import {
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
-import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { keepTaskToOpen, sessionStore } from '../inbox/inbox.js'
 import { dayInYear, longDate, readerLocale } from './format.js'
 import {
@@ -521,7 +532,11 @@ export default {
 			const today = new Date(`${this.day}T12:00:00`)
 			// The portal tasks on the theme's running cases first, then what
 			// the apps ask in their tagged collections, soonest day first.
-			const portal = themePortalTasks(this.portalTasks, this.cases, mijnTranslator(this.t, this.locale)).map((task) => ({
+			const portal = themePortalTasks(
+				this.portalTasks,
+				this.cases,
+				mijnTranslator(this.t, this.locale),
+			).map((task) => ({
 				...task,
 				raw: task.due,
 				due: dayInYear(task.due, reading, today),
@@ -557,18 +572,21 @@ export default {
 				today: this.day ? new Date(`${this.day}T12:00:00`) : new Date(),
 			}
 			return this.gathered.cases.flatMap((entry) =>
-				themeCaseViews(
-					this.rows[this.keyOf(entry)],
-					entry.collection,
-					{
-						...reading,
-						yourTurn: themeYourTurn(entry, this.contributions?.contributions),
-						steps: this.steps,
-					},
-				).map((item, index) => ({
+				themeCaseViews(this.rows[this.keyOf(entry)], entry.collection, {
+					...reading,
+					yourTurn: themeYourTurn(
+						entry,
+						this.contributions?.contributions,
+					),
+					steps: this.steps,
+				}).map((item, index) => ({
 					...item,
 					key: `${this.keyOf(entry)}:${item.id || index}`,
-					route: recordRoute(entry, item.id, this.contributions?.contributions),
+					route: recordRoute(
+						entry,
+						item.id,
+						this.contributions?.contributions,
+					),
 				})),
 			)
 		},
@@ -685,9 +703,11 @@ export default {
 			const rows = {}
 			// The resident's portal tasks, only when the theme has cases they
 			// can belong to; a failed read lists none.
-			const portalTasks = this.gathered.cases.length > 0 && typeof this.api.fetchTasks === 'function'
-				? this.api.fetchTasks().catch(() => null)
-				: Promise.resolve(null)
+			const portalTasks =
+				this.gathered.cases.length > 0
+				&& typeof this.api.fetchTasks === 'function'
+					? this.api.fetchTasks().catch(() => null)
+					: Promise.resolve(null)
 			const [page] = await Promise.all([
 				portalTasks,
 				...wanted.map(async (entry) => {
@@ -697,12 +717,18 @@ export default {
 					rows[this.keyOf(entry)] = Array.isArray(answer) ? answer : []
 				}),
 			])
-			this.portalTasks = Array.isArray(page?.results) && page.failed !== true ? page.results : []
+			this.portalTasks =
+				Array.isArray(page?.results) && page.failed !== true
+					? page.results
+					: []
 			this.rows = rows
 			this.loading = false
 			this.steps = await themeCaseSteps(
 				this.api,
-				this.gathered.cases.map((entry) => ({ collection: entry.collection, rows: rows[this.keyOf(entry)] })),
+				this.gathered.cases.map((entry) => ({
+					collection: entry.collection,
+					rows: rows[this.keyOf(entry)],
+				})),
 			)
 		},
 
@@ -712,7 +738,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		routeOfAction(entry) {
-			return actionRoute(entry, this.contributions?.contributions || this.contributions)
+			return actionRoute(
+				entry,
+				this.contributions?.contributions || this.contributions,
+			)
 		},
 
 		/**
@@ -724,8 +753,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		heldOffer(entry) {
-			const target = offerTarget(entry, this.products, this.contributions?.contributions || this.contributions)
-			if (!target || !this.shownProducts(target.product).some((item) => item.view.id === target.id)) {
+			const target = offerTarget(
+				entry,
+				this.products,
+				this.contributions?.contributions || this.contributions,
+			)
+			if (
+				!target
+				|| !this.shownProducts(target.product).some(
+					(item) => item.view.id === target.id,
+				)
+			) {
 				return null
 			}
 			return { id: target.id, action: entry.action, row: target.row }
@@ -828,7 +866,11 @@ export default {
 					row,
 					view,
 					actions: rowActions(row, product, this.gathered.actions),
-					route: recordRoute(product, view.id, this.contributions?.contributions),
+					route: recordRoute(
+						product,
+						view.id,
+						this.contributions?.contributions,
+					),
 				}
 			})
 		},

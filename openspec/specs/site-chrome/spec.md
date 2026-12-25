@@ -19,18 +19,22 @@ portal that declares neither MUST keep its header markup unchanged.
 - GIVEN a portal with `headerSearch.enabled` and `accountLabel` "Mijn academie"
 - WHEN a visitor opens any page signed out
 - THEN the header shows a search box named "Zoek een cursus" and one button "Mijn academie"
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'the header search is off until a portal switches it on, and opens an in-site page' (node)
 
 #### Scenario: Signed in
 - GIVEN the same portal and a session for Linda Jansen of Jansen Installatietechniek
 - WHEN the header renders
 - THEN it shows "LJ", "Linda Jansen", "Jansen Installatietechniek" and a sign-out control, and no account button
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'the person chip shows the name, its initials and the organisation, never a reference' (node)
 
 #### Scenario: Nothing declared
+@e2e exclude Markup compared in node: tests/site-shell-blocks.spec.mjs (baseline header)
 - GIVEN a portal without `headerSearch` and `accountLabel`
 - WHEN the header renders
 - THEN its markup equals the header before this change
 
 #### Scenario: The content API serves the header keys
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
 - GIVEN a portal record with `headerSearch` and `accountLabel`
 - WHEN `/api/content/site` is read
 - THEN `headerSearch` has `enabled` true only for a boolean true, and a route that is not an in-site path reads `/zoeken`
@@ -65,6 +69,7 @@ other footer MUST keep its order.
 - GIVEN a portal whose footer has a button and a contact column
 - WHEN the footer renders
 - THEN the brand column comes first, the contact column second, the menus after them
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'a designed footer reads brand, contact, menus; any other footer keeps the menus first' (node)
 
 #### Scenario: An existing footer
 - GIVEN a footer without a button or contact column
@@ -83,6 +88,7 @@ A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.bran
 #### Scenario: Any other footer
 - GIVEN a portal that sets neither key
 - THEN its footer keeps the brand ground and the brand column, and the content API serves the footer without `ground` and `brandColumn`
+- @e2e exclude covered by PortalShellTest::testAFooterServesItsLightGroundAndAHiddenBrandColumn (phpunit)
 
 ### Requirement: A portal may hang its logo on a band in the primary colour
 
@@ -101,6 +107,7 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
 - WHEN the example resident opens an English page signed in
 - THEN the masthead reads "MijnOverheid" in bold over "example", and a portal without a subtitle keeps its name on one line
+- @e2e exclude covered by tests/header-emblem.spec.mjs 'a subtitle sets the masthead name over it on two lines' (node)
 
 ### Requirement: The sign-in page must offer each way in as a card for its role
 
@@ -114,6 +121,7 @@ the plain list of buttons.
 - GIVEN a portal with modes `nextcloud` and `digid`, each with a card
 - WHEN a visitor opens `/mijn` signed out
 - THEN two cards show, "Ik ben leerling" first with the primary button
+- @e2e exclude covered by tests/site-chrome.spec.mjs 'a sign-in route carries the card the portal wrote, and its button text' (node)
 
 #### Scenario: Only modes
 @e2e exclude Source contract in tests/site-chrome.spec.mjs; tests/site-auth.spec.mjs keeps the plain routes
@@ -121,10 +129,17 @@ the plain list of buttons.
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page shows "Welkom" and one button per way in, as before
 
+#### Scenario: An eyebrow over the heading
+- GIVEN a portal whose `signInPage` writes `eyebrow` "platform.commonground.nu"
+- WHEN a visitor opens `/mijn` signed out
+- THEN the label shows over the heading, inside the sign-in card, in the set's eyebrow face and colour
+- AND a portal that writes no eyebrow shows no label
+
 #### Scenario: The content API drops what cannot be offered
 - GIVEN cards for `public` and for a mode with no text
 - WHEN `/api/content/site` is read
 - THEN neither card is served
+- @e2e exclude covered by PortalSignInTextTest::testACardForPublicOrWithoutTextIsNotServed (phpunit)
 
 ### Requirement: The sign-in page may speak each language of the site
 
@@ -140,11 +155,13 @@ site's own.
 - GIVEN MijnOverheid (voorbeeld) with an `en` translation of its DigiD card and page text
 - WHEN a visitor opens `/mijn` signed out with the page in English
 - THEN the page reads "Log in to MijnOverheid (example)" and the button "Log in with DigiD"
+- @e2e exclude covered by tests/sign-in-page-languages.spec.mjs 'an English page reads the English cards and page text' and 'the DigiD route takes the English button' (node)
 
 #### Scenario: A part left out
 - GIVEN a translation with only a card title and a staff-line label
 - WHEN `/api/content/site` is read
 - THEN that language keeps the site's own intro, card button and staff link
+- @e2e exclude covered by PortalSignInTextTest::testATranslationThatLeavesPartsOutKeepsTheSitesOwn (phpunit)
 
 ### Requirement: The portal may show a status page after a sign-in link is asked for
 
@@ -161,6 +178,7 @@ e-mail address" and any navigation MUST leave the page. A portal that writes no 
 one sentence under the form.
 
 #### Scenario: Mijn Zuidwaard after "Stuur mij een inloglink"
+@e2e exclude Node tests/email-link-sent.spec.mjs; board zuidwaard/PtSignIn
 - GIVEN Mijn Zuidwaard with the e-mail link switched on
 - WHEN a visitor types w.brands@voorbeeld.nl on the start page and asks for a link at 09:41
 - THEN the page reads "Kijk in je mail" with three steps and "Geen mail?", the card "Inloglink gestuurd"
@@ -172,6 +190,7 @@ one sentence under the form.
 - GIVEN a portal whose `linkSent` has no heading or no card title
 - WHEN `/api/content/site` is read
 - THEN it carries no `linkSent`, and the form keeps its one sentence
+- @e2e exclude covered by PortalLinkSentTextTest::testWithoutAHeadingOrACardTitleThereIsNoPage (phpunit)
 
 ### Requirement: The footer may speak each language of the site
 
@@ -182,15 +201,17 @@ like the site's own: a part the translation leaves out keeps the site's own, a b
 address keeps the site's address, and a key that is not a language code is dropped. A page in that
 language (or its base language) MUST show that footer; any other language keeps the site's own.
 
-#### Scenario: An English page
+#### Scenario: An English page footer
 - GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
 - WHEN a visitor opens the site with the page in English
 - THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."
+- @e2e exclude covered by tests/footer-languages.spec.mjs 'an English page reads the English footer' (node)
 
 #### Scenario: A button label translated
 - GIVEN a footer button `Contact` to `/contact` and an `en` button label only
 - WHEN `/api/content/site` is read
 - THEN the English footer's button reads "Contact us" and leads to `/contact`
+- @e2e exclude covered by PortalShellTest::testATranslatedFooterButtonKeepsTheSitesAddress (phpunit)
 
 ### Requirement: A portal may word the site's own strings
 
@@ -207,11 +228,13 @@ portal's words for the page language (the full code, else its base language), fi
 - WHEN Wilma signs in without an e-mail address on her account
 - THEN the prompt reads "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
 - AND on Zuiddrecht, which writes no `texts`, it still reads "Dan laten we u weten als er iets verandert." (board MyOverview)
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'a je-portal words the e-mail prompt with je, a u-portal keeps u' (node)
 
 #### Scenario: Only text is served
 - GIVEN `texts` with a key `dutch`, a number as a value and an empty value
 - WHEN `/api/content/site` is read
 - THEN none of them is served
+- @e2e exclude covered by PortalTextsTest::testOnlyTextUnderALanguageCodeIsServed (phpunit)
 
 ### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
 
@@ -228,6 +251,7 @@ The site SHALL mark with `translate="no"` the resident's name, the represented p
 #### Scenario: A personal field of a contribution
 - **WHEN** a contribution marks the field `kenteken` as `personal: true`
 - **THEN** the case page shows its value marked `translate="no"`
+- @e2e exclude covered by tests/no-translate.spec.mjs 'the case page marks a field the contribution marked personal, and not the others' (node)
 
 ### Requirement: The not-found page offers a way on (REQ-SCN-004)
 
@@ -236,14 +260,17 @@ A route that does not exist or is not published SHALL render "Pagina niet gevond
 #### Scenario: A mistyped address
 - **WHEN** a visitor opens `/parkeren-vergunning`, which does not exist
 - **THEN** the page shows the search box and links to De homepage, Mijn Zuiddrecht and Contact
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'a mistyped address: search and links to the homepage, the resident area and contact' (node)
 
 #### Scenario: A portal without a contact page
 - **WHEN** the portal has no `/contact` route
 - **THEN** the not-found page shows no Contact link and no report sentence
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'a portal without a contact page shows no contact link and no report sentence' (node)
 
 #### Scenario: Draft and missing look the same
 - **WHEN** a visitor opens an unpublished page and a route that never existed
 - **THEN** both answers are identical
+- @e2e exclude covered by tests/not-found-page.spec.mjs 'draft and missing look the same: the page takes no word that says which' (node)
 
 ### Requirement: A portal's own words reach what an app writes on its pages (REQ-PTX-002)
 
@@ -259,6 +286,7 @@ The contribution itself MUST NOT be changed.
 - WHEN Fenna reads her overview in Dutch
 - THEN the headings read "Wat je nog moet doen" and "Lopende zaken van je bedrijf"
 - AND in English, where the portal names no such text, the app's own words stay
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'the own area's strings follow the portal's words too, and a je-portal writes no u' (node)
 
 ### Requirement: a language a site module does not carry reads English (REQ-SFG-001)
 
@@ -342,3 +370,79 @@ The footer MUST read `--nldesign-website-footer-name-size` for the portal name u
 - GIVEN the zuiddrecht set
 - WHEN a resident opens the portal
 - THEN the footer renders as before
+
+### Requirement: A portal may draw its footer as one light row
+
+A portal whose `footer.layout` is `bar` MUST render its footer as one light row: the logo, the
+links of every footer menu in order followed by each legal link whose address no menu carries, and
+the colophon (or the portal's title when it has none). Each link appears once. The layout MUST be
+the same in every language. Any other value, or none, MUST keep the column footer.
+
+#### Scenario: Mijn Conduction draws board conduction/PtFooter
+
+- GIVEN the portal mijn-conduction with `footer.layout` `bar` and a footer menu Support, Documentatie, Privacy, Voorwaarden
+- WHEN a visitor opens any page in Dutch or English
+- THEN the footer is one row with the logo, those four links in a line and the colophon "Conduction B.V. · KVK 76741850 · Amsterdam"
+- @e2e exclude covered by tests/footer-look.spec.mjs 'the client portal of Conduction draws board conduction/PtFooter as one row' (node)
+
+#### Scenario: An unknown layout keeps the columns
+
+- GIVEN a portal with `footer.layout` `stack`
+- WHEN the content API serves the footer
+- THEN it carries no `layout`, and the site draws the column footer
+- @e2e exclude covered by PortalShellTest::testAFooterServesItsBarLayout (phpunit)
+
+### Requirement: A designed header names the signed-in organisation
+
+A portal whose `headerTools.organisation` is a route MUST draw, while a session that names an
+organisation is signed in, a chip left of the languages with a building, the organisation's name
+and a chevron (board commonground/PtHeader). The chip MUST open that route, and its accessible name
+MUST start with the visible name. Without a route, without a session or without an organisation
+name, the header MUST draw no chip.
+
+#### Scenario: A client of Mijn commonground.nu sees its organisation
+
+- GIVEN the portal mijn-commonground with `headerTools.organisation` `/mijn/details`
+- AND a session whose organisation name is "Gemeente Voorbeeld"
+- WHEN the client opens any signed-in page
+- THEN the header shows "Gemeente Voorbeeld" with a building left of NL/EN
+- AND the chip opens /mijn/details
+
+#### Scenario: Signed out, there is no chip
+
+- GIVEN the same portal
+- WHEN a visitor opens the sign-in page
+- THEN the header shows no organisation chip
+
+### Requirement: A portal may list its languages in the account menu
+
+A portal whose `headerTools.languagesInMenu` is true and whose `headerTools.accountMenu` is on MUST,
+for a signed-in person, leave the language switch out of the header and list each language the
+page is not in as a link in the account menu, named in its own language and marked with its
+`lang`. A signed-out visitor MUST keep the switch in the header. Board conduction/PtHeader draws
+no language switch beside the bell and the person.
+
+#### Scenario: Mijn Conduction keeps English in the person's menu
+
+- GIVEN the portal mijn-conduction in Dutch and English with languagesInMenu and the account menu
+- WHEN Fatima, signed in, opens a page in Dutch
+- THEN the header draws no language switch
+- AND the account menu lists "English" before signing out
+- AND the sign-in page still draws the switch in the header
+- @e2e exclude needs a signed-in portal session; measured by compdiff (workspace-demo conduction-PtTickets), pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
+### Requirement: A portal may add its own entries to the account menu
+
+A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per
+language) MUST show each entry with a route and a word in the account menu, before the own area and
+signing out, in the page's language. An entry without a route or a word MUST be left out. A section
+the menu carries this way MAY be left out of the resident menu with `residentMenu.leaveOut`; its
+route stays.
+
+#### Scenario: Mijn commonground.nu keeps "Je gegevens" in the person's menu
+
+- GIVEN the portal mijn-commonground with menu entries Je gegevens (/mijn/details) and Je account (/mijn/account), and details and account left out of the resident menu
+- WHEN a client opens the account menu
+- THEN it lists "Je gegevens" and "Je account" before signing out
+- AND the tab row carries no "Je gegevens" tab
+- @e2e exclude covered by tests/header-tools-actions.spec.mjs 'mijn-commonground moves its details from the tabs into the account menu' (node)

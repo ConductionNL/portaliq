@@ -233,6 +233,15 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// public-faq-and-product-finder: the FAQ's group spacing and the
 		// finder's chips, layout and result panel; layout and tokens only.
 		'nlFaqList',
+		// board conduction/PtTeam: the notice switches; Utrecht ships no
+		// switch CSS. Layout and tokens only.
+		'nlOwnNotices',
+		// board conduction/PtTeam: the own account card, a composition of a
+		// hexagon avatar, a heading and a read-only field; layout and tokens only.
+		'nlOwnAccount',
+		// board conduction/PtHome: the team rows, initials in a round mark;
+		// layout and tokens only.
+		'nlOwnPeople',
 		'nlProductFinder',
 		// home-and-theme-landing-pages: a card grid, a count grid and the
 		// subject page's picture; layout and tokens only.
@@ -262,6 +271,32 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// link's text, which Utrecht's link does not draw; the plain link keeps
 		// the Utrecht CSS. Layout and currentcolor only.
 		'nlLink',
+		// client-environment-status task 2 (REQ-CES-006): storage and users in use
+		// against the contract, each with a share bar, which no Utrecht component
+		// draws. Layout and theme tokens only.
+		'nlOwnUsage',
+		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
+		// role badge; layout and theme tokens only.
+		'nlOwnTeam',
+		// client-environment-status task 8 (REQ-CES-013): the overview's tiles
+		// as a grid of bordered links with a number; layout and theme tokens only.
+		'nlOwnTiles',
+		// client-environment-status task 2 (REQ-CES-005): the installed apps as
+		// rows with a state badge, which no Utrecht component draws; layout and
+		// theme tokens only.
+		'nlOwnApps',
+		// own-facts-head-link: the heading with one link beside it (board
+		// commonground/PtStart "Contract en facturen"), a row Utrecht's heading
+		// does not draw; layout only.
+		'nlOwnFacts',
+		// client-environment-status task 2 (REQ-CES-008): the back-up runs as rows
+		// with a result badge and the restore test apart; layout and theme tokens only.
+		'nlOwnBackups',
+		// maintenance-card (board commonground/PtStart "Volgende update"): the
+		// next window as a dark card with buttons, which no Utrecht component
+		// draws; the line display keeps Utrecht's paragraph. Layout and theme
+		// tokens only.
+		'nlOwnMaintenance',
 	]
 
 	for (const { key, source } of components()) {

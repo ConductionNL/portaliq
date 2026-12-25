@@ -23,7 +23,7 @@ export const WITHDRAWAL_FIELDS = ['withdrawnAt', 'withdrawalReason']
  * @return {object} `{kind: 'none'}`, `{kind: 'button', confirmText}`, `{kind: 'closed', reason}` or `{kind: 'withdrawn', withdrawnAt, reason}`.
  */
 export function withdrawalView(withdrawal, caseRow) {
-	if (typeof caseRow?.withdrawnAt === 'string' && caseRow.withdrawnAt !== '') {
+	if (isWithdrawn(caseRow)) {
 		return {
 			kind: 'withdrawn',
 			withdrawnAt: caseRow.withdrawnAt,
@@ -36,6 +36,14 @@ export function withdrawalView(withdrawal, caseRow) {
 	return withdrawal.open === true
 		? { kind: 'button', confirmText: textOf(withdrawal.confirmText) }
 		: { kind: 'closed', reason: textOf(withdrawal.reason) }
+}
+
+/**
+ * @param {object|undefined} caseRow The case.
+ * @return {boolean} Whether the case carries its withdrawal.
+ */
+function isWithdrawn(caseRow) {
+	return typeof caseRow?.withdrawnAt === 'string' && caseRow.withdrawnAt !== ''
 }
 
 /**
@@ -83,8 +91,7 @@ export function caseFieldNames(caseRow, writableSet) {
 		return []
 	}
 	return Object.keys(named).filter(
-		(key) =>
-			key !== '@self' && key !== '_files' && !WITHDRAWAL_FIELDS.includes(key),
+		(key) => !['@self', '_files', ...WITHDRAWAL_FIELDS].includes(key),
 	)
 }
 

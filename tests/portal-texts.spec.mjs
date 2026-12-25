@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { portalTextsFor, withOwnBlockWords, withPortalTexts } from '../src/site/lib/portalTexts.js'
+import { portalTextsFor, withOwnBlockWords, withOwnCollectionWords, withPortalTexts } from '../src/site/lib/portalTexts.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = (slug) => JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', `${slug}.json`), 'utf8'))
@@ -56,7 +56,7 @@ test('without texts the site translator is handed back as it is', () => {
 })
 
 test('the own area\'s strings follow the portal\'s words too, and a je-portal writes no u', async () => {
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const texts = site('mijn-zuidwaard').portal.texts
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), texts, 'nl'), 'nl')
 	assert.equal(t('What you still have to do'), 'Wat je nog moet doen')
@@ -98,7 +98,7 @@ test('a je-portal words the headings an app writes on its pages, by the text the
 	assert.equal(withOwnBlockWords(null, texts, 'nl'), null)
 	assert.match(
 		readFileSync(join(ROOT, 'src', 'site', 'pages', 'collections', 'ContributionPage.vue'), 'utf8'),
-		/withOwnBlockWords\(this\.currentPage, this\.portal\?\.texts, this\.lang\)/,
+		/withOwnBlockWords\(\s*this\.currentPage,\s*this\.portal\?\.texts,\s*this\.lang,?\s*\)/,
 	)
 })
 
@@ -114,7 +114,7 @@ test('a je-portal words every u-string of the own area', async () => {
 			assert.ok(typeof texts[key] === 'string' && texts[key] !== '', `${slug} has no je wording for: ${key}`)
 		}
 	}
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), site('mijn-zuidwaard').portal.texts, 'nl'), 'nl')
 	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
 	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')
@@ -135,4 +135,102 @@ test('a page with its own words for a text lets the portal\'s words win: the mes
 	// A portal without texts keeps the page's u.
 	const plain = conversationTranslator(withStrings(createTranslator('nl'), 'nl'), 'nl')
 	assert.equal(plain('Your message'), 'Uw bericht')
+})
+
+test('a je-portal words what an app wrote on its collections, a u-portal keeps it', () => {
+	const contribution = {
+		app: 'pipelinq',
+		collections: [
+			{
+				id: 'clientRequests',
+				label: 'Verzoeken van uw organisatie',
+				columns: [
+					{ field: 'title', label: 'Onderwerp' },
+					{
+						field: 'status',
+						label: 'Status',
+						valueLabels: {
+							awaiting_customer: 'Wacht op uw reactie',
+							new: 'Ontvangen',
+						},
+					},
+				],
+				fieldConfigs: {
+					status: {
+						valueLabels: { awaiting_customer: 'Wacht op uw reactie' },
+					},
+				},
+			},
+		],
+	}
+	for (const slug of ['mijn-conduction', 'mijn-commonground']) {
+		const worded = withOwnCollectionWords(
+			contribution,
+			site(slug).portal.texts,
+			'nl',
+		)
+		const [requests] = worded.collections
+		assert.equal(requests.label, 'Verzoeken van je organisatie', slug)
+		assert.equal(
+			requests.columns[1].valueLabels.awaiting_customer,
+			'Wacht op je reactie',
+			slug,
+		)
+		assert.equal(requests.columns[1].valueLabels.new, 'Ontvangen', slug)
+		assert.equal(requests.columns[0].label, 'Onderwerp', slug)
+		assert.equal(
+			requests.fieldConfigs.status.valueLabels.awaiting_customer,
+			'Wacht op je reactie',
+			slug,
+		)
+	}
+	// The app's own object is never changed, and a u-portal keeps its words.
+	assert.equal(contribution.collections[0].label, 'Verzoeken van uw organisatie')
+	assert.equal(
+		withOwnCollectionWords(contribution, site('zuiddrecht').portal.texts, 'nl')
+			.collections[0].label,
+		'Verzoeken van uw organisatie',
+	)
+	assert.equal(withOwnCollectionWords(contribution, null, 'nl'), contribution)
+})
+
+test('a je-portal words every u-string of the shared catalogue and the account pages, in je', async () => {
+	// Mijn Conduction read "Dan laten we u weten als er iets verandert." on cloud.
+	const shared = bundle('nl')
+	const account = (await import('../src/site/pages/e/strings.js')).default.nl
+	const U = /\b(u|uw|U|Uw)\b/
+	const withU = [shared, account].flatMap((words) =>
+		Object.keys(words).filter(
+			(key) => typeof words[key] === 'string' && U.test(words[key]),
+		),
+	)
+	assert.ok(withU.length > 100)
+	for (const slug of [
+		'mijn-conduction',
+		'mijn-commonground',
+		'mijn-zuidwaard',
+		'mijn-kvk',
+	]) {
+		const texts = site(slug).portal.texts.nl
+		for (const key of withU) {
+			assert.ok(
+				typeof texts[key] === 'string' && texts[key] !== '',
+				`${slug} has no je wording for: ${key}`,
+			)
+			assert.ok(
+				!U.test(texts[key]),
+				`${slug} words "${key}" with u: ${texts[key]}`,
+			)
+		}
+		const t = withPortalTexts(
+			createTranslator('nl'),
+			site(slug).portal.texts,
+			'nl',
+		)
+		assert.equal(
+			t(PROMPT),
+			'Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.',
+			slug,
+		)
+	}
 })

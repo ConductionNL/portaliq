@@ -151,7 +151,7 @@ test('no two widgets on the portal page claim the same row', () => {
 
 test('the widget type resolves in the component registry', () => {
 	// Loaded when first drawn (tests/admin-entry-lazy.spec.mjs).
-	assert.match(REGISTRY, /const PortalHomePage = lazyComponent\(\(\) => import\('\.\/widgets\/PortalHomePage\.vue'\), 'PortalHomePage'\)/)
+	assert.match(REGISTRY, /const\s*PortalHomePage\s*=\s*lazyComponent\(\s*\(\s*,?\s*\)\s*=>\s*import\(\s*'\.\/widgets\/PortalHomePage\.vue',?\s*\),\s*'PortalHomePage',?\s*\)/)
 	const entry = REGISTRY.slice(REGISTRY.indexOf('\tPortalHomePage: {'))
 	assert.ok(entry.startsWith('\tPortalHomePage: {'), 'the registry must carry a PortalHomePage entry')
 	const block = entry.slice(0, entry.indexOf('\n\t},'))

@@ -71,6 +71,7 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN `po-leerkracht-09`, a member of `instructors` and of no editor group or action grant
 - WHEN the teacher opens portaliq
 - THEN the menu shows Dashboard, News, Conversations and Documentation, and no Portals, Accounts, Invitations or Themes
+- @e2e exclude covered by tests/admin-menu-access.spec.mjs 'a teacher sees the dashboard, News, Conversations and the documentation, and no administration' (node)
 
 #### Scenario: A typed address of a hidden page
 - GIVEN the same teacher
@@ -106,13 +107,12 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** a Nextcloud account that is not a resident, not an administrator, not in the staff group, not an editor and holds no action
 - **WHEN** it opens `/apps/portaliq/`
 - **THEN** it gets a 403 and no access flags
-- @e2e exclude controller branch; PHPUnit `DashboardControllerTest::testAnAccountThatIsNotStaffIsRefused`
 
 #### Scenario: A resident is still sent to their portal
 - **GIVEN** a member of a portal's resident group
 - **WHEN** they open `/apps/portaliq/`
 - **THEN** they are redirected to that portal's account route
-- @e2e exclude controller branch; PHPUnit `DashboardControllerTest::testAResidentIsStillSentToTheirPortal`
+- @e2e exclude covered by DashboardControllerTest::testAResidentIsStillSentToTheirPortal (phpunit)
 
 #### Scenario: An editor outside the staff group still reads the drafts they edit
 - **GIVEN** an editor group configured in the page editor setting
@@ -150,8 +150,10 @@ The portaliq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/portaliq#visitors
 - AND the Visitors tab MUST be open and the page MUST scroll to the Visitor geography section
+- @e2e exclude covered by tests/admin-settings-tabs.spec.mjs 'a link to a section opens its tab and scrolls to it once; a tab fragment stays as it is' (node)
 
 #### Scenario: The page can be delegated
 - GIVEN appinfo/info.xml
 - WHEN Nextcloud registers the admin page
 - THEN the registered class MUST be `PortaliqAdmin`, an `IDelegatedSettings` that grants no app config key
+- @e2e exclude covered by PortaliqAdminTest::testInfoXmlRegistersTheDelegatedAdminPage, PortaliqAdminTest::testMarkerImplementsDelegatedSettings and PortaliqAdminTest::testMarkerGrantsNothingToDelegatedAdmins (phpunit)

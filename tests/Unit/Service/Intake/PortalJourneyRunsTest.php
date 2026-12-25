@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\Portaliq\Service\Intake\JourneyWriteStamps;
 use OCA\Portaliq\Service\Intake\PortalJourneyRuns;
 use PHPUnit\Framework\TestCase;
@@ -178,12 +179,12 @@ class PortalJourneyRunsTest extends TestCase {
 				};
 			}
 
-			public function save(string $journeyId, string $stepId, array $answers, object $submitter, ?string $token): array {
+			public function save(JourneyStepInput $input, object $submitter): array {
 				$this->calls[] = ['method' => 'save', 'draftId' => $submitter->draftId, 'owner' => $submitter->owner?->value()];
 				return $this->saved;
 			}
 
-			public function answer(string $journeyId, string $stepId, array $answers, object $submitter, ?string $idempotencyKey): array {
+			public function answer(JourneyStepInput $input, object $submitter): array {
 				$this->calls[] = ['method' => 'answer', 'draftId' => $submitter->draftId, 'owner' => $submitter->owner?->value()];
 				return ['answered' => true];
 			}

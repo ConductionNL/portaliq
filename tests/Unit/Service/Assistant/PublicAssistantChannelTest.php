@@ -160,7 +160,7 @@ class PublicAssistantChannelTest extends TestCase {
 			expected: [
 				['register' => 'portaliq', 'schema' => 'page'],
 				['register' => 'portaliq', 'schema' => 'glossaryTerm'],
-				['register' => 'opencatalogi', 'schema' => 'publication'],
+				['register' => 'publication', 'schema' => 'publication'],
 			],
 			actual: $entry->calls[0]['sourceScope']
 		);

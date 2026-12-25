@@ -47,7 +47,7 @@ both.
 - **GIVEN** widgets at `gridX` 0 and 6 with width 6, and one at `gridX` 10 with width 6
 - **WHEN** the renderer's cell style and the editor's placement are computed
 - **THEN** both put the first two side by side and clamp the third inside 12 columns
-- @e2e exclude proven by tests/site-edit-mode.spec.mjs "renderer and editor agree on geometry"
+- @e2e exclude a geometry computation compared across two code paths (renderer cell style against editor placement); no single page shows both: `tests/site-edit-mode.spec.mjs`
 
 ### Requirement: Editing MUST be reserved to Nextcloud editors on the Nextcloud origin (REQ-PIE-009)
 
@@ -59,6 +59,7 @@ is no Nextcloud session, the editing context SHALL answer `canEdit: false`.
 - **GIVEN** a visitor signed in with DigiD
 - **WHEN** the site asks the editing context
 - **THEN** it answers `canEdit: false` and no edit control is shown
+- @e2e exclude covered by CmsEditorControllerTest::testARefusalNamesNoPage (phpunit) and tests/editing-context-golden.spec.mjs 'every refusal and every failure is null' (node)
 
 ### Requirement: Pages MUST form a tree an editor manages from the portal (REQ-PIE-010)
 
@@ -71,13 +72,13 @@ stay the page's address, so a move never changes a link.
 - **GIVEN** the portal edit mode on `/over-ons`
 - **WHEN** the editor creates "Contact" under it with route `/over-ons/contact`
 - **THEN** a draft page with that parent and route exists and is not served publicly
-- @e2e exclude proven by tests/site-page-tree.spec.mjs; live-checked on :8080 by the coordinator
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'an editor creates a page under another, as a draft the schema accepts' (node)
 
 #### Scenario: A published page cannot be deleted from the portal
 - **GIVEN** a published page
 - **WHEN** the editor opens its actions
 - **THEN** delete is not offered
-- @e2e exclude proven by tests/site-page-tree.spec.mjs
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'a published page cannot be deleted from the portal, a draft can' (node)
 
 ### Requirement: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)
 
@@ -88,7 +89,7 @@ items of the portal's menu, and save them to the portal's `menu` object.
 - **GIVEN** the portal's menu with "Home" and "Over ons"
 - **WHEN** the editor adds "Contact" linking to `/over-ons/contact` and saves
 - **THEN** the menu object holds three items in that order
-- @e2e exclude proven by tests/site-page-tree.spec.mjs; live-checked on :8080 by the coordinator
+- @e2e exclude covered by tests/site-page-tree.spec.mjs 'an editor adds, renames, reorders and removes menu items, and the menu saves as the schema wants' (node)
 
 ### Requirement: Writes to the menu MUST be governed by the editor groups (REQ-PIE-012)
 
@@ -131,18 +132,21 @@ cacheable response, and SHALL keep answering an anonymous visitor with one.
 - **WHEN** the editor changes it in place, publishes and leaves edit mode
 - **THEN** the site shows the published version at once, not the copy the browser cached
 - test: `tests/site-edit-mode.spec.mjs` ("a fresh page read goes past the browser cache, an ordinary one does not", "the editor tells the site it published, and the site re-reads the page fresh")
+- @e2e exclude covered by tests/site-edit-mode.spec.mjs ("a fresh page read goes past the browser cache, an ordinary one does not", "the editor tells the site it published, and the site re-reads the page fresh") (node, named by this scenario)
 
 #### Scenario: A signed-in reader gets no cacheable page
 - **GIVEN** a signed-in Nextcloud user and no resident bearer
 - **WHEN** they read a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: private, no-store`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadBySignedInNextcloudUserIsNeverCached")
+- @e2e exclude covered by tests/Unit/Controller/ContentControllerTest.php ("testAPageReadBySignedInNextcloudUserIsNeverCached") (phpunit, named by this scenario)
 
 #### Scenario: An anonymous visitor's page stays cacheable
 - **GIVEN** no Nextcloud session and no resident bearer
 - **WHEN** a visitor reads a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: public, max-age=300, must-revalidate`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadByAnonymousVisitorStaysCacheable")
+- @e2e exclude covered by ContentControllerTest::testAPageReadByAnonymousVisitorStaysCacheable (phpunit)
 
 ### Requirement: The portal editor speaks the editor's Nextcloud language
 
@@ -175,6 +179,7 @@ The name and description on every card of the widget picker SHALL read in the ed
 - **GIVEN** an editor whose Nextcloud language is German
 - **WHEN** the editor opens the picker
 - **THEN** the cards read "Registerkarten", "Sprachauswahl" and "Problem melden"
+- @e2e exclude covered by tests/widget-names-language.spec.mjs 'the picker cards read in the editor language, and English for any other' (node)
 
 #### Scenario: An unknown language reads English
 - **GIVEN** an editor whose Nextcloud language is Spanish
@@ -190,6 +195,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - **WHEN** they open the buildiq square
 - **THEN** "Widget toevoegen…" is disabled
 - **AND** after choosing "Pagina bewerken" and opening the square again, "Widget toevoegen…" opens the widget picker
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'outside edit mode: edit, add (disabled), pages, menu, beheeromgeving, in that order' (node)
 
 #### Scenario: Concept opslaan saves a draft
 - **GIVEN** the edit mode on `/over-ons` with one widget added
@@ -200,6 +206,7 @@ Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSiteP
 - **GIVEN** an editor on a route that resolves to no page
 - **WHEN** they open the buildiq square
 - **THEN** "Pagina bewerken" is not offered, and "Pagina's…", which also makes a new page, is
+- @e2e exclude covered by tests/buildiq-square.spec.mjs 'a route without a page offers no edit, and Pagina’s… is the app’s page list' (node)
 
 ### Requirement: A site address MUST open edit mode with `cn_edit=1` (REQ-PGW-005)
 

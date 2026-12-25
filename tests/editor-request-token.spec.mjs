@@ -32,5 +32,5 @@ test('a refused, empty or failed answer sets nothing', async () => {
 
 test('the editor primes the token at the instance address when it mounts', () => {
 	const main = readFileSync(new URL('../src/editor/siteEditorMain.js', import.meta.url), 'utf8')
-	assert.match(main, /primeRequestToken\(\{ fetch: window\.fetch\.bind\(window\), url: instanceUrl\('\/csrftoken'\), set: setRequestToken \}\)/)
+	assert.match(main, /primeRequestToken\(\s*\{\s*fetch:\s*window\.fetch\.bind\(\s*window,?\s*\),\s*url:\s*instanceUrl\(\s*'\/csrftoken',?\s*\),\s*set:\s*setRequestToken\s*,?\s*\},?\s*\)/)
 })

@@ -13,15 +13,27 @@
  */
 export function listLines(items) {
 	return (Array.isArray(items) ? items : [])
-		.map((item) =>
-			item !== null && typeof item === 'object'
-				? {
-						title: String(item.title ?? '').trim(),
-						text: String(item.text ?? '').trim(),
-					}
-				: { title: String(item ?? '').trim(), text: '' },
-		)
+		.map(lineOf)
 		.filter((item) => item.title !== '')
+}
+
+/**
+ * @param {string|object} item One authored line.
+ * @return {{title: string, text: string}} The line.
+ */
+function lineOf(item) {
+	if (item !== null && typeof item === 'object') {
+		return { title: trimmed(item.title), text: trimmed(item.text) }
+	}
+	return { title: trimmed(item), text: '' }
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} It as trimmed text, '' when absent.
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
 }
 
 /**

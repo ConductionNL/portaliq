@@ -37,7 +37,12 @@ export function auditContrast(root) {
 		const text = String(colour || '')
 		const n = (text.match(/[\d.]+/g) || ['0', '0', '0']).map(Number)
 		const scale = text.startsWith('color(') ? 255 : 1
-		return [(n[0] || 0) * scale, (n[1] || 0) * scale, (n[2] || 0) * scale, n.length > 3 ? n[3] : 1]
+		return [
+			(n[0] || 0) * scale,
+			(n[1] || 0) * scale,
+			(n[2] || 0) * scale,
+			n.length > 3 ? n[3] : 1,
+		]
 	}
 
 	const luminance = ([r, g, b]) => {

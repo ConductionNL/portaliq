@@ -150,20 +150,48 @@ export function heroInnerBlocks(blocks) {
  * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
  */
 export function heroNotice(notice) {
-	if (!notice || typeof notice !== 'object' || Array.isArray(notice)) {
+	if (!isPlainObject(notice)) {
 		return null
 	}
-	const lead = String(notice.lead ?? '').trim()
-	const text = String(notice.text ?? '').trim()
+	const lead = trimmedText(notice.lead)
+	const text = trimmedText(notice.text)
 	if (lead === '' && text === '') {
 		return null
 	}
-	const linkLabel = String(notice.linkLabel ?? '').trim()
-	const linkHref = String(notice.linkHref ?? '').trim()
+	return { lead, text, ...noticeLink(notice) }
+}
+
+/**
+ * Whether a value is a non-null, non-array object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * A value as trimmed text, '' when it is missing.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function trimmedText(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * The notice's link, kept only with a label and a followable destination.
+ *
+ * @param {object} notice The authored notice.
+ * @return {{linkLabel: string, linkHref: string}} The link, or empty strings.
+ */
+function noticeLink(notice) {
+	const linkLabel = trimmedText(notice.linkLabel)
+	const linkHref = trimmedText(notice.linkHref)
 	const linked = linkLabel !== '' && followable(linkHref)
 	return {
-		lead,
-		text,
 		linkLabel: linked ? linkLabel : '',
 		linkHref: linked ? linkHref : '',
 	}

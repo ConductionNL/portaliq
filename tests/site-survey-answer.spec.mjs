@@ -282,10 +282,9 @@ test('the page says when the link is unknown, expired, already used, or the read
 		await render({ status: 'gone', reason: 'expired' }),
 		/This invitation has expired/,
 	)
-	assert.match(
-		await render({ status: 'gone', reason: 'answered' }),
-		/already been answered from this link\. Thank you\./,
-	)
+	const answered = await render({ status: 'gone', reason: 'answered' })
+	assert.match(answered, /already been answered from this link\. Thank you\./)
+	assert.doesNotMatch(answered, /<form/, 'an answered link shows no form')
 	assert.match(
 		await render({ status: 'gone', reason: 'closed' }),
 		/can no longer be answered from this link\./,

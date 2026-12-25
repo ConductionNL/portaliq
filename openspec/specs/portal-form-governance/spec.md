@@ -19,14 +19,17 @@ A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `li
 #### Scenario: The 150 places are taken
 - **WHEN** the front garden subsidy has `limit: {count: 150, per: "total"}`, `reopensOn: 2027-01-05` and 150 submissions
 - **THEN** the route shows "Er kunnen nu geen aanvragen meer bij" and "Vanaf dinsdag 5 januari 2027 kunt u weer een aanvraag doen.", with the weekday worked out from the date
+- @e2e exclude covered by tests/form-unavailable.spec.mjs 'the 150 places are taken: the count and the reopening day' (node)
 
 #### Scenario: Maintenance keeps the draft
 - **WHEN** a resident with a saved Woo draft opens the form during the maintenance window of 9 October 2026, 18:00 to 22:00
 - **THEN** the route shows "Dit formulier is even niet beschikbaar" with the window "vrijdag 9 oktober 2026 van 18:00 tot 22:00 uur" and says the saved answers stay
+- @e2e exclude covered by tests/form-unavailable.spec.mjs 'maintenance shows its window on one day and says the saved answers stay' (node)
 
 #### Scenario: A replaced form points to its successor
 - **WHEN** the binding has `replacedBy: "/aanvragen/woo-verzoek-2027"`
 - **THEN** the route shows "Dit formulier is niet meer beschikbaar" with a link to the new form
+- @e2e exclude covered by PortalFormAvailabilityTest::testAReplacedFormPointsToItsSuccessor (phpunit)
 
 #### Scenario: The admin sees the counter
 - **WHEN** an administrator opens the form's settings with 41 submissions this month and a monthly limit of 500
@@ -39,18 +42,22 @@ A form binding names its `destination { register, schema }` (REQ-PIFO-007) and M
 #### Scenario: An environment question goes to the environment register
 - **WHEN** a Woo request answers `onderwerp: milieu` and the binding has a rule `{when: {field: onderwerp, op: eq, value: milieu}, destination: {register: milieu, schema: melding}}`
 - **THEN** the submit creates a `milieu/melding` object and no dossiq case
+- @e2e exclude covered by DestinationRulesTest::testTheSubmitGoesWhereTheRuleSendsItAndEveryDestinationIsChecked (phpunit)
 
 #### Scenario: No rule holds
 - **WHEN** the same form answers `onderwerp: verkeer`
 - **THEN** the submit creates the object at the binding's own destination
+- @e2e exclude covered by DestinationRulesTest::testTheFirstRuleThatHoldsDecides (phpunit)
 
 #### Scenario: A sign-up form posts to its app's intake
 - **WHEN** a landing-page form names `endpoint: "/index.php/apps/stackiq/api/intake/register"`
 - **THEN** the submit is forwarded to that route on this instance and no object is written by portaliq
+- @e2e exclude covered by ContributionControllerEndpointFormTest::testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop (phpunit)
 
 #### Scenario: A broken rule stops publishing
 - **WHEN** a binding has a rule without register or schema
 - **THEN** the binding cannot be published and the finding names `destinationRules.<n>`
+- @e2e exclude covered by DestinationRulesTest::testABrokenRuleNeverRoutesAndIsAFinding (phpunit)
 
 ### Requirement: A failed submit is reported and can be sent again (REQ-FGV-003)
 
@@ -63,14 +70,17 @@ Rewritten onto the direct submit (Ruben, 25 Nov 2026: form-governance T04-T08 re
 #### Scenario: A refused answer is not a failure
 - **WHEN** the destination refuses an answer with 422
 - **THEN** the refusal comes back on its field and no error code is given or logged
+- @e2e exclude covered by DestinationIntakeTest::testARefusalAndASuccessCarryNoErrorCode (phpunit)
 
 #### Scenario: One digest a day
 - **WHEN** two submits of the Woo form failed yesterday and nothing else failed
 - **THEN** the administrators get one mail at 07:00 naming the Woo form and both error codes
+- @e2e exclude covered by FormFailureDigestTest::testOneDigestNamesTheFormAndItsCodes (phpunit)
 
 #### Scenario: A quiet day
 - **WHEN** nothing failed in the past 24 hours
 - **THEN** no digest is sent
+- @e2e exclude covered by FormFailureDigestTest::testNothingBeforeSevenAndNothingOnAQuietDay (phpunit)
 
 ### Requirement: Submissions are kept and removed by the destination's own rules (REQ-FGV-004)
 

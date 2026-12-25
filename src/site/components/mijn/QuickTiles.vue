@@ -17,7 +17,9 @@
 		:aria-labelledby="headingId"
 		data-testid="mijn-quick-tiles-section">
 		<div class="pq-quick-tiles-section__head">
-			<h2 :id="headingId" class="utrecht-heading-3 pq-quick-tiles-section__heading">
+			<h2
+				:id="headingId"
+				class="utrecht-heading-3 pq-quick-tiles-section__heading">
 				{{ heading }}
 			</h2>
 			<p v-if="lead" class="utrecht-paragraph pq-quick-tiles-section__lead">
@@ -36,7 +38,9 @@
 					<span
 						v-if="iconOf(tile)"
 						class="pq-quick-tiles__badge"
-						:class="{ 'pq-quick-tiles__badge--filled': iconOf(tile).filled }"
+						:class="{
+							'pq-quick-tiles__badge--filled': iconOf(tile).filled,
+						}"
 						aria-hidden="true"
 						data-testid="mijn-quick-tile-icon">
 						<svg viewBox="0 0 24 24" focusable="false">
@@ -45,19 +49,28 @@
 					</span>
 					<!-- With `text` the tile says in a line what it does under
 					     its label (board kvk/PtHome, "Wat wil je regelen"). -->
-					<span
-						v-if="textOf(tile)"
-						class="pq-quick-tiles__body">
-						<span class="pq-quick-tiles__label">{{ tile.label
+					<span v-if="textOf(tile)" class="pq-quick-tiles__body">
+						<span class="pq-quick-tiles__label"
+							>{{ tile.label
 							}}<span
 								v-if="tile.count"
 								class="pq-quick-tiles__count"
-								data-testid="mijn-quick-tile-count"><span aria-hidden="true">{{ tile.count }}</span><span class="sr-only">{{ tile.countLabel }}</span></span></span>
+								data-testid="mijn-quick-tile-count"
+								><span aria-hidden="true">{{ tile.count }}</span
+								><span class="sr-only">{{
+									tile.countLabel
+								}}</span></span
+							></span
+						>
 						<span
 							class="pq-quick-tiles__text"
-							data-testid="mijn-quick-tile-text">{{ textOf(tile) }}</span>
+							data-testid="mijn-quick-tile-text"
+							>{{ textOf(tile) }}</span
+						>
 					</span>
-					<span v-else class="pq-quick-tiles__label">{{ tile.label }}</span>
+					<span v-else class="pq-quick-tiles__label">{{
+						tile.label
+					}}</span>
 					<svg
 						class="pq-quick-tiles__icon"
 						viewBox="0 0 24 24"
@@ -99,7 +112,7 @@
 
 <script>
 import { iconPathOf } from '../../widgets/nlQuickTasks/iconPath.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /** A number per mounted list, so every heading id on the page is unique. */
 let instances = 0
@@ -214,7 +227,10 @@ export default {
 /* Under a heading the tiles are wide rows, two to a line, the label as a link
    and the chevron at the end (board MyOverview, "Wat kan ik regelen"). */
 .pq-quick-tiles-section .pq-quick-tiles {
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--nldesign-website-quick-tile-column-min, 22rem)), 1fr));
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(100%, var(--nldesign-website-quick-tile-column-min, 22rem)), 1fr)
+	);
 	gap: var(--nldesign-website-quick-tile-gap, 0.75rem);
 }
 
@@ -224,7 +240,10 @@ export default {
 	min-block-size: var(--nldesign-website-quick-tile-min-height, 4rem);
 	box-sizing: border-box;
 	padding: var(--nldesign-website-quick-tile-padding, 0.875rem 1.125rem);
-	border-color: var(--nldesign-website-quick-tile-border-color, var(--utrecht-color-grey-80, #ccc));
+	border-color: var(
+		--nldesign-website-quick-tile-border-color,
+		var(--utrecht-color-grey-80, #ccc)
+	);
 	border-radius: var(--nldesign-website-border-radius, 0.25rem);
 }
 
@@ -261,7 +280,10 @@ export default {
 	block-size: 22px;
 	margin-inline-start: 8px;
 	padding: 0 6px;
-	background-color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	background-color: var(
+		--nldesign-color-action,
+		var(--nldesign-color-primary, currentcolor)
+	);
 	color: var(--nldesign-color-primary-text, Canvas);
 	font-family: var(--nldesign-website-font-family, inherit);
 	font-size: 12px;
@@ -272,7 +294,10 @@ export default {
 }
 
 .pq-quick-tiles__text {
-	color: var(--nldesign-website-quick-tile-text-color, var(--nldesign-website-color-text, inherit));
+	color: var(
+		--nldesign-website-quick-tile-text-color,
+		var(--nldesign-website-color-text, inherit)
+	);
 	font-size: var(--nldesign-website-quick-tile-text-font-size, 0.9375rem);
 	font-weight: var(--nldesign-website-quick-tile-text-font-weight, normal);
 	line-height: 1.5;

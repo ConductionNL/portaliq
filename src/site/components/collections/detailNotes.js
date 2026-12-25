@@ -28,6 +28,19 @@ function ibanText(value) {
 	return compact.match(/.{1,4}/g)?.join(' ') ?? ''
 }
 
+/** The renders that go through the cell formatter. */
+const FORMATTED_RENDERS = ['currency', 'date']
+
+/**
+ * Whether a record's value is missing.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for null, undefined or ''.
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
 /**
  * The text of one place, in the language's notation.
  *
@@ -37,13 +50,13 @@ function ibanText(value) {
  * @return {string}
  */
 function placeText(value, render, context) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	if (render === 'iban') {
 		return ibanText(value)
 	}
-	if (render === 'currency' || render === 'date') {
+	if (FORMATTED_RENDERS.includes(render)) {
 		return formatCell(value, render, context)
 	}
 	return typeof value === 'object' ? '' : String(value)
@@ -93,12 +106,19 @@ export function filled(text, row, context) {
  * @return {Array<{label: string, text: string}>}
  */
 export function detailNotes(collection, row, context) {
-	const notes = Array.isArray(collection?.detailNotes) ? collection.detailNotes : []
+	const notes = Array.isArray(collection?.detailNotes)
+		? collection.detailNotes
+		: []
 	if (!row) {
 		return []
 	}
 	return notes
-		.filter((note) => note && typeof note.textTemplate === 'string' && holds(row, note.where))
+		.filter(
+			(note) =>
+				note
+				&& typeof note.textTemplate === 'string'
+				&& holds(row, note.where),
+		)
 		.map((note) => ({
 			label: typeof note.label === 'string' ? note.label : '',
 			text: filled(note.textTemplate, row, context),

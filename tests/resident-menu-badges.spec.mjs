@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildNav } from '../src/shared/portalNav.js'
 import {
+	badgeRows,
 	groupTitleIn,
 	loadPerRecordRows,
 	openTaskCount,
@@ -214,4 +215,25 @@ test('a portal group reads its title in the page language (site-resident-menu)',
 	const dutch = residentMenuGroups(nav, { t, unread: 0, hrefFor: href, recordRows: {}, layout, leaveOut: null, openTasks: 0, locale: 'nl' })
 	assert.equal(english[0].title, 'Ongoing cases')
 	assert.equal(dutch[0].title, 'Lopende zaken')
+})
+
+// keepiq portal-handover item 4: the Toegangsgegevens entry counts only the
+// handovers that wait (status sent), not every handover.
+test('a badge with where counts only the rows whose field holds a named value', () => {
+	const entry = {
+		contribution: { app: 'keepiq' },
+		page: { badge: { collection: 'credentialHandovers', where: { status: ['sent'] } } },
+	}
+	const rows = {
+		'keepiq:credentialHandovers': [
+			{ id: 'a', status: 'sent' },
+			{ id: 'b', status: 'confirmed' },
+			{ id: 'c', status: 'sent' },
+			{ id: 'd' },
+		],
+	}
+	assert.deepEqual(badgeRows(entry, rows).map((row) => row.id), ['a', 'c'])
+	const all = { ...entry, page: { badge: { collection: 'credentialHandovers' } } }
+	assert.equal(badgeRows(all, rows).length, 4, 'without where every row counts')
+	assert.equal(badgeRows(entry, {}), null, 'unknown rows are no count')
 })

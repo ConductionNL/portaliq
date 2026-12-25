@@ -37,6 +37,14 @@ export function decisionFailure(error) {
 }
 
 /**
+ * @param {*} reason What the custodian typed.
+ * @return {string} The reason trimmed, '' when it is no text or empty.
+ */
+function reasonText(reason) {
+	return typeof reason === 'string' ? reason.trim() : ''
+}
+
+/**
  * The reveal request row handlers.
  *
  * @param {object} deps Collaborators.
@@ -62,6 +70,21 @@ export function createRevealHandlers({
 	reload,
 }) {
 	/**
+	 * Post one decision and give back the answer's body.
+	 *
+	 * @param {string} id The request's id.
+	 * @param {boolean} allow Whether it is allowed.
+	 * @param {string} reason The trimmed reason.
+	 * @return {Promise<object>} The answer's body, empty when it has none.
+	 */
+	async function postDecision(id, allow, reason) {
+		return (
+			(await post(generateUrl(DECIDE_PATH, { id }), { allow, reason }))?.data
+			|| {}
+		)
+	}
+
+	/**
 	 * Ask the reason and post one decision.
 	 *
 	 * @param {object} item The request row.
@@ -73,23 +96,29 @@ export function createRevealHandlers({
 		if (id === '') {
 			return false
 		}
-		const reason = await askReason(allow)
-		if (typeof reason !== 'string' || reason.trim() === '') {
+		const reason = reasonText(await askReason(allow))
+		if (reason === '') {
 			return false
 		}
 		let answer
 		try {
-			answer =
-				(
-					await post(generateUrl(DECIDE_PATH, { id }), {
-						allow,
-						reason: reason.trim(),
-					})
-				)?.data || {}
+			answer = await postDecision(id, allow, reason)
 		} catch (error) {
 			notifyError(translate(decisionFailure(error)))
 			return false
 		}
+		await recorded(answer, allow)
+		return true
+	}
+
+	/**
+	 * Show the contact an allowed reveal answered with, tell the desk and reload.
+	 *
+	 * @param {object} answer The answer's body.
+	 * @param {boolean} allow Whether it was allowed.
+	 * @return {Promise<void>}
+	 */
+	async function recorded(answer, allow) {
 		if (allow && answer.contact) {
 			await showContact(answer.contact)
 		}
@@ -101,7 +130,6 @@ export function createRevealHandlers({
 			),
 		)
 		reload()
-		return true
 	}
 
 	return {

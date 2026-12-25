@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalFooter;
 use OCA\Portaliq\Service\Cms\PortalShell;
 use PHPUnit\Framework\TestCase;
 
@@ -144,7 +145,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheProjectionServesTheItemsLeftOut()
 
 	public function testTheFooterServesItsButtonAndContactColumnOnNamedKeys(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'cta'     => ['label' => 'Contact en schooltijden', 'href' => '/contact', 'style' => 'x'],
 			'contact' => [
 				'title' => 'Contact',
@@ -169,7 +170,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheFooterServesItsButtonAndContactColumnOnNamedKeys()
 
 	public function testAFooterButtonThatLeadsNowhereIsDropped(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => ['cta' => ['label' => 'Klik', 'href' => 'javascript:x'], 'contact' => ['title' => 'Contact', 'lines' => []]]]);
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['cta' => ['label' => 'Klik', 'href' => 'javascript:x'], 'contact' => ['title' => 'Contact', 'lines' => []]]]);
 
 		$this->assertNull($footer['cta']);
 		$this->assertNull($footer['contact']);
@@ -225,6 +226,14 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('double', $shell->headerVariant(portal: ['headerVariant' => ['single']]));
 		$this->assertSame('single', $shell->headerVariant(portal: ['headerVariant' => 'single']));
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
+
+	public function testTheSignedInHeaderVariantIsKnownOrEmpty(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame('', $shell->project(portal: [])['signedInHeaderVariant']);
+		$this->assertSame('', $shell->project(portal: ['signedInHeaderVariant' => 'x'])['signedInHeaderVariant']);
+		$this->assertSame('double', $shell->project(portal: ['headerVariant' => 'single', 'signedInHeaderVariant' => 'double'])['signedInHeaderVariant']);
+	}//end testTheSignedInHeaderVariantIsKnownOrEmpty()
 
 	/**
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
@@ -300,6 +309,168 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * The header tools pass only a true account menu and routes (boards conduction/PtHeader, commonground/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu(): void {
+		$shell = new PortalShell();
+
+		$this->assertNull(actual: $shell->project(portal: [])['headerTools']);
+		$this->assertSame(
+			expected: ['accountMenu' => true, 'notifications' => '/mijn/inbox'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'notifications' => '/mijn/inbox', 'help' => 'https://example.org']])['headerTools']
+		);
+		$this->assertSame(
+			expected: ['accountMenu' => false, 'help' => '/hulp'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => 'yes', 'help' => '/hulp']])['headerTools']
+		);
+	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
+
+	/**
+	 * The account menu's entries, the organisation chip, the signed-out word and the languages in
+	 * the menu reach the site; languagesInMenu only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu(): void {
+		$shell = new PortalShell();
+
+		$tools = $shell->project(
+			portal: [
+				'headerTools' => [
+					'accountMenu'     => true,
+					'languagesInMenu' => true,
+					'organisation'    => '/mijn/details',
+					'signIn'          => ['nl' => 'Inloggen', 'en' => 'Log in'],
+					'menuItems'       => [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']], 'kapot'],
+				],
+			]
+		)['headerTools'];
+		$this->assertTrue(condition: $tools['languagesInMenu']);
+		$this->assertSame(expected: '/mijn/details', actual: $tools['organisation']);
+		$this->assertSame(expected: ['nl' => 'Inloggen', 'en' => 'Log in'], actual: $tools['signIn']);
+		$this->assertSame(expected: [['route' => '/mijn/details', 'label' => ['nl' => 'Je gegevens']]], actual: $tools['menuItems']);
+
+		$noMenu = $shell->project(portal: ['headerTools' => ['languagesInMenu' => true, 'organisation' => 'https://example.org']])['headerTools'];
+		$this->assertSame(expected: ['accountMenu' => false], actual: $noMenu);
+	}//end testTheHeaderToolsKeepTheMenuEntriesAndLanguagesInTheMenu()
+
+	/**
+	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepOnlyTrimmedWordsPerPage(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['pageHeads']);
+		$this->assertSame(
+			expected: [
+				'inbox' => [
+					'eyebrow'      => 'Berichten',
+					'lede'         => 'Gesprekken.',
+					'translations' => ['en' => ['lede' => 'Conversations.']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'inbox' => ['eyebrow' => ' Berichten ', 'lede' => 'Gesprekken.', 'extra' => 'x', 'translations' => ['en' => ['lede' => 'Conversations.'], 'de' => ['lede' => ' ']]],
+						'blank' => ['eyebrow' => ''],
+						0       => ['lede' => 'No key.'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepOnlyTrimmedWordsPerPage()
+
+	/**
+	 * A page head keeps its buttons beside the title: action and words
+	 * trimmed, a known tone only, and no button without an action or words
+	 * (board commonground/PtTickets "Storing melden", "Ticket aanmaken").
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepTheirButtonsBesideTheTitle(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'eyebrow' => 'Tickets',
+					'actions' => [
+						['action' => 'createRequest', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage'], 'tone' => 'danger'],
+						['action' => 'createRequest', 'label' => 'Ticket aanmaken'],
+					],
+				],
+				'only-buttons'                  => [
+					'actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'pipelinq:organisationRequests' => [
+							'eyebrow' => 'Tickets',
+							'actions' => [
+								['action' => ' createRequest ', 'label' => 'Storing melden', 'labels' => ['en' => 'Report an outage', 'de' => ' '], 'tone' => 'danger'],
+								['action' => 'createRequest', 'label' => 'Ticket aanmaken', 'tone' => 'loud', 'extra' => 'x'],
+								['action' => '', 'label' => 'No action'],
+								['action' => 'createRequest'],
+								'not a button',
+							],
+						],
+						'only-buttons'                  => ['actions' => [['action' => 'x', 'label' => 'X', 'tone' => 'primary']]],
+						'no-buttons'                    => ['actions' => 'not a list'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepTheirButtonsBesideTheTitle()
+
+	/**
+	 * A head button keeps an icon that is a Material Design Icons name, and
+	 * drops anything else (board conduction/PtTickets: Exporteren, Nieuw ticket).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-carry-an-icon
+	 *
+	 * @return void
+	 */
+	public function testAPageHeadButtonKeepsAnIconName(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(
+			expected: [
+				'tickets' => [
+					'actions' => [
+						['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+						['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+						['action' => 'a', 'label' => 'A'],
+						['action' => 'b', 'label' => 'B'],
+					],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'tickets' => [
+							'actions' => [
+								['action' => 'export', 'label' => 'Exporteren', 'tone' => 'secondary', 'icon' => 'Upload'],
+								['action' => 'createRequest', 'label' => 'Nieuw ticket', 'tone' => 'primary', 'icon' => 'Plus'],
+								['action' => 'a', 'label' => 'A', 'icon' => '<svg onload=x>'],
+								['action' => 'b', 'label' => 'B', 'icon' => ['Plus']],
+							],
+						],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testAPageHeadButtonKeepsAnIconName()
+
+	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
 	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
@@ -312,6 +483,15 @@ class PortalShellTest extends TestCase {
 		$this->assertTrue(condition: $shell->project(portal: [])['ownAreaBreadcrumb']);
 		$this->assertTrue(condition: $shell->project(portal: ['ownAreaBreadcrumb' => 0])['ownAreaBreadcrumb']);
 		$this->assertFalse(condition: $shell->project(portal: ['ownAreaBreadcrumb' => false])['ownAreaBreadcrumb']);
+		// A portal may open its own area at its start (boards conduction/PtSignIn, PtHome); only a true does.
+		$this->assertFalse(condition: $shell->project(portal: [])['startsInOwnArea']);
+		$this->assertFalse(condition: $shell->project(portal: ['startsInOwnArea' => 1])['startsInOwnArea']);
+		$this->assertTrue(condition: $shell->project(portal: ['startsInOwnArea' => true])['startsInOwnArea']);
+		// A closed portal has no public start either (closed-portal).
+		$this->assertFalse(condition: $shell->project(portal: [])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['closed']);
+		$this->assertTrue(condition: $shell->project(portal: ['closed' => true])['startsInOwnArea']);
+		$this->assertFalse(condition: $shell->project(portal: ['closed' => 'yes'])['closed']);
 		// The greeting's wording reaches the site (greeting-punctuation-and-date-case).
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingComma']);
 		$this->assertTrue(condition: $shell->project(portal: [])['greetingDateCapitalised']);
@@ -447,7 +627,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheRegisterDestinationIsServedOnlyWhenDeclared()
 
 	public function testAFooterLinkWithoutADestinationOrLabelIsDropped(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'description' => ' Eén loket voor de gemeente ',
 			'socials'     => [
 				['label' => 'Mastodon', 'href' => 'https://social.example/@gemeente', 'icon' => 'mastodon', 'style' => 'x'],
@@ -478,7 +658,7 @@ class PortalShellTest extends TestCase {
 	public function testAPortalWithoutAFooterServesTheEmptyShape(): void {
 		$this->assertSame(
 			['description' => '', 'colophon' => '', 'socials' => [], 'legalLinks' => [], 'badges' => [], 'cta' => null, 'contact' => null],
-			(new PortalShell())->footer(portal: ['footer' => 'broken'])
+			(new PortalFooter())->project(portal: ['footer' => 'broken'])
 		);
 	}//end testAPortalWithoutAFooterServesTheEmptyShape()
 
@@ -488,19 +668,36 @@ class PortalShellTest extends TestCase {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 	 */
 	public function testAFooterServesItsLightGroundAndAHiddenBrandColumn(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
 		$this->assertSame(expected: 'light', actual: $footer['ground']);
 		$this->assertFalse(condition: $footer['brandColumn']);
 		$this->assertArrayNotHasKey(key: 'ground', array: $footer['translations']['en']);
 
-		$plain = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
+		$plain = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
 		$this->assertArrayNotHasKey(key: 'ground', array: $plain);
 		$this->assertArrayNotHasKey(key: 'brandColumn', array: $plain);
 
-		$odd = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
+		$odd = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
 		$this->assertArrayNotHasKey(key: 'ground', array: $odd);
 		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
 	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
+
+	/**
+	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
+	 *
+	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 */
+	public function testAFooterServesItsBarLayout(): void {
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$this->assertSame(expected: 'bar', actual: $footer['layout']);
+		$this->assertArrayNotHasKey(key: 'layout', array: $footer['translations']['en']);
+
+		$columns = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'columns']]);
+		$this->assertArrayNotHasKey(key: 'layout', array: $columns);
+
+		$odd = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'stack']]);
+		$this->assertArrayNotHasKey(key: 'layout', array: $odd);
+	}//end testAFooterServesItsBarLayout()
 
 	public function testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling(): void {
 		$regions = (new PortalShell())->regions(portal: ['regions' => [
@@ -523,7 +720,7 @@ class PortalShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFooterTranslationIsWrittenOverTheSitesOwn(): void {
-		$footer = (new PortalShell())->footer(
+		$footer = (new PortalFooter())->project(
 			portal: [
 				'footer' => [
 					'description'  => 'Heeft u een vraag?',
@@ -548,7 +745,7 @@ class PortalShellTest extends TestCase {
 		$this->assertNull(actual: $footer['translations']['en']['cta']);
 		$this->assertSame(expected: ['label' => 'Contact', 'href' => '/contact'], actual: $footer['cta']);
 		$this->assertSame(expected: 'An example municipality.', actual: $footer['translations']['en-GB']['colophon']);
-		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalShell())->footer(portal: ['footer' => ['translations' => []]]));
+		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalFooter())->project(portal: ['footer' => ['translations' => []]]));
 	}//end testAFooterTranslationIsWrittenOverTheSitesOwn()
 
 
@@ -558,7 +755,7 @@ class PortalShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatedFooterButtonKeepsTheSitesAddress(): void {
-		$footer = (new PortalShell())->footer(
+		$footer = (new PortalFooter())->project(
 			portal: ['footer' => ['cta' => ['label' => 'Contact', 'href' => '/contact'], 'translations' => ['en' => ['cta' => ['label' => 'Contact us']]]]]
 		);
 
@@ -581,7 +778,7 @@ class PortalShellTest extends TestCase {
 			$shell->headerSearch(portal: ['headerSearch' => 'yes'])
 		);
 
-		$footer = $shell->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'socials' => 'not a list',
 			'contact' => ['title' => 'Contact', 'lines' => ['a bare string', ['text' => 'Wilgenlaan 12']]],
 		]]);

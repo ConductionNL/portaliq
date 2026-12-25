@@ -167,6 +167,15 @@ export async function measureRun(routes, deps, progress = () => {}) {
 		pages.push(await measurePage(route, deps))
 		progress(pages.length, routes.length)
 	}
+	return runSummary(deps, pages)
+}
+
+/**
+ * @param {{axeVersion?: string, theme?: string}} deps The run's collaborators.
+ * @param {Array<object>} pages The measured pages.
+ * @return {{axeVersion: string, tags: string[], theme: string, pages: Array<object>}} The run.
+ */
+function runSummary(deps, pages) {
 	return {
 		axeVersion: String(deps.axeVersion || ''),
 		tags: AXE_TAGS,

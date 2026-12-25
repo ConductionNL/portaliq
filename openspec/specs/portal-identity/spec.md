@@ -20,6 +20,7 @@ its state. The Access requests list SHALL sort on the server by `stateRank` asce
 
 - **WHEN** an owner grants a pending request
 - **THEN** its `state` is `granted` and its `stateRank` 1, so it moves below the open ones
+- @e2e exclude covered by PortalAccessRequestServiceTest::testEveryStateWriteCarriesItsRank (phpunit)
 
 ### Requirement: The requested access reads as the board draws it
 

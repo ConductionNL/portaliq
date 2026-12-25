@@ -245,10 +245,12 @@ import {
 	recordListsFrom,
 	reportCaseTypesFrom,
 } from '../editor/index.js'
+import { registerPortalWidgets } from '../editor/registerPortalWidgets.js'
 import { withMedia } from '../lib/mediaLibrary.js'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
+import { setAssistantAvailable } from '../site/lib/assistantAvailable.js'
 import { withEditParameter } from '../site/lib/buildiqSquareActions.js'
 
 export default {
@@ -368,7 +370,7 @@ export default {
 		 * The page on the site, opening there in edit mode once (`cn_edit=1`).
 		 *
 		 * @return {string} The site URL with the edit parameter.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
 		 */
 		siteEditUrl() {
 			return withEditParameter(this.siteUrl)
@@ -377,6 +379,7 @@ export default {
 
 	async mounted() {
 		await this.editor.load()
+		await this.loadAssistantOffer()
 		// A shared block has no route of its own, so nothing to warn about.
 		if (!this.isBlock) {
 			this.excludedPaths = await loadExcludedPaths(
@@ -477,6 +480,30 @@ export default {
 		},
 
 		/**
+		 * Offer the assistant card in the picker when this page's portal offers
+		 * the assistant, read from the same anonymous site answer the site
+		 * reads (its `assistantEnabled`). Without it the designer never knew,
+		 * so the card was never offered here. A failed read leaves it off.
+		 *
+		 * @return {Promise<void>} Resolves once read, or on a failed read.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 */
+		async loadAssistantOffer() {
+			try {
+				const { data } = await axios.get(
+					generateUrl('/apps/portaliq/api/content/site'),
+					{
+						params: this.page.portal ? { portal: this.page.portal } : {},
+					},
+				)
+				setAssistantAvailable(data?.assistantEnabled === true)
+				registerPortalWidgets()
+			} catch {
+				// Off: the card stays unoffered, as before.
+			}
+		},
+
+		/**
 		 * The anonymous contributions answer for this page's portal, read once
 		 * for both pickers.
 		 *
@@ -541,10 +568,14 @@ export default {
 		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 		 */
 		loadHistory() {
-			return pageHistoryLoader({
-				get: (url) => axios.get(url),
-				url: (path, params) => generateUrl('/apps/portaliq' + path, params),
-			}, this.pageId)()
+			return pageHistoryLoader(
+				{
+					get: (url) => axios.get(url),
+					url: (path, params) =>
+						generateUrl('/apps/portaliq' + path, params),
+				},
+				this.pageId,
+			)()
 		},
 
 		async restoreVersion(version) {

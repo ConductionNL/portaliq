@@ -49,5 +49,21 @@ class PortalRecordHeadLinksTest extends TestCase {
 		$out = (new PortalRecordHeadLinks())->project(head: ['foot' => [['label' => 'Away', 'route' => '//evil.example'], ['label' => 'Away', 'route' => 'https://x']]]);
 
 		$this->assertSame([], $out);
+
+		$out = (new PortalRecordHeadLinks())->project(
+			head: [
+				'trail' => [
+					['label' => 'Away', 'route' => 'https://example.com'],
+					['label' => 'Home', 'route' => '/mijn'],
+					['label' => 'Away', 'route' => '//example.com'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['trail' => [['label' => 'Home', 'route' => '/mijn']]],
+			actual: $out,
+			message: 'a trail link out of the site is left out, an in-site one stays'
+		);
 	}//end testAnOffSiteRouteIsRefused()
 }//end class

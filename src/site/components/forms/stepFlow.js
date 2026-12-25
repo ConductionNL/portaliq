@@ -55,7 +55,7 @@ async function nextTarget(vm) {
  */
 async function fetchedTarget(vm, target) {
 	const step = vm.flow[target]
-	if (!step || !Array.isArray(step.fetch) || typeof vm.fetchStep !== 'function') {
+	if (!canFetch(vm, step)) {
 		return target
 	}
 	vm.fetchDown = false
@@ -71,6 +71,21 @@ async function fetchedTarget(vm, target) {
 	} finally {
 		vm.fetching = false
 	}
+}
+
+/**
+ * Whether a step has fetches to run and the component can run them.
+ *
+ * @param {object} vm The component running the flow.
+ * @param {object|undefined} step The step.
+ * @return {boolean} True when it can.
+ */
+function canFetch(vm, step) {
+	return (
+		Boolean(step)
+		&& Array.isArray(step.fetch)
+		&& typeof vm.fetchStep === 'function'
+	)
 }
 
 /**
@@ -192,7 +207,10 @@ export default {
 				return
 			}
 			// A statement the binding puts on this step is accepted before moving on.
-			if (typeof this.stepStatementsAccepted === 'function' && !this.stepStatementsAccepted()) {
+			if (
+				typeof this.stepStatementsAccepted === 'function'
+				&& !this.stepStatementsAccepted()
+			) {
 				return
 			}
 			const target = await nextTarget(this)

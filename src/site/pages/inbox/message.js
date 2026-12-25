@@ -37,10 +37,42 @@ const OWN_SOURCE = {
 export function messageRoute(message, inboxRoute = INBOX_ROUTE) {
 	const source = message?._source?.collection
 	const id = rowId(message)
-	if (typeof source !== 'string' || source === '' || id === null || id === '') {
+	if (!isFilledString(source) || id === null || id === '') {
 		return ''
 	}
 	return `${inboxRoute}/${encodeURIComponent(source)}/${encodeURIComponent(String(id))}`
+}
+
+/**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isFilledString(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * The collections of every contribution in the aggregate, in order.
+ *
+ * @param {object|null} contributions The contributions aggregate.
+ * @return {Array<object>} The contributions.
+ */
+function contributionsOf(contributions) {
+	const list = contributions?.contributions
+	return Array.isArray(list) ? list : []
+}
+
+/**
+ * The collections of one contribution.
+ *
+ * @param {object|null} contribution The contribution.
+ * @return {Array<object>} The collections.
+ */
+function collectionsOf(contribution) {
+	const list = contribution?.collections
+	return Array.isArray(list) ? list : []
 }
 
 /**
@@ -52,14 +84,32 @@ export function messageRoute(message, inboxRoute = INBOX_ROUTE) {
  * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
-	const value = String(route || '')
+	const parts = routeParts(String(route || ''), inboxRoute)
+	return parts ? decodedMessage(parts) : null
+}
+
+/**
+ * The source and id parts of a message route, or null for any other route.
+ *
+ * @param {string} value The route.
+ * @param {string} inboxRoute The inbox page's route.
+ * @return {Array<string>|null} The two encoded parts.
+ */
+function routeParts(value, inboxRoute) {
 	if (!value.startsWith(`${inboxRoute}/`)) {
 		return null
 	}
 	const parts = value.slice(inboxRoute.length + 1).split('/')
-	if (parts.length !== 2 || parts[0] === '' || parts[1] === '') {
-		return null
-	}
+	return parts.length === 2 && parts.every(isFilledString) ? parts : null
+}
+
+/**
+ * The source and id of a message route's two parts, decoded.
+ *
+ * @param {Array<string>} parts The encoded source and id.
+ * @return {{source: string, id: string}|null} The message, or null when malformed.
+ */
+function decodedMessage(parts) {
 	try {
 		return {
 			source: decodeURIComponent(parts[0]),
@@ -68,6 +118,28 @@ export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Whether a collection has the id and a register and schema to read it from.
+ *
+ * @param {object} collection The collection.
+ * @param {string} id The wanted id.
+ * @return {boolean} True when it can be addressed.
+ */
+function isAddressable(collection, id) {
+	return Boolean(collection.id === id && collection.register && collection.schema)
+}
+
+/**
+ * Whether a collection is the inbox a source id names.
+ *
+ * @param {object|undefined} collection The collection.
+ * @param {string} id The source id.
+ * @return {boolean} True when it is addressable and of kind `inbox`.
+ */
+function isInboxNamed(collection, id) {
+	return collection?.kind === 'inbox' && isAddressable(collection, id)
 }
 
 /**
@@ -81,27 +153,18 @@ export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
  * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 export function inboxSource(contributions, sourceId) {
-	if (typeof sourceId !== 'string' || sourceId === '') {
+	if (!isFilledString(sourceId)) {
 		return null
 	}
-	const list = Array.isArray(contributions?.contributions)
-		? contributions.contributions
-		: []
-	for (const contribution of list) {
-		for (const collection of Array.isArray(contribution?.collections)
-			? contribution.collections
-			: []) {
-			if (
-				collection?.kind === 'inbox'
-				&& collection.id === sourceId
-				&& collection.register
-				&& collection.schema
-			) {
-				return {
-					collection: sourceId,
-					register: String(collection.register),
-					schema: String(collection.schema),
-				}
+	for (const contribution of contributionsOf(contributions)) {
+		const collection = collectionsOf(contribution).find((candidate) =>
+			isInboxNamed(candidate, sourceId),
+		)
+		if (collection) {
+			return {
+				collection: sourceId,
+				register: String(collection.register),
+				schema: String(collection.schema),
 			}
 		}
 	}
@@ -289,23 +352,15 @@ function termOf(value, locale) {
  * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
  */
 export function recordCollectionOf(contributions, link) {
-	if (!link || typeof link.collection !== 'string' || link.collection === '') {
+	if (!link || !isFilledString(link.collection)) {
 		return null
 	}
-	const list = Array.isArray(contributions?.contributions)
-		? contributions.contributions
-		: []
-	for (const contribution of list) {
-		if (link.app && contribution?.app !== link.app) {
-			continue
-		}
-		const found = (
-			Array.isArray(contribution?.collections) ? contribution.collections : []
-		).find(
-			(collection) =>
-				collection?.id === link.collection
-				&& collection.register
-				&& collection.schema,
+	const own = contributionsOf(contributions).filter(
+		(contribution) => !link.app || contribution?.app === link.app,
+	)
+	for (const contribution of own) {
+		const found = collectionsOf(contribution).find(
+			(collection) => collection && isAddressable(collection, link.collection),
 		)
 		if (found) {
 			return found

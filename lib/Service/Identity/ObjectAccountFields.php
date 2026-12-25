@@ -64,6 +64,25 @@ class ObjectAccountFields {
 	}//end objectName()
 
 	/**
+	 * Whether the address is the one the operator's own record holds.
+	 *
+	 * The object is the operator's register entry, so an address it already
+	 * carries is vouched for out of band; an address only typed into the ask
+	 * is not, and its account stays unverified.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param string               $email  The account's address, lower case.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-records-own-address-is-a-verified-address-req-pis-obj-008
+	 */
+	public function holdsAddress(array $object, string $email): bool {
+		$value = $this->readPath(object: $object, path: 'email');
+		return $email !== '' && is_string($value) === true && strtolower(trim($value)) === $email;
+	}//end holdsAddress()
+
+	/**
 	 * The claims that tie the account to its object.
 	 *
 	 * @param array<string, mixed> $ask    The ask (`claimFields`: claim name to a path, a `{path}` template or a list field).

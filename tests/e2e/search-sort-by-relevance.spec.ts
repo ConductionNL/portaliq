@@ -370,6 +370,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	test.setTimeout(120_000)
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-visitor-gets-the-best-matches-first
+	// @e2e portal-federated-search::a-visitor-gets-the-best-matches-first
 	test('REQ-SSR-001: a search for "parkeervergunning" opens on "Beste match" with the matching publication first', async ({
 		page,
 	}) => {
@@ -397,6 +398,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-no-term-no-relevance-option
+	// @e2e portal-federated-search::no-term-no-relevance-option
 	test('REQ-SSR-001: without a term "Beste match" is not among the options', async ({
 		page,
 	}) => {
@@ -419,6 +421,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-screen-reader-user-hears-the-match
+	// @e2e portal-federated-search::a-screen-reader-user-hears-the-match
 	test('REQ-SSR-003: a ranked result link is described to assistive technology with its score, hidden from sight', async ({
 		page,
 	}) => {
@@ -442,6 +445,7 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 	test.setTimeout(180_000)
 
 	// REQ-SSR-004, scenario "A misspelt title is still found" (task T11).
+	// @e2e portal-federated-search::a-misspelt-title-is-still-found
 	test('REQ-SSR-004: "parkeervergunnig" in the default order sends _fuzzy and finds "Parkeervergunning bewoners"', async ({
 		page,
 	}) => {
@@ -497,7 +501,8 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 				title: `Belastingen e2e ${Date.now().toString(36)}`,
 				summary: 'Alles over de hondenbelasting en hoe u die betaalt.',
 				// opencatalogi's lifecycle refuses `submit` (in_review) without one.
-				description: 'Wie een hond houdt, betaalt hondenbelasting. Hier leest u hoe en wanneer.',
+				description:
+					'Wie een hond houdt, betaalt hondenbelasting. Hier leest u hoe en wanneer.',
 				publicationDate: new Date(Date.now() - 60_000).toISOString(),
 			},
 		})

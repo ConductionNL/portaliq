@@ -1,0 +1,6 @@
+- [x] T01 Register: `footer.layout` (`columns`, `bar`), register 0.219.0, portal 0.102.0.
+- [x] T02 Content API: `PortalShell::footerLook` serves `layout: bar` only, the same in every language.
+- [x] T03 Site: `footerContentOf`/`footerIn` carry the layout; `footerBarLinks` builds the row's links; `FooterColumns` renders the bar.
+- [x] T04 Style: `.pq-footer--bar` in `css/site-theme.css`, colours from the set.
+- [x] T05 Mijn Conduction: `footer.layout: bar` and the board's company line.
+- [x] T06 Tests: `tests/footer-look.spec.mjs`, `PortalShellTest`, `PortaliqRegisterConfigTest`.

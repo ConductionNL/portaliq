@@ -20,7 +20,9 @@
 					v-for="(time, t) in day.times"
 					:key="time.value"
 					class="pq-choice-card pq-time-choices__card"
-					:class="{ 'pq-choice-card--checked': modelValue === time.value }">
+					:class="{
+						'pq-choice-card--checked': modelValue === time.value,
+					}">
 					<input
 						:id="d === 0 && t === 0 ? id : `${id}-${d}-${t}`"
 						class="utrecht-radio-button utrecht-radio-button--html-input"
@@ -32,7 +34,9 @@
 						:disabled="disabled"
 						:aria-required="required ? 'true' : undefined"
 						:aria-invalid="invalid ? 'true' : undefined"
-						:aria-label="day.label ? `${day.label}, ${time.label}` : time.label"
+						:aria-label="
+							day.label ? `${day.label}, ${time.label}` : time.label
+						"
 						:data-testid="`${id}-time-${time.value}`"
 						@change="$emit('update:modelValue', time.value)" />
 					<span class="pq-choice-card__text">

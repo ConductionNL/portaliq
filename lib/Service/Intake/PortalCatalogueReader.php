@@ -41,9 +41,9 @@ use Throwable;
  */
 class PortalCatalogueReader implements PortalCatalogueReaderInterface {
 	/**
-	 * The register opencatalogi publishes into.
+	 * The register opencatalogi publishes into: its slug is 'publication' (opencatalogi lib/Settings/publication_register.json), not the app id.
 	 */
-	private const REGISTER = 'opencatalogi';
+	private const REGISTER = 'publication';
 
 	/**
 	 * The schema a published request entry uses.

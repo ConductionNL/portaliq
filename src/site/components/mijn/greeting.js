@@ -17,11 +17,45 @@ import { isClosedCase } from './closedCase.js'
  * @return {string} The first name.
  */
 export function firstNameOf(session) {
-	const name = String(session?.displayName || session?.name || '').trim()
+	const name = fullNameOf(session)
 	const first = name.split(/\s+/)[0] || ''
-	return first === '' || /^\d+$/.test(first) || name === session?.subjectRef
-		? ''
-		: first
+	return isName(first) && name !== session?.subjectRef ? first : ''
+}
+
+/**
+ * @param {object|null} session The session.
+ * @return {string} Its display name, else its name, '' without either.
+ */
+function fullNameOf(session) {
+	return String(session?.displayName || session?.name || '').trim()
+}
+
+/**
+ * @param {string} word A word of a name.
+ * @return {boolean} Whether it is a word and not a number.
+ */
+function isName(word) {
+	return word !== '' && !/^\d+$/.test(word)
+}
+
+/**
+ * @param {object|null} session The session.
+ * @param {{salutation?: boolean, locale?: string}} options How the portal words it.
+ * @return {string} The session's salutation when the portal greets by it, else ''.
+ */
+function optionSalutation(session, options) {
+	return options.salutation === true ? salutationOf(session, options.locale) : ''
+}
+
+/**
+ * @param {number} hour The hour of the day.
+ * @return {string} The greeting for that hour.
+ */
+function salutationKey(hour) {
+	if (hour < 12) {
+		return 'Good morning'
+	}
+	return hour < 18 ? 'Good afternoon' : 'Good evening'
 }
 
 /**
@@ -39,22 +73,18 @@ export function firstNameOf(session) {
  * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
 export function greetingFor(session, now, tr, options = {}) {
-	const salutation = options.salutation === true ? salutationOf(session, options.locale) : ''
+	const salutation = optionSalutation(session, options)
 	if (salutation) {
 		return tr('Welcome, {name}', { name: salutation })
 	}
-	const hour = now.getHours()
-	const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
 	const name = firstNameOf(session)
-	const key = {
-		morning: 'Good morning',
-		afternoon: 'Good afternoon',
-		evening: 'Good evening',
-	}[part]
+	const key = salutationKey(now.getHours())
 	if (!name) {
 		return tr(key)
 	}
-	return options.comma === false ? `${tr(key)} ${name}` : tr(`${key}, {name}`, { name })
+	return options.comma === false
+		? `${tr(key)} ${name}`
+		: tr(`${key}, {name}`, { name })
 }
 
 /**
@@ -69,7 +99,19 @@ export function greetingFor(session, now, tr, options = {}) {
  */
 export function salutationOf(session, locale = '') {
 	const value = portalTextIn(session?.salutation, session?.salutations, locale)
-	return value === '' || /^\d+$/.test(value) || value === session?.subjectRef ? '' : value
+	return value === '' || /^\d+$/.test(value) || value === session?.subjectRef
+		? ''
+		: value
+}
+
+/**
+ * @param {object|null} session The session.
+ * @return {Date|null} The previous sign-in, null without one or when it is no date.
+ */
+function previousLogin(session) {
+	const raw = String(session?.previousLoginAt || '').trim()
+	const at = raw === '' ? null : new Date(raw)
+	return at === null || Number.isNaN(at.getTime()) ? null : at
 }
 
 /**
@@ -85,14 +127,23 @@ export function salutationOf(session, locale = '') {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
  */
 export function lastLoginLineOf(session, tag, tr, timeZone = undefined) {
-	const raw = String(session?.previousLoginAt || '').trim()
-	const at = raw === '' ? null : new Date(raw)
-	if (at === null || Number.isNaN(at.getTime())) {
+	const at = previousLogin(session)
+	if (at === null) {
 		return ''
 	}
 	const zone = timeZone ? { timeZone } : {}
-	const date = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', ...zone }).format(at)
-	const time = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone }).format(at)
+	const date = new Intl.DateTimeFormat(tag, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		...zone,
+	}).format(at)
+	const time = new Intl.DateTimeFormat(tag, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+		...zone,
+	}).format(at)
 	return tr('Last signed in on {date} at {time}', { date, time })
 }
 
@@ -107,7 +158,9 @@ export function lastLoginLineOf(session, tag, tr, timeZone = undefined) {
  */
 export function dateLineOf(text, capitalised = true) {
 	const value = String(text ?? '')
-	return capitalised === false ? value : value.charAt(0).toUpperCase() + value.slice(1)
+	return capitalised === false
+		? value
+		: value.charAt(0).toUpperCase() + value.slice(1)
 }
 
 /**
@@ -121,11 +174,25 @@ export function dateLineOf(text, capitalised = true) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
  */
 export function portalTextIn(text, texts, locale) {
-	const map = texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
-	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const own = String(map[lang] || map[base] || '').trim()
+	const own = ownText(textMap(texts), String(locale || ''))
 	return own !== '' ? own : String(text ?? '').trim()
+}
+
+/**
+ * @param {unknown} texts The text per language.
+ * @return {object} The texts when they are an object that is not an array, else {}.
+ */
+function textMap(texts) {
+	return texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+}
+
+/**
+ * @param {object} map The text per language.
+ * @param {string} lang The page language.
+ * @return {string} The text for the language, else its region-less language, '' when none.
+ */
+function ownText(map, lang) {
+	return String(map[lang] || map[lang.split('-')[0]] || '').trim()
 }
 
 /**
@@ -145,15 +212,7 @@ export function greetingLineFor(template, session) {
 	if (text === '') {
 		return ''
 	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
+	const facts = factsOf(session)
 	let missing = false
 	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
 		const value = Object.hasOwn(facts, name)
@@ -168,10 +227,26 @@ export function greetingLineFor(template, session) {
 }
 
 /**
+ * @param {object} action One of the portal's `greetingActions`.
+ * @param {string} lang The page language.
+ * @return {{label: string, route: string, icon?: string}} The action's label in the language, its route and its icon.
+ */
+function actionIn(action, lang) {
+	const label = languagePicker(lang)(action?.labels, action?.label)
+	const icon = typeof action?.icon === 'string' ? action.icon : ''
+	return {
+		label,
+		route: String(action?.route || '').trim(),
+		...(icon ? { icon } : {}),
+	}
+}
+
+/**
  * The buttons a portal places beside the greeting, in the page language:
- * `[{label, route, primary}]`, at most two, the first the primary one. A
- * label in `labels[locale]` (or its language, `en` for `en-GB`) wins over
- * `label`; an entry without a label or an in-site route is left out.
+ * `[{label, route, primary, icon?}]`, at most two; the one marked `primary` is
+ * the main one, else the first. A label in `labels[locale]` (or its
+ * language, `en` for `en-GB`) wins over `label`; an entry without a label or
+ * an in-site route is left out.
  *
  * @param {Array<object>|null} actions The portal's `greetingActions`.
  * @param {string} locale The page language.
@@ -183,22 +258,113 @@ export function greetingActionsFor(actions, locale) {
 		return []
 	}
 	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	return actions
-		.map((action) => {
-			const labels =
-				action?.labels && typeof action.labels === 'object'
-					? action.labels
-					: {}
-			const label = String(
-				labels[lang] || labels[base] || action?.label || '',
-			).trim()
-			const route = String(action?.route || '').trim()
-			return { label, route }
+	const shown = actions.filter((action) => isShownAction(action, lang)).slice(0, 2)
+	// The button the portal marks primary is the main one; unmarked, the first.
+	const main = Math.max(
+		0,
+		shown.findIndex((action) => action.primary === true),
+	)
+	return shown.map((action, index) => ({
+		...actionIn(action, lang),
+		primary: index === main,
+	}))
+}
+
+/**
+ * Whether a greeting button can stand: an object with a label in the page
+ * language and an in-site route.
+ *
+ * @param {*} action One entry of `greetingActions`.
+ * @param {string} lang The page language.
+ * @return {boolean} True when it draws.
+ */
+function isShownAction(action, lang) {
+	if (!action || typeof action !== 'object') {
+		return false
+	}
+	const { label, route } = actionIn(action, lang)
+	return label !== '' && /^\/(?!\/)\S*$/.test(route)
+}
+
+/**
+ * The company facts a session carries: its name and its extra facts.
+ *
+ * @param {object|null} session The session.
+ * @return {object} The facts by name.
+ */
+function factsOf(session) {
+	return {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+}
+
+/**
+ * The rows of the company card that have a key, a label and a value.
+ *
+ * @param {Array<object>} rows The card's rows.
+ * @param {{facts: object, inLanguage: (map: object, fallback: string) => string}} context The session's facts and the picker of a text in the page language.
+ * @return {Array<{key: string, label: string, value: string}>} The rows to show.
+ */
+function cardRows(rows, context) {
+	const { facts, inLanguage } = context
+	return rows
+		.map((row) => {
+			const fact = String(row?.fact || '')
+			const change = linkIn(row?.change, inLanguage)
+			return {
+				key: fact,
+				label: inLanguage(row?.labels, row?.label),
+				value: Object.hasOwn(facts, fact)
+					? String(facts[fact] ?? '').trim()
+					: '',
+				...(change ? { change } : {}),
+			}
 		})
-		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
-		.slice(0, 2)
-		.map((action, index) => ({ ...action, primary: index === 0 }))
+		.filter(
+			({ key, label, value }) => key !== '' && label !== '' && value !== '',
+		)
+}
+
+/**
+ * The values of the named facts that are not empty, longest first.
+ *
+ * @param {object} facts The session's facts.
+ * @param {Array<string>|null} names The placeholder names.
+ * @return {Array<string>} The values.
+ */
+function valuesOf(facts, names) {
+	return (Array.isArray(names) ? names : [])
+		.map((name) =>
+			Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : '',
+		)
+		.filter((value) => value !== '')
+		.sort((a, b) => b.length - a.length)
+}
+
+/**
+ * The first place in a text where one of the values occurs.
+ *
+ * @param {string} rest The text.
+ * @param {Array<string>} values The values, longest first.
+ * @return {{at: number, hit: string}} Where and which; `at` is -1 for none.
+ */
+function earliestHit(rest, values) {
+	let at = -1
+	let hit = ''
+	for (const value of values) {
+		const index = rest.indexOf(value)
+		if (index !== -1 && (at === -1 || index < at)) {
+			at = index
+			hit = value
+		}
+	}
+	return { at, hit }
 }
 
 /**
@@ -215,53 +381,57 @@ export function greetingActionsFor(actions, locale) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
  */
 export function organisationCardFor(card, session, locale) {
-	if (!card || typeof card !== 'object' || !Array.isArray(card.rows)) {
+	if (!isCard(card)) {
 		return null
 	}
 	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const inLanguage = (map, fallback) => {
-		const texts = map && typeof map === 'object' ? map : {}
-		return String(texts[lang] || texts[base] || fallback || '').trim()
-	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
-	const rows = card.rows
-		.map((row) => {
-			const fact = String(row?.fact || '')
-			const change = linkIn(row?.change, inLanguage)
-			return {
-				key: fact,
-				label: inLanguage(row?.labels, row?.label),
-				value: Object.hasOwn(facts, fact)
-					? String(facts[fact] ?? '').trim()
-					: '',
-				...(change ? { change } : {}),
-			}
-		})
-		.filter(
-			({ key, label, value }) => key !== '' && label !== '' && value !== '',
-		)
+	const inLanguage = languagePicker(lang)
+	const facts = factsOf(session)
+	const rows = cardRows(card.rows, { facts, inLanguage })
 	const title = inLanguage(card.titles, card.title)
 	if (title === '' || rows.length === 0) {
 		return null
 	}
 	// overview-facts-check-and-aside: where the card stands, its line under
 	// the heading and its link; each only when the portal sets it.
-	const intro = inLanguage(card.intros, card.intro)
-	const link = linkIn(card.link, inLanguage)
 	return {
 		title,
 		rows,
 		// The note may name a fact: "Ingeschreven op {registeredOn|date}" (board kvk/PtHome).
-		note: filledFrom(inLanguage(card.notes, card.note), facts, lang || 'nl'),
+		note: filledFrom(
+			inLanguage(card.notes, card.note),
+			facts,
+			noteLanguage(lang),
+		),
+		...cardExtras(card, inLanguage),
+	}
+}
+
+/**
+ * @param {string} lang The page language.
+ * @return {string} The language, Dutch when unset.
+ */
+function noteLanguage(lang) {
+	return lang || 'nl'
+}
+
+/**
+ * @param {unknown} card The portal's `organisationCard`.
+ * @return {boolean} Whether it is an object with a list of rows.
+ */
+function isCard(card) {
+	return Boolean(card) && typeof card === 'object' && Array.isArray(card.rows)
+}
+
+/**
+ * @param {object} card The portal's `organisationCard`.
+ * @param {(map: object, fallback: string) => string} inLanguage The text picker.
+ * @return {object} The parts the portal sets, each only when it does.
+ */
+function cardExtras(card, inLanguage) {
+	const intro = inLanguage(card.intros, card.intro)
+	const link = linkIn(card.link, inLanguage)
+	return {
 		...(card.placement === 'aside' ? { aside: true } : {}),
 		...(intro !== '' ? { intro } : {}),
 		...(link ? { link } : {}),
@@ -283,7 +453,16 @@ function linkIn(link, inLanguage) {
 	}
 	const label = inLanguage(link.labels, link.label)
 	const route = String(link.route || '').trim()
-	return label !== '' && route.startsWith('/') ? { label, route } : null
+	return isLinkTarget(label, route) ? { label, route } : null
+}
+
+/**
+ * @param {string} label The link's words.
+ * @param {string} route The link's route.
+ * @return {boolean} Whether there are words and an in-site route.
+ */
+function isLinkTarget(label, route) {
+	return label !== '' && route.startsWith('/')
 }
 
 /**
@@ -301,25 +480,60 @@ export function overviewAsideFor(blocks, locale) {
 	if (!Array.isArray(blocks)) {
 		return []
 	}
-	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const inLanguage = (map, fallback) => {
-		const texts = map && typeof map === 'object' ? map : {}
-		return String(texts[lang] || texts[base] || fallback || '').trim()
-	}
+	const inLanguage = languagePicker(String(locale || ''))
 	return blocks
-		.map((block) => {
-			const link = linkIn(block?.link, inLanguage)
-			return {
-				title: inLanguage(block?.titles, block?.title),
-				text: inLanguage(block?.texts, block?.text),
-				label: link?.label || '',
-				route: link?.route || '',
-				tone: block?.tone === 'tint' ? 'tint' : '',
-				icon: typeof block?.icon === 'string' && /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon) ? block.icon : '',
-			}
-		})
+		.map((block) => asideBlock(block, inLanguage))
 		.filter(({ title, text }) => title !== '' && text !== '')
+}
+
+/**
+ * @param {object} texts The text per language.
+ * @param {{lang: string, base: string}} names The page language and the language without its region.
+ * @return {string} The text for the language, else for its region-less language.
+ */
+function textFor(texts, names) {
+	const { lang, base } = names
+	return texts[lang] || texts[base]
+}
+
+/**
+ * @param {string} lang The page language.
+ * @return {(map: object, fallback: string) => string} A picker of the text in that language.
+ */
+function languagePicker(lang) {
+	const base = lang.split('-')[0]
+	return (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(textFor(texts, { lang, base }) || fallback || '').trim()
+	}
+}
+
+/**
+ * @param {object} block One of the portal's overview aside blocks.
+ * @param {(map: object, fallback: string) => string} inLanguage The text picker.
+ * @return {object} The block as BlockNote takes it.
+ */
+function asideBlock(block, inLanguage) {
+	const link = linkIn(block?.link, inLanguage)
+	return {
+		title: inLanguage(block?.titles, block?.title),
+		text: inLanguage(block?.texts, block?.text),
+		label: link?.label || '',
+		route: link?.route || '',
+		tone: block?.tone === 'tint' ? 'tint' : '',
+		icon: iconNameOf(block),
+	}
+}
+
+/**
+ * @param {object} block An aside block.
+ * @return {string} Its icon name when it is a valid one, else ''.
+ */
+function iconNameOf(block) {
+	return typeof block?.icon === 'string'
+		&& /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon)
+		? block.icon
+		: ''
 }
 
 /**
@@ -339,42 +553,30 @@ export function greetingLinePartsFor(line, session, names) {
 	if (text === '') {
 		return []
 	}
-	const facts = {
-		...(session?.organisationName
-			? { organisationName: String(session.organisationName) }
-			: {}),
-		...(session?.organisationFacts
-		&& typeof session.organisationFacts === 'object'
-			? session.organisationFacts
-			: {}),
-	}
-	const values = (Array.isArray(names) ? names : [])
-		.map((name) => (Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : ''))
-		.filter((value) => value !== '')
-		.sort((a, b) => b.length - a.length)
+	const facts = factsOf(session)
+	const values = valuesOf(facts, names)
 	const parts = []
 	let rest = text
 	while (rest !== '') {
-		let at = -1
-		let hit = ''
-		for (const value of values) {
-			const index = rest.indexOf(value)
-			if (index !== -1 && (at === -1 || index < at)) {
-				at = index
-				hit = value
-			}
-		}
+		const { at, hit } = earliestHit(rest, values)
 		if (at === -1) {
 			parts.push({ text: rest, strong: false })
 			break
 		}
-		if (at > 0) {
-			parts.push({ text: rest.slice(0, at), strong: false })
-		}
-		parts.push({ text: hit, strong: true })
+		parts.push(...partsBefore(rest.slice(0, at), hit))
 		rest = rest.slice(at + hit.length)
 	}
 	return parts
+}
+
+/**
+ * @param {string} plain The plain text before the first value.
+ * @param {string} hit The value.
+ * @return {Array<{text: string, strong: boolean}>} The plain text before the value, if any, and the value in bold.
+ */
+function partsBefore(plain, hit) {
+	const before = plain !== '' ? [{ text: plain, strong: false }] : []
+	return [...before, { text: hit, strong: true }]
 }
 
 /**
@@ -424,37 +626,111 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @return {string} The sentence, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
-export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date(), unread = 0 } = {}, locale = 'nl') {
+export function greetingCountsFor(clauses, cases, locale) {
 	if (!Array.isArray(clauses) || clauses.length === 0) {
 		return ''
 	}
-	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
-	const counters = {
-		closedToday: () => all.filter((row) => isClosedCase(row, collection) && sameDay(row?.endDate ?? row?.closedAt, today)).length,
-		yourTurn: () => all.filter((row) => !isClosedCase(row, collection) && waitsOn(row, collection, yourTurn)).length,
-		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
-	}
-	const lang = String(locale || '')
+	const counters = greetingCounters(cases)
+	const lang = String(locale || 'nl')
 	const base = lang.split('-')[0]
 	const parts = clauses
-		.map((clause) => {
-			const counter = counters[clause?.count]
-			const count = counter ? counter() : 0
-			if (count === 0) {
-				return ''
-			}
-			const labels = clause?.labels && typeof clause.labels === 'object' ? clause.labels : {}
-			const wording = labels[lang] || labels[base] || clause
-			const text = String((count === 1 ? wording?.one : wording?.other) || wording?.one || '').trim()
-			return text.replace(/\{count\}/g, String(count))
-		})
+		.map((clause) => clauseText(clause, { counters, lang, base }))
 		.filter((text) => text !== '')
+	return sentenceOf(parts, base || 'nl')
+}
+
+/**
+ * The clauses as one capitalised, closed sentence.
+ *
+ * @param {Array<string>} parts The clauses.
+ * @param {string} locale The language.
+ * @return {string} The sentence.
+ */
+export function sentenceOf(parts, locale) {
 	if (parts.length === 0) {
 		return ''
 	}
-	const joined = listOf(parts, base || 'nl')
-	const sentence = joined.charAt(0).toLocaleUpperCase(base || 'nl') + joined.slice(1)
+	const joined = listOf(parts, locale)
+	const sentence = joined.charAt(0).toLocaleUpperCase(locale) + joined.slice(1)
 	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+}
+
+/**
+ * The counters a greeting clause may name, each returning its number.
+ *
+ * @param {object} cases What is counted (see `greetingCountsFor`).
+ * @return {Object<string, function(): number>} The counters by `count` name.
+ */
+function greetingCounters(cases) {
+	const { rows, collection, yourTurn, today, unread } = {
+		rows: [],
+		collection: null,
+		yourTurn: [],
+		today: new Date(),
+		unread: 0,
+		...cases,
+	}
+	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
+	return {
+		closedToday: () =>
+			all.filter(
+				(row) =>
+					isClosedCase(row, collection)
+					&& sameDay(row?.endDate ?? row?.closedAt, today),
+			).length,
+		yourTurn: () =>
+			all.filter(
+				(row) =>
+					!isClosedCase(row, collection)
+					&& waitsOn(row, { collection, yourTurn }),
+			).length,
+		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
+	}
+}
+
+/**
+ * One clause of the counted sentence, or '' when its count is zero.
+ *
+ * @param {object} clause The clause (`count`, `labels`).
+ * @param {{counters: Object<string, function(): number>, lang: string, base: string}} context The counters, the page language and the language without its region.
+ * @return {string} The clause text.
+ */
+function clauseText(clause, context) {
+	const { counters, lang, base } = context
+	const named = clause || {}
+	const counter = counters[named.count]
+	const count = counter ? counter() : 0
+	if (count === 0) {
+		return ''
+	}
+	return countedWording(wordingOf(named, { lang, base }), count)
+}
+
+/**
+ * @param {object} wording The wording (`one`, `other`).
+ * @param {number} count The count, not zero.
+ * @return {string} The form for the count, with `{count}` filled.
+ */
+function countedWording(wording, count) {
+	const form = count === 1 ? wording.one : wording.other
+	return String(form || wording.one || '')
+		.trim()
+		.replace(/\{count\}/g, String(count))
+}
+
+/**
+ * The wording of a clause in the page language, else its region-less
+ * language, else the clause itself.
+ *
+ * @param {object} clause The clause (`labels`).
+ * @param {{lang: string, base: string}} names The page language and the language without its region.
+ * @return {object} The wording (`one`, `other`).
+ */
+function wordingOf(clause, names) {
+	const { lang, base } = names
+	const labels =
+		clause.labels && typeof clause.labels === 'object' ? clause.labels : {}
+	return labels[lang] || labels[base] || clause
 }
 
 /**
@@ -466,7 +742,10 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
  */
 function listOf(parts, locale) {
 	try {
-		return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts)
+		return new Intl.ListFormat(locale, {
+			style: 'long',
+			type: 'conjunction',
+		}).format(parts)
 	} catch {
 		return parts.join(', ')
 	}
@@ -476,16 +755,26 @@ function listOf(parts, locale) {
  * Whether a case waits on the person: its turn value is one of `yourTurn`.
  *
  * @param {object} row The case row.
- * @param {object|null} collection The collection (`turnField`).
- * @param {Array<string>} yourTurn The turn values.
+ * @param {{collection: object|null, yourTurn: Array<string>}} turn The collection (`turnField`) and the turn values.
  * @return {boolean}
  */
-function waitsOn(row, collection, yourTurn) {
+function waitsOn(row, turn) {
+	const { collection, yourTurn } = turn
 	const value = collection?.turnField ? row?.[collection.turnField] : undefined
-	return Array.isArray(yourTurn)
+	return (
+		Array.isArray(yourTurn)
 		&& value !== undefined
 		&& value !== null
 		&& yourTurn.map(String).includes(String(value))
+	)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is a non-empty string.
+ */
+function isDayText(value) {
+	return typeof value === 'string' && value.trim() !== ''
 }
 
 /**
@@ -496,11 +785,12 @@ function waitsOn(row, collection, yourTurn) {
  * @return {boolean}
  */
 function sameDay(value, today) {
-	if (typeof value !== 'string' || value.trim() === '' || !(today instanceof Date)) {
+	if (!isDayText(value) || !(today instanceof Date)) {
 		return false
 	}
 	const pad = (number) => String(number).padStart(2, '0')
-	const day = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+	const day = (date) =>
+		`${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 	const text = value.trim()
 	if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
 		return text === day(today)

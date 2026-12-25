@@ -16,7 +16,7 @@
  * @return {number|string|null} The comparable value, null when empty.
  */
 function comparable(value) {
-	if (value === undefined || value === null || value === '') {
+	if ([undefined, null, ''].includes(value)) {
 		return null
 	}
 	if (typeof value === 'number') {
@@ -120,7 +120,12 @@ export function listOrder(block, collection) {
  */
 export function rowsWhen(rows, block) {
 	const when = block?.rowsWhen
-	if (!when || typeof when.field !== 'string' || !Array.isArray(when.in) || when.in.length === 0) {
+	if (
+		!when
+		|| typeof when.field !== 'string'
+		|| !Array.isArray(when.in)
+		|| when.in.length === 0
+	) {
 		return rows
 	}
 	const wanted = when.in.map((value) => String(value))

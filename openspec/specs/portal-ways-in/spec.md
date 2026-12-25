@@ -94,6 +94,7 @@ For a portal that offers the account route, the sign-in page SHALL show "Wachtwo
 #### Scenario: A DigiD-only portal
 - **WHEN** a portal offers only DigiD
 - **THEN** the sign-in page shows no "Wachtwoord vergeten"
+- @e2e exclude covered by ContentControllerTest::testADigidOnlyPortalIsServedNoLostPasswordAddress (phpunit)
 
 ### Requirement: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)
 
@@ -103,11 +104,13 @@ A portal MAY declare the sign-in mode `email-link`. A portal that does not decla
 - **GIVEN** Tom has an `email` portal account on the academy portal and the portal declares `email-link`
 - **WHEN** he enters his address, opens the mailed link within 15 minutes in the same browser and presses "Inloggen"
 - **THEN** he is signed in at assurance `low`, and the same link a second time answers that it was used
+- @e2e exclude covered by EmailLinkControllerTest::testTomSignsInOnceAtLowAndABearerSentAlongIsNotReused and EmailLinkTokensTest::testALinkWorksOnceAndTheSecondOpenSaysUsed (phpunit)
 
 #### Scenario: An account with a DigiD identity gets no link
 - **GIVEN** an account created by a DigiD login whose contact address is anna@example.nl
 - **WHEN** anna@example.nl is entered in the e-mail link form
 - **THEN** the page answers the same sentence as for an unknown address and no mail is sent
+- @e2e exclude covered by EmailLinkEligibilityTest::testADigidAccountWithTheAddressGetsNoLink and EmailLinkSenderTest::testAnUnknownAddressGetsNoMailAndNoLink (phpunit)
 
 ### Requirement: The e-mail link form reveals nothing about accounts (REQ-IWI-007)
 
@@ -143,6 +146,7 @@ The token MUST be at least 48 characters from `ISecureRandom` over lower case an
 - **GIVEN** Tom asked for a link and then asked again
 - **WHEN** he opens the first link
 - **THEN** it answers that the link is no longer valid
+- @e2e exclude covered by EmailLinkTokensTest::testANewerLinkVoidsTheOlderOne (phpunit)
 
 ### Requirement: A link opened in another browser asks for the address first (REQ-IWI-010)
 
@@ -178,6 +182,7 @@ No log line, audit entry, error, HTTP answer or traffic event MUST carry the tok
 - **GIVEN** a portal that measures traffic
 - **WHEN** a visitor opens an e-mail link
 - **THEN** the stored page view carries the page path without the fragment
+- @e2e exclude covered by TrafficEventValidatorTest::testTheStoredPageLocationKeepsNoFragment (phpunit)
 
 ### Requirement: Staff can revoke an account's e-mail links and sessions (REQ-IWI-013)
 
@@ -197,6 +202,7 @@ The mode `email-link` MUST NOT count as the e-mail based sign-in that REQ-IWI-00
 - **GIVEN** a portal declaring `email-link`, registration policy activation and no other e-mail based sign-in
 - **WHEN** a visitor opens the sign-in screen
 - **THEN** there is no "Create an account" door
+- @e2e exclude covered by tests/email-link-signin.spec.mjs 'the e-mail link card is offered only when the auth edge says so, and opens no registration' (node)
 
 ### Requirement: A resident sees where they are signed in and signs a device out (REQ-IWI-015)
 
@@ -227,8 +233,10 @@ also signs the current browser out.
 - GIVEN the id of another resident's session
 - WHEN Wilma sends `DELETE /portal/api/session/devices/{id}` with it
 - THEN the answer is 404 and the session stays live
+- @e2e exclude covered by SessionDevicesControllerTest::testAnIdThatIsNotTheCallersIsNotFound (phpunit)
 
 #### Scenario: sign out everywhere
 
 - WHEN Wilma chooses 'Overal uitloggen'
 - THEN every live session of Wilma's is revoked, this one last, and the portal signs Wilma out
+- @e2e exclude covered by SessionDevicesControllerTest::testSignOutOneAndEverywhere (phpunit)

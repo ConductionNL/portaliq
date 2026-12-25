@@ -352,6 +352,7 @@ async function focusIndicator(
 }
 
 test.describe('site renderer — the reading room', () => {
+	// @e2e portaliq-cms::the-search-page-with-facets
 	test('S13d: the search page with results and facets has no serious or critical axe violations', async ({
 		page,
 	}) => {
@@ -393,6 +394,7 @@ test.describe('site renderer — the reading room', () => {
 		expect(violations, describe(violations)).toEqual([])
 	})
 
+	// @e2e portaliq-cms::a-publication-by-keyboard
 	test('S14b: every link and download of a publication takes a visible focus and opens with Enter', async ({
 		page,
 	}) => {

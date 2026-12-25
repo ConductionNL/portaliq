@@ -10,25 +10,43 @@
   - @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
   -->
 <template>
-	<section class="conversation-thread" :aria-labelledby="titleId" data-testid="conversation-thread">
+	<section
+		class="conversation-thread"
+		:aria-labelledby="titleId"
+		data-testid="conversation-thread">
 		<p v-if="state === 'loading'" class="conversation-thread__state">
 			<NcLoadingIcon :size="20" />
 			{{ tr('Loading the conversation') }}
 		</p>
-		<p v-else-if="state === 'missing'" :id="titleId" class="conversation-thread__state" data-testid="conversation-not-found">
+		<p
+			v-else-if="state === 'missing'"
+			:id="titleId"
+			class="conversation-thread__state"
+			data-testid="conversation-not-found">
 			{{ notFound }}
 		</p>
-		<p v-else-if="state === 'error'" :id="titleId" class="conversation-thread__state">
+		<p
+			v-else-if="state === 'error'"
+			:id="titleId"
+			class="conversation-thread__state">
 			{{ tr('The conversation could not be loaded. Try again later.') }}
 		</p>
 		<template v-else>
 			<header class="conversation-thread__head">
 				<div class="conversation-thread__title-row">
 					<div class="conversation-thread__who">
-						<span class="conversation-thread__avatar" aria-hidden="true">{{ initials }}</span>
+						<span
+							class="conversation-thread__avatar"
+							aria-hidden="true"
+							>{{ initials }}</span
+						>
 						<span class="conversation-thread__titles">
-							<h2 :id="titleId" class="conversation-thread__title">{{ subject }}</h2>
-							<span class="conversation-thread__byline">{{ byline }}</span>
+							<h2 :id="titleId" class="conversation-thread__title">
+								{{ subject }}
+							</h2>
+							<span class="conversation-thread__byline">{{
+								byline
+							}}</span>
 						</span>
 					</div>
 					<a
@@ -42,8 +60,13 @@
 					</a>
 				</div>
 				<div class="conversation-thread__chips">
-					<span v-if="recordLabel" class="conversation-thread__chip">{{ tr('about {record}', { record: recordLabel }) }}</span>
-					<span v-if="waiting" class="conversation-thread__chip conversation-thread__chip--waiting" data-testid="conversation-waiting">
+					<span v-if="recordLabel" class="conversation-thread__chip">{{
+						tr('about {record}', { record: recordLabel })
+					}}</span>
+					<span
+						v-if="waiting"
+						class="conversation-thread__chip conversation-thread__chip--waiting"
+						data-testid="conversation-waiting">
 						{{ tr('Waiting for your reply') }}
 					</span>
 				</div>
@@ -59,21 +82,29 @@
 						:aria-label="tr('New messages')"
 						class="conversation-thread__new"
 						data-testid="conversation-new-marker">
-						<span class="conversation-thread__new-line" />{{ item.label }}<span class="conversation-thread__new-line" />
+						<span class="conversation-thread__new-line" />{{ item.label
+						}}<span class="conversation-thread__new-line" />
 					</li>
 					<li
 						v-else
 						class="conversation-thread__message"
 						:class="{ 'conversation-thread__message--mine': item.mine }"
 						data-testid="conversation-message">
-						<span v-if="!item.mine" class="conversation-thread__avatar conversation-thread__avatar--small" aria-hidden="true">{{ item.initials }}</span>
+						<span
+							v-if="!item.mine"
+							class="conversation-thread__avatar conversation-thread__avatar--small"
+							aria-hidden="true"
+							>{{ item.initials }}</span
+						>
 						<div class="conversation-thread__column">
 							<div class="conversation-thread__bubble">
 								{{ item.text }}
 							</div>
 							<span class="conversation-thread__meta">
 								{{ item.meta }}
-								<span v-if="item.read" class="conversation-thread__read">
+								<span
+									v-if="item.read"
+									class="conversation-thread__read">
 									<CheckAllIcon :size="14" />
 									{{ item.read }}
 								</span>
@@ -83,7 +114,9 @@
 				</template>
 			</ol>
 			<form class="conversation-thread__reply" @submit.prevent="send">
-				<label :for="replyId" class="conversation-thread__reply-label">{{ replyLabel }}</label>
+				<label :for="replyId" class="conversation-thread__reply-label">{{
+					replyLabel
+				}}</label>
 				<NcTextArea
 					:id="replyId"
 					v-model="reply"
@@ -93,16 +126,25 @@
 					rows="3"
 					:disabled="sending"
 					data-testid="conversation-reply" />
-				<NcNoteCard v-if="refused" type="error" data-testid="conversation-refused">
+				<NcNoteCard
+					v-if="refused"
+					type="error"
+					data-testid="conversation-refused">
 					{{ tr('Your reply could not be sent. Try again.') }}
 				</NcNoteCard>
 				<div class="conversation-thread__reply-row">
 					<span class="conversation-thread__hint">{{ hint }}</span>
 					<div class="conversation-thread__buttons">
-						<NcButton variant="secondary" :disabled="marking" @click="markRead">
+						<NcButton
+							variant="secondary"
+							:disabled="marking"
+							@click="markRead">
 							{{ tr('Mark as read') }}
 						</NcButton>
-						<NcButton variant="primary" type="submit" :disabled="sending || !reply.trim()">
+						<NcButton
+							variant="primary"
+							type="submit"
+							:disabled="sending || !reply.trim()">
 							<template #icon>
 								<SendIcon :size="16" />
 							</template>
@@ -236,7 +278,9 @@ export default {
 		 * @return {string} The subject.
 		 */
 		subject() {
-			return threadSubject(this.thread, this.messages) || this.tr('Conversation')
+			return (
+				threadSubject(this.thread, this.messages) || this.tr('Conversation')
+			)
 		},
 
 		/**
@@ -286,7 +330,13 @@ export default {
 		 * @return {Array<object>} The day separators, the new marker and the messages.
 		 */
 		items() {
-			return threadItems(this.messages, this.me, this.residentName, this.tr, this.clock)
+			return threadItems(
+				this.messages,
+				this.me,
+				this.residentName,
+				this.tr,
+				this.clock,
+			)
 		},
 
 		/**
@@ -358,7 +408,12 @@ export default {
 			const id = this.threadId
 			this.state = 'loading'
 			this.messages = []
-			const result = await staffMessaging('GET', `/threads/${encodeURIComponent(id)}/messages`, null, this.session)
+			const result = await staffMessaging(
+				'GET',
+				`/threads/${encodeURIComponent(id)}/messages`,
+				null,
+				this.session,
+			)
 			if (id !== this.threadId) {
 				return
 			}
@@ -384,7 +439,12 @@ export default {
 		async markRead() {
 			this.marking = true
 			const id = this.threadId
-			const result = await staffMessaging('POST', `/threads/${encodeURIComponent(id)}/read`, {}, this.session)
+			const result = await staffMessaging(
+				'POST',
+				`/threads/${encodeURIComponent(id)}/read`,
+				{},
+				this.session,
+			)
 			this.marking = false
 			if (result.ok) {
 				this.$emit('read', id)
@@ -406,14 +466,24 @@ export default {
 			this.sending = true
 			this.refused = false
 			const id = this.threadId
-			const result = await staffMessaging('POST', `/threads/${encodeURIComponent(id)}/messages`, { body }, this.session)
+			const result = await staffMessaging(
+				'POST',
+				`/threads/${encodeURIComponent(id)}/messages`,
+				{ body },
+				this.session,
+			)
 			this.sending = false
 			if (!result.ok) {
 				this.refused = true
 				this.live = this.tr('Your reply could not be sent. Try again.')
 				return
 			}
-			const message = { senderRef: this.me, body, sentAt: new Date().toISOString(), readBy: [this.me] }
+			const message = {
+				senderRef: this.me,
+				body,
+				sentAt: new Date().toISOString(),
+				readBy: [this.me],
+			}
 			this.messages = [...this.messages, message]
 			this.reply = ''
 			this.live = this.tr('Your reply has been sent.')
@@ -546,7 +616,11 @@ export default {
 }
 
 .conversation-thread__chip--waiting {
-	background: color-mix(in srgb, var(--color-warning) 18%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-warning) 18%,
+		var(--color-main-background)
+	);
 	color: var(--color-warning-text);
 }
 

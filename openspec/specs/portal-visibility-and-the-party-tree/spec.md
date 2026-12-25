@@ -31,7 +31,6 @@ SHALL grant nothing on any other entity.
 - **GIVEN** two organisations under one parent, and a mandate on the first that reaches down
 - **WHEN** the mandated identity opens their case list
 - **THEN** the second organisation's cases are not listed
-- @e2e exclude Scope resolution; covered by PHPUnit
 
 ### Requirement: The case app decides whether its cases may be reached through a parent (REQ-PTV-002)
 
@@ -82,7 +81,7 @@ partial list presented as complete.
 - **GIVEN** a group deeper than the configured maximum depth
 - **WHEN** the mandated identity opens their case list
 - **THEN** the listing is refused and the bound is named
-- @e2e exclude Bound behaviour with a synthetic deep group; covered by PHPUnit
+- @e2e exclude needs a party tree deeper than the configured maximum, which no seed or page can build (only a synthetic PHPUnit fixture does); covered by PHPUnit
 
 #### Scenario: No unbounded read reaches OpenRegister
 - **GIVEN** any scope resolution over the party tree
@@ -127,6 +126,7 @@ to the person it represents.
 - **GIVEN** the same identity acting for a subsidiary
 - **WHEN** they write on a case
 - **THEN** the write records the subsidiary and the mandate on the parent
+- @e2e exclude covered by CitizenWriteRecorderTest::testAnOrdinaryWriteNamesNoEntityAndNoMandate (phpunit)
 
 #### Scenario: The write record names the mandate by its label
 - **GIVEN** a mandate labelled "Administratiekantoor Kramer voor Slagerij Van der Berg"
@@ -138,3 +138,4 @@ to the person it represents.
 - **GIVEN** an identity holding a mandate on behalf of "Slagerij Van der Berg"
 - **WHEN** they write on the slagerij's case from the case page, which names the mandate and no entity
 - **THEN** the write records the slagerij as the party acted for, with the mandate and its label
+- @e2e exclude covered by CitizenCaseControllerTest::testAWriteNamingOnlyTheMandateActsForItsParty (phpunit)

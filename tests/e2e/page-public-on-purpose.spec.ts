@@ -232,6 +232,7 @@ test.describe.serial('page-public-on-purpose', () => {
 
 	// Requirement: Publishing a page is the act that makes it public, and the editor is told so
 	// Scenario: An editor who does not confirm leaves the page private
+	// @e2e portaliq-cms::an-editor-who-does-not-confirm-leaves-the-page-private
 	test('a draft page answers as absent, and cancelling Publish leaves it a draft', async ({
 		page,
 	}) => {
@@ -256,6 +257,7 @@ test.describe.serial('page-public-on-purpose', () => {
 
 	// Requirement: Publishing a page is the act that makes it public, and the editor is told so
 	// Scenario: An editor publishes a page and is told who can read it
+	// @e2e portaliq-cms::an-editor-publishes-a-page-and-is-told-who-can-read-it
 	test('Publish says anyone can read the page and where; confirmed, a signed-out visitor reads it', async ({
 		page,
 		browser,
@@ -294,6 +296,7 @@ test.describe.serial('page-public-on-purpose', () => {
 
 	// Requirement: Publishing a page is the act that makes it public, and the editor is told so
 	// Scenario: An editor takes a public page back
+	// @e2e portaliq-cms::an-editor-takes-a-public-page-back
 	test('taken back to draft, the route answers with the same status and body as one that never existed', async ({
 		page,
 		browser,

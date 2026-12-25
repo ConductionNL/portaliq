@@ -212,7 +212,8 @@ import EmptyState from '../../components/mijn/EmptyState.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import Skeleton from '../../components/mijn/Skeleton.vue'
 import { forwardResult } from '../../components/c/forms.js'
-import { deadlineBadge, mijnTranslator } from '../../components/mijn/rows.js'
+import { deadlineBadge } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	checklistProblems,
 	checklistResponses,

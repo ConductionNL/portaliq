@@ -40,40 +40,48 @@
 			<div
 				v-else-if="!run.band"
 				class="container"
-				:class="run.tone ? ['pq-row-band', `pq-row-band--${run.tone}`] : null"
+				:class="
+					run.tone ? ['pq-row-band', `pq-row-band--${run.tone}`] : null
+				"
 				:data-row-band="run.tone || null">
 				<div class="pq-grid" :style="gridStyle(run)">
 					<div
 						v-for="(piece, pieceIndex) in piecesOf(run)"
 						:key="`piece-${pieceIndex}`"
 						class="pq-grid__stack"
-						:class="{ 'pq-grid__stack--one': piece.widgets.length === 1 }"
-						:style="{ gridColumn: piece.gridColumn, gridRow: piece.gridRow }">
-					<div
-						v-for="widget in piece.widgets"
-						:key="widget.id || `${widget.gridX}-${widget.gridY}`"
-						class="pq-grid__cell"
-						:data-testid="`widget-${widget.id || widget.widgetKey}`"
-						:data-widget-key="widget.widgetKey">
-						<component
-							:is="componentFor(widget.widgetKey)"
-							v-if="componentFor(widget.widgetKey)"
-							v-bind="widgetProps(widget)"
-							@subject="$emit('subject', $event)"
-							@navigate="$emit('navigate', $event)"
-							@search="forwardSearch" />
+						:class="{
+							'pq-grid__stack--one': piece.widgets.length === 1,
+						}"
+						:style="{
+							gridColumn: piece.gridColumn,
+							gridRow: piece.gridRow,
+						}">
+						<div
+							v-for="widget in piece.widgets"
+							:id="widget.id || null"
+							:key="widget.id || `${widget.gridX}-${widget.gridY}`"
+							class="pq-grid__cell"
+							:data-testid="`widget-${widget.id || widget.widgetKey}`"
+							:data-widget-key="widget.widgetKey">
+							<component
+								:is="componentFor(widget.widgetKey)"
+								v-if="componentFor(widget.widgetKey)"
+								v-bind="widgetProps(widget)"
+								@subject="$emit('subject', $event)"
+								@navigate="$emit('navigate', $event)"
+								@search="forwardSearch" />
 
-						<!-- Anything not public, or not known, degrades to an inert
+							<!-- Anything not public, or not known, degrades to an inert
 						     placeholder. It does NOT throw: a public page with one bad
 						     widget must still show its other three, and a page that blanks
 						     is a worse failure than a visibly missing tile. -->
-						<p
-							v-else
-							class="pq-grid__placeholder"
-							data-testid="widget-placeholder">
-							{{ placeholderText(widget.widgetKey) }}
-						</p>
-					</div>
+							<p
+								v-else
+								class="pq-grid__placeholder"
+								data-testid="widget-placeholder">
+								{{ placeholderText(widget.widgetKey) }}
+							</p>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -101,10 +109,12 @@ import {
 	ownBand,
 	runsFor,
 } from '../lib/gridPlacement.js'
+import { wayLinkHref } from '../lib/wayLink.js'
 import {
 	SIGNED_IN_WIDGETS,
 	loaders as siteWidgetLoaders,
 } from '../widgets/loaders.js'
+import { sitePath } from './mijn/siteHref.js'
 
 /**
  * LOADED ON DEMAND, and that is a budget decision rather than a style one.
@@ -169,7 +179,7 @@ function waysIn(routes) {
 	return routes.map((r) => ({
 		id: r.key || r.mode,
 		label: r.label,
-		href: r.href,
+		href: wayLinkHref(r, sitePath('/mijn')),
 		// The kind, where the id does not say it (a demo way's id names its resident).
 		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
 		// What a card that lists the ways itself draws (board
@@ -276,7 +286,8 @@ const HOST_PROPS = {
 		signedIn: vm.signedIn === true,
 		publications: vm.publications,
 		portal: vm.portal,
-		organisationNames: organisationFacetNames(vm.organisation).organization || {},
+		organisationNames:
+			organisationFacetNames(vm.organisation).organization || {},
 	}),
 
 	// A note learns whether someone is signed in and their name, after the
@@ -371,7 +382,10 @@ const HOST_PROPS = {
 					blocks: heroInnerBlocks(props.blocks).map((block) => ({
 						widgetKey: block.widgetKey,
 						props: Object.hasOwn(HOST_PROPS, block.widgetKey)
-							? HOST_PROPS[block.widgetKey](vm, withoutStyling(block.props))
+							? HOST_PROPS[block.widgetKey](
+									vm,
+									withoutStyling(block.props),
+								)
 							: withoutStyling(block.props),
 					})),
 				}
@@ -849,7 +863,11 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		runs() {
-			const runs = runsFor(this.widgets, (key, widget) => this.isBand(key, widget), this.rowBands)
+			const runs = runsFor(
+				this.widgets,
+				(key, widget) => this.isBand(key, widget),
+				this.rowBands,
+			)
 			// Beside an aside, a row of two halves stands across the page.
 			return this.aside === null ? runs : liftHalvesRows(runs)
 		},
@@ -957,7 +975,12 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {
-			return publicWidgetProps(widget, Object.hasOwn(HOST_PROPS, widget.widgetKey) ? this.hostContext() : this)
+			return publicWidgetProps(
+				widget,
+				Object.hasOwn(HOST_PROPS, widget.widgetKey)
+					? this.hostContext()
+					: this,
+			)
 		},
 
 		/**
@@ -1022,7 +1045,9 @@ export default {
 		 */
 		gridStyle(run) {
 			if (!this.asideRun(run)) {
-				return this.columnGap === null ? null : { columnGap: `${this.columnGap}px` }
+				return this.columnGap === null
+					? null
+					: { columnGap: `${this.columnGap}px` }
 			}
 			return {
 				gridTemplateColumns: `minmax(0, 1fr) ${this.aside.width}px`,
@@ -1065,6 +1090,35 @@ export default {
 	background: var(--nldesign-color-primary-light, #e8edf6);
 	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
 	clip-path: inset(0 -100vmax);
+}
+
+/* Two halves (board commonground/PtSignIn): the ground is a layer as wide as
+   the window behind the run, its left half one tone and its right half the
+   other, split at the middle of the window. */
+.pq-row-band--split {
+	position: relative;
+	isolation: isolate;
+	clip-path: inset(0 -100vmax);
+}
+
+.pq-row-band--split::before {
+	content: '';
+	position: absolute;
+	inset: 0 -100vmax;
+	z-index: -1;
+	background: linear-gradient(
+		90deg,
+		var(
+				--nldesign-website-band-split-start,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%,
+		var(
+				--nldesign-website-band-split-end,
+				var(--nldesign-color-primary-light, #e8edf6)
+			)
+			50%
+	);
 }
 
 .pq-grid {

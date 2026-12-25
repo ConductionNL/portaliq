@@ -37,7 +37,8 @@
 
 <script>
 import { signInWays } from '../../widgets/ownData.js'
-import { mijnTranslator, siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012

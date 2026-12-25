@@ -309,7 +309,7 @@ test('a placed card goes to the picker\'s spot, the page making the room it asks
 	assert.match(place, /spot\.makeRoom === 'all'[\s\S]*?shiftedDownBy\(spot, this\.state\.widgets\)/)
 	assert.match(place, /else if \(spot\.makeRoom\)[\s\S]*?pushedBy\(spot, this\.state\.widgets\)/)
 	// A Mijn block card places its block's widget with its reference (mijn-pages-on-grid REQ-MPG-006).
-	assert.match(place, /this\.editor\.addWidgetAt\(card\.widgetKey \|\| card\.type, \{ gridX: spot\.x, gridY: spot\.y \}, moves, card\.props \|\| null\)\s*this\.configureNewWidget\(\)/)
+	assert.match(place, /this\.editor\.addWidgetAt\(\s*card\.widgetKey\s*\|\|\s*card\.type,\s*\{\s*gridX:\s*spot\.x,\s*gridY:\s*spot\.y\s*,?\s*\},\s*moves,\s*card\.props\s*\|\|\s*null,?\s*\)\s*this\.configureNewWidget\(\s*,?\s*\)/)
 	// A drop on the kit's outline arrives as the same add (hostAdds).
 	assert.match(editor, /onPickerAdd\(\{ card, spot \}\) \{\s*this\.place\(card, spot\)/)
 })

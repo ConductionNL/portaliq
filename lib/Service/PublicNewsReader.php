@@ -166,7 +166,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 	 */
 	private function eventOf(array $row): ?array {
 		$ref = trim((string)($row['eventRef'] ?? ''));
@@ -193,7 +193,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 	 */
 	private function isPublishedEvent(array $event, string $ref): bool {
 		return ($event['status'] ?? '') === 'published' && $this->rows->rowId(row: $event) === $ref;
@@ -207,7 +207,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 	 */
 	private function eventFacts(array $event, string $ref): array {
 		$deadline = trim((string)($event['signupDeadline'] ?? ''));

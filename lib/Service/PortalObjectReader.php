@@ -404,7 +404,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *
 	 * @return array<string, mixed> The findAll config.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-collection-scoped-on-the-rows-own-id-reads-that-row
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-collection-scoped-on-the-rows-own-id-reads-that-row
 	 */
 	private function directReadConfig(array $filter, array $scope, array $page): array {
 		[$scopeField, $scopeValue] = $scope;

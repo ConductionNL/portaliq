@@ -11,6 +11,7 @@ On a portal with the designed header, `body` MUST read the set's document font, 
 MUST read the set's heading font unless a rule names that heading's own family.
 
 #### Scenario: Vaartveld
+@e2e exclude CSS checks in node: tests/site-look/designed-site-type.spec.mjs; measured on :8092 (proof run 2 instance)
 - GIVEN the vaartveld set, with Red Hat Text for text and Red Hat Display for headings
 - WHEN the home page renders
 - THEN `body` computes Red Hat Text and the hero heading Red Hat Display
@@ -46,6 +47,7 @@ box; else the submit button's word, for screen readers only. The plain hero's le
 a line of at most 40rem unless the set names another size.
 
 #### Scenario: A school hero with a search box
+@e2e exclude Rendered in node: tests/site-look/hero-heading.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the Esdoornveen home hero "Een vak leer je door het te doen" with a search box labelled "Zoek een opleiding"
 - WHEN the page renders
 - THEN the heading, the lead and the labelled search box all show
@@ -59,6 +61,7 @@ a line of at most 40rem unless the set names another size.
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
+- @e2e exclude covered by tests/site-look/hero-heading.spec.mjs 'an author who hides the heading gets the old band: the heading names the box' (node)
 
 ### Requirement: A page must have one title heading
 
@@ -69,6 +72,7 @@ a `publicationDetail` or an `nlHeading` at level 1.
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
+- @e2e exclude covered by tests/site-look/page-layout.spec.mjs 'a page that opens with a level 1 heading block gets no second title' (node)
 
 #### Scenario: A section heading
 - GIVEN a page whose first block is an `nlHeading` at level 2
@@ -105,11 +109,13 @@ article, the event list and the catalogue MUST format their dates in that langua
 shell, the document's language MUST apply.
 
 #### Scenario: A Dutch page in an English browser
+@e2e exclude Rendered in node with an English document: tests/site-look/content-dates.spec.mjs
 - GIVEN the wilgenboom home page (locale `nl`) on a portal that declares `nl` and `en`, opened by a browser that asks for English
 - WHEN "Deze maand op school" and "Nieuws van school" render
 - THEN the tiles read "7 okt" and the news rows "2 oktober 2026"
 
 #### Scenario: A page outside the shell
+@e2e exclude Rendered in node: tests/site-look/content-dates.spec.mjs
 - GIVEN an event list rendered without the site shell in an English document
 - WHEN it renders
 - THEN its tiles read "Oct"
@@ -161,6 +167,7 @@ crumb MUST read the page's own title when it has one; the crumbs above it keep t
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
+- @e2e exclude covered by tests/site-look/breadcrumb-words.spec.mjs 'every other portal keeps the menu words (Zuiddrecht, "Home › Afval")' (node)
 
 ### Requirement: The sign-in page is named sign-in in the breadcrumb
 
@@ -168,6 +175,7 @@ When the own area is shown to a visitor who is not signed in, the breadcrumb MUS
 "Inloggen" ("Log in" in English).
 
 #### Scenario: Signed out on Mijn Wilgenboom
+@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN a visitor who is not signed in
 - WHEN they open `/mijn` on De Wilgenboom
 - THEN the breadcrumb reads "Home › Inloggen"
@@ -194,6 +202,7 @@ list in the body whose every item opens with a bold label MUST render as a block
 values on the muted surface, not as bullets.
 
 #### Scenario: The Kinderboekenweek article on De Wilgenboom
+@e2e exclude Unit and render checks in node: tests/site-look/article-page.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the `/nieuws` page with an `nlNewsArticle` declaring `sectionHref: "/zoeken"` and `sectionLabel: "Nieuws en documenten"`, and a menu item "Nieuws" linking to `/zoeken`
 - WHEN a visitor opens `/nieuws/<id>` of "De Kinderboekenweek is begonnen"
 - THEN the only h1 is "De Kinderboekenweek is begonnen"
@@ -214,6 +223,7 @@ a chevron inside the melding, under the words when it has a heading and beside t
 as text. A `warning` and an `error` MUST show a mark before the words.
 
 #### Scenario: "Online melden" on De Wilgenboom
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN an `nlAlert` with heading "Online melden" and `action: {"label": "Afwezig melden", "href": "/mijn"}`
 - WHEN the content page renders
 - THEN "Afwezig melden" is a button with a chevron inside the tinted card, under its text
@@ -361,7 +371,7 @@ same. A set that does not opt in MUST see no change.
 - **WHEN** the kvk set opts in and Fenna opens Mijn KVK
 - **THEN** the header element carries the header colour and stands as one block on the grey ground
 
-#### Scenario: A set without the opt-in
+#### Scenario: A set without the header opt-in
 - **WHEN** the zuiddrecht set does not opt in
 - **THEN** the lockup band keeps the header colour and the header element stays transparent
 
@@ -383,11 +393,32 @@ A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the doc
 - WHEN she opens it
 - THEN the start card shows the filled button "Start de aanvraag" with "U bent ingelogd als Noor Lindqvist. U kunt tussendoor opslaan." beside it
 - AND signed out it shows "Inloggen en de aanvraag starten" with "U logt eerst in. U kunt tussendoor opslaan."
+- @e2e exclude covered by tests/service-page-cards.spec.mjs 'a signed-in visitor gets the note's own buttons when it has them' (node)
 
 #### Scenario: Voordat u begint and Zo werkt het
 - GIVEN the same page
 - WHEN a visitor opens it
 - THEN "Voordat u begint" is a card with three bulleted lines, "Zo werkt het" a card with four numbered steps, and the aside's "Veelgestelde vragen" a card of three links
+
+### Requirement: A toned note may carry the page heading and a badge
+
+A toned note (`nlNote` with a `tone`) MAY set `headingLevel: 1`: its heading MUST then be the page's h1; any other value MUST keep an h2. A toned note MAY carry a `badge`, a short mark drawn as a pill under the note. A plain note (no tone) MUST ignore both.
+
+#### Scenario: Mijn commonground.nu signed out
+- GIVEN mijn.commonground.nu's start page and no portal session
+- WHEN a visitor opens it
+- THEN the left of the band is a dark card whose h1 is "Mijn commonground.nu", with the intro, three lines and the badge "powered by Conduction"
+- AND the sign-in card stands to its right
+
+### Requirement: A toned note may carry the set's logo and mark its lines with the emblem
+
+A toned note MAY set `logo: true`: it MUST then draw the set's logo above its heading, the light logo on the `inverse` ground and the logo on any other, as decoration hidden from assistive technology (the heading names the page). A toned note MAY set `itemMark: emblem`: each line of its unnumbered list MUST then carry the set's emblem in place of a bullet. Any other `itemMark` MUST keep the bullet. A plain note (no tone) MUST ignore both.
+
+#### Scenario: Mijn commonground.nu signed out
+- GIVEN mijn.commonground.nu's start page, the commonground set and no portal session
+- WHEN a visitor opens it
+- THEN the dark card shows the light commonground logo above "Mijn commonground.nu"
+- AND each of its three lines starts with the CG mark
 
 ### Requirement: A page may name its own trail
 

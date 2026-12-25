@@ -23,6 +23,7 @@ use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller;
 use OCA\Portaliq\Service\ExampleSite\ExampleSitePortalBinding;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteProof;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRecord;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRemover;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRows;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
@@ -81,6 +82,13 @@ class ExampleSiteInstallerTest extends TestCase {
 	private ExampleSiteRemover $remover;
 
 	/**
+	 * The rows the fake store saved again, as `schema:id`.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $updates = [];
+
+	/**
 	 * The fake app config.
 	 *
 	 * @var array<string, string>
@@ -99,7 +107,36 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->refusedDeletes = [];
 		$this->ignoreFilters = false;
 		$this->config = [];
+		$this->updates = [];
 	}//end setUp()
+
+	/**
+	 * Every shipped site installs whole on a fresh instance: each object is
+	 * created and found afterwards, and nothing is refused. Guards the demo
+	 * image, which installs mijn-conduction and mijn-commonground on a fresh
+	 * register (site-schema-valid.spec.mjs proves the objects against the
+	 * register's schemas).
+	 *
+	 * @return void
+	 */
+	public function testEveryShippedSiteInstallsWholeOnAFreshInstance(): void {
+		$catalogue = new ExampleSiteCatalogue();
+		$this->assertNotSame([], $catalogue->ids());
+		foreach ($catalogue->ids() as $id) {
+			$this->setUp();
+			$site = $catalogue->byId(id: $id);
+			$this->assertNotNull($site, $id);
+
+			$report = $this->installer()->install(site: $site);
+
+			$this->assertTrue($report['ok'], $id . ': ' . implode("\n", array_merge($report['missing'], $report['lost'])));
+			$this->assertSame('', $report['refusal'], $id);
+			foreach ($report['types'] as $schema => $counts) {
+				$this->assertSame($counts['declared'], $counts['created'], $id . ' ' . $schema . ' created');
+				$this->assertSame($counts['declared'], $counts['arrived'], $id . ' ' . $schema . ' arrived');
+			}
+		}
+	}//end testEveryShippedSiteInstallsWholeOnAFreshInstance()
 
 	/**
 	 * A fresh instance gets everything the declaration holds, and the
@@ -296,6 +333,49 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testASecondRunChangesNothing()
 
 	/**
+	 * A reinstall brings a declared portal key the installed portal lacks,
+	 * such as a logo added to the declaration later, and keeps what an
+	 * administrator changed.
+	 *
+	 * @return void
+	 */
+	public function testAReinstallAddsAPortalKeyTheInstalledPortalLacks(): void {
+		$site = $this->zuiddrecht();
+		$installer = $this->installer();
+		$installer->install(site: $site);
+
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title'] = 'Onze gemeente';
+		unset($this->rows['portal'][$id]['theme']);
+		$this->assertArrayHasKey('theme', $site['portal']);
+
+		$site['portal']['logo'] = '/custom_apps/portaliq/img/example-sites/logo.svg';
+		$report = $installer->install(site: $site);
+
+		$this->assertSame(['portal:' . $id], $this->updates);
+		$this->assertSame('/custom_apps/portaliq/img/example-sites/logo.svg', $this->rows['portal'][$id]['logo']);
+		$this->assertSame($site['portal']['theme'], $this->rows['portal'][$id]['theme']);
+		$this->assertSame('Onze gemeente', $this->rows['portal'][$id]['title']);
+		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
+	}//end testAReinstallAddsAPortalKeyTheInstalledPortalLacks()
+
+	/**
+	 * A portal that was there before the install gets no declared key,
+	 * even one it lacks.
+	 *
+	 * @return void
+	 */
+	public function testAPortalThatWasThereBeforeGetsNoDeclaredKey(): void {
+		$mine = ['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'];
+		$this->rows['portal']['mine'] = $mine;
+
+		$this->installer()->install(site: $this->zuiddrecht());
+
+		$this->assertSame([], $this->updates);
+		$this->assertSame($mine, $this->rows['portal']['mine']);
+	}//end testAPortalThatWasThereBeforeGetsNoDeclaredKey()
+
+	/**
 	 * A register that does not know a portal key: the write is answered, the
 	 * key is not kept, and the report names it.
 	 *
@@ -437,6 +517,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
 		$this->assertSame(52, $report['types']['page']['created']);
 		$this->assertSame('Onze home', $this->rows['page']['mine-home']['title']);
+		$this->assertSame(['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'], $this->rows['portal']['mine']);
 
 		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 		$this->assertSame('kept-not-ours', $removed['portal']);
@@ -588,8 +669,8 @@ class ExampleSiteInstallerTest extends TestCase {
 	public function testTheCatalogue(): void {
 		$catalogue = new ExampleSiteCatalogue();
 		$this->assertContains('zuiddrecht', $catalogue->ids());
-		$this->assertNull($catalogue->find(id: '../portaliq_register'));
-		$this->assertNull($catalogue->find(id: 'nergens'));
+		$this->assertNull($catalogue->byId(id: '../portaliq_register'));
+		$this->assertNull($catalogue->byId(id: 'nergens'));
 
 		$folder = sys_get_temp_dir() . '/portaliq-sites-' . bin2hex(random_bytes(4));
 		mkdir($folder);
@@ -602,12 +683,248 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$own = new ExampleSiteCatalogue(directory: $folder);
 		$this->assertSame(['goed'], $own->ids());
-		$this->assertNull($own->find(id: 'zonder-titel'), 'a portal without a title is no site');
-		$this->assertSame(['menus' => [], 'pages' => [], 'news' => []], array_intersect_key($own->find(id: 'goed'), ['menus' => 1, 'pages' => 1, 'news' => 1]));
+		$this->assertNull($own->byId(id: 'zonder-titel'), 'a portal without a title is no site');
+		$this->assertSame(['menus' => [], 'pages' => [], 'news' => []], array_intersect_key($own->byId(id: 'goed'), ['menus' => 1, 'pages' => 1, 'news' => 1]));
 
 		array_map('unlink', (array)glob($folder . '/*.json'));
 		rmdir($folder);
 	}//end testTheCatalogue()
+
+	/**
+	 * A reload replaces a page nobody changed and keeps a page staff edited, naming it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	public function testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$untouched = $site['pages'][0]['route'];
+		$edited    = $site['pages'][1]['route'];
+		$this->rows['page'][$this->idOfPage(route: $edited)]['title'] = 'Door de redactie';
+
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$site['pages'][1]['title'] = 'Andere nieuwe titel';
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $untouched)]['title']);
+		$this->assertSame('Door de redactie', $this->rows['page'][$this->idOfPage(route: $edited)]['title']);
+		$this->assertCount(1, $report['edited']['page']);
+		$this->assertNotEmpty($report['replaced']['page']);
+		$this->assertNotContains($report['edited']['page'][0], $report['replaced']['page']);
+		$this->assertSame([], $report['unrecorded']);
+
+		// The replaced page carries the new fingerprint: a second reload of the same declaration replaces it again.
+		$again = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertSame($report['edited'], $again['edited']);
+	}//end testAReloadReplacesUntouchedObjectsAndKeepsEditedOnes()
+
+	/**
+	 * A site installed before fingerprints were kept is not overwritten unless the reload says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	public function testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		foreach ($this->config as $key => $value) {
+			$record = json_decode($value, true);
+			unset($record['installed']);
+			$this->config[$key] = (string) json_encode($record);
+		}
+
+		$route = $site['pages'][0]['route'];
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$kept = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertNotSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertNotEmpty($kept['unrecorded']['page']);
+		$this->assertSame([], $kept['replaced']);
+
+		$replaced = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::replacingUnrecorded());
+		$this->assertSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertSame([], $replaced['unrecorded']);
+		$this->assertCount(count($site['pages']), $replaced['replaced']['page']);
+	}//end testAnUnrecordedSiteIsReplacedOnlyWhenConfirmed()
+
+	/**
+	 * A portal nobody changed takes the shipped settings on a reload.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnUntouchedPortalTakesTheShippedSettings(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$site['portal']['closed']                = true;
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Zoek op de site', $this->rows['portal'][$id]['headerSearch']['label']);
+		$this->assertTrue($this->rows['portal'][$id]['closed']);
+		$this->assertSame(['zuiddrecht'], $report['replaced']['portal']);
+		$this->assertArrayNotHasKey('portal', $report['edited']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['differs']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['applied']);
+		$this->assertSame([], $report['portalSettings']['kept']);
+	}//end testAnUntouchedPortalTakesTheShippedSettings()
+
+	/**
+	 * A reload never writes the portal's instance wiring, and wiring the instance set is no edit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-never-writes-the-portals-instance-wiring
+	 */
+	public function testAReloadNeverWritesTheInstanceWiring(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['domains']                   = ['gemeente.example'];
+		$this->rows['portal'][$id]['organisation']              = 'org-van-de-instantie';
+		$this->rows['portal'][$id]['authentication']['modes']   = ['public'];
+		$this->rows['portal'][$id]['authentication']['minTrust'] = 'substantial';
+
+		$site['portal']['domains']                                   = ['nieuw.example'];
+		$site['portal']['clientLink']                                = 'https://nieuw.example';
+		$site['portal']['authentication']['modes']                   = ['public', 'digid'];
+		$site['portal']['authentication']['secondStepTrust']         = 'substantial';
+		$site['portal']['authentication']['signInPage']              = ['title' => 'Inloggen bij Zuiddrecht'];
+		$site['portal']['closed']                                    = true;
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame(['zuiddrecht'], $report['replaced']['portal']);
+		$this->assertTrue($portal['closed']);
+		$this->assertSame('Inloggen bij Zuiddrecht', $portal['authentication']['signInPage']['title']);
+		$this->assertSame(['gemeente.example'], $portal['domains']);
+		$this->assertSame('org-van-de-instantie', $portal['organisation']);
+		$this->assertArrayNotHasKey('clientLink', $portal);
+		$this->assertSame(['public'], $portal['authentication']['modes']);
+		$this->assertSame('substantial', $portal['authentication']['minTrust']);
+		$this->assertArrayNotHasKey('secondStepTrust', $portal['authentication']);
+		$this->assertNotContains('domains', $report['portalSettings']['applied']);
+
+		// Applying wiring by name is skipped; applying the whole authentication takes only its presentation.
+		$this->rows['portal'][$id]['title'] = 'Onze gemeente';
+		$site['portal']['authentication']['modeLabels']['digid']['title'] = 'Met DigiD';
+		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: false, apply: ['domains', 'authentication.modes', 'organisation', 'authentication']);
+		$report = $this->installer()->install(site: $site, mode: $mode);
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame(['zuiddrecht'], $report['edited']['portal']);
+		$this->assertSame(['authentication'], $report['portalSettings']['applied']);
+		$this->assertSame(['domains', 'authentication.modes', 'organisation'], $report['portalSettings']['skipped']);
+		$this->assertSame('Met DigiD', $portal['authentication']['modeLabels']['digid']['title']);
+		$this->assertSame(['public'], $portal['authentication']['modes']);
+		$this->assertSame(['gemeente.example'], $portal['domains']);
+		$this->assertSame('Onze gemeente', $portal['title']);
+	}//end testAReloadNeverWritesTheInstanceWiring()
+
+	/**
+	 * An edited portal is kept whole and the answer names where it differs from the shipped file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnEditedPortalIsKeptAndItsDifferencesNamed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title']   = 'Onze gemeente';
+		$this->rows['portal'][$id]['ownNote'] = 'alleen hier';
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$report = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+
+		$this->assertSame('Onze gemeente', $this->rows['portal'][$id]['title']);
+		$this->assertSame('Zoeken op de website', $this->rows['portal'][$id]['headerSearch']['label']);
+		$this->assertSame(['zuiddrecht'], $report['edited']['portal']);
+		$this->assertArrayNotHasKey('portal', $report['replaced']);
+		$this->assertSame(['title', 'headerSearch.label'], $report['portalSettings']['differs']);
+		$this->assertSame([], $report['portalSettings']['applied']);
+	}//end testAnEditedPortalIsKeptAndItsDifferencesNamed()
+
+	/**
+	 * The apply list takes only the named settings from the shipped file; undeclared ones are skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testTheApplyListTakesOnlyTheNamedSettings(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title']   = 'Onze gemeente';
+		$this->rows['portal'][$id]['ownNote'] = 'alleen hier';
+
+		$site['portal']['headerSearch']['label'] = 'Zoek op de site';
+		$site['portal']['closed']                = true;
+		$mode   = new ExampleSiteReloadMode(replacesUnrecorded: false, apply: ['headerSearch.label', 'closed', 'ownNote', 'nergens.iets']);
+		$report = $this->installer()->install(site: $site, mode: $mode);
+
+		$portal = $this->rows['portal'][$id];
+		$this->assertSame('Zoek op de site', $portal['headerSearch']['label']);
+		$this->assertSame('Zoeken', $portal['headerSearch']['placeholder']);
+		$this->assertTrue($portal['closed']);
+		$this->assertSame('Onze gemeente', $portal['title']);
+		$this->assertSame('alleen hier', $portal['ownNote']);
+		$this->assertSame(['headerSearch.label', 'closed'], $report['portalSettings']['applied']);
+		$this->assertSame(['ownNote', 'nergens.iets'], $report['portalSettings']['skipped']);
+		$this->assertSame(['title', 'headerSearch.label', 'closed'], $report['portalSettings']['differs']);
+		$this->assertSame(['title'], $report['portalSettings']['kept']);
+	}//end testTheApplyListTakesOnlyTheNamedSettings()
+
+	/**
+	 * A portal installed before fingerprints is kept and named, unless the reload replaces unrecorded objects.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload-portal-settings/specs/example-site/spec.md#requirement-a-reload-names-and-on-request-applies-the-portals-own-settings
+	 */
+	public function testAnUnrecordedPortalIsKeptUntilConfirmed(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		foreach ($this->config as $key => $value) {
+			$record = json_decode($value, true);
+			unset($record['installed']);
+			$this->config[$key] = (string) json_encode($record);
+		}
+
+		$id = (string) array_key_first($this->rows['portal']);
+		$site['portal']['closed'] = true;
+		$kept = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::keepingUnrecorded());
+		$this->assertArrayNotHasKey('closed', $this->rows['portal'][$id]);
+		$this->assertSame(['zuiddrecht'], $kept['unrecorded']['portal']);
+		$this->assertSame(['closed'], $kept['portalSettings']['differs']);
+
+		$replaced = $this->installer()->install(site: $site, mode: ExampleSiteReloadMode::replacingUnrecorded());
+		$this->assertTrue($this->rows['portal'][$id]['closed']);
+		$this->assertSame(['zuiddrecht'], $replaced['replaced']['portal']);
+	}//end testAnUnrecordedPortalIsKeptUntilConfirmed()
+
+	/**
+	 * A plain install never overwrites an object that is already there.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallStillKeepsWhatIsThere(): void {
+		$site = $this->zuiddrecht();
+		$this->installer()->install(site: $site);
+		$route = $site['pages'][0]['route'];
+		$site['pages'][0]['title'] = 'Nieuwe titel';
+		$report = $this->installer()->install(site: $site);
+
+		$this->assertNotSame('Nieuwe titel', $this->rows['page'][$this->idOfPage(route: $route)]['title']);
+		$this->assertArrayNotHasKey('replaced', $report);
+	}//end testAnInstallStillKeepsWhatIsThere()
 
 	/**
 	 * The shipped declaration.
@@ -615,7 +932,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function zuiddrecht(): array {
-		$site = (new ExampleSiteCatalogue())->find(id: 'zuiddrecht');
+		$site = (new ExampleSiteCatalogue())->byId(id: 'zuiddrecht');
 		$this->assertNotNull($site);
 
 		return $site;
@@ -648,7 +965,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	private function installer(bool $available = true, ?ExampleSitePortalBinding $binding = null): ExampleSiteInstaller {
 		$store = $this->getMockBuilder(ExampleSiteStore::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['available', 'find', 'create', 'delete'])
+			->onlyMethods(['available', 'find', 'create', 'update', 'delete'])
 			->getMock();
 		$store->method('available')->willReturn($available);
 		$store->method('find')->willReturnCallback(
@@ -687,6 +1004,18 @@ class ExampleSiteInstallerTest extends TestCase {
 				$this->rows[$schema][$id] = (['id' => $id] + $data);
 
 				return $id;
+			}
+		);
+		$store->method('update')->willReturnCallback(
+			function (string $schema, string $id, array $row): bool {
+				if (isset($this->rows[$schema][$id]) === false) {
+					return false;
+				}
+
+				$this->updates[] = $schema . ':' . $id;
+				$this->rows[$schema][$id] = $row;
+
+				return true;
 			}
 		);
 		$store->method('delete')->willReturnCallback(

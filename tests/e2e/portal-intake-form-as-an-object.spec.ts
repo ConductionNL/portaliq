@@ -297,6 +297,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		}
 	})
 
+	// @e2e portal-intake-form::one-case-type-carries-two-forms
 	test('a case type with two forms renders only the bound audience, and an edit reaches the portal', async ({
 		request,
 	}) => {
@@ -430,6 +431,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		expect(render.fields).toBeUndefined()
 	})
 
+	// @e2e portal-intake-form::an-anonymous-visitor
 	test('an anonymous visitor gets an empty applicant block, and a signed-in citizen does not retype their name', async ({
 		request,
 	}) => {
@@ -488,8 +490,8 @@ test.describe('portal-intake-form-as-an-object', () => {
 		const stamp = Date.now()
 		const route = `aanvragen/catalogus-${stamp}`
 		// The catalogue is opencatalogi's published catalogue
-		// (PortalCatalogueReader reads opencatalogi/publication).
-		const publication = await seed(request, 'opencatalogi', 'publication', {
+		// (PortalCatalogueReader reads register publication, schema publication).
+		const publication = await seed(request, 'publication', 'publication', {
 			portal: SITE_PORTAL,
 			topic: `Wonen ${stamp}`,
 			title: 'Verhuizing doorgeven',
@@ -504,7 +506,7 @@ test.describe('portal-intake-form-as-an-object', () => {
 		// A publication starts as a draft and is reviewed before it is published.
 		for (const status of ['in_review', 'approved', 'published']) {
 			const moved = await request.patch(
-				`${OR_OBJECTS_BASE}/opencatalogi/publication/${publication}`,
+				`${OR_OBJECTS_BASE}/publication/publication/${publication}`,
 				{
 					headers: ADMIN_HEADERS,
 					data: { status },

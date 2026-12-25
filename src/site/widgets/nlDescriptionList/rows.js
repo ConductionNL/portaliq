@@ -26,6 +26,16 @@ export function descriptionParts(description, link) {
 	const text = String(description ?? '')
 	const label = String(link?.label ?? '').trim()
 	const authored = label === '' ? null : authoredLink(link?.href)
+	return partsAround(text, label, authored)
+}
+
+/**
+ * @param {string} text The authored description.
+ * @param {string} label The link's words.
+ * @param {{href: string, route: (string|object|null)}|null} authored The followable link, or null.
+ * @return {{before: string, link: object|null, after: string}}
+ */
+function partsAround(text, label, authored) {
 	const at = text.indexOf('{link}')
 	if (authored === null) {
 		return {

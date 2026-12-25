@@ -48,17 +48,25 @@ class CollectionFieldConfigNormaliser {
 	 * The display formats a field may ask for; `iban` writes an account
 	 * number in groups of four (board zuidwaard/PtAccount); `facts` reads a
 	 * list of `{label, labels?, value, render?}` as one fact each (board
-	 * rijkshuisstijl/PtCase 'Uw verzoek').
+	 * rijkshuisstijl/PtCase 'Uw verzoek'); `date` reads a moment as a date on a
+	 * card that has no column for the field (board conduction/PtTicket); `links` reads a list of
+	 * `{kind, title, detail?}` as link rows (board conduction/PtTicket 'Hoort bij').
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-hold-a-list-of-facts-each-read-as-a-fact-of-its-own
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
-	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban', 'facts'];
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban', 'facts', 'date', 'links'];
 
 	/**
 	 * The render kinds a line column or a total may ask for.
 	 */
-	private const LINE_RENDERS = ['text', 'number', 'currency', 'date'];
+	private const LINE_RENDERS = ['text', 'number', 'currency', 'date', 'chip'];
+
+	/**
+	 * The tones a `chip` column may give a value: the data badge's states.
+	 */
+	private const CHIP_TONES = ['neutral', 'success', 'warning', 'error', 'info'];
 
 	/**
 	 * The most columns, and the most totals, a line field keeps.
@@ -231,28 +239,74 @@ class CollectionFieldConfigNormaliser {
 				continue;
 			}
 
-			$field = ($item['field'] ?? null);
-			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
-				continue;
+			$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+			if ($line !== null) {
+				$entries[] = $line;
 			}
-
-			$line  = ['field' => $field];
-			$label = ($item['label'] ?? null);
-			if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
-				$line['label'] = $label;
-			}
-
-			if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
-				$line['render'] = $item['render'];
-			}
-
-			if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
-				$line['emphasis'] = true;
-			}
-
-			$entries[] = $line;
 		}
 
 		return $entries;
 	}//end lineEntries()
+
+	/**
+	 * One entry of a line field's `columns` or `totals`, or null when its
+	 * field is not a plain name.
+	 *
+	 * @param array<mixed> $item         The declared entry.
+	 * @param bool         $withEmphasis Whether the entry may carry `emphasis`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function lineEntry(array $item, bool $withEmphasis): ?array {
+		$field = ($item['field'] ?? null);
+		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
+			return null;
+		}
+
+		$line  = ['field' => $field];
+		$label = ($item['label'] ?? null);
+		if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+			$line['label'] = $label;
+		}
+
+		if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
+			$line = $this->withRender(line: $line, item: $item);
+		}
+
+		if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
+			$line['emphasis'] = true;
+		}
+
+		return $line;
+	}//end lineEntry()
+
+	/**
+	 * A line entry with its known render; a `chip` column also keeps its
+	 * words per value (`valueLabels`) and its tone per value (`tones`, a known
+	 * tone per value key, at most one hundred).
+	 *
+	 * @param array<string, mixed> $line The entry so far.
+	 * @param array<mixed>         $item The declared entry.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	private function withRender(array $line, array $item): array {
+		$line['render'] = $item['render'];
+		if ($item['render'] !== 'chip') {
+			return $line;
+		}
+
+		$line  = (new ValueLabelsNormaliser())->apply(entry: $line, source: $item);
+		$tones = array_filter(
+			array_slice((array) ($item['tones'] ?? []), 0, 100, true),
+			fn (mixed $tone): bool => in_array($tone, self::CHIP_TONES, true)
+		);
+		if ($tones !== []) {
+			$line['tones'] = array_combine(array_map('strval', array_keys($tones)), $tones);
+		}
+
+		return $line;
+	}//end withRender()
 }//end class

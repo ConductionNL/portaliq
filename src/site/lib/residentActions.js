@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 /**
  * The signed-in resident's actions on the public site: keep a publication in
  * a dossier, save a search (woo-journey-entry-points, contract C7).
@@ -56,17 +57,38 @@ export function withSignedIn(props, signedIn) {
 export function offeredActions(manifest, appId) {
 	const ids = new Set()
 	for (const contribution of (manifest && manifest.contributions) || []) {
-		if (!contribution || contribution.app !== appId) {
-			continue
-		}
-		for (const action of contribution.actions || []) {
-			if (action && typeof action.id === 'string') {
-				ids.add(action.id)
-			}
+		for (const id of offeredBy(contribution, appId)) {
+			ids.add(id)
 		}
 	}
 
 	return ids
+}
+
+/**
+ * Whether an action carries an id.
+ *
+ * @param {object|null} action The action.
+ * @return {boolean}
+ */
+function isIdentified(action) {
+	return Boolean(action) && typeof action.id === 'string'
+}
+
+/**
+ * The action ids one contribution offers, when it is the app's.
+ *
+ * @param {object|null} contribution The contribution.
+ * @param {string}      appId        The contributing app.
+ * @return {Array<string>} The ids.
+ */
+function offeredBy(contribution, appId) {
+	if (!contribution || contribution.app !== appId) {
+		return []
+	}
+	return (contribution.actions || [])
+		.filter(isIdentified)
+		.map((action) => action.id)
 }
 
 /**
@@ -130,11 +152,19 @@ function collectionWithSchema(contribution, schema) {
  * @yields {object} Each of its contributions.
  */
 function* contributionsOf(manifest, appId) {
-	for (const contribution of (manifest && manifest.contributions) || []) {
+	for (const contribution of contributionList(manifest)) {
 		if (contribution && contribution.app === appId) {
 			yield contribution
 		}
 	}
+}
+
+/**
+ * @param {object} manifest The portal manifest.
+ * @return {Array} Its contributions, or an empty list.
+ */
+function contributionList(manifest) {
+	return (manifest && manifest.contributions) || []
 }
 
 /**
@@ -199,6 +229,7 @@ function headersFor(token) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 
 	return headers
 }
@@ -244,6 +275,7 @@ export async function postAction(request, fetchImpl = fetch) {
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export async function fetchAnswer(url, init, fetchImpl = fetch) {
+	withPagePortal(init.headers)
 	try {
 		const response = await fetchImpl(url, init)
 		const answer = await response.json().catch(() => ({}))
@@ -255,6 +287,24 @@ export async function fetchAnswer(url, init, fetchImpl = fetch) {
 	} catch {
 		return { ok: false, status: 0, body: {} }
 	}
+}
+
+/**
+ * The headers of one resident action; a multipart body sets its own type.
+ *
+ * @param {{token: string, options: object}} action The bearer and the action's options.
+ * @param {object|null} form The multipart body, if any.
+ * @return {object} The headers.
+ */
+function actionHeaders(action, form) {
+	const headers = {
+		...headersFor(action.token),
+		...submissionHeaders(action.options),
+	}
+	if (form) {
+		delete headers['Content-Type']
+	}
+	return headers
 }
 
 /**
@@ -271,13 +321,9 @@ function actionInit(request) {
 	// Files an endpoint form carries go multipart beside its fields
 	// (an-endpoint-form-may-carry-files); the browser sets the boundary.
 	const form = rowActionFormData(body, options.upload || null)
-	const headers = { ...headersFor(token), ...submissionHeaders(options) }
-	if (form) {
-		delete headers['Content-Type']
-	}
 	return {
 		method: 'POST',
-		headers,
+		headers: actionHeaders({ token, options }, form),
 		body: form || JSON.stringify(body || {}),
 	}
 }

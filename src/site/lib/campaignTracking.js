@@ -121,14 +121,7 @@ export function captureLanding(portal, search = window.location.search) {
 		return
 	}
 
-	// The referrer captured at FIRST touch is what this session's attribution
-	// answers "how did they find us" with — document.referrer on a later,
-	// same-session visit usually points back at the portal's OWN pages
-	// (internal navigation), which would silently overwrite a real external
-	// referrer with a useless self-reference.
-	if (!readStored(referrerKey(portal))) {
-		writeStored(referrerKey(portal), { value: document.referrer || '' })
-	}
+	rememberReferrer(portal)
 
 	const touch = readUtmFromQuery(search)
 	if (!touch) {
@@ -140,6 +133,24 @@ export function captureLanding(portal, search = window.location.search) {
 	}
 
 	writeStored(lastTouchKey(portal), touch)
+}
+
+/**
+ * Store the first touch's referrer, once per session.
+ *
+ * The referrer captured at FIRST touch is what this session's attribution
+ * answers "how did they find us" with — document.referrer on a later,
+ * same-session visit usually points back at the portal's OWN pages
+ * (internal navigation), which would silently overwrite a real external
+ * referrer with a useless self-reference.
+ *
+ * @param {string} portal The serving portal's slug.
+ * @return {void}
+ */
+function rememberReferrer(portal) {
+	if (!readStored(referrerKey(portal))) {
+		writeStored(referrerKey(portal), { value: document.referrer || '' })
+	}
 }
 
 /**

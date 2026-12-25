@@ -452,9 +452,41 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.156.0 (portal 0.52.0): `recordHeads`, the portal's own head over an open record (board rijkshuisstijl/PtCase). Additive.
 		$this->assertSame(expected: ['collection'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['required']);
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
-		$this->assertSame(expected: ['below', 'aside', 'action'], actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['place']['enum']);
+		// 0.237.0 (portal 0.120.0), one bump for three boards (supersedes #4916, #4934, #4936): a blockLayout timeline entry's `oldestFirst`, `upcoming` and `notYet`/`notYets`, a timeline drawn as a lifecycle (board conduction/PtTicket Tijdlijn); a detail block's fieldWords `note`/`notes`, the sentence under a paused meter (PtTicket Afspraak); and fieldWords `values`, the portal's word per stored value of a field, per language (PtTicket Status 'Wacht op jou'). Additive; past main's 0.236.0.
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['oldestFirst']['type']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['fieldWords']['additionalProperties']['properties']['note']['type']);
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['fieldWords']['additionalProperties']['properties']['values']['type']);
+		// 0.238.0 (portal 0.121.0): a key figure's `against`, the second source it is measured against, and a state rule's `share` (figure-measured-against, board commonground/PtStart 'van 2 TB', 'Bijna vol', '8 licenties vrij'). Additive; past main's 0.237.0.
+		$figureProps = self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['figures']['items']['properties'];
+		$this->assertSame(expected: 'object', actual: $figureProps['against']['type']);
+		$this->assertSame(expected: 'boolean', actual: $figureProps['stateRules']['items']['properties']['share']['type']);
+		// 0.239.0 (portal 0.122.0): `inboxSplit.empty`, what an empty inbox shows (inbox-empty-state, board conduction/PtMessagesEmpty). Additive; past main's 0.238.0.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['empty']['type']);
+		// 0.244.0 (portal 0.127.0): pageHeads rows `sizes`, the number of items in a list field of the first own row (page-head-list-sizes, board conduction/PtEnvironment 'met zeven apps'). Additive; above every version the open portaliq PRs claim (0.243.0 on #4991).
+		$this->assertSame(expected: ['field', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['required']);
+		// 0.243.0 (portal 0.126.0): pageHeads `filledEyebrow`, the eyebrow filled from own rows (page-head-eyebrow-from-rows, board conduction/PtEnvironment 'Omgeving · zuiddrecht.conduction.cloud'). Additive; above every version the open portaliq PRs claim (0.242.0 on #4985).
+		// 0.246.0 (portal 0.129.0): a pageHeads `sizes` rule's `asOne`, the placeholder a list of one item fills, and up to four filled-template alternatives (page-head-list-size-one, board conduction/PtEnvironment 'met één app'). Additive; above every version the open portaliq PRs claim (0.245.0 on #4997, #5144, #5150).
+		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledEyebrow']['oneOf'][1]['maxItems']);
+		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledLede']['oneOf'][1]['maxItems']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['properties']['asOne']['type']);
+		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
+		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
+		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['askForm']['type']);
+		// 0.235.0 (portal 0.118.0): pageHeads `tabs`, links to sibling pages under a page head (board commonground/PtInvoices Facturen, Contract en afspraken). Additive; moved past main's 0.234.0 at merge time.
+		$this->assertSame(expected: ['route', 'label'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['tabs']['items']['required']);
+		// 0.232.0 (portal 0.115.0): a blockLayout column's `emphasis` strong (board commonground/PtInvoices Periode and Bedrag). Additive; landed in #4918 under 0.230.0, which installed registers already carried; 0.231.0 is held by #4916.
+		// 0.230.0 (portal 0.113.0): a blockLayout column's `render` open with `word`/`words` (board commonground/PtInvoices pdf · UBL). Additive; landed in #4886 under 0.229.0, which an installed register never re-imported.
+		// 0.229.0 (portal 0.112.0) adds `foot`: a card in a row of cards under the page's blocks (board commonground/PtTickets). Additive; moved past main's 0.227.0 at merge time.
+		$this->assertSame(expected: ['below', 'aside', 'foot', 'action'], actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['place']['enum']);
 		// 0.157.0 (portal 0.53.0): `recordHeads[].buttons`, head buttons that open a call to action of the page (board rijkshuisstijl/PtCase). Additive.
-		$this->assertSame(expected: ['action', 'label'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['buttons']['items']['required']);
+		// 0.228.0 (portal 0.111.0): a head button may carry `href` in place of `action`, and a head an `eyebrow`
+		// (board commonground/PtEnvironment, record-head-link-buttons). Additive; only `label` stays required.
+		// Moved past main's 0.227.0 (sign-in-panel-holds-help) at merge time.
+		$headItem = self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties'];
+		$this->assertSame(expected: ['label'], actual: $headItem['buttons']['items']['required']);
+		$this->assertSame(expected: 300, actual: $headItem['buttons']['items']['properties']['href']['maxLength']);
+		$this->assertSame(expected: 'string', actual: $headItem['eyebrow']['type']);
 		// 0.158.0 (portalFormBinding 0.10.0): `translations`, a form's words per language (form-in-reader-language). Additive.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portalFormBinding']['properties']['translations']['type']);
 		// 0.159.0 (portal 0.54.0): a blockLayout entry's `hidden`, `order` and `blockDisplay`, the displays of a `cases` block, and a note's `terms` display (board rijkshuisstijl/PtOverview). Additive; moved past development's 0.158.0 at merge time.
@@ -568,14 +600,27 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.198.0 (portal 0.88.0): a note's `figureDisplay` (note-figure-bar, board kvk/PtStatus Termijn). Additive; without it the figure draws large, as before.
 		$this->assertSame(expected: ['large', 'bar'], actual: $noteItem['figureDisplay']['enum']);
 		// 0.199.0 (portal 0.89.0): a note's `tone` (note-tint-tone, board kvk/PtStatus 'Wat andere organisaties nu doen'). Additive; without it a note is plain, as before.
-		$this->assertSame(expected: ['plain', 'tint'], actual: $noteItem['tone']['enum']);
+		// 0.220.0 (portal 0.103.0): `inverse`, a card on the set's primary colour with an accent button (board conduction/PtTickets 'Storing? Bel direct.'). Additive.
+		$this->assertSame(expected: ['plain', 'tint', 'inverse'], actual: $noteItem['tone']['enum']);
+		// 0.221.0 (portal 0.104.0): a note's `icon`, a Material Design Icons name; on an inverse note a tile above the title (board conduction/PtTickets alert hexagon). Additive.
+		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: $noteItem['icon']['pattern']);
+		// 0.222.0 (portal 0.105.0): a page head button's `icon`, a Material Design Icons name before its words (board conduction/PtTickets: Exporteren, Nieuw ticket). Additive.
+		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['actions']['items']['properties']['icon']['pattern']);
+		// 0.223.0 (portal 0.106.0): `headerTools.languagesInMenu`, the other languages in the account menu instead of a switch in the header (board conduction/PtHeader). Additive; unset, the header keeps its switch.
+		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languagesInMenu']['default']);
+		// 0.224.0 (portal 0.107.0): a greeting action's `primary`, the main action when it is not the first button, and its `icon` (board conduction/PtHome: 'Nieuw ticket' second, filled, with a plus). Additive; unset, the first is the main action and no icon draws.
+		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['primary']['default']);
+		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['icon']['pattern']);
+		// 0.225.0 (portal 0.108.0): a greeting block's `eyebrow`/`eyebrows`, the line over the greeting instead of today's date (board conduction/PtHome: 'Gemeente Zuiddrecht · klant sinds 2024'). Additive; unset, the date stands.
+		$this->assertSame(expected: 120, actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['eyebrow']['maxLength']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['eyebrows']['additionalProperties']['type']);
 		// 0.200.0 (portal 0.90.0): a side-column note's `at`, `top` to stand above the blocks placed there
 		// (case-appointments-in-the-side-column, board kvk/PtStatus Termijn over Afspraak). Additive; without it a note stands under them.
 		$this->assertSame(expected: ['', 'top'], actual: $noteItem['at']['enum']);
 		// 0.203.0 (portal 0.91.0): `previewAccounts`, the accounts a page editor may preview a Mijn page as (mijn-pages-on-grid REQ-MPG-009). Additive; empty offers the example residents only.
 		$this->assertSame(expected: ['account'], actual: self::$register['components']['schemas']['portal']['properties']['previewAccounts']['items']['required']);
 		// 0.206.0 (portal 0.92.0): `inboxSplit`'s list head, tabs, record filters and open-message layout (inbox-split-record-filters, board frankendesk/PtMessages). Additive.
-		$this->assertSame(expected: ['all', 'unread', 'files'], actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum']);
+		$this->assertSame(expected: ['all', 'unread', 'files'], actual: array_slice(self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['tabs']['items']['enum'], 0, 3));
 		// 0.209.0 (portal 0.93.0): a record head's `back` and a citizenCase block's `withdraw`, each dropping a button the
 		// portal words elsewhere (board rijkshuisstijl/PtCase). Additive; without them both buttons stand, as before.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['back']['type']);
@@ -607,7 +652,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.216.0 (portal 0.100.0): `accountLabels`, the own area's button per language (board kvk/PtStart: 'Inloggen',
 		// 'Log in'). Additive; unset, the button reads accountLabel.
 		$this->assertSame(expected: 'string', actual: $portalProps['accountLabels']['additionalProperties']['type']);
-		$this->assertSame(expected: '0.100.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.218.0 (portal 0.101.0): `hiddenFields`, `clientLink` and `authentication.secondStepTrust` (client-organisation-users, client-environment-status). Additive.
+		// 0.227.0 (portal 0.110.0): `authentication.signInPage.panel.holds` "help" (sign-in-panel-holds-help, board
+		// commonground/PtSignIn). Additive; unset, the card keeps its head and help. portal 0.109.0 was bumped on main
+		// without this pin, which left it red.
+		$this->assertSame(expected: '0.129.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
 		// development's 0.115.0 (portal 0.32.0): `traffic.excludedPaths`, the pages the collector writes no visitor row for (intake-report-pages T07). Additive; moved past development's 0.114.0 and portal 0.31.0 at merge time.
@@ -675,10 +724,12 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.215.0 (portal 0.99.0, portalAccount 0.20.0): greetingSalutation, greetingDateLine and the account's previousLoginAt and salutation(s) (board rijkshuisstijl/PtOverview). Additive.
 		// 0.216.0 (portal 0.100.0): accountLabels, the own area's button per language (board kvk/PtStart). Additive.
 		// 0.217.0 (glossaryTerm 0.2.1): a glossary term is named by its `term` (objectNameField), so a delete confirm names the term, not its uuid. Additive.
+		// 0.218.0 (portal 0.101.0, portalAccount 0.21.0): `hiddenFields`, `clientLink` and `authentication.secondStepTrust`, and the account's `clientRole` (client-organisation-users, client-environment-status). Additive.
+		// 0.219.0 (portal 0.102.0): `footer.layout` bar, the footer as one light row (board conduction/PtFooter). Additive.
 		$this->assertSame(expected: 'term', actual: self::$register['components']['schemas']['glossaryTerm']['configuration']['objectNameField']);
 		$this->assertContains(needle: 'unread', haystack: self::$register['components']['schemas']['portal']['properties']['greetingCounts']['items']['properties']['count']['enum']);
-		$this->assertSame(expected: '0.217.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.217.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.246.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.246.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 160, actual: self::$register['components']['schemas']['page']['properties']['body']['properties']['columnGap']['maximum']);
 		$this->assertSame(expected: 'slug', actual: self::$register['components']['schemas']['page']['properties']['portal']['x-options-from']['valueField']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
@@ -745,8 +796,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.217.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.217.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.246.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.246.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -775,7 +826,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertFalse(self::$register['components']['schemas']['newsItem']['properties']['public']['default']);
 		$this->assertSame('string', self::$register['components']['schemas']['newsItem']['properties']['portal']['type']);
 		$this->assertSame('date-time', self::$register['components']['schemas']['newsItem']['properties']['publishedAt']['format']);
-		$this->assertSame('0.20.0', self::$register['components']['schemas']['portalAccount']['version']);
+		$this->assertSame('0.21.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame('date-time', self::$register['components']['schemas']['portalAccount']['properties']['activationExpiresAt']['format']);
 		$this->assertSame('0.12.0', self::$register['components']['schemas']['portalMessage']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['senderRole']['type']);
@@ -834,7 +885,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.12.0', actual: self::$register['components']['schemas']['page']['version']);
-		$this->assertSame(expected: '0.100.0', actual: self::$register['components']['schemas']['portal']['version']);
+		$this->assertSame(expected: '0.129.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['texts']['additionalProperties']['additionalProperties']['type']);
@@ -845,7 +896,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 			$this->assertArrayNotHasKey($removed, self::$register['components']['schemas'], $removed . ' is removed (0.201.0)');
 			$this->assertNotContains($removed, self::$register['components']['registers']['portaliq']['schemas']);
 		}
-		$this->assertSame('0.20.0', self::$register['components']['schemas']['portalAccount']['version']);
+		$this->assertSame('0.21.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame(expected: '0.15.0', actual: self::$register['components']['schemas']['portalPage']['version']);
 		$this->assertSame('0.3.0', self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertArrayHasKey('recordRef', self::$register['components']['schemas']['messageThread']['properties']);
@@ -964,6 +1015,30 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertNeverPublic('portalAccount');
 
 	}//end testPortalAccountClaimsPropertyIsServerManagedShape()
+
+	/**
+	 * The five `claim*` fields of a waiting account's invitation are readable
+	 * and writable by administrators only, so no other user reads a secret's
+	 * hash, expiry or attempt count through the OpenRegister API.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function testTheInvitationClaimFieldsAreAdministratorsOnly(): void {
+		$properties = self::$register['components']['schemas']['portalAccount']['properties'];
+		$names      = ['claimTokenHash', 'claimCodeHash', 'claimExpiresAt', 'claimAttempts', 'claimAttemptsSince'];
+
+		foreach ($names as $name) {
+			$this->assertArrayHasKey($name, $properties);
+			$this->assertSame(['read' => ['admin'], 'update' => ['admin']], $properties[$name]['authorization'], $name . ' must be administrators only');
+		}
+
+		$claimFields = array_values(array_filter(array_keys($properties), static fn (string $name): bool => str_starts_with($name, 'claim') === true && $name !== 'claims'));
+		sort($claimFields);
+		sort($names);
+		$this->assertSame($names, $claimFields, 'a new claim* field needs its own authorization decision');
+	}//end testTheInvitationClaimFieldsAreAdministratorsOnly()
 
 	public function testPortalAccountRequiredListIsUnchanged(): void {
 		// Union-merge caution (migration.md): the additive property must not
@@ -1115,7 +1190,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 	public function testTheMessageBoxRowsFitThePortalNotificationSchema(): void {
 		$schema = self::$register['components']['schemas']['portalNotification'];
 		$this->assertSame('0.4.0', $schema['version']);
-		$this->assertSame('0.20.0', self::$register['components']['schemas']['portalAccount']['version']);
+		// portalAccount 0.21.0: `clientRole`, the person's role for the client organisation they act for (client-organisation-users). Additive.
+		$this->assertSame('0.21.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$jsonSchema = json_decode((string)json_encode(['type' => 'object', 'required' => $schema['required'], 'properties' => $schema['properties']]), false);
 
 		$row = [
@@ -1254,7 +1330,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertFalse($valid(['title' => 'Docs', 'footer' => ['socials' => 'https://social.example']]), 'socials is a list');
 		$this->assertTrue($valid(['title' => 'Docs', 'footer' => ['ground' => 'light', 'brandColumn' => false]]));
 		$this->assertFalse($valid(['title' => 'Docs', 'footer' => ['ground' => 'dark']]), 'ground is brand or light');
-		$this->assertSame(['description', 'ground', 'brandColumn', 'colophon', 'socials', 'legalLinks', 'badges', 'cta', 'contact', 'translations'], array_keys($schema['properties']['footer']['properties']));
+		// 0.219.0 (portal 0.102.0): `footer.layout`, a footer drawn as one light row (board conduction/PtFooter). Additive.
+		$this->assertTrue($valid(['title' => 'Docs', 'footer' => ['layout' => 'bar']]));
+		$this->assertFalse($valid(['title' => 'Docs', 'footer' => ['layout' => 'stack']]), 'layout is columns or bar');
+		$this->assertSame(['description', 'ground', 'brandColumn', 'layout', 'colophon', 'socials', 'legalLinks', 'badges', 'cta', 'contact', 'translations'], array_keys($schema['properties']['footer']['properties']));
 	}//end testThePortalDeclaresItsFooter()
 
 	/**

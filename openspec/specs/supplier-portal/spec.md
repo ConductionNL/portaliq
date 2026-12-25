@@ -77,6 +77,27 @@ opted in MUST return the identical 404 as any other refusal.
 - **THEN** the normaliser has set `filesDownload` to `false` and the request returns 404 — no file is served
 - @e2e exclude opt-in gate — covered by PHPUnit (`PortalManifestNormaliserTest::testFilesDownloadIsCoercedToAStrictBoolean`, `ContributionControllerTest::testDownloadRequiresTheCollectionToOptIntoFileDownloads`); no UI surface.
 
+### Requirement: A collection may list and serve only the files shared with the subject
+
+A collection that declares `filesDownload: true` MAY also declare
+`filesShared: true` (normalised like `filesDownload`, absent or malformed means
+false). Such a collection SHALL list on its objects, and SHALL serve, only the
+files shared with the subject: the subject's own uploads (tag
+`portal:from-applicant`) and the files the organisation released (OpenRegister
+holds a share for them). A file a handler keeps on the same object without
+releasing it SHALL NOT be listed, and a download of it SHALL return the
+identical 404 of a file that does not exist. A ticket carries the client's own
+screenshot and the handler's internal notes in one folder; only the first
+reaches the client (board conduction/PtTicket).
+
+#### Scenario: The client sees their own screenshot, not the handler's note
+@e2e exclude covered by ContributionControllerTest::testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles and ::testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404 (phpunit)
+
+- **GIVEN** a collection with `filesDownload` and `filesShared`, and an owned object holding the client's upload `schermafbeelding-indexeren.png` and an unreleased handler note
+- **WHEN** the client opens the object
+- **THEN** `_files` lists the screenshot only
+- **AND** a download of the handler note returns the identical 404 and streams nothing
+
 ### Requirement: Identical-404 discipline (no existence oracle)
 
 The server MUST return the IDENTICAL 404 (same body) for a file that does not
@@ -92,6 +113,7 @@ exposed in any response.
 - **WHEN** each is made by the subject
 - **THEN** all three return an identical 404 body — no response distinguishes the three cases and no stored path leaks
 - Covered by `tests/e2e/portal-document-download.spec.ts` ("a foreign or absent file 404s identically") at the API level, plus PHPUnit (`ContributionControllerTest::testDownloadRequiresTheCollectionToOptIntoFileDownloads`, `testDownloadForeignOrAbsentObjectIs404BeforeAnyStream`, `testDownloadNonExistentFileIs404IdenticalToOtherRefusals`) for the three-way identical body.
+- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testDownloadRequiresTheCollectionToOptIntoFileDownloads and ::testDownloadForeignOrAbsentObjectIs404BeforeAnyStream and ::testDownloadNonExistentFileIs404IdenticalToOtherRefusals (phpunit)
 
 ### Requirement: Download emits an audit hook
 
@@ -149,6 +171,7 @@ error.
 - **WHEN** they PATCH that message's read endpoint
 - **THEN** only `read` becomes `true`, all other fields are unchanged, and 200 is returned
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the read-state toggle assertion) at the SPA level, plus PHPUnit (`ContributionControllerTest::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage`) for the writer/controller contract.
+- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testMarkReadSetsOnlyTheReadFieldOnTheSubjectsOwnMessage (phpunit)
 
 #### Scenario: A mark-read on a foreign message is an identical 404 with no write
 
@@ -177,6 +200,7 @@ count MUST reflect only messages the subject owns.
 - **WHEN** they call `GET /portal/api/contributions`
 - **THEN** the response includes an unread count equal to their own unread messages only
 - Covered by `tests/e2e/portal-inbox.spec.ts` (the nav badge assertion) for the badge render, plus PHPUnit (`ContributionControllerTest::testIndexIncludesTheSubjectsUnreadCount`, `PortalInboxReaderTest::testUnreadCountCountsOnlyUnreadMessages`) for the count contract.
+- @e2e exclude covered by tests/Unit/Controller/ContributionControllerTest.php::testIndexIncludesTheSubjectsUnreadCount and tests/Unit/Service/PortalInboxReaderTest.php::testUnreadCountCountsOnlyUnreadMessages (phpunit)
 
 ### Requirement: Optional 2:10 message metadata rendered when present
 
@@ -308,6 +332,7 @@ be visible to any other subject or tenant.
 - **WHEN** they submit valid whitelisted field data and the domain object is created
 - **THEN** a `portalMessage` receipt appears in that subject's inbox with a reference id, an ISO-8601 timestamp, NL + EN B1 body text, and a copy of the whitelisted submitted data
 - Covered by `tests/e2e/wmebv-submission-receipts.spec.ts` ("a successful create-action submission produces a bilingual receipt in the inbox") at the SPA level, plus `SubmissionReceiptServiceTest::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog` and `ContributionControllerTest::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap` for the write/whitelist contract.
+- @e2e exclude covered by tests/Unit/Service/SubmissionReceiptServiceTest.php::testSuccessfulRecordWritesAReceiptMessageAndALinkedProofLog and tests/Unit/Controller/ContributionControllerTest.php::testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap (phpunit)
 
 #### Scenario: The receipt copy carries only whitelisted fields
 
@@ -386,6 +411,7 @@ failed.
 - **GIVEN** a `fieldConfigs` entry marking `required: true` on a field that IS in the schema's `required` set
 - **WHEN** the manifest is normalised
 - **THEN** the `required` flag is preserved
+- @e2e exclude covered by PortalManifestNormaliserTest::testRequiredIsPreservedOnAGenuinelyMandatoryField (phpunit)
 
 #### Scenario: An action names a required field from its own list
 
@@ -507,12 +533,14 @@ the ID token's `iss` to equal the configured `issuer`. A `discoveryUrl` that is 
 - **GIVEN** a `digid` provider with `issuer` `http://localhost:8180/realms/demo` and `discoveryUrl` `http://keycloak:8080/realms/demo/.well-known/openid-configuration`
 - **WHEN** a login starts
 - **THEN** portaliq fetches the discovery document from the `keycloak:8080` address, sends the browser to the authorization endpoint that document announces, and accepts only an ID token whose `iss` is `http://localhost:8180/realms/demo`
+- @e2e exclude covered by OidcClientServiceTest::testDiscoverFetchesFromTheDiscoveryUrlWhenGiven and OidcClientServiceTest::testWrongIssuerIsRejected (phpunit)
 
 #### Scenario: A malformed discovery address is ignored
 
 - **GIVEN** a provider whose `discoveryUrl` is `file:///etc/passwd`
 - **WHEN** a login starts
 - **THEN** portaliq fetches `<issuer>/.well-known/openid-configuration` as if no `discoveryUrl` were set
+- @e2e exclude covered by OidcClaimPresetGoldenTest::testJunkOverridesFallBack and OidcClientServiceTest::testDiscoverFetchesFromTheDiscoveryUrlWhenGiven (phpunit)
 
 ### Requirement: OIDC start builds a state + nonce + PKCE authorization request
 
@@ -680,17 +708,20 @@ A `kind: inbox` collection MAY declare `messageFields`, a map from the inbox's f
 - **AND** a message with `content`, `sentAt` and no `readByRecipientAt`
 - **WHEN** the resident reads their inbox
 - **THEN** the row carries `body` and `receivedAt` from those fields, sorts by that date, and is unread
+- @e2e exclude covered by PortalInboxReaderTest::testDeclaredMessageFieldsFillTheInboxRow and ::testMappedRowsSortByTheirOwnDate (phpunit)
 
 #### Scenario: A message names its record's title beside its number
 - **GIVEN** an inbox collection declaring `aboutField: caseReference` and `aboutTitleField: caseTitle`
 - **AND** a message with `caseReference` LM-2026-00871 and `caseTitle` Verhuizing doorgeven
 - **WHEN** the resident reads their inbox
 - **THEN** the row carries `about` LM-2026-00871 and `aboutTitle` Verhuizing doorgeven, and the open message reads "hoort bij LM-2026-00871, Verhuizing doorgeven"
+- @e2e exclude covered by InboxMessageFieldsTest::testApplyCopiesTheExtraFields (phpunit)
 
 #### Scenario: A malformed declaration is dropped
 - **GIVEN** a collection declaring `messageFields` with a value that is not a plain field name
 - **WHEN** portaliq normalises the contribution
 - **THEN** that entry is gone, and a collection that is not an inbox loses the whole key
+- @e2e exclude covered by InboxMessageFieldsTest::testDropsAMalformedEntry and ::testDropsItOnANonInboxCollection (phpunit)
 
 ### Requirement: Mark-read writes the collection's own read field (REQ-IMF-002)
 
@@ -700,6 +731,7 @@ When an inbox collection names `readAt`, mark-read SHALL write the current time 
 - **GIVEN** an inbox collection naming `readAt: readByRecipientAt`
 - **WHEN** the resident marks one of their messages read
 - **THEN** only `readByRecipientAt` is written, with the current time, and the message reads as read on the next load
+- @e2e exclude covered by ContributionControllerTest::testMarkReadWritesTheDeclaredReadAtField, InboxMessageFieldsTest::testReadPayloadWritesTheNamedField and PortalInboxReaderTest::testReadAtMarksARowRead (phpunit)
 
 ### Requirement: Portaliq MUST authenticate suppliers via a separate bearer auth domain
 
@@ -732,6 +764,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   invalid
 - **WHEN** the middleware evaluates it
 - **THEN** the request is rejected with 401 and no data is returned
+- @e2e exclude covered by PortalAuthMiddlewareTest::testProtectedControllerWithoutSessionFailsClosed and PortalSessionServiceTest::testAMalformedOrForgedBearerResolvesToNoSubject (phpunit)
 
 #### Scenario: The portal never mints or validates sessions without its own secret
 
@@ -741,6 +774,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **THEN** the operation fails closed — no session is minted, no bearer is
   accepted — rather than silently signing with Nextcloud's shared instance
   secret
+- @e2e exclude covered by PortalSessionServiceTest::testNoDedicatedSecretRefusesIssuanceAndResolution (phpunit)
 
 #### Scenario: Logout revokes the session server-side
 
@@ -759,6 +793,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
   revoked and subsequently rejected by `resolveFromBearer()`, however many
   session rows the Organisation holds
 - **AND** each revocation is audited as `admin-revoke` naming the admin
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllForOrganisationRevokesEveryActiveSession and ::testRevokeAllIsAuditedAsAnAdminRevocationNamingTheAdmin (phpunit)
 
 #### Scenario: A revoke-all that cannot finish says so
 
@@ -766,6 +801,7 @@ expiry; `resolveFromBearer()` SHALL treat a revoked or unknown session id
 - **WHEN** the admin triggers "revoke all sessions"
 - **THEN** the answer is an error (503) with the number revoked so far, and
   the admin screen shows that not every session was revoked
+- @e2e exclude covered by PortalSessionServiceTest::testRevokeAllReportsAnUnreachableStoreAsIncomplete (phpunit)
 
 ### Requirement: The public site MUST render its own words through a locale-aware translation layer
 
@@ -785,6 +821,7 @@ The site's own user-visible words SHALL come from an English-keyed bundle (`src/
 - **GIVEN** the locale is an unsupported value such as `fr`
 - **WHEN** the translator resolves its bundle
 - **THEN** it uses the English bundle, and no word renders empty
+- @e2e exclude covered by tests/site-i18n-bundles.spec.mjs 'an English or unknown locale reads the key itself' (node)
 
 ### Requirement: A contribution MUST be able to declare an endpoint-forwarding action
 
@@ -802,6 +839,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **GIVEN** a subject whose aggregated contributions do not declare an action with that `{appId}` and `{actionId}`
 - **WHEN** they call `POST /portal/api/actions/{appId}/{actionId}` for that pair anyway
 - **THEN** the request is rejected with 403 and nothing is forwarded
+- @e2e exclude covered by ContributionControllerTest::testActionOutsideManifestIs403WithoutOutboundCall (phpunit)
 
 #### Scenario: The domain app is unreachable or refuses the forward
 
@@ -809,6 +847,7 @@ A `PortalContributionProvider` SHALL be able to declare an endpoint action `{id,
 - **WHEN** Portaliq forwards the invocation
 - **THEN** the caller receives a `502` with `{error: "forward_failed"}` and no transport detail
 - **AND** a non-2xx answer of a reachable app is relayed with its own status, so the site can show it
+- @e2e exclude covered by ContributionControllerTest::testActionTransportFailureIs502ForwardFailed (phpunit)
 
 ### Requirement: The test sign-in opens only on its own switch
 
@@ -828,6 +867,7 @@ throttler. The site MUST offer the test sign-in button only while the switch is
 - **GIVEN** `dev_login_enabled` is `yes`
 - **WHEN** `POST /portal/api/session/dev-login` is called
 - **THEN** a session at trust `low` is issued
+- @e2e exclude covered by SessionControllerTest::testDevLoginMintsATokenWhenTheAppFlagIsExplicitlyEnabled (phpunit)
 
 ### Requirement: Staff can browse the portal sessions that were issued (REQ-CRG-001)
 
@@ -879,13 +919,16 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **WHEN** Sanne submits it
 - **THEN** the `portalSubmission` record has `actionId` "meldingOpenbareRuimte" and `actionTitle` "Melding openbare ruimte"
 - **AND** the Submissions list reads "Melding openbare ruimte"
+- @e2e exclude covered by ContributionControllerTest::testSuccessfulCreatePassesTheActionsLabelAsItsTitle and SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle (phpunit)
 
 #### Scenario: An endpoint action's label is recorded
 - **GIVEN** a `type: create` endpoint action with `label` "Grof afval laten ophalen"
 - **WHEN** the domain app answers 2xx to the forward
 - **THEN** the proof-log record carries `actionTitle` "Grof afval laten ophalen"
+- @e2e exclude covered by ContributionControllerTest::testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord and SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle (phpunit)
 
 #### Scenario: A completed task is recorded by the task's title
+- @e2e exclude covered by PHPUnit (`PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle`); the proof-log record carries actionId task.complete and the task's displayed title.
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
@@ -894,13 +937,16 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **GIVEN** a create action declared without a `label`, or with a blank one
 - **WHEN** it is submitted
 - **THEN** the proof-log record has no `actionTitle` key and the list shows the action id
+- @e2e exclude covered by SubmissionReceiptServiceTest::testABlankTitleIsNotWritten (phpunit)
 
 #### Scenario: The fallback record keeps the title
 - **GIVEN** a submission whose full proof-log write fails
 - **WHEN** the minimal fallback record is written
 - **THEN** it carries `deliveryStatus` "failed" and the same `actionTitle`
+- @e2e exclude covered by SubmissionReceiptServiceTest::testTheFallbackRecordKeepsTheTitle (phpunit)
 
 #### Scenario: Earlier submissions are not rewritten
+@e2e exclude no write happens; the list's fallback is pinned by tests/submission-action-title.spec.mjs
 - **GIVEN** a `portalSubmission` record written before this change, without `actionTitle`
 - **WHEN** the app is updated
 - **THEN** the record is unchanged and the Submissions list shows its action id
@@ -957,6 +1003,7 @@ A `portalMessage` MAY carry `readReceiptRequested` (boolean, default false), `re
 - **GIVEN** an app that writes a `portalMessage` with `readReceiptRequested: true` and `sendingRef: "brief-groep-5b-2026-10-07"`
 - **WHEN** the resident opens their inbox
 - **THEN** the message is listed with both values unchanged
+- @e2e exclude covered by PortalInboxReaderTest::testReceiptFieldsReachTheInboxRow (phpunit)
 
 #### Scenario: The resident cannot withdraw the request
 - **GIVEN** a message with `readReceiptRequested: true`
@@ -978,6 +1025,7 @@ Mark-read on a message with `readReceiptRequested: true` and no `readAt` SHALL w
 - **GIVEN** a message without a receipt request
 - **WHEN** the resident marks it read
 - **THEN** `read` is true and `readAt` stays empty
+- @e2e exclude covered by InboxMessageFieldsTest::testNoRequestWritesNoMoment (phpunit)
 
 ### Requirement: The resident sees that a receipt was asked (REQ-IRR-003)
 
@@ -987,6 +1035,7 @@ On the Berichten page a message with a receipt request SHALL show the line "Lees
 - **GIVEN** a parent with a class letter that asks for a receipt
 - **WHEN** she opens Berichten
 - **THEN** the letter's card shows "Leesbevestiging gevraagd"
+- @e2e exclude covered by tests/inbox-read-receipt.spec.mjs 'a message with a receipt request shows the notice, one without does not' and 'the notice is in Dutch for a Dutch page' (node)
 
 ### Requirement: Staff see when a message was read (REQ-IRR-004)
 
@@ -1017,24 +1066,27 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL offer "Register again" in its row menu on the Submissions list. Pressing it SHALL write the ontvangstbevestiging (`portalMessage`) for the record's own `subjectRef`, `organisation` and `payloadCopy`, set the record's `receiptMessageRef` to the new message and its `deliveryStatus` to `delivered`. The record's `submittedAt`, `payloadCopy`, `appId` and `actionId` SHALL NOT change. A write that fails SHALL leave `deliveryStatus` `failed` and tell the employee so. A `delivered` row SHALL NOT offer the action, and the endpoint SHALL refuse it with 409. Only a member of `portaliq-medewerkers` MAY call the endpoint; the check SHALL run before the record is read, and a record the caller cannot read SHALL answer 404.
 
 #### Scenario: A failed receipt is registered again
+- @e2e exclude covered by PHPUnit (`SubmissionReceiptRegisterAgainTest::testRegisterAgainWritesTheReceiptAndMarksTheRowDelivered`, `SubmissionAdminControllerTest::testAFailedRowIsRegisteredAgain`); the receipt write, the delivered mark and the untouched submittedAt are asserted, the row label is a UI string.
 - **GIVEN** the submission "Grof afval laten ophalen" with `deliveryStatus` `failed` and no `receiptMessageRef`
 - **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
 - **THEN** the resident's inbox holds the ontvangstbevestiging for that submission
 - **AND** the row reads "Bevestigd" and its `submittedAt` is unchanged
 
 #### Scenario: A delivered row cannot be registered twice
-@e2e exclude covered by SubmissionAdminControllerTest::testADeliveredRowIsRefused and the manifest visibility test
 - **GIVEN** a submission with `deliveryStatus` `delivered`
 - **WHEN** Pieter opens its row menu
 - **THEN** the menu has no "Opnieuw registreren"
 - **AND** a direct call to the endpoint answers 409 and writes nothing
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'Register again shows on a failed or pending row, never on a delivered one' (node) and SubmissionAdminControllerTest::testADeliveredRowIsRefused (phpunit)
 
 #### Scenario: A retry that fails leaves the row failed
+- @e2e exclude covered by PHPUnit (`SubmissionReceiptRegisterAgainTest::testAFailedRetryKeepsTheRowFailed`, `SubmissionAdminControllerTest::testAFailingRetryAnswersBadGateway`); the row stays failed and the answer carries the could-not-register message.
 - **GIVEN** a failed submission whose receipt write throws again
 - **WHEN** Pieter chooses "Opnieuw registreren"
 - **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
 
 #### Scenario: Someone outside the staff group is refused first
+- @e2e exclude covered by PHPUnit (`SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead`); 403 with no record read and no receipt written.
 - **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
 - **WHEN** they call the register-again endpoint for any id
 - **THEN** the answer is 403 and no record is read or written
@@ -1048,17 +1100,20 @@ While Talk (`spreed`) is installed, every row of the Submissions list SHALL offe
 - **WHEN** Pieter chooses "Gesprek in Talk"
 - **THEN** a room named "Grof afval laten ophalen" with the submission's reference opens
 - **AND** the submission lists that room under its Talk links
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'a conversation starts from the row, linked to the submission, and opens' (node)
 
 #### Scenario: The second time opens the same room
 - **GIVEN** the submission already has a linked room
 - **WHEN** Pieter chooses "Gesprek in Talk" again
 - **THEN** that room opens and no second room is made
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'the second time opens the linked room and makes no second one' (node)
 
 ### Requirement: An employee can link a submission to the request form it came through
 
 Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dialog listing the request forms (`portalFormBinding`) of the submission's portal; choosing one SHALL store its id on the submission as `formBinding`. The action SHALL write no other field. A `portalSubmission` update that changes any proof field (`subjectRef`, `organisation`, `appId`, `actionId`, `actionTitle`, `payloadCopy`, `submittedAt`) SHALL be refused.
 
 #### Scenario: A form is linked
+@e2e exclude covered by tests/submission-row-actions.spec.mjs ("linking a form writes formBinding only and shows the list again") and the write-guard unit test
 - **GIVEN** the submission "Grof afval laten ophalen" without `formBinding` and the request form "Grof afval aanvragen" on its portal
 - **WHEN** Pieter chooses "Formulier koppelen" and picks "Grof afval aanvragen"
 - **THEN** the submission's `formBinding` is that form's id
@@ -1068,6 +1123,7 @@ Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dia
 - **GIVEN** any submission
 - **WHEN** someone saves it with a different `payloadCopy`
 - **THEN** the save is refused and the record is unchanged
+- @e2e exclude covered by SubmissionWriteGuardListenerTest::testAProofFieldChangeIsRefused (phpunit, needs PORTALIQ_OPENREGISTER_LIB)
 
 ### Requirement: The submission row menu reads as the board
 
@@ -1077,11 +1133,13 @@ The row menu of the Submissions list SHALL list, in this order: Edit, Link a for
 - **GIVEN** Talk is installed and a failed submission
 - **WHEN** Pieter opens its row menu
 - **THEN** it reads Bewerken, Formulier koppelen, Gesprek in Talk, Opnieuw registreren
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'the row menu reads Edit, Link a form, Conversation in Talk, Register again' (node), tests/submission-row-actions.spec.mjs 'Conversation in Talk shows only while Talk is installed' (node), tests/submission-row-actions.spec.mjs 'Register again shows on a failed or pending row, never on a delivered one' (node) and tests/submission-row-actions.spec.mjs 'every new string is in English and Dutch' (node)
 
 #### Scenario: A submission cannot be copied or deleted from the list
 - **GIVEN** any submission on the Submissions list
 - **WHEN** Pieter opens its row menu, or selects rows and opens the list's Acties menu
 - **THEN** neither menu offers Kopiëren, Verwijderen, Selectie kopiëren or Selectie verwijderen
+- @e2e exclude covered by tests/submission-row-actions.spec.mjs 'a submission cannot be copied or deleted from the list' (node)
 
 ### Requirement: An app MUST be able to register a supplier portal contribution
 

@@ -316,11 +316,12 @@ async function readAnswer(read, request) {
  *
  * @spec openspec/specs/portal-federated-search/spec.md
  */
-export async function fetchFeatured({
-	count = 6,
-	fetchImpl = null,
-	endpoint = SUBJECTS_ENDPOINT,
-} = {}) {
+export async function fetchFeatured(options) {
+	const { count, fetchImpl, endpoint } = defaulted(options, {
+		count: 6,
+		fetchImpl: null,
+		endpoint: SUBJECTS_ENDPOINT,
+	})
 	const url = new URL(endpoint, pageOrigin())
 	url.searchParams.set('featured', 'true')
 	const answer = await readAnswer(readerOf(fetchImpl), {
@@ -329,6 +330,23 @@ export async function fetchFeatured({
 		take: (body) => featuredFrom(body, count),
 	})
 	return { state: answer.state, subjects: answer.value || [] }
+}
+
+/**
+ * The options with each missing (undefined) key replaced by its default.
+ *
+ * @param {object|undefined} options What the caller passed.
+ * @param {object} defaults The default of each key.
+ * @return {object} The resolved options.
+ */
+function defaulted(options, defaults) {
+	const given = options || {}
+	return Object.fromEntries(
+		Object.entries(defaults).map(([key, value]) => [
+			key,
+			given[key] === undefined ? value : given[key],
+		]),
+	)
 }
 
 /**
@@ -342,18 +360,30 @@ export async function fetchFeatured({
  *
  * @spec openspec/specs/portal-federated-search/spec.md
  */
-export async function fetchSubject(
-	slug,
-	{ fetchImpl = null, endpoint = SUBJECTS_ENDPOINT } = {},
-) {
+export async function fetchSubject(slug, options) {
+	const { fetchImpl, endpoint } = defaulted(options, {
+		fetchImpl: null,
+		endpoint: SUBJECTS_ENDPOINT,
+	})
 	if (!SLUG.test(String(slug || ''))) {
 		return { state: 'notFound', subject: null }
 	}
-	const answer = await readAnswer(readerOf(fetchImpl), {
-		address: () => `${endpoint}/${encodeURIComponent(slug)}`,
-		stateOf: subjectState,
-		take: subjectFrom,
-	})
+	return subjectResult(
+		await readAnswer(readerOf(fetchImpl), {
+			address: () => `${endpoint}/${encodeURIComponent(slug)}`,
+			stateOf: subjectState,
+			take: subjectFrom,
+		}),
+	)
+}
+
+/**
+ * The subject of an answer that read well; the state alone otherwise.
+ *
+ * @param {{state: string, value?: object}} answer The read answer.
+ * @return {{state: string, subject: object|null}} The result.
+ */
+function subjectResult(answer) {
 	return answer.state === 'ok'
 		? subjectAnswer(answer.value)
 		: { state: answer.state, subject: null }
@@ -398,14 +428,24 @@ export function countsUrl(
 	const field = COUNT_FIELDS[by] || COUNT_FIELDS.category
 	const url = new URL(endpoint, origin)
 	url.searchParams.set('_limit', '0')
-	url.searchParams.set(
-		`_facets[${field}][type]`,
-		field === 'publicationDate' ? 'date_histogram' : 'terms',
-	)
-	if (field === 'publicationDate') {
-		url.searchParams.set(`_facets[${field}][interval]`, 'year')
+	for (const [key, value] of facetEntries(field)) {
+		url.searchParams.set(key, value)
 	}
 	return url.toString()
+}
+
+/**
+ * @param {string} field The facet field.
+ * @return {Array<[string, string]>} The facet's query parameters.
+ */
+function facetEntries(field) {
+	const type = [`_facets[${field}][type]`]
+	return field === 'publicationDate'
+		? [
+				[...type, 'date_histogram'],
+				[`_facets[${field}][interval]`, 'year'],
+			]
+		: [[...type, 'terms']]
 }
 
 /**
@@ -476,15 +516,13 @@ function labelOf(field, bucket, value, locale) {
  *
  * @spec openspec/specs/portal-federated-search/spec.md
  */
-export async function fetchCounts(
-	by,
-	{
-		searchRoute = '/zoeken',
-		fetchImpl = null,
-		endpoint = SEARCH_ENDPOINT,
-		locale = 'nl',
-	} = {},
-) {
+export async function fetchCounts(by, options) {
+	const { searchRoute, fetchImpl, endpoint, locale } = defaulted(options, {
+		searchRoute: '/zoeken',
+		fetchImpl: null,
+		endpoint: SEARCH_ENDPOINT,
+		locale: 'nl',
+	})
 	const answer = await readAnswer(readerOf(fetchImpl), {
 		address: () => countsUrl(by, endpoint, pageOrigin()),
 		stateOf: (response) => answerState(response, 'absent'),
