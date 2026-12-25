@@ -378,8 +378,12 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud.example' . $url);
 
+		// The refusals are read as JSON; a browser gets the no-access page instead.
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => $name === 'Accept' ? 'application/json' : '');
+
 		return new SessionController(
-			$this->createMock(IRequest::class),
+			$request,
 			$session,
 			$this->createMock(IConfig::class),
 			$this->createMock(PortalOrganisationConfigService::class),
@@ -532,6 +536,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$response = $this->sessionController(uid: 'sanne', portal: self::PORTAL, session: $session)->nextcloud(portal: 'gemeente');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'no_portal_account'], $response->getData());
 		$this->assertSame([], $this->written);
 	}//end testAnAddressAnotherAccountHoldsIsNotTakenOver()
 

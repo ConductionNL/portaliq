@@ -243,9 +243,17 @@ export function daysLeftLine(action, today, words) {
 		return ''
 	}
 	const days = daysBetween(today, action.endDate)
-	if (Number.isNaN(days)) {
-		return ''
-	}
+	return Number.isNaN(days) ? '' : daysLeftWords(days, words)
+}
+
+/**
+ * The words for a number of days left.
+ *
+ * @param {number} days The days left; negative once the date has passed.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The line.
+ */
+function daysLeftWords(days, words) {
 	if (days < 0) {
 		return words.overdue
 	}

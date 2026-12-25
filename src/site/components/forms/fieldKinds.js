@@ -66,14 +66,21 @@ export function isPlate(field) {
  */
 export function inputOf(field) {
 	const type = NATIVE.includes(field?.type) ? field.type : 'text'
-	let inputmode
-	if (isAmount(field)) {
-		inputmode = 'decimal'
-	} else if (field?.format === 'bsn') {
-		inputmode = 'numeric'
-	}
 	const width = WIDTHS[field?.format] || WIDTHS[field?.type] || 'default'
-	return { type, inputmode, width }
+	return { type, inputmode: inputmodeOf(field), width }
+}
+
+/**
+ * The keyboard a field opens: decimal for an amount, numeric for a BSN.
+ *
+ * @param {object} field The field.
+ * @return {string|undefined} The input mode.
+ */
+function inputmodeOf(field) {
+	if (isAmount(field)) {
+		return 'decimal'
+	}
+	return field?.format === 'bsn' ? 'numeric' : undefined
 }
 
 /**

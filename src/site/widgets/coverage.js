@@ -1062,6 +1062,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The signed-in person's own notice choices as board conduction/PtTeam draws them ('Meldingen'): per kind a label, how it arrives and an e-mail switch that saves at once, over the account's own preferences (REQ-NAP-007).",
 	},
 	{
+		key: 'nlOwnPeople',
+		composes: ['Avatar', 'Link'],
+		why: "The people one of the signed-in visitor's own records names, as board conduction/PtHome draws 'Je team bij Conduction': initials, name, role and one action each, with a line under the list.",
+	},
+	{
 		key: 'nlOwnAccount',
 		composes: ['Description List'],
 		why: "The signed-in person's own account as board conduction/PtTeam draws it: initials in a hexagon, the name, the organisation they act for and the account's e-mail address, read from the visitor's own details only (portal-profile REQ-IPP-001).",

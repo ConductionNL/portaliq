@@ -35,8 +35,66 @@
 		     the way back once one is open, a hint while the list shows. -->
 		<!-- A page whose record is its heading, while no record is open
 		     (zuiddrecht-resident-pages-match-the-boards). -->
+		<!-- The portal's eyebrow, lede and buttons around that title
+		     (pageHeads, board conduction/PtTickets "Support · Gemeente
+		     Zuiddrecht", Exporteren, Nieuw ticket): the shell leaves them
+		     to this page, which owns its heading. -->
+		<div
+			v-if="recordHeads && !activeRecord && listHead"
+			class="pq-account__head"
+			:class="{ 'pq-account__head--actions': listHeadButtons.length > 0 }"
+			data-testid="contribution-list-head">
+			<div class="pq-account__head-words">
+				<p
+					v-if="listHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="site-account-eyebrow">
+					{{ listHead.eyebrow }}
+				</p>
+				<h1
+					id="site-account-title"
+					class="utrecht-heading-2"
+					data-testid="site-account-title">
+					{{ listHead.title || (entry ? entry.label : '') }}
+				</h1>
+				<p
+					v-if="listHead.lede"
+					class="utrecht-paragraph pq-account__lede"
+					data-testid="site-account-lede">
+					{{ listHead.lede }}
+				</p>
+			</div>
+			<div
+				v-if="listHeadButtons.length > 0"
+				class="pq-account__head-actions"
+				data-testid="site-account-head-actions">
+				<button
+					v-for="button in listHeadButtons"
+					:key="(button.action || button.route) + button.label"
+					type="button"
+					class="utrecht-button"
+					:class="[
+						button.tone === 'primary'
+							? 'utrecht-button--primary-action'
+							: 'utrecht-button--secondary-action',
+						{ 'utrecht-button--danger': button.tone === 'danger' },
+					]"
+					@click="pressListHeadButton(button)">
+					<svg
+						v-if="headIconPath(button)"
+						class="pq-account__head-action-icon"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false"
+						data-testid="site-account-head-action-icon">
+						<path :d="headIconPath(button)" />
+					</svg>
+					{{ button.label }}
+				</button>
+			</div>
+		</div>
 		<h1
-			v-if="recordHeads && !activeRecord"
+			v-else-if="recordHeads && !activeRecord"
 			id="site-account-title"
 			class="utrecht-heading-2"
 			data-testid="site-account-title">
@@ -97,15 +155,27 @@
 				<!-- The portal's own head over the record (recordHeads): the
 				     status as a badge and a meta line in place of the eyebrow,
 				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<!-- The portal's own eyebrow (recordHeads `eyebrow`, board
+				     commonground/PtEnvironment): the meta line then stands
+				     under the title. -->
 				<p
-					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					v-if="ownHead && ownHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="record-head-eyebrow">
+					{{ ownHead.eyebrow }}
+				</p>
+				<p
+					v-else-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
 					<span
-						v-if="ownHead.badge"
+						v-for="(chip, i) in ownHead.chips"
+						:key="`chip-${i}`"
 						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
 						data-testid="record-head-badge"
-						>{{ ownHead.badge }}</span
+						>{{ chip.text }}</span
 					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
@@ -121,6 +191,23 @@
 					{{ recordName }}
 				</h1>
 				<p
+					v-if="
+						ownHead && ownHead.eyebrow && (ownHead.badge || ownHead.meta)
+					"
+					class="pq-record__meta pq-record__meta--under"
+					data-testid="record-head-meta">
+					<span
+						v-for="(chip, i) in ownHead.chips"
+						:key="`chip-under-${i}`"
+						class="pq-record__badge"
+						:style="chipLook(chip)"
+						:data-field="chip.field"
+						data-testid="record-head-badge"
+						>{{ chip.text }}</span
+					>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p
 					v-if="ownHead && ownHead.intro.length"
 					class="utrecht-paragraph pq-record__intro"
 					data-testid="record-head-intro">
@@ -134,24 +221,50 @@
 				v-if="ownHeadButtons.length"
 				class="pq-record__actions"
 				data-testid="record-head-actions">
-				<button
-					v-for="button in ownHeadButtons"
-					:key="button.key"
-					:ref="`headButton-${button.key}`"
-					type="button"
-					class="utrecht-button"
-					:class="
-						button.primary
-							? 'utrecht-button--primary-action'
-							: 'utrecht-button--secondary-action'
-					"
-					:aria-expanded="
-						String(Boolean(headPick && headPick.key === button.key))
-					"
-					:data-testid="`record-head-button-${button.action}`"
-					@click="openFromHead(button)">
-					{{ button.label }}
-				</button>
+				<template v-for="button in ownHeadButtons">
+					<!-- A link button opens an address filled from the record
+				     (board commonground/PtEnvironment "Open de werkplek"). -->
+					<a
+						v-if="button.href"
+						:key="button.key"
+						:href="button.href"
+						class="utrecht-button"
+						:class="
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action'
+						"
+						:target="
+							button.href.startsWith('https://') ? '_blank' : null
+						"
+						:rel="
+							button.href.startsWith('https://')
+								? 'noopener noreferrer'
+								: null
+						"
+						:data-testid="`record-head-link-${button.key}`"
+						>{{ button.label }}</a
+					>
+					<button
+						v-else
+						:key="button.key"
+						:ref="`headButton-${button.key}`"
+						type="button"
+						class="utrecht-button"
+						:class="[
+							button.primary
+								? 'utrecht-button--primary-action'
+								: 'utrecht-button--secondary-action',
+							{ 'pq-record__run': button.row },
+						]"
+						:aria-expanded="
+							String(Boolean(headPick && headPick.key === button.key))
+						"
+						:data-testid="`record-head-button-${button.action}`"
+						@click="openFromHead(button)">
+						{{ button.label }}
+					</button>
+				</template>
 			</div>
 			<!-- A head button that runs a row action on the open record (board
 			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
@@ -196,7 +309,7 @@
 			</button>
 		</div>
 		<p
-			v-else-if="recordPage && recordRows.length > 1 && !switching"
+			v-else-if="recordPage && recordRows.length > 1 && !switching && ownHint"
 			class="utrecht-paragraph"
 			data-testid="record-hint">
 			{{ tr('Open a name to see everything about it.') }}
@@ -220,7 +333,9 @@
 				<GridFreeWidget
 					v-if="part.widget"
 					:widget="part.widget"
-					:portal="String((portal && portal.slug) || '')" />
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
 				<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -231,6 +346,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -238,7 +354,9 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
@@ -291,6 +409,12 @@
 						:dateLine="portal?.greetingDateLine || 'today'"
 						:lineStrong="portal?.greetingLineStrong || []"
 						:organisation="greetingOrganisation"
+						:api="api"
+						:contributions="
+							Array.isArray(contributions)
+								? contributions
+								: contributions?.contributions || []
+						"
 						:t="tr"
 						:locale="lang"
 						@navigate="$emit('navigate', $event)">
@@ -404,9 +528,34 @@
 						<!-- One heading per title: a collection named like the page it
 				     is on is already titled by the shell's h1, whose id it then
 				     takes as its label. -->
+						<!-- A table may carry a link beside its heading to the page it
+						     comes from (overview `headLink`, board conduction/PtHome
+						     "Alle tickets" over "Open tickets"). -->
+						<div
+							v-if="showsHeading(item) && tableHeadLinkOf(item)"
+							class="pq-contribution-page__table-head">
+							<component
+								:is="`h${sectionLevel}`"
+								:id="headingId(item)"
+								class="utrecht-heading-3">
+								{{ headingOf(item) }}
+							</component>
+							<a
+								class="utrecht-link pq-contribution-page__table-head-link"
+								:href="tableHeadLinkOf(item).href"
+								data-testid="contribution-page-table-head-link"
+								@click="
+									followTableHeadLink(
+										$event,
+										tableHeadLinkOf(item),
+									)
+								"
+								>{{ tableHeadLinkOf(item).label }}</a
+							>
+						</div>
 						<component
 							:is="`h${sectionLevel}`"
-							v-if="showsHeading(item)"
+							v-else-if="showsHeading(item)"
 							:id="headingId(item)"
 							class="utrecht-heading-3">
 							{{ headingOf(item) }}
@@ -417,6 +566,20 @@
 							class="utrecht-paragraph pq-contribution-page__intro"
 							data-testid="contribution-page-collection-intro">
 							{{ introOf(item.collection) }}
+						</p>
+						<!-- The tabs' counted line over them (blockLayout tabs
+						     `sentence`, board conduction/PtTickets "3 open. 1 wacht
+						     op je antwoord."). -->
+						<p
+							v-if="
+								item.block.tabs
+								&& groupsOf(item).length === 0
+								&& tabsLineOf(item) !== ''
+							"
+							class="utrecht-paragraph pq-contribution-page__tabs-line"
+							aria-live="polite"
+							data-testid="contribution-page-tabs-line">
+							{{ tabsLineOf(item) }}
 						</p>
 						<!-- Tabs over one field of the rows, each with its count
 				     (blockLayout `tabs`, board conduction/PtTickets). -->
@@ -442,80 +605,215 @@
 								:data-testid="`contribution-page-tab-${tab.id}`"
 								@click="chooseTab(item, tab.id)">
 								{{ tab.label }}
-								<span class="pq-contribution-page__tab-count">{{
-									tab.count
-								}}</span>
+								<span
+									class="pq-contribution-page__tab-count"
+									:class="
+										tab.tone
+											? `pq-contribution-page__tab-count--${tab.tone}`
+											: ''
+									"
+									>{{ tab.count }}</span
+								>
 							</button>
 						</div>
-						<!-- A search field over the rows (blockLayout `search`, board
-				     conduction/PtTickets 'Zoek in tickets'). -->
-						<div
-							v-if="item.block.search && groupsOf(item).length === 0"
-							class="pq-contribution-page__search"
-							role="search">
-							<input
-								type="search"
-								class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-								:aria-label="item.block.search.label"
-								:placeholder="item.block.search.label"
-								:value="searchQueries[item.index] || ''"
-								data-testid="contribution-page-search"
-								@input="searchTable(item, $event.target.value)" />
-						</div>
-						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
-						<PdfDownloadButton
-							v-if="item.collection.exportPdf === true"
-							:collection="item.collection"
-							:api="api"
-							:locale="lang" />
-						<!-- A collection that declares groupByField shows one table per
+						<!-- The filters, the table and its pages share one card when
+						     the set frames it (board conduction/PtTickets); the tabs
+						     stand over it on the page ground. -->
+						<div class="pq-contribution-page__table-card">
+							<!-- The search and the choice filters stand on one row, the
+						     filters after the search (board conduction/PtTickets:
+						     search, Alle apps, Prioriteit); they wrap on a phone. -->
+							<div
+								v-if="
+									(item.block.search || item.block.filters)
+									&& groupsOf(item).length === 0
+								"
+								class="pq-contribution-page__table-tools"
+								data-testid="contribution-page-table-tools">
+								<!-- A search field over the rows (blockLayout `search`, board
+					     conduction/PtTickets 'Zoek in tickets'). -->
+								<div
+									v-if="
+										item.block.search
+										&& groupsOf(item).length === 0
+									"
+									class="pq-contribution-page__search"
+									role="search">
+									<input
+										type="search"
+										class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+										:aria-label="item.block.search.label"
+										:placeholder="
+											item.block.search.placeholder
+											|| item.block.search.label
+										"
+										:value="searchQueries[item.index] || ''"
+										data-testid="contribution-page-search"
+										@input="
+											searchTable(item, $event.target.value)
+										" />
+								</div>
+								<!-- Choice filters over the rows (blockLayout `filters`, board
+					     conduction/PtTickets 'Alle apps', 'Prioriteit'): the first
+					     choice keeps every row, the others are the rows' own values. -->
+								<div
+									v-if="
+										item.block.filters
+										&& groupsOf(item).length === 0
+									"
+									class="pq-contribution-page__filters"
+									data-testid="contribution-page-filters">
+									<select
+										v-for="filter in choiceFiltersOf(item)"
+										:key="filter.field"
+										class="utrecht-select utrecht-select--html-select pq-contribution-page__filter"
+										:aria-label="filter.label"
+										:value="chosenOf(item, filter.field)"
+										:data-testid="`contribution-page-filter-${filter.field}`"
+										@change="
+											chooseFilter(
+												item,
+												filter.field,
+												$event.target.value,
+											)
+										">
+										<option value="">
+											{{ filter.label }}
+										</option>
+										<option
+											v-for="choice in filterChoicesOf(
+												item,
+												filter,
+											)"
+											:key="choice.value"
+											:value="choice.value">
+											{{ choice.text }}
+										</option>
+									</select>
+									<!-- A chip that keeps the signed-in person's own rows
+								     (`mine`, board conduction/PtTickets "Gemeld door mij"). -->
+									<button
+										v-for="filter in mineFiltersOf(item)"
+										:key="filter.field"
+										type="button"
+										class="pq-contribution-page__chip"
+										:aria-pressed="
+											chosenOf(item, filter.field) !== ''
+												? 'true'
+												: 'false'
+										"
+										:data-testid="`contribution-page-chip-${filter.field}`"
+										@click="pressMine(item, filter.field)">
+										{{ filter.label }}
+									</button>
+								</div>
+							</div>
+							<!-- The rows as a file (blockLayout `export`, board
+				     conduction/PtTickets 'Exporteren'): what the tab, the search
+				     and the filters keep, every row of it. -->
+							<button
+								v-if="
+									exportOverTable(item, pageHeadActions)
+									&& groupsOf(item).length === 0
+								"
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action pq-contribution-page__export"
+								data-testid="contribution-page-export"
+								@click="exportTable(item)">
+								{{ item.block.export.label }}
+							</button>
+							<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
+							<PdfDownloadButton
+								v-if="item.collection.exportPdf === true"
+								:collection="item.collection"
+								:api="api"
+								:locale="lang" />
+							<!-- A collection that declares groupByField shows one table per
 				     child, each named by its own heading
 				     (collection-group-by-field). -->
-						<template
-							v-for="group in groupsOf(item)"
-							:key="group.value || '_rest'">
-							<h3
-								:id="groupHeadingId(item, group)"
-								class="utrecht-heading-4 pq-contribution-page__group"
-								data-testid="contribution-page-group">
-								{{ group.label || tr('Other') }}
-							</h3>
+							<template
+								v-for="group in groupsOf(item)"
+								:key="group.value || '_rest'">
+								<h3
+									:id="groupHeadingId(item, group)"
+									class="utrecht-heading-4 pq-contribution-page__group"
+									data-testid="contribution-page-group">
+									{{ group.label || tr('Other') }}
+								</h3>
+								<CollectionTable
+									:collection="tableCollectionOf(item)"
+									:objects="group.rows"
+									:loading="loadedOf(item.collection).loading"
+									:selectable="true"
+									:selectedRow="selectedOf(item.collection)"
+									:rowActions="item.tableActions"
+									:offers="offers"
+									:busyRow="busyRow"
+									:labelledby="groupHeadingId(item, group)"
+									:t="tr"
+									:locale="lang"
+									:rowsLayout="listLayoutOf(item)"
+									:cellLine="cellLineOf(item)"
+									:tiles="item.block.display === 'tiles'"
+									@select="select(item.collection, $event)"
+									@rowAction="
+										(action, row) =>
+											onRowAction(item, action, row)
+									" />
+							</template>
 							<CollectionTable
-								:collection="item.collection"
-								:objects="group.rows"
+								v-if="groupsOf(item).length === 0"
+								:collection="tableCollectionOf(item)"
+								:objects="tableWindow(item).rows"
+								:leadRows="rowsOf(item)"
 								:loading="loadedOf(item.collection).loading"
 								:selectable="true"
 								:selectedRow="selectedOf(item.collection)"
 								:rowActions="item.tableActions"
 								:offers="offers"
 								:busyRow="busyRow"
-								:labelledby="groupHeadingId(item, group)"
+								:labelledby="labelOf(item)"
 								:t="tr"
 								:locale="lang"
 								:rowsLayout="listLayoutOf(item)"
+								:cellLine="cellLineOf(item)"
+								:tiles="item.block.display === 'tiles'"
 								@select="select(item.collection, $event)"
 								@rowAction="
 									(action, row) => onRowAction(item, action, row)
 								" />
-						</template>
-						<CollectionTable
-							v-if="groupsOf(item).length === 0"
-							:collection="item.collection"
-							:objects="tableWindow(item).rows"
-							:loading="loadedOf(item.collection).loading"
-							:selectable="true"
-							:selectedRow="selectedOf(item.collection)"
-							:rowActions="item.tableActions"
-							:offers="offers"
-							:busyRow="busyRow"
-							:labelledby="labelOf(item)"
-							:t="tr"
-							:locale="lang"
-							:rowsLayout="listLayoutOf(item)"
-							@select="select(item.collection, $event)"
-							@rowAction="
-								(action, row) => onRowAction(item, action, row)
-							" />
+							<!-- The table's pages (`paging`, board conduction/PtTickets
+						     "1 tot 7 van 44 tickets"). -->
+							<TablePager
+								v-if="
+									item.block.paging && groupsOf(item).length === 0
+								"
+								:page="tableWindow(item).page"
+								:pages="tableWindow(item).pages"
+								:line="tableWindow(item).line"
+								:t="tr"
+								@page="choosePage(item, $event)" />
+							<!-- The line under the table: how many rows it shows and their
+							     total (blockLayout `foot`, board commonground/PtInvoices
+							     "7 van 10 facturen · Totaal: € 12.920,00"). -->
+							<p
+								v-if="
+									item.block.foot
+									&& groupsOf(item).length === 0
+									&& (footOf(item).sentence || footOf(item).total)
+								"
+								class="utrecht-paragraph pq-contribution-page__foot"
+								data-testid="contribution-page-foot">
+								<span>{{ footOf(item).sentence }}</span>
+								<span v-if="footOf(item).total"
+									>{{
+										footOf(item).sumLabel
+											? `${footOf(item).sumLabel}: `
+											: ''
+									}}<strong>{{ footOf(item).total }}</strong></span
+								>
+							</p>
+						</div>
 						<!-- A block that shows its first rows (`limit`) leads to all of
 				     them: the collection's own page, else the rest here
 				     (site-mijn-omgeving-components REQ-SMO-021). -->
@@ -562,9 +860,18 @@
 
 					<template v-else-if="item.kind === 'detail'">
 						<DetailCard
-							:collection="item.collection"
+							:collection="
+								withoutHeadActions(
+									detailCollectionOf(item),
+									headRecordCollection
+										? headRecordCollection.id
+										: '',
+									headAttachedIds,
+								)
+							"
 							:row="detailRow(item)"
 							:quietWhenEmpty="item.quietWhenEmpty === true"
+							:emptyText="detailEmptyText(item)"
 							:api="api"
 							:proposeAction="item.proposeAction"
 							:editAction="item.editAction || null"
@@ -576,10 +883,13 @@
 							:display="item.block.display || ''"
 							:link="item.block.link || null"
 							:omit="item.block.omit || []"
+							:only="item.block.only || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
 							:apartFields="item.block.apartFields || []"
+							:apartTarget="apartTargetOf(item, pageItems)"
+							:fieldWords="item.block.fieldWords || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -797,15 +1107,22 @@
 						:t="tr"
 						:locale="lang" />
 
-					<TimelineBlock
-						v-else-if="item.kind === 'timeline'"
-						:block="item.block"
-						:collection="item.collection"
-						:record="activeRecord"
-						:api="api"
-						:level="sectionLevel"
-						:t="tr"
-						:locale="lang" />
+					<template v-else-if="item.kind === 'timeline'">
+						<TimelineBlock
+							:block="item.block"
+							:collection="item.collection"
+							:record="activeRecord"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+						<!-- The detail block's apart link rows land here
+						     (board conduction/PtTicket 'Hoort bij'). -->
+						<div
+							v-if="apartTargetId(item)"
+							:id="apartTargetId(item)"
+							class="pq-contribution__apart" />
+					</template>
 
 					<!-- The messages about the open case, with the question about it
 			     above them (capability-rows-said-and-planned T07). -->
@@ -928,7 +1245,18 @@
 							&& blockNoteOf(item)
 						"
 						:note="blockNoteOf(item)"
-						@navigate="$emit('navigate', $event)" />
+						@navigate="$emit('navigate', $event)">
+						<!-- The live widgets the note names, as beside or under the
+						     page (board conduction/PtEnvironment "Opslag",
+						     "Gebruikers" under the environment). -->
+						<GridFreeWidget
+							v-for="widget in blockNoteOf(item).widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
+					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
@@ -939,6 +1267,7 @@
 						:note="withOpenableAction(note)"
 						aside
 						:level="sectionLevel"
+						:mijn="mijnContext"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
@@ -946,11 +1275,37 @@
 							v-for="widget in note.widgets || []"
 							:key="widget.id"
 							:widget="widget"
-							:portal="String((portal && portal.slug) || '')" />
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
 					</BlockNote>
 				</template>
 			</div>
 		</PartsFrame>
+		<!-- The portal's notes in a row of cards under the page's blocks
+		     (`place: foot`, board commonground/PtTickets). -->
+		<div
+			v-if="footNotes.length"
+			class="pq-contribution-page__foot-notes"
+			data-testid="contribution-page-foot-notes">
+			<BlockNote
+				v-for="(note, n) in footNotes"
+				:key="`foot-note-${n}`"
+				:note="withOpenableAction(note)"
+				aside
+				:level="sectionLevel"
+				:actions="openableActions"
+				@navigate="$emit('navigate', $event)"
+				@action="openFromAction">
+				<GridFreeWidget
+					v-for="widget in note.widgets || []"
+					:key="widget.id"
+					:widget="widget"
+					:portal="String((portal && portal.slug) || '')"
+					:mijn="mijnContext"
+					:locale="locale" />
+			</BlockNote>
+		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
 		<p
@@ -1014,18 +1369,28 @@ import {
 } from '../../../shared/recordPage.js'
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
-import { rowIdOf } from '../../components/collections/cells.js'
+import {
+	columnValue,
+	deriveColumns,
+	formatCell,
+	rowIdOf,
+} from '../../components/collections/cells.js'
+import { blockEmptyText } from '../../components/collections/emptyState.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
-	asideNotesFor,
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
 	notesAsk,
+	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
-import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
+import {
+	askBlockForRow,
+	askBlockOf,
+	withRecordHelp,
+} from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
@@ -1034,16 +1399,24 @@ import {
 	portalTextIn,
 } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
-import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	activeTab,
+	cellLineIn,
+	columnsPicked,
 	openingRow,
+	pageOfRows,
 	pageParts,
+	rowsIn,
 	rowsInTab,
 	rowsMatching,
+	rowsWhere,
 	tabCounts,
+	tabsLine,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import {
@@ -1053,18 +1426,36 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
+import {
+	drawableHeadButtons,
+	headIconPath,
+	headOpensBehindButton,
+} from '../../lib/pageHead.js'
 import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
+	chipLook,
 	filledHead,
-	headButtons,
+	headAttachedActions,
+	headButtonsFor,
 	headLinks,
 	recordHeadFor,
 	trailCurrentOf,
+	withoutHeadActions,
 } from '../../lib/recordHead.js'
+import {
+	csvFileName,
+	EXPORT_ACTION,
+	exportableTable,
+	exportOverTable,
+	tableCsv,
+} from '../../lib/tableExport.js'
+import { filterChoices, mineChoice, rowsChosen } from '../../lib/tableFilters.js'
+import { footLine, withoutSumsTheFootSays } from '../../lib/tableFoot.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
+import { apartTargetId, apartTargetOf } from './apartTarget.js'
 import {
 	createCollectionLoader,
 	openRecordState,
@@ -1072,7 +1463,12 @@ import {
 	readUnderMandate,
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
-import { resolveBlocks, rowActionsOf, withoutRecordWrites } from './pageBlocks.js'
+import {
+	addsToTheList,
+	resolveBlocks,
+	rowActionsOf,
+	withoutRecordWrites,
+} from './pageBlocks.js'
 import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
@@ -1113,6 +1509,23 @@ function sessionStore() {
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
  */
+/**
+ * What a resident chose over the page's tables, each by block index: the
+ * limited tables to see whole, the tab shown, the words typed in the search
+ * field, the value each choice filter keeps, per field, and the page shown.
+ *
+ * @return {{expanded: object, chosenTabs: object, searchQueries: object, chosenFilters: object, chosenPages: object}}
+ */
+function tableChoices() {
+	return {
+		expanded: {},
+		chosenTabs: {},
+		searchQueries: {},
+		chosenFilters: {},
+		chosenPages: {},
+	}
+}
+
 export default {
 	name: 'ContributionPage',
 
@@ -1133,6 +1546,11 @@ export default {
 		NewsBlock,
 		RichTextBlock,
 		SlotHost,
+		// On demand: only a table with `paging` loads it.
+		TablePager: defineAsyncComponent(
+			() => import('../../components/collections/TablePager.vue'),
+		),
+
 		// Each loads with its action rows and Den Haag CSS only when a page
 		// holds one (site-mijn-omgeving-components design D1).
 		TasksBlock: defineAsyncComponent(mijnBlocks.tasks),
@@ -1167,10 +1585,23 @@ export default {
 	inheritAttrs: false,
 
 	props: {
+		/**
+		 * The actions of the page head's buttons (pageHeads `actions`): an
+		 * 'export' there takes the table's export button over the title.
+		 */
+		headActions: { type: Array, default: () => [] },
+		/**
+		 * The portal's head for this page while it lists, on a page that
+		 * owns its heading (`record.heading: record`): `eyebrow`, `lede` and
+		 * the `actions` buttons, drawn around the list's title.
+		 */
+		listHead: { type: Object, default: null },
 		/** The session, for a greeting's first name (site-school-blocks). */
 		session: { type: Object, default: null },
 		/** Whether the page's first greeting is the screen's heading (/mijn). */
 		homeHeading: { type: Boolean, default: false },
+		/** Whether the portal's side-column notes stay off (the declared overview that has its own side column). */
+		withoutAsideNotes: { type: Boolean, default: false },
 		/** The navigation entry: `key`, `label`, `page`, `contribution`. */
 		entry: { type: Object, default: null },
 		/** The page, when no entry carries it. */
@@ -1213,12 +1644,8 @@ export default {
 			busyRow: null,
 			recordNotFound: false,
 			target: this.openRecord,
-			// The limited tables a resident asked to see whole, by block index.
-			expanded: {},
-			// The tab each table with tabs shows, by block index.
-			chosenTabs: {},
-			// What the resident typed in a table's search field, per block.
-			searchQueries: {},
+			// What the resident chose over each table, by block index.
+			...tableChoices(),
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -1240,6 +1667,57 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's head buttons this page draws itself while it lists
+		 * (listHead `actions`): only those with words and an action or route.
+		 *
+		 * @return {Array<{action?: string, route?: string, label: string, tone: string, icon?: string}>} The buttons.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		listHeadButtons() {
+			return this.recordHeads && !this.activeRecord
+				? drawableHeadButtons(this.listHead)
+				: []
+		},
+
+		/**
+		 * The actions the page head runs, whoever draws its buttons: the
+		 * shell's, and this page's own while it lists. An 'export' there is
+		 * the table's export, drawn once; a form behind a button opens from
+		 * the head (board conduction/PtTickets).
+		 *
+		 * @return {Array<string>} The actions.
+		 * @spec openspec/changes/list-head-on-record-pages/specs/portal-contribution-contract/spec.md#requirement-a-page-that-owns-its-heading-draws-the-portals-page-head-while-it-lists
+		 */
+		pageHeadActions() {
+			const own = this.listHeadButtons
+				.map((button) => button.action)
+				.filter(Boolean)
+			return [...new Set([...(this.headActions || []), ...own])]
+		},
+
+		/**
+		 * The signed-in visitor's data as the shell hands it to a Mijn omgeving
+		 * widget (`{api, contributions, nav, t, locale}`), or null signed out;
+		 * the live widgets of a grid cell or a side note read their rows from it.
+		 *
+		 * @return {object|null} The context.
+		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 */
+		mijnContext() {
+			if (!this.session || !this.api) {
+				return null
+			}
+			const all = this.contributions
+			return {
+				api: this.api,
+				contributions: Array.isArray(all) ? all : all?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
 		/**
 		 * Whether the page draws a steps block, which then holds the case's
 		 * button at the current step instead of the case block.
@@ -1412,55 +1890,36 @@ export default {
 		},
 
 		/**
+		 * The portal's notes this page may draw in its side column: none on a
+		 * block of the declared overview that lays out its own side column.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-declared-overview-may-place-blocks-in-a-side-column
+		 */
+		asideNoteSource() {
+			return this.withoutAsideNotes ? [] : this.portal?.blockNotes
+		},
+
+		/**
 		 * The portal's notes for the side column, for the blocks on screen.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
-			const viewer = String(
-				this.session?.displayName || this.session?.name || '',
-			).trim()
-			// Whom the person acts for ("Machtigingen"), from the mandates the
-			// site learned at sign-in.
-			const mandates = (actingFor.mandates || []).map(
-				(mandate) => mandate?.label || '',
-			)
-			return (
-				asideNotesFor(
-					this.portal?.blockNotes,
-					{
-						app: this.currentContribution?.app || '',
-						blocks: this.visibleBlocks.map((item) => ({
-							type: item.block?.type || '',
-							collection:
-								item.collection?.id || item.block?.collection || '',
-						})),
-					},
-					this.lang,
-				)
-					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) =>
-						noteWithCounts(
-							note,
-							this.countedRowsOf(note),
-							new Date(),
-							this.lang,
-						),
-					)
-					.filter((note) => note !== null)
-					// A note filled from the open record: the term, who sees the case.
-					.map((note) =>
-						noteForRecord(note, this.activeRecord, {
-							locale: this.lang,
-							viewer,
-							mandates,
-							address: this.registeredAddress,
-							bsn: this.registeredBsn,
-						}),
-					)
-					.filter((note) => note !== null)
-			)
+			return this.notesFoundBy('aside')
+		},
+
+		/**
+		 * The portal's notes for the row of cards under the page's blocks
+		 * (`place: foot`, board commonground/PtTickets: "Storingen en
+		 * onderhoud", "Reactietijden" and "Zelf oplossen" under the ticket box).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/notes-in-a-row-under-the-page/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-notes-in-a-row-under-the-page
+		 */
+		footNotes() {
+			return this.notesFoundBy('foot')
 		},
 
 		/**
@@ -1491,6 +1950,16 @@ export default {
 		 * @return {Array<{place: string, items: Array<object>}>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
+		/**
+		 * Every item of the page, in reading order.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		pageItems() {
+			return this.parts.flatMap((part) => part.items || [])
+		},
+
 		parts() {
 			if (this.pageGrid) {
 				return inReadingOrder([
@@ -1501,9 +1970,21 @@ export default {
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
-		/** Whether the page draws a side column. */
+		/**
+		 * Whether the page draws a side column: only beside a main part. A page
+		 * that holds nothing but its aside (an overview block placed in the
+		 * overview's own side column, board conduction/PtHome) is one column,
+		 * else its content sat in a third of the block beside an empty two
+		 * thirds.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
 		hasAside() {
-			return this.parts.some((part) => part.place === 'aside')
+			return (
+				this.parts.some((part) => part.place === 'aside')
+				&& this.parts.some((part) => part.place === 'main')
+			)
 		},
 
 		/**
@@ -1735,6 +2216,21 @@ export default {
 		},
 
 		/**
+		 * Whether the list keeps the hint to open a name: not when the
+		 * portal's head says `hint: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-drop-a-button-it-words-elsewhere-on-a-record-page
+		 */
+		ownHint() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.hint === false)
+		},
+
+		/**
 		 * The calls to action a note's line may open now: the head's buttons
 		 * and what the case screen offers.
 		 *
@@ -1743,7 +2239,9 @@ export default {
 		 */
 		openableActions() {
 			return [
-				...this.ownHeadButtons.map((button) => button.action),
+				...this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
 		},
@@ -1767,11 +2265,22 @@ export default {
 				)
 				.map((item) => String(item.block.action))
 			return {
-				head: this.ownHeadButtons.map((button) => button.action),
+				head: this.ownHeadButtons
+					.filter((button) => !button.href)
+					.map((button) => button.action),
+
 				forms,
 			}
 		},
 
+		/**
+		 * The head's buttons in the page language: those whose action a call
+		 * to action or row action of this page runs, and link buttons filled
+		 * from the open record; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/record-head-link-buttons/specs/portal-contribution-contract/spec.md#requirement-a-record-head-button-may-open-an-address-filled-from-the-record
+		 */
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -1787,12 +2296,12 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(
-				head,
-				this.lang,
+			return headButtonsFor(head, {
+				locale: this.lang,
 				actions,
-				this.headRowActions.map((action) => String(action.id)),
-			)
+				rowActions: this.headRowActions.map((action) => String(action.id)),
+				record: this.activeRecord,
+			})
 		},
 
 		/**
@@ -1824,16 +2333,60 @@ export default {
 			if (!record || !collection || readUnderMandate(record)) {
 				return []
 			}
-			return rowActionsOf(this.currentContribution, collection).filter(
+			const own = rowActionsOf(this.currentContribution, collection).filter(
 				(action) =>
 					(action.type === 'update' || isEndpointRowAction(action))
 					&& offersRowAction(action, record),
 			)
+			// An action attached to the record's collection (pipelinq's
+			// "Zet op opgelost" on clientRequests) runs from the head too.
+			const ids = own.map((action) => String(action.id))
+			return [
+				...own,
+				...headAttachedActions(collection, record).filter(
+					(action) => !ids.includes(String(action.id)),
+				),
+			]
 		},
 
+		/**
+		 * The attached actions a head button runs: the detail card leaves
+		 * them out, so the board's "Zet op opgelost" stands once.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headAttachedIds() {
+			const attached = this.headRowActions
+				.filter((action) => action.actionApp)
+				.map((action) => String(action.id))
+			return this.ownHeadButtons
+				.filter((button) => button.row && attached.includes(button.action))
+				.map((button) => button.action)
+		},
+
+		/**
+		 * The name of the list a record goes back to: the menu's name for the
+		 * list page (a portal's own name, residentMenu.labels: "Je omgeving"
+		 * for stackiq's "My environments"), else the collection's label.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+		 */
 		backLabel() {
+			const collection = this.recordPage?.collection
+			const app = String(this.entry?.key || '').split(':')[0]
+			const listEntry = (this.nav || []).find(
+				(item) => item && app !== '' && item.key === `${app}:${collection}`,
+			)
+			if (
+				typeof listEntry?.label === 'string'
+				&& listEntry.label.trim() !== ''
+			) {
+				return listEntry.label
+			}
 			const list = this.currentContribution?.collections?.find(
-				(c) => c && c.id === this.recordPage?.collection,
+				(c) => c && c.id === collection,
 			)
 			return list?.label || this.entry?.label || ''
 		},
@@ -1872,12 +2425,16 @@ export default {
 			}
 			const isList = (item) =>
 				item.kind === 'table' && item.collection?.id === record.collection
+			const list = this.blocks.find(isList)?.collection
+			// A block that adds a row to the list ("Nieuw ticket") stands
+			// with the list, not on the open record (boards conduction/PtTickets, PtTicket).
+			const withList = (item) => isList(item) || addsToTheList(item, list)
 			if (!this.activeRecord) {
 				return this.blocks.filter(
-					(item) => isList(item) || item.kind === 'richText',
+					(item) => withList(item) || item.kind === 'richText',
 				)
 			}
-			const open = this.blocks.filter((item) => !isList(item))
+			const open = this.blocks.filter((item) => !withList(item))
 			return readUnderMandate(this.activeRecord)
 				? withoutRecordWrites(open)
 				: open
@@ -2016,6 +2573,84 @@ export default {
 	},
 
 	methods: {
+		apartTargetId,
+		apartTargetOf,
+		chipLook,
+
+		headIconPath,
+
+		/**
+		 * A head button this page draws: one with a call to action opens it,
+		 * one with only a route opens that page of the site, as the shell's
+		 * head buttons do.
+		 *
+		 * @param {{action?: string, route?: string}} button The head button.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		pressListHeadButton(button) {
+			if (button.action) {
+				this.openFromAction(button.action)
+				return
+			}
+			if (button.route) {
+				this.$emit('navigate', button.route)
+			}
+		},
+
+		/**
+		 * The page's notes one finder picks (the side column or the row under
+		 * the page), for the blocks on screen, counted over their rows and
+		 * filled from the open record.
+		 *
+		 * @param {string} place `aside` for the side column, `foot` for the row under the page.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		notesFoundBy(place) {
+			const viewer = String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
+			// Whom the person acts for ("Machtigingen"), from the mandates the
+			// site learned at sign-in.
+			const mandates = (actingFor.mandates || []).map(
+				(mandate) => mandate?.label || '',
+			)
+			return (
+				notesAt(this.asideNoteSource, {
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection:
+							item.collection?.id || item.block?.collection || '',
+					})),
+					locale: this.lang,
+					place,
+				})
+					// A note counting the rows of its collection on the page ("Deze maand").
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
+					.filter((note) => note !== null)
+					// A note filled from the open record: the term, who sees the case.
+					.map((note) =>
+						noteForRecord(note, this.activeRecord, {
+							locale: this.lang,
+							viewer,
+							mandates,
+							address: this.registeredAddress,
+							bsn: this.registeredBsn,
+						}),
+					)
+					.filter((note) => note !== null)
+			)
+		},
+
 		/**
 		 * On a record page, read the record collection again every few seconds
 		 * when the portal asks for it (`caseRefreshSeconds`), so the record's
@@ -2335,12 +2970,18 @@ export default {
 		 * @return {object}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/changes/head-opens-behind-button/specs/portal-contribution-contract/spec.md#requirement-a-behind-button-form-whose-action-the-page-head-carries-draws-no-button-of-its-own
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
 				return {
 					...block,
 					pageTitle: (this.entry && this.entry.label) || '',
+					// The page head's button opens a form kept behind a
+					// button, so the block draws no button of its own.
+					...(headOpensBehindButton(block, this.pageHeadActions)
+						? { headOpens: true }
+						: {}),
 				}
 			}
 			if (block?.type !== 'cta') {
@@ -2364,6 +3005,19 @@ export default {
 				return withRecord
 			}
 			return { ...withRecord, label: recordLabel(block, this.labelRecord) }
+		},
+
+		/**
+		 * The detail card's collection without what the head runs.
+		 *
+		 * @param {object} collection The detail card's collection.
+		 * @param {string} headCollection The open record's collection id.
+		 * @param {Array<string>} headActions The attached actions the head runs.
+		 * @return {object} The collection to draw.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		withoutHeadActions(collection, headCollection, headActions) {
+			return withoutHeadActions(collection, headCollection, headActions)
 		},
 
 		/**
@@ -2405,16 +3059,14 @@ export default {
 		 */
 		async runFromHead(button, action) {
 			const row = this.activeRecord
-			if (
-				isEndpointRowAction(action)
-				|| (action.type === 'update' && asksInput(action))
-			) {
+			const endpoint = isEndpointRowAction(action) || Boolean(action.actionApp)
+			if (endpoint || (action.type === 'update' && asksInput(action))) {
 				this.pending = {
 					collectionId: this.headRecordCollection?.id || '',
 					index: -1,
 					action,
 					row,
-					dialog: isEndpointRowAction(action) ? dialogFor(action) : 'form',
+					dialog: endpoint ? dialogFor(action) : 'form',
 					fromHead: button.key,
 				}
 				return
@@ -2474,6 +3126,15 @@ export default {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(button)
+				return
+			}
+			// The page head's 'Exporteren' downloads the page's table (board
+			// conduction/PtTickets).
+			if (action === EXPORT_ACTION) {
+				const table = exportableTable(this.parts)
+				if (table) {
+					this.exportTable(table)
+				}
 				return
 			}
 			// An action block that keeps this form behind its button opens it
@@ -2666,6 +3327,131 @@ export default {
 		},
 
 		/**
+		 * The sentence a detail block wrote for no record, in the page
+		 * language, or '' (board conduction/PtHome 'Je omgeving').
+		 *
+		 * @param {object} item The detail block.
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		detailEmptyText(item) {
+			return blockEmptyText(item.block, this.locale)
+		},
+
+		/**
+		 * The collection a detail block draws, with the block's own words per
+		 * value (board conduction/PtTicket reads the priority as P2).
+		 *
+		 * @param {object} item The detail block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-name-its-own-words-per-value
+		 */
+		detailCollectionOf(item) {
+			return valueLabelsWorded(item.collection, item.block.valueLabels)
+		},
+
+		/**
+		 * The collection a table block draws, with the columns the block picks
+		 * and the block's own words per value.
+		 *
+		 * @param {object} item The table block.
+		 * @return {object} The collection.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+		 */
+		tableCollectionOf(item) {
+			const picked = valueLabelsWorded(
+				columnsPicked(item.collection, item.block.columns),
+				item.block.valueLabels,
+			)
+			const text = blockEmptyText(item.block, this.locale)
+			const shown = text ? { ...picked, empty: { text } } : picked
+			// The tabs' counted line stands for the collection's own lead, so
+			// the count is said once (board conduction/PtTickets).
+			// The foot line's total stands for the collection's own sums, so a
+			// total is said once (board commonground/PtInvoices).
+			const summed = withoutSumsTheFootSays(shown, item.block.foot)
+			if (item.block.tabs && this.tabsLineOf(item) !== '') {
+				const { lead, ...rest } = summed
+				return rest
+			}
+			return summed
+		},
+
+		/**
+		 * The rows of a table in its chosen tab that hold the search and the
+		 * chosen filters, before its order and its limit.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>} The rows.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		tableRowsChosen(item) {
+			const matched = rowsMatching(
+				rowsInTab(
+					item.block.tabs,
+					rowsWhere(item.block.where, this.rowsOf(item)),
+					this.chosenTabs[item.index],
+				),
+				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
+			return rowsChosen(matched, {
+				filters: item.block.filters,
+				chosen: this.chosenFilters[item.index],
+			})
+		},
+
+		/**
+		 * Whether a table draws its own export button: not when the page
+		 * head carries 'Exporteren' already.
+		 *
+		 * @param {object} item The table block.
+		 * @param {Array<string>} actions The head's button actions.
+		 * @return {boolean} Whether the button stands over the table.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+		 */
+		exportOverTable(item, actions) {
+			return exportOverTable(item, actions)
+		},
+
+		/**
+		 * Downloads the rows a table holds for the chosen tab, search and
+		 * filters, all of them and in its order, as CSV with the table's
+		 * columns and its words for each cell.
+		 *
+		 * @param {object} item The table block.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+		 */
+		exportTable(item) {
+			const rows = sortRows(
+				this.tableRowsChosen(item),
+				listOrder(item.block, item.collection),
+			)
+			const collection = this.tableCollectionOf(item)
+			const options = { locale: this.lang, t: this.tr }
+			const csv = tableCsv(rows, {
+				// An open column is a button, not data: the export leaves it out.
+				columns: deriveColumns(collection, rows).filter(
+					(column) => column.render !== 'open',
+				),
+				cellText: (row, column) =>
+					formatCell(columnValue(row, column), column.render, {
+						...options,
+						valueLabels: column.valueLabels,
+					}),
+			})
+			const url = URL.createObjectURL(
+				new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+			)
+			const link = document.createElement('a')
+			link.href = url
+			link.download = csvFileName(item.block.label || collection?.label || '')
+			link.click()
+			URL.revokeObjectURL(url)
+		},
+
+		/**
 		 * The rows a table shows: in its declared order, at most its limit
 		 * until the resident asks for the rest.
 		 *
@@ -2675,14 +3461,7 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const rows = rowsMatching(
-				rowsInTab(
-					item.block.tabs,
-					this.rowsOf(item),
-					this.chosenTabs[item.index],
-				),
-				item.block.search ? this.searchQueries[item.index] || '' : '',
-			)
+			const rows = this.tableRowsChosen(item)
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
@@ -2690,7 +3469,26 @@ export default {
 					more: false,
 				}
 			}
+			if (item.block.paging) {
+				return pageOfRows(
+					skipRows(sortRows(rows, sort), item.block),
+					item.block.paging,
+					this.chosenPages[item.index],
+				)
+			}
 			return windowRows(rows, { ...item.block, sort })
+		},
+
+		/**
+		 * Show another page of a paged table.
+		 *
+		 * @param {object} item The table block.
+		 * @param {number} page The page, 1 the first.
+		 * @return {void}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+		 */
+		choosePage(item, page) {
+			this.chosenPages = { ...this.chosenPages, [item.index]: page }
 		},
 
 		/**
@@ -2701,6 +3499,37 @@ export default {
 		 */
 		tabsOf(item) {
 			return tabCounts(item.block.tabs, this.rowsOf(item))
+		},
+
+		/**
+		 * The foot line under a table: its sentence and its total, counting
+		 * the rows it shows against the rows its tab, search and filters hold.
+		 *
+		 * @param {object} item The table block.
+		 * @return {{sentence: string, sumLabel: string, total: string}} The parts.
+		 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+		 */
+		footOf(item) {
+			return footLine(item.block.foot, {
+				shown: this.tableWindow(item).rows,
+				all: this.tableRowsChosen(item),
+				locale: this.lang,
+			})
+		},
+
+		/**
+		 * The counted line a table's tabs write over themselves, or ''.
+		 *
+		 * @param {object} item The table block.
+		 * @return {string}
+		 * @spec openspec/changes/tab-counted-line/specs/portal-contribution-contract/spec.md#requirement-tabs-may-write-a-counted-line-over-a-table
+		 */
+		tabsLineOf(item) {
+			return tabsLine(this.tabsOf(item), {
+				clear: item.block.tabs.clear,
+				field: item.block.tabs.field,
+				rows: this.rowsOf(item),
+			})
 		},
 
 		/**
@@ -2727,6 +3556,7 @@ export default {
 				[item.index]: String(query || ''),
 			}
 			this.expanded = { ...this.expanded, [item.index]: false }
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
 		},
 
 		/**
@@ -2739,6 +3569,7 @@ export default {
 		chooseTab(item, id) {
 			this.chosenTabs = { ...this.chosenTabs, [item.index]: id }
 			this.expanded = { ...this.expanded, [item.index]: false }
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
 		},
 
 		/**
@@ -2966,9 +3797,12 @@ export default {
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
-			// Nor when it repeats the app's own name of a page the portal renamed.
+			// Nor when the portal leaves it out (blockLayout `heading: false`,
+			// board conduction/PtTickets: the tabs stand under the page title),
+			// nor when it repeats the app's own name of a page the portal renamed.
 			return (
-				label !== ''
+				item.block.heading !== false
+				&& label !== ''
 				&& label !== (this.entry && this.entry.label)
 				&& label !== (this.entry && this.entry.appLabel)
 			)
@@ -3053,8 +3887,9 @@ export default {
 		},
 
 		/**
-		 * How a table's rows read when the portal draws it as a list, or null
-		 * for the table (zuidwaard/PtInvoices: Al je facturen aside).
+		 * How a table's rows read when the portal draws it as a list or as
+		 * tiles, or null for the table (zuidwaard/PtInvoices: Al je facturen
+		 * aside; commonground/PtStart: Gezondheid van je omgeving).
 		 *
 		 * @param {object} item The resolved block.
 		 * @return {object|null}
@@ -3062,9 +3897,161 @@ export default {
 		 */
 		listLayoutOf(item) {
 			const rows = item.block?.rows
-			return item.block?.display === 'list' && rows && typeof rows === 'object'
-				? rows
-				: null
+			// A declared overview block keeps its translations; a blockLayout
+			// entry arrives with them merged, so reading them again is a no-op.
+			if (!['list', 'tiles'].includes(item.block?.display)) {
+				return null
+			}
+			return rowsIn(rows, this.lang)
+		},
+
+		/**
+		 * The value a table's choice filter keeps, '' for every row.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		chosenOf(item, field) {
+			return this.chosenFilters[item.index]?.[field] || ''
+		},
+
+		/**
+		 * Keep the rows with this value in a filter's field ('' keeps every row).
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The filter's field.
+		 * @param {string} value The chosen value.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 */
+		chooseFilter(item, field, value) {
+			this.chosenFilters = {
+				...this.chosenFilters,
+				[item.index]: { ...this.chosenFilters[item.index], [field]: value },
+			}
+			this.chosenPages = { ...this.chosenPages, [item.index]: 1 }
+		},
+
+		/**
+		 * Press or release a `mine` chip: keep the rows that name the
+		 * signed-in person in its field, or every row again.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} field The chip's field.
+		 * @return {void}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		pressMine(item, field) {
+			this.chooseFilter(
+				item,
+				field,
+				mineChoice(this.chosenOf(item, field) !== '', this.session),
+			)
+		},
+
+		/**
+		 * A table's choice filters drawn as a select, without its chips.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		choiceFiltersOf(item) {
+			return (item.block.filters || []).filter((filter) => !filter.mine)
+		},
+
+		/**
+		 * A table's `mine` chips, when the session names the person.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-choice-filter-may-be-a-chip-for-the-signed-in-persons-own-rows
+		 */
+		mineFiltersOf(item) {
+			return mineChoice(false, this.session) === ''
+				? []
+				: (item.block.filters || []).filter((filter) => filter.mine)
+		},
+
+		/**
+		 * The values a choice filter offers: those the table's rows hold, in
+		 * the block's own words per value where it names them (board
+		 * conduction/PtTickets: the priority filter offers P1 to P4, like the
+		 * cells).
+		 *
+		 * @param {object} item The table block.
+		 * @param {{field: string}} filter The filter.
+		 * @return {Array<{value: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-choice-filters
+		 * @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+		 */
+		filterChoicesOf(item, filter) {
+			return filterChoices(filter, {
+				rows: this.rowsOf(item),
+				collection: valueLabelsWorded(
+					item.collection,
+					item.block.valueLabels,
+				),
+				locale: this.lang,
+			})
+		},
+
+		/**
+		 * The line a table draws under each row's first cell, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(item) {
+			return cellLineIn(item.block, this.lang)
+		},
+
+		/**
+		 * The link a table draws beside its heading (`headLink`), in the page
+		 * language, when the visitor is offered the page it opens; null
+		 * otherwise.
+		 *
+		 * @param {object} item The page block.
+		 * @return {{label: string, route: string, href: string}|null}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		tableHeadLinkOf(item) {
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || item.block?.app || '',
+			)
+			if (!head) {
+				return null
+			}
+			const route = routeForNav(head.entry)
+			return { label: this.tr(head.label), route, href: this.hrefOf(route) }
+		},
+
+		/**
+		 * A plain click on a table's head link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{route: string}} link The head link.
+		 * @return {void}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-an-overview-collection-may-link-to-its-page-beside-its-heading
+		 */
+		followTableHeadLink(event, link) {
+			if (
+				event.defaultPrevented
+				|| event.button !== 0
+				|| event.metaKey
+				|| event.ctrlKey
+				|| event.shiftKey
+				|| event.altKey
+			) {
+				return
+			}
+			event.preventDefault()
+			this.$emit('navigate', link.route)
 		},
 
 		rowsProps(item) {
@@ -3260,14 +4247,19 @@ export default {
 		 */
 		askBlock(item) {
 			if (this.recordPage) {
-				return this.withTitle(askBlockOf(item.block, this.tr))
+				return this.withTitle(
+					withRecordHelp(
+						askBlockOf(item.block, this.tr),
+						this.messagesRecord(item),
+					),
+				)
 			}
 			// A list page asks about the row picked in its table (board
 			// conduction/PtTicket); no row picked, no ask.
-			const ask = askBlockForRow(
-				item.block,
-				this.tr,
-				rowIdOf(this.detailRow(item)),
+			const row = this.detailRow(item)
+			const ask = withRecordHelp(
+				askBlockForRow(item.block, this.tr, rowIdOf(row)),
+				row,
 			)
 			return ask ? this.withTitle(ask) : null
 		},
@@ -3339,6 +4331,76 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__table-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--nldesign-spacing-md, 12px);
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search,
+.pq-contribution-page__table-tools > .pq-contribution-page__filters {
+	margin-block: 0;
+}
+
+.pq-contribution-page__table-tools > .pq-contribution-page__search {
+	flex: 1 1 240px;
+	max-inline-size: 360px;
+}
+
+.pq-contribution-page__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pq-space-sm, 0.5rem);
+	margin-block-end: var(--pq-space-sm, 0.5rem);
+}
+
+.pq-contribution-page__filter {
+	inline-size: auto;
+	max-inline-size: 100%;
+}
+
+/* A `mine` chip: outlined while released, filled in the set's colour while
+   pressed (board conduction/PtTickets "Gemeld door mij"). */
+.pq-contribution-page__chip {
+	align-self: center;
+	padding-block: var(--nldesign-website-table-chip-padding-block, 4px);
+	padding-inline: var(--nldesign-website-table-chip-padding-inline, 10px);
+	border: 1px solid
+		var(
+			--nldesign-website-table-chip-border-color,
+			var(--utrecht-color-blue-40, #1d3f8f)
+		);
+	border-radius: var(--nldesign-website-table-chip-border-radius, 999px);
+	background: transparent;
+	color: var(
+		--nldesign-website-table-chip-color,
+		var(--utrecht-color-blue-40, #1d3f8f)
+	);
+	font: inherit;
+	font-size: var(--nldesign-website-table-chip-font-size, 0.8125rem);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-contribution-page__chip[aria-pressed='true'] {
+	background: var(
+		--nldesign-website-table-chip-pressed-background-color,
+		var(--utrecht-color-blue-40, #1d3f8f)
+	);
+	color: var(--nldesign-website-table-chip-pressed-color, #fff);
+}
+
+.pq-contribution-page__chip[aria-pressed='true']::after {
+	content: ' \00d7';
+}
+
+.pq-contribution-page__chip:focus-visible {
+	outline: 2px solid var(--utrecht-focus-outline-color, currentColor);
+	outline-offset: 2px;
+}
+
 .pq-contribution-page__search {
 	margin-block: 0 var(--nldesign-spacing-md, 12px);
 }
@@ -3382,14 +4444,104 @@ export default {
 	outline-offset: 2px;
 }
 
+.pq-contribution-page__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: var(--nldesign-website-table-foot-margin, 0);
+	padding: var(--nldesign-website-table-foot-padding, 12px 16px);
+	font-size: var(--nldesign-website-table-foot-font-size, 0.875rem);
+	color: var(
+		--nldesign-website-table-foot-color,
+		var(--utrecht-document-muted-color, inherit)
+	);
+}
+
+.pq-contribution-page__foot strong {
+	color: var(
+		--nldesign-website-table-foot-strong-color,
+		var(--utrecht-document-color, inherit)
+	);
+}
+
+.pq-contribution-page__table-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-contribution-page__table-head > :is(h2, h3, h4, h5) {
+	margin-block-end: 0;
+}
+
+.pq-contribution-page__table-head-link {
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, 600);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+	white-space: nowrap;
+}
+
+.pq-contribution-page__table-head-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
+}
+
+.pq-contribution-page__tabs-line {
+	margin: var(--nldesign-website-tabs-line-margin, 0 0 16px);
+	color: var(--nldesign-website-tabs-line-color, inherit);
+	font-size: var(--nldesign-website-tabs-line-font-size, inherit);
+}
+
 .pq-contribution-page__tab-count {
-	min-width: 24px;
-	padding: 0 8px;
-	border-radius: 999px;
-	background: var(--utrecht-color-grey-90, #eef0f3);
-	font-size: 13px;
-	line-height: 22px;
+	min-width: var(--nldesign-website-tab-count-min-width, 24px);
+	padding: 0 var(--nldesign-website-tab-count-padding-inline, 8px);
+	border-radius: var(--nldesign-website-tab-count-border-radius, 999px);
+	/* A set may give the count its own shape (board commonground/PtTickets:
+	   the diamond). */
+	clip-path: var(--nldesign-website-tab-count-clip-path, none);
+	/* A set may tint the count (board conduction/PtTickets: primary light). */
+	background: var(
+		--nldesign-website-tab-count-background,
+		var(--utrecht-color-grey-90, #eef0f3)
+	);
+	color: var(--nldesign-website-tab-count-color, inherit);
+	font-size: var(--nldesign-website-tab-count-font-size, 13px);
+	font-weight: var(--nldesign-website-tab-count-font-weight, inherit);
+	line-height: var(--nldesign-website-tab-count-line-height, 22px);
 	text-align: center;
+}
+
+/* The open tab's count may stand out (board commonground/PtTickets: navy). */
+.pq-contribution-page__tab--active .pq-contribution-page__tab-count {
+	background: var(
+		--nldesign-website-tab-count-active-background,
+		var(
+			--nldesign-website-tab-count-background,
+			var(--utrecht-color-grey-90, #eef0f3)
+		)
+	);
+	color: var(
+		--nldesign-website-tab-count-active-color,
+		var(--nldesign-website-tab-count-color, inherit)
+	);
+}
+
+/* A tab whose count asks for attention (`tone: warning`, board
+   commonground/PtTickets "Wacht op jou": yellow). */
+.pq-contribution-page__tab-count--warning {
+	background: var(
+		--nldesign-website-tab-count-warning-background,
+		var(--nldesign-color-warning-background, #fff4d6)
+	);
+	color: var(--nldesign-website-tab-count-warning-color, inherit);
 }
 
 /* A text block that says where the record stands today wears that day's tone
@@ -3450,6 +4602,16 @@ export default {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }
 
+/* The card around the filters, the table and its pages: no frame unless
+   the set draws one (board conduction/PtTickets). */
+.pq-contribution-page__table-card {
+	padding: var(--nldesign-website-collection-card-padding, 0);
+	border: var(--nldesign-website-collection-card-border-width, 0) solid
+		var(--nldesign-website-collection-card-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-card-border-radius, 0);
+	background: var(--nldesign-website-collection-card-background, transparent);
+}
+
 .pq-record__head {
 	display: flex;
 	flex-wrap: wrap;
@@ -3461,6 +4623,15 @@ export default {
 
 .pq-record__title {
 	margin: 0;
+}
+
+/* A long record name (a host such as noorderwaard.commonground.nu) breaks
+   inside the column on a phone instead of widening the page; the titles
+   may shrink beside the head's buttons. */
+.pq-record__titles,
+.pq-record__meta {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /* The board's case head: the eyebrow in the muted colour over a large
@@ -3504,18 +4675,87 @@ export default {
 	);
 }
 
+/* A chip's look comes from the portal's tokens (chipLook in recordHead.js,
+   board conduction/PtTicket: the status as a hexagon and words in its
+   colour, the priority and the app in an outlined mono pill): per field a
+   part over the head-wide token, per value the mark and words colours.
+   Unset, a chip reads as before: a filled tag without a mark. */
 .pq-record__badge {
+	--pq-chip-default-text: var(
+		--nldesign-color-primary,
+		var(--utrecht-document-color, CanvasText)
+	);
+	--pq-chip-default-background: var(
+		--nldesign-website-record-badge-background,
+		var(
+			--nldesign-color-background-subtle,
+			color-mix(in srgb, currentColor 8%, transparent)
+		)
+	);
+	--pq-chip-default-border-width: var(
+		--nldesign-website-record-badge-border-width,
+		0
+	);
+	--pq-chip-default-padding-inline: var(
+		--nldesign-website-record-badge-padding-inline,
+		0.625rem
+	);
+	--pq-chip-default-font-family: var(
+		--nldesign-website-record-badge-font-family,
+		inherit
+	);
+	--pq-chip-default-font-size: var(
+		--nldesign-website-record-badge-font-size,
+		inherit
+	);
+	--pq-chip-default-font-weight: var(
+		--nldesign-website-record-badge-font-weight,
+		600
+	);
+	--pq-chip-default-letter-spacing: var(
+		--nldesign-website-record-badge-letter-spacing,
+		normal
+	);
+	--pq-chip-default-text-transform: var(
+		--nldesign-website-record-badge-text-transform,
+		none
+	);
+	--pq-chip-default-mark-size: var(--nldesign-website-record-badge-mark-size, 0);
+	--pq-chip-default-mark-block-size: var(
+		--nldesign-website-record-badge-mark-block-size,
+		0
+	);
+	--pq-chip-default-mark-gap: var(--nldesign-website-record-badge-mark-gap, 0);
 	display: inline-flex;
 	align-items: center;
-	padding: 0.1875rem 0.625rem;
-	border-radius: var(--nldesign-border-radius-small, 2px);
-	background: var(
-		--nldesign-color-background-subtle,
-		color-mix(in srgb, currentColor 8%, transparent)
+	box-sizing: border-box;
+	min-block-size: var(--nldesign-website-record-badge-min-block-size, 0);
+	padding-block: var(--nldesign-website-record-badge-padding-block, 0.1875rem);
+	padding-inline: var(--pq-chip-padding-inline, 0.625rem);
+	border: var(--pq-chip-border-width, 0) solid
+		var(--nldesign-website-record-badge-border-color, currentColor);
+	border-radius: var(
+		--nldesign-website-record-badge-border-radius,
+		var(--nldesign-border-radius-small, 2px)
 	);
-	color: var(--nldesign-color-primary, var(--utrecht-document-color, CanvasText));
-	font-weight: 600;
+	background: var(--pq-chip-background, var(--pq-chip-default-background));
+	color: var(--pq-chip-text, var(--pq-chip-default-text));
+	font-family: var(--pq-chip-font-family, inherit);
+	font-size: var(--pq-chip-font-size, inherit);
+	font-weight: var(--pq-chip-font-weight, 600);
+	letter-spacing: var(--pq-chip-letter-spacing, normal);
+	text-transform: var(--pq-chip-text-transform, none);
 	white-space: nowrap;
+}
+
+.pq-record__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--pq-chip-mark-size, 0);
+	block-size: var(--pq-chip-mark-block-size, 0);
+	margin-inline-end: var(--pq-chip-mark-gap, 0);
+	clip-path: var(--nldesign-website-record-badge-mark-clip-path, none);
+	background-color: var(--pq-chip-tone, currentColor);
 }
 
 .pq-record__intro {
@@ -3564,6 +4804,17 @@ export default {
 	gap: 12px;
 	margin: 0;
 	padding-block-start: 8px;
+}
+
+/* The portal's notes in a row of cards under the page's blocks
+   (board commonground/PtTickets): as many side by side as fit, one under
+   the other on a phone. */
+.pq-contribution-page__foot-notes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: var(--utrecht-space-block-md, 1rem);
+	align-items: stretch;
+	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
 }
 
 /* The head's buttons beside the titles, wrapping under them when narrow

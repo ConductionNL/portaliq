@@ -100,4 +100,93 @@ test.describe('portal-settings-domains-and-details', () => {
 			page.getByText('An address looks like https://www.example.nl.'),
 		).toBeVisible()
 	})
+
+	// @e2e portal-settings::an-empty-name-is-refused
+	test('An empty name is refused and nothing is saved', async ({ page }) => {
+		await openPortalSettings(page)
+		const name = page.getByLabel('Name', { exact: true }).first()
+		await expect(name).toBeVisible()
+		const kept = await name.inputValue()
+		const writes: string[] = []
+		page.on('request', (request) => {
+			if (
+				['PUT', 'PATCH', 'POST'].includes(request.method())
+				&& request.url().includes('/openregister/')
+			) {
+				writes.push(request.url())
+			}
+		})
+		await name.fill('')
+		await page.getByRole('button', { name: 'Save', exact: true }).first().click()
+		await expect(page.getByText('The portal is saved.')).toHaveCount(0)
+		await expect(page.getByText('Fill this in.')).toBeVisible()
+		expect(writes).toEqual([])
+		await page.reload()
+		await page.waitForLoadState('domcontentloaded')
+		await openDetailTab(page, /Settings|Instellingen/)
+		await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue(
+			kept,
+		)
+	})
+
+	// @e2e portal-settings::the-list-is-shown
+	test('A listed chief editor and editor are shown with their role', async ({
+		page,
+	}) => {
+		await openPortalSettings(page)
+		const card = page
+			.getByRole('heading', { name: 'Administrators' })
+			.locator('xpath=ancestor::*[.//button[normalize-space()="Add"]][1]')
+		await card.getByRole('button', { name: /Add$/ }).first().click()
+		await page
+			.getByTestId('cn-field-list-input-userId')
+			.getByRole('textbox')
+			.fill('pieter.jansen')
+		await page
+			.getByTestId('cn-field-list-input-displayName')
+			.getByRole('textbox')
+			.fill('Pieter Jansen')
+		await page
+			.getByTestId('cn-field-list-input-role')
+			.getByRole('combobox')
+			.click()
+		await page.getByRole('option', { name: 'Chief editor' }).click()
+		await card.getByRole('button', { name: 'Add', exact: true }).click()
+		const pieter = page
+			.locator('li, tr, .cn-field-list__row')
+			.filter({ hasText: 'Pieter Jansen' })
+			.first()
+		await expect(pieter).toBeVisible({ timeout: 30_000 })
+		await expect(pieter).toContainText('Chief editor')
+		await card.getByRole('button', { name: /Add$/ }).first().click()
+		await page
+			.getByTestId('cn-field-list-input-userId')
+			.getByRole('textbox')
+			.fill('anouk.bakker')
+		await page
+			.getByTestId('cn-field-list-input-displayName')
+			.getByRole('textbox')
+			.fill('Anouk Bakker')
+		await page
+			.getByTestId('cn-field-list-input-role')
+			.getByRole('combobox')
+			.click()
+		await page.getByRole('option', { name: 'Editor', exact: true }).click()
+		await card.getByRole('button', { name: 'Add', exact: true }).click()
+		const anouk = page
+			.locator('li, tr, .cn-field-list__row')
+			.filter({ hasText: 'Anouk Bakker' })
+			.first()
+		await expect(anouk).toBeVisible({ timeout: 30_000 })
+		await expect(anouk).toContainText('Editor')
+		await expect(anouk).not.toContainText('Chief editor')
+		await anouk.getByRole('button', { name: 'Remove' }).click()
+		await expect(page.getByText('Anouk Bakker')).toHaveCount(0, {
+			timeout: 30_000,
+		})
+		await pieter.getByRole('button', { name: 'Remove' }).click()
+		await expect(page.getByText('Pieter Jansen')).toHaveCount(0, {
+			timeout: 30_000,
+		})
+	})
 })

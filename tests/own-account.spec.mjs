@@ -77,6 +77,53 @@ test('Mijn Conduction puts the account card above the team on /team in both lang
 	}
 })
 
+test('Mijn Conduction heads /team with a button that jumps to the invite form', () => {
+	// Board conduction/PtTeam: 'Nodig een collega uit' beside the page title.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const team = read('src/site/widgets/nlOwnTeam/NlOwnTeam.vue')
+	const pages = (site.pages || []).filter((page) => page.route === '/team')
+	const labels = []
+	for (const page of pages) {
+		const button = page.body.widgets.find((w) => w.widgetKey === 'nlButtonLink')
+		assert.ok(button, page.locale)
+		assert.equal(button.gridY, 0)
+		assert.equal(button.gridX + button.gridWidth, 12)
+		const id = button.props.href.replace(/^#/, '')
+		assert.match(team, new RegExp(`<form[^>]*\\sid="${id}"`))
+		labels.push(button.props.label)
+	}
+	assert.deepEqual(labels.sort(), ['Invite a colleague', 'Nodig een collega uit'])
+})
+
+test('Mijn Conduction /team has a settings rail that jumps to each card', () => {
+	// Board conduction/PtTeam: the rail left of the account, team, notices
+	// and organisation cards.
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	for (const page of site.pages.filter((p) => p.route === '/team')) {
+		const widgets = page.body.widgets
+		const rail = widgets.find(
+			(w) => w.widgetKey === 'nlLinkList' && w.props.display === 'side',
+		)
+		assert.ok(rail, page.locale)
+		assert.equal(rail.gridX, 0)
+		const ids = new Set(widgets.map((w) => w.id))
+		const routes = new Set(site.pages.map((p) => p.route))
+		// A jump goes to a card on the page; the other settings page
+		// (board conduction/PtAccount, /account) is a route of the site.
+		const jumps = rail.props.links.filter((link) => link.href.startsWith('#'))
+		for (const link of jumps) {
+			assert.ok(ids.has(link.href.replace(/^#/, '')), link.href)
+		}
+		for (const link of rail.props.links.filter((l) => !l.href.startsWith('#'))) {
+			assert.ok(routes.has(link.href), link.href)
+		}
+		assert.equal(jumps.length, 4)
+		for (const w of widgets.filter((x) => x !== rail && x.gridY >= 2)) {
+			assert.ok(w.gridX >= rail.gridX + rail.gridWidth, w.id)
+		}
+	}
+})
+
 test('the card adds the job and outage phone the operator keeps, read-only (REQ-COU-005)', () => {
 	const ownCard = {
 		fields: [

@@ -32,7 +32,7 @@
 		</div>
 		<!-- The plain list carries "Alle berichten" beside its heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
-		<div v-else-if="label && plain" class="pq-inbox-block__head">
+		<div v-else-if="label && (plain || senders)" class="pq-inbox-block__head">
 			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
 				{{ label }}
 			</component>
@@ -96,6 +96,50 @@
 					}}</span>
 				</span>
 				<span class="pq-inbox-block__plain-day">{{ entry.day }}</span>
+			</li>
+		</ul>
+		<!-- Messages by sender (board conduction/PtHome "Berichten"): the
+		     sender's initials in a mark, the sender and the day, the subject
+		     and the first line of the text; the whole row opens the message. -->
+		<ul v-else-if="senders" class="pq-inbox-block__senders">
+			<li
+				v-for="entry in entries"
+				:key="entry.key"
+				class="pq-inbox-block__sender-row"
+				data-testid="mijn-inbox-sender-row">
+				<a
+					class="pq-inbox-block__sender-link"
+					:class="{ 'pq-inbox-block__sender-link--unread': entry.unread }"
+					:href="hrefOf(entry.route)"
+					@click="openRow($event, entry)">
+					<span
+						v-if="entry.initials"
+						class="pq-inbox-block__sender-mark"
+						aria-hidden="true"
+						>{{ entry.initials }}</span
+					>
+					<span class="pq-inbox-block__sender-words">
+						<span class="pq-inbox-block__sender-top">
+							<strong class="pq-inbox-block__sender-name">{{
+								entry.sender
+							}}</strong>
+							<span class="pq-inbox-block__sender-day">{{
+								entry.day
+							}}</span>
+						</span>
+						<span class="pq-inbox-block__sender-subject"
+							><span v-if="entry.unread" class="sr-only"
+								>{{ tr('New') }}: </span
+							>{{ entry.title }}</span
+						>
+						<span
+							v-if="entry.summary"
+							class="pq-inbox-block__sender-preview"
+							data-testid="mijn-inbox-sender-preview"
+							>{{ entry.summary }}</span
+						>
+					</span>
+				</a>
 			</li>
 		</ul>
 		<!-- The plain list with the portal's line (board rijkshuisstijl/PtOverview):
@@ -193,13 +237,9 @@ import {
 } from '../../pages/inbox/inbox.js'
 import { messageRoute, senderOf } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
-import {
-	inboxCount,
-	inboxRows,
-	mijnTranslator,
-	receivedInWords,
-	siteHref,
-} from './rows.js'
+import { inboxCount, inboxRows, receivedInWords, senderInitials } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 import '@utrecht/button-css/dist/index.css'
 
@@ -360,6 +400,17 @@ export default {
 		},
 
 		/**
+		 * Whether the block lists the messages by sender (board
+		 * conduction/PtHome "Berichten").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/home-inbox-senders/specs/site-mijn-omgeving/spec.md#requirement-the-overview-inbox-may-list-its-messages-by-sender
+		 */
+		senders() {
+			return this.block?.display === 'senders'
+		},
+
+		/**
 		 * Whether the portal gives each row a line under its title
 		 * (blockLayout `line`, "{senderRole} · {day}").
 		 *
@@ -382,41 +433,9 @@ export default {
 						(message) => message?.recordLink?.id,
 					)
 				: this.aboutTheRecord
-			return inboxRows(source, this.block, this.app).map((message, index) => {
-				const link = message.recordLink?.id ? message.recordLink : null
-				const recordAt = link ? recordRoute(this.nav, link) : null
-				// Each message opens on its own page
-				// (a-resident-opens-one-message T06).
-				const own = messageRoute(message, INBOX_ROUTE)
-				return {
-					key: String(message.id || message.uuid || index),
-					title: message.subject || '',
-					meta: [
-						senderOf(message),
-						receivedInWords(
-							message.receivedAt,
-							this.today || new Date(),
-							this.tr,
-							this.locale,
-						),
-					]
-						.filter(Boolean)
-						.join(', '),
-					unread: message.read !== true,
-					summary: firstLine(message.body),
-					message,
-					link: !own && recordAt ? link : null,
-					route: own || recordAt || INBOX_ROUTE,
-					day: this.dayOf(message.receivedAt),
-					line: this.lined
-						? filledLine(
-								this.block.line,
-								{ ...message, day: this.dayOf(message.receivedAt) },
-								this.locale,
-							)
-						: '',
-				}
-			})
+			return inboxRows(source, this.block, this.app).map((message, index) =>
+				this.entryOf(message, index),
+			)
 		},
 	},
 
@@ -432,6 +451,86 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One row on screen: the message with its words and where it leads.
+		 *
+		 * @param {object} message The message.
+		 * @param {number} index Its place in the list.
+		 * @return {object} The row.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		entryOf(message, index) {
+			const sender = senderOf(message)
+			return {
+				key: String(message.id || message.uuid || index),
+				title: message.subject || '',
+				meta: this.metaOf(message, sender),
+				unread: message.read !== true,
+				summary: firstLine(message.body),
+				sender,
+				initials: senderInitials(sender),
+				message,
+				...this.whereTo(message),
+				day: this.dayOf(message.receivedAt),
+				line: this.lineOf(message),
+			}
+		},
+
+		/**
+		 * Where a row leads: the message's own page, else the page that shows
+		 * the record it is about, else the inbox (a-resident-opens-one-message
+		 * T06). `link` is the record link only when the row opens the record.
+		 *
+		 * @param {object} message The message.
+		 * @return {{link: object|null, route: string}}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		whereTo(message) {
+			const link = message.recordLink?.id ? message.recordLink : null
+			const recordAt = link ? recordRoute(this.nav, link) : null
+			const own = messageRoute(message, INBOX_ROUTE)
+			return {
+				link: !own && recordAt ? link : null,
+				route: own || recordAt || INBOX_ROUTE,
+			}
+		},
+
+		/**
+		 * The action row's line: the sender and when the message came in.
+		 *
+		 * @param {object} message The message.
+		 * @param {string} sender Its sender line.
+		 * @return {string}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		metaOf(message, sender) {
+			const when = receivedInWords(
+				message.receivedAt,
+				this.today || new Date(),
+				this.tr,
+				this.locale,
+			)
+			return [sender, when].filter(Boolean).join(', ')
+		},
+
+		/**
+		 * The portal's own line under a row's title (blockLayout `line`), or ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		lineOf(message) {
+			if (!this.lined) {
+				return ''
+			}
+			return filledLine(
+				this.block.line,
+				{ ...message, day: this.dayOf(message.receivedAt) },
+				this.locale,
+			)
+		},
+
 		/**
 		 * The day a message came in, as the plain list says it: "vandaag",
 		 * "gisteren", else the day in words.
@@ -705,5 +804,121 @@ export default {
 
 .pq-inbox-block__dot--unread {
 	background-color: var(--nldesign-color-primary, currentcolor);
+}
+/* Messages by sender (board conduction/PtHome "Berichten"): a hairline
+   between the rows, the mark, then sender and day over the subject and the
+   first line. A portal sizes and shapes the mark through its tokens; without
+   them it is a round mark in the primary colour, pale once read. */
+.pq-inbox-block__senders {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-block-start: var(
+		--nldesign-website-inbox-sender-border,
+		1px solid var(--nldesign-color-border, currentcolor)
+	);
+}
+
+.pq-inbox-block__sender-row + .pq-inbox-block__sender-row {
+	border-block-start: var(
+		--nldesign-website-inbox-sender-border,
+		1px solid var(--nldesign-color-border, currentcolor)
+	);
+}
+
+.pq-inbox-block__sender-link {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: var(--nldesign-website-inbox-sender-align, start);
+	gap: var(--nldesign-website-inbox-sender-gap, 0.75rem);
+	padding-block: var(--nldesign-website-inbox-sender-padding-block, 0.875rem);
+	padding-inline: var(--nldesign-website-inbox-sender-padding-inline, 0);
+	color: inherit;
+	text-decoration: none;
+}
+
+.pq-inbox-block__sender-link:hover {
+	background-color: var(
+		--nldesign-website-inbox-sender-hover-background,
+		transparent
+	);
+}
+
+.pq-inbox-block__sender-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-inbox-sender-mark-size, 2.25rem);
+	block-size: var(
+		--nldesign-website-inbox-sender-mark-block-size,
+		var(--nldesign-website-inbox-sender-mark-size, 2.25rem)
+	);
+	border-radius: var(--nldesign-website-inbox-sender-mark-radius, 50%);
+	clip-path: var(--nldesign-website-inbox-sender-mark-clip-path, none);
+	background-color: var(
+		--nldesign-website-inbox-sender-mark-read-background,
+		var(--nldesign-color-primary-light, Canvas)
+	);
+	color: var(
+		--nldesign-website-inbox-sender-mark-read-color,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	font-size: var(--nldesign-website-inbox-sender-mark-font-size, 0.75rem);
+	font-weight: 700;
+}
+
+.pq-inbox-block__sender-link--unread .pq-inbox-block__sender-mark {
+	background-color: var(
+		--nldesign-website-inbox-sender-mark-background,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-website-inbox-sender-mark-color,
+		var(--nldesign-color-primary-contrast, Canvas)
+	);
+}
+
+.pq-inbox-block__sender-words {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1875rem;
+	min-inline-size: 0;
+}
+
+.pq-inbox-block__sender-top {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pq-inbox-block__sender-name,
+.pq-inbox-block__sender-subject {
+	font-size: var(--nldesign-website-inbox-sender-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-inbox-sender-read-font-weight, 500);
+}
+
+.pq-inbox-block__sender-link--unread
+	:is(.pq-inbox-block__sender-name, .pq-inbox-block__sender-subject) {
+	font-weight: 700;
+}
+
+.pq-inbox-block__sender-day {
+	flex: none;
+	font-family: var(--nldesign-website-inbox-sender-day-font-family, inherit);
+	font-size: var(--nldesign-website-inbox-sender-day-font-size, 0.75rem);
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
+}
+
+/* "vandaag" may read "Vandaag" at the head of the day column. */
+.pq-inbox-block__sender-day::first-letter {
+	text-transform: var(--nldesign-website-inbox-sender-day-first-letter, none);
+}
+
+.pq-inbox-block__sender-preview {
+	overflow: hidden;
+	font-size: var(--nldesign-website-inbox-sender-preview-font-size, 0.8125rem);
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 </style>

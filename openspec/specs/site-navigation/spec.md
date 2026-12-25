@@ -9,11 +9,13 @@ Links on a portal site: links to a record or a search result keep the portal and
 A link the site writes to one record on its list page (`record`), to a search result and to an intake form MUST be built in the addressing of the host (`addressOfRoute`): the `portal` and `lang` of the current address MUST stay, and a record link MUST keep the route of the page it is listed on.
 
 #### Scenario: A council meeting from the list on a shared host
+@e2e exclude Node: tests/record-and-search-links.spec.mjs
 - GIVEN the Zuiddrecht site is served as `?portal=zuiddrecht&route=/bestuur/vergaderingen`
 - WHEN a visitor opens a meeting from the list
 - THEN the link carries `portal=zuiddrecht`, `route=/bestuur/vergaderingen` and `record=<id>`
 
 #### Scenario: A search result on a host that serves the site at its root
+@e2e exclude Node: tests/record-and-search-links.spec.mjs
 - GIVEN the site is served at the root of its host
 - WHEN a visitor opens a search result
 - THEN the link is the short address of the result's page
@@ -26,11 +28,13 @@ A link in the header menu, the menu block or the footer that names a page of the
 - GIVEN the site is served at `/index.php/apps/portaliq/site?portal=zuiddrecht`
 - WHEN the header menu shows "Woo-publicaties" for `/zoeken`
 - THEN its link is `/index.php/apps/portaliq/site?portal=zuiddrecht&route=%2Fzoeken`
+- @e2e exclude covered by tests/site-address.spec.mjs 'links are long addresses anywhere else, exactly as before' (node)
 
 #### Scenario: The site on its own domain
 - GIVEN the host serves the site at its root
 - WHEN the header menu shows `/zoeken`
 - THEN its link is `/zoeken` on that host
+- @e2e exclude covered by tests/site-address.spec.mjs 'links are short addresses on a host that serves the site at its root' (node)
 
 #### Scenario: The footer
 - GIVEN the site is served under the app path
@@ -45,10 +49,12 @@ A menu or footer link authored as only `?lang=<tag>` (for example the footer's "
 - GIVEN the ministry portal is served at `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld&route=%2Fcontact`
 - WHEN the footer shows "English" authored as `?lang=en`
 - THEN its link is the same address with `lang=en`, so the contact page opens in English on the same portal
+- @e2e exclude covered by tests/menu-language-link.spec.mjs 'a language link keeps the portal and the page on the address' (node)
 
 #### Scenario: Not a language link
 - GIVEN a link `/contact`, `https://example.com/?lang=en` or `?lang=en&x=1`
 - THEN it is not a language link and keeps its own addressing
+- @e2e exclude covered by tests/menu-language-link.spec.mjs 'any other link is not a language link' (node)
 
 ### Requirement: A block link to a site page carries the site's own address
 
@@ -63,6 +69,7 @@ A link a page block draws to a page of the site (a path starting with one `/`) M
 - GIVEN a portal count links to `/zoeken?f.wooCategory=c1`
 - WHEN the site is served under the app path
 - THEN the link carries `route=/zoeken` and `f.wooCategory=c1`
+- @e2e exclude covered by tests/portal-counts.spec.mjs 'each count links to a filtered search' (node)
 
 ### Requirement: A record page's back link keeps the portal and the route (REQ-RR3-003)
 
@@ -98,3 +105,24 @@ SHALL draw the trail as before.
 - **GIVEN** a portal record without `ownAreaBreadcrumb`
 - **WHEN** a resident opens `/mijn` signed in
 - **THEN** the breadcrumb reads "Home > Mijn omgeving > Overzicht" as before
+
+### Requirement: A portal may start in its own area
+A portal record MAY set `startsInOwnArea: true`. The site SHALL then open the own area (`/mijn`) when a
+visitor opens the portal's start (`/`), and put `/mijn` in the address: a visitor who is signed out
+sees the portal's sign-in page, a signed-in client sees the overview. Without the key, or with any
+other value, `/` SHALL open the portal's start page as before.
+
+#### Scenario: Mijn Conduction opens on its sign-in page
+- **GIVEN** the portal `mijn-conduction` with `startsInOwnArea: true` and a split `signInPage`
+- **WHEN** a visitor who is not signed in opens `https://mijn.conduction.nl/`
+- **THEN** the address reads `/mijn` and the page is the split sign-in page: the cobalt panel at the left, the "Inloggen" card at the right (board conduction/PtSignIn)
+
+#### Scenario: a signed-in client lands on the overview
+- **GIVEN** the same portal and a signed-in client
+- **WHEN** they open `/` or follow the logo
+- **THEN** the overview at `/mijn` opens (board conduction/PtHome)
+
+#### Scenario: other portals keep their start page
+- **GIVEN** a portal record without `startsInOwnArea`
+- **WHEN** a visitor opens `/`
+- **THEN** the portal's start page opens as before

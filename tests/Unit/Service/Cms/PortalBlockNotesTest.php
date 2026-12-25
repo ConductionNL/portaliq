@@ -232,6 +232,29 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteForTheActionCardKeepsItsPlace()
 
 	/**
+	 * A note for the row of cards under the page keeps `place: foot` (board
+	 * commonground/PtTickets: three cards under the ticket box).
+	 *
+	 * @return void
+	 */
+	public function testANoteForTheRowUnderThePageKeepsItsPlace(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'        => 'pipelinq',
+					'collection' => 'clientRequests',
+					'place'      => 'foot',
+					'title'      => 'Zelf oplossen',
+					'text'       => 'Een app aan- of uitzetten.',
+				],
+			],
+		);
+
+		$this->assertSame(expected: 'foot', actual: $notes[0]['place']);
+		$this->assertSame(expected: 'Zelf oplossen', actual: $notes[0]['title']);
+	}//end testANoteForTheRowUnderThePageKeepsItsPlace()
+
+	/**
 	 * A person note keeps its display, and a label without a route names the
 	 * button that opens a call to action when the note names a well-formed
 	 * action (board kvk/PtStatus "Behandeld door").
@@ -314,6 +337,66 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testATintToneIsKept()
 
 	/**
+	 * `tone: inverse` is kept as well (board conduction/PtTickets "Storing?
+	 * Bel direct.": a card on the primary colour with an accent button).
+	 *
+	 * @return void
+	 */
+	public function testAnInverseToneIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'action' => 'createRequest',
+					'link' => ['label' => 'Meld een storing'],
+				],
+			]
+		);
+		$this->assertSame(expected: 'inverse', actual: $notes[0]['tone']);
+	}//end testAnInverseToneIsKept()
+
+	/**
+	 * A note's `icon` is kept when it is a Material Design Icons name, and
+	 * dropped otherwise (board conduction/PtTickets: the alert tile).
+	 *
+	 * @return void
+	 */
+	public function testAnIconNameIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'inverse', 'icon' => 'Alert'],
+				['collection' => 'x', 'text' => 'y', 'icon' => '<svg onload=x>'],
+				['collection' => 'x', 'text' => 'y', 'icon' => ['Alert']],
+			]
+		);
+		$this->assertSame(expected: 'Alert', actual: $notes[0]['icon']);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'icon', array: $notes[2]);
+	}//end testAnIconNameIsKept()
+
+	/**
+	 * A note's `chip` keeps the app, collection and field it names, and is
+	 * dropped when one of them is not a plain name (board conduction/PtTickets:
+	 * "SLA Plus" beside "Je afspraken").
+	 *
+	 * @return void
+	 */
+	public function testAChipKeepsOnlyPlainNames(): void {
+		$chip  = ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'supportTier'];
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'chip' => $chip + ['value' => 'SLA Plus']],
+				['collection' => 'x', 'text' => 'y', 'chip' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'a.b']],
+				['collection' => 'x', 'text' => 'y', 'chip' => ['app' => '../x', 'collection' => 'c', 'field' => 'f']],
+				['collection' => 'x', 'text' => 'y', 'chip' => 'SLA Plus'],
+			]
+		);
+		$this->assertSame(expected: $chip, actual: $notes[0]['chip']);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'chip', array: $notes[3]);
+	}//end testAChipKeepsOnlyPlainNames()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
@@ -352,8 +435,8 @@ class PortalBlockNotesTest extends TestCase {
 			],
 		);
 
-		$this->assertSame('top', $notes[0]['at']);
-		$this->assertSame('aside', $notes[0]['place']);
+		$this->assertSame(expected: 'top', actual: $notes[0]['at']);
+		$this->assertSame(expected: 'aside', actual: $notes[0]['place']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testASideNoteMayStandAtTheTop()
 	/**
@@ -365,6 +448,9 @@ class PortalBlockNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
+		// Mijn-commonground stands its three cards in a row under the list (board
+		// commonground/PtTickets, notes-in-a-row-under-the-page).
+		$places = ['mijn-conduction' => 'aside', 'mijn-commonground' => 'foot'];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -374,17 +460,14 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts);
-			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'.
-			$expected = 3;
-			if ($site === 'mijn-commonground') {
-				$expected = 4;
-			}
-
-			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts),
+			// and the outage card; mijn-commonground adds 'Storingen en onderhoud' with the live
+			// state and 'Zelf oplossen', its outage button stands in the page head (board
+			// commonground/PtTickets has no outage card).
+			$this->assertCount(expectedCount: 3, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
-					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
+					expected: ['pipelinq', 'clientRequests', 'collection', $places[$site]],
 					actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
 					message: $site,
 				);
@@ -392,16 +475,67 @@ class PortalBlockNotesTest extends TestCase {
 				$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text'], message: $site);
 			}
 
-			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
+			$agreed = array_values(array_filter($notes, static fn (array $note): bool => $note['title'] === $agreements));
+			$this->assertSame(expected: 'rows', actual: ($agreed[0]['display'] ?? null), message: $site);
 			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
-			$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
-			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+			if ($site === 'mijn-commonground') {
+				$this->assertCount(expectedCount: 0, haystack: $outages, message: $site);
+			}
+
 			if ($site === 'mijn-conduction') {
+				$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
+				$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+				$this->assertSame(expected: 'inverse', actual: $outages[0]['tone'], message: $site);
+				$this->assertSame(expected: 'Alert', actual: $outages[0]['icon'], message: $site);
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
+				// Board conduction/PtTickets: 'Lees de volledige SLA' under the agreements.
+				$sla = [$notes[0]['label'], $notes[0]['route']];
+				$this->assertSame(expected: ['Lees de volledige SLA', '/mijn/pipelinq/contracts'], actual: $sla, message: $site);
+				$this->assertSame(expected: 'Read the full SLA', actual: $notes[0]['translations']['en']['label'], message: $site);
 				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
+				// Board conduction/PtTickets: 'Oplossing P1 < 8 uur' and 'Oplossing P2 < 2 dagen' are
+				// measured from occurredAt to resolvedAt per priority, each with its meter.
+				$counts = $notes[0]['counts'];
+				$this->assertSame(expected: ['replyTime', 'onTime', 'p1Time', 'p1OnTime', 'p2Time', 'p2OnTime'], actual: array_keys($counts), message: $site);
+				$this->assertSame(expected: ['field' => 'priority', 'in' => ['urgent']], actual: $counts['p1OnTime']['where'], message: $site);
+				$this->assertSame(expected: ['from' => 'occurredAt', 'to' => 'resolvedAt', 'minutes' => 480], actual: $counts['p1OnTime']['within'], message: $site);
+				$this->assertSame(expected: ['from' => 'occurredAt', 'to' => 'resolvedAt', 'minutes' => 2880], actual: $counts['p2OnTime']['within'], message: $site);
+				$this->assertStringContainsString(needle: 'Oplossing P2 | < 2 dagen | Gemiddeld {p2Time} deze maand | {p2OnTime}', haystack: $notes[0]['text'], message: $site);
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
+	/**
+	 * Mijn commonground.nu's access details carry their side column (board
+	 * commonground/PtCredentials): how it works as rows at the top, who may
+	 * view with a link to the roles, and the administrator account on the tint.
+	 *
+	 * @return void
+	 */
+	public function testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList(): void {
+		$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-commonground.json'), true);
+		$notes = array_values(
+			array_filter(
+				(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+				static fn (array $note): bool => $note['collection'] === 'credentialHandovers'
+			)
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $notes);
+		foreach ($notes as $note) {
+			$this->assertSame(
+				expected: ['keepiq', 'credentialHandovers', 'collection', 'aside'],
+				actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+			);
+			$this->assertArrayHasKey(key: 'en', array: $note['translations']);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text']);
+		}
+
+		$this->assertSame(expected: ['Zo werkt het', 'rows', 'top'], actual: [$notes[0]['title'], $notes[0]['display'], $notes[0]['at']]);
+		$this->assertSame(expected: 3, actual: substr_count($notes[0]['text'], ' | '));
+		$this->assertStringContainsString(needle: '(/gebruikers-en-groepen)', haystack: $notes[1]['text']);
+		$this->assertSame(expected: 'tint', actual: $notes[2]['tone']);
+	}//end testMijnCommongroundPutsTheCredentialsSideColumnBesideTheList()
 
 
 	/**
@@ -456,8 +590,9 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * A widget prop may be a list of plain entries (board
 	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
-	 * label per language and a render); deeper values and odd entries are
-	 * dropped, and at most twelve entries are kept.
+	 * label per language and a render, and words per value per language);
+	 * deeper values, lists and odd entries are dropped, and at most twelve
+	 * entries are kept.
 	 *
 	 * @return void
 	 *
@@ -483,6 +618,16 @@ class PortalBlockNotesTest extends TestCase {
 									'render' => 'date',
 									'deep'   => [['x']],
 								],
+								[
+									'field'                 => 'billingInterval',
+									'valueLabels'           => ['monthly' => 'per maand'],
+									'valueLabelsByLanguage' => [
+										'en'    => ['monthly' => 'monthly', 'deeper' => ['x' => 'y']],
+										'de'    => ['list'],
+										'fr'    => [],
+										'nl'    => ['bad key' => 'x'],
+									],
+								],
 								'not an entry',
 								['bad key' => 'x'],
 							],
@@ -501,6 +646,11 @@ class PortalBlockNotesTest extends TestCase {
 					'label'  => 'Sinds',
 					'labels' => ['en' => 'Since'],
 					'render' => 'date',
+				],
+				[
+					'field'                 => 'billingInterval',
+					'valueLabels'           => ['monthly' => 'per maand'],
+					'valueLabelsByLanguage' => ['en' => ['monthly' => 'monthly']],
 				],
 			],
 			actual: $props['fields']
@@ -603,4 +753,36 @@ class PortalBlockNotesTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
 	}//end testANoteKeepsItsWellFormedCounts()
+
+	/**
+	 * A `within` count keeps its two moments and a positive whole number of
+	 * minutes; one without minutes or with zero is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-within-share/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-share-of-its-rows-done-within-a-time
+	 */
+	public function testANoteKeepsAWellFormedWithinCount(): void {
+		$notes = (new PortalBlockNotes())->project(
+			[
+				[
+					'collection' => 'clientRequests',
+					'display'    => 'rows',
+					'title'      => 'Je afspraken',
+					'text'       => 'Eerste reactie | < 4 uur | Gemiddeld deze maand | {onTime}',
+					'counts'     => [
+						'onTime'    => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 240]],
+						'noLimit'   => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt']],
+						'zeroLimit' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 0]],
+						'textLimit' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => '240']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['onTime' => ['within' => ['from' => 'occurredAt', 'to' => 'firstResponseAt', 'minutes' => 240]]],
+			actual: $notes[0]['counts']
+		);
+	}//end testANoteKeepsAWellFormedWithinCount()
 }//end class

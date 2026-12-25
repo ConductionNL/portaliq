@@ -38,7 +38,14 @@
 	-->
 	<div
 		class="pq-site ac-app-container"
-		:class="themeClass"
+		:class="[
+			themeClass,
+			{
+				'pq-site--full-page-signin': fullPageSignIn,
+				'pq-site--closed-wait': closedBootHold,
+			},
+		]"
+		:aria-busy="closedBootHold ? 'true' : null"
 		data-testid="site-root">
 		<!--
 			NO SKIP LINK HERE — it is emitted by `templates/site.php`, ahead of
@@ -57,7 +64,9 @@
 			hard-code; a portal or page can replace it or leave it empty. The
 			shell owns the data, the block owns the markup (REQ-PTB-004).
 		-->
-		<template v-for="block in regions.header" :key="block.id || block.widgetKey">
+		<template
+			v-for="block in fullPageSignIn || closedBootHold ? [] : regions.header"
+			:key="block.id || block.widgetKey">
 			<BrandHeader
 				v-if="block.widgetKey === 'brandHeader'"
 				v-bind="authoredProps(block)"
@@ -74,7 +83,7 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
+				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -225,6 +234,7 @@
 				<WidgetGrid
 					v-if="
 						!guestLink
+						&& !fullPageSignIn
 						&& !loading
 						&& !error
 						&& page
@@ -314,6 +324,7 @@
 							:entry="accountEntry"
 							:contributions="account.contributions"
 							:api="api"
+							:takeTasks="takeOverviewTasks"
 							:signInRoutes="signInRoutes"
 							:ways="waysIn"
 							:waysT="waysInT"
@@ -600,9 +611,67 @@
 			</div>
 		</main>
 
+		<!-- The support hours and the outage line, on every signed-in page,
+		     from the site's configuration (client-support-contract REQ-CSP-005). -->
+		<SupportBlock
+			v-if="supportBlock && !fullPageSignIn && !closedBootHold"
+			:block="supportBlock"
+			:t="t" />
+
 		<!-- THE FOOTER REGION. Its default is one `footerColumns` block
 		     (REQ-PTB-005); a portal or page can replace it or leave it empty. -->
-		<template v-for="block in regions.footer" :key="block.id || block.widgetKey">
+		<!-- A closed portal's sign-in is the whole page: its languages and
+		     legal links stand in one short row inside it (closed-portal T06). -->
+		<div
+			v-if="
+				fullPageSignIn
+				&& (signInLanguages.length > 1 || signInLegalLinks.length)
+			"
+			class="pq-site__signin-foot"
+			data-testid="site-signin-foot">
+			<nav
+				v-if="signInLanguages.length > 1"
+				:aria-label="t('Language')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="entry in signInLanguages" :key="entry.locale">
+						<a
+							class="utrecht-link"
+							:href="entry.href"
+							:hreflang="entry.locale"
+							:lang="entry.locale"
+							:aria-current="
+								entry.locale === languages.current
+									? 'true'
+									: undefined
+							"
+							data-testid="site-signin-foot-language">
+							{{ entry.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				v-if="signInLegalLinks.length"
+				:aria-label="t('Legal links')"
+				class="pq-site__signin-foot-nav">
+				<ul class="pq-site__signin-foot-list">
+					<li v-for="item in signInLegalLinks" :key="item.href">
+						<a
+							class="utrecht-link"
+							:href="hrefForRoute(item.href)"
+							data-testid="site-signin-foot-legal"
+							@click="onSignInFootLink($event, item.href)">
+							{{ item.label }}
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+
+		<template
+			v-for="block in fullPageSignIn || closedBootHold ? [] : regions.footer"
+			:key="block.id || block.widgetKey">
 			<FooterColumns
 				v-if="block.widgetKey === 'footerColumns'"
 				v-bind="authoredProps(block)"
@@ -644,6 +713,7 @@ import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
+import SupportBlock from './components/SupportBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
 import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
@@ -651,6 +721,7 @@ import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
+import { withPagePortal } from '../shared/pagePortal.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -663,17 +734,23 @@ import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
+import { isJumpOnPage } from './components/mijn/links.js'
 import {
 	authoredStatement,
 	isStatementRoute,
 	showsGeneratedStatement,
+	signInFootLinks,
 	withStatementLink,
 } from './lib/accessibilityStatement.js'
 import {
 	accountCrumbs,
 	accountRedirect,
+	keepsStartAddress,
 	loggedInAs,
+	opensOnOverview,
+	overviewPlacesWidget,
 	pillLabel,
+	startRedirect,
 } from './lib/accountArea.js'
 import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
@@ -685,7 +762,7 @@ import {
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
-	takeSigninFailed,
+	takeSigninNotices,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -720,6 +797,7 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
 import { withPortalTexts } from './lib/portalTexts.js'
@@ -744,6 +822,7 @@ import { authenticationIn } from './lib/signInText.js'
 import {
 	addressAfterMove,
 	addressOfRoute,
+	namesNoRoute,
 	routeOfLocation,
 	splitRoute,
 } from './lib/siteAddress.js'
@@ -758,6 +837,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
+import { supportBlockOf } from './lib/supportBlock.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import {
@@ -792,13 +872,91 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
 // first paint, so they load on demand (site-content S18).
 // The area reads through the portal API, which loads on demand as well: the
 // component renders only once both have arrived, so it never sees a null `api`.
-const AccountArea = defineAsyncComponent(() =>
-	Promise.all([
-		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
-		loadPortalApi(),
-		loadWaysInTranslator(),
-	]).then(([component]) => component),
-)
+/**
+ * The shell's boot state.
+ *
+ * - `sessionKnown`: whether the session has been read yet; until then the
+ *   signed-in area shows neither the way in nor a page.
+ * - `bootSettled`: whether the first load (site, session, route) has settled.
+ *   A closed portal shows nothing but its quiet ground until then, so a
+ *   visitor sees one layout, never the shell on its way there.
+ * - `sessionRead`: the session read started first thing at boot, so it runs
+ *   beside the portal read instead of after it.
+ * - `skippedSignedOut`: whether a closed portal left its glossary and the
+ *   contributions unread while signed out, to read once a session arrives.
+ *
+ * @return {object} The initial boot state.
+ *
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+ */
+function bootState() {
+	return {
+		sessionKnown: false,
+		bootSettled: false,
+		sessionRead: null,
+		overviewTasksRead: null,
+		skippedSignedOut: false,
+	}
+}
+
+let accountAreaLoad = null
+
+/**
+ * The signed-in area and what it reads through, loaded once. A closed portal
+ * starts this at boot, beside the session read, so its sign-in is in when the
+ * first paint is (closed-portal A5).
+ *
+ * @return {Promise<object>} The AccountArea component.
+ */
+function loadAccountArea() {
+	if (accountAreaLoad === null) {
+		accountAreaLoad = Promise.all([
+			import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+			loadPortalApi(),
+			loadWaysInTranslator(),
+		]).then(([component]) => component)
+	}
+	return accountAreaLoad
+}
+
+/**
+ * What a closed portal's first paint needs besides the session: the signed-in
+ * area and its sign-in page. A failure is the async component's to show.
+ *
+ * @return {Promise<void>} Resolves when loaded or failed.
+ */
+function preloadClosedSignIn() {
+	return Promise.all([
+		loadAccountArea(),
+		import('./components/chrome/SignInPage.vue'),
+	]).then(
+		() => undefined,
+		() => undefined,
+	)
+}
+
+const AccountArea = defineAsyncComponent(loadAccountArea)
+
+/**
+ * Start loading the signed-in overview's modules (`/mijn` itself): the
+ * overview, the block page it draws its blocks with and, when the portal's
+ * overview places one, the live widget. The overview imports the same
+ * modules once it mounts; started at the session, they load beside the
+ * account reads instead of one tier after another. A failure is the
+ * overview's to show when it imports them itself.
+ *
+ * @param {object|null} site The site shell.
+ * @return {void}
+ *
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+ */
+function preloadOverview(site) {
+	import('./components/mijn/MijnHome.vue').catch(() => undefined)
+	import('./pages/collections/ContributionPage.vue').catch(() => undefined)
+	if (overviewPlacesWidget(site)) {
+		import('./pages/collections/GridFreeWidget.vue').catch(() => undefined)
+	}
+}
 
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
@@ -903,6 +1061,7 @@ export default {
 		ActingForBar,
 		BrandHeader,
 		FooterColumns,
+		SupportBlock,
 		GuestActionPage,
 		EmailLinkSent,
 		WayInLink,
@@ -952,13 +1111,7 @@ export default {
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
-			siteFormSignInWay: () =>
-				this.sessionKnown && !this.session
-					? formSignInWay(this.site, {
-							authBase: authBaseFrom(resolveApiBase()),
-							t: this.t,
-						})
-					: null,
+			siteFormSignInWay: () => this.formSignInWayNow(),
 		}
 	},
 
@@ -975,15 +1128,16 @@ export default {
 			// Bumped when a French or German bundle arrives, so `t` reads it
 			// (site-french-and-german REQ-SFG-002).
 			bundleLoads: 0,
-			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
-			signinFailed: takeSigninFailed(),
+			// A failed sign-in (REQ-BEL-006), or no account on this portal
+			// (REQ-PIS-OBJ-007), that the edge sent back; each read once.
+			...takeSigninNotices(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
 			freshSignIn: /[#&]token=/.test(String(window.location.hash || '')),
-			// Whether the session has been read yet: until then the
-			// signed-in area shows neither the way in nor a page.
-			sessionKnown: false,
+			// Whether the session is read yet, and how the first load went
+			// (bootState, closed-portal A5).
+			...bootState(),
 			// What the signed-in shell loaded for the session (the
 			// contributions aggregate, message threads and news feed); the
 			// navigation is built from it (src/shared/portalNav.js).
@@ -1104,6 +1258,97 @@ export default {
 		 */
 		themeClass() {
 			return this.site.theme ? `${this.site.theme}-theme` : ''
+		},
+
+		/**
+		 * Whether the portal is closed: the site record says so, or, before it
+		 * has loaded, the page config the server inlined with the shell.
+		 *
+		 * @return {boolean} True for a closed portal.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		closedPortal() {
+			return this.site.closed === true || runtimeConfig().closed === true
+		},
+
+		/**
+		 * Whether a closed portal still holds its first paint: until the site,
+		 * the session and the route have settled it shows only its ground, no
+		 * header, no footer and no loading line, so there is one first paint
+		 * and one final layout, signed out and signed in alike.
+		 *
+		 * @return {boolean} True while the closed portal holds.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		closedBootHold() {
+			return this.closedPortal && !this.bootSettled
+		},
+
+		/**
+		 * Whether a closed portal's sign-in is the whole page: signed out, on
+		 * the screen where the signed-in area shows its way in, with no one-off
+		 * screen (a guest link, a mailed way in, the sent-link page) or the
+		 * editor in its place. The header, hero and footer regions then stay
+		 * out, as boards conduction/PtSignIn and commonground/PtSignIn draw it.
+		 *
+		 * @return {boolean} True when the sign-in fills the page.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		fullPageSignIn() {
+			return (
+				this.site.closed === true
+				&& this.signedOutOnSignIn
+				&& !this.signInReplaced
+			)
+		},
+
+		/**
+		 * Whether the visitor is known to be signed out and stands where the
+		 * signed-in area shows its way in.
+		 *
+		 * @return {boolean} True on the sign-in screen, signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signedOutOnSignIn() {
+			return (
+				this.sessionKnown
+				&& !this.session
+				&& Boolean(this.accountRoute || this.signInNeeded)
+			)
+		},
+
+		/**
+		 * Whether a one-off screen (a guest link, a mailed way in, the sent-link
+		 * page) or the editor stands in the sign-in's place.
+		 *
+		 * @return {boolean} True when the sign-in is not on screen.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInReplaced() {
+			return Boolean(
+				this.guestLink
+				|| this.wayInLink
+				|| this.linkSentShown
+				|| this.editMode,
+			)
+		},
+
+		/**
+		 * The portal's languages for the row inside a full-page sign-in.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLanguages() {
+			return Array.isArray(this.languages.locales)
+				? this.languages.locales
+				: []
 		},
 
 		/**
@@ -1245,7 +1490,11 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md
 		 */
 		menuRoute() {
-			const route = menuRouteOf(this.route, this.subject)
+			// A tab of a head's row marks the row's own item (page-head-tabs).
+			const route = tabRowMenuRoute(
+				menuRouteOf(this.route, this.subject),
+				this.site?.pageHeads,
+			)
 			if (!this.ownBarMenu) {
 				return route
 			}
@@ -1462,6 +1711,7 @@ export default {
 				recordRows: this.recordRows,
 				layout: this.site?.residentMenu?.groups,
 				leaveOut: this.site?.residentMenu?.leaveOut,
+				onlyDeclared: this.site?.residentMenu?.onlyDeclared === true,
 				openTasks: this.openTasks,
 				locale: this.locale,
 				// From the menu's own chunk: this source is read only with it.
@@ -2039,11 +2289,15 @@ export default {
 		 * (boards conduction/PtHeader, commonground/PtHeader).
 		 *
 		 * @return {{accountMenu: boolean, actions: Array}} The header's signed-in tools.
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		headerTools() {
 			return headerToolsOf(this.site?.headerTools, {
 				t: this.t,
 				unread: this.unreadCount,
+				locale: this.locale,
+				session: this.session,
 			})
 		},
 
@@ -2070,6 +2324,32 @@ export default {
 		},
 
 		/**
+		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinMessage() {
+			return this.signinFailed
+				? this.signinFailedMessage
+				: this.signinNoAccessMessage
+		},
+
+		/**
+		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinNoAccessMessage() {
+			if (!this.signinNoAccess) {
+				return ''
+			}
+			return this.t(
+				'Your account has no access to this portal yet. Ask your contact at {organisation} for access.',
+				{ organisation: String(this.site?.title || '') },
+			)
+		},
+
+		/**
 		 * The portal's header shape, `double` unless it chose `single`.
 		 *
 		 * @return {string} The variant.
@@ -2077,7 +2357,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		headerVariant() {
-			return headerVariantOf(this.site)
+			return headerVariantOf(this.site, this.session !== null)
 		},
 
 		/**
@@ -2089,6 +2369,18 @@ export default {
 		 */
 		registerRoute() {
 			return registerRouteOf(this.site)
+		},
+
+		/**
+		 * The support hours and outage line the site configures, only while
+		 * a client is signed in.
+		 *
+		 * @return {object|null} `{hours, outage}`, or null.
+		 *
+		 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+		 */
+		supportBlock() {
+			return supportBlockOf(this.site?.support, this.session !== null)
 		},
 
 		/**
@@ -2119,6 +2411,21 @@ export default {
 				legalLinksOf(this.site, this.menus),
 				this.t('Accessibility'),
 				this.footerMenus,
+			)
+		},
+
+		/**
+		 * The full-page sign-in's legal links: it shows no footer, so the
+		 * footer column that links the statement joins the legal links.
+		 *
+		 * @return {Array} `{label, href}` entries.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		signInLegalLinks() {
+			return withStatementLink(
+				signInFootLinks(this.legalLinks, this.footerMenus),
+				this.t('Accessibility'),
 			)
 		},
 
@@ -2275,6 +2582,14 @@ export default {
 		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
 	},
 
+	/**
+	 * Boot the shell: the landing, the kept links, the site and the route. A
+	 * closed portal holds its first paint until all of it has settled.
+	 *
+	 * @return {Promise<void>} Resolves when booted.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -2320,9 +2635,17 @@ export default {
 		this.route = this.routeFromLocation()
 		window.addEventListener('popstate', this.onPopState)
 		window.addEventListener(LINK_SENT_EVENT, this.onLinkSent)
-		await this.loadSite()
-		captureLanding(this.site.slug || this.portalSlug)
-		await this.loadRoute(this.route)
+		// A closed portal holds its first paint until all of this has settled
+		// (closedBootHold); its sign-in chunks load beside the reads.
+		const signInReady = this.closedPortal ? preloadClosedSignIn() : null
+		try {
+			await this.loadSite()
+			captureLanding(this.site.slug || this.portalSlug)
+			await this.loadRoute(this.route)
+			await signInReady
+		} finally {
+			this.bootSettled = true
+		}
 	},
 
 	/**
@@ -2338,6 +2661,24 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The DigiD way in a form's introduction offers to a visitor who is not
+		 * signed in (board FormStart), or null once the visitor is signed in or
+		 * the session is not known yet.
+		 *
+		 * @return {object|null} The sign-in way, or null.
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-a-form-can-open-with-an-introduction-page-req-fci-001
+		 */
+		formSignInWayNow() {
+			if (!this.sessionKnown || this.session) {
+				return null
+			}
+			return formSignInWay(this.site, {
+				authBase: authBaseFrom(resolveApiBase()),
+				t: this.t,
+			})
+		},
+
 		/**
 		 * Keep the first install offer instead of letting the browser show its
 		 * own bar, and so mount the banner; the banner keeps any later one.
@@ -2388,6 +2729,16 @@ export default {
 		 */
 		onPopState() {
 			const next = this.routeFromLocation()
+			// A fragment link (`#nl-own-team-invite`) only moves on the page:
+			// the browser scrolls, the page stays as it is.
+			if (
+				isJumpOnPage(next, {
+					route: this.route,
+					hash: window.location.hash,
+				})
+			) {
+				return
+			}
 			this.route = next
 			this.loadRoute(next)
 		},
@@ -2400,11 +2751,24 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
 		 */
 		async loadSite() {
+			// The session is asked FIRST, beside the portal read, not after it:
+			// a closed portal's first paint waits on it (closed-portal A5).
+			this.sessionRead = fetchSession(authBaseFrom(resolveApiBase()))
 			if (!(await this.loadPortal())) {
 				return
 			}
-			await this.loadContributions()
-			await this.readSession()
+			let caughtUp = null
+			if (this.closedPortal) {
+				// A closed portal reads nothing more for a visitor without a
+				// session: the contributions would only answer 401. With a
+				// session they are read beside the account, not before it, so
+				// the first signed-in frame waits on the slower of the two.
+				await this.readSession()
+				caughtUp = this.catchUpSignedIn()
+			} else {
+				await this.loadContributions()
+				await this.readSession()
+			}
 
 			// A confirmation link needs no session; it is read once, at boot.
 			// The portal API loads only when the address carries a link to confirm.
@@ -2419,7 +2783,8 @@ export default {
 			})
 
 			await this.redeemKeptInvitations()
-			await this.enterAccount()
+			await this.enterAccount({ countsLater: true })
+			await caughtUp
 		},
 
 		/**
@@ -2447,6 +2812,8 @@ export default {
 		 * visitor's language; a portal behind its sign-in still names itself.
 		 *
 		 * @return {Promise<Array>} The site, the menus and the glossary.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
 		readPortal() {
 			return Promise.all([
@@ -2455,11 +2822,38 @@ export default {
 					fetchMenus(this.portalSlug, this.chosenLocale),
 					[],
 				),
+				this.closedPortal
+					? []
+					: this.unlessSignInNeeded(
+							fetchGlossary(this.portalSlug, this.chosenLocale),
+							[],
+						),
+			])
+		},
+
+		/**
+		 * What a closed portal left unread while the session was unknown (its
+		 * glossary and the contributions), read once there is a session; a
+		 * visitor without one asks for neither (closed-portal A5).
+		 *
+		 * @return {Promise<void>} Resolves when read, or at once signed out.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+		 */
+		async catchUpSignedIn() {
+			if (!this.session) {
+				this.skippedSignedOut = true
+				return
+			}
+			this.skippedSignedOut = false
+			const [glossary] = await Promise.all([
 				this.unlessSignInNeeded(
 					fetchGlossary(this.portalSlug, this.chosenLocale),
 					[],
-				),
+				).catch(() => []),
+				this.loadContributions(),
 			])
+			this.glossary = glossary
 		},
 
 		/**
@@ -2494,17 +2888,46 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async readSession() {
-			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			const session = await (this.sessionRead
+				?? fetchSession(authBaseFrom(resolveApiBase())))
+			this.sessionRead = null
 			if (session) {
+				// The overview's module loads beside the account, not after it
+				// (portal-signed-in-load).
+				const onOverview = opensOnOverview(this.site, this.route)
+				if (onOverview) {
+					preloadOverview(this.site)
+				}
 				// Everything a session shows reads through the portal API, so it
 				// is in before the session is (portalApiLoader.js).
-				await this.portalApiReady()
+				const api = await this.portalApiReady()
+				// The overview's open tasks are read beside the account, not
+				// after the overview mounts; it takes this read once.
+				this.overviewTasksRead =
+					onOverview && typeof api?.fetchTasks === 'function'
+						? api.fetchTasks().catch(() => null)
+						: null
 			}
 			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
 			this.applyDocumentTitle()
+		},
+
+		/**
+		 * The open tasks read at the session for the overview, handed out
+		 * once: the overview that mounts first takes it, a later visit to the
+		 * overview reads its tasks afresh. Null when none was started.
+		 *
+		 * @return {Promise<object|null>|null} The read, or null.
+		 *
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
+		 */
+		takeOverviewTasks() {
+			const read = this.overviewTasksRead
+			this.overviewTasksRead = null
+			return read
 		},
 
 		/**
@@ -2591,11 +3014,15 @@ export default {
 		/**
 		 * Open the account with a session, else try a silent sign-in.
 		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to fill the
+		 *     menu's counts and record rows after the account settled.
 		 * @return {Promise<void>} Resolves when the account loaded.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
 		 */
-		async enterAccount() {
+		async enterAccount({ countsLater = false } = {}) {
 			if (this.session) {
-				await this.loadAccount()
+				await this.loadAccount({ countsLater })
 			} else {
 				this.trySilentSignIn()
 			}
@@ -2637,6 +3064,9 @@ export default {
 				await this.portalApiReady()
 				this.session = session
 				this.watchIdle()
+				if (this.skippedSignedOut) {
+					await this.catchUpSignedIn()
+				}
 			}
 		},
 
@@ -2726,23 +3156,30 @@ export default {
 		 * news feed, each fail-closed. Then follow the route the navigation
 		 * implies (the default page for a bare `/mijn`).
 		 *
+		 * The menu's counts and record rows come after: at boot they fill in
+		 * once the frame is drawn (`countsLater`), so the first signed-in
+		 * frame waits on one round of reads, not on four.
+		 *
+		 * @param {{countsLater?: boolean}} [options] `countsLater` to leave
+		 *     the counts unawaited.
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
-		async loadAccount() {
+		async loadAccount({ countsLater = false } = {}) {
 			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
-			const [contributions, threads, news] = await Promise.all([
+			const [contributions, threads, news, contactPrompt] = await Promise.all([
 				this.api.getContributions(),
 				this.api.fetchThreads(),
 				this.api.fetchNewsFeed(),
+				contactPromptWanted(this.session),
 				this.loadResidentMenu(),
 			])
 			this.unreadOverride = null
-			this.contactPrompt = await contactPromptWanted(this.session)
+			this.contactPrompt = contactPrompt
 			this.account = {
 				loading: false,
 				contributions,
@@ -2750,29 +3187,69 @@ export default {
 				news: news || [],
 			}
 			this.followAccountRoute()
-			this.recordRows = this.residentMenuLib
-				? await this.residentMenuLib.loadPerRecordRows(
-						this.residentMenuLib.withPortalBadges(
-							contributions?.contributions,
-							this.site?.residentMenu?.badges,
-						),
-						this.api,
-					)
-				: {}
-			// The count beside "My tasks", from the same reads that page lists:
-			// the portal's tasks and what the apps ask in their tasks blocks.
-			this.openTasks = await this.myTasksCount(contributions)
-			// The mandates the resident holds, so the acting-for bar can name
-			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
-			// the portal lists cases: that answer carries the mandates.
-			// The acting-for state loads with it, out of the public entry.
-			if (contributions?.cases?.enabled === true) {
-				const [{ learnMandates }, answer] = await Promise.all([
-					import('./components/e/actingFor.js'),
-					this.api.fetchMyCases().catch(() => null),
-				])
-				learnMandates(answer)
+			const counts = this.loadAccountCounts(contributions)
+			if (countsLater) {
+				counts.catch(() => {})
+				return
 			}
+			await counts
+		},
+
+		/**
+		 * The menu's record rows, the open-task count and the mandates the
+		 * resident holds, read after the account; a session that changed in
+		 * the meantime keeps what it has.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		async loadAccountCounts(contributions) {
+			const session = this.session
+			const [rows, openTasks] = await Promise.all([
+				this.residentMenuLib
+					? this.residentMenuLib.loadPerRecordRows(
+							this.residentMenuLib.withPortalBadges(
+								contributions?.contributions,
+								this.site?.residentMenu?.badges,
+							),
+							this.api,
+						)
+					: {},
+				// The count beside "My tasks", from the same reads that page
+				// lists: the portal's tasks and what the apps ask in their
+				// tasks blocks.
+				this.myTasksCount(contributions),
+				this.learnHeldMandates(contributions),
+			])
+			if (this.session !== session) {
+				return
+			}
+			this.recordRows = rows
+			this.openTasks = openTasks
+		},
+
+		/**
+		 * The mandates the resident holds, so the acting-for bar can name its
+		 * party before Mijn zaken was opened (REQ-SMO-008). Only when the
+		 * portal lists cases: that answer carries the mandates. The acting-for
+		 * state loads with it, out of the public entry.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<void>} Resolves when learned.
+		 *
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		async learnHeldMandates(contributions) {
+			if (contributions?.cases?.enabled !== true) {
+				return
+			}
+			const [{ learnMandates }, answer] = await Promise.all([
+				import('./components/e/actingFor.js'),
+				this.api.fetchMyCases().catch(() => null),
+			])
+			learnMandates(answer)
 		},
 
 		/**
@@ -2821,6 +3298,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		forgetAccount() {
+			this.overviewTasksRead = null
 			this.account = {
 				loading: false,
 				contributions: null,
@@ -2961,6 +3439,17 @@ export default {
 		 */
 		replaceRoute(route) {
 			this.route = route
+			// A portal without a public start keeps its bare address: `/`
+			// shows the sign-in, and the overview after it, without `?route=`.
+			if (
+				keepsStartAddress(this.site, {
+					bareAddress: namesNoRoute(window.location, runtimeConfig()),
+					route,
+				})
+			) {
+				this.applyDocumentTitle()
+				return
+			}
 			const url = addressAfterMove(
 				route,
 				window.location.href,
@@ -3140,10 +3629,10 @@ export default {
 						// only this tab forgets — a sign-out that leaves a live
 						// token behind is the one failure mode that matters here.
 						headers: token
-							? {
+							? withPagePortal({
 									Accept: 'application/json',
 									Authorization: `Bearer ${token}`,
-								}
+								})
 							: {},
 					},
 				)
@@ -3354,6 +3843,12 @@ export default {
 		async loadRoute(route, { fresh = false } = {}) {
 			this.signInNeeded = false
 			this.subject = null
+			// A portal without a public start opens its own area at `/`.
+			const start = startRedirect(this.site, route)
+			if (start) {
+				this.replaceRoute(start)
+				route = start
+			}
 			if (this.openPagelessRoute(route)) {
 				return
 			}
@@ -3781,6 +4276,11 @@ export default {
 			if (this.editingDenied === true) {
 				return
 			}
+			// A closed portal's signed-out visitor edits nothing, so it is not
+			// asked (that read only answered 401, closed-portal A5).
+			if (this.closedPortal && !this.session) {
+				return
+			}
 
 			const context = await fetchEditingContext(
 				editorBaseFrom(resolveApiBase()),
@@ -3942,6 +4442,22 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
 		 */
+		/**
+		 * Follow a legal link in the full-page sign-in's row inside the site.
+		 *
+		 * @param {Event} event The click.
+		 * @param {string} link The route.
+		 *
+		 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portals-sign-in-fills-the-page
+		 */
+		onSignInFootLink(event, link) {
+			if (!String(link || '').startsWith('/')) {
+				return
+			}
+			event.preventDefault()
+			this.go(link)
+		},
+
 		go(link) {
 			if (!link || !link.startsWith('/')) {
 				return
@@ -4001,7 +4517,7 @@ export default {
 	flex: 0 0 auto;
 	inline-size: 0.625rem;
 	block-size: 0.75rem;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(
 		--pq-heading-eyebrow-mark-color,
 		var(--utrecht-link-color, LinkText)
@@ -4020,6 +4536,19 @@ body.layout-base {
 		var(--utrecht-document-background-color, Canvas)
 	);
 	overflow: auto;
+}
+
+/*
+ * The vendored nlds-app.css clears every secondary action's ground
+ * (`:not(:hover, :focus-visible) { background-color: #0000 !important }`).
+ * On a tinted page ground the board draws it on white (conduction/PtTickets
+ * "Exporteren"), so a set may give it a ground; unset it stays clear.
+ */
+.pq-site .utrecht-button--secondary-action:not(:hover, :focus-visible) {
+	background-color: var(
+		--nldesign-website-secondary-action-background,
+		transparent
+	) !important;
 }
 
 body.layout-base #content.app-public {
@@ -4202,7 +4731,19 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, var(--utrecht-document-background-color, Canvas));
+	/*
+	 * The portal's own page ground (`--nldesign-color-page-background`, the
+	 * same token body.layout-base reads) comes before the document ground:
+	 * the site body never carries layout-base, so without it a set's ground
+	 * (mijn-conduction #eef2f8, board conduction/PtTickets) never showed.
+	 */
+	background: var(
+		--pq-bg-color,
+		var(
+			--nldesign-color-page-background,
+			var(--utrecht-document-background-color, Canvas)
+		)
+	);
 	min-height: 100vh;
 
 	/*

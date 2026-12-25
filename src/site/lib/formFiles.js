@@ -90,26 +90,73 @@ function filled(message, values) {
  * @return {string} The message.
  */
 function fileProblem(field, { chosen, text }) {
-	const label = field.label || field.id
+	const label = labelOf(field)
 	if (chosen.length === 0) {
 		return field.required ? filled(text.required, { field: label }) : ''
 	}
-	const size =
-		Number(field.maxSizeMb) > 0 ? Number(field.maxSizeMb) : DEFAULT_MAX_SIZE_MB
+	const size = maxSizeOf(field)
 	const accept = acceptList(field.accept)
 	for (const file of chosen) {
-		if (Number(file.size) > size * 1024 * 1024) {
-			return filled(text.tooLarge, { field: label, name: file.name, size })
-		}
-		if (!fitsAccept(file, accept)) {
-			return filled(text.refusedType, {
-				field: label,
-				name: file.name,
-				accept: accept.join(', '),
-			})
+		const problem = fileIssue(file, { field: label, size, accept, text })
+		if (problem !== null) {
+			return problem
 		}
 	}
 	return ''
+}
+
+/**
+ * @param {object} field The file field.
+ * @return {string} Its label, else its id.
+ */
+function labelOf(field) {
+	return field.label || field.id
+}
+
+/**
+ * @param {object} field The file field.
+ * @return {number} Its largest file size in megabytes.
+ */
+function maxSizeOf(field) {
+	return Number(field.maxSizeMb) > 0
+		? Number(field.maxSizeMb)
+		: DEFAULT_MAX_SIZE_MB
+}
+
+/**
+ * @param {File} file One picked file.
+ * @param {{field: string, size: number, accept: Array<string>, text: object}} rules The field's name, limits and messages.
+ * @return {string|null} The message when the file is too large or of a refused type, else null.
+ */
+function fileIssue(file, { field, size, accept, text }) {
+	if (Number(file.size) > size * 1024 * 1024) {
+		return filled(text.tooLarge, { field, name: file.name, size })
+	}
+	if (!fitsAccept(file, accept)) {
+		return filled(text.refusedType, {
+			field,
+			name: file.name,
+			accept: accept.join(', '),
+		})
+	}
+	return null
+}
+
+/**
+ * @param {Array<object>} fields The declared fields.
+ * @return {Array<object>} The file fields among them.
+ */
+function fileFieldsOf(fields) {
+	return (Array.isArray(fields) ? fields : []).filter(isFileField)
+}
+
+/**
+ * @param {Record<string, Array<File>>} files The files per field id.
+ * @param {object} field A file field.
+ * @return {Array<File>} The files picked for the field.
+ */
+function pickedFor(files, field) {
+	return (files || {})[field.id] || []
 }
 
 /**
@@ -122,11 +169,8 @@ function fileProblem(field, { chosen, text }) {
  */
 export function fileErrors(fields, files, text = FILE_TEXT) {
 	const errors = {}
-	for (const field of (Array.isArray(fields) ? fields : []).filter(isFileField)) {
-		const problem = fileProblem(field, {
-			chosen: (files || {})[field.id] || [],
-			text,
-		})
+	for (const field of fileFieldsOf(fields)) {
+		const problem = fileProblem(field, { chosen: pickedFor(files, field), text })
 		if (problem) {
 			errors[field.id] = problem
 		}
@@ -143,8 +187,8 @@ export function fileErrors(fields, files, text = FILE_TEXT) {
  */
 export function pendingUploads(fields, files) {
 	const uploads = []
-	for (const field of (Array.isArray(fields) ? fields : []).filter(isFileField)) {
-		const chosen = (files || {})[field.id] || []
+	for (const field of fileFieldsOf(fields)) {
+		const chosen = pickedFor(files, field)
 		for (const file of field.multiple ? chosen : chosen.slice(0, 1)) {
 			uploads.push({ field: field.id, file })
 		}

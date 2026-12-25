@@ -72,6 +72,7 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertNotNull(actual: $config);
 		$this->assertSame(expected: '', actual: $config->clientSchema);
 		$this->assertSame(expected: 'name', actual: $config->nameField);
+		$this->assertSame(expected: '', actual: $config->sinceField);
 	}//end testAConfigNeedsEveryRequiredNameAndKeepsTheOptionalOnes()
 
 	public function testOneContactWithAClientStampsTheClientClaims(): void {
@@ -85,7 +86,7 @@ class ClientContactLinkTest extends TestCase {
 
 		$this->assertSame(expected: 'pipelinq', actual: $writes[0]['app']);
 		$this->assertSame(
-			expected: ['contactId' => 'contact-7', 'clientId' => 'client-zuiddrecht', 'clientOrganisation' => 'client-zuiddrecht', 'organisationName' => null],
+			expected: ['contactId' => 'contact-7', 'clientId' => 'client-zuiddrecht', 'clientOrganisation' => 'client-zuiddrecht', 'organisationName' => null, 'clientSince' => null],
 			actual: $writes[0]['values']
 		);
 		$this->assertSame(
@@ -93,6 +94,45 @@ class ClientContactLinkTest extends TestCase {
 			actual: $account['claims']['pipelinq']
 		);
 	}//end testOneContactWithAClientStampsTheClientClaims()
+
+	/**
+	 * A person who is the contact of two clients links through the first by
+	 * client id until they choose, then through the one they chose; a choice
+	 * of a client they are no contact of is ignored.
+	 *
+	 * @dataProvider chosenClients
+	 *
+	 * @param string $chosen   The chosen client claim, or ''.
+	 * @param string $current  The client the account reads now, or ''.
+	 * @param string $expected The client the claims name.
+	 */
+	public function testAPersonAtTwoClientsLinksThroughTheChosenOne(string $chosen, string $current, string $expected): void {
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'c-b', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-b'],
+			['id' => 'c-a', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-a'],
+		]);
+		$link    = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->noRecords(), logger: new NullLogger());
+		$account = array_replace(self::ACCOUNT, ['claims' => ['pipelinq' => [ClientContactLink::CHOSEN_CLAIM => $chosen, 'clientId' => $current]]]);
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: $account);
+
+		$this->assertSame(expected: $expected, actual: $claims['clientId']);
+		$this->assertSame(expected: 'c-' . substr($expected, -1), actual: $claims['contactId']);
+	}//end testAPersonAtTwoClientsLinksThroughTheChosenOne()
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function chosenClients(): array {
+		return [
+			'no choice, no link yet'                     => ['', '', 'client-a'],
+			'chose b'                                    => ['client-b', '', 'client-b'],
+			'chose a stranger'                           => ['client-x', '', 'client-a'],
+			'no choice: the existing link to b is kept'  => ['', 'client-b', 'client-b'],
+			'the choice wins over the existing link'     => ['client-a', 'client-b', 'client-a'],
+			'an existing link no longer a contact'       => ['', 'client-x', 'client-a'],
+		];
+	}//end chosenClients()
 
 	public function testTheClientNameIsReadWhenTheClientSchemaIsNamed(): void {
 		$portal = self::PORTAL;
@@ -113,6 +153,63 @@ class ClientContactLinkTest extends TestCase {
 		$this->assertSame(expected: 'client-zuiddrecht', actual: $claims['clientId']);
 		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $claims['organisationName']);
 	}//end testTheClientNameIsReadWhenTheClientSchemaIsNamed()
+
+	/**
+	 * @dataProvider sinceValues
+	 */
+	public function testTheClientSinceYearIsReadFromTheNamedField(mixed $value, ?string $expected): void {
+		$portal = self::PORTAL;
+		$portal['clientLink']['clientSchema'] = 'client';
+		$portal['clientLink']['sinceField']   = 'customerSince';
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht'],
+		]);
+		$entity = new class($value) {
+			public function __construct(private readonly mixed $value) {
+			}
+
+			public function getObject(): array {
+				return ['name' => 'Gemeente Zuiddrecht', 'customerSince' => $this->value];
+			}
+		};
+		$link = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->recordsAnswering(entity: $entity), logger: new NullLogger());
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: $portal), account: self::ACCOUNT);
+
+		$this->assertSame(expected: 'Gemeente Zuiddrecht', actual: $claims['organisationName']);
+		$this->assertSame(expected: $expected, actual: $claims['clientSince']);
+	}//end testTheClientSinceYearIsReadFromTheNamedField()
+
+	public static function sinceValues(): array {
+		return [
+			'a year'          => ['2024', '2024'],
+			'a year number'   => [2024, '2024'],
+			'a date'          => ['2024-03-01', '2024'],
+			'a date and time' => ['2024-03-01T09:00:00+01:00', '2024'],
+			'no year'         => ['sinds kort', null],
+			'a longer number' => ['202401', null],
+			'empty'           => ['', null],
+			'absent'          => [null, null],
+		];
+	}//end sinceValues()
+
+	public function testNoSinceFieldLeavesTheClientSinceOut(): void {
+		$portal = self::PORTAL;
+		$portal['clientLink']['clientSchema'] = 'client';
+		$reader = $this->readerAnswering(rows: [
+			['id' => 'contact-7', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'client-zuiddrecht'],
+		]);
+		$entity = new class {
+			public function getObject(): array {
+				return ['name' => 'Gemeente Zuiddrecht', 'customerSince' => '2024'];
+			}
+		};
+		$link = new ClientContactLink(reader: $reader, accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->recordsAnswering(entity: $entity), logger: new NullLogger());
+
+		$claims = $link->claimsFor(config: ClientLinkConfig::fromPortal(portal: $portal), account: self::ACCOUNT);
+
+		$this->assertNull(actual: $claims['clientSince']);
+	}//end testNoSinceFieldLeavesTheClientSinceOut()
 
 	public function testAnUnverifiedAddressLinksNothingAndIsNotEvenLookedUp(): void {
 		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
@@ -148,10 +245,6 @@ class ClientContactLinkTest extends TestCase {
 	public static function noSingleClient(): array {
 		return [
 			'no contact'            => [[]],
-			'two contacts'          => [[
-				['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'a'],
-				['id' => 'c2', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'b'],
-			]],
 			'a contact of no client' => [[['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl']]],
 			'another address'        => [[['id' => 'c1', 'email' => 'someone@zuiddrecht.nl', 'client' => 'a']]],
 		];
@@ -184,7 +277,6 @@ class ClientContactLinkTest extends TestCase {
 			'unverified'    => [$one, array_replace(self::ACCOUNT, ['verifiedEmail' => false]), 'the account address is not verified'],
 			'no address'    => [$one, array_replace(self::ACCOUNT, ['email' => '']), 'the account has no address'],
 			'no contact'    => [[], self::ACCOUNT, 'no contact carries the address'],
-			'two contacts'  => [array_merge($one, [['id' => 'c2', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'b']]), self::ACCOUNT, 'more than one contact carries the address'],
 			'no client'     => [[['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl']], self::ACCOUNT, 'the contact names no client'],
 		];
 	}//end noLinkReasons()

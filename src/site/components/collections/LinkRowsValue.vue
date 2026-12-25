@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import { siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
 
 /**
  * The mark per kind, as board conduction/PtTicket draws it: an environment
@@ -106,7 +106,7 @@ export default {
 	flex-direction: column;
 }
 
-/* The board's hexagon mark, 36 by 41, in the data badge's colours; the
+/* The house mark, 36 by 41, in the portal's shape and the data badge's colours; the
    environment's mark in the link colour (board conduction/PtTicket). */
 .pq-link-rows__mark {
 	display: inline-flex;
@@ -115,7 +115,7 @@ export default {
 	justify-content: center;
 	inline-size: 2.25rem;
 	block-size: 2.5625rem;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	color: var(--utrecht-data-badge-color, CanvasText);
 	background-color: var(--utrecht-data-badge-background-color, Canvas);
 }

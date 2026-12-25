@@ -21,10 +21,18 @@ const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/
  */
 export function iconPathOf(item) {
 	const own = String(item?.iconPath ?? '').trim()
-	if (own !== '' && PATH_DATA.test(own) && own.length <= 400) {
+	if (isPathData(own)) {
 		return own
 	}
 	return Object.hasOwn(icons, item?.icon) ? icons[item.icon] : ''
+}
+
+/**
+ * @param {string} own The authored path.
+ * @return {boolean} Whether it is a non-empty, short run of path data.
+ */
+function isPathData(own) {
+	return own !== '' && PATH_DATA.test(own) && own.length <= 400
 }
 
 /**

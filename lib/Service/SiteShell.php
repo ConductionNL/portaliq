@@ -25,10 +25,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
-use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
-use OCA\Portaliq\Service\Theme\PortalHouseStyle;
-use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
@@ -43,26 +40,13 @@ use OCA\Portaliq\Kernel\Contracts\SiteHeadInterface;
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
  */
 class SiteShell implements SiteShellInterface {
-	/**
-	 * The portal slug this request names, once read (see requestedPortalSlug()).
-	 *
-	 * @var string|null
-	 */
-	private ?string $requestedSlug = null;
 
 	/**
-	 * The theme of the portal the request names.
+	 * What the shell reads off the request.
 	 *
-	 * @var SiteShellTheme|null
+	 * @var SiteShellRequest|null
 	 */
-	private ?SiteShellTheme $themeOfRequest = null;
-
-	/**
-	 * How the pages of the site are addressed on this request's host.
-	 *
-	 * @var SiteAddressing
-	 */
-	private readonly SiteAddressing $addressing;
+	private ?SiteShellRequest $siteRequest = null;
 
 	/**
 	 * Constructor.
@@ -75,8 +59,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalNoticeReaderInterface          $notices        The notices running on the signed-in surface now.
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
-	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
-	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
+	 * @param SiteDressing|null           $dressing       The portal's organisation, the house style and the reader's language.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -87,11 +70,25 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalNoticeReaderInterface $notices,
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
-		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
-		private readonly ?PortalHouseStyle $houseStyle=null,
+		private readonly ?SiteDressing $dressing=null,
 	) {
-		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
 	}//end __construct()
+
+	/**
+	 * What the shell reads off the request, built once.
+	 *
+	 * @return SiteShellRequest
+	 */
+	private function site(): SiteShellRequest {
+		if ($this->siteRequest === null) {
+			$this->siteRequest = (new SiteShellRequest(request: $this->request))
+				->withPortals(portalResolver: $this->portalResolver, themeResolver: $this->themeResolver)
+				->withUrls(urlGenerator: $this->urlGenerator)
+				->withDressing(siteOrganisation: $this->dressing?->organisation, houseStyle: $this->dressing?->houseStyle);
+		}
+
+		return $this->siteRequest;
+	}//end site()
 
 	/**
 	 * The template parameters of the site shell.
@@ -104,7 +101,7 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function templateParams(string $path = ''): array {
-		$theme = $this->theme();
+		$theme = $this->site()->theme();
 
 		return [
 			// The ONLY things resolved server-side: which site, when the caller
@@ -120,17 +117,18 @@ class SiteShell implements SiteShellInterface {
 				// the site fetch, where a quick visitor lost the landing.
 				'resolvedPortal' => $this->siteResolvedSlug(),
 				// Title: see siteTitle(). Signed-in notices: see sitePortalNotices().
-				'title' => $this->siteTitle(),
+				// Whether the serving portal is closed: see siteClosed().
+				...$this->siteTitleAndClosed(),
 				'signin' => $this->siteSignin(),
 				'portalNotices' => $this->sitePortalNotices(),
 				// How page addresses read on this host: at its root, or under
 				// the site route, and the page its bare address opens
 				// (site-at-the-root-of-a-portal-host). Read from the verified
 				// domain the host matches, so an unknown host gets neither.
-				'addressing' => $this->addressing->forRequest(
-					request: $this->request,
-					portalSlug: $this->requestedPortalSlug()
-				),
+				'addressing' => $this->site()->addressingOfRequest(),
+				// The signed-in reader's language, so the site never asks the
+				// instance for it (portal-signed-in-load-1222).
+				...$this->siteUserLanguage(),
 			],
 			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
 			// Everything else this renderer shows is fetched after boot,
@@ -164,7 +162,7 @@ class SiteShell implements SiteShellInterface {
 			// Never the empty string: this value becomes `<html lang="">`,
 			// which is a WCAG failure and is exactly the shape a request
 			// carrying no Accept-Language would otherwise produce.
-			'locale'          => $this->siteLocale(),
+			'locale'          => $this->site()->locale(portal: $this->servingPortal()),
 			'head'            => $this->siteHead(path: $path),
 			// The plain version of this page, for the notice a browser
 			// without JavaScript shows (site-honest-without-javascript).
@@ -253,8 +251,8 @@ class SiteShell implements SiteShellInterface {
 
 		return [
 			'portal' => $portal,
-			'route'  => $this->addressing->route(request: $this->request, portalSlug: $slug, path: ''),
-			'locale' => $this->siteLocale(),
+			'route'  => $this->site()->route(),
+			'locale' => $this->site()->locale(portal: $this->servingPortal()),
 			'slug'   => $slug,
 			'query'  => $this->stringParam(name: '_search'),
 			'page'   => $page,
@@ -295,26 +293,6 @@ class SiteShell implements SiteShellInterface {
 	}//end servesAPortal()
 
 	/**
-	 * The theme of the portal this request names.
-	 *
-	 * @return SiteShellTheme
-	 */
-	private function theme(): SiteShellTheme {
-		if ($this->themeOfRequest === null) {
-			$this->themeOfRequest = new SiteShellTheme(
-				request: $this->request,
-				portalResolver: $this->portalResolver,
-				themeResolver: $this->themeResolver,
-				urlGenerator: $this->urlGenerator,
-				slug: $this->requestedPortalSlug(),
-				houseStyle: $this->houseStyle
-			);
-		}
-
-		return $this->themeOfRequest;
-	}//end theme()
-
-	/**
 	 * The portal this request names, read once: `?portal=`, else the one
 	 * published portal of the organisation `?org=` names, else '' (the host
 	 * decides). Mails built for an organisation carry `?org=`, and so did
@@ -327,54 +305,8 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function requestedPortalSlug(): string {
-		if ($this->requestedSlug !== null) {
-			return $this->requestedSlug;
-		}
-
-		$slug = (string)(new RequestedPortal())->slug(request: $this->request);
-		$org = trim((string)$this->request->getParam('org', ''));
-		if ($slug === '' && $org !== '') {
-			try {
-				$portal = $this->portalResolver->resolveByOrganisation(organisation: $org);
-				$slug = (string)($portal['slug'] ?? '');
-			} catch (\Throwable) {
-				$slug = '';
-			}
-		}
-
-		$this->requestedSlug = $slug;
-		return $slug;
+		return $this->site()->slug();
 	}//end requestedPortalSlug()
-
-	/**
-	 * The document language for the standalone shell, never empty.
-	 *
-	 * `RequestLocale::accepted()` answers '' when the request carries no usable
-	 * `Accept-Language`, which is the ordinary case for a bot, a curl, or a
-	 * browser with the header stripped. Passing that through would emit
-	 * `<html lang="">` — a WCAG 3.1.1 failure that no screenshot shows and no
-	 * functional test notices, because the page otherwise renders perfectly.
-	 *
-	 * @return string A non-empty BCP-47 tag.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
-	 */
-	private function siteLocale(): string {
-		// A language the visitor chose with the site's switch wins over the
-		// browser's, as it does for the content the site loads.
-		$locales = new RequestLocale(request: $this->request);
-		$chosen  = $locales->chosen();
-		if ($chosen !== '') {
-			return $this->portalResolver->chosenLocaleFor(portal: $this->servingPortal(), locale: $chosen);
-		}
-
-		$locale = $locales->accepted();
-		if ($locale === '') {
-			$locale = 'nl';
-		}
-
-		return $this->portalResolver->localeFor(portal: $this->servingPortal(), locale: $locale);
-	}//end siteLocale()
 
 	/**
 	 * The portal this request is served as, for its declared locales; null
@@ -418,13 +350,13 @@ class SiteShell implements SiteShellInterface {
 			$portal = null;
 		}
 
-		$route = $this->addressing->route(request: $this->request, portalSlug: $portalSlug, path: $path);
+		$route = $this->site()->route(path: $path);
 
 		return $this->siteHead->for(
 			portal: $portal,
 			route: $route,
-			locale: $this->siteLocale(),
-			canonical: $this->addressing->canonical(request: $this->request, portalSlug: $portalSlug, route: $route)
+			locale: $this->site()->locale(portal: $this->servingPortal()),
+			canonical: $this->site()->canonical(route: $route)
 		);
 	}//end siteHead()
 
@@ -443,7 +375,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
@@ -466,7 +398,7 @@ class SiteShell implements SiteShellInterface {
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
-			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			$portal = ($this->dressing?->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			// Each is kept as soon as it resolves, so a failing light logo leaves the logo.
 			$logos['portalLogoUrl']      = $this->siteIcon->logoForPortal(portal: $portal);
 			$logos['portalLightLogoUrl'] = $this->siteIcon->lightLogoForPortal(portal: $portal);
@@ -491,11 +423,25 @@ class SiteShell implements SiteShellInterface {
 				return '';
 			}
 
-			return (new SiteCreator())->content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
+			return $this->site()->creator(portal: $portal);
 		} catch (\Throwable) {
 			return '';
 		}
 	}//end siteCreator()
+
+	/**
+	 * The signed-in reader's language as `userLanguage`, or nothing when the dressing cannot read it.
+	 *
+	 * @return array<string, string>
+	 */
+	private function siteUserLanguage(): array {
+		$language = $this->dressing?->userLanguage();
+		if ($language === null) {
+			return [];
+		}
+
+		return ['userLanguage' => $language];
+	}//end siteUserLanguage()
 
 	/**
 	 * The sign-in settings the site needs at boot, from the same resolver
@@ -514,7 +460,7 @@ class SiteShell implements SiteShellInterface {
 			portalSlug: $this->requestedPortalSlug(),
 			orgValue: ''
 		);
-		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->siteLocale());
+		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->site()->locale(portal: $this->servingPortal()));
 
 		return [
 			'devLogin'             => (($config['devLogin'] ?? false) === true),
@@ -571,6 +517,65 @@ class SiteShell implements SiteShellInterface {
 
 		return (string)($portal['slug'] ?? '');
 	}//end siteResolvedSlug()
+
+	/**
+	 * Whether the serving portal is closed: only a literal true closes it, and
+	 * a request that resolves to no portal is not closed.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosed(): bool {
+		return (($this->servingPortal()['closed'] ?? false) === true);
+	}//end siteClosed()
+
+	/**
+	 * The ground a closed portal's first frame stands on: "panel" when its
+	 * sign-in lets the panel fill the page (signInPage.layout "split" with
+	 * panel.layout "fullBleed", board conduction/PtSignIn), "ground" for any
+	 * other closed sign-in, '' when the portal is open. The shell paints the
+	 * document in it before the bundle has read anything, so the visitor sees
+	 * the sign-in's own colour from the first frame to the final layout
+	 * (closed-portal A5).
+	 *
+	 * @return string One of "panel", "ground" or ''.
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteClosedGround(): string {
+		$portal = $this->servingPortal();
+		if ((($portal['closed'] ?? false) === true) === false) {
+			return '';
+		}
+
+		$signInPage = (array)(((array)($portal['authentication'] ?? []))['signInPage'] ?? []);
+		$panel      = (array)($signInPage['panel'] ?? []);
+		if (($signInPage['layout'] ?? '') === 'split' && ($panel['layout'] ?? '') === 'fullBleed') {
+			return 'panel';
+		}
+
+		return 'ground';
+	}//end siteClosedGround()
+
+	/**
+	 * The page config's title and closed flag.
+	 *
+	 * The closed flag is known before any read, so the renderer's first paint
+	 * on a closed portal is its sign-in ground, never the site chrome on its
+	 * way there (closed-portal A5).
+	 *
+	 * @return array{title: string, closed: bool, closedGround: string}
+	 *
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-closed-portal-paints-once
+	 */
+	private function siteTitleAndClosed(): array {
+		return [
+			'title'        => $this->siteTitle(),
+			'closed'       => $this->siteClosed(),
+			'closedGround' => $this->siteClosedGround(),
+		];
+	}//end siteTitleAndClosed()
 
 	/**
 	 * The serving portal's display title, or '' when the request resolves to

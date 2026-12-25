@@ -69,7 +69,7 @@ class PortalReportOwnerGuardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGuardIsRegisteredOnEveryPortalWrite(): void {
-		$application = (string) file_get_contents(dirname(__DIR__, 3).'/lib/Listener/ListenerRegistrar.php') . (string) file_get_contents(dirname(__DIR__, 3).'/lib/Listener/CmsListenerRegistrar.php');
+		$application = (string) file_get_contents(dirname(__DIR__, 3).'/lib/Listener/ListenerRegistrar.php') . (string) file_get_contents(dirname(__DIR__, 3).'/lib/Listener/CmsWriteGuardListenerRegistrar.php');
 
 		$registration = "foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as \$event) {\n"
 			."\t\t\t\$context->registerEventListener(\$event, PortalReportOwnerGuardListener::class);";

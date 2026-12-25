@@ -19,10 +19,12 @@ A portal SHALL accept `themes`, a list of `{slug, title, intro, productsLabel}`.
 #### Scenario: Parkeren gathers two apps
 - **WHEN** dossiq tags its permit collection and its parking tasks with `theme: parkeren` and the portal declares Parkeren
 - **THEN** the page Parkeren shows both under "Wat moet ik regelen" and "Mijn parkeervergunningen"
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'a theme gathers the collections and actions of every contribution tagged with it' (node)
 
 #### Scenario: An empty theme stays out of the menu
 - **WHEN** a resident has no tagged tasks, actions or products for Inkomen
 - **THEN** the menu does not list Inkomen
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'the menu lists a theme only when the server announced it, in a group of its own' (node)
 
 ### Requirement: What you can arrange follows rules on the products you hold (REQ-LDT-002)
 
@@ -31,6 +33,7 @@ The block "Wat kan ik regelen" SHALL list the actions tagged with the theme. An 
 #### Scenario: Visitor hours need a visitor permit
 - **WHEN** "Bezoekersuren kopen" has `when: {field: "type", op: "eq", value: "bezoekers"}` and the resident holds only a resident permit
 - **THEN** "Bezoekersuren kopen" does not show
+- @e2e exclude covered by tests/life-domain-themes.spec.mjs 'what you can arrange follows rules on the products you hold' (node)
 
 ### Requirement: A resident sees the products they hold with their validity (REQ-LDT-004)
 

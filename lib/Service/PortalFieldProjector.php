@@ -52,6 +52,13 @@ class PortalFieldProjector {
 	public const TRANSLATIONS_FIELD = 'portalTranslations';
 
 	/**
+	 * The envelope members a declaration may name one by one as `@self.<member>`.
+	 *
+	 * @var list<string>
+	 */
+	private const ENVELOPE_MOMENTS = ['updated', 'created'];
+
+	/**
 	 * The reader's language, once worked out for this request; null until then.
 	 *
 	 * @var string|null
@@ -129,15 +136,64 @@ class PortalFieldProjector {
 			return $this->inReaderLanguage(row: $row);
 		}
 
-		$projected = [];
-		foreach ($this->fieldWhitelist(fields: $fields) as $field) {
+		$whitelist = $this->fieldWhitelist(fields: $fields);
+		$projected = $this->preserveIdentifiers(row: $row, projected: $this->picked(row: $row, whitelist: $whitelist));
+		$moments   = $this->envelopeMoments(row: $row, whitelist: $whitelist);
+		if ($moments !== []) {
+			$projected['@self'] = array_merge(($projected['@self'] ?? []), $moments);
+		}
+
+		return $this->inReaderLanguage(row: $projected);
+	}//end projectRow()
+
+	/**
+	 * The declared fields the row holds as top-level keys, in declared order.
+	 *
+	 * @param array<string, mixed> $row       The verified row.
+	 * @param array<int, string>   $whitelist The declared field names.
+	 *
+	 * @return array<string, mixed> The picked fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T1
+	 */
+	private function picked(array $row, array $whitelist): array {
+		$picked = [];
+		foreach ($whitelist as $field) {
 			if (array_key_exists($field, $row) === true) {
-				$projected[$field] = $row[$field];
+				$picked[$field] = $row[$field];
 			}
 		}
 
-		return $this->inReaderLanguage(row: $this->preserveIdentifiers(row: $row, projected: $projected));
-	}//end projectRow()
+		return $picked;
+	}//end picked()
+
+	/**
+	 * The envelope moments a declaration names one by one (`@self.updated`,
+	 * `@self.created`): a client table shows when a record last changed
+	 * (board conduction/PtTickets "Laatste update") without the rest of the
+	 * envelope (owner, organisation, register) leaving the server. Only these
+	 * two members can be named; any other `@self.<member>` stays out.
+	 *
+	 * @param array<string, mixed> $row       The original verified row.
+	 * @param array<int, string>   $whitelist The declared field names.
+	 *
+	 * @return array<string, mixed> The named moments the row's envelope holds.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+	 */
+	private function envelopeMoments(array $row, array $whitelist): array {
+		$self = ($row['@self'] ?? null);
+		if (is_array($self) === false || in_array('@self', $whitelist, true) === true) {
+			return [];
+		}
+
+		$named = array_filter(
+			self::ENVELOPE_MOMENTS,
+			fn (string $member): bool => in_array('@self.'.$member, $whitelist, true) === true
+		);
+
+		return array_intersect_key($self, array_flip($named));
+	}//end envelopeMoments()
 
 	/**
 	 * The row in the reader's language: a field the row shows takes its words

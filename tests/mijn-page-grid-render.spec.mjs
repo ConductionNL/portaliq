@@ -125,5 +125,5 @@ test('the page mounts a free widget through the public renderer and its props', 
 	assert.match(PAGE_SOURCE, /GridFreeWidget: defineAsyncComponent\(\(\) => import\('\.\/GridFreeWidget\.vue'\)\)/)
 	const free = readFileSync(join(ROOT, 'src/site/pages/collections/GridFreeWidget.vue'), 'utf8')
 	assert.match(free, /return publicWidgetFor\(this\.widget\.widgetKey\)/)
-	assert.match(free, /return\s*publicWidgetProps\(\s*this\.widget,\s*\{\s*portal:\s*this\.portal,\s*signedIn:\s*true\s*,?\s*\},?\s*\)/)
+	assert.match(free, /const props = publicWidgetProps\(\s*this\.widget,\s*\{\s*portal:\s*this\.portal,\s*signedIn:\s*true\s*,?\s*\},?\s*\)/)
 })

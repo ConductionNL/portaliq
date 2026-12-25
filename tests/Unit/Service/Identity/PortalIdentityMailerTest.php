@@ -151,6 +151,28 @@ class PortalIdentityMailerTest extends TestCase {
 
 	}//end testTheSignInAndTheAddressChangeAreToldWithoutALink()
 
+	/**
+	 * client-account-invitation REQ-PIS-OBJ-005: the set-password mail's
+	 * button is Nextcloud's own link, as given, without a fragment.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 */
+	public function testTheSetPasswordMailCarriesNextcloudsLinkAsGiven(): void {
+		$link = 'https://cloud.example/index.php/lostpassword/reset/form/tok-1/j.bos@example.org';
+
+		$sent = $this->mailer()->send(
+			template: PortalIdentityMailer::TEMPLATE_PASSWORD_SETUP,
+			email: 'j.bos@example.org',
+			secret: $link,
+			organisation: 'conduction',
+			portal: ['slug' => 'mijn-conduction', 'title' => 'Mijn Conduction']
+		);
+
+		$this->assertTrue($sent);
+		$this->assertSame([$link], $this->mailed['buttons']);
+		$this->assertStringContainsString('Mijn Conduction', $this->mailed['subject']);
+	}//end testTheSetPasswordMailCarriesNextcloudsLinkAsGiven()
+
 	public function testEachTemplateHasItsOwnFragment(): void {
 		$expected = [
 			PortalIdentityMailer::TEMPLATE_REFERENCE_LINK => '#reference=secret-abc',

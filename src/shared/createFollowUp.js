@@ -21,19 +21,35 @@
  */
 export function followUpOf(action) {
 	const followUp = action && action.followUp
-	if (
-		!followUp
-		|| action.type !== 'create'
-		|| typeof followUp.action !== 'string'
-		|| followUp.action === ''
-		|| typeof followUp.collection !== 'string'
-		|| followUp.collection === ''
-		|| typeof followUp.skipLabel !== 'string'
-		|| followUp.skipLabel.trim() === ''
-	) {
+	if (!followUp || action.type !== 'create') {
 		return null
 	}
-	return followUp
+	return isComplete(followUp) ? followUp : null
+}
+
+/**
+ * @param {*} value A value.
+ * @return {boolean} Whether it is text with something in it.
+ */
+function isFilled(value) {
+	return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
+ * Whether a follow-up names its action, collection and skip label. The
+ * action and collection are taken as they are, not trimmed.
+ *
+ * @param {object} followUp The follow-up.
+ * @return {boolean}
+ */
+function isComplete(followUp) {
+	return (
+		typeof followUp.action === 'string'
+		&& followUp.action !== ''
+		&& typeof followUp.collection === 'string'
+		&& followUp.collection !== ''
+		&& isFilled(followUp.skipLabel)
+	)
 }
 
 /**
@@ -46,7 +62,7 @@ export function followUpOf(action) {
  */
 export async function runFollowUp(api, action, id) {
 	const followUp = followUpOf(action)
-	if (!followUp || !id || !api || typeof api.forwardRowAction !== 'function') {
+	if (!followUp || !id || typeof api?.forwardRowAction !== 'function') {
 		return { ok: false, status: 0 }
 	}
 	const collection = {

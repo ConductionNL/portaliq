@@ -21,20 +21,40 @@ export function inLanguage(value, locale = '') {
 	if (typeof value === 'string') {
 		return value.trim()
 	}
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-		return ''
-	}
+	return isTextMap(value) ? perLanguage(value, locale) : ''
+}
+
+/**
+ * Whether a value is a map per language: an object, not null, not a list.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isTextMap(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The text of a map per language: the page language's, else the Dutch one.
+ *
+ * @param {object} value The text per language.
+ * @param {string} locale The page's language.
+ * @return {string} The trimmed text, or ''.
+ */
+function perLanguage(value, locale) {
 	const language = String(locale || '')
 		.toLowerCase()
 		.split(/[-_]/)[0]
-	for (const key of [language, 'nl']) {
-		if (
-			key !== ''
-			&& typeof value[key] === 'string'
-			&& value[key].trim() !== ''
-		) {
-			return value[key].trim()
-		}
-	}
-	return ''
+	const key = [language, 'nl'].find((k) => k !== '' && hasText(value[k]))
+	return key === undefined ? '' : value[key].trim()
+}
+
+/**
+ * Whether a value is a string with text besides whitespace.
+ *
+ * @param {unknown} text The value.
+ * @return {boolean}
+ */
+function hasText(text) {
+	return typeof text === 'string' && text.trim() !== ''
 }

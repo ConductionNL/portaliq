@@ -25,20 +25,81 @@ const WIDGETS = ['choices']
 const ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 
 /**
+ * The fields an action declares, by name.
+ *
+ * @param {object} action The contribution's action.
+ * @return {Array<string>} The names.
+ */
+function declaredFields(action) {
+	return listOf(action.fields).filter((field) => typeof field === 'string')
+}
+
+/**
  * The words of `one` in the page language from `many`, else `one` itself.
  *
  * @param {object} raw The object.
- * @param {string} locale The page language.
- * @param {string} one The plain key.
- * @param {string} many The per-language key.
+ * @param {{locale: string, one: string}} ask The page language and the plain key; the per-language key is the plain key and an s.
  * @return {string} The words, trimmed; '' when there are none.
  */
-function wordsIn(raw, locale, one, many) {
-	const all = raw[many] && typeof raw[many] === 'object' ? raw[many] : {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]]
-	const words = typeof own === 'string' && own.trim() !== '' ? own : raw[one]
+function wordsIn(raw, ask) {
+	const one = ask.one
+	const many = `${one}s`
+	const all = isObj(raw[many]) ? raw[many] : {}
+	const own = langWords(all, ask.locale)
+	const words = filled(own) ? own : raw[one]
 	return typeof words === 'string' ? words.trim() : ''
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object.
+ */
+function isObj(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The value as an array, or an empty one.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The array.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-blank string.
+ */
+function filled(value) {
+	return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
+ * Whether a value is a valid id string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an id.
+ */
+function isId(value) {
+	return typeof value === 'string' && ID.test(value)
+}
+
+/**
+ * The words stored for the page language, or its base language.
+ *
+ * @param {object} all The words by language.
+ * @param {string} locale The page language.
+ * @return {unknown} The words, if any.
+ */
+function langWords(all, locale) {
+	const lang = String(locale || '')
+	return all[lang] || all[lang.split('-')[0]]
 }
 
 /**
@@ -49,25 +110,46 @@ function wordsIn(raw, locale, one, many) {
  * @return {object|null} `{id, title, description?, fields}` or `{id, title, review: true}`.
  */
 function stepIn(raw, locale) {
-	if (!raw || typeof raw !== 'object' || !ID.test(String(raw.id || ''))) {
+	const head = stepHead(raw, locale)
+	if (!head) {
 		return null
 	}
-	const title = wordsIn(raw, locale, 'title', 'titles')
+	if (raw.review === true) {
+		return { ...head, review: true }
+	}
+	const fields = listOf(raw.fields).filter(isId)
+	return fields.length === 0 ? null : { ...head, fields }
+}
+
+/**
+ * Whether a raw step or field is an object with a valid id.
+ *
+ * @param {unknown} raw The stored value.
+ * @return {boolean} True with a valid id.
+ */
+function hasId(raw) {
+	return isObj(raw) && ID.test(String(raw.id || ''))
+}
+
+/**
+ * A step's id, title and description, or null without a valid id and title.
+ *
+ * @param {unknown} raw The stored step.
+ * @param {string} locale The page language.
+ * @return {object|null} `{id, title, description?}`.
+ */
+function stepHead(raw, locale) {
+	if (!hasId(raw)) {
+		return null
+	}
+	const title = wordsIn(raw, { locale, one: 'title' })
 	if (title === '') {
 		return null
 	}
-	const step = { id: raw.id, title }
-	const description = wordsIn(raw, locale, 'description', 'descriptions')
-	if (description !== '') {
-		step.description = description
-	}
-	if (raw.review === true) {
-		return { ...step, review: true }
-	}
-	const fields = (Array.isArray(raw.fields) ? raw.fields : []).filter(
-		(field) => typeof field === 'string' && ID.test(field),
-	)
-	return fields.length === 0 ? null : { ...step, fields }
+	const description = wordsIn(raw, { locale, one: 'description' })
+	return description === ''
+		? { id: raw.id, title }
+		: { id: raw.id, title, description }
 }
 
 /**
@@ -78,17 +160,55 @@ function stepIn(raw, locale) {
  * @return {{value: string, label: string, description?: string}|null} The option.
  */
 function optionIn(raw, locale) {
-	if (!raw || typeof raw !== 'object' || typeof raw.value !== 'string') {
+	if (!isObj(raw) || typeof raw.value !== 'string') {
 		return null
 	}
-	const label = wordsIn(raw, locale, 'label', 'labels')
+	const label = wordsIn(raw, { locale, one: 'label' })
 	if (raw.value === '' || label === '') {
 		return null
 	}
-	const description = wordsIn(raw, locale, 'text', 'texts')
-	return description === ''
-		? { value: raw.value, label }
-		: { value: raw.value, label, description }
+	return withText(
+		{ value: raw.value, label },
+		wordsIn(raw, { locale, one: 'text' }),
+	)
+}
+
+/**
+ * An option with its description, when it has one.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {string} description The description.
+ * @return {object} The option.
+ */
+function withText(option, description) {
+	return description === '' ? option : { ...option, description }
+}
+
+/** The words a form field may carry, each also per language under its plural key. */
+const FIELD_WORD_KEYS = [
+	'label',
+	'help',
+	'fallbackHelp',
+	'placeholder',
+	'otherLabel',
+]
+
+/**
+ * The words of a raw field in the page language: its label, help and so on.
+ *
+ * @param {object} raw The raw field.
+ * @param {string} locale The page language.
+ * @return {object} The words that exist, by name.
+ */
+function fieldWords(raw, locale) {
+	const out = {}
+	for (const one of FIELD_WORD_KEYS) {
+		const words = wordsIn(raw, { locale, one })
+		if (words !== '') {
+			out[one] = words
+		}
+	}
+	return out
 }
 
 /**
@@ -96,35 +216,64 @@ function optionIn(raw, locale) {
  *
  * @param {unknown} raw The stored field.
  * @param {string} locale The page language.
- * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ * @return {object|null} `{label?, help?, fallbackHelp?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
  */
 function fieldIn(raw, locale) {
-	if (!raw || typeof raw !== 'object') {
+	if (!isObj(raw)) {
 		return null
 	}
-	const out = {}
-	for (const [one, many] of [
-		['label', 'labels'],
-		['help', 'helps'],
-		['placeholder', 'placeholders'],
-		['otherLabel', 'otherLabels'],
-	]) {
-		const words = wordsIn(raw, locale, one, many)
-		if (words !== '') {
-			out[one] = words
-		}
+	const out = {
+		...fieldWords(raw, locale),
+		...(WIDGETS.includes(raw.widget) ? { widget: raw.widget } : {}),
 	}
-	if (WIDGETS.includes(raw.widget)) {
-		out.widget = raw.widget
-	}
-	const options = (Array.isArray(raw.options) ? raw.options : [])
-		.slice(0, MAX_OPTIONS)
-		.map((option) => optionIn(option, locale))
-		.filter(Boolean)
+	const options = optionsIn(raw.options, locale)
 	if (options.length > 0) {
 		out.options = options
 	}
 	return Object.keys(out).length === 0 ? null : out
+}
+
+/**
+ * The options a field declares, in the page language, capped.
+ *
+ * @param {unknown} list The declared options.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The readable options.
+ */
+function optionsIn(list, locale) {
+	return listOf(list)
+		.slice(0, MAX_OPTIONS)
+		.map((option) => optionIn(option, locale))
+		.filter(Boolean)
+}
+
+/**
+ * The value when it is a plain object, else an empty object.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+function plainObj(value) {
+	return isObj(value) && !Array.isArray(value) ? value : {}
+}
+
+/**
+ * The form's field words in the page language, by field name.
+ *
+ * @param {object} raw The layout entry's `form`.
+ * @param {string} locale The page language.
+ * @return {Record<string, object>} The fields that have words.
+ */
+function fieldsFrom(raw, locale) {
+	const stored = plainObj(raw.fields)
+	const fields = {}
+	for (const name of Object.keys(stored).slice(0, MAX_FIELDS)) {
+		const field = ID.test(name) ? fieldIn(stored[name], locale) : null
+		if (field) {
+			fields[name] = field
+		}
+	}
+	return fields
 }
 
 /**
@@ -136,24 +285,14 @@ function fieldIn(raw, locale) {
  * @return {{steps: Array<object>, fields: Record<string, object>}|null} The form.
  */
 export function actionFormIn(raw, locale) {
-	if (!raw || typeof raw !== 'object') {
+	if (!isObj(raw)) {
 		return null
 	}
-	const steps = (Array.isArray(raw.steps) ? raw.steps : [])
+	const steps = listOf(raw.steps)
 		.slice(0, MAX_STEPS)
 		.map((step) => stepIn(step, locale))
 		.filter(Boolean)
-	const fields = {}
-	const stored =
-		raw.fields && typeof raw.fields === 'object' && !Array.isArray(raw.fields)
-			? raw.fields
-			: {}
-	for (const name of Object.keys(stored).slice(0, MAX_FIELDS)) {
-		const field = ID.test(name) ? fieldIn(stored[name], locale) : null
-		if (field) {
-			fields[name] = field
-		}
-	}
+	const fields = fieldsFrom(raw, locale)
 	const walks = steps.some((step) => step.review !== true)
 	if (!walks && Object.keys(fields).length === 0) {
 		return null
@@ -187,15 +326,46 @@ function offered(action, field) {
  * @return {object|null} The action to draw.
  */
 export function withActionForm(action, form) {
-	if (!action || typeof action !== 'object' || !form) {
+	if (!isObj(action) || !form) {
 		return action
 	}
-	const declared = (Array.isArray(action.fields) ? action.fields : []).filter(
-		(field) => typeof field === 'string',
-	)
+	const declared = declaredFields(action)
 	const out = { ...action }
+	const steps = stepsOf(form, declared)
+	if (steps.some((step) => step.review !== true)) {
+		out.steps = steps
+	}
+	return Object.assign(out, wordedFields(action, form))
+}
 
-	const steps = (form.steps || [])
+/**
+ * The action's field configs and options providers with the form's words in.
+ *
+ * @param {object} action The contribution's action.
+ * @param {{fields?: Record<string, object>}} form The block's form.
+ * @return {{fieldConfigs: object, optionsProviders: object}} The copies.
+ */
+function wordedFields(action, form) {
+	const declared = declaredFields(action)
+	const configs = { ...(action.fieldConfigs || {}) }
+	const providers = { ...(action.optionsProviders || {}) }
+	for (const [field, words] of Object.entries(form.fields || {})) {
+		if (declared.includes(field)) {
+			wordField({ action, field, words }, { configs, providers })
+		}
+	}
+	return { fieldConfigs: configs, optionsProviders: providers }
+}
+
+/**
+ * The form's steps cut down to the fields the action declares; review steps stay.
+ *
+ * @param {{steps?: Array<object>}} form The block's form.
+ * @param {Array<string>} declared The fields the action declares.
+ * @return {Array<object>} The steps.
+ */
+function stepsOf(form, declared) {
+	return (form.steps || [])
 		.map((step) =>
 			step.review === true
 				? step
@@ -205,45 +375,82 @@ export function withActionForm(action, form) {
 					},
 		)
 		.filter((step) => step.review === true || step.fields.length > 0)
-	if (steps.some((step) => step.review !== true)) {
-		out.steps = steps
-	}
+}
 
-	const configs = { ...(action.fieldConfigs || {}) }
-	const providers = { ...(action.optionsProviders || {}) }
-	for (const [field, words] of Object.entries(form.fields || {})) {
-		if (!declared.includes(field)) {
-			continue
+/**
+ * Copy the words the editor wrote over a field's config.
+ *
+ * @param {object} config The field's config, changed in place.
+ * @param {object} words The editor's words for the field.
+ * @return {object} The same config.
+ */
+function withWords(config, words) {
+	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
+		if (words[key]) {
+			config[key] = words[key]
 		}
-		const config = { ...(configs[field] || {}) }
-		for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
-			if (words[key]) {
-				config[key] = words[key]
-			}
-		}
-		const known = offered(action, field)
-		if (known && Array.isArray(words.options)) {
-			const values = known.map((option) => String(option && option.value))
-			const shaped = words.options.filter((option) =>
-				values.includes(option.value),
-			)
-			if (shaped.length > 0) {
-				const rest = known.filter(
-					(option) =>
-						!shaped.some(
-							(s) => s.value === String(option && option.value),
-						),
-				)
-				providers[field] = {
-					...providers[field],
-					options: [...shaped.map((s) => ({ ...s })), ...rest],
-				}
-				config.choiceOptions = shaped.map((s) => s.value)
-			}
-		}
-		configs[field] = config
 	}
-	out.fieldConfigs = configs
-	out.optionsProviders = providers
-	return out
+	return config
+}
+
+/**
+ * Put the form's words for one field into the action's field config and options.
+ *
+ * @param {{action: object, field: string, words: object}} source The contribution's action, the field and the form's words for it.
+ * @param {{configs: object, providers: object}} target The field configs and options providers, changed in place.
+ * @return {void}
+ */
+function wordField(source, target) {
+	const { action, field, words } = source
+	const { configs, providers } = target
+	const config = withWords({ ...(configs[field] || {}) }, words)
+	const known = offered(action, field)
+	if (known && Array.isArray(words.options)) {
+		const shaped = shapedOptions(known, words.options)
+		if (shaped.length > 0) {
+			providers[field] = offeredProvider(providers[field], { known, shaped })
+			config.choiceOptions = shaped.map((s) => s.value)
+		}
+	}
+	configs[field] = config
+}
+
+/**
+ * A provider with the form's shaped options first, then the rest the action offers.
+ *
+ * @param {object|undefined} provider The provider so far.
+ * @param {{known: Array<object>, shaped: Array<object>}} options What the action offers and the form's shaped options.
+ * @return {object} The provider.
+ */
+function offeredProvider(provider, options) {
+	const { known, shaped } = options
+	return {
+		...provider,
+		options: [...shaped.map((s) => ({ ...s })), ...restOf(known, shaped)],
+	}
+}
+
+/**
+ * The form's options that the action offers.
+ *
+ * @param {Array<object>} known The options the action offers.
+ * @param {Array<object>} options The form's options.
+ * @return {Array<object>} The options to show, in the form's order.
+ */
+function shapedOptions(known, options) {
+	const values = known.map((option) => String(option && option.value))
+	return options.filter((option) => values.includes(option.value))
+}
+
+/**
+ * The offered options the form did not name.
+ *
+ * @param {Array<object>} known The options the action offers.
+ * @param {Array<object>} shaped The options the form named.
+ * @return {Array<object>} The rest.
+ */
+function restOf(known, shaped) {
+	return known.filter(
+		(option) => !shaped.some((s) => s.value === String(option && option.value)),
+	)
 }

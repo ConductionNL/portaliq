@@ -27,4 +27,16 @@
       Je omgeving, next step, open tickets, messages (boards PtHome, PtHomeMkb).
 - [x] 5.2 mijn-commonground: band, five figures (availability, users, storage, apps, tickets),
       health tiles, open tickets, next update (board PtStart).
+- [x] 5.4 A `collection` block with `display: tiles` draws its rows as status tiles: `PortalOverview`
+      keeps the block's `rows`, `CollectionTable` lays the list out as a grid (the render of 18 Dec
+      showed the health block as a raw table).
+- [x] 5.5 A `collection` block may keep only the rows it names (`where: {field, in}`); both client
+      portals' "Open tickets" keep the open statuses (the render of 18 Dec listed a resolved one).
+- [x] 5.6 mijn-commonground's Gebruikers and Apps figures read the environment (`usersActive30d`,
+      the length of `apps`); a list field of a figure's first row reads as its length (the render of
+      18 Dec showed "Nog niet bekend").
+- [x] 5.7 mijn-commonground's Opslag figure reads `storageUsedBytes`; a field figure with
+      `format: bytes` writes its number as kB, MB, GB or TB ("1,84 TB").
+- [x] 5.8 A `widget` block mounts a public live site widget on the overview; mijn-commonground
+      places nlOwnUsage as "Opslag en gebruikers" (board commonground/PtStart).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

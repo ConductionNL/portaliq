@@ -93,11 +93,11 @@ export function recordValue(record, key = 'id') {
  * record's value, or holds it when the field is a list.
  *
  * @param {object} row The row.
- * @param {string} field The row's record field.
- * @param {string} value The record's value.
+ * @param {{field: string, value: string}} match The row's record field and the record's value.
  * @return {boolean}
  */
-function belongs(row, field, value) {
+function belongs(row, match) {
+	const { field, value } = match
 	const own = row ? row[field] : undefined
 	if (Array.isArray(own)) {
 		return own.map(String).includes(value)
@@ -110,11 +110,11 @@ function belongs(row, field, value) {
  * no group (a school-wide event) is for everyone.
  *
  * @param {object} row The row.
- * @param {string} field The row's group field.
- * @param {Set<string>} groups The groups that count.
+ * @param {{field: string, groups: Set<string>}} match The row's group field and the groups that count.
  * @return {boolean}
  */
-function inGroups(row, field, groups) {
+function inGroups(row, match) {
+	const { field, groups } = match
 	const own = row ? row[field] : undefined
 	const list = (Array.isArray(own) ? own : [own]).filter(
 		(value) => value !== null && value !== undefined && value !== '',
@@ -136,19 +136,41 @@ function inGroups(row, field, groups) {
  * @return {Array<object>}
  */
 export function narrowToRecord(rows, scope, record, groups = null) {
-	let list = Array.isArray(rows) ? rows : []
-	if (scope && scope.recordGroupsField && Array.isArray(groups)) {
-		const set = new Set(groups)
-		list = list.filter((row) => inGroups(row, scope.recordGroupsField, set))
-	}
-	if (!record || !scope || !scope.recordField) {
+	const list = narrowToGroups(Array.isArray(rows) ? rows : [], { scope, groups })
+	if (!hasRecordScope(record, scope)) {
 		return list
 	}
 	const value = recordValue(record, scope.recordKey)
 	if (value === '') {
 		return []
 	}
-	return list.filter((row) => belongs(row, scope.recordField, value))
+	return list.filter((row) => belongs(row, { field: scope.recordField, value }))
+}
+
+/**
+ * @param {object|null} record The open record.
+ * @param {object|null} scope The block or source.
+ * @return {boolean} Whether rows are to be narrowed to the record.
+ */
+function hasRecordScope(record, scope) {
+	return Boolean(record && scope && scope.recordField)
+}
+
+/**
+ * The rows whose group is one of the groups that count, when the scope says
+ * which field holds it.
+ *
+ * @param {Array<object>} list The rows.
+ * @param {{scope: object|null, groups: Array<string>|null}} narrow The block or source, and the groups that count (null to skip).
+ * @return {Array<object>}
+ */
+function narrowToGroups(list, narrow) {
+	const { scope, groups } = narrow
+	if (!scope || !scope.recordGroupsField || !Array.isArray(groups)) {
+		return list
+	}
+	const match = { field: scope.recordGroupsField, groups: new Set(groups) }
+	return list.filter((row) => inGroups(row, match))
 }
 
 /**
@@ -167,41 +189,80 @@ export function withLookups(rows, lookups, store, record) {
 	if (!Array.isArray(lookups) || lookups.length === 0) {
 		return rows
 	}
-	const indexes = lookups.map((lookup) => {
-		const index = new Map()
-		for (const row of narrowToRecord(
-			store?.[lookup.collection]?.objects,
-			lookup,
-			record,
-		)) {
-			// `matchField: "id"` is the row's id, wherever the envelope keeps
-			// it (lookup-by-row-field).
-			const key = String(
-				(lookup.matchField === 'id' ? idOf(row) : row?.[lookup.matchField])
-					?? '',
-			)
-			if (key !== '' && !index.has(key)) {
-				index.set(key, row[lookup.valueField])
-			}
-		}
-		return index
-	})
+	const indexes = lookups.map((lookup) => lookupIndex(lookup, { store, record }))
 	return rows.map((row) => {
 		const out = { ...row }
 		lookups.forEach((lookup, i) => {
-			// Keyed on the row's id, or on one of its fields (lookup-by-row-field).
-			const key = lookup.rowField
-				? String(row?.[lookup.rowField] ?? '')
-				: idOf(row)
-			const raw = key === '' ? undefined : indexes[i].get(key)
-			const labelled =
-				raw !== undefined && raw !== null && lookup.values
-					? lookup.values[String(raw)]
-					: undefined
-			out[lookup.as] = labelled ?? raw ?? lookup.fallback ?? ''
+			out[lookup.as] = lookedUp(lookup, { index: indexes[i], row })
 		})
 		return out
 	})
+}
+
+/**
+ * The value of each lookup row, by the key its `matchField` holds.
+ *
+ * @param {object} lookup The lookup.
+ * @param {{store: object, record: object|null}} from Loaded rows and the open record.
+ * @return {Map<string, unknown>} The values by key.
+ */
+function lookupIndex(lookup, from) {
+	const { store, record } = from
+	const index = new Map()
+	for (const row of narrowToRecord(
+		store?.[lookup.collection]?.objects,
+		lookup,
+		record,
+	)) {
+		// `matchField: "id"` is the row's id, wherever the envelope keeps
+		// it (lookup-by-row-field).
+		const key = String(
+			(lookup.matchField === 'id' ? idOf(row) : row?.[lookup.matchField])
+				?? '',
+		)
+		if (key !== '' && !index.has(key)) {
+			index.set(key, row[lookup.valueField])
+		}
+	}
+	return index
+}
+
+/**
+ * One lookup's value for a row: labelled through `values`, else raw, else
+ * the fallback.
+ *
+ * @param {object} lookup The lookup.
+ * @param {{index: Map<string, unknown>, row: object}} of Its values by key and the row.
+ * @return {unknown} The value.
+ */
+function lookedUp(lookup, of) {
+	const { index, row } = of
+	const key = lookupKey(lookup, row)
+	const raw = key === '' ? undefined : index.get(key)
+	return labelOf(lookup, raw) ?? raw ?? lookup.fallback ?? ''
+}
+
+/**
+ * The key a row is looked up by: its id, or one of its fields
+ * (lookup-by-row-field).
+ *
+ * @param {object} lookup The lookup.
+ * @param {object} row The row.
+ * @return {string} The key, '' when there is none.
+ */
+function lookupKey(lookup, row) {
+	return lookup.rowField ? String(row?.[lookup.rowField] ?? '') : idOf(row)
+}
+
+/**
+ * @param {object} lookup The lookup.
+ * @param {unknown} raw The raw value.
+ * @return {unknown} The value's label through `values`, undefined without one.
+ */
+function labelOf(lookup, raw) {
+	return raw !== undefined && raw !== null && lookup.values
+		? lookup.values[String(raw)]
+		: undefined
 }
 
 /**
@@ -293,18 +354,32 @@ function missingLast(x, y) {
  */
 export function figure(row, field, locale) {
 	const value = row ? row[field] : undefined
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return '–'
 	}
 	const number = Number(value)
-	if (Number.isFinite(number)) {
-		try {
-			return number.toLocaleString(locale || 'nl')
-		} catch {
-			return String(number)
-		}
+	return Number.isFinite(number) ? localeNumber(number, locale) : String(value)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is null, undefined or ''.
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
+/**
+ * @param {number} number The number.
+ * @param {string} locale The language.
+ * @return {string} The number in that language, plain when it has none.
+ */
+function localeNumber(number, locale) {
+	try {
+		return number.toLocaleString(locale || 'nl')
+	} catch {
+		return String(number)
 	}
-	return String(value)
 }
 
 /**
@@ -711,18 +786,37 @@ export function itemsByMonth(items) {
  */
 export function recordGroups(contribution, store, record) {
 	const groups = contribution?.guardianAudience?.groups
-	if (!record || !groups || !groups.collection || !groups.field) {
+	if (!record || !hasGroupSource(groups)) {
 		return []
 	}
-	const collection = (contribution.collections || []).find(
-		(c) => c && c.id === groups.collection,
-	)
-	const link = collection?.groupByField || 'learnerRef'
+	const link = groupLinkField(contribution, groups)
 	const id = idOf(record)
 	return (store?.[groups.collection]?.objects || [])
 		.filter((row) => String(row?.[link] ?? '') === id)
 		.map((row) => String(row[groups.field] ?? ''))
 		.filter((value) => value !== '')
+}
+
+/**
+ * @param {object|undefined} groups The contribution's `guardianAudience.groups`.
+ * @return {boolean} Whether it names a collection and a field.
+ */
+function hasGroupSource(groups) {
+	return Boolean(groups && groups.collection && groups.field)
+}
+
+/**
+ * The field of the groups collection that holds the child's id.
+ *
+ * @param {object} contribution The contribution.
+ * @param {{collection: string}} groups The groups source.
+ * @return {string} The field, `learnerRef` unless the collection names one.
+ */
+function groupLinkField(contribution, groups) {
+	const collection = (contribution.collections || []).find(
+		(c) => c && c.id === groups.collection,
+	)
+	return collection?.groupByField || 'learnerRef'
 }
 
 /**
@@ -735,7 +829,7 @@ export function recordGroups(contribution, store, record) {
  */
 export function allGroups(contribution, store) {
 	const groups = contribution?.guardianAudience?.groups
-	if (!groups || !groups.collection || !groups.field) {
+	if (!hasGroupSource(groups)) {
 		return []
 	}
 	return [
@@ -799,24 +893,69 @@ export function newsForRecord(feed, record, contribution, groups) {
 	if (!record) {
 		return items
 	}
-	const schoolField = contribution?.guardianAudience?.schoolField || ''
-	const school = schoolField ? String(record[schoolField] ?? '') : ''
+	const school = schoolOf(record, contribution)
 	const id = idOf(record)
 	const groupSet = new Set(groups || [])
-	return items.filter((item) => {
-		const target = item?.target
-		if (!target || typeof target !== 'object') {
-			return true
-		}
-		if (school !== '' && String(target.schoolRef ?? '') === school) {
-			return true
-		}
-		if (Array.isArray(target.childRefs) && target.childRefs.includes(id)) {
-			return true
-		}
-		return (
-			Array.isArray(target.groupRefs)
-			&& target.groupRefs.some((group) => groupSet.has(group))
-		)
-	})
+	return items.filter((item) =>
+		reachesRecord(item?.target, { school, id, groupSet }),
+	)
+}
+
+/**
+ * @param {object} record The open record.
+ * @param {object|null} contribution The contribution.
+ * @return {string} The record's school, '' when the contribution names no field.
+ */
+function schoolOf(record, contribution) {
+	const schoolField = contribution?.guardianAudience?.schoolField || ''
+	return schoolField ? String(record[schoolField] ?? '') : ''
+}
+
+/**
+ * Whether a news item's target includes the open record: no target is
+ * everyone, else the record's school, child or one of its groups.
+ *
+ * @param {object|undefined} target The item's target.
+ * @param {{school: string, id: string, groupSet: Set<string>}} who The record's school, id and groups.
+ * @return {boolean}
+ */
+function reachesRecord(target, who) {
+	if (!target || typeof target !== 'object') {
+		return true
+	}
+	return (
+		reachesSchool(target, who.school)
+		|| reachesChild(target, who.id)
+		|| reachesGroup(target, who.groupSet)
+	)
+}
+
+/**
+ * @param {object} target The target.
+ * @param {string} school The record's school.
+ * @return {boolean} Whether the target names that school.
+ */
+function reachesSchool(target, school) {
+	return school !== '' && String(target.schoolRef ?? '') === school
+}
+
+/**
+ * @param {object} target The target.
+ * @param {string} id The record's id.
+ * @return {boolean} Whether the target names that child.
+ */
+function reachesChild(target, id) {
+	return Array.isArray(target.childRefs) && target.childRefs.includes(id)
+}
+
+/**
+ * @param {object} target The target.
+ * @param {Set<string>} groupSet The record's groups.
+ * @return {boolean} Whether the target names one of those groups.
+ */
+function reachesGroup(target, groupSet) {
+	return (
+		Array.isArray(target.groupRefs)
+		&& target.groupRefs.some((group) => groupSet.has(group))
+	)
 }

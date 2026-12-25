@@ -89,6 +89,7 @@ screenshot, and reads "off for this portal" with the switch off.
 
 - **WHEN** a `heat_click` is posted to a portal with the switch off
 - **THEN** it is refused and counted as `sensitive-off` and nothing is stored
+- @e2e exclude covered by TrafficEventValidatorTest::testHeatmapEventsFollowTheHeatmapsSwitch (phpunit)
 
 #### Scenario: A click lands on the grid and the widget draws it
 
@@ -186,10 +187,12 @@ permitted without it.
 - **WHEN** a portal requires consent and the visitor has not given it
 - **THEN** only events on the pre-consent list are accepted
 - **AND** no client id is persisted in the visitor's browser
+- @e2e exclude covered by tests/traffic-client.spec.mjs 'sends only the pre-consent events until consent is given' (node)
 
 #### Scenario: Consent is withdrawn
 - **WHEN** a visitor withdraws consent
 - **THEN** the client id is discarded and a new session is not started
+- @e2e exclude covered by tests/traffic-client.spec.mjs 'discards the client id and starts no new session after consent(false)' (node)
 
 ### Requirement: Staff can replay a masked recording (REQ-CRG-011)
 
@@ -209,3 +212,4 @@ When the browser sends Do Not Track (`navigator.doNotTrack` is `"1"`), the serve
 - **GIVEN** a measuring portal and a browser with Do Not Track switched on
 - **WHEN** the visitor opens three pages
 - **THEN** the collector receives no event from that browser and no key is written to its storage
+- @e2e exclude covered by tests/traffic-do-not-track.spec.mjs 'sends no event and writes nothing over three page opens' (node)

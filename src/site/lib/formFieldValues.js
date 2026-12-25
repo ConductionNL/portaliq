@@ -72,20 +72,39 @@ export function chosenValue(field, value, option, checked) {
 export function minimumErrors(fields, values) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		if (
-			field?.type !== 'checkboxes'
-			|| !Number.isInteger(field.minimum)
-			|| field.minimum < 2
-		) {
-			continue
-		}
-		const count = chosenList(field, (values || {})[field.id]).length
-		if (count > 0 && count < field.minimum) {
-			errors[field.id] =
-				`Kies er minstens ${field.minimum} bij ${field.label}.`
+		const message = minimumMessage(field, values || {})
+		if (message !== '') {
+			errors[field.id] = message
 		}
 	}
 	return errors
+}
+
+/**
+ * @param {object} field A declared field.
+ * @param {object} values The values per field id.
+ * @return {string} The message for a checkbox group below its minimum, else ''.
+ */
+function minimumMessage(field, values) {
+	if (!hasMinimum(field)) {
+		return ''
+	}
+	const count = chosenList(field, values[field.id]).length
+	return count > 0 && count < field.minimum
+		? `Kies er minstens ${field.minimum} bij ${field.label}.`
+		: ''
+}
+
+/**
+ * @param {object} field A declared field.
+ * @return {boolean} True for a checkbox group with a minimum of two or more.
+ */
+function hasMinimum(field) {
+	return (
+		field?.type === 'checkboxes'
+		&& Number.isInteger(field.minimum)
+		&& field.minimum >= 2
+	)
 }
 
 /**
@@ -103,13 +122,21 @@ export function dateLimit(value) {
 	if (!match) {
 		return ''
 	}
-	const [year, month, day] = match.slice(1).map(Number)
+	return isRealDate(match.slice(1).map(Number)) ? text : ''
+}
+
+/**
+ * @param {Array<number>} parts The year, the month (1 to 12) and the day of the month.
+ * @return {boolean} True when the date exists on the calendar.
+ */
+function isRealDate(parts) {
+	const [year, month, day] = parts
 	const date = new Date(Date.UTC(year, month - 1, day))
-	return date.getUTCFullYear() === year
+	return (
+		date.getUTCFullYear() === year
 		&& date.getUTCMonth() === month - 1
 		&& date.getUTCDate() === day
-		? text
-		: ''
+	)
 }
 
 /**
@@ -139,22 +166,37 @@ function readableDate(iso) {
 export function dateRangeErrors(fields, values) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		if (field?.type !== 'date') {
-			continue
-		}
-		const answer = dateLimit((values || {})[field.id])
-		if (answer === '') {
-			continue
-		}
-		const earliest = dateLimit(field.earliest)
-		const latest = dateLimit(field.latest)
-		if (earliest !== '' && answer < earliest) {
-			errors[field.id] =
-				`Kies bij ${field.label} een datum op of na ${readableDate(earliest)}.`
-		} else if (latest !== '' && answer > latest) {
-			errors[field.id] =
-				`Kies bij ${field.label} een datum op of voor ${readableDate(latest)}.`
+		const message = dateRangeMessage(field, values || {})
+		if (message !== '') {
+			errors[field.id] = message
 		}
 	}
 	return errors
+}
+
+/**
+ * @param {object} field A declared field.
+ * @param {object} values The values per field id.
+ * @return {string} The message for a date field answered out of range, else ''.
+ */
+function dateRangeMessage(field, values) {
+	const answer = field?.type === 'date' ? dateLimit(values[field.id]) : ''
+	return answer === '' ? '' : rangeMessage(field, answer)
+}
+
+/**
+ * @param {object} field A date field.
+ * @param {string} answer A whole `yyyy-mm-dd` answer.
+ * @return {string} The message when the answer is before the earliest or after the latest date, else ''.
+ */
+function rangeMessage(field, answer) {
+	const earliest = dateLimit(field.earliest)
+	const latest = dateLimit(field.latest)
+	if (earliest !== '' && answer < earliest) {
+		return `Kies bij ${field.label} een datum op of na ${readableDate(earliest)}.`
+	}
+	if (latest !== '' && answer > latest) {
+		return `Kies bij ${field.label} een datum op of voor ${readableDate(latest)}.`
+	}
+	return ''
 }

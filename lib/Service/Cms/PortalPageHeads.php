@@ -24,7 +24,11 @@ namespace OCA\Portaliq\Service\Cms;
 
 /**
  * Per page key an eyebrow and a lede, with their translations, as trimmed
- * text; anything else the portal record holds under `pageHeads` is left out.
+ * text, and the buttons beside the title (`actions`: the call to action each
+ * opens, its words and look), and the own rows that fill its title and lede
+ * (`rows`, `filledTitle`, `filledLede`), and the tabs to its sibling pages
+ * (`tabs`); anything else the portal record
+ * holds under `pageHeads` is left out.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-content-api-must-be-sufficient-without-the-built-in-renderer
  */
@@ -57,6 +61,21 @@ class PortalPageHeads {
 				$entry['translations'] = $translations;
 			}
 
+			$actions = (new PortalHeadButtons())->actions(actions: ($head['actions'] ?? []));
+			if ($actions !== []) {
+				$entry['actions'] = $actions;
+			}
+
+			$tabs = (new PortalHeadButtons())->tabs(tabs: ($head['tabs'] ?? []));
+			if ($tabs !== []) {
+				$entry['tabs'] = $tabs;
+			}
+
+			$rows = (new PortalHeadRows())->project(rows: ($head['rows'] ?? null));
+			if ($rows !== []) {
+				$entry['rows'] = $rows;
+			}
+
 			if ($entry !== []) {
 				$out[$key] = $entry;
 			}
@@ -66,11 +85,13 @@ class PortalPageHeads {
 	}//end project()
 
 	/**
-	 * A page head's words: its `eyebrow` and `lede`, trimmed, each only when set.
+	 * A page head's words: its `eyebrow` and `lede`, and the templates filled
+	 * from the visitor's own rows (`filledEyebrow`, `filledTitle`, `filledLede`), trimmed, each
+	 * only when set.
 	 *
 	 * @param array<mixed> $head The head, or one language of it.
 	 *
-	 * @return array<string, string> The words.
+	 * @return array<string, string|list<string>> The words.
 	 */
 	private function headWords(array $head): array {
 		$out = [];
@@ -81,7 +102,7 @@ class PortalPageHeads {
 			}
 		}
 
-		return $out;
+		return array_merge($out, (new PortalHeadRows())->templates(head: $head));
 	}//end headWords()
 
 	/**
@@ -89,7 +110,7 @@ class PortalPageHeads {
 	 *
 	 * @param mixed $translations The head's `translations`.
 	 *
-	 * @return array<string, array<string, string>> The words by language.
+	 * @return array<string, array<string, string|list<string>>> The words by language.
 	 */
 	private function headTranslations(mixed $translations): array {
 		if (is_array($translations) === false) {

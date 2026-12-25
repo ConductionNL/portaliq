@@ -280,7 +280,8 @@ export function rowColumn(column, row) {
 /**
  * The fields of a detail card with their labels: the app's `detail.fields`,
  * else the row's own fields minus the envelope. A label comes from a column
- * that shows the same field, else the field as words.
+ * that shows the same field and names one, else the field's config, else the
+ * field as words.
  *
  * @param {object} collection The collection.
  * @param {object} row The record.
@@ -299,7 +300,7 @@ export function detailFields(collection, row) {
 		const column = rowColumn(own, row)
 		return {
 			field,
-			label: columnLabel(column),
+			label: columnLabel({ label: config.label, ...withLabel(column) }),
 			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
@@ -309,6 +310,26 @@ export function detailFields(collection, row) {
 				: {}),
 		}
 	})
+}
+
+/**
+ * Whether a template is a string with a `{value}` place.
+ *
+ * @param {unknown} template The template.
+ * @return {boolean} True when it has one.
+ */
+function hasValuePlace(template) {
+	return typeof template === 'string' && template.includes('{value}')
+}
+
+/**
+ * Whether a value is missing: null, undefined or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it is.
+ */
+function isMissing(value) {
+	return value === null || value === undefined || value === ''
 }
 
 /**
@@ -325,23 +346,11 @@ export function detailFields(collection, row) {
  * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 export function templated(text, template, row = null) {
-	if (
-		text === ''
-		|| typeof template !== 'string'
-		|| !template.includes('{value}')
-	) {
+	if (text === '' || !hasValuePlace(template)) {
 		return text
 	}
-	const parts = template.split('{value}')
-	const filled = []
-	for (const part of parts) {
-		const words = placesFilled(part, row)
-		if (words === null) {
-			return text
-		}
-		filled.push(words)
-	}
-	return filled.join(text)
+	const filled = template.split('{value}').map((part) => placesFilled(part, row))
+	return filled.includes(null) ? text : filled.join(text)
 }
 
 /** A `{field}` place in a template, other than `{value}`. */
@@ -382,6 +391,7 @@ const FORMAT_RENDERS = Object.freeze({
 	address: 'address',
 	iban: 'iban',
 	date: 'date',
+	moment: 'moment',
 })
 
 /**
@@ -397,6 +407,24 @@ export function formatRender(config) {
 	return typeof format === 'string' && Object.hasOwn(FORMAT_RENDERS, format)
 		? FORMAT_RENDERS[format]
 		: ''
+}
+
+/**
+ * The words a collection gives a field's stored values: its field config's
+ * `valueLabels`, else those of a column that shows the field (the table
+ * reads the column's, so a list or a status of the same field reads the
+ * same words: "Ontvangen", not `new`).
+ *
+ * @param {object} collection The collection.
+ * @param {string} field The field.
+ * @return {object|undefined} The value labels.
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
+ */
+export function fieldValueLabels(collection, field) {
+	return (
+		fieldConfigOf(collection, field).valueLabels
+		|| columnsByField(collection).get(field)?.valueLabels
+	)
 }
 
 /**
@@ -486,6 +514,27 @@ function formatMoment(value, withTime, locale) {
 }
 
 /**
+ * A moment as the month it falls in, with its year ("december 2026"): the
+ * period an invoice covers (board commonground/PtInvoices, Periode).
+ *
+ * @param {string|number} value The value.
+ * @param {string} locale The language.
+ * @return {string}
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function monthOf(value, locale) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+	} catch {
+		return String(value)
+	}
+}
+
+/**
  * A value written for a person. An identifier alone reads as nothing, a date
  * as a date, a list as its readable items, and a nested object as its name or
  * else its readable parts.
@@ -498,18 +547,26 @@ function formatMoment(value, withTime, locale) {
  * @return {string}
  */
 export function readable(value, { locale, t }, depth = 0) {
-	if (value === null || value === undefined || value === '') {
+	if (isMissing(value)) {
 		return ''
 	}
 	if (typeof value !== 'object') {
 		return scalarText(value, { locale, t })
 	}
-	if (depth > 2) {
-		return ''
-	}
+	return depth > 2 ? '' : nestedText(value, { locale, t, depth })
+}
+
+/**
+ * A list or object written for a person.
+ *
+ * @param {object} value The list or object.
+ * @param {{locale: string, t: (key: string) => string, depth: number}} context The language, the translator and the depth.
+ * @return {string} The text.
+ */
+function nestedText(value, context) {
 	return Array.isArray(value)
-		? listText(value, { locale, t, depth })
-		: objectText(value, { locale, t, depth })
+		? listText(value, context)
+		: objectText(value, context)
 }
 
 /**
@@ -693,22 +750,31 @@ export function ibanGroups(value) {
  */
 export function meterOf(value) {
 	const raw = value !== null && typeof value === 'object' ? value.progress : value
-	if (raw === null || raw === undefined || raw === '') {
-		return null
-	}
-	const progress = Number(raw)
+	const progress = isMissing(raw) ? NaN : Number(raw)
 	if (!Number.isFinite(progress)) {
 		return null
 	}
-	const paused = typeof value === 'object' && value.paused === true
-	const state =
-		typeof value === 'object' && typeof value.state === 'string'
-			? value.state
-			: ''
+	const flags = meterFlags(value)
 	return {
 		progress: Math.max(0, Math.min(100, Math.round(progress))),
-		paused,
-		state,
+		paused: flags.paused,
+		state: flags.state,
+	}
+}
+
+/**
+ * The `paused` and `state` an object meter value carries.
+ *
+ * @param {unknown} value The value.
+ * @return {{paused: boolean, state: string}} The flags; a bare number carries none.
+ */
+function meterFlags(value) {
+	if (typeof value !== 'object') {
+		return { paused: false, state: '' }
+	}
+	return {
+		paused: value.paused === true,
+		state: typeof value.state === 'string' ? value.state : '',
 	}
 }
 
@@ -762,19 +828,57 @@ const TERM_UNITS = {
  * @spec openspec/changes/meter-term-words/specs/portal-contribution-contract/spec.md#requirement-a-meter-may-name-its-agreed-term
  */
 export function meterTerm(value, { locale }) {
-	if (meterOf(value) === null || typeof value !== 'object') {
+	if (!isObjectMeter(value)) {
 		return ''
 	}
-	const lang = readsEnglish(String(locale || 'nl').toLowerCase()) ? 'en' : 'nl'
+	const lang = termLanguage(locale)
 	const kind = TERM_KINDS[String(value.kind || '')]
-	const match = /^P(?:(\d+)D|T(\d+)([HM]))$/.exec(String(value.duration || ''))
-	if (!kind || !match) {
-		return ''
-	}
+	const match = durationMatch(value.duration)
+	return kind && match ? `${kind[lang]} ${termDuration(match, lang)}` : ''
+}
+
+/**
+ * Whether a value is a meter given as an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that reads as a meter.
+ */
+function isObjectMeter(value) {
+	return meterOf(value) !== null && typeof value === 'object'
+}
+
+/**
+ * The language a term is written in.
+ *
+ * @param {string} locale The language.
+ * @return {'nl'|'en'} English for an English reader, else Dutch.
+ */
+function termLanguage(locale) {
+	return readsEnglish(String(locale || 'nl').toLowerCase()) ? 'en' : 'nl'
+}
+
+/**
+ * The match of an ISO 8601 duration of one unit (P2D, PT4H, PT30M).
+ *
+ * @param {unknown} duration The duration.
+ * @return {Array<string>|null} The match, or null.
+ */
+function durationMatch(duration) {
+	return /^P(?:(\d+)D|T(\d+)([HM]))$/.exec(String(duration || ''))
+}
+
+/**
+ * The "within 2 days" words of a matched ISO 8601 duration.
+ *
+ * @param {Array<string>} match The match of the duration pattern.
+ * @param {'nl'|'en'} lang The reading language.
+ * @return {string} The words.
+ */
+function termDuration(match, lang) {
 	const count = Number(match[1] || match[2])
 	const unit = TERM_UNITS[match[1] ? 'D' : match[3]][lang]
 	const within = lang === 'en' ? 'within' : 'binnen'
-	return `${kind[lang]} ${within} ${count} ${count === 1 ? unit[0] : unit[1]}`
+	return `${within} ${count} ${count === 1 ? unit[0] : unit[1]}`
 }
 
 /** What a paused meter means, by reading language. */
@@ -803,10 +907,13 @@ export function meterPausedNote(value, { locale }) {
 }
 
 const RENDERED = {
+	recent: (value, { locale }) => recentMoment(value, { locale }),
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
+	month: (value, { locale }) => monthOf(value, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
+	moment: (value, { locale }) => wordedMoment(value, { locale }),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
 	address: (value) => addressLine(value),
 	iban: (value) => ibanGroups(value),
@@ -823,6 +930,212 @@ const RENDERED = {
 }
 
 /**
+ * A row's value for a column's `field`: its own property, or for
+ * `@self.updated` and `@self.created` that member of the record's envelope
+ * (a collection that names it in its `fields` keeps it).
+ *
+ * @param {object|null} row The row.
+ * @param {string} field The column's field.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function fieldValue(row, field) {
+	const name = String(field ?? '')
+	if (name.startsWith('@self.')) {
+		return row?.['@self']?.[name.slice('@self.'.length)]
+	}
+	return row?.[name]
+}
+
+/**
+ * A cell's value: its column's field, or with the column's `itemField` that
+ * field of each item of a list, joined ("420 licenties Gemeente, 2 TB extra
+ * opslag" from an invoice's lines, board commonground/PtInvoices).
+ *
+ * @param {object|null} row The row.
+ * @param {{field: string, itemField?: string}} column The column.
+ * @return {unknown} The value, or undefined.
+ * @spec openspec/changes/table-block-own-columns/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-draw-a-column-of-its-own
+ */
+export function columnValue(row, column) {
+	const value = fieldValue(row, column?.field)
+	if (typeof column?.itemField !== 'string' || !Array.isArray(value)) {
+		return value
+	}
+	const names = value
+		.map((item) =>
+			item && typeof item === 'object' ? item[column.itemField] : undefined,
+		)
+		.filter(
+			(name) =>
+				(typeof name === 'string' && name.trim() !== '')
+				|| typeof name === 'number',
+		)
+		.map(String)
+	return names.length > 0 ? names.join(', ') : undefined
+}
+
+/**
+ * A moment as a list reads when it was last touched (board
+ * conduction/PtTickets "Laatste update"): today or yesterday as that day's
+ * word with the time ("Vandaag 09:40", "Gisteren 16:12"), an older moment as
+ * its day and month ("8 december"), with the year when it is not this year.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+export function recentMoment(value, reading) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		return momentText(date, readingOf(reading))
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * @param {{locale?: string, now?: Date}|undefined} reading The reading as given.
+ * @return {{locale: string, now: Date}} The page language ('' without one) and the present (now without one).
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function readingOf(reading) {
+	const given = reading || {}
+	return { locale: given.locale || '', now: given.now || new Date() }
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} Today or yesterday with the time, else the day and month.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function momentText(date, reading) {
+	const days = Math.round((dayStart(reading.now) - dayStart(date)) / 86400000)
+	return days === 0 || days === 1
+		? dayWordAndTime(date, { locale: reading.locale, days })
+		: dayAndMonth(date, reading)
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, days: number}} reading The page language and how many days ago (0 or 1).
+ * @return {string} "Vandaag 09:40", "Gisteren 16:12".
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayWordAndTime(date, reading) {
+	const word = new Intl.RelativeTimeFormat(reading.locale, {
+		numeric: 'auto',
+	}).format(-reading.days, 'day')
+	const time = date.toLocaleTimeString(reading.locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	return `${word.charAt(0).toLocaleUpperCase(reading.locale) + word.slice(1)} ${time}`
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {{locale: string, now: Date}} reading The page language and the present.
+ * @return {string} "8 december", with the year when it is not this year.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayAndMonth(date, reading) {
+	const options = { day: 'numeric', month: 'long' }
+	if (date.getFullYear() !== reading.now.getFullYear()) {
+		options.year = 'numeric'
+	}
+	return date.toLocaleDateString(reading.locale, options)
+}
+
+/**
+ * A moment in words with its time, as a record's details read when it was
+ * reported (board conduction/PtTicket "Gemeld 9 december, 11:20"): the day
+ * and month, the year only when it is not this year, then the time.
+ *
+ * @param {unknown} value The moment.
+ * @param {{locale?: string, now?: Date}} [reading] The page language and the present (for tests).
+ * @return {string} The text, or the value as written when it is no moment.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function wordedMoment(value, reading) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	try {
+		const given = readingOf(reading)
+		const time = date.toLocaleTimeString(given.locale || undefined, {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
+		return `${dayAndMonth(date, given)}, ${time}`
+	} catch {
+		return String(value)
+	}
+}
+
+/**
+ * Detail fields with a block's own words over them: per field its label, its
+ * render and its words per stored value (blockLayout `fieldWords`, board
+ * conduction/PtTicket reads the app's "Ingediend 18-12-2026" as "Gemeld 9
+ * december, 11:20" and "Wacht op je reactie" as "Wacht op jou").
+ *
+ * @param {Array<object>} fields The fields as the collection words them (`detailFields`).
+ * @param {Record<string, {label?: string, render?: string, valueLabels?: object}>} words The block's words per field.
+ * @return {Array<object>} The fields.
+ * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+ */
+export function fieldsWorded(fields, words) {
+	if (!words || typeof words !== 'object') {
+		return fields
+	}
+	return fields.map((field) => {
+		const own = Object.hasOwn(words, field.field) ? words[field.field] : null
+		if (!own) {
+			return field
+		}
+		return {
+			...field,
+			...(typeof own.label === 'string' && own.label.trim() !== ''
+				? { label: own.label.trim() }
+				: {}),
+			...(own.render === 'text' || Object.hasOwn(RENDERED, String(own.render))
+				? { render: own.render }
+				: {}),
+			// The portal's words per stored value lie over the app's (board
+			// conduction/PtTicket 'Wacht op jou', not 'Wacht op je reactie').
+			...(own.valueLabels && typeof own.valueLabels === 'object'
+				? {
+						valueLabels: {
+							...(field.valueLabels || {}),
+							...own.valueLabels,
+						},
+					}
+				: {}),
+			...(typeof own.note === 'string' && own.note.trim() !== ''
+				? { note: own.note.trim() }
+				: {}),
+		}
+	})
+}
+
+/**
+ * The start of a moment's local day, in milliseconds.
+ *
+ * @param {Date} date The moment.
+ * @return {number}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+ */
+function dayStart(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+}
+
+/**
  * The text of one cell, following the column's `render`. A value the column
  * labels reads as its label, whatever the render kind.
  *
@@ -835,7 +1148,7 @@ const RENDERED = {
  * @return {string}
  */
 export function formatCell(value, render, { locale, t, valueLabels }) {
-	if (value === null || value === undefined || value === '') {
+	if (isMissing(value)) {
 		return ''
 	}
 	const label = labelled(value, valueLabels, { locale, t })

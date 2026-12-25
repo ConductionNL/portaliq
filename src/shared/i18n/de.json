@@ -4,6 +4,7 @@
 	"Log in to view your information.": "Melden Sie sich an, um Ihre Informationen zu sehen.",
 	"Log in with {provider}": "Mit {provider} anmelden",
 	"Signing in did not work. Try again or choose another way in.": "Die Anmeldung hat nicht funktioniert. Versuchen Sie es erneut oder wählen Sie einen anderen Zugang.",
+	"Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Ihr Konto hat noch keinen Zugang zu diesem Portal. Bitten Sie Ihre Kontaktperson bei {organisation} um Zugang.",
 	"No login method is configured for this organisation yet.": "Für diese Organisation ist noch keine Anmeldemethode eingerichtet.",
 	"Dev-login (test)": "Entwickler-Anmeldung (Test)",
 	"Dev-login is disabled on this environment.": "Die Entwickler-Anmeldung ist in dieser Umgebung deaktiviert.",
@@ -616,6 +617,7 @@
 	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "Dieser Link ist unbekannt oder nicht mehr gültig. Öffnen Sie den Link in der neuesten E-Mail.",
 	"Kind": "Art",
 	"Page": "Seite",
+	"Pages": "Seiten",
 	"Search this site": "Diese Website durchsuchen",
 	"Found in": "Gefunden in",
 	"Search is not available right now. Please try again later.": "Die Suche ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
@@ -629,6 +631,7 @@
 	"Approved at": "Genehmigt am",
 	"Unlisted": "Nicht gelistet",
 	"Language": "Sprache",
+	"Legal links": "Rechtliche Hinweise",
 	"Plain summary level": "Niveau der einfachen Zusammenfassung",
 	"Public URL": "Öffentliche URL",
 	"Officer URL": "URL für Mitarbeitende",
@@ -689,5 +692,7 @@
 	"Notifications": "Benachrichtigungen",
 	"Notifications, {count} new": "Benachrichtigungen, {count} neu",
 	"Help": "Hilfe",
-	"Menu of {name}": "Menü von {name}"
+	"Menu of {name}": "Menü von {name}",
+	"Support hours": "Erreichbarkeit des Supports",
+	"Support": "Support"
 }

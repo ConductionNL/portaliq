@@ -22,14 +22,12 @@ export function taskList(flow, current, furthest = current) {
 	const steps = Array.isArray(flow) ? flow : []
 	let number = 0
 	const tasks = steps.map((step, index) => {
-		const review = step && step.review === true
-		if (!review) {
-			number += 1
-		}
+		const review = step?.review === true
+		number += review ? 0 : 1
 		return {
 			index,
 			number: review ? null : number,
-			title: String((step && step.title) || ''),
+			title: String(step?.title || ''),
 			state: stateOf(index, current, reached, review),
 		}
 	})

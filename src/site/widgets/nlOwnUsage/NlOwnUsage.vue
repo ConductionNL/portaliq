@@ -19,9 +19,11 @@
 	<div class="nl-own-usage" data-testid="nl-own-usage">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="lines.length > 0">
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
+			<WidgetHeading
+				:label="label"
+				:link="link"
+				:language="language"
+				@navigate="$emit('navigate', $event)" />
 			<ul class="pq-usage">
 				<li
 					v-for="item in lines"
@@ -76,7 +78,10 @@
 <script>
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import WidgetHeading from '../WidgetHeading.vue'
+import { textLanguage } from '../../../shared/readingLanguage.js'
+import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
 import {
@@ -94,7 +99,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 export default {
 	name: 'NlOwnUsage',
 
-	components: { DataBadge, SignInPrompt },
+	components: { DataBadge, SignInPrompt, WidgetHeading },
 
 	mixins: [ownRowsMixin],
 
@@ -109,13 +114,25 @@ export default {
 		licencesField: { type: String, default: '' },
 		/** Where "Extend" leads (`client-plan-order`): a path on this site or an http(s) address. */
 		extendHref: { type: String, default: '' },
+		/** The link beside the heading: `{label, labels?, href}`, a path in the site (board commonground/PtStart "Uitbreiden"). */
+		link: { type: Object, default: null },
 	},
+
+	emits: ['navigate'],
 
 	data() {
 		return { contractRows: null }
 	},
 
 	computed: {
+		/**
+		 * @return {string} The page language the heading link is read in.
+		 * @spec openspec/changes/widget-head-link/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-widget-may-draw-a-link-beside-its-heading
+		 */
+		language() {
+			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
+		},
+
 		/**
 		 * @return {Array<object>} The storage and users lines.
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006

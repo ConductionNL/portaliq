@@ -52,25 +52,57 @@ export function addressLine(address) {
 	if (typeof address === 'string') {
 		return address.trim()
 	}
-	if (!address || typeof address !== 'object' || Array.isArray(address)) {
+	if (!isRecord(address)) {
 		return ''
 	}
-	const street = [
+	return [streetLine(address), placeLine(address), abroadCountry(address)]
+		.filter(Boolean)
+		.join(', ')
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} True for an object that is not an array.
+ */
+function isRecord(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {object} address The address.
+ * @return {string} The street, house number and addition.
+ */
+function streetLine(address) {
+	return [
 		partOf(address, ['street', 'streetName']),
 		partOf(address, ['houseNumber', 'number'])
 			+ partOf(address, ['houseNumberAddition', 'addition', 'houseLetter']),
 	]
 		.filter(Boolean)
 		.join(' ')
-	const place = [
+}
+
+/**
+ * @param {object} address The address.
+ * @return {string} The postcode and city.
+ */
+function placeLine(address) {
+	return [
 		postcodeText(partOf(address, ['postcode', 'postalCode', 'zip'])),
 		partOf(address, ['city', 'locality', 'town']),
 	]
 		.filter(Boolean)
 		.join(' ')
+}
+
+/**
+ * @param {object} address The address.
+ * @return {string} The country when it is not the Netherlands, else ''.
+ */
+function abroadCountry(address) {
 	const country = partOf(address, ['country'])
 	const abroad =
 		country !== ''
 		&& !['NL', 'NLD', 'Nederland', 'Netherlands'].includes(country)
-	return [street, place, abroad ? country : ''].filter(Boolean).join(', ')
+	return abroad ? country : ''
 }

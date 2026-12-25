@@ -34,6 +34,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 
@@ -156,6 +157,51 @@ class NextcloudSignIn {
 
 		return $issued;
 	}//end session()
+
+	/**
+	 * The portal a refused browser is sent to, or null for a caller that asks
+	 * for JSON: it keeps the JSON answer (REQ-PIS-OBJ-007).
+	 *
+	 * @param string               $accept The request's Accept header.
+	 * @param array<string, mixed> $site   The portal signed in to.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 */
+	public function forBrowser(string $accept, array $site): ?array {
+		if (str_contains($accept, 'application/json') === true) {
+			return null;
+		}
+
+		return $site;
+	}//end forBrowser()
+
+	/**
+	 * The answer to a refused session. A browser whose Nextcloud user has no
+	 * account on the portal goes to the portal's own page, whose sign-in
+	 * header says it has no access yet (client-account-invitation
+	 * REQ-PIS-OBJ-007); the fragment carries no name or reason the page
+	 * would echo. Every other refusal, and a caller that asks for JSON (no
+	 * site), keeps the JSON answer.
+	 *
+	 * @param JSONResponse              $refusal The refusal from session().
+	 * @param array<string, mixed>|null $site    The portal signed in to, or null to keep the JSON.
+	 *
+	 * @return Response
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 */
+	public function refusal(JSONResponse $refusal, ?array $site): Response {
+		if ($site === null || ($refusal->getData()['error'] ?? '') !== 'no_portal_account') {
+			return $refusal;
+		}
+
+		return new RedirectResponse(
+			$this->urlGenerator->getAbsoluteURL($this->returnTo(site: $site, returnTo: '')).'#signin=no-access',
+			Http::STATUS_FOUND
+		);
+	}//end refusal()
 
 	/**
 	 * Where a Nextcloud sign-in returns: the given address, else the portal's

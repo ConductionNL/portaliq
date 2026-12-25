@@ -28,18 +28,21 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** a field is added to the published form and the page is opened again
 - **THEN** the new field is rendered
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormBindingResolverTest::testAnEditedFormReachesThePortalWithNoPortalChange (phpunit)
 
 #### Scenario: The confirmation text is the form's
 - **GIVEN** a binding whose confirmation text is set
 - **WHEN** a citizen submits the form
 - **THEN** that text is shown on the confirmation
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormBindingResolverTest::testTheConfirmationTextIsTheFormsOwn (phpunit)
 
 #### Scenario: A binding that resolves to no form says so in the admin
 - **GIVEN** a binding naming an audience for which no form is published
 - **WHEN** an administrator opens the page in the CMS admin
 - **THEN** the admin surface states that the binding resolves to no form
 - **AND** the portal page renders a message and no fields, such as "Dit formulier is niet meer beschikbaar"
+- @e2e exclude covered by PortalFormBindingResolverTest::testABindingThatResolvesToNoFormSaysSoAndRendersNoFields (phpunit)
 
 ### Requirement: Intake can point at an externally hosted start form (REQ-PIFO-002)
 
@@ -71,17 +74,20 @@ indicate that a value was available.
 - **WHEN** that citizen opens a form with an applicant block
 - **THEN** the name and address are filled in
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalApplicantPrefillTest::testASignedInCitizenDoesNotRetypeTheirName (phpunit)
 
 #### Scenario: An anonymous visitor gets an empty block
 - **GIVEN** no portal session
 - **WHEN** the same form is opened
 - **THEN** every applicant field is empty
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'an anonymous visitor sends no bearer and gets an empty applicant block' (node)
 
 #### Scenario: Prefill never reads another identity
 - **GIVEN** a signed-in citizen and a second portal identity in the same portal
 - **WHEN** the form is rendered
 - **THEN** no claim of the second identity appears in the response
+- @e2e exclude covered by PortalApplicantPrefillTest::testPrefillNeverReadsAnotherIdentity (phpunit)
 
 ### Requirement: A submission is validated against its destination's schema before anything is stored (REQ-PIFO-004)
 
@@ -92,6 +98,7 @@ The portal SHALL send a submission to its destination through OpenRegister's sub
 - **WHEN** a citizen submits without one
 - **THEN** the postcode field carries the error and no object exists
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalFormValidatorTest::testAMissingRequiredAnswerIsAFieldError (phpunit)
 
 #### Scenario: Refusal happens before the case app is called
 - **GIVEN** a submission that fails the portal's own checks (honeypot, challenge, statements, rate limit)
@@ -121,6 +128,7 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - **WHEN** someone who is not the signed-in subject on that case asks the reference page for that number
 - **THEN** the page answers that the reference is not found
 - **AND** an earlier `AANVRAAG-` or `WOO-` reference, copied to `externalReference` by the drain, still finds the case for anyone who holds it
+- @e2e exclude covered by DestinationLookupTest::testACaseNumberAloneFindsNothing (phpunit)
 
 #### Scenario: The citizen is not held on the page
 - **GIVEN** a valid submission
@@ -159,12 +167,14 @@ binding resolves to.
 - **WHEN** a visitor starts it
 - **THEN** that form is rendered
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by PortalCatalogueReaderTest::testAnEntryCarriesTheRouteThatStartsItsForm (phpunit)
 
 #### Scenario: The catalogue is read, never kept
 - **GIVEN** an entry withdrawn from the published catalogue
 - **WHEN** the entry point is opened
 - **THEN** the entry is gone without a portal change
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
+- @e2e exclude covered by tests/intake-entry.spec.mjs 'the catalogue is read, never kept: each call asks the endpoint again' (node)
 
 ### Requirement: A Woo request form submits into the dossiq Woo case
 
@@ -219,6 +229,7 @@ The intake catalogue (`GET /portal/api/intake/catalogue`) and the address lookup
 - **WHEN** they call an intake route that reads or writes their own data, such as the family list or their saved drafts
 - **THEN** the answer is a 401
 - The form route itself answers per its binding: an anonymous form renders, and a form that asks a sign-in answers 401 (REQ-IPS-002).
+- @e2e exclude covered by PortalAuthMiddlewareTest::testTheOtherIntakeMethodsStillNeedASession (phpunit)
 
 ### Requirement: A closed destination is written as portaliq for the portal's organisation (REQ-PCD-001)
 
@@ -285,6 +296,7 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - WHEN step 2 renders
 - THEN the progress shows step 1 as done and step 2 as current with `aria-current="step"`
 - AND the heading "Stap 2 van 4: periode en documenten" has focus
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'the step helpers: a review last, skipping hidden steps, the heading, a confirmation without a missing value' (node)
 
 #### Scenario: A missing answer keeps the resident on the step
 - GIVEN step 2 with the required start date empty
@@ -307,6 +319,7 @@ When a published form declares `steps`, the site MUST show one step at a time, a
 - GIVEN step 3 whose fields are all hidden by the answers given so far
 - WHEN the resident presses "Volgende stap" on step 2, or "Vorige stap" on step 4
 - THEN step 3 is skipped in both directions
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a step whose fields are all hidden is skipped, and a refusal on send opens the step that holds it' (node)
 
 #### Scenario: A phone shows the short progress
 - GIVEN a phone-width screen
@@ -336,6 +349,7 @@ When drafts are available (`intake-conditional-questions-and-drafts`, REQ-ICQ-00
 - GIVEN a saved Woo request draft with steps 1 and 2 complete
 - WHEN the resident opens the form again
 - THEN step 3 opens
+- @e2e exclude covered by tests/site-form-drafts.spec.mjs 'a resumed draft opens on the step with the gap' (node)
 
 ### Requirement: A field's condition decides whether the resident sees it (REQ-ICQ-001)
 
@@ -446,11 +460,13 @@ The catalogue read SHALL add to each entry the fee its binding's case type decla
 - **GIVEN** an entry whose case type declares no fee
 - **WHEN** the catalogue renders
 - **THEN** the entry shows no cost line
+- @e2e exclude covered by PortalCatalogueCostsTest::testAnEntryWhoseCaseTypeDeclaresNoFeeHasNone (phpunit)
 
 #### Scenario: Conditions as a list
 - **GIVEN** a publication with `conditions` ["U woont in de gemeente", "U heeft een auto op uw naam"]
 - **WHEN** the catalogue renders
 - **THEN** both lines are listed under the entry's summary
+- @e2e exclude covered by PortalCatalogueCostsTest::testConditionsAreListedTrimmed (phpunit)
 
 ### Requirement: A public form takes a submit without a session (REQ-PFS-001)
 
@@ -465,11 +481,13 @@ The portal MUST accept a submit to a form whose portal, binding and form ask no 
 - **GIVEN** a binding whose destination names `answersAt: intakeAnswers`
 - **WHEN** the form is sent
 - **THEN** the destination receives the form's answers as one object at `intakeAnswers`, and the tracking fields stay flat
+- @e2e exclude covered by DestinationMappingTest::testAnswersAtGathersTheAnswersIntoOneObject (phpunit)
 
 #### Scenario: A form that asks a sign-in still refuses
 - **GIVEN** the Buurtfeest form, which asks a sign-in
 - **WHEN** a visitor without a session sends answers to it
 - **THEN** the answer is 401 `sign_in_required` and nothing is written
+- @e2e exclude covered by PortalIntakeControllerTest::testAFormRequiringDigidAcceptsNothingFromAnAnonymousVisitor (phpunit)
 
 ### Requirement: A binding may stamp values from the signed-in account
 
@@ -485,6 +503,7 @@ stamp nothing.
 - AND a binding with fromAccount {kvkNummer: claims.portaliq.kvkNumber}
 - WHEN the business submits the form
 - THEN the created object carries kvkNummer 90001234
+- @e2e exclude covered by AccountStampedValuesTest::testValuesLandBesideTheFixedOnes (phpunit)
 
 #### Scenario: An anonymous visitor
 
@@ -500,11 +519,13 @@ A form binding's destination MAY declare `partyField`, a property of the destina
 - **GIVEN** a binding into dossiq's case with `partyField: portalParty`
 - **WHEN** an employee of KVK 12345678 signed in with eHerkenning submits the form
 - **THEN** the case's `portalParty` is "kvk:12345678"
+- @e2e exclude covered by DestinationMappingTest::testABindingMayNameTheFieldThatHoldsTheSessionsParty (phpunit)
 
 #### Scenario: The desk employee is not the party
 - **GIVEN** the same binding, allowing staff
 - **WHEN** a desk employee submits it for a resident
 - **THEN** the case carries no `portalParty` from the employee
+- @e2e exclude covered by PortalIntakeControllerTest::testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded (phpunit)
 
 ### Requirement: A destination may keep the answers it has no place for as one summary (REQ-DAS-001)
 
@@ -515,6 +536,7 @@ A binding's destination MAY name `summaryAt`, a property of the destination. On 
 - **WHEN** Wilma reports "De omvormer geeft een foutmelding" with code "Grid fault 32" and a photo
 - **THEN** the task's installation is the one she chose, its photo is stored as a file of the task
 - **AND** its description reads "Wat is er mis?: De omvormer geeft een foutmelding" and "Foutcode op het display: Grid fault 32" on lines of their own
+- @e2e exclude covered by DestinationAnswerFitTest::testAnswersTheDestinationHasNoPlaceForBecomeOneSummary and DestinationAnswerFitTest::testAFileForAListOfFilesTravelsAsItsDataAddresses (phpunit)
 
 ### Requirement: A form in parts may show its parts as a task list beside the form (REQ-FTL-001)
 
@@ -551,17 +573,20 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a binding in status `draft` whose form misses a required property of its destination
 - **WHEN** an administrator saves it
 - **THEN** it is saved, and the preview names the finding
+- @e2e exclude covered by BindingDestinationGuardListenerTest::testADraftBindingSavesWithItsFindings (phpunit)
 
 #### Scenario: A binding to a case type missing a required field is refused
 - **GIVEN** a form that does not ask for `communicationChannel`, bound to a case type requiring it before creation
 - **WHEN** an administrator publishes the binding
 - **THEN** the publish is refused and the preview names `communicationChannel` as `required-unmapped`
+- @e2e exclude covered by BindingDestinationGuardListenerTest::testPublishingABindingWithFindingsIsRefusedAndNamesThem and PortalBindingPreviewTest::testAResolvedBindingShowsWhatStopsItBeingPublished (phpunit)
 
 #### Scenario: The destination schema changes under a published binding
 - **GIVEN** a published binding whose form writes `toelichting` into its destination schema
 - **WHEN** OpenRegister is about to save that schema without `toelichting` and asks which published forms write into it
 - **THEN** portaliq announces the binding as a form of app `portaliq`, with the mapping a submit of it sends and audience `public`
 - **AND** when OpenRegister has the form unpublished, the binding goes back to `draft` and keeps everything else
+- @e2e exclude covered by FormDestinationDependentsListenerTest::testEachPublishedBindingOfTheSchemaIsAnnounced and FormDestinationDependentsListenerTest::testABreakingSchemaChangeUnpublishesTheBinding (phpunit, needs PORTALIQ_OPENREGISTER_LIB)
 
 ### Requirement: A saved form is a draft of its destination object (REQ-PIFO-008)
 
@@ -577,6 +602,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - **GIVEN** a date field mapped to a date-time property
 - **WHEN** the resident saves a draft with a phone number in it
 - **THEN** that field shows the error and nothing is saved
+- @e2e exclude covered by DestinationDraftTest::testATypeInvalidDraftKeepsItsFindingsAndNoOwnerOrServiceIsTryAgainLater (phpunit)
 
 #### Scenario: Sending the draft makes it a received case
 - **GIVEN** a saved draft that now holds every required answer
@@ -587,6 +613,7 @@ A `portalFormBinding` SHALL store `destination { register, schema }`, and MAY na
 - GIVEN a draft last changed 31 days ago on an action without its own retention
 - WHEN the resident opens the form
 - THEN no draft is offered and the draft object is discarded
+- @e2e exclude covered by ActionDraftTest::testADraftPastItsRetentionOrWithoutAMomentIsDiscardedAndReadsAsNone (phpunit)
 
 #### Scenario: Someone else's draft stays out of reach
 - GIVEN a draft owned by `portal:sanne`
@@ -637,3 +664,4 @@ the binding's configuration; no code knows the Woo request.
 - **GIVEN** the binding translates the cards and the step buttons into English
 - **WHEN** the form opens on the English page
 - **THEN** every card, the note, both statements and "Start: your request" read in English, "And then?" still numbered
+- @e2e exclude covered by tests/form-step-zero-cards.spec.mjs 'the cards and the step buttons read in the page language, keeping numbering and tone' (node)

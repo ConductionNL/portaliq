@@ -16,7 +16,7 @@
  * @return {number|string|null} The comparable value, null when empty.
  */
 function comparable(value) {
-	if (value === undefined || value === null || value === '') {
+	if ([undefined, null, ''].includes(value)) {
 		return null
 	}
 	if (typeof value === 'number') {

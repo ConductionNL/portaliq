@@ -201,7 +201,8 @@ import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
 import { dateRows, overlineOf, rowActionLabel, switchOf } from './displays.js'
-import { mijnTranslator, statusNoteInWords } from './rows.js'
+import { statusNoteInWords } from './rows.js'
+import { mijnTranslator } from './translator.js'
 
 let counter = 0
 
@@ -509,6 +510,22 @@ export default {
 
 .pq-date-rows__head > * {
 	margin: 0;
+}
+
+.pq-date-rows__head-link {
+	font-size: var(--nldesign-website-head-link-font-size, inherit);
+	font-weight: var(--nldesign-website-head-link-font-weight, inherit);
+	text-decoration-line: var(
+		--nldesign-website-head-link-text-decoration,
+		var(
+			--_utrecht-link-state-text-decoration,
+			var(--utrecht-link-text-decoration, underline)
+		)
+	);
+}
+
+.pq-date-rows__head-link:is(:hover, :focus-visible) {
+	text-decoration-line: underline;
 }
 
 .pq-date-rows__list {

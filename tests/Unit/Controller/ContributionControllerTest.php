@@ -1829,6 +1829,33 @@ class ContributionControllerTest extends TestCase {
 	}//end testObjectNullFromReaderIs404NoOracle()
 
 	/**
+	 * A grade notice whose `visibleFrom` lies ahead is not there by its own
+	 * address either: the same 404 as an absent row. Once its moment has
+	 * passed, the same read answers it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-grade-notice-for-monday
+	 */
+	public function testANoticeBeforeItsVisibleFromMomentIsA404ByItsOwnAddress(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'cijfers', 'kind' => 'inbox', 'register' => 'learniq', 'schema' => 'grade-notice', 'scopeField' => 'subjectRef', 'visibleFromField' => 'visibleFrom', 'fields' => ['subject', 'visibleFrom']],
+			]
+		);
+
+		$future = $this->createMock(PortalObjectReader::class);
+		$future->method('readObject')->willReturn(['id' => 'n-1', 'subject' => 'Cijfer rekenen', 'visibleFrom' => '2999-01-04T08:00:00+01:00']);
+		$response = $this->controller(aggregate: $aggregate, reader: $future)->object('learniq', 'grade-notice', 'n-1');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+
+		$past = $this->createMock(PortalObjectReader::class);
+		$past->method('readObject')->willReturn(['id' => 'n-1', 'subject' => 'Cijfer rekenen', 'visibleFrom' => '2000-01-03T08:00:00+01:00']);
+		$this->assertSame(Http::STATUS_OK, $this->controller(aggregate: $aggregate, reader: $past)->object('learniq', 'grade-notice', 'n-1')->getStatus());
+	}//end testANoticeBeforeItsVisibleFromMomentIsA404ByItsOwnAddress()
+
+	/**
 	 * operate-show-per-case-type REQ-OSC-002: a case of a type the serving
 	 * portal hides answers the same 404 as a case that does not exist, and
 	 * leaves the list; a collection of another kind is untouched.
@@ -2590,6 +2617,71 @@ class ContributionControllerTest extends TestCase {
 	}//end testMarkUnreadForeignIs404AndOutsideTheManifestIs403()
 
 	/**
+	 * Archive writes only the collection's own archive field, true, on the
+	 * subject's own message; unarchive writes it false.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testArchiveWritesOnlyTheDeclaredArchiveFieldOnTheSubjectsOwnMessage(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			]
+		);
+		$received = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->exactly(2))->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				$received[] = [$register, $schema, $scopeField, $id, $data];
+				return ['id' => $id] + $data;
+			}
+		);
+
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer, params: ['register' => 'pipelinq', 'schema' => 'portalMessage']);
+		$archived   = $controller->archiveMessage('p-1');
+		$restored   = $controller->unarchiveMessage('p-1');
+
+		$this->assertSame(Http::STATUS_OK, $archived->getStatus());
+		$this->assertSame(['object' => ['id' => 'p-1', 'archivedByRecipient' => true]], $archived->getData());
+		$this->assertSame(Http::STATUS_OK, $restored->getStatus());
+		$this->assertSame(
+			[
+				['pipelinq', 'portalMessage', 'recipientRef', 'p-1', ['archivedByRecipient' => true]],
+				['pipelinq', 'portalMessage', 'recipientRef', 'p-1', ['archivedByRecipient' => false]],
+			],
+			$received
+		);
+	}//end testArchiveWritesOnlyTheDeclaredArchiveFieldOnTheSubjectsOwnMessage()
+
+	/**
+	 * A collection that names no archive field refuses with 409 and writes
+	 * nothing; another resident's message is the same 404; outside the
+	 * manifest is 403.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testArchiveRefusesACollectionWithoutAnArchiveField(): void {
+		$never = $this->createMock(PortalObjectWriter::class);
+		$never->expects($this->never())->method('updateObject');
+		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never, params: ['register' => 'portaliq', 'schema' => 'portalMessage'])->archiveMessage('m-1');
+		$this->assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
+		$this->assertSame(['error' => 'archive_not_supported'], $refused->getData());
+
+		$outside = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never, params: ['register' => 'dossiq', 'schema' => 'zaak'])->unarchiveMessage('z-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $outside->getStatus());
+
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			]
+		);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$foreign = $this->controller(aggregate: $aggregate, writer: $writer, params: ['register' => 'pipelinq', 'schema' => 'portalMessage'])->archiveMessage('not-mine');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $foreign->getStatus());
+	}//end testArchiveRefusesACollectionWithoutAnArchiveField()
+
+	/**
 	 * A foreign-owned or non-existent message id: the writer's own ownership
 	 * re-verification returns null (no write happened, identical to every
 	 * other scoped write), and the controller answers the SAME 404 — no
@@ -2918,6 +3010,63 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame([['id' => 7, 'name' => 'besluit.pdf', 'size' => 10]], $response->getData()['object']['_files']);
 
 	}//end testObjectAttachesFilesListingOnlyWhenCollectionOptsIn()
+
+	/**
+	 * A collection declaring `filesShared` lists the subject's own uploads and
+	 * the released files, each once, and never the whole folder.
+	 */
+	public function testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['register' => 'pipelinq', 'schema' => 'ticket', 'scopeField' => 'subjectRef', 'filesDownload' => true, 'filesShared' => true],
+			]
+		);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(['id' => 't-1', 'title' => 'Woo-besluiten']);
+
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->never())->method('listFiles');
+		$fileReader->method('listTaggedFiles')->with('pipelinq', 'ticket', 't-1', 'portal:from-applicant')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10]]);
+		$fileReader->method('listReleasedFiles')->with('pipelinq', 'ticket', 't-1')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10], ['id' => 9, 'name' => 'oplossing.pdf', 'size' => 20]]);
+
+		$controller = $this->controller(aggregate: $aggregate, reader: $reader, fileReader: $fileReader);
+		$response   = $controller->object('pipelinq', 'ticket', 't-1');
+
+		$this->assertSame(
+			[['id' => 7, 'name' => 'schermafbeelding-indexeren.png', 'size' => 10], ['id' => 9, 'name' => 'oplossing.pdf', 'size' => 20]],
+			$response->getData()['object']['_files']
+		);
+
+	}//end testASharedFilesCollectionListsOnlyTheSubjectsUploadsAndReleasedFiles()
+
+	/**
+	 * A collection declaring `filesShared` streams a shared file and refuses
+	 * any other file in the folder with the identical 404, before any stream.
+	 */
+	public function testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404(): void {
+		$aggregate = $this->aggregate(
+			collections: [['id' => 'c1', 'register' => 'pipelinq', 'schema' => 'ticket', 'scopeField' => 'subjectRef', 'filesDownload' => true, 'filesShared' => true]]
+		);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(['id' => 't-1', 'title' => 'Woo-besluiten']);
+
+		$stream     = $this->createMock(StreamResponse::class);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->method('listTaggedFiles')->willReturn([['id' => 7, 'name' => 'schermafbeelding-indexeren.png']]);
+		$fileReader->method('listReleasedFiles')->willReturn([]);
+		$fileReader->expects($this->once())->method('streamFile')->with('pipelinq', 'ticket', 't-1', '7')->willReturn($stream);
+
+		$controller = $this->controller(aggregate: $aggregate, reader: $reader, fileReader: $fileReader);
+
+		$this->assertSame($stream, $controller->downloadFile('pipelinq', 'ticket', 't-1', '7'));
+
+		$refused = $controller->downloadFile('pipelinq', 'ticket', 't-1', '8');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $refused->getStatus());
+		$this->assertSame(['error' => 'not_found'], $refused->getData());
+
+	}//end testASharedFilesCollectionRefusesAnInternalFileWithTheIdentical404()
 
 	public function testObjectNeverAttachesFilesListingWhenCollectionDoesNotOptIn(): void {
 		$aggregate = $this->aggregate(

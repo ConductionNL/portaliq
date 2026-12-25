@@ -16,6 +16,26 @@
 const HET = ['waterschap', 'ministerie']
 
 /**
+ * @param {string} label The portal's organisation type label.
+ * @return {string} The label trimmed and in lower case.
+ */
+function nounOf(label) {
+	return String(label || '')
+		.trim()
+		.toLowerCase()
+}
+
+/**
+ * @param {string} locale The page language.
+ * @return {boolean} Whether it is Dutch, which is the default.
+ */
+function isDutch(locale) {
+	return String(locale || 'nl')
+		.toLowerCase()
+		.startsWith('nl')
+}
+
+/**
  * The organisation's kind with its article, in the page language.
  *
  * Dutch reads the label with its article ("het waterschap"). The label is
@@ -27,14 +47,8 @@ const HET = ['waterschap', 'ministerie']
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-names-its-organisation-type-from-tooi-req-pia-003
  */
 export function organisationKind(label = '', locale = 'nl') {
-	const noun = String(label || '')
-		.trim()
-		.toLowerCase()
-	if (
-		!String(locale || 'nl')
-			.toLowerCase()
-			.startsWith('nl')
-	) {
+	const noun = nounOf(label)
+	if (!isDutch(locale)) {
 		return 'the organisation'
 	}
 	if (noun === '') {

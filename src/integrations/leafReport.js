@@ -8,6 +8,15 @@
 // apart from the mixin so the node test runner covers them.
 
 /**
+ * @param {boolean} loading Whether the read is still running.
+ * @param {string} error The read error, or ''.
+ * @return {boolean} Whether the read is running or failed, so there is nothing to say yet.
+ */
+function isUnsettled(loading, error) {
+	return loading === true || error !== ''
+}
+
+/**
  * The header for a host that draws the leaf's card: the count beside the
  * title, a note, the title-row actions and the empty state. The count and
  * the empty state wait until the read has settled and stay away after a
@@ -32,7 +41,7 @@ export function leafHeader({
 	actions = [],
 }) {
 	const header = { actions, note }
-	if (loading === true || error !== '') {
+	if (isUnsettled(loading, error)) {
 		return header
 	}
 	header.count = count
@@ -66,7 +75,7 @@ export function leafSummary({
 	rows = [],
 	actions = [],
 }) {
-	if (loading === true || error !== '') {
+	if (isUnsettled(loading, error)) {
 		return null
 	}
 	return { count, noun, rows: count > 0 ? rows : [], actions }

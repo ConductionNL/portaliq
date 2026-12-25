@@ -49,7 +49,7 @@ async function answerFor(block, read) {
  */
 export async function loadRecordAnswer(block, read) {
 	const id = block.recordId
-	if (!id || !block.collection) {
+	if (!isOpenRecord(block)) {
 		return
 	}
 	block.answer = null
@@ -58,8 +58,25 @@ export async function loadRecordAnswer(block, read) {
 	if (id !== block.recordId) {
 		return
 	}
-	block.failed = !answer || !Array.isArray(answer[read.list])
+	block.failed = !isGoodAnswer(answer, read.list)
 	block.answer = block.failed ? null : answer
+}
+
+/**
+ * @param {object} block The block.
+ * @return {boolean} Whether it has an open record and a collection.
+ */
+function isOpenRecord(block) {
+	return Boolean(block.recordId) && Boolean(block.collection)
+}
+
+/**
+ * @param {object|null} answer What the api answered.
+ * @param {string} list The list a good answer carries.
+ * @return {boolean} Whether the answer carries the list.
+ */
+function isGoodAnswer(answer, list) {
+	return Boolean(answer) && Array.isArray(answer[list])
 }
 
 /**
@@ -86,11 +103,11 @@ export function recordRevisionOf(row) {
  */
 export async function refreshRecordAnswer(block, read) {
 	const id = block.recordId
-	if (!id || !block.collection) {
+	if (!isOpenRecord(block)) {
 		return false
 	}
 	const answer = await answerFor(block, { api: read.api, id, fetch: read.fetch })
-	if (id !== block.recordId || !answer || !Array.isArray(answer[read.list])) {
+	if (id !== block.recordId || !isGoodAnswer(answer, read.list)) {
 		return false
 	}
 	block.answer = answer

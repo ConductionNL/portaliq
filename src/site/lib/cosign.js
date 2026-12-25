@@ -17,6 +17,7 @@
 //
 // @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
+import { withPagePortal } from '../../shared/pagePortal.js'
 import { COSIGN_ROUTE, isCosignRoute } from './cosignRoute.js'
 
 export { COSIGN_ROUTE, isCosignRoute }
@@ -141,6 +142,26 @@ function decodedOrEmpty(value) {
 }
 
 /**
+ * A value as text; none is ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * The kept case and kind as text.
+ *
+ * @param {{case?: string, kind?: string}|null} kept What was kept.
+ * @return {{case: string, kind: string}}
+ */
+function keptPair(kept) {
+	return { case: textOf(kept?.case), kind: textOf(kept?.kind) }
+}
+
+/**
  * The case and obligation kind kept before the DigiD round trip; both '' for
  * a link that names no case (the server answers such a link as unknown).
  *
@@ -151,10 +172,7 @@ function decodedOrEmpty(value) {
 export function recallCase(storage) {
 	try {
 		const kept = JSON.parse(storageOf(storage)?.getItem(CASE_KEY) || '{}')
-		return {
-			case: String(kept?.case || ''),
-			kind: String(kept?.kind || ''),
-		}
+		return keptPair(kept)
 	} catch {
 		return { case: '', kind: '' }
 	}
@@ -238,7 +256,8 @@ function keepCase(hash, storage) {
  * @return {object}
  */
 function caseValues(where) {
-	return where && where.case ? { case: where.case, kind: where.kind || '' } : {}
+	const named = where?.case
+	return named ? { case: named, kind: where.kind || '' } : {}
 }
 
 /**
@@ -295,8 +314,64 @@ function caller(conn, json) {
 	if (conn.token) {
 		headers.Authorization = `Bearer ${conn.token}`
 	}
+	withPagePortal(headers)
 	const call = conn.fetchImpl || ((...args) => window.fetch(...args))
 	return { call, headers }
+}
+
+/**
+ * The address of a co-sign call under the connection's base.
+ *
+ * @param {{base?: string}} conn The connection.
+ * @param {string} path The path (and query) after the base.
+ * @return {string} The address.
+ */
+function cosignUrl(conn, path) {
+	return `${String(conn.base || '').replace(/\/$/, '')}${path}`
+}
+
+/**
+ * The JSON of a response; an empty object when it is none.
+ *
+ * @param {Response} response The response.
+ * @return {Promise<object>} The parsed body.
+ */
+function jsonOrEmpty(response) {
+	return response.json().catch(() => ({}))
+}
+
+/**
+ * The query that opens a request: the code, the case and the portal.
+ *
+ * @param {{portal?: string}} conn The connection.
+ * @param {{code: string, where?: {case?: string, kind?: string}}} ask The normalised code, and the case and kind.
+ * @return {URLSearchParams} The query.
+ */
+function cosignQuery(conn, ask) {
+	const query = new URLSearchParams({ code: ask.code, ...caseValues(ask.where) })
+	if (conn.portal) {
+		query.set('portal', conn.portal)
+	}
+	return query
+}
+
+/**
+ * The body of an answer: the code, the confirmation of a signature, the case and the portal.
+ *
+ * @param {{portal?: string}} conn The connection.
+ * @param {object} answer The answer.
+ * @return {object} The body.
+ */
+function answerBody(conn, answer) {
+	const { code, action, confirmed = false, where = {} } = answer
+	const body = {
+		...(action === 'sign' ? { code, confirmed: confirmed === true } : { code }),
+		...caseValues(where),
+	}
+	if (conn.portal) {
+		body.portal = conn.portal
+	}
+	return body
 }
 
 /**
@@ -313,17 +388,13 @@ export async function openCosign(conn, code, where = {}) {
 	if (!conn.token) {
 		return { status: 'signIn', submission: null }
 	}
-	const query = new URLSearchParams({ code, ...caseValues(where) })
-	if (conn.portal) {
-		query.set('portal', conn.portal)
-	}
+	const query = cosignQuery(conn, { code, where })
 	try {
 		const { call, headers } = caller(conn, false)
-		const response = await call(
-			`${String(conn.base || '').replace(/\/$/, '')}/cosign?${query.toString()}`,
-			{ headers },
-		)
-		const parsed = await response.json().catch(() => ({}))
+		const response = await call(cosignUrl(conn, `/cosign?${query.toString()}`), {
+			headers,
+		})
+		const parsed = await jsonOrEmpty(response)
 		if (!response.ok) {
 			return { status: refusalOf(parsed), submission: null }
 		}
@@ -341,34 +412,28 @@ export async function openCosign(conn, code, where = {}) {
  * @return {Promise<{status: string, reference: string}>} `signed` or `refused`, else the refusal.
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
-export async function answerCosign(
-	conn,
-	{ code, action, confirmed = false, where = {} },
-) {
-	const body = {
-		...(action === 'sign' ? { code, confirmed: confirmed === true } : { code }),
-		...caseValues(where),
-	}
-	if (conn.portal) {
-		body.portal = conn.portal
-	}
+export async function answerCosign(conn, answer) {
+	const body = answerBody(conn, answer)
 	try {
 		const { call, headers } = caller(conn, true)
 		const response = await call(
-			`${String(conn.base || '').replace(/\/$/, '')}/cosign/${action === 'sign' ? 'sign' : 'refuse'}`,
+			cosignUrl(
+				conn,
+				`/cosign/${answer.action === 'sign' ? 'sign' : 'refuse'}`,
+			),
 			{
 				method: 'POST',
 				headers,
 				body: JSON.stringify(body),
 			},
 		)
-		const parsed = await response.json().catch(() => ({}))
+		const parsed = await jsonOrEmpty(response)
 		if (!response.ok) {
 			return { status: refusalOf(parsed), reference: '' }
 		}
 		return {
-			status: String(parsed?.state || ''),
-			reference: String(parsed?.reference || ''),
+			status: textOf(parsed?.state),
+			reference: textOf(parsed?.reference),
 		}
 	} catch {
 		return { status: 'error', reference: '' }
