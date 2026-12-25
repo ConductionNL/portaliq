@@ -315,11 +315,11 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 
 		$saved = $this->saveMerged(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			row: $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef),
-			written: $data,
-			id: $id
+			where: compact('register', 'schema', 'id'),
+			merge: [
+				'row'     => $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef),
+				'written' => $data,
+			]
 		);
 		if ($saved === null) {
 			return null;
@@ -334,36 +334,33 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 * or the store refuses the whole row (case-write-keeps-text-properties-as-text).
 	 *
 	 * @param object               $objectService The service the write goes through.
-	 * @param string               $register      The register slug.
-	 * @param string               $schema        The schema slug.
-	 * @param array<string, mixed> $row           The merged object.
-	 * @param array<string, mixed> $written       The fields the client wrote.
-	 * @param string               $id            The row id, kept so OR updates it.
+	 * @param array<string, mixed> $where         The register, schema and id the row is saved under (id kept so OR updates it).
+	 * @param array<string, mixed> $merge         The merged `row` and the `written` fields the client wrote.
 	 *
 	 * @return mixed The saved row, or null when the store refused it.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
 	 */
-	private function saveMerged(object $objectService, string $register, string $schema, array $row, array $written, string $id): mixed {
+	private function saveMerged(object $objectService, array $where, array $merge): mixed {
 		$merged = $this->textPropertiesAsText(
-			schema: $this->schemaReader?->readSchema(slug: $schema),
-			row: $row,
-			written: $written
+			schema: $this->schemaReader?->readSchema(slug: $where['schema']),
+			row: $merge['row'],
+			written: $merge['written']
 		);
 
 		try {
 			return $this->insideWriteContext(write: static fn () => $objectService->saveObject(
 				object: $merged,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
+					target: new ObjectFindTarget(register: $where['register'], schema: $where['schema']),
+					uuid: $where['id']
 				),
 				_rbac: false,
 				_multitenancy: false
 			));
 		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR update failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$this->logger->warning('Portaliq: OR update failed', ['schema' => $where['schema'], 'reason' => $e->getMessage()]);
 			$this->recordFailure(failure: $e);
 			return null;
 		}
