@@ -37,6 +37,8 @@ final class PortalDomainEntries {
 	 * @param array<string, mixed> $portal The portal row.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
 	 */
 	public function named(array $portal): array {
 		$out = [];
@@ -60,6 +62,8 @@ final class PortalDomainEntries {
 	 * @param array<string, mixed> $domain The domain entry.
 	 *
 	 * @return bool True when a re-check applies.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
 	 */
 	public function isRecheckable(array $domain): bool {
 		return ($domain['verified'] ?? false) === true && trim((string)($domain['verificationToken'] ?? '')) !== '';
