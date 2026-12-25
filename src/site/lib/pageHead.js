@@ -645,10 +645,19 @@ function hostTarget(one) {
  */
 export function headHostHref(button, rowsPerCollection) {
 	const field = String(button.hostField || '')
-	if (!HEAD_FIELD.test(field)) {
-		return ''
-	}
-	const given = firstFilled(rowsPerCollection || [], field)
+	return HEAD_FIELD.test(field)
+		? hostAddress(firstFilled(rowsPerCollection || [], field))
+		: ''
+}
+
+/**
+ * The address a row's host value opens: a bare host over https, an https
+ * address as it is, else ''.
+ *
+ * @param {string} given The row's value.
+ * @return {string} The address, or ''.
+ */
+function hostAddress(given) {
 	if (HEAD_HOST.test(given)) {
 		return `https://${given}`
 	}
@@ -664,16 +673,25 @@ export function headHostHref(button, rowsPerCollection) {
  */
 function safeHttpsAddress(given) {
 	try {
-		const url = new URL(given)
-		return url.protocol === 'https:'
-			&& url.username === ''
-			&& url.password === ''
-			&& HEAD_HOST.test(url.host)
-			? given
-			: ''
+		return isPlainHttps(new URL(given)) ? given : ''
 	} catch {
 		return ''
 	}
+}
+
+/**
+ * Whether a URL is https, names a bare host and carries no credentials.
+ *
+ * @param {URL} url The URL.
+ * @return {boolean}
+ */
+function isPlainHttps(url) {
+	return (
+		url.protocol === 'https:'
+		&& url.username === ''
+		&& url.password === ''
+		&& HEAD_HOST.test(url.host)
+	)
 }
 
 /**
@@ -858,4 +876,16 @@ export function drawableHeadButtons(listHead) {
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
 	return words !== '' && Boolean(button.action || button.route || button.href)
+}
+
+/**
+ * A page head with its host buttons resolved against the visitor's own rows.
+ *
+ * @param {{actions?: Array<object>}} head The page head.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows.
+ * @return {object} The head, its `actions` resolved.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function withHostButtons(head, rowsPerCollection) {
+	return { ...head, actions: hostHeadButtons(head.actions, rowsPerCollection) }
 }

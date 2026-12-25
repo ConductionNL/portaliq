@@ -683,7 +683,7 @@ test('a page that owns its heading titles its list with the filled title, else t
 	const area = read('src/site/components/AccountArea.vue')
 	assert.match(
 		area,
-		/listHeadOf\(\s*\{\s*\.\.\.head,\s*actions: hostHeadButtons\(\s*head\.actions,\s*this\.headRowsRead,?\s*\),?\s*\},\s*this\.headLede,\s*this\.headFilled\.title/,
+		/listHeadOf\(\s*withHostButtons\(head, this\.headRowsRead\),\s*this\.headLede,\s*this\.headFilled\.title/,
 	)
 })
 

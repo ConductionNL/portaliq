@@ -305,6 +305,7 @@ import {
 	listHeadOf,
 	pageHeadFor,
 	tabRowMenuRoute,
+	withHostButtons,
 } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
@@ -460,13 +461,7 @@ export default {
 			const head = owned ? { ...owned, eyebrow: this.headEyebrow } : null
 			return head
 				? listHeadOf(
-						{
-							...head,
-							actions: hostHeadButtons(
-								head.actions,
-								this.headRowsRead,
-							),
-						},
+						withHostButtons(head, this.headRowsRead),
 						this.headLede,
 						this.headFilled.title,
 					)
