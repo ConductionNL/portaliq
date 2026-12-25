@@ -663,7 +663,11 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	private function readScope(array $who, string $organisation): ?array {
 		$objectService = $this->actingServiceForId(id: $who['id'], organisation: $organisation);
 		$scopeValue    = $this->scopeValueIn(objectService: $objectService, who: $who + ['organisation' => $organisation]);
-		return ($scopeValue === null) ? null : [$objectService, $scopeValue];
+		if ($scopeValue === null) {
+			return null;
+		}
+
+		return [$objectService, $scopeValue];
 	}//end readScope()
 
 	/**
