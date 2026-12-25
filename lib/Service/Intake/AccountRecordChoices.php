@@ -329,7 +329,7 @@ class AccountRecordChoices {
 	 * @return array{value: string, label: string, description: string, badge?: string, badgeTone?: string}|null
 	 */
 	private function option(array $row, array $source): ?array {
-		$id = (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
+		$id = self::idOf(row: $row);
 		if ($id === '') {
 			return null;
 		}
@@ -337,15 +337,42 @@ class AccountRecordChoices {
 		$badges = new RecordChoiceBadge();
 		$state  = $badges->state(row: $row, source: $source);
 
-		$label  = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
 		$option = [
 			'value' => $id,
-			'label' => ($label !== '' ? $label : $id),
+			'label' => $this->labelOf(row: $row, source: $source),
 			'description' => $this->filledIn(template: $badges->descriptionTemplate(source: $source, state: $state), row: $row),
 		];
 
 		return $badges->withBadge(option: $option, source: $source, state: $state);
 	}//end option()
+
+	/**
+	 * A row's id, from `id`, `uuid` or `@self.id`, or '' when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string
+	 */
+	private static function idOf(array $row): string {
+		return (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
+	}//end idOf()
+
+	/**
+	 * A row's option label: the field's label template filled in, else the row's id.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $source The field's options declaration.
+	 *
+	 * @return string
+	 */
+	private function labelOf(array $row, array $source): string {
+		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
+		if ($label === '') {
+			return self::idOf(row: $row);
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * A template with each `{field}` replaced by the row's value; a date is
@@ -381,21 +408,17 @@ class AccountRecordChoices {
 	 * @return string
 	 */
 	private function filledPart(string $part, array $row): string {
-		$empty  = false;
-		$filled = (string)preg_replace_callback(
-			'/\{([A-Za-z0-9_]+)\}/',
-			function (array $found) use ($row, &$empty): string {
-				$value = $this->valueText(value: ($row[$found[1]] ?? null));
-				if ($value === '') {
-					$empty = true;
-				}
+		preg_match_all('/\{([A-Za-z0-9_]+)\}/', $part, $found);
+		$values = [];
+		foreach ($found[1] as $field) {
+			$values['{'.$field.'}'] = $this->valueText(value: ($row[$field] ?? null));
+		}
 
-				return $value;
-			},
-			$part
-		);
+		if (in_array('', $values, true) === true) {
+			return '';
+		}
 
-		return $empty === true ? '' : trim($filled);
+		return trim(strtr($part, $values));
 	}//end filledPart()
 
 	/**
