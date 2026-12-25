@@ -7,4 +7,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Render signed in at 1440 and 390 next to the board, after pipelinq#5568 merges.
+- [ ] 2.1 Render signed in at 1440 and 390 next to the board, pipelinq#5568 merged on 25 Dec 2026.
