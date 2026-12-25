@@ -121,3 +121,19 @@ portal-client-strip-cards, task 4). Board: conduction/PtStripCards.
 - WHEN she opens the folder Strippenkaarten in the 'Mappen' card
 - THEN she sees a card "14,5 uur over van 40" with the state Loopt and the term
 - AND Strippenkaarten is marked in the card
+
+### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
+
+The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own
+payment term in days after the invoice date (shillinq `myBilling.paymentTermDays`), and the
+purchase-order number and contract number of the client's newest contract (pipelinq
+`clientContracts`). A value the client's rows do not hold MUST be left out, never written in the
+site. Under it a card MUST offer to ask a question about an invoice through a ticket. Board:
+conduction/PtInvoices.
+
+#### Scenario: Fatima sees her payment term beside her invoices
+@e2e exclude render check in the conduction demo first; tests/invoice-payment-terms.spec.mjs covers the placement
+- GIVEN Fatima's organisation pays 30 days after the invoice date under contract CON-2024-031
+- WHEN she opens Documenten > Facturen
+- THEN the card 'Betaalafspraken' reads 'Termijn 30 dagen na de factuurdatum' and 'Contract CON-2024-031'
+- AND the card 'Klopt er iets niet?' opens the tickets page to ask about an invoice

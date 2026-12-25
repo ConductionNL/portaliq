@@ -29,5 +29,9 @@
   words), `/documenten/strippenkaarten` (nl, en) over shillinq `myStripCards`, and the folder in
   every 'Mappen' card (REQ-CDO-007). Unit tested in `tests/prepaid-hours.spec.mjs`; links guarded by
   `tests/mijn-conduction-site-links.spec.mjs`.
-- [ ] 11. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
+- [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
+  `myBilling`: term in days after the invoice date; purchase order and contract number from the
+  newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
+  (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
+- [ ] 12. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
   exposes the bookings collection (portal-client-strip-cards task 4).

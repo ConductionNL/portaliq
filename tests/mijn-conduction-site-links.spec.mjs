@@ -138,9 +138,14 @@ test('every Documenten folder opens a Documenten page of the site', () => {
 })
 
 test('each folder page lists exactly its own folder, in Dutch and English', () => {
-	for (const [route, app] of [
-		['/documenten/contracten', 'pipelinq'],
-		['/documenten/facturen', 'shillinq'],
+	// The contracts folder also lists the quotes waiting for a signature: a
+	// signed quote is the contract (contract-flow, 23 Dec 2026).
+	for (const [route, collections] of [
+		[
+			'/documenten/contracten',
+			['pipelinq:myQuotes', 'pipelinq:clientContracts'],
+		],
+		['/documenten/facturen', ['shillinq:salesInvoices']],
 	]) {
 		const pages = site.pages.filter((page) => page.route === route)
 		assert.deepEqual(pages.map((page) => page.locale).sort(), ['en', 'nl'])
@@ -148,10 +153,13 @@ test('each folder page lists exactly its own folder, in Dutch and English', () =
 			const lists = page.body.widgets.filter(
 				(widget) => widget.widgetKey === 'nlOwnRecordList',
 			)
-			assert.equal(lists.length, 1)
 			assert.deepEqual(
-				lists[0].props.sources.map((source) => source.app),
-				[app],
+				lists.map((list) =>
+					list.props.sources
+						.map((source) => `${source.app}:${source.collection}`)
+						.join(','),
+				),
+				collections,
 			)
 			const folders = page.body.widgets.find(
 				(widget) => widget.widgetKey === 'nlLinkList',
@@ -183,5 +191,35 @@ test('the strip cards folder shows the strip cards of shillinq, in Dutch and Eng
 			folders.props.links.find((link) => link.current === true).href,
 			'/documenten/strippenkaarten',
 		)
+	}
+})
+
+test('the account page (PtAccount) exists in Dutch and English and links to Team', () => {
+	for (const locale of ['nl', 'en']) {
+		const page = site.pages.find(
+			(candidate) =>
+				candidate.route === '/account' && candidate.locale === locale,
+		)
+		assert.ok(page, `no /account page in ${locale}`)
+		const keys = page.body.widgets.map((widget) => widget.widgetKey)
+		assert.ok(keys.includes('nlOwnAccount'), `${locale}: no own account card`)
+		assert.ok(
+			keys.includes('nlOwnNotices'),
+			`${locale}: no notification preferences`,
+		)
+		const rail = page.body.widgets.find(
+			(widget) => widget.widgetKey === 'nlLinkList',
+		)
+		const hrefs = rail.props.links.map((link) => link.href)
+		assert.ok(
+			hrefs.includes('/team'),
+			`${locale}: the side menu does not link to Team`,
+		)
+		for (const href of hrefs.filter((href) => href.startsWith('#'))) {
+			assert.ok(
+				page.body.widgets.some((widget) => `#${widget.id}` === href),
+				`${locale}: ${href} jumps to no widget on the page`,
+			)
+		}
 	}
 })
