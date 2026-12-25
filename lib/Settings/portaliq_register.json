@@ -4343,7 +4343,7 @@
                         "title": "Notes under contributed blocks",
                         "type": "array",
                         "description": "A short note the portal places under a block an app contributes to the own area, such as the offer of a maintenance contract under the installations a company looks after. `collection` names the block by its collection id, `app` optionally by the app that contributes it. A note has an optional heading, a text and at most one link to a page of the site. `translations` gives the words in another language of the site, by language code. The note shows only where its block shows. Empty shows none.",
-                        "maxItems": 12,
+                        "maxItems": 24,
                         "items": {
                             "type": "object",
                             "properties": {
