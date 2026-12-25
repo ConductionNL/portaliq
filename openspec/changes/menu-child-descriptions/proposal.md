@@ -8,7 +8,7 @@ Board conduction/PtChrome (design-system#1592) draws a line of text under each c
 - `ResidentMenuDescriptions` keeps the map in shape: only item names and in-site routes, at most 40 items, only language-code keys with a non-empty text. `PortalResidentMenu` projects it.
 - The site reads a description in the page language, then the language without its region, and never in another language. `SiteMenu` draws it as a muted line under the item's name. An item without a description draws as before.
 - mijn-conduction describes the two items of its Tickets dropdown in nl and en.
-- Register 0.252.0, portal schema 0.135.0.
+- Register 0.254.0, portal schema 0.137.0.
 
 ## Impact
 Additive. A portal without `descriptions` is unchanged.
