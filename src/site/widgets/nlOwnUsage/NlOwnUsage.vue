@@ -156,16 +156,11 @@ export default {
 				storageField: this.storageField,
 				licencesField: this.licencesField,
 			})
-			return notedLines(
-				usageLines(
-					environment,
-					contracted,
-					this.tr,
-					this.mijn?.locale || this.locale,
-				),
-				this.notes,
-				this.language,
-			)
+			const locale = this.mijn?.locale || this.locale
+			return notedLines(usageLines(environment, contracted, this.tr, locale), {
+				notes: this.notes,
+				language: this.language,
+			})
 		},
 
 		/**

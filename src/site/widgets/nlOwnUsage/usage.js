@@ -142,39 +142,78 @@ function countText(value, locale) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {object|null} The line, or null without an in-use figure.
  */
-function line({ key, title, used, contracted, text }, tr) {
-	if (used === null) {
+function line(spec, tr) {
+	if (spec.used === null) {
 		return null
 	}
-	if (contracted === null || contracted <= 0) {
-		return {
-			key,
-			title,
-			figure: tr('{used} in use', { used: text(used) }),
-			share: null,
-			percent: '',
-			warning: false,
-			words: { used: text(used) },
-		}
+	if (spec.contracted === null || spec.contracted <= 0) {
+		return bareLine(spec, tr)
 	}
-	const share = used / contracted
-	const percent = `${Math.round(share * 100)}%`
+	return contractedLine(spec, tr)
+}
+
+/**
+ * A line without a contracted figure: the number in use only (REQ-CES-011).
+ *
+ * @param {object} spec The line, as line() takes it.
+ * @param {string} spec.key The line's key.
+ * @param {string} spec.title The line's title, translated.
+ * @param {number} spec.used In use.
+ * @param {(value: number) => string} spec.text Writes a figure.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {object} The line.
+ */
+function bareLine({ key, title, used, text }, tr) {
 	return {
 		key,
 		title,
-		figure: tr('{used} of {contracted}', {
-			used: text(used),
-			contracted: text(contracted),
-		}),
+		figure: tr('{used} in use', { used: text(used) }),
+		share: null,
+		percent: '',
+		warning: false,
+		words: { used: text(used) },
+	}
+}
+
+/**
+ * A contracted line's figures in words, for its figure and its note.
+ *
+ * @param {{used: number, contracted: number, text: (value: number) => string}} spec The figures and their writer.
+ * @param {number} share In use as a share of the contract.
+ * @return {{used: string, contracted: string, left: string, percent: string}} The words.
+ */
+function figuresIn({ used, contracted, text }, share) {
+	return {
+		used: text(used),
+		contracted: text(contracted),
+		left: text(Math.max(0, contracted - used)),
+		percent: `${Math.round(share * 100)}%`,
+	}
+}
+
+/**
+ * A line against its contracted figure: the share, the percentage and the tone.
+ *
+ * @param {object} spec The line, as line() takes it.
+ * @param {string} spec.key The line's key.
+ * @param {string} spec.title The line's title, translated.
+ * @param {number} spec.used In use.
+ * @param {number} spec.contracted Contracted.
+ * @param {(value: number) => string} spec.text Writes a figure.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {object} The line.
+ */
+function contractedLine({ key, title, used, contracted, text }, tr) {
+	const share = used / contracted
+	const words = figuresIn({ used, contracted, text }, share)
+	return {
+		key,
+		title,
+		figure: tr('{used} of {contracted}', words),
 		share: Math.min(1, share),
-		percent,
+		percent: words.percent,
 		warning: share > WARNING_SHARE,
-		words: {
-			used: text(used),
-			contracted: text(contracted),
-			left: text(Math.max(0, contracted - used)),
-			percent,
-		},
+		words,
 	}
 }
 
@@ -243,110 +282,103 @@ export function extendHref(href) {
 }
 
 /**
- * An authored text in the page language: `texts[language]` before `text`.
- *
- * @param {unknown} text The text in the site's own language.
- * @param {unknown} texts The texts per language.
- * @param {string} language The page language.
- * @return {string} The text, or ''.
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is a plain object.
  */
-function textIn(text, texts, language) {
-	const own =
-		texts && typeof texts === 'object' && !Array.isArray(texts)
-			? texts[language]
-			: undefined
-	const value = typeof own === 'string' && own.trim() !== '' ? own : text
+function isPlain(value) {
+	return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} The trimmed string, or ''.
+ */
+function words(value) {
 	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**
- * The note under one line (board commonground/PtStart, "8 licenties vrij"):
- * the placement's `notes[line.key]` as `{note, notes?, warning?, warnings?}`,
- * the warning text while the line is in the warning tone, else the note. The
- * placeholders `{used}`, `{contracted}`, `{left}` and `{percent}` take the
- * line's own figures; a note naming a figure the line does not have (no
- * contract, so nothing is left) is not drawn, never with a made-up number
- * (REQ-CES-011).
+ * An authored text in the page language: `texts[language]` before `text`.
  *
- * @param {object} item The line, as usageLines gives it.
- * @param {unknown} notes The placement's notes per line key.
+ * @param {{text: unknown, texts: unknown}} authored The text and its texts per language.
  * @param {string} language The page language.
- * @return {string} The note, or ''.
- * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
+ * @return {string} The text, or ''.
  */
-export function usageNote(item, notes, language) {
-	const spec =
-		notes && typeof notes === 'object' && !Array.isArray(notes)
-			? notes[item?.key]
-			: null
-	if (!spec || typeof spec !== 'object') {
+function textIn({ text, texts }, language) {
+	const own = isPlain(texts) ? words(texts[language]) : ''
+	return own || words(text)
+}
+
+/**
+ * One line's notes in the page language: `{quiet, note, warning}` from the
+ * placement's `{note, notes?, warning?, warnings?, warns?}`.
+ *
+ * @param {unknown} spec The placement's notes of the line.
+ * @param {string} language The page language.
+ * @return {{quiet: boolean, note: string, warning: string}} The notes.
+ */
+function lineTexts(spec, language) {
+	if (!isPlain(spec)) {
+		return { quiet: false, note: '', warning: '' }
+	}
+	return {
+		quiet: spec.warns === false,
+		note: textIn({ text: spec.note, texts: spec.notes }, language),
+		warning: textIn({ text: spec.warning, texts: spec.warnings }, language),
+	}
+}
+
+/**
+ * A note with the line's figures filled in; '' when it names a figure the
+ * line does not have, never a made-up number (REQ-CES-011).
+ *
+ * @param {string} template The note.
+ * @param {object} figures The line's figures in words.
+ * @return {string} The note, or ''.
+ */
+function filled(template, figures) {
+	const names = template.match(/\{(used|contracted|left|percent)\}/g) || []
+	if (names.some((name) => figures[name.slice(1, -1)] === undefined)) {
 		return ''
 	}
-	const plain = textIn(spec.note, spec.notes, language)
-	const warning = item.warning ? textIn(spec.warning, spec.warnings, language) : ''
-	const template = warning || plain
-	const words = item.words || {}
-	let complete = true
-	const note = template.replace(
-		/\{(used|contracted|left|percent)\}/g,
-		(match, name) => {
-			if (words[name] === undefined) {
-				complete = false
-				return match
-			}
-			return words[name]
-		},
+	return names.reduce(
+		(text, name) => text.split(name).join(figures[name.slice(1, -1)]),
+		template,
 	)
-	return complete ? note : ''
 }
 
 /**
- * Whether a line's note says the warning itself, so the line draws no chip.
+ * One line with its note (board commonground/PtStart, "8 licenties vrij"):
+ * the warning text while the line is almost full, which then stands in for
+ * the chip (`warningNoted`), else the plain note. `warns: false` keeps the
+ * line out of the warning tone.
  *
- * @param {object} item The line.
- * @param {unknown} notes The placement's notes per line key.
- * @param {string} language The page language.
- * @return {boolean} Whether a warning note stands in for the chip.
+ * @param {object} line The line, as usageLines gives it.
+ * @param {{quiet: boolean, note: string, warning: string}} texts The line's notes.
+ * @return {object} The line with `note` and `warningNoted`.
  * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
  */
-export function warningNoted(item, notes, language) {
-	if (!item?.warning) {
-		return false
+export function notedLine(line, texts) {
+	const warning = line.warning && !texts.quiet
+	const figures = line.words || {}
+	const warned = warning ? filled(texts.warning, figures) : ''
+	return {
+		...line,
+		warning,
+		note: warned || filled(texts.note, figures),
+		warningNoted: warned !== '',
 	}
-	const spec =
-		notes && typeof notes === 'object' && !Array.isArray(notes)
-			? notes[item.key]
-			: null
-	return (
-		!!spec
-		&& typeof spec === 'object'
-		&& textIn(spec.warning, spec.warnings, language) !== ''
-		&& usageNote(item, notes, language) !== ''
-	)
 }
 
 /**
- * The lines with their notes: `note`, and `warningNoted` when a warning note
- * stands in for the chip. A line whose notes say `warns: false` (licences that
- * may differ every month) never takes the warning tone.
+ * The lines with their notes, from the placement's `notes` per line key.
  *
  * @param {Array<object>} lines The lines, as usageLines gives them.
- * @param {unknown} notes The placement's notes per line key.
- * @param {string} language The page language.
+ * @param {{notes: unknown, language: string}} placement The placement's notes and the page language.
  * @return {Array<object>} The lines with `note` and `warningNoted`.
  * @spec openspec/changes/usage-line-notes/specs/client-environment-status/spec.md#requirement-a-usage-line-may-carry-a-note-under-its-bar
  */
-export function notedLines(lines, notes, language) {
-	const table =
-		notes && typeof notes === 'object' && !Array.isArray(notes) ? notes : {}
-	return lines.map((line) => {
-		const spec = table[line.key]
-		const quiet = spec && typeof spec === 'object' && spec.warns === false
-		const item = quiet ? { ...line, warning: false } : line
-		return {
-			...item,
-			note: usageNote(item, notes, language),
-			warningNoted: warningNoted(item, notes, language),
-		}
-	})
+export function notedLines(lines, { notes, language }) {
+	const table = isPlain(notes) ? notes : {}
+	return lines.map((item) => notedLine(item, lineTexts(table[item.key], language)))
 }

@@ -21,8 +21,6 @@ import {
 	notedLines,
 	usageEnvironment,
 	usageLines,
-	usageNote,
-	warningNoted,
 } from '../src/site/widgets/nlOwnUsage/usage.js'
 
 function tr(key, vars = {}) {
@@ -30,6 +28,36 @@ function tr(key, vars = {}) {
 		(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
 		key,
 	)
+}
+
+/**
+ * @param {object} line A line.
+ * @param {unknown} notes The placement's notes.
+ * @param {string} language The page language.
+ * @return {object} The line with its note.
+ */
+function noted(line, notes, language) {
+	return notedLines([line], { notes, language })[0]
+}
+
+/**
+ * @param {object} line A line.
+ * @param {unknown} notes The placement's notes.
+ * @param {string} language The page language.
+ * @return {string} The line's note.
+ */
+function usageNote(line, notes, language) {
+	return noted(line, notes, language).note
+}
+
+/**
+ * @param {object} line A line.
+ * @param {unknown} notes The placement's notes.
+ * @param {string} language The page language.
+ * @return {boolean} Whether a warning note stands in for the chip.
+ */
+function warningNoted(line, notes, language) {
+	return noted(line, notes, language).warningNoted
 }
 
 const notes = {
@@ -71,7 +99,7 @@ test('board commonground/PtStart: two meters, each with its note, storage almost
 			['users', '98%', true],
 		],
 	)
-	const lines = notedLines(plain, notes, 'nl')
+	const lines = notedLines(plain, { notes, language: 'nl' })
 	assert.deepEqual(
 		lines.map((line) => [line.key, line.warning, line.warningNoted, line.note]),
 		[
@@ -91,7 +119,7 @@ test('board commonground/PtStart: two meters, each with its note, storage almost
 		'the storage warning note stands in for the "Bijna vol" chip; licences that may differ every month never warn',
 	)
 	assert.deepEqual(
-		notedLines(plain, null, 'nl').map((line) => [
+		notedLines(plain, { notes: null, language: 'nl' }).map((line) => [
 			line.warning,
 			line.note,
 			line.warningNoted,
