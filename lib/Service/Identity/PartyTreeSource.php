@@ -98,21 +98,12 @@ class PartyTreeSource {
 		}
 
 		try {
-			$tree = $this->descendants(
-				objects: $objects,
-				trees: $trees,
-				read: ['scope' => [$register, $schema], 'root' => [$identityField, $identity], 'maxDepth' => $maxDepth]
-			);
+			$read = ['scope' => [$register, $schema], 'root' => [$identityField, $identity], 'maxDepth' => $maxDepth];
+			return $this->descendants(objects: $objects, trees: $trees, read: $read);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: the party tree could not be read', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return ['nodes' => [], 'truncated' => true, 'truncatedBy' => 'unreadable'];
 		}
-
-		if (is_array($tree) === false) {
-			return null;
-		}
-
-		return $tree;
 	}//end below()
 
 	/**
@@ -120,13 +111,12 @@ class PartyTreeSource {
 	 *
 	 * @param object $objects OpenRegister's object service.
 	 * @param object $trees   OpenRegister's tree service.
-	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}, maxDepth: int} $read
-	 *     The register and schema, the identity property and the root's identity, and how deep to read.
+	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}, maxDepth: int} $read What to read and how deep.
 	 *
-	 * @return mixed OpenRegister's tree answer, or null when the root is not exactly one object.
+	 * @return array<mixed>|null OpenRegister's tree answer, or null when the root is not exactly one object or the answer is no array.
 	 */
-	private function descendants(object $objects, object $trees, array $read): mixed {
-		$rootEntity = $this->findRoot(objects: $objects, scope: $read['scope'], root: $read['root']);
+	private function descendants(object $objects, object $trees, array $read): ?array {
+		$rootEntity = $this->findRoot(objects: $objects, lookup: ['scope' => $read['scope'], 'root' => $read['root']]);
 		if ($rootEntity === null) {
 			return null;
 		}
@@ -134,20 +124,25 @@ class PartyTreeSource {
 		$queryClass = self::TREE_QUERY;
 		$query      = new $queryClass(root: $rootEntity, direction: 'descendants', depth: $read['maxDepth'], fields: [$read['root'][0]]);
 
-		return $trees->tree(query: $query, _rbac: false);
+		$answer = $trees->tree(query: $query, _rbac: false);
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		return $answer;
 	}//end descendants()
 
 	/**
 	 * Look the root up by its identity.
 	 *
-	 * @param object                      $objects OpenRegister's object service.
-	 * @param array{0: string, 1: string} $scope   The register and the schema.
-	 * @param array{0: string, 1: string} $root    The identity property and the identity of the root.
+	 * @param object $objects OpenRegister's object service.
+	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}} $lookup The register and schema, the identity field and value.
 	 *
 	 * @return object|null The root entity, or null when the lookup is not exactly one object.
 	 */
-	private function findRoot(object $objects, array $scope, array $root): ?object {
-		[$register, $schema] = $scope;
+	private function findRoot(object $objects, array $lookup): ?object {
+		[$register, $schema] = $lookup['scope'];
+		$root = $lookup['root'];
 		$objects->setRegister(register: $register);
 		$objects->setSchema(schema: $schema);
 		$rows = $objects->findAll(
