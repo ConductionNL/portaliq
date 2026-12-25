@@ -661,7 +661,7 @@ function hostAddress(given) {
 	if (HEAD_HOST.test(given)) {
 		return `https://${given}`
 	}
-	return /^https:\/\//i.test(given) ? safeHttpsAddress(given) : ''
+	return given.toLowerCase().startsWith('https://') ? safeHttpsAddress(given) : ''
 }
 
 /**
