@@ -106,6 +106,20 @@ test('mijn-conduction draws the back-up runs and the latest changes beside the e
 	assert.deepEqual(widgetsOf('Laatste wijzigingen'), [
 		['nlOwnChanges', 'stackiq', 'clientEnvironmentEvents'],
 	])
+	// The board draws the list under its heading with no line of text.
+	for (const locale of ['nl', 'en']) {
+		const changes = asideNotesFor(
+			site('mijn-conduction').blockNotes,
+			where,
+			locale,
+		).find(
+			(note) =>
+				note.title
+				=== (locale === 'nl' ? 'Laatste wijzigingen' : 'Latest changes'),
+		)
+		assert.ok(changes, 'a note with a title and a widget is kept without text')
+		assert.equal(changes.text, '')
+	}
 })
 
 test('mijn-conduction heads the environment page with its organisation', () => {
