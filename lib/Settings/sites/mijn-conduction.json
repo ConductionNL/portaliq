@@ -209,9 +209,9 @@
 				"titles": {
 					"en": "You have no messages yet"
 				},
-				"lede": "Hier zie je je gesprekken met je team bij Conduction. Een ticket houdt zijn eigen gesprek.",
+				"lede": "Hier staan straks je gesprekken met je team bij Conduction. Stel een vraag of plan iets in. Over een ticket praat je verder in het ticket zelf.",
 				"ledes": {
-					"en": "Your conversations with your team at Conduction show here. A ticket keeps its own conversation."
+					"en": "Your conversations with your team at Conduction will show here. Ask a question or plan something. You talk about a ticket in the ticket itself."
 				},
 				"iconPath": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H6L4,18V4H20",
 				"actions": [
