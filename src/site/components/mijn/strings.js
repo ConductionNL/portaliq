@@ -14,6 +14,8 @@
 
 export default {
 	nl: {
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -305,6 +307,8 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -586,6 +590,8 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -874,6 +880,8 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
