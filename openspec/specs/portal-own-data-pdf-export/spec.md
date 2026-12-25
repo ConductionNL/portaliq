@@ -18,6 +18,7 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a collection that does not declare `exportPdf`
 - **WHEN** a resident opens it
 - **THEN** no "Downloaden als pdf" button is shown, and `GET .../export.pdf` answers 404
+- @e2e exclude covered by tests/pdf-download.spec.mjs 'the button shows only for a collection that opted in, and only with an api' (node)
 
 ### Requirement: The export reads exactly what the screen reads (REQ-OPX-002)
 
@@ -27,11 +28,13 @@ A collection MAY declare `exportPdf: true`. The portal SHALL show "Downloaden al
 - **GIVEN** a budget plan that belongs to another resident
 - **WHEN** a resident requests its PDF export with their own session
 - **THEN** the portal answers 404
+- @e2e exclude covered by ContributionExportPdfTest::testForeignObjectIs404 (phpunit)
 
 #### Scenario: Low trust cannot export a substantial collection
 - **GIVEN** a collection with `minTrust` `substantial`
 - **WHEN** a resident signed in at `low` requests its export
 - **THEN** the portal answers 403 and renders nothing
+- @e2e exclude covered by ContributionExportPdfTest::testTrustBelowMinTrustIs403 (phpunit)
 
 ### Requirement: Only projected fields reach the PDF (REQ-OPX-003)
 
@@ -50,6 +53,7 @@ Portaliq SHALL render the PDF through OpenRegister's renderer and SHALL NOT carr
 - **GIVEN** an instance where OpenRegister's rows renderer is not available
 - **WHEN** the portal SPA loads the contributions
 - **THEN** no collection reports `exportPdf`, and a direct export request answers 503
+- @e2e exclude covered by ContributionExportPdfTest::testExportPdfHiddenWithoutRenderer and ContributionExportPdfTest::testMissingRendererIs503 (phpunit)
 
 ### Requirement: Every export is audited (REQ-OPX-005)
 

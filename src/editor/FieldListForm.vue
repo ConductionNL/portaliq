@@ -38,7 +38,7 @@
 				<label :for="idOf(field)">{{ labelOf(field) }}</label>
 			</template>
 			<template v-else>
-				<label :for="idOf(field)">
+				<label :id="`${idOf(field)}-label`" :for="idOf(field)">
 					{{ labelOf(field) }}
 					<span v-if="field.required" class="field-list-form__required">
 						{{ t('portaliq', '(required)') }}

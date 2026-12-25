@@ -52,24 +52,55 @@ export function gridOf(page) {
  * @return {boolean} Whether it does.
  */
 export function namesBlock(ref, block, app, pageId) {
-	if (!ref || !block || ref.app !== app || ref.page !== pageId) {
-		return false
-	}
-	if (
-		ref.type !== block.type
-		|| String(ref.collection || '') !== String(block.collection || '')
-	) {
-		return false
-	}
-	if (
-		ref.blockDisplay !== undefined
-		&& ref.blockDisplay !== String(block.display || '')
-	) {
+	if (!ref || !block) {
 		return false
 	}
 	return (
-		ref.blockTogether === undefined
-		|| Boolean(ref.blockTogether) === (block.together === true)
+		onPage(ref, app, pageId) && sameKind(ref, block) && sameDisplay(ref, block)
+	)
+}
+
+/**
+ * Whether the reference names this app and page.
+ *
+ * @param {object} ref The widget's `block`.
+ * @param {string} app The contributing app.
+ * @param {string} pageId The page id.
+ * @return {boolean}
+ */
+function onPage(ref, app, pageId) {
+	return ref.app === app && ref.page === pageId
+}
+
+/**
+ * Whether the reference's `type` and `collection` are the block's.
+ *
+ * @param {object} ref The widget's `block`.
+ * @param {object} block A block of the page.
+ * @return {boolean}
+ */
+function sameKind(ref, block) {
+	return (
+		ref.type === block.type
+		&& String(ref.collection || '') === String(block.collection || '')
+	)
+}
+
+/**
+ * Whether the reference's optional `blockDisplay` and `blockTogether` fit the block.
+ *
+ * @param {object} ref The widget's `block`.
+ * @param {object} block A block of the page.
+ * @return {boolean}
+ */
+function sameDisplay(ref, block) {
+	const displayFits =
+		ref.blockDisplay === undefined
+		|| ref.blockDisplay === String(block.display || '')
+	return (
+		displayFits
+		&& (ref.blockTogether === undefined
+			|| Boolean(ref.blockTogether) === (block.together === true))
 	)
 }
 
@@ -102,7 +133,32 @@ export function withPageGrid(page, grid, app, locale) {
 	const blocks = Array.isArray(page?.blocks) ? page.blocks : []
 	const used = new Set()
 	const placed = []
-	const widgets = [...grid.widgets]
+	const [appId, pageId] = [app, page?.id].map((value) => String(value || ''))
+	for (const widget of gridWidgets(grid)) {
+		const index = blocks.findIndex(
+			(block, i) =>
+				!used.has(i) && namesBlock(widget.props.block, block, appId, pageId),
+		)
+		if (index < 0) {
+			continue
+		}
+		used.add(index)
+		placed.push({
+			...laidOut(blocks[index], presentationEntry(widget.props), locale),
+			cell: cellOf(widget, index),
+		})
+	}
+	return { ...page, blocks: placed }
+}
+
+/**
+ * The widgets of a grid that name a block, top to bottom and left to right.
+ *
+ * @param {{widgets: Array<object>}} grid The published grid.
+ * @return {Array<object>} The widgets.
+ */
+function gridWidgets(grid) {
+	return [...grid.widgets]
 		.filter(
 			(widget) => widget && typeof widget === 'object' && widget.props?.block,
 		)
@@ -111,34 +167,23 @@ export function withPageGrid(page, grid, app, locale) {
 				(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
 				|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
 		)
-	for (const widget of widgets) {
-		const index = blocks.findIndex(
-			(block, i) =>
-				!used.has(i)
-				&& namesBlock(
-					widget.props.block,
-					block,
-					String(app || ''),
-					String(page?.id || ''),
-				),
-		)
-		if (index < 0) {
-			continue
-		}
-		used.add(index)
-		const cell = {
-			id: String(widget.id || `cell-${index}`),
-			gridX: widget.gridX,
-			gridY: widget.gridY,
-			gridWidth: widget.gridWidth,
-			gridHeight: widget.gridHeight,
-		}
-		placed.push({
-			...laidOut(blocks[index], presentationEntry(widget.props), locale),
-			cell,
-		})
+}
+
+/**
+ * The cell a widget stands in.
+ *
+ * @param {object} widget The grid widget.
+ * @param {number} index The index of its block, for an id when it has none.
+ * @return {{id: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number}} The cell.
+ */
+function cellOf(widget, index) {
+	return {
+		id: String(widget.id || `cell-${index}`),
+		gridX: widget.gridX,
+		gridY: widget.gridY,
+		gridWidth: widget.gridWidth,
+		gridHeight: widget.gridHeight,
 	}
-	return { ...page, blocks: placed }
 }
 
 /**
@@ -163,47 +208,54 @@ export function gridParts(items) {
 }
 
 /**
+ * Whether a widget names no block and is not a `mijn` widget.
+ *
+ * @param {unknown} widget The widget.
+ * @return {boolean}
+ */
+function isFreeWidget(widget) {
+	return (
+		Boolean(widget)
+		&& typeof widget === 'object'
+		&& !widget.props?.block
+		&& typeof widget.widgetKey === 'string'
+		&& !widget.widgetKey.startsWith('mijn')
+	)
+}
+
+/**
  * The parts of the grid's widgets that name no block, such as a paragraph
  * beside the cases: each in its cell, for the public renderer to mount. A
  * `mijn` widget without a block names nothing and is left out.
  *
  * @param {{widgets: Array<object>}|null} grid The published grid.
  * @return {Array<{place: string, key: string, style: object, cell: object, widget: object, items: Array}>} The parts.
- * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-on-the-grid-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 export function freeWidgetParts(grid) {
 	const widgets = Array.isArray(grid?.widgets) ? grid.widgets : []
-	return widgets
-		.filter(
-			(widget) =>
-				widget
-				&& typeof widget === 'object'
-				&& !widget.props?.block
-				&& typeof widget.widgetKey === 'string'
-				&& !widget.widgetKey.startsWith('mijn'),
-		)
-		.map((widget, n) => {
-			const id = String(widget.id || `widget-${n}`)
-			const cell = {
+	return widgets.filter(isFreeWidget).map((widget, n) => {
+		const id = String(widget.id || `widget-${n}`)
+		const cell = {
+			id,
+			gridX: widget.gridX,
+			gridY: widget.gridY,
+			gridWidth: widget.gridWidth,
+			gridHeight: widget.gridHeight,
+		}
+		return {
+			place: 'cell',
+			key: `cell-${id}`,
+			style: cellStyle(cell),
+			cell,
+			widget: {
 				id,
-				gridX: widget.gridX,
-				gridY: widget.gridY,
-				gridWidth: widget.gridWidth,
-				gridHeight: widget.gridHeight,
-			}
-			return {
-				place: 'cell',
-				key: `cell-${id}`,
-				style: cellStyle(cell),
-				cell,
-				widget: {
-					id,
-					widgetKey: widget.widgetKey,
-					props: widget.props || {},
-				},
-				items: [],
-			}
-		})
+				widgetKey: widget.widgetKey,
+				props: widget.props || {},
+			},
+			items: [],
+		}
+	})
 }
 
 /**

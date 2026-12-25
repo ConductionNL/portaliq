@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
+use DateTime;
 use DateTimeInterface;
 
 /**
@@ -70,4 +71,20 @@ final class IdentityNotice {
 			moment: $this->moment
 		);
 	}//end withPortal()
+
+	/**
+	 * The moment as a mutable DateTime: IL10N::l() reads only a mutable
+	 * \DateTime; a DateTimeImmutable would be cast to an integer and read as
+	 * 1 January 1970.
+	 *
+	 * @return DateTime
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md
+	 */
+	public function mutableMoment(): DateTime {
+		$when = new DateTime('@' . $this->moment->getTimestamp());
+		$when->setTimezone($this->moment->getTimezone());
+
+		return $when;
+	}//end mutableMoment()
 }//end class

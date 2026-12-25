@@ -14,9 +14,11 @@ compact meter in a table cell SHALL draw neither.
 - **GIVEN** an agreement `{kind: resolution, duration: P2D, progress: 55, paused: true}`
 - **WHEN** the ticket card draws it in Dutch
 - **THEN** it reads "oplossing binnen 2 dagen" over the bar, "55%, gepauzeerd" under it and "De klok staat stil zolang het op jou wacht."
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)
 
 #### Scenario: A term the portal cannot word
 
 - **GIVEN** an agreement with duration `P1DT2H`
 - **WHEN** the card draws it
 - **THEN** no term words are drawn and the bar reads as before
+- @e2e exclude covered by tests/meter-render.spec.mjs 'a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)' (node)

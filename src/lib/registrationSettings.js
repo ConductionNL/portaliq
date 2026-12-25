@@ -91,6 +91,22 @@ export function portalWithRegistration(portal, choice) {
 }
 
 /**
+ * The rows of an answer that belong to an organisation.
+ *
+ * @param {Array<object>|{results?: Array<object>}|null} data The objects answer.
+ * @param {string} organisation The portal's organisation.
+ * @return {Array<object>} The organisation's rows, none when the answer has no list.
+ */
+function rowsOfOrganisation(data, organisation) {
+	const rows = Array.isArray(data) ? data : data?.results
+	return Array.isArray(rows)
+		? rows.filter(
+				(row) => String(row?.organisation ?? '') === String(organisation),
+			)
+		: []
+}
+
+/**
  * The English source sentence for a decision the server did not take: not
  * allowed, already decided by someone else, or failed.
  *
@@ -205,13 +221,7 @@ export function createRegistrationSettings({ get, put, post, url, translate }) {
 					+ '?'
 					+ query.toString(),
 			)
-			const rows = Array.isArray(data) ? data : data?.results
-			return Array.isArray(rows)
-				? rows.filter(
-						(row) =>
-							String(row?.organisation ?? '') === String(organisation),
-					)
-				: []
+			return rowsOfOrganisation(data, organisation)
 		},
 
 		/**

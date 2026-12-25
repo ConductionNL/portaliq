@@ -48,6 +48,7 @@ unknown code SHALL get the same message.
 - **WHEN** they enter a code that opens no report
 - **THEN** the page says "We could not open a report with this code." and nothing else
 - e2e: `tests/e2e/intake-report-pages.spec.ts`
+- @e2e exclude covered by tests/report-pages.spec.mjs 'the follow-up opens with the code, says the same for a wrong code, and answers on the thread' and 'a refused filing gives no code, and a code that opens nothing reads as null' (node)
 
 ### Requirement: Report pages stay out of visitor statistics (REQ-IRP-003)
 
@@ -81,6 +82,7 @@ OpenRegister index.
 - **GIVEN** a report whose reporter left an email address
 - **WHEN** a handler opens the list and the detail
 - **THEN** no name, email address or phone number of the reporter is shown or returned
+- @e2e exclude covered by ReportListsControllerTest::testIndexListsOnlyHandledCaseTypesAndNeverTheContact and ReportControllerTest::testTheStaffReadStillCarriesNoContactDetail (phpunit)
 
 ### Requirement: Only declared groups may handle reports (REQ-IRP-005)
 
@@ -94,7 +96,7 @@ SHALL get the same 404 as for a report that does not exist.
 - **GIVEN** a signed-in Nextcloud user in neither the handler nor the custodian group
 - **WHEN** they call `GET /api/reports/{id}` for an existing report
 - **THEN** the response is 404, the same as for an unknown id
-- @e2e exclude Server-side authorization; pinned by ReportControllerTest::testNonHandlerGets404
+- @e2e exclude Server-side authorization; pinned by ReportControllerTest::testAColleagueOutsideTheGroupsCannotReadAnswerOrAskAboutAReport
 
 ### Requirement: The custodian decides a reveal on a screen of their own (REQ-IRP-006)
 
@@ -114,3 +116,4 @@ confirmation, and SHALL NOT show them anywhere else afterwards.
 - **GIVEN** an instance administrator outside the custodian group
 - **WHEN** they open "Reveal requests"
 - **THEN** the list is empty and a decide call is refused
+- @e2e exclude covered by ReportListsControllerTest::testOutsideTheGroupsNothingIsListed and ReportControllerTest::testACallerWhoIsNotTheCustodianIsRefusedAndShownNothing (phpunit)

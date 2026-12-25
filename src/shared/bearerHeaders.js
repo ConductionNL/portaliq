@@ -6,6 +6,8 @@
  * the site's small clients and the embed frame's draft client.
  */
 
+import { withPagePortal } from './pagePortal.js'
+
 /**
  * The request headers, with the bearer when there is one.
  *
@@ -23,5 +25,6 @@ export function bearerHeaders(token, json) {
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
+	withPagePortal(headers)
 	return headers
 }

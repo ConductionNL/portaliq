@@ -45,6 +45,7 @@ the same language picker as the messages page.
 - GIVEN a feed item with a labelled Arabic translation of a Dutch body
 - WHEN the news item renders
 - THEN the Arabic text shows, the notice names Dutch, and a button controls the hidden original
+- @e2e exclude covered by tests/news-item-translation.spec.mjs 'a translated news item shows the translation, the AI notice naming Dutch, and the original one button away' (node)
 
 ### Requirement: A news title is translated with its body
 
@@ -103,6 +104,7 @@ item component, with the same translation and notice.
 - GIVEN an archive with one newsletter holding a translated item and one with none for the reader
 - WHEN the News page renders
 - THEN a newsletters section shows the item with the AI notice and says the other has no items for the reader
+- @e2e exclude covered by tests/news-title-and-newsletter-translation.spec.mjs 'the newsletter archive renders its items as the News page does, with its own ids' (node)
 
 ### Requirement: A newsletter keeps its title translations next to the original
 
@@ -174,12 +176,14 @@ The portal account SHALL carry `messageLanguage`, a BCP-47 tag, empty by default
 - GIVEN an account with `messageLanguage: "ar"`
 - WHEN the holder sends `messageLanguage: ""`
 - THEN the account's `messageLanguage` MUST be empty
+- @e2e exclude covered by PortalSelfServiceUpdateDetailsTest::testAClearedLanguageIsWrittenAlone (phpunit)
 
 #### Scenario: A value that is not a language is refused
 
 - WHEN the holder sends `messageLanguage: "Arabic please"`
 - THEN the response MUST be 400
 - AND the account MUST NOT change
+- @e2e exclude covered by PortalSelfServiceUpdateDetailsTest::testAMessageLanguageThatIsNotALanguageIsRefused (phpunit); the 400 for a refused change: PortalAccountSelfControllerTest (phpunit)
 
 ### Requirement: Messages are translated through hermiq only when hermiq is there and labels its answer
 
@@ -190,12 +194,14 @@ portaliq SHALL call `OCA\Hermiq\Service\MessageTranslationEngine::translate()` o
 - GIVEN hermiq is not installed
 - WHEN a guardian with `messageLanguage: "ar"` reads a thread
 - THEN every message MUST be returned as written, without `translation`
+- @e2e exclude covered by MessageTranslationClientTest::testNoHermiqMeansNoTranslationAndNoCall and GuardianMessageTranslatorTest::testNoTranslationFromTheClientLeavesTheMessageAsWritten (phpunit)
 
 #### Scenario: An unlabelled answer is dropped
 
 - GIVEN hermiq answers `available: true` without `translatedByAi`
 - WHEN a guardian reads a thread
 - THEN no translation MUST be stored or returned
+- @e2e exclude covered by MessageTranslationClientTest::testAnUnlabelledAnswerIsDropped (phpunit)
 
 ### Requirement: The stored message keeps both texts and the provenance
 
@@ -207,12 +213,14 @@ A translated `guardianMessage` SHALL keep `body` as written and SHALL hold one `
 - WHEN a guardian with `messageLanguage: "tr"` reads a thread holding an untranslated Dutch message
 - THEN the stored message MUST keep its Dutch `body`
 - AND MUST gain a `translations` entry with `targetLanguage: "tr"`, the Turkish `text` and `sourceLanguage: "nl"`
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAnUntranslatedMessageIsTranslatedStoredAndAttached (phpunit)
 
 #### Scenario: A stored translation is reused
 
 - GIVEN a message already holds a `tr` entry
 - WHEN a guardian with `messageLanguage: "tr"` reads the thread again
 - THEN hermiq MUST NOT be called for that message
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAStoredTranslationIsReusedWithoutAskingAgain (phpunit)
 
 ### Requirement: Translation work per request is bounded and skips what needs none
 
@@ -224,12 +232,14 @@ The translator SHALL ask hermiq for at most three new translations per request, 
 - WHEN a guardian with `messageLanguage: "ar"` reads it
 - THEN hermiq MUST be called three times
 - AND two messages MUST be returned without `translation`
+- @e2e exclude covered by GuardianMessageTranslatorTest::testAtMostThreeNewTranslationsPerRequest (phpunit)
 
 #### Scenario: The reader's own message is not translated
 
 - GIVEN a thread holding a message the reader sent
 - WHEN the reader reads the thread
 - THEN hermiq MUST NOT be called for that message
+- @e2e exclude covered by GuardianMessageTranslatorTest::testTheReadersOwnMessageIsNotTranslated (phpunit)
 
 ### Requirement: The reader sees a notice that AI translated the text, with the original one step away
 
@@ -249,9 +259,11 @@ Wherever the portal shows a message carrying a `translation`, it SHALL show the 
 - WHEN the reader presses "Show the original text"
 - THEN the Dutch original MUST be shown with `lang="nl"`
 - AND the button MUST read "Hide the original text" with `aria-expanded="true"`
+- @e2e exclude covered by tests/newsletter-title-translation.spec.mjs 'a translated newsletter title shows in the reader's language with the notice and the original one click away' (node)
 
 #### Scenario: A message without a translation shows no notice
 
 - GIVEN a message without `translation`
 - WHEN it renders
 - THEN no notice MUST be shown
+- @e2e exclude covered by tests/translated-message-notice.spec.mjs 'a message without a labelled translation renders as written with no notice' (node)

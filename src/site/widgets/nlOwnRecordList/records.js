@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -70,43 +70,77 @@ export function authoredSources(sources, locale = '') {
 		return []
 	}
 	const language = textLanguage(locale, MIJN_LANGUAGES)
-	return sources
-		.filter(
-			(entry) =>
-				entry
-				&& typeof entry === 'object'
-				&& textIn(entry.app) !== ''
-				&& textIn(entry.collection) !== ''
-				&& fieldIn(entry.title) !== '',
-		)
-		.map((entry) => {
-			const link = authoredLink(entry.href)
-			const statuses = {}
-			if (entry.statuses && typeof entry.statuses === 'object') {
-				for (const [value, label] of Object.entries(entry.statuses)) {
-					const text =
-						typeof label === 'string'
-							? label.trim()
-							: textInLanguage(label, 'label', 'labels', language)
-					if (text !== '') {
-						statuses[value] = text
-					}
-				}
-			}
-			return {
-				app: textIn(entry.app),
-				collection: textIn(entry.collection),
-				folder: textInLanguage(entry, 'folder', 'folders', language),
-				title: fieldIn(entry.title),
-				prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-				meta: fieldIn(entry.meta),
-				date: fieldIn(entry.date),
-				status: fieldIn(entry.status),
-				statuses,
-				href: link ? link.href : '',
-				route: link ? link.route : '',
-			}
-		})
+	return sources.filter(isReadableSource).map((entry) => {
+		const link = authoredLink(entry.href)
+		return {
+			app: textIn(entry.app),
+			collection: textIn(entry.collection),
+			folder: textInLanguage(entry, 'folder', 'folders', language),
+			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+			...sourceFields(entry),
+			statuses: statusLabels(entry.statuses, language),
+			href: link ? link.href : '',
+			route: link ? link.route : '',
+		}
+	})
+}
+
+/**
+ * The row fields an authored source names, each '' when it names none.
+ *
+ * @param {object} entry One authored source.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ */
+function sourceFields(entry) {
+	const fields = {}
+	for (const name of ['title', 'meta', 'amount', 'date', 'until', 'status']) {
+		fields[name] = fieldIn(entry[name])
+	}
+	return fields
+}
+
+/**
+ * @param {unknown} entry One authored source.
+ * @return {boolean} Whether it names an app, a collection and a title field.
+ */
+function isReadableSource(entry) {
+	return (
+		Boolean(entry)
+		&& typeof entry === 'object'
+		&& textIn(entry.app) !== ''
+		&& textIn(entry.collection) !== ''
+		&& fieldIn(entry.title) !== ''
+	)
+}
+
+/**
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @param {string} language The page language.
+ * @return {Object<string, string>} The labels that have words, in the page language.
+ */
+function statusLabels(statuses, language) {
+	const labels = {}
+	if (!statuses || typeof statuses !== 'object') {
+		return labels
+	}
+	for (const [value, label] of Object.entries(statuses)) {
+		const text = statusText(label, language)
+		if (text !== '') {
+			labels[value] = text
+		}
+	}
+	return labels
+}
+
+/**
+ * @param {unknown} label One authored status label.
+ * @param {string} language The page language.
+ * @return {string} The words, '' when it has none.
+ */
+function statusText(label, language) {
+	return typeof label === 'string'
+		? label.trim()
+		: textInLanguage(label, 'label', 'labels', language)
 }
 
 /**
@@ -149,48 +183,316 @@ function lineOf(value) {
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
-	const rows = []
-	for (const source of Array.isArray(sources) ? sources : []) {
-		const key = `${source.app}:${source.collection}`
-		const objects = Array.isArray(store?.[key]) ? store[key] : []
-		objects.forEach((row, index) => {
-			if (!row || typeof row !== 'object') {
-				return
-			}
-			const name = lineOf(row[source.title])
-			if (name === '') {
-				return
-			}
-			const statusValue = source.status ? lineOf(row[source.status]) : ''
-			const dateValue = source.date ? row[source.date] : ''
-			rows.push({
-				key: `${key}:${rowId(row) || index}`,
-				title: source.prefix ? `${source.prefix} ${name}` : name,
-				meta: source.meta ? lineOf(row[source.meta]) : '',
-				folder: source.folder,
-				date:
-					typeof dateValue === 'string' && dateValue.trim() !== ''
-						? renderedFact(dateValue, 'date', locale)
-						: '',
-				time: timeOf(dateValue),
-				status: source.statuses[statusValue] || '',
-				href: source.href,
-				route: source.route,
-			})
-		})
-	}
-	const count = Math.trunc(Number(limit))
-	const max = count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
+	const rows = (Array.isArray(sources) ? sources : []).flatMap((source) =>
+		sourceEntries(source, store, locale),
+	)
 	return rows
-		.sort((a, b) => {
-			const left = Number.isNaN(a.time) ? -Infinity : a.time
-			const right = Number.isNaN(b.time) ? -Infinity : b.time
-			return right - left
-		})
-		.slice(0, max)
+		.sort((a, b) => timeRank(b) - timeRank(a))
+		.slice(0, rowLimit(limit))
 		.map((row) => {
 			const shown = { ...row }
 			delete shown.time
 			return shown
 		})
+}
+
+/**
+ * @param {unknown} limit The wanted number of rows.
+ * @return {number} How many rows to keep, at most MAX_ROWS.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ */
+export function rowLimit(limit) {
+	const count = Math.trunc(Number(limit))
+	return count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
+}
+
+/**
+ * @param {object} source One source.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The source's entries, each with its time.
+ */
+function sourceEntries(source, store, locale) {
+	const key = `${source.app}:${source.collection}`
+	const objects = Array.isArray(store?.[key]) ? store[key] : []
+	return objects
+		.map((row, index) => recordEntry(source, key, row, index, locale))
+		.filter((entry) => entry !== null)
+}
+
+/**
+ * @param {{time: number}} row A row.
+ * @return {number} Its time, the oldest possible when it has none.
+ */
+function timeRank(row) {
+	return Number.isNaN(row.time) ? -Infinity : row.time
+}
+
+/**
+ * @param {object} source The source the row came from.
+ * @param {string} key The source's key, `<app>:<collection>`.
+ * @param {unknown} row The stored row.
+ * @param {number} index Its place in the source.
+ * @param {string} locale The page language.
+ * @return {object|null} The table row with its time, null when it has no title.
+ */
+function recordEntry(source, key, row, index, locale) {
+	const name = row && typeof row === 'object' ? lineOf(row[source.title]) : ''
+	if (name === '') {
+		return null
+	}
+	const dateValue = dateValueOf(source, row)
+	return {
+		key: `${key}:${rowId(row) || index}`,
+		title: titleOf(source, name),
+		...rowLines(source, row, locale),
+		time: timeOf(dateValue),
+		href: source.href,
+		route: source.route,
+	}
+}
+
+/**
+ * The row's lines beside its title: note, folder, amount, date or term, and status.
+ *
+ * @param {object} source The source the row came from.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language, for the amount.
+ * @return {{meta: string, folder: string, amount: string, date: string, status: string}} The lines.
+ */
+function rowLines(source, row, locale) {
+	const end = dateText(untilValueOf(source, row), locale)
+	return {
+		meta: metaOf(source, row),
+		folder: source.folder,
+		amount: amountOf(source, row, locale),
+		date: termText(dateText(dateValueOf(source, row), locale), end),
+		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
+	}
+}
+
+/**
+ * A status label may name the row's end date as `{until}` ('Eindigt
+ * {until}'), as board conduction/PtContracts words an ending contract.
+ *
+ * @param {string} label The status label in the page language.
+ * @param {string} end The row's end date in words, '' when it has none.
+ * @return {string} The label with the end date, or without the placeholder when there is no end.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function statusWithEnd(label, end) {
+	if (!label.includes('{until}')) {
+		return label
+	}
+	return end === ''
+		? label.replace(/\s*\{until\}/g, '').trim()
+		: label.replace(/\{until\}/g, end)
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @param {string} locale The page language.
+ * @return {string} The row's amount in euros, '' when the source has no amount field or the row no amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+function amountOf(source, row, locale) {
+	const value = source.amount ? row[source.amount] : ''
+	return value === '' || value === null || value === undefined
+		? ''
+		: renderedFact(value, 'currency', locale)
+}
+
+/**
+ * Whether any row has an amount, so the table only draws that column when
+ * it says something.
+ *
+ * @param {Array<{amount: string}>} rows The rows `recordRows` made.
+ * @return {boolean} True when a row has an amount.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function hasAmounts(rows) {
+	return Array.isArray(rows) && rows.some((row) => row.amount !== '')
+}
+
+/**
+ * @param {unknown} dateValue The date field's value.
+ * @param {string} locale The page language.
+ * @return {string} The date in words, '' when there is none.
+ */
+function dateText(dateValue, locale) {
+	return typeof dateValue === 'string' && dateValue.trim() !== ''
+		? renderedFact(dateValue, 'date', locale)
+		: ''
+}
+
+/**
+ * The date cell of a row whose source names an end field: its term, start to
+ * end, as the board's contract list shows it ('1 jan 2026 – 31 dec 2026').
+ *
+ * @param {string} start The start date in words, '' when there is none.
+ * @param {string} end The end date in words, '' when there is none.
+ * @return {string} The start alone, the term, or '' when neither has words.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function termText(start, end) {
+	if (end === '') {
+		return start
+	}
+	return start === '' ? `– ${end}` : `${start} – ${end}`
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {unknown} The row's end field, '' when the source has none.
+ */
+function untilValueOf(source, row) {
+	return source.until ? row[source.until] : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {string} name The row's title text.
+ * @return {string} The title with the source's prefix in front.
+ */
+function titleOf(source, name) {
+	return source.prefix ? `${source.prefix} ${name}` : name
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {unknown} The row's date field, '' when the source has none.
+ */
+function dateValueOf(source, row) {
+	return source.date ? row[source.date] : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's meta line, '' when the source has no meta field.
+ */
+function metaOf(source, row) {
+	return source.meta ? lineOf(row[source.meta]) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's status value, '' when the source has no status field.
+ */
+function statusOf(source, row) {
+	return source.status ? lineOf(row[source.status]) : ''
+}
+
+/**
+ * How many rows the sources hold in all, before the table's limit: the
+ * number the board's line under the heading counts ('38 documenten,
+ * nieuwste eerst'). A row without a title is not counted, as it is not drawn.
+ *
+ * @param {Array<object>} sources The sources `authoredSources` kept.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @return {number} The count.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function recordCount(sources, store) {
+	return (Array.isArray(sources) ? sources : []).reduce(
+		(sum, source) => sum + sourceEntries(source, store, '').length,
+		0,
+	)
+}
+
+/**
+ * The line under the heading. A line with `{count}` in it counts the rows
+ * ('{count} documenten, nieuwste eerst'); it is left out while there is
+ * nothing to count, so an empty table never says '0 documenten'.
+ *
+ * @param {unknown} lede The authored line.
+ * @param {number} count The number of rows.
+ * @return {string} The line to show, '' for none.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function countedLede(lede, count) {
+	const text = textIn(lede)
+	if (!text.includes('{count}')) {
+		return text
+	}
+	return count > 0 ? text.split('{count}').join(String(count)) : ''
+}
+
+/**
+ * What an empty table says and offers, as the board draws an empty card: a
+ * calm sentence and, when the placement names one, an action that goes on
+ * from there (`emptyAction: {label, labels?, href}`, e.g. ask for a document
+ * through a ticket). Without an authored sentence the widget keeps its own.
+ *
+ * @param {unknown} empty The authored sentence, text or `{nl, en}`.
+ * @param {unknown} action The authored action.
+ * @param {string} [locale] The page language.
+ * @return {{text: string, action: {label: string, href: string, route: string}|null}} The empty state.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-counts-its-documents-and-an-empty-table-offers-a-way-on-req-cdo-003
+ */
+export function emptyState(empty, action, locale = '') {
+	const language = textLanguage(locale, MIJN_LANGUAGES)
+	const text =
+		empty && typeof empty === 'object'
+			? textIn(empty[language]) || textIn(empty.nl)
+			: textIn(empty)
+	return { text, action: emptyAction(action, language) }
+}
+
+/**
+ * @param {unknown} action The authored action.
+ * @param {string} language The page language.
+ * @return {{label: string, href: string, route: string}|null} The action, null without a label or a safe link.
+ */
+function emptyAction(action, language) {
+	if (!action || typeof action !== 'object') {
+		return null
+	}
+	const label = textInLanguage(action, 'label', 'labels', language)
+	const link = authoredLink(action.href)
+	return label !== '' && link
+		? { label, href: link.href, route: link.route }
+		: null
+}
+
+/**
+ * The rows whose title, note, folder or status holds every word of a search,
+ * ignoring case and accents (board conduction/PtDocuments: "Zoek in
+ * documenten" over the table). An empty search keeps them all, in order.
+ *
+ * @param {Array<{title?: string, meta?: string, folder?: string, status?: string}>} rows The table's rows.
+ * @param {unknown} query What the visitor typed.
+ * @return {Array<object>} The rows that match.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-table-may-search-its-documents-req-cdo-005
+ */
+export function rowsMatching(rows, query) {
+	const list = Array.isArray(rows) ? rows : []
+	const words = foldedText(query).split(/\s+/).filter(Boolean)
+	if (words.length === 0) {
+		return list
+	}
+	return list.filter((row) => {
+		const haystack = foldedText(
+			[row?.title, row?.meta, row?.folder, row?.status].join(' '),
+		)
+		return words.every((word) => haystack.includes(word))
+	})
+}
+
+/**
+ * A text in lower case without accents, so "Overeenkomst" is found by "overeenkomst".
+ *
+ * @param {unknown} text The text.
+ * @return {string} The folded text.
+ */
+function foldedText(text) {
+	return (typeof text === 'string' ? text : '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
 }

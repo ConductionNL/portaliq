@@ -56,24 +56,31 @@ export function runningCaseRows(rows, collection) {
  * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 export function themeCaseCollections(contributions) {
-	const out = []
-	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		for (const collection of contribution?.collections || []) {
-			if (
-				collection?.kind === 'cases'
-				&& typeof collection.theme === 'string'
-				&& collection.theme !== ''
-				&& collection.id
-			) {
-				out.push({
+	return (Array.isArray(contributions) ? contributions : []).flatMap(
+		(contribution) =>
+			(contribution?.collections || [])
+				.filter((collection) => isThemedCases(collection))
+				.map((collection) => ({
 					key: `${contribution.app || ''}:${collection.id}`,
 					slug: collection.theme,
 					collection,
-				})
-			}
-		}
-	}
-	return out
+				})),
+	)
+}
+
+/**
+ * Whether a collection is a cases collection tagged with a theme.
+ *
+ * @param {object|undefined} collection The collection.
+ * @return {boolean} True when it is.
+ */
+function isThemedCases(collection) {
+	return Boolean(
+		collection?.kind === 'cases'
+		&& typeof collection.theme === 'string'
+		&& collection.theme !== ''
+		&& collection.id,
+	)
 }
 
 /**

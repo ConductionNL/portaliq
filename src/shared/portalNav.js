@@ -69,28 +69,37 @@ export function buildNav(contributions, t, enabled = {}) {
 	if (enabled.cases === true) {
 		nav.unshift(sectionEntry('cases', t))
 	}
-	for (const special of ['tasks', 'messages', 'news']) {
-		if (enabled[special] === true) {
-			nav.push(sectionEntry(special, t))
-		}
-	}
+	nav.push(...enabledSections(['tasks', 'messages', 'news'], enabled, t))
 	// The inbox only once something else is there: on the pre-load render it
 	// would be the sole entry and lock the default page to an empty inbox.
 	if (nav.length > 0) {
 		nav.push(sectionEntry('inbox', t))
 	}
 	nav.push(...ownAreaEntries(enabled, t))
-	if (enabled.access === true) {
-		nav.push(
-			...['access', 'details', 'account'].map((special) =>
-				sectionEntry(special, t),
-			),
-		)
-	}
+	nav.push(...enabledSections(['access'], enabled, t, true))
 	// A page the login is too low for says which login reaches it, last, and
 	// never as the page the resident opens on (REQ-SCR-004).
 	nav.push(...stepUpEntries(enabled.stepUp, nav))
 	return nav
+}
+
+/**
+ * The entries of the shell sections the portal switched on.
+ *
+ * @param {string[]} specials The sections to consider, in order.
+ * @param {object} enabled What the portal switched on.
+ * @param {Function} t The translator.
+ * @param {boolean} [account] Whether `access` brings its details and account too.
+ * @return {Array<object>} The entries.
+ */
+function enabledSections(specials, enabled, t, account = false) {
+	return specials
+		.filter((special) => enabled[special] === true)
+		.flatMap((special) =>
+			(account ? ['access', 'details', 'account'] : [special]).map((name) =>
+				sectionEntry(name, t),
+			),
+		)
 }
 
 /** The shell's own sections: the English label and the icon of each. */
@@ -209,13 +218,23 @@ export function stepUpEntries(stepUp, nav = []) {
 function appLabelsOf(nav) {
 	const labels = new Map()
 	for (const entry of nav || []) {
-		const app = textOr(entry?.contribution?.app, '')
-		const label = textOr(entry?.contribution?.label, '')
-		if (app !== '' && label !== '' && !labels.has(app)) {
+		const { app, label } = appNameOf(entry)
+		if (![app, label].includes('') && !labels.has(app)) {
 			labels.set(app, label)
 		}
 	}
 	return labels
+}
+
+/**
+ * @param {object|null} entry A navigation entry.
+ * @return {{app: string, label: string}} The app it belongs to and that app's name, '' for none.
+ */
+function appNameOf(entry) {
+	return {
+		app: textOr(entry?.contribution?.app, ''),
+		label: textOr(entry?.contribution?.label, ''),
+	}
 }
 
 /**
@@ -246,7 +265,7 @@ function claimsRoute(entry, taken) {
 function stepUpEntry(item, appLabels = new Map()) {
 	const app = textOr(item?.app, '')
 	const collection = textOr(item?.collection, '')
-	if (app === '' || collection === '') {
+	if ([app, collection].includes('')) {
 		return null
 	}
 	return {
@@ -292,22 +311,30 @@ function textOr(value, fallback) {
 export function shellSections({ session, contributions, threads, news }) {
 	return {
 		tasks: contributions?.tasks?.enabled === true,
-		messages:
-			(Array.isArray(threads) && threads.length > 0)
-			|| namesContacts(contributions),
-		news: Array.isArray(news) && news.length > 0,
+		messages: hasItems(threads) || namesContacts(contributions),
+		news: hasItems(news),
 		access: Boolean(session && contributions),
 		cases: contributions?.cases?.enabled === true,
-		pages:
-			session && Array.isArray(contributions?.areaPages)
-				? contributions.areaPages
-				: [],
-		themes: Array.isArray(contributions?.themes) ? contributions.themes : [],
-		stepUp:
-			session && Array.isArray(contributions?.stepUp)
-				? contributions.stepUp
-				: [],
+		pages: session ? listOrEmpty(contributions?.areaPages) : [],
+		themes: listOrEmpty(contributions?.themes),
+		stepUp: session ? listOrEmpty(contributions?.stepUp) : [],
 	}
+}
+
+/**
+ * @param {*} value A value.
+ * @return {boolean} Whether it is a non-empty array.
+ */
+function hasItems(value) {
+	return Array.isArray(value) && value.length > 0
+}
+
+/**
+ * @param {*} value A value.
+ * @return {Array} The value when it is an array, else an empty one.
+ */
+function listOrEmpty(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**
@@ -527,15 +554,24 @@ function isRecordPage(entry) {
  */
 export function listedCollectionOf(page) {
 	const blocks = Array.isArray(page?.blocks) ? page.blocks : []
-	const listed = (types) =>
-		blocks.find(
-			(block) =>
-				types.includes(block?.type)
-				&& typeof block.collection === 'string'
-				&& block.collection !== '',
-		)
-	const block = listed(['citizenCase']) || listed(['collection', 'detail'])
+	const block =
+		listedBlock(blocks, ['citizenCase'])
+		|| listedBlock(blocks, ['collection', 'detail'])
 	return block ? block.collection : ''
+}
+
+/**
+ * @param {Array<object>} blocks A page's blocks.
+ * @param {string[]} types The block types wanted.
+ * @return {object|undefined} The first block of those types that names a collection.
+ */
+function listedBlock(blocks, types) {
+	return blocks.find(
+		(block) =>
+			types.includes(block?.type)
+			&& typeof block.collection === 'string'
+			&& block.collection !== '',
+	)
 }
 
 /**

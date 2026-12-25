@@ -1,0 +1,10 @@
+# Tasks: client account invitation
+
+- [x] 1. `portal` on the create and availability asks of `/api/accounts/for-object`; `object_account_portal` as the default. Verify: PHPUnit `ObjectAccountServiceTest`, `ObjectAccountControllerTest`.
+- [x] 2. No password in the create answer; a set-password link mailed through `IVerificationToken` (`lostpassword`) and the identity mailer's template `password-setup`, sent by `AccountInvitation` for a user who never signed in; `503 mail_not_sent` when it does not leave (the account stays for a re-send). Verify: PHPUnit `AccountInvitationTest`, `PasswordSetupLinkTest`, `PortalIdentityMailerTest`, `ObjectAccountServiceTest`, `ObjectAccountControllerTest`; mail caught in a local Nextcloud still to do.
+- [x] 3. Account state per address (`none`, `invited`, `active`) on the availability answer (`?email=`), and `POST /api/accounts/for-object/resend` behind `portal.provision`, ten an hour per clerk (`#[UserRateLimit]`), refusals `unknown_account` 404, `already_active` 400, `mail_not_sent` 503 (`ObjectAccountService::state` / `resend`). Verify: PHPUnit `ObjectAccountServiceTest`, `ObjectAccountControllerTest`.
+- [x] 4. Refusal sentences in en and nl in `l10n/source`; `npm run l10n:build`. Verify: `npm run check:l10n-js`.
+- [x] 5. The session route sends a browser without a portal account to the portal's page with `#signin=no-access`; the site's sign-in header shows the no-access sentence naming the portal (en, nl, de, fr); a caller that asks for JSON keeps `no_portal_account`. Verify: PHPUnit `SessionControllerTest`, node spec `tests/no-portal-access.spec.mjs`; a screenshot is still owed (laptop, or the next run with a stack).
+- [ ] 6. Merge order: this change first, then pipelinq `client-portal-account`. Verify: both PR bodies say so.
+
+- [x] 7. `ObjectAccountService` passes `verifiedEmail` when the object holds the address (`ObjectAccountFields::holdsAddress`), so `ClientContactLink` keeps the client claims at sign-in (REQ-PIS-OBJ-008, found end to end on 18 Dec). Verify: PHPUnit `ObjectAccountServiceTest` (held and typed address).

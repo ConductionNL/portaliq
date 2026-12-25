@@ -110,6 +110,7 @@ test.afterAll(async () => {
 
 test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 	// REQ-CSC-001 — Scenario: A parking permit with a fee
+	// @e2e portal-intake-form::a-parking-permit-with-a-fee
 	test('a parking permit whose case type declares 38.50 EUR shows "Kosten: € 38,50" under its summary', async ({
 		page,
 	}) => {

@@ -26,6 +26,25 @@ export function paramName(value, fallback) {
 }
 
 /**
+ * @param {URLSearchParams} params The address's query.
+ * @param {unknown} name The authored parameter name.
+ * @param {string} fallback The name used when none is authored.
+ * @return {string} The parameter's trimmed value, '' when absent.
+ */
+function queryValue(params, name, fallback) {
+	return (params.get(paramName(name, fallback)) || '').trim()
+}
+
+/**
+ * @param {object} block The block's props.
+ * @return {string} The app's id, '' when it is not a usable id.
+ */
+function appOf(block) {
+	const app = String(block?.app ?? '').trim()
+	return /^[a-z][a-z0-9_]{0,63}$/.test(app) ? app : ''
+}
+
+/**
  * What to ask the app, or null when the address lacks the reference, the
  * postcode or the app.
  *
@@ -36,14 +55,10 @@ export function paramName(value, fallback) {
  */
 export function lookupQuery(search, block, locale) {
 	const params = new URLSearchParams(search || '')
-	const reference = (
-		params.get(paramName(block?.referenceParam, 'reference')) || ''
-	).trim()
-	const postcode = (
-		params.get(paramName(block?.postcodeParam, 'postcode')) || ''
-	).trim()
-	const app = String(block?.app ?? '').trim()
-	if (reference === '' || postcode === '' || !/^[a-z][a-z0-9_]{0,63}$/.test(app)) {
+	const reference = queryValue(params, block?.referenceParam, 'reference')
+	const postcode = queryValue(params, block?.postcodeParam, 'postcode')
+	const app = appOf(block)
+	if (reference === '' || postcode === '' || app === '') {
 		return null
 	}
 	return {

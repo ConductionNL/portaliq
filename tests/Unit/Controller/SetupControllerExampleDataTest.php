@@ -21,6 +21,7 @@ use OCA\Portaliq\Kernel\Contracts\ExampleSiteInstallerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Portaliq\Service\ExampleSiteSetup;
 use Psr\Log\NullLogger;
 
 class SetupControllerExampleDataTest extends TestCase {
@@ -44,7 +45,7 @@ class SetupControllerExampleDataTest extends TestCase {
 		$this->sets->method('isKnown')->willReturnCallback(static fn (string $set): bool => $set === 'zuiddrecht');
 		$this->sites = $this->createMock(ExampleSiteCatalogueInterface::class);
 		$this->sites->method('ids')->willReturn(['zuiddrecht']);
-		$this->sites->method('find')->willReturnCallback(
+		$this->sites->method('byId')->willReturnCallback(
 			static fn (string $id): ?array => ($id === 'zuiddrecht' ? ['id' => 'zuiddrecht', 'name' => 'Mijn Zuiddrecht', 'description' => 'A portal.'] : null)
 		);
 		$this->siteInstaller = $this->createMock(ExampleSiteInstallerInterface::class);
@@ -69,8 +70,7 @@ class SetupControllerExampleDataTest extends TestCase {
 			logger: new NullLogger(),
 			demoDataService: $this->demo,
 			exampleSets: $this->sets,
-			sites: $this->sites,
-			siteInstaller: $this->siteInstaller,
+			sites: new ExampleSiteSetup($this->sites, $this->siteInstaller),
 		);
 	}
 

@@ -17,8 +17,10 @@ that is not a public widget MUST draw nothing.
 
 - **GIVEN** a note whose widget names `mijnCases`
 - **THEN** the note draws no widget, and without a text it is not drawn
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)
 
 #### Scenario: props that are not plain values
 
 - **GIVEN** a note widget whose props hold a list
 - **THEN** the server keeps the widget without that prop
+- @e2e exclude covered by PortalBlockNotesTest::testAnAsideNoteKeepsAPublicWidgetWithPlainProps (phpunit)

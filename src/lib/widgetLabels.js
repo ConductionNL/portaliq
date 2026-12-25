@@ -77,6 +77,7 @@ const PUBLIC_LABELS = {
 	nlOwnUsage: 'Opslag en gebruikers van je omgeving',
 	nlOwnTiles: 'Overzichtstegels',
 	nlOwnTeam: 'Team van je organisatie',
+	nlOwnPeople: 'Mensen bij je record',
 	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlOwnRecordList: 'Je documenten uit meerdere bronnen',
 	nlOwnNotices: 'Je meldingen',

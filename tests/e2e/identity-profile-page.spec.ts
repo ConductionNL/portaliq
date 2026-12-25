@@ -147,6 +147,28 @@ test.describe('identity-profile-page', () => {
 		expect(session.contactPrompt).toBe(true)
 	})
 
+	// @e2e portal-profile::a-resident-corrects-their-name
+	test('a resident corrects their name and is greeted by it', async ({
+		request,
+	}) => {
+		const token = await resident(request, 'old@example.nl')
+		const headers = { Authorization: `Bearer ${token}` }
+		const changed = await request.patch(`${API_BASE}/identity/details`, {
+			headers,
+			data: { displayName: 'Jan Jansen' },
+		})
+		expect(changed.ok()).toBeTruthy()
+
+		const details = await (
+			await request.get(`${API_BASE}/identity/details`, { headers })
+		).json()
+		expect(details.displayName).toBe('Jan Jansen')
+		const session = await (
+			await request.get(`${API_BASE}/session`, { headers })
+		).json()
+		expect(JSON.stringify(session)).toContain('Jan Jansen')
+	})
+
 	// @e2e portal-profile::a-resident-removes-their-account
 	test('a removed account reads as gone', async ({ request }) => {
 		const token = await resident(request, 'old@example.nl')

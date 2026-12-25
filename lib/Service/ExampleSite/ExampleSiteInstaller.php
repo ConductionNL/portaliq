@@ -56,6 +56,20 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	];
 
 	/**
+	 * Writes a reloaded declaration over unchanged objects and keeps the fingerprints.
+	 *
+	 * @var ExampleSiteReloader
+	 */
+	private readonly ExampleSiteReloader $reloader;
+
+	/**
+	 * What a reload does with the portal object itself.
+	 *
+	 * @var ExampleSitePortalReloader
+	 */
+	private readonly ExampleSitePortalReloader $portalReloader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSiteStore    $store  Writes rows.
@@ -67,6 +81,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	public function __construct(
 		private readonly ExampleSiteStore $store,
@@ -77,20 +93,29 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly PortalNameSetting $name,
 		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
+		$fingerprint          = new ExampleSiteFingerprint();
+		$this->reloader       = new ExampleSiteReloader(store: $store, fingerprint: $fingerprint);
+		$this->portalReloader = new ExampleSitePortalReloader(store: $store, fingerprint: $fingerprint);
 	}//end __construct()
 
 	/**
 	 * Write what the declaration holds and the instance lacks, then prove it.
 	 *
-	 * @param array<string, mixed> $site A declaration from ExampleSiteCatalogue.
+	 * With a reload mode, objects that still hold what the install last wrote
+	 * take their new declaration and the report names what was `replaced`,
+	 * kept as `edited` by staff and kept as `unrecorded` (see ExampleSiteReloader).
+	 *
+	 * @param array<string, mixed>       $site A declaration from ExampleSiteCatalogue.
+	 * @param ExampleSiteReloadMode|null $mode Reload over the installed site; null only adds what is missing.
 	 *
 	 * @return array<string, mixed> `site`, `portal`, `available`, `themeOffered`,
 	 *                              `types` (per schema: declared, created, kept,
-	 *                              arrived), `missing`, `lost` and `ok`.
+	 *                              arrived), `missing`, `lost`, `ok` and
+	 *                              `refusal` (OpenRegister's first reason, '' when none).
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function install(array $site): array {
+	public function install(array $site, ?ExampleSiteReloadMode $mode=null): array {
 		$report = $this->opening(site: $site);
 		if ($report['available'] === false) {
 			return $report;
@@ -103,7 +128,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			$site = $this->binding->bound(site: $site);
 		}
 
-		$run = new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site']));
+		$run = $this->reloader->begin(run: new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site'])), mode: $mode);
 
 		$report['types']['portal'] = $this->installPortal(run: $run);
 		$this->name->fillFrom(portal: $run->site['portal']);
@@ -116,7 +141,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		$this->record->write(site: $report['site'], record: $run->record);
 
-		return $this->proven(report: $report, run: $run);
+		return $this->proven(report: $this->reloader->reported(report: $report, run: $run), run: $run);
 	}//end install()
 
 	/**
@@ -138,6 +163,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 			'missing'      => [],
 			'lost'         => [],
 			'ok'           => false,
+			'refusal'      => '',
 		];
 	}//end opening()
 
@@ -161,7 +187,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$counts = ['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 0];
 		$stored = $this->rows->portal(slug: $run->slug);
 		if ($stored !== null) {
-			$this->completePortal(run: $run, stored: $stored);
+			$this->portalReloader->existing(run: $run, stored: $stored);
 			return $counts;
 		}
 
@@ -169,43 +195,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$counts['kept'] = 0;
 		if ($id !== null) {
 			$counts['created'] = 1;
-			$run->record['portal']    = $id;
-			$run->created['portal'][] = $run->slug;
+			$this->portalReloader->created(run: $run, id: $id);
 		}
 
 		return $counts;
 	}//end installPortal()
 
-	/**
-	 * Add the declared portal keys the stored portal lacks, when this site installed it.
-	 *
-	 * @param ExampleSiteInstallRun $run    The run.
-	 * @param array<string, mixed>  $stored The stored portal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
-	 */
-	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
-		$id = $this->store->idOf(row: $stored);
-		$recorded = (string) ($run->record['portal'] ?? '');
-		if ($id === '' || $recorded !== $id) {
-			return;
-		}
-
-		$missing = [];
-		foreach ($run->site['portal'] as $key => $value) {
-			if (array_key_exists($key, $stored) === false || $stored[$key] === null) {
-				$missing[$key] = $value;
-			}
-		}
-
-		if ($missing === []) {
-			return;
-		}
-
-		$this->store->update(schema: 'portal', id: $id, row: array_merge($stored, $missing));
-	}//end completePortal()
 
 	/**
 	 * Create the objects of one list that the instance lacks.
@@ -214,6 +209,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSiteInstallRun $run  The run; what is created is kept on it.
 	 *
 	 * @return array{declared: int, created: int, kept: int, arrived: int} The counts.
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
 	 */
 	private function installList(string $list, ExampleSiteInstallRun $run): array {
 		$schema   = self::SCHEMAS[$list];
@@ -222,18 +219,16 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$locale   = $this->firstLocale(site: $run->site);
 		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug, defaultLocale: $locale);
 		foreach ($objects as $object) {
-			$key = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
-			if (isset($existing[$key]) === true) {
-				$counts['kept']++;
+			$key   = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
+			$entry = ['schema' => $schema, 'key' => $key, 'stored' => ($existing[$key] ?? null)];
+			$entry['data'] = $this->owned(schema: $schema, object: $object, run: $run);
+			if ($entry['stored'] !== null) {
+				$counts['kept'] += (int) ($this->reloader->replaced(entry: $entry, run: $run) === false);
 				continue;
 			}
 
-			$id = $this->store->create(schema: $schema, data: $this->owned(schema: $schema, object: $object, run: $run));
-			if ($id !== null) {
-				$counts['created']++;
-				$run->record[$schema][]  = $id;
-				$run->created[$schema][] = $key;
-			}
+			$entry['id'] = $this->store->create(schema: $schema, data: $entry['data']);
+			$counts['created'] += (int) $this->reloader->created(entry: $entry, run: $run);
 		}
 
 		return $counts;
@@ -271,77 +266,63 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 */
 	private function withInstalledForms(string $schema, ExampleSiteInstallRun $run): void {
 		if ($schema === 'form') {
-			$run->site['pages'] = $this->withFormIds(pages: $run->site['pages'], forms: $this->rows->keyed(schema: 'form', slug: $run->slug));
+			$run->site['pages'] = $this->withPlacedIds(
+				pages: $run->site['pages'],
+				widgetKey: 'form',
+				keyProp: 'formKey',
+				idProp: 'formId',
+				installed: $this->rows->keyed(schema: 'form', slug: $run->slug)
+			);
 		}
 
 		if ($schema === 'sharedBlock') {
-			$run->site['pages'] = $this->withBlockIds(pages: $run->site['pages'], blocks: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug));
+			$run->site['pages'] = $this->withPlacedIds(
+				pages: $run->site['pages'],
+				widgetKey: 'sharedBlock',
+				keyProp: 'blockKey',
+				idProp: 'block',
+				installed: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug)
+			);
 		}
 	}//end withInstalledForms()
 
 	/**
-	 * The pages with each `sharedBlock` placement's `blockKey` (the block's
-	 * title) written as the installed block's id, which is what the content
-	 * API expands. A key that names no block leaves the placement without
-	 * one: it then draws nothing, and the install proof names the loss.
+	 * The pages with each placement of a widget's key written as the
+	 * installed object's id: a `sharedBlock`'s `blockKey` (the block's title)
+	 * as `block`, which the content API expands, and a `form` block's
+	 * `formKey` as `formId`. A key that names no installed object leaves the
+	 * placement without an id: a block then draws nothing and a form cannot
+	 * send, and the install proof names the loss.
 	 *
-	 * @param array<int, array<string, mixed>>   $pages  The declared pages.
-	 * @param array<string, array<string, mixed>> $blocks The organisation's blocks, by title.
+	 * @param array<int, array<string, mixed>>    $pages     The declared pages.
+	 * @param string                              $widgetKey The widget whose placements are filled in.
+	 * @param string                              $keyProp   The prop that names the object.
+	 * @param string                              $idProp    The prop that gets the installed id.
+	 * @param array<string, array<string, mixed>> $installed The installed objects, by key.
 	 *
 	 * @return array<int, array<string, mixed>> The pages to install.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
-	 */
-	private function withBlockIds(array $pages, array $blocks): array {
-		foreach ($pages as $p => $page) {
-			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
-				$key = $widget['props']['blockKey'] ?? null;
-				if (($widget['widgetKey'] ?? '') !== 'sharedBlock' || is_string($key) === false) {
-					continue;
-				}
-
-				unset($pages[$p]['body']['widgets'][$w]['props']['blockKey']);
-				$block = ($blocks[$key] ?? null);
-				if (is_array($block) === true) {
-					$pages[$p]['body']['widgets'][$w]['props']['block'] = $this->store->idOf(row: $block);
-				}
-			}
-		}
-
-		return $pages;
-	}//end withBlockIds()
-
-	/**
-	 * The pages with each `form` block's `formKey` written as the installed form's `formId`.
-	 *
-	 * A key that names no installed form leaves the block without a form id: it
-	 * then shows its fields but cannot send them, which the install proof reports.
-	 *
-	 * @param array<int, array<string, mixed>>   $pages The declared pages.
-	 * @param array<string, array<string, mixed>> $forms The installed forms, by external reference.
-	 *
-	 * @return array<int, array<string, mixed>> The pages to install.
-	 *
 	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-site-can-ship-a-form-with-the-page-that-shows-it
 	 */
-	private function withFormIds(array $pages, array $forms): array {
+	private function withPlacedIds(array $pages, string $widgetKey, string $keyProp, string $idProp, array $installed): array {
 		foreach ($pages as $p => $page) {
 			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
-				$key = $widget['props']['formKey'] ?? null;
-				if (($widget['widgetKey'] ?? '') !== 'form' || is_string($key) === false) {
+				$key = $widget['props'][$keyProp] ?? null;
+				if (($widget['widgetKey'] ?? '') !== $widgetKey || is_string($key) === false) {
 					continue;
 				}
 
-				unset($pages[$p]['body']['widgets'][$w]['props']['formKey']);
-				$form = ($forms[$key] ?? null);
-				if (is_array($form) === true) {
-					$pages[$p]['body']['widgets'][$w]['props']['formId'] = $this->store->idOf(row: $form);
+				unset($pages[$p]['body']['widgets'][$w]['props'][$keyProp]);
+				$object = ($installed[$key] ?? null);
+				if (is_array($object) === true) {
+					$pages[$p]['body']['widgets'][$w]['props'][$idProp] = $this->store->idOf(row: $object);
 				}
 			}
 		}
 
 		return $pages;
-	}//end withFormIds()
+	}//end withPlacedIds()
 
 	/**
 	 * Read the instance back and fill in what arrived, what is missing and
@@ -373,6 +354,8 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		}
 
 		$report['ok'] = ($report['missing'] === [] && $report['lost'] === []);
+		// The first reason OpenRegister gave, so "0 created" never stands alone.
+		$report['refusal'] = $this->store->refusal();
 
 		return $report;
 	}//end proven()

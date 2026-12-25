@@ -352,6 +352,7 @@ test.describe('marketing-articles: the screens', () => {
 
 	// Requirement: An article reports where it has been used
 	// Scenario: A pipelinq template shows up as a usage
+	// @e2e marketing-articles::a-pipelinq-template-shows-up-as-a-usage
 	test('a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link', async ({
 		page,
 	}) => {
@@ -404,6 +405,7 @@ test.describe('marketing-articles: the screens', () => {
 
 	// Requirement: A marketer writes and reads an article in portaliq
 	// Scenario: The Articles page lists the articles
+	// @e2e marketing-articles::the-articles-page-lists-the-articles
 	test('Website, then Articles, lists the demo articles with title and status', async ({
 		page,
 	}) => {
@@ -422,6 +424,7 @@ test.describe('marketing-articles: the screens', () => {
 
 	// Requirement: A marketer writes and reads an article in portaliq
 	// Scenario: A marketer writes an article and publishes it
+	// @e2e marketing-articles::a-marketer-writes-an-article-and-publishes-it
 	test('a marketer writes an article, publishes it, and it is listed as published', async ({
 		page,
 	}) => {
@@ -479,6 +482,7 @@ test.describe('marketing-articles: the public site', () => {
 
 	// Requirement: A page can show an article
 	// Scenario: A campaign page shows the article it names
+	// @e2e marketing-articles::a-campaign-page-shows-the-article-it-names
 	test('a campaign page shows the title, hero image and formatted body of the article it names', async ({
 		page,
 	}) => {

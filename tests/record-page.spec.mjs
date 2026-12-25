@@ -527,6 +527,25 @@ test("an open record shows the child's name, the way back and only her blocks", 
 	)
 })
 
+test("the way back reads the menu's name for the list page", async () => {
+	const html = await renderPage({
+		initialSelected: { parentChildren: vera },
+		nav: [
+			{ key: 'learniq:parentChildren', label: 'Onze kinderen' },
+			{ key: 'other:parentChildren', label: 'Niet deze' },
+		],
+	})
+	assert.match(html, /data-testid="record-back"[^>]*>\s*Terug naar Onze kinderen/)
+})
+
+test('without a menu entry for the list the way back reads the collection label', async () => {
+	const html = await renderPage({
+		initialSelected: { parentChildren: vera },
+		nav: [{ key: 'other:parentChildren', label: 'Niet deze' }],
+	})
+	assert.match(html, /data-testid="record-back"[^>]*>\s*Terug naar Mijn kinderen/)
+})
+
 test('kpi cards read the latest school year, with details and a worded mark', async () => {
 	const html = await renderPage({ initialSelected: { parentChildren: vera } })
 	const cards = html.match(/<li class="pq-kpi__card[^"]*"[^]*?<\/li>/g) || []
@@ -912,4 +931,45 @@ test('a kpi card says "1 dag" and "1 minuut", and "5 dagen" beside it', async ()
 	assert.match(cards[0], /1 minuut, 5 met toestemming/)
 	assert.doesNotMatch(cards[0], /dagen|\[object Object\]/)
 	assert.match(cards[1], />4<\/span>\s*<span class="pq-kpi__unit">keer<\/span>/)
+})
+
+// Boards conduction/PtTickets and PtTicket: "Nieuw ticket" (a create action of
+// the list's own register and schema) stands with the list, never on the open
+// ticket; a write bound to the open record, or a create of another schema,
+// stays on the record.
+test('a create of the list schema stands with the list, not on the open record', async () => {
+	const { addsToTheList } =
+		await import('../src/site/pages/collections/pageBlocks.js')
+	const list = {
+		id: 'clientRequests',
+		register: 'client-management',
+		schema: 'ticket',
+	}
+	const create = (action, block = {}) => ({ kind: 'action', action, block })
+	const newTicket = {
+		id: 'createRequest',
+		type: 'create',
+		register: 'client-management',
+		schema: 'ticket',
+	}
+
+	assert.equal(addsToTheList(create(newTicket), list), true)
+	assert.equal(addsToTheList(create(newTicket, { withRecord: true }), list), false)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, schema: 'complaint' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, register: 'other' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList(create({ ...newTicket, type: 'update' }), list),
+		false,
+	)
+	assert.equal(
+		addsToTheList({ kind: 'cta', action: newTicket, block: {} }, list),
+		false,
+	)
+	assert.equal(addsToTheList(create(newTicket), null), false)
 })

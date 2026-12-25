@@ -75,6 +75,17 @@ export function openRecordEntry(nav, where = {}) {
 		forgetOpenTarget(storage)
 		return null
 	}
+	return entryByKey(nav, key)
+}
+
+/**
+ * The navigation entry with a key.
+ *
+ * @param {Array<object>|null} nav The shell's navigation entries.
+ * @param {string} key The entry's key.
+ * @return {object|null} The entry, or null.
+ */
+function entryByKey(nav, key) {
 	return (nav || []).find((entry) => entry.key === key) || null
 }
 

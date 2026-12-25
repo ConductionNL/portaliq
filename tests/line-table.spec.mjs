@@ -89,3 +89,60 @@ test('the detail card draws the lines as a table, not as a comma run among the f
 	assert.doesNotMatch(html, /C62/, 'the line no longer reads as its raw parts')
 	assert.match(html, /VF-2026-0318/, 'the other facts stay')
 })
+
+// Board conduction/PtHome, 'Je omgeving': each app with its version and a
+// status chip. A chip column reads its words from valueLabels and its colour
+// from tones; a boolean reads by 'true'/'false'.
+const environment = {
+	id: 'environments',
+	detail: { layout: 'card', fields: ['apps'] },
+	fieldConfigs: {
+		apps: {
+			format: 'lines',
+			columns: [
+				{ field: 'name', label: 'App' },
+				{ field: 'version', label: 'Versie' },
+				{
+					field: 'enabled',
+					label: 'Status',
+					render: 'chip',
+					valueLabels: { true: 'Actief', false: 'Uit' },
+					tones: { true: 'success', false: 'neutral', unknown: 'purple' },
+				},
+			],
+		},
+	},
+}
+const environmentRow = {
+	id: 'e1',
+	apps: [
+		{ name: 'OpenRegister', version: '0.2.14', enabled: true },
+		{ name: 'Pipelinq', version: '1.3.0', enabled: false },
+		{ name: 'Stackiq', version: '0.9.1', enabled: 'unknown' },
+		{ name: 'Decidiq', version: '0.4.0' },
+	],
+}
+
+test('a chip column reads the declared words and tones, neutral when none fits', () => {
+	const table = lineTable(environment, 'apps', environmentRow, nl)
+	assert.equal(table.columns[2].render, 'chip')
+	assert.deepEqual(
+		table.rows.map((cells) => cells[2]),
+		['Actief', 'Uit', 'unknown', ''],
+	)
+	assert.deepEqual(
+		table.tones.map((cells) => cells[2]),
+		['success', 'neutral', 'neutral', 'neutral'],
+	)
+	assert.deepEqual(table.tones[0].slice(0, 2), ['', ''])
+})
+
+test('the detail card draws a chip cell as a data badge, left-aligned', async () => {
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: environment,
+		row: environmentRow,
+	})
+	assert.match(html, /Actief/)
+	assert.match(html, /data-badge--success|success/)
+	assert.doesNotMatch(html, /pq-detail__num[^>]*>\s*<[^>]*Actief/)
+})

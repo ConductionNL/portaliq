@@ -22,15 +22,26 @@ export function linkFacts(facts) {
 		return []
 	}
 	return facts
-		.map((fact) => {
-			if (typeof fact === 'string' || typeof fact === 'number') {
-				return String(fact).trim()
-			}
-			if (fact && typeof fact === 'object' && typeof fact.text === 'string') {
-				return fact.text.trim()
-			}
-			return ''
-		})
+		.map(factLine)
 		.filter((fact) => fact !== '')
 		.slice(0, MAX_FACTS)
+}
+
+/**
+ * @param {unknown} fact One authored fact.
+ * @return {string} Its line of text, '' when it has none.
+ */
+function factLine(fact) {
+	if (typeof fact === 'string' || typeof fact === 'number') {
+		return String(fact).trim()
+	}
+	return hasText(fact) ? fact.text.trim() : ''
+}
+
+/**
+ * @param {unknown} fact One authored fact.
+ * @return {boolean} Whether it is an object with a text.
+ */
+function hasText(fact) {
+	return Boolean(fact) && typeof fact === 'object' && typeof fact.text === 'string'
 }

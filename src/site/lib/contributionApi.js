@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { withPagePortal } from '../../shared/pagePortal.js'
+
 /**
  * Routing to, and posting from, a contributed page.
  *
@@ -71,17 +73,75 @@ export function resolveContributionPage(contributions, route) {
 
 	// One app can serve several contributions (a portalPage row and the
 	// synthesised form submissions): the page may sit in any of them.
-	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		if (!contribution || contribution.app !== ref.appId) {
-			continue
-		}
-		const pages = Array.isArray(contribution.pages) ? contribution.pages : []
-		const page = pages.find((pg) => pg && pg.id === ref.pageId)
+	for (const contribution of listOf(contributions)) {
+		const page = pageOfApp(contribution, ref)
 		if (page) {
 			return { page, contribution }
 		}
 	}
 	return null
+}
+
+/**
+ * A value that should be a list, or none.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * A value as text; none is ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * The page a reference names in one contribution, when it is the app's.
+ *
+ * @param {object|null} contribution The contribution.
+ * @param {{appId: string, pageId: string}} ref The reference.
+ * @return {object|undefined} The page.
+ */
+function pageOfApp(contribution, ref) {
+	if (!contribution || contribution.app !== ref.appId) {
+		return undefined
+	}
+	return listOf(contribution.pages).find((pg) => pg && pg.id === ref.pageId)
+}
+
+/**
+ * Whether a page has the entry's id, or has a block that invokes that action.
+ *
+ * @param {object|null} page The page.
+ * @param {string} id The entry's id.
+ * @return {boolean}
+ */
+function publishesEntry(page, id) {
+	return (
+		Boolean(page)
+		&& Boolean(page.id)
+		&& (page.id === id || blocksInvoke(page, id))
+	)
+}
+
+/**
+ * Whether one of a page's blocks invokes an action.
+ *
+ * @param {{blocks?: Array<object>}} page The page.
+ * @param {string} id The action id.
+ * @return {boolean}
+ */
+function blocksInvoke(page, id) {
+	return (
+		Array.isArray(page.blocks) && page.blocks.some((b) => b && b.action === id)
+	)
 }
 
 /**
@@ -95,21 +155,12 @@ export function resolveContributionPage(contributions, route) {
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
  */
 export function entryRoute(contribution, entry) {
-	const pages =
-		contribution && Array.isArray(contribution.pages) ? contribution.pages : []
-	const id = (entry && entry.id) || ''
+	const id = textOf(entry?.id)
 	if (id === '') {
 		return null
 	}
 
-	const page = pages.find(
-		(pg) =>
-			pg
-			&& pg.id
-			&& (pg.id === id
-				|| (Array.isArray(pg.blocks)
-					&& pg.blocks.some((b) => b && b.action === id))),
-	)
+	const page = listOf(contribution?.pages).find((pg) => publishesEntry(pg, id))
 
 	return page ? contributionRoute(contribution.app, page.id) : null
 }
@@ -158,21 +209,32 @@ export function isAnonymouslySubmittable(action) {
  * @return {string} The absolute URL to post to.
  */
 export function actionUrl({ apiBase, appId, action }) {
-	const base = String(apiBase || '').replace(/\/$/, '')
+	const base = textOf(apiBase).replace(/\/$/, '')
 
-	if ((action && action.type) === 'create') {
-		const register = encodeURIComponent(String(action.register || ''))
-		const schema = encodeURIComponent(String(action.schema || ''))
-		// The create names its action, so the server writes through THAT
-		// action's whitelist and defaults when two creates share a schema
-		// (create-names-its-action).
-		const id = String(action.id || '')
-		const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
-		return `${base}/collections/${register}/${schema}${query}`
+	if (action?.type === 'create') {
+		return createUrl(base, action)
 	}
 
-	const id = encodeURIComponent(String((action && action.id) || ''))
+	const id = encodeURIComponent(textOf(action?.id))
 	return `${base}/actions/${encodeURIComponent(appId)}/${id}`
+}
+
+/**
+ * The collection route a `type: create` action posts to.
+ *
+ * @param {string} base The portal auth/API base, without a trailing slash.
+ * @param {object} action The declared create action.
+ * @return {string} The absolute URL to post to.
+ */
+function createUrl(base, action) {
+	const register = encodeURIComponent(textOf(action.register))
+	const schema = encodeURIComponent(textOf(action.schema))
+	// The create names its action, so the server writes through THAT
+	// action's whitelist and defaults when two creates share a schema
+	// (create-names-its-action).
+	const id = textOf(action.id)
+	const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
+	return `${base}/collections/${register}/${schema}${query}`
 }
 
 /**
@@ -200,7 +262,7 @@ export async function submitAction({ apiBase, appId, action, payload, token }) {
 
 	const response = await fetch(url, {
 		method: 'POST',
-		headers,
+		headers: withPagePortal(headers),
 		body: JSON.stringify(payload || {}),
 	})
 

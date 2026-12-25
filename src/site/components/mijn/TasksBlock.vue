@@ -224,7 +224,9 @@ import { dayInWords } from './cases.js'
 import { datedTaskParts } from './datedTaskRows.js'
 import { joined } from './displays.js'
 import { draftRows } from './draftRows.js'
-import { deadlineBadge, mijnTranslator, siteHref, taskRows } from './rows.js'
+import { deadlineBadge, taskRows } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004

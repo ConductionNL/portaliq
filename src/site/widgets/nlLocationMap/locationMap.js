@@ -21,14 +21,21 @@ export const MAP_BOX = { width: 640, height: 400, margin: 40 }
  * @return {number|null}
  */
 function coordinate(value, min, max) {
+	if (value === '' || value === null) {
+		return null
+	}
 	const number = Number(value)
-	return value !== ''
-		&& value !== null
-		&& Number.isFinite(number)
-		&& number >= min
-		&& number <= max
-		? number
-		: null
+	return Number.isFinite(number) && inRange(number, min, max) ? number : null
+}
+
+/**
+ * @param {number} number A number.
+ * @param {number} min The lowest allowed.
+ * @param {number} max The highest allowed.
+ * @return {boolean} Whether it lies within both bounds.
+ */
+function inRange(number, min, max) {
+	return number >= min && number <= max
 }
 
 /**
@@ -113,33 +120,49 @@ function minutesOf(text) {
  */
 export function normaliseHours(hours) {
 	const days = {}
-	if (hours === null || typeof hours !== 'object' || Array.isArray(hours)) {
+	if (!isDayMap(hours)) {
 		return days
 	}
 	for (const [key, value] of Object.entries(hours)) {
 		const day = WEEKDAYS[String(key).trim().toLowerCase()]
-		if (day === undefined || typeof value !== 'string') {
-			continue
-		}
-		const ranges = value
-			.split(',')
-			.map((range) => range.split(/[-–]/))
-			.filter((parts) => parts.length === 2)
-			.map(([open, close]) => ({
-				open: minutesOf(open),
-				close: minutesOf(close),
-			}))
-			.filter(
-				(range) =>
-					range.open !== null
-					&& range.close !== null
-					&& range.open < range.close,
-			)
+		const ranges = day === undefined ? [] : readRanges(value)
 		if (ranges.length > 0) {
 			days[day] = ranges
 		}
 	}
 	return days
+}
+
+/**
+ * @param {unknown} hours The authored hours.
+ * @return {boolean} Whether it is an object that is not an array.
+ */
+function isDayMap(hours) {
+	return hours !== null && typeof hours === 'object' && !Array.isArray(hours)
+}
+
+/**
+ * @param {string} value One authored day, "9.00-12.00, 13.00-15.00".
+ * @return {Array<{open: number, close: number}>} The ranges that can be read.
+ */
+function readRanges(value) {
+	if (typeof value !== 'string') {
+		return []
+	}
+	return value
+		.split(',')
+		.map((range) => range.split(/[-–]/))
+		.filter((parts) => parts.length === 2)
+		.map(([open, close]) => ({
+			open: minutesOf(open),
+			close: minutesOf(close),
+		}))
+		.filter(
+			(range) =>
+				range.open !== null
+				&& range.close !== null
+				&& range.open < range.close,
+		)
 }
 
 /**

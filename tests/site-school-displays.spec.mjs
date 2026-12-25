@@ -35,7 +35,8 @@ import {
 } from '../src/site/components/mijn/displays.js'
 import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
-import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { decidedInWords, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 
 const COLLECTION = {
@@ -489,11 +490,14 @@ test('a rows block may name the words of its status; the tone stays on the store
 		statusLabels: { open: 'Open', submitted: 'Ingeleverd', late: 'Te laat ingeleverd' },
 		statusTones: { open: 'warning', submitted: 'success', late: 'error' },
 	}
-	const [open, late, other] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }], block)
+	const [open, late, other, submitted] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }, { handIn: 'submitted' }], block)
 	assert.equal(open.status, 'Open')
 	assert.equal(open.tone, 'warning')
 	assert.equal(late.status, 'Te laat ingeleverd')
 	assert.equal(late.tone, 'error')
+	// A looked-up hand-in value: its own words in the success tone.
+	assert.equal(submitted.status, 'Ingeleverd')
+	assert.equal(submitted.tone, 'success')
 	// A value without words reads as stored, as before.
 	assert.equal(other.status, 'returned')
 	assert.equal(other.tone, 'neutral')
@@ -518,6 +522,11 @@ test('a portal places at most two buttons beside the greeting, in the page langu
 	assert.deepEqual(greetingActionsFor([{ label: 'Weg', route: 'https://example.com' }, { label: '', route: '/x' }, { label: 'Twee', route: '//x' }], 'nl'), [])
 	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
 	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
+	// Board conduction/PtHome: the main action is the second button.
+	assert.deepEqual(greetingActionsFor([{ label: 'Vraag een app aan', route: '/aanvragen' }, { label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' }], 'nl'), [
+		{ label: 'Vraag een app aan', route: '/aanvragen', primary: false },
+		{ label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' },
+	])
 })
 
 test('a dated row shows its amount in euros when the block names an amount field', () => {

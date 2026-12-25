@@ -22,17 +22,37 @@ export function caseActionsView(data) {
 			(entry) =>
 				entry && typeof entry.action === 'string' && entry.action !== '',
 		)
-		.map((entry) => {
-			const open =
-				entry.open === true && entry.form && typeof entry.form === 'object'
-			return {
-				key: `${entry.app || ''}:${entry.action}`,
-				label: entry.label || entry.action,
-				open: Boolean(open),
-				closedText: open ? '' : entry.closedText || '',
-				form: open ? entry.form : null,
-			}
-		})
+		.map((entry) => caseActionView(entry))
+}
+
+/**
+ * One listed case action as the page draws it.
+ *
+ * @param {object} entry A listed action.
+ * @return {{key: string, label: string, open: boolean, closedText: string, form: object|null}} The view.
+ */
+function caseActionView(entry) {
+	const open = opensForm(entry)
+	return {
+		key: `${entry.app || ''}:${entry.action}`,
+		label: entry.label || entry.action,
+		open,
+		...(open
+			? { closedText: '', form: entry.form }
+			: { closedText: entry.closedText || '', form: null }),
+	}
+}
+
+/**
+ * Whether an action is open and carries a form to show.
+ *
+ * @param {object} entry A listed action.
+ * @return {boolean}
+ */
+function opensForm(entry) {
+	return (
+		entry.open === true && Boolean(entry.form) && typeof entry.form === 'object'
+	)
 }
 
 /**

@@ -158,11 +158,18 @@ class SessionControllerTest extends TestCase {
 		$config->method('getAppValue')->willReturn('yes');
 
 		$session = $this->createMock(PortalSessionService::class);
-		$session->method('issueSession')->willReturn(['token' => 't', 'jti' => 'j']);
+		$issued  = [];
+		$session->method('issueSession')->willReturnCallback(
+			static function (mixed ...$args) use (&$issued): array {
+				$issued = $args;
+				return ['token' => 't', 'jti' => 'j'];
+			}
+		);
 
 		$response = $this->controller(session: $session, config: $config)->devLogin();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('low', $issued[3] ?? null, 'the dev session is issued at trust low');
 
 	}//end testDevLoginMintsATokenWhenTheAppFlagIsExplicitlyEnabled()
 
@@ -1066,6 +1073,7 @@ class SessionControllerTest extends TestCase {
 				['mevrouw Van Dam', ['en' => 'Ms Van Dam'], '2026-11-28T19:12:00+01:00'],
 			],
 			'a number and no time' => [['salutation' => '123456782', 'previousLoginAt' => 'gisteren'], ['', [], '']],
+			'an account without one' => [['displayName' => 'Esther van Dam'], ['', [], '']],
 			'no account' => [null, ['', [], '']],
 		];
 		foreach ($cases as $label => [$account, [$salutation, $salutations, $previous]]) {
@@ -1526,6 +1534,7 @@ class SessionControllerTest extends TestCase {
 	public function testLogoutWithoutEndSessionReturnsNone(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(['organisation' => 'gemeente-x', 'provider' => 'digid'] + self::SUBJECT);
+		$session->expects($this->once())->method('revoke')->with('jti-1');
 
 		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
 		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
@@ -1626,12 +1635,13 @@ class SessionControllerTest extends TestCase {
 		?PortalResolver $portals = null,
 		?OrganisationLoginConfig $loginConfig = null,
 		string $portalHeader = '',
+		string $accept = '',
 	): SessionController {
 		$request = $this->createMock(IRequest::class);
 		// Defaults to a bearer being PRESENT, which is what every pre-existing
 		// assertion here assumes. `''` models the anonymous visitor who offers
 		// no credential at all — a different case, and now a different answer.
-		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader]]);
+		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader], ['Accept', $accept]]);
 
 		return new SessionController(
 			$request,
@@ -1721,12 +1731,44 @@ class SessionControllerTest extends TestCase {
 			session: $session,
 			accounts: $accounts,
 			userSession: $this->signedIn(uid: 'alice'),
-			portals: $this->portalOffering(mode: 'nextcloud')
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'application/json'
 		)->nextcloud(portal: 'demo');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 
 	}//end testNextcloudSignInRefusesAUserWithoutAPortalAccount()
+
+	/**
+	 * A browser whose user has no account on the portal lands on the portal's
+	 * page with the no-access fragment, not on raw JSON.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 */
+	public function testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage(): void {
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->never())->method('issueSession');
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(null);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example'.$path);
+
+		$response = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			urlGenerator: $urls,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'text/html,application/xhtml+xml'
+		)->nextcloud(portal: 'demo');
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
+		$this->assertStringEndsWith('#signin=no-access', $response->getRedirectURL());
+		$this->assertStringStartsWith('https://nc.example/apps/portaliq/site?portal=', $response->getRedirectURL());
+	}//end testNextcloudSignInSendsABrowserWithoutAnAccountToThePortalPage()
 
 	/**
 	 * A signed-in user with an active account gets a low-trust portal session,
@@ -1770,6 +1812,38 @@ class SessionControllerTest extends TestCase {
 	}//end testNextcloudSignInHandsTheTokenBackInTheFragment()
 
 	/**
+	 * Without a `returnTo`, the Nextcloud way in lands on the portal's own
+	 * site with the bearer in the fragment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#scenario-back-on-the-portal-signed-in
+	 */
+	public function testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite(): void {
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')->willReturn(['token' => 'bearer-1']);
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(
+			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'active']
+		);
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
+
+		$response = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud')
+		)->nextcloud(portal: 'demo');
+
+		$this->assertSame(
+			expected: 'https://nc.example/apps/portaliq/site?portal=demo#token=bearer-1',
+			actual: $response->getRedirectURL()
+		);
+	}//end testNextcloudSignInWithoutAReturnAddressLandsOnThePortalsSite()
+
+	/**
 	 * An unknown portal is a 404 and an inactive account a 403; neither mints
 	 * a session.
 	 *
@@ -1801,7 +1875,8 @@ class SessionControllerTest extends TestCase {
 			session: $session,
 			accounts: $accounts,
 			userSession: $this->signedIn(uid: 'alice'),
-			portals: $this->portalOffering(mode: 'nextcloud')
+			portals: $this->portalOffering(mode: 'nextcloud'),
+			accept: 'application/json'
 		)->nextcloud(portal: 'demo');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $inactive->getStatus());

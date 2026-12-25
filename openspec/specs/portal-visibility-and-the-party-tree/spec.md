@@ -126,6 +126,7 @@ to the person it represents.
 - **GIVEN** the same identity acting for a subsidiary
 - **WHEN** they write on a case
 - **THEN** the write records the subsidiary and the mandate on the parent
+- @e2e exclude covered by CitizenWriteRecorderTest::testAnOrdinaryWriteNamesNoEntityAndNoMandate (phpunit)
 
 #### Scenario: The write record names the mandate by its label
 - **GIVEN** a mandate labelled "Administratiekantoor Kramer voor Slagerij Van der Berg"
@@ -137,3 +138,4 @@ to the person it represents.
 - **GIVEN** an identity holding a mandate on behalf of "Slagerij Van der Berg"
 - **WHEN** they write on the slagerij's case from the case page, which names the mandate and no entity
 - **THEN** the write records the slagerij as the party acted for, with the mandate and its label
+- @e2e exclude covered by CitizenCaseControllerTest::testAWriteNamingOnlyTheMandateActsForItsParty (phpunit)

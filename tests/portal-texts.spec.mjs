@@ -56,7 +56,7 @@ test('without texts the site translator is handed back as it is', () => {
 })
 
 test('the own area\'s strings follow the portal\'s words too, and a je-portal writes no u', async () => {
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const texts = site('mijn-zuidwaard').portal.texts
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), texts, 'nl'), 'nl')
 	assert.equal(t('What you still have to do'), 'Wat je nog moet doen')
@@ -114,7 +114,7 @@ test('a je-portal words every u-string of the own area', async () => {
 			assert.ok(typeof texts[key] === 'string' && texts[key] !== '', `${slug} has no je wording for: ${key}`)
 		}
 	}
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), site('mijn-zuidwaard').portal.texts, 'nl'), 'nl')
 	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
 	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')
@@ -192,4 +192,45 @@ test('a je-portal words what an app wrote on its collections, a u-portal keeps i
 		'Verzoeken van uw organisatie',
 	)
 	assert.equal(withOwnCollectionWords(contribution, null, 'nl'), contribution)
+})
+
+test('a je-portal words every u-string of the shared catalogue and the account pages, in je', async () => {
+	// Mijn Conduction read "Dan laten we u weten als er iets verandert." on cloud.
+	const shared = bundle('nl')
+	const account = (await import('../src/site/pages/e/strings.js')).default.nl
+	const U = /\b(u|uw|U|Uw)\b/
+	const withU = [shared, account].flatMap((words) =>
+		Object.keys(words).filter(
+			(key) => typeof words[key] === 'string' && U.test(words[key]),
+		),
+	)
+	assert.ok(withU.length > 100)
+	for (const slug of [
+		'mijn-conduction',
+		'mijn-commonground',
+		'mijn-zuidwaard',
+		'mijn-kvk',
+	]) {
+		const texts = site(slug).portal.texts.nl
+		for (const key of withU) {
+			assert.ok(
+				typeof texts[key] === 'string' && texts[key] !== '',
+				`${slug} has no je wording for: ${key}`,
+			)
+			assert.ok(
+				!U.test(texts[key]),
+				`${slug} words "${key}" with u: ${texts[key]}`,
+			)
+		}
+		const t = withPortalTexts(
+			createTranslator('nl'),
+			site(slug).portal.texts,
+			'nl',
+		)
+		assert.equal(
+			t(PROMPT),
+			'Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.',
+			slug,
+		)
+	}
 })

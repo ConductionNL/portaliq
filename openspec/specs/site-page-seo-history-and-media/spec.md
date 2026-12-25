@@ -23,6 +23,7 @@ page summary and the search title to the page title.
 - **GIVEN** a published page whose "Keep this page out of search engines" switch is on
 - **WHEN** a crawler requests it
 - **THEN** the served HTML carries `noindex`
+- @e2e exclude covered by SiteHeadTest::testAPageKeptOutOfSearchEnginesIsNoindex (phpunit)
 
 ### Requirement: The server renders the head from what the public may read (REQ-SPH-002)
 
@@ -89,6 +90,7 @@ Each media item SHALL carry `usedOn`: how many records of its portal (the portal
 - **GIVEN** a photo no page, news item or portal of Zuiddrecht refers to
 - **WHEN** the hourly count has run
 - **THEN** the photo reads 0 and is listed under "Nergens gebruikt"
+- @e2e exclude covered by MediaUsageTest::testAnUncountedUnusedItemGetsZero (phpunit) and tests/media-usage-pill.spec.mjs '"Nergens gebruikt" filters on a count of zero' (node)
 
 #### Scenario: A photo on two pages
 - **GIVEN** a photo used as hero image of one page and in the text of another

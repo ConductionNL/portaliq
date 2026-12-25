@@ -68,6 +68,6 @@ test('the page shows the two buttons with a case, else Naar mijn zaken', () => {
 	const vue = read('src/site/components/IntakeFormBlock.vue')
 	assert.match(vue, /<template v-if="caseHref">[\s\S]*intake-form-your-case[\s\S]*intake-form-overview[\s\S]*<\/template>\s*<a\s+v-else-if="myCasesHref"/)
 	assert.match(vue, /this\.caseLink = outcome\.caseLink \|\| null/)
-	const php = read('lib/Controller/PortalIntakeController.php')
+	const php = read('lib/Service/Intake/IntakeDelivery.php')
 	assert.match(php, /\['caseLink' => \$caseLink\]/)
 })

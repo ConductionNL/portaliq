@@ -21,10 +21,8 @@ import { fileFields, submitWithFiles } from '../../../shared/fileFieldSubmit.js'
  * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
  */
 export function replyOf(message) {
-	const reply = message && message._source && message._source.reply
-	return reply && reply.action && typeof reply.action.id === 'string'
-		? reply
-		: null
+	const reply = message?._source?.reply
+	return typeof reply?.action?.id === 'string' ? reply : null
 }
 
 /**
@@ -78,6 +76,16 @@ export function replyFileFields(reply) {
 }
 
 /**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isFilledText(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
  * What the form starts with: the subject, "Re: " and the message's subject.
  *
  * @param {object} message The message.
@@ -90,12 +98,7 @@ export function replyStart(message, reply) {
 		replyQuestions(reply).map((question) => [question.name, '']),
 	)
 	const from = reply.subjectFrom
-	if (
-		from
-		&& Object.hasOwn(values, 'subject')
-		&& typeof message[from] === 'string'
-		&& message[from] !== ''
-	) {
+	if (from && Object.hasOwn(values, 'subject') && isFilledText(message[from])) {
 		values.subject = /^re:\s/i.test(message[from])
 			? message[from]
 			: `Re: ${message[from]}`

@@ -10,7 +10,7 @@
  * `blockLayout` entry may carry for that type. The form offers that
  * presentation only; `block` is never one of its fields.
  *
- * `registerMijnWidgets.js` adds the renderer and the form. This module
+ * `mijnWidgetRegistration.js` adds the renderer and the form. This module
  * imports no component, so a plain node test reads every entry.
  */
 

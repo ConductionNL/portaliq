@@ -605,6 +605,7 @@
 							'utrecht-checkbox--invalid': !!errors[field.name],
 						}"
 						type="checkbox"
+						:aria-labelledby="`${elementId(field)}-label`"
 						:aria-invalid="errors[field.name] ? 'true' : undefined"
 						:aria-describedby="describedBy"
 						:data-testid="`intake-field-${field.name}`" />
@@ -2259,7 +2260,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 *
-		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
@@ -2270,25 +2271,7 @@ export default {
 			this.sendFailed = false
 			this.failureCode = ''
 			this.formError = ''
-			const wrong = this.checkFields(
-				this.fields
-					.filter((field) => this.isShownField(field.name))
-					.map((field) => field.name),
-			)
-			if (Object.keys(wrong).length > 0) {
-				this.showErrors(wrong)
-				return
-			}
-			this.errors = {}
-			if (this.render.staff && !this.onBehalf) {
-				this.formError = this.identity.deskChooseFirst
-				return
-			}
-			const missing = missingStatements(this.render.statements, this.accepted)
-			this.statementErrors = Object.fromEntries(
-				missing.map((key) => [key, this.text.statementRequired]),
-			)
-			if (missing.length > 0) {
+			if (this.blockedBeforeSend()) {
 				return
 			}
 
@@ -2303,51 +2286,7 @@ export default {
 					idempotencyKey: this.keyOfThisSubmission(),
 					verifiedEmails: this.verifiedEmails,
 				})
-				if (outcome.unavailable) {
-					this.render = {
-						...this.render,
-						unavailable: outcome.unavailable,
-					}
-					this.state = 'unavailable'
-					return
-				}
-				if (outcome.reference === '') {
-					const { _form: formLevel, ...fieldErrors } = outcome.errors || {}
-					this.formError = String(formLevel || '')
-					const messages = this.messagesOf(fieldErrors)
-					this.statementErrors = {}
-					for (const key of Object.keys(messages)) {
-						if (key.startsWith('statement-')) {
-							this.statementErrors[key.slice(10)] = messages[key]
-							delete messages[key]
-						}
-					}
-					this.showErrors(messages)
-					return
-				}
-
-				this.reference = outcome.reference
-				this.submissionKey = ''
-				// The form's confirmation in the page's language wins over the server's (Dutch) one.
-				this.confirmationText =
-					this.render.translations
-					&& this.render.settings?.confirmationText
-						? this.render.settings.confirmationText
-						: outcome.confirmationText
-				this.confirmation =
-					this.render.translations && this.render.settings?.confirmation
-						? this.render.settings.confirmation
-						: outcome.confirmation
-				this.mailedTo = outcome.mailedTo
-				this.caseLink = outcome.caseLink || null
-				this.waiting = outcome.waiting || ''
-				this.moments = outcome.moments || {}
-				this.state = 'done'
-				this.$nextTick(() => {
-					if (this.$refs.doneHeading) {
-						this.$refs.doneHeading.focus()
-					}
-				})
+				this.takeOutcome(outcome)
 			} catch (failure) {
 				this.sendFailed = true
 				this.failureCode =
@@ -2355,6 +2294,112 @@ export default {
 			} finally {
 				this.submitting = false
 			}
+		},
+
+		/**
+		 * Check the answers, the desk choice and the statements before sending.
+		 *
+		 * @return {boolean} True when something is wrong and nothing may be sent.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+		 */
+		blockedBeforeSend() {
+			const wrong = this.checkFields(
+				this.fields
+					.filter((field) => this.isShownField(field.name))
+					.map((field) => field.name),
+			)
+			if (Object.keys(wrong).length > 0) {
+				this.showErrors(wrong)
+				return true
+			}
+			this.errors = {}
+			if (this.render.staff && !this.onBehalf) {
+				this.formError = this.identity.deskChooseFirst
+				return true
+			}
+			const missing = missingStatements(this.render.statements, this.accepted)
+			this.statementErrors = Object.fromEntries(
+				missing.map((key) => [key, this.text.statementRequired]),
+			)
+			return missing.length > 0
+		},
+
+		/**
+		 * Show what the server answered: unavailable, refused with errors, or done.
+		 *
+		 * @param {object} outcome The answer of the intake endpoint.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+		 */
+		takeOutcome(outcome) {
+			if (outcome.unavailable) {
+				this.render = {
+					...this.render,
+					unavailable: outcome.unavailable,
+				}
+				this.state = 'unavailable'
+				return
+			}
+			if (outcome.reference === '') {
+				this.showRefusal(outcome.errors || {})
+				return
+			}
+			this.showDone(outcome)
+		},
+
+		/**
+		 * Show the errors of a refused send, form-level, per statement and per field.
+		 *
+		 * @param {object} errors The errors by field name, `_form` for the form.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+		 */
+		showRefusal(errors) {
+			const { _form: formLevel, ...fieldErrors } = errors
+			this.formError = String(formLevel || '')
+			const messages = this.messagesOf(fieldErrors)
+			this.statementErrors = {}
+			for (const key of Object.keys(messages)) {
+				if (key.startsWith('statement-')) {
+					this.statementErrors[key.slice(10)] = messages[key]
+					delete messages[key]
+				}
+			}
+			this.showErrors(messages)
+		},
+
+		/**
+		 * Show the reference and the confirmation of a created case.
+		 *
+		 * @param {object} outcome The answer of the intake endpoint.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+		 */
+		showDone(outcome) {
+			this.reference = outcome.reference
+			this.submissionKey = ''
+			// The form's confirmation in the page's language wins over the server's (Dutch) one.
+			const settings = this.render.translations ? this.render.settings : null
+			this.confirmationText = settings?.confirmationText
+				? settings.confirmationText
+				: outcome.confirmationText
+			this.confirmation = settings?.confirmation
+				? settings.confirmation
+				: outcome.confirmation
+			this.mailedTo = outcome.mailedTo
+			this.caseLink = outcome.caseLink || null
+			this.waiting = outcome.waiting || ''
+			this.moments = outcome.moments || {}
+			this.state = 'done'
+			this.$nextTick(() => {
+				if (this.$refs.doneHeading) {
+					this.$refs.doneHeading.focus()
+				}
+			})
 		},
 
 		/**

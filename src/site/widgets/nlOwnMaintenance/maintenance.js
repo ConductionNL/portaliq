@@ -105,6 +105,27 @@ export function windowWhat(window, tr) {
 }
 
 /**
+ * @param {object} window The window.
+ * @return {number|null} The downtime in minutes, null when unknown.
+ */
+function downtimeOf(window) {
+	const raw = window?.downtimeMinutes
+	if (isBlank(raw)) {
+		return null
+	}
+	const minutes = Number(raw)
+	return Number.isFinite(minutes) && minutes >= 0 ? minutes : null
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is null, undefined or ''.
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
+/**
  * How long the environment is down: "10 minuten", "1 minuut", or
  * "zonder onderbreking" at 0; '' when unknown.
  *
@@ -113,12 +134,8 @@ export function windowWhat(window, tr) {
  * @return {string} The words.
  */
 export function windowDowntime(window, tr) {
-	const raw = window?.downtimeMinutes
-	if (raw === null || raw === undefined || raw === '') {
-		return ''
-	}
-	const minutes = Number(raw)
-	if (!Number.isFinite(minutes) || minutes < 0) {
+	const minutes = downtimeOf(window)
+	if (minutes === null) {
 		return ''
 	}
 	if (minutes === 0) {
@@ -150,4 +167,141 @@ export function plannedLine(window, tr, locale) {
 		windowDowntime(window, tr),
 	].filter((part) => part !== '')
 	return tr('Planned: {what}.', { what: parts.join(', ') })
+}
+
+/**
+ * The window's moment written out, "zaterdag 20 december, 02.00 uur" (board
+ * commonground/PtStart "Volgende update"), or '' without a time.
+ *
+ * @param {string} value The ISO date-time.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @param {string} locale The page locale.
+ * @return {string} The moment.
+ * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ */
+export function windowMomentLong(value, tr, locale) {
+	const date = toDate(value)
+	if (!date || typeof value !== 'string' || !value.includes('T')) {
+		return ''
+	}
+	const lang = dateLocale(locale)
+	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
+	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(date)
+	const pad = (n) => String(n).padStart(2, '0')
+	const time = tr('{hours}:{minutes}', {
+		hours: pad(date.getHours()),
+		minutes: pad(date.getMinutes()),
+	})
+	return tr('{day}, {time}', {
+		day: `${weekday} ${date.getDate()} ${month}`,
+		time,
+	})
+}
+
+/**
+ * What the window brings, as a card title: "Nextcloud 33.0.2" for a core
+ * update, else the window's own title.
+ *
+ * @param {object} window The maintenance window.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @return {string} The subject, or ''.
+ * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ */
+function windowSubject(window, tr) {
+	const changes = Array.isArray(window?.changes) ? window.changes : []
+	const core = changes.find(
+		(change) => change && change.target === 'nextcloud' && change.toVersion,
+	)
+	if (core) {
+		return tr('Nextcloud {version}', { version: String(core.toVersion) })
+	}
+	return typeof window?.title === 'string' ? window.title.trim() : ''
+}
+
+/**
+ * What the window means for the client, in sentences: how long the
+ * environment is unreachable, and when the test environment already had the
+ * update, to check the connections there.
+ *
+ * @param {object} window The maintenance window.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @param {Date} [now] The moment to compare with, for tests.
+ * @return {string} The sentences, or ''.
+ * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ */
+function windowMeaning(window, tr, now) {
+	const sentences = []
+	const minutes = downtimeOf(window)
+	if (minutes === 0) {
+		sentences.push(tr('Your environment stays reachable.'))
+	} else if (minutes === 1) {
+		sentences.push(tr('Your environment is unreachable for 1 minute.'))
+	} else if (minutes !== null) {
+		sentences.push(
+			tr('Your environment is unreachable for {count} minutes.', {
+				count: Math.round(minutes),
+			}),
+		)
+	}
+	const tested = timeOf(window?.testedOnTestEnvironmentAt)
+	if (!Number.isNaN(tested) && tested <= now.getTime()) {
+		sentences.push(
+			tr(
+				'Your test environment already had this update: check that your connections still work.',
+			),
+		)
+	}
+	return sentences.join(' ')
+}
+
+/**
+ * The card board commonground/PtStart "Volgende update" draws: the window's
+ * subject and moment as a title, and what it means as text; null without a
+ * planned window, so the card says the calm line instead.
+ *
+ * @param {object|null} window What {@link nextWindow} answered.
+ * @param {(key: string, vars?: object) => string} tr The page translator.
+ * @param {string} locale The page locale.
+ * @param {Date} [now] The moment to compare with, for tests.
+ * @return {{title: string, text: string}|null} The card.
+ * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ */
+export function maintenanceCard(window, tr, locale, now = new Date()) {
+	if (!window) {
+		return null
+	}
+	const title = [
+		windowSubject(window, tr),
+		windowMomentLong(window.startsAt, tr, locale),
+	]
+		.filter((part) => part !== '')
+		.join(', ')
+	return { title, text: windowMeaning(window, tr, now) }
+}
+
+/**
+ * The card's authored links, `{label, labels?, href}` each: the words in the
+ * page language, and only a site path or an http(s) address.
+ *
+ * @param {unknown} actions The authored list.
+ * @param {string} language The page language.
+ * @return {Array<{key: string, label: string, href: string}>} The links.
+ * @spec openspec/changes/maintenance-card/specs/portal-contribution-contract/spec.md#requirement-the-next-maintenance-may-draw-as-a-card-with-what-it-means-and-what-to-do
+ */
+export function cardActions(actions, language) {
+	return (Array.isArray(actions) ? actions : [])
+		.filter((action) => action && typeof action === 'object')
+		.map((action, index) => {
+			const own =
+				action.labels && typeof action.labels === 'object'
+					? action.labels[language]
+					: ''
+			const label = String(
+				(typeof own === 'string' && own.trim()) || action.label || '',
+			).trim()
+			const href = typeof action.href === 'string' ? action.href.trim() : ''
+			const safe = /^\/(?!\/)/.test(href) || /^https?:\/\//i.test(href)
+			return { key: `${index}-${label}`, label, href: safe ? href : '' }
+		})
+		.filter((action) => action.label !== '' && action.href !== '')
 }

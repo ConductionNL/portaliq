@@ -56,7 +56,10 @@
 			</button>
 		</form>
 
-		<template v-if="session">
+		<!-- One box for the signed-in controls: on a wide screen it adds
+		     nothing (display: contents), on a phone it keeps the bell, the
+		     help and the person on the logo row (board conduction/PtHeader). -->
+		<div v-if="session" class="pq-header-tools__session">
 			<!-- The bell and help buttons the portal declares in headerTools
 			     (boards conduction/PtHeader, commonground/PtHeader). -->
 			<a
@@ -135,6 +138,35 @@
 					id="pq-account-menu"
 					class="pq-header-tools__menu-list"
 					role="menu">
+					<!-- The portal's own entries (headerTools.menuItems), such
+					     as "Je gegevens" (board commonground/PtHeader). -->
+					<li
+						v-for="item in menuItems"
+						:key="item.route"
+						role="none"
+						data-testid="site-account-menu-item">
+						<a
+							role="menuitem"
+							:href="hrefFor(item.route)"
+							@click.prevent="openMenuItem(item.route)"
+							>{{ item.label }}</a
+						>
+					</li>
+					<!-- The other languages, when the portal lists them here
+					     instead of in the header (headerTools.languagesInMenu). -->
+					<li
+						v-for="link in languageLinks"
+						:key="'lang-' + link.locale"
+						role="none"
+						data-testid="site-account-menu-language">
+						<a
+							role="menuitem"
+							:href="link.href"
+							:hreflang="link.locale"
+							:lang="link.locale"
+							>{{ link.label }}</a
+						>
+					</li>
 					<li v-if="accountLink" role="none">
 						<a
 							role="menuitem"
@@ -208,14 +240,23 @@
 				@click="$emit('signout')">
 				{{ signOutLabel }}
 			</button>
-		</template>
+		</div>
 		<a
 			v-else-if="accountLabel"
-			class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action pq-header-tools__account"
+			class="utrecht-button-link utrecht-button-link--html-a pq-header-tools__account"
+			:class="
+				signIn
+					? 'pq-header-tools__sign-in'
+					: 'utrecht-button-link--primary-action'
+			"
 			:href="accountHref"
 			data-testid="site-account-button"
 			@click.prevent="$emit('navigate', accountRoute)">
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<svg
+				v-if="!signIn"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false">
 				<path
 					:d="PERSON"
 					fill="none"
@@ -223,7 +264,11 @@
 					stroke-width="2.4"
 					stroke-linecap="round" />
 			</svg>
-			{{ accountLabel }}
+			<!-- A portal that names a sign-in word (headerTools.signIn) draws
+			     the way in as a plain link with that word, so the masthead's one
+			     action stays the only filled button (board commonground/PtHeader:
+			     "Inloggen"). -->
+			{{ signIn || accountLabel }}
 		</a>
 
 		<button
@@ -275,6 +320,8 @@ export default {
 		accountLabel: { type: String, default: '' },
 		/** The own area's route and address. */
 		accountRoute: { type: String, default: '/mijn' },
+		/** The signed-out way in as a plain link with this word; empty draws the account button with accountLabel. */
+		signIn: { type: String, default: '' },
 		accountHref: { type: String, default: '' },
 		/** The visitor's portal session, or null. */
 		session: { type: Object, default: null },
@@ -293,6 +340,10 @@ export default {
 		actions: { type: Array, default: () => [] },
 		/** Whether the chip opens a menu holding the own area and signing out. */
 		accountMenu: { type: Boolean, default: false },
+		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
+		menuItems: { type: Array, default: () => [] },
+		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
+		languageLinks: { type: Array, default: () => [] },
 		/** The chip's accessible name when it opens the menu; {name} is the person. */
 		accountMenuLabel: { type: String, default: 'Menu of {name}' },
 		/** A route's address, for the action links. */
@@ -344,6 +395,19 @@ export default {
 		openAccountLink() {
 			this.accountMenuOpen = false
 			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/**
+		 * Close the account menu and open one of its entries.
+		 *
+		 * @param {string} route The entry's route.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+		 */
+		openMenuItem(route) {
+			this.accountMenuOpen = false
+			this.$emit('navigate', route)
 		},
 
 		/**

@@ -13,6 +13,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	blockValueLabelsIn,
+	columnsPicked,
 	omittedFields,
 	openingRow,
 	pageParts,
@@ -20,6 +22,7 @@ import {
 	rowIsDone,
 	stepsCount,
 	stepsShown,
+	valueLabelsWorded,
 	withBlockLayout,
 } from '../src/site/lib/blockLayout.js'
 
@@ -530,6 +533,27 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
 
+test('a messages block may read as a conversation (board conduction/PtTicket)', () => {
+	const page = withBlockLayout(
+		{
+			id: 'ticket',
+			blocks: [
+				{ type: 'messages', collection: 'clientRequests' },
+				{ type: 'tasks', collection: 'vragenAanU' },
+			],
+		},
+		[
+			{ type: 'messages', collection: 'clientRequests', display: 'conversation', oldestFirst: true },
+			{ type: 'tasks', collection: 'vragenAanU', display: 'conversation' },
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, 'conversation')
+	assert.equal(page.blocks[0].oldestFirst, true)
+	assert.equal(page.blocks[1].display, undefined, 'conversation is a messages display only')
+})
+
 // board rijkshuisstijl/PtOverview draws the to-do card under the greeting
 // without a heading, its button white with an edge.
 test('a block may stand without its heading and a highlight button may be the secondary one', () => {
@@ -632,6 +656,19 @@ test('a collection table takes tabs over one field, each with its count', async 
 	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
 })
 
+// Board conduction/PtTickets: the ticket table draws Ticket, Prioriteit, Status,
+// Afspraak, Laatste update and Behandelaar, without Categorie or Ingediend.
+test('a laid-out collection table picks its columns, in order', async () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const entry = { type: 'collection', collection: 'clientRequests', columns: ['status', 'title', 'status', 'bad name', 7] }
+	assert.deepEqual(withBlockLayout(page, [entry], 'pipelinq', 'nl').blocks[0].columns, ['status', 'title'])
+	assert.equal(withBlockLayout(page, [{ ...entry, columns: 'title' }], 'pipelinq', 'nl').blocks[0].columns, undefined, 'a list only')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', columns: ['title'] }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].columns, undefined, 'only a collection table picks columns')
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].columns, ['title', 'priority', 'status', 'agreement', '@self.updated', 'handlerName'])
+})
+
 // Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
 const boardTabs = {
 	'mijn-conduction': ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
@@ -656,6 +693,11 @@ test('a search field takes its words in the page language, or is left out', () =
 	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
 	assert.equal(searchIn({ label: '' }, 'nl'), null)
 	assert.equal(searchIn(true, 'nl'), null)
+	// The hint inside the field may be worded apart from the label (board commonground/PtTickets).
+	const worded = { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp', placeholders: { en: 'Search by number or subject' } }
+	assert.deepEqual(searchIn(worded, 'nl'), { label: 'Zoek een ticket', placeholder: 'Zoek op nummer of onderwerp' })
+	assert.deepEqual(searchIn({ ...worded, labels: { en: 'Find a ticket' } }, 'en'), { label: 'Find a ticket', placeholder: 'Search by number or subject' })
+	assert.equal(searchIn({ label: '', placeholder: 'Zoek' }, 'nl'), null, 'a placeholder alone does not make a search field')
 	const page = withBlockLayout(
 		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
 		[
@@ -712,6 +754,12 @@ test('a portal keeps a messages block reply form open, with its own label per la
 	assert.equal(nl.askOpen, true)
 	assert.equal(nl.askLabel, 'Je antwoord')
 	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// The conversation may read oldest first; only a boolean true says so.
+	assert.equal(nl.oldestFirst, undefined)
+	const oldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: true }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(oldest.oldestFirst, true)
+	const notOldest = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', oldestFirst: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(notOldest.oldestFirst, undefined)
 	// Only a boolean true opens it; without an entry the app's own label stays.
 	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
 	assert.equal(loose.askOpen, undefined)
@@ -732,4 +780,166 @@ test('mijn-conduction keeps the ticket reply form open under the conversation', 
 	assert.ok(entry, 'a messages entry on organisationRequests')
 	assert.equal(entry.askOpen, true)
 	assert.equal(entry.askLabel, 'Je antwoord')
+	// The reply field carries the board's placeholder (conduction/PtTicket).
+	assert.match(entry.askForm.fields.description.placeholder, /^Schrijf je antwoord\./)
+	assert.ok(entry.askForm.fields.description.placeholders.en)
+})
+
+test('a messages block reply form takes the portal words per field and language', () => {
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest' }],
+	}
+	const layout = [
+		{
+			type: 'messages',
+			collection: 'clientRequests',
+			askForm: { fields: { description: { placeholder: 'Schrijf je antwoord.', placeholders: { en: 'Write your answer.' } } } },
+		},
+	]
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].askForm.fields.description.placeholder, 'Schrijf je antwoord.')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askForm.fields.description.placeholder, 'Write your answer.')
+	// Without words there is no form; another block type does not take it.
+	assert.equal(withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askForm: { fields: {} } }], 'pipelinq', 'nl').blocks[0].askForm, undefined)
+	const other = withBlockLayout(
+		{ id: 'x', blocks: [{ type: 'detail', collection: 'clientRequests' }] },
+		[{ type: 'detail', collection: 'clientRequests', askForm: layout[0].askForm }],
+		'pipelinq',
+		'nl',
+	).blocks[0]
+	assert.equal(other.askForm, undefined)
+})
+
+test('a table block picks the collection columns it names, in its order', () => {
+	const collection = {
+		id: 'clientRequests',
+		columns: [
+			{ field: 'title', label: 'Onderwerp' },
+			{ field: 'category', label: 'Categorie' },
+			{ field: 'status', label: 'Status' },
+			{ field: 'agreement', label: 'Afspraak' },
+		],
+	}
+	const picked = columnsPicked(collection, ['agreement', 'title', 'handlerName', 'status'])
+	assert.deepEqual(picked.columns.map((column) => column.label), ['Afspraak', 'Onderwerp', 'Status'])
+	assert.equal(picked.id, 'clientRequests')
+	assert.equal(collection.columns.length, 4)
+	assert.equal(columnsPicked(collection, undefined), collection)
+	assert.equal(columnsPicked(collection, ['nope']), collection)
+	assert.equal(columnsPicked(null, ['title']), null)
+})
+
+// An export button over a collection table (board conduction/PtTickets 'Exporteren').
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-offer-an-export-of-its-rows
+
+const { tableCsv, csvFileName } = await import('../src/site/lib/tableExport.js')
+
+test('an export button takes its words in the page language, on a collection table only', () => {
+	const page = withBlockLayout(
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
+		[
+			{ type: 'collection', collection: 'clientRequests', export: { label: 'Exporteren', labels: { en: 'Export' } } },
+			{ type: 'action', export: { label: 'Exporteren' } },
+		],
+		'pipelinq',
+		'en',
+	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').export, { label: 'Export' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').export, undefined)
+	const layout = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.blockLayout
+	const tickets = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+	assert.deepEqual(tickets.blocks[0].export, { label: 'Exporteren' })
+})
+
+test('a table exports as CSV with its labels, its words and quoted fields', () => {
+	const columns = [{ field: 'title', label: 'Onderwerp' }, { field: 'priority', label: 'Prioriteit' }, { field: 'note' }]
+	const words = { high: 'Hoog' }
+	const csv = tableCsv(
+		[{ title: 'Koppeling, 502', priority: 'high', note: 'zegt "nee"' }, { title: 'Opslag\nextra', priority: 'low' }],
+		{ columns, cellText: (row, column) => (column.field === 'priority' ? words[row.priority] ?? row.priority : row[column.field] ?? '') },
+	)
+	assert.equal(csv, '\uFEFFOnderwerp,Prioriteit,note\r\n"Koppeling, 502",Hoog,"zegt ""nee"""\r\n"Opslag\nextra",low,\r\n')
+	assert.equal(tableCsv([], { columns: [{ field: 'a', label: 'A' }], cellText: () => '' }), '\uFEFFA\r\n')
+	assert.equal(csvFileName('Je tickets'), 'Je tickets.csv')
+	assert.equal(csvFileName('a/b: c?'), 'a b c.csv')
+	assert.equal(csvFileName(''), 'export.csv')
+})
+
+test('the page head may carry Exporteren: it exports the first exporting table, which then draws no button', async () => {
+	const { EXPORT_ACTION, exportableTable, exportOverTable } = await import('../src/site/lib/tableExport.js')
+	const table = { kind: 'table', block: { export: { label: 'Exporteren' } } }
+	const plain = { kind: 'table', block: {} }
+	const parts = [{ items: [{ kind: 'cta', block: { action: 'createRequest' } }, plain] }, { items: [table] }]
+	assert.equal(EXPORT_ACTION, 'export')
+	assert.equal(exportableTable(parts), table)
+	assert.equal(exportableTable([{ items: [plain] }]), null)
+	assert.equal(exportableTable(undefined), null)
+	assert.equal(exportOverTable(table, []), true)
+	assert.equal(exportOverTable(table, ['createRequest']), true)
+	assert.equal(exportOverTable(table, ['export', 'createRequest']), false)
+	assert.equal(exportOverTable(plain, []), false)
+	// Mijn Conduction's Tickets head: Exporteren before Nieuw ticket (board conduction/PtTickets).
+	const head = JSON.parse(read('lib/Settings/sites/mijn-conduction.json')).portal.pageHeads['pipelinq:organisationRequests']
+	assert.deepEqual(head.actions.map((one) => one.action), ['export', 'createRequest'])
+	assert.equal(head.actions[0].label, 'Exporteren')
+	assert.equal(head.actions[0].tone, 'secondary')
+})
+
+// A collection table block names its own words per value (board conduction/PtTickets: P1 to P4).
+// @spec openspec/changes/block-value-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-block-may-name-its-own-words-per-value
+test('a table block lays its own words per value over the app\'s', () => {
+	const collection = {
+		id: 'clientRequests',
+		columns: [
+			{ field: 'title', label: 'Onderwerp' },
+			{ field: 'priority', label: 'Prioriteit', render: 'badge', valueLabels: { urgent: 'Urgent', high: 'Hoog', normal: 'Normaal' } },
+		],
+		fieldConfigs: { priority: { label: 'Prioriteit', valueLabels: { normal: 'Normaal' } } },
+	}
+	const words = { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' }, 'bad field': { a: 'b' }, status: 'Open' }
+	assert.deepEqual(blockValueLabelsIn(words), { priority: { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' } })
+	const worded = valueLabelsWorded(collection, words)
+	assert.deepEqual(worded.columns[1].valueLabels, { urgent: 'P1', high: 'P2', normal: 'P3', low: 'P4' })
+	assert.equal(worded.columns[1].render, 'badge')
+	assert.equal(worded.columns[0], collection.columns[0])
+	assert.equal(worded.fieldConfigs.priority.valueLabels.normal, 'P3')
+	assert.equal(worded.fieldConfigs.priority.label, 'Prioriteit')
+	assert.equal(collection.columns[1].valueLabels.urgent, 'Urgent')
+	assert.equal(valueLabelsWorded(collection, undefined), collection)
+	assert.equal(valueLabelsWorded(collection, { priority: { urgent: ' ' } }), collection)
+	assert.equal(valueLabelsWorded(null, words), null)
+	assert.equal(blockValueLabelsIn(['P1']), null)
+})
+
+test('a layout entry carries its words per value onto the table block', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', display: 'table' }] }
+	const layout = [{ type: 'collection', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { urgent: 'P1' } } }]
+	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
+	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { urgent: 'P1' } })
+})
+
+test('a detail block carries its own words per value onto the card', async () => {
+	const { fieldValueLabels } = await import('../src/site/components/collections/cells.js')
+	const page = { id: 'organisationRequests', blocks: [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests' }] }
+	const layout = [{ type: 'detail', app: 'pipelinq', collection: 'clientRequests', valueLabels: { priority: { high: 'P2, verstoring zonder uitval', low: ' ' } } }]
+	const laid = withBlockLayout(page, layout, 'pipelinq', 'nl')
+	assert.deepEqual(laid.blocks[0].valueLabels, { priority: { high: 'P2, verstoring zonder uitval' } })
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const worded = valueLabelsWorded(collection, laid.blocks[0].valueLabels)
+	assert.equal(fieldValueLabels(worded, 'priority').high, 'P2, verstoring zonder uitval')
+	assert.equal(fieldValueLabels(worded, 'priority').normal, 'Normaal')
+	assert.equal(fieldValueLabels(collection, 'priority').high, 'Hoog')
+})
+
+test('a table filter offers the block\'s own words per value', async () => {
+	const { filterChoices } = await import('../src/site/lib/tableFilters.js')
+	const collection = { id: 'clientRequests', columns: [{ field: 'priority', valueLabels: { high: 'Hoog', normal: 'Normaal' } }] }
+	const rows = [{ priority: 'normal' }, { priority: 'high' }]
+	const worded = valueLabelsWorded(collection, { priority: { high: 'P2', normal: 'P3' } })
+	assert.deepEqual(filterChoices({ field: 'priority' }, { rows, collection: worded, locale: 'nl' }), [
+		{ value: 'high', text: 'P2' },
+		{ value: 'normal', text: 'P3' },
+	])
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /filterChoicesOf\(item, filter\) \{\s*return filterChoices\(filter, \{\s*rows: this\.rowsOf\(item\),\s*collection: valueLabelsWorded\(/)
 })

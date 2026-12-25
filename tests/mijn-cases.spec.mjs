@@ -24,7 +24,7 @@ import {
 	turnSentence,
 } from '../src/site/components/mijn/cases.js'
 import { blocks } from '../src/site/components/mijn/index.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { collectionIdsFor } from '../src/site/pages/collections/collectionLoader.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance, inState, t } from './support/page-instance.mjs'

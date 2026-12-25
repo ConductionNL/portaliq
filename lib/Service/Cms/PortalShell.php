@@ -66,26 +66,20 @@ class PortalShell {
 	 * @param PortalSignInText      $signInText      The sign-in page's text.
 	 * @param PortalResidentMenu    $residentMenu    The resident menu's card label, groups and left-out items.
 	 * @param PortalHelp            $help            The help details and section help texts.
-	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
-	 * @param PortalFooterOverlay   $footerOverlay   The footer's text per language.
+	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
-	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
-	 * @param PortalBlockNotes      $blockNotes      The portal's notes under contributed blocks.
-	 * @param PortalBlockLayout     $blockLayout     The portal's layout of contributed blocks.
-	 * @param PortalDetailsCards    $detailsCards    The portal's own cards at the end of My details.
+	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
+	 * @param PortalSupport         $supportContent  The support hours and the outage line.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
 		private readonly PortalSignInText $signInText=new PortalSignInText(),
 		private readonly PortalResidentMenu $residentMenu=new PortalResidentMenu(),
 		private readonly PortalHelp $help=new PortalHelp(),
-		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
-		private readonly PortalFooterOverlay $footerOverlay=new PortalFooterOverlay(),
+		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
-		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
-		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
-		private readonly PortalBlockLayout $blockLayout=new PortalBlockLayout(),
-		private readonly PortalDetailsCards $detailsCards=new PortalDetailsCards(),
+		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
+		private readonly PortalSupport $supportContent=new PortalSupport(),
 	) {
 	}//end __construct()
 
@@ -106,9 +100,12 @@ class PortalShell {
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function project(array $portal): array {
+		$overview = $this->overviewShell->project(portal: $portal);
+
 		return [
 			'authentication' => $this->authentication(portal: $portal),
-			'headerVariant'  => $this->headerVariant(portal: $portal),
+			// The header's shape, and its shape while signed in (board commonground/PtTickets).
+			...$this->headerVariants(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
 			// Filter chips above the messages (board zuidwaard/PtMessages).
@@ -130,53 +127,50 @@ class PortalShell {
 			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
-			'detailsCards'   => $this->detailsCards->project(cards: ($portal['detailsCards'] ?? null)),
+			'detailsCards' => $overview['detailsCards'],
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
 			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
 			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
 			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
-			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			'greetingActions' => $overview['greetingActions'],
 			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
 			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
 			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
 			// Greet by the session's salutation and name the previous sign-in over it
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => match ($portal['greetingDateLine'] ?? '') {
-				'lastLogin' => 'lastLogin',
-				default     => 'today',
-			},
+			'greetingDateLine' => self::greetingDateLine(portal: $portal),
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
-			'greetingOrganisation' => ($this->greetingActions->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
+			'greetingOrganisation' => $overview['greetingOrganisation'],
 			// The counted sentence after that line, counted by the site over the overview's cases.
-			'greetingCounts' => (new PortalGreetingCounts())->project(counts: ($portal['greetingCounts'] ?? null)),
+			'greetingCounts' => $overview['greetingCounts'],
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
-			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
+			'organisationCard' => $overview['organisationCard'],
 			// The facts the company checks, each with its change link, and the side column's own blocks
 			// (overview-facts-check-and-aside, board kvk/PtHome).
-			'factsCheck'     => $this->organisationCard->project(card: ($portal['factsCheck'] ?? null)),
-			'overviewAside'  => (new PortalOverviewAside())->project(blocks: ($portal['overviewAside'] ?? null)),
+			'factsCheck' => $overview['factsCheck'],
+			'overviewAside' => $overview['overviewAside'],
 			// The portal's own notes under a block an app contributes (an offer, a contract).
-			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
-			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),
+			'blockNotes' => $overview['blockNotes'],
+			'blockLayout' => $overview['blockLayout'],
 			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
-			'overview'       => (new PortalOverview())->project(overview: ($portal['overview'] ?? null)),
+			'overview' => $overview['overview'],
 			// The portal's own head over an open record: status badge, meta line, intro.
-			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
+			'recordHeads' => $overview['recordHeads'],
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
-			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
-			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// The own area without a trail, and a portal whose `/` opens the own area.
+			...self::ownAreaFlags(portal: $portal),
 			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
-			'pageHeads'      => $this->pageHeads(heads: ($portal['pageHeads'] ?? null)),
+			'pageHeads' => $overview['pageHeads'],
 			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
 			'headerTools'    => $this->headerTools(tools: ($portal['headerTools'] ?? null)),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
-			'footer'         => $this->footer(portal: $portal),
+			...$this->footerBlocks(portal: $portal),
 			'regions'        => $this->publicRegions(portal: $portal),
 			// The portal's help for its forms and for each part of Mijn omgeving
 			// (help-texts-and-form-help).
@@ -186,6 +180,39 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * The footer and, beside it, when support answers and whom to call in an
+	 * outage, shown on every signed-in page (REQ-CSP-005).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed> `footer` and `support`.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+	 */
+	private function footerBlocks(array $portal): array {
+		return [
+			'footer'  => $this->footerContent->project(portal: $portal),
+			'support' => $this->supportContent->project(support: ($portal['support'] ?? null)),
+		];
+	}//end footerBlocks()
+
+	/**
+	 * Which line the greeting's date shows: the previous sign-in, or today.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `lastLogin` or `today`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 */
+	private static function greetingDateLine(array $portal): string {
+		return match ($portal['greetingDateLine'] ?? '') {
+			'lastLogin' => 'lastLogin',
+			default     => 'today',
+		};
+	}//end greetingDateLine()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`
@@ -284,6 +311,43 @@ class PortalShell {
 	}//end headerVariant()
 
 	/**
+	 * The header's shape and its shape while signed in ('' when it keeps one shape).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array{headerVariant: string, signedInHeaderVariant: string} Both shapes.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+	 */
+	private function headerVariants(array $portal): array {
+		return [
+			'headerVariant'         => $this->headerVariant(portal: $portal),
+			'signedInHeaderVariant' => $this->signedInHeaderVariant(portal: $portal),
+		];
+	}//end headerVariants()
+
+	/**
+	 * The header variant while someone is signed in, or '' when the portal keeps one shape.
+	 *
+	 * Board commonground/PtHeader draws a visitor's header on one row, while the signed-in
+	 * boards (commonground/PtTickets) put the own-area menu in a bar under the name.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `double`, `single`, `emblem` or ''.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+	 */
+	private function signedInHeaderVariant(array $portal): string {
+		$chosen = $portal['signedInHeaderVariant'] ?? null;
+		if (is_string($chosen) === true && in_array($chosen, self::HEADER_VARIANTS, true) === true) {
+			return $chosen;
+		}
+
+		return '';
+	}//end signedInHeaderVariant()
+
+	/**
 	 * How the header names the portal's languages: the portal's choice when it is known, else `names`.
 	 *
 	 * @param array<string, mixed> $portal The portal record.
@@ -327,164 +391,6 @@ class PortalShell {
 
 		return $public + $this->signInText->project(auth: $auth);
 	}//end authentication()
-
-	/**
-	 * The portal's footer content, on named keys only.
-	 *
-	 * A social link, legal link or badge without a label or a followable
-	 * destination is dropped: a link that leads nowhere, or names nothing, is
-	 * worse than no link.
-	 *
-	 * @param array<string, mixed> $portal The portal record.
-	 *
-	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, layout?, translations?}`;
-	 *                              each list holds `{label, href}` entries, `translations` the same parts per language.
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
-	 */
-	public function footer(array $portal): array {
-		$footer = $portal['footer'] ?? [];
-		if (is_array($footer) === false) {
-			$footer = [];
-		}
-
-		$public       = $this->footerParts(footer: $footer) + $this->footerLook(footer: $footer);
-		$translations = [];
-		foreach ($this->footerOverlay->languages(footer: $footer) as $locale => $merged) {
-			$translations[$locale] = $this->footerParts(footer: $merged);
-		}
-
-		if ($translations !== []) {
-			$public['translations'] = $translations;
-		}
-
-		return $public;
-	}//end footer()
-
-	/**
-	 * How the footer stands on the page, the same in every language: `ground`
-	 * only when it is `light`, `brandColumn` only when the portal turned the
-	 * brand column off, `layout` only when it is `bar` (one light row, board
-	 * conduction/PtFooter). A footer that sets none of them keeps its shape.
-	 *
-	 * @param array<array-key, mixed> $footer The authored footer.
-	 *
-	 * @return array<string, mixed> `{ground?: 'light', brandColumn?: false, layout?: 'bar'}`.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
-	 */
-	private function footerLook(array $footer): array {
-		$look = [];
-		if (($footer['ground'] ?? null) === 'light') {
-			$look['ground'] = 'light';
-		}
-
-		if (($footer['brandColumn'] ?? null) === false) {
-			$look['brandColumn'] = false;
-		}
-
-		if (($footer['layout'] ?? null) === 'bar') {
-			$look['layout'] = 'bar';
-		}
-
-		return $look;
-	}//end footerLook()
-
-	/**
-	 * One language's footer content, on named keys only.
-	 *
-	 * @param array<array-key, mixed> $footer The authored footer, or a language's merge of it.
-	 *
-	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact}`.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
-	 */
-	private function footerParts(array $footer): array {
-		$cta = $this->links(entries: [($footer['cta'] ?? null)], extra: null);
-
-		return [
-			'description' => $this->text(value: ($footer['description'] ?? '')),
-			'colophon'    => $this->text(value: ($footer['colophon'] ?? '')),
-			'socials'     => $this->links(entries: ($footer['socials'] ?? []), extra: 'icon'),
-			'legalLinks'  => $this->links(entries: ($footer['legalLinks'] ?? []), extra: null),
-			'badges'      => $this->links(entries: ($footer['badges'] ?? []), extra: null),
-			'cta'         => ($cta[0] ?? null),
-			'contact'     => $this->contact(contact: ($footer['contact'] ?? null)),
-		];
-	}//end footerParts()
-
-	/**
-	 * The footer's contact column: a title and plain lines, a line with a
-	 * followable `href` rendered as a link. Null when it has no line.
-	 *
-	 * @param mixed $contact The authored column.
-	 *
-	 * @return array{title: string, lines: list<array<string, string>>}|null The column.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
-	 */
-	private function contact(mixed $contact): ?array {
-		if (is_array($contact) === false) {
-			return null;
-		}
-
-		$lines = $this->contactLines(contact: $contact);
-		if ($lines === []) {
-			return null;
-		}
-
-		return ['title' => $this->text(value: ($contact['title'] ?? '')), 'lines' => $lines];
-	}//end contact()
-
-	/**
-	 * The contact column's lines that carry text.
-	 *
-	 * @param array<string, mixed> $contact The authored column.
-	 *
-	 * @return list<array<string, string>>
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
-	 */
-	private function contactLines(array $contact): array {
-		$lines = [];
-		foreach ((array)($contact['lines'] ?? []) as $line) {
-			$kept = $this->contactLine(line: $line);
-			if ($kept !== null) {
-				$lines[] = $kept;
-			}
-		}
-
-		return $lines;
-	}//end contactLines()
-
-	/**
-	 * One contact line: its text, and its `href` when followable. Null without text.
-	 *
-	 * @param mixed $line The authored line.
-	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
-	 */
-	private function contactLine(mixed $line): array|null {
-		if (is_array($line) === false) {
-			return null;
-		}
-
-		$text = $this->text(value: ($line['text'] ?? ''));
-		if ($text === '') {
-			return null;
-		}
-
-		$kept = ['text' => $text];
-		$href = $this->text(value: ($line['href'] ?? ''));
-		if ($this->followable(href: $href) === true) {
-			$kept['href'] = $href;
-		}
-
-		return $kept;
-	}//end contactLine()
 
 	/**
 	 * The portal's own region contents, the middle step of resolution.
@@ -546,90 +452,6 @@ class PortalShell {
 	public function publicRegions(array $portal): array|stdClass {
 		return $this->regions->forJson(regions: $this->regions(portal: $portal));
 	}//end publicRegions()
-
-	/**
-	 * The entries that carry both a label and a followable destination.
-	 *
-	 * @param mixed       $entries The authored list.
-	 * @param string|null $extra   One more text key an entry may carry.
-	 *
-	 * @return list<array<string, string>> `{label, href}` entries, plus `$extra` when set.
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
-	 */
-	private function links(mixed $entries, ?string $extra): array {
-		$kept = [];
-		if (is_array($entries) === false) {
-			return [];
-		}
-
-		foreach ($entries as $entry) {
-			$link = $this->linkOf(entry: $entry, extra: $extra);
-			if ($link !== null) {
-				$kept[] = $link;
-			}
-		}
-
-		return $kept;
-	}//end links()
-
-	/**
-	 * One entry's `{label, href}`, plus `$extra` when set; null without a
-	 * label or a followable destination.
-	 *
-	 * @param mixed       $entry The authored entry.
-	 * @param string|null $extra One more text key an entry may carry.
-	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
-	 */
-	private function linkOf(mixed $entry, string|null $extra): array|null {
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$label = $this->text(value: ($entry['label'] ?? ''));
-		$href  = $this->text(value: ($entry['href'] ?? ''));
-		if ($label === '' || $this->followable(href: $href) === false) {
-			return null;
-		}
-
-		return $this->withExtra(link: ['label' => $label, 'href' => $href], entry: $entry, extra: $extra);
-	}//end linkOf()
-
-	/**
-	 * The link with the entry's `$extra` text when set.
-	 *
-	 * @param array<string, string> $link  The link.
-	 * @param array<string, mixed>  $entry The authored entry.
-	 * @param string|null           $extra One more text key an entry may carry.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
-	 */
-	private function withExtra(array $link, array $entry, string|null $extra): array {
-		if ($extra !== null && $this->text(value: ($entry[$extra] ?? '')) !== '') {
-			$link[$extra] = $this->text(value: $entry[$extra]);
-		}
-
-		return $link;
-	}//end withExtra()
-
-	/**
-	 * Whether a visitor can follow this destination: an in-site route or a
-	 * web, mail or phone address. A `javascript:` or `data:` target is not.
-	 *
-	 * @param string $href The destination.
-	 *
-	 * @return bool True when it may be rendered as a link.
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
-	 */
-	private function followable(string $href): bool {
-		return preg_match('#^(/(?!/)|https?://|mailto:|tel:)#i', $href) === 1;
-	}//end followable()
 
 	/**
 	 * The placeholder names a portal sets in bold in the greeting line: names
@@ -842,65 +664,79 @@ class PortalShell {
 		}
 
 		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
-		foreach (['notifications', 'help'] as $kind) {
+		foreach (['notifications', 'help', 'organisation'] as $kind) {
 			$route = ($tools[$kind] ?? null);
 			if (is_string($route) === true && str_starts_with($route, '/') === true) {
 				$out[$kind] = $route;
 			}
 		}
 
-		return $out;
+		return array_merge($out, self::headerMenuTools(tools: $tools));
 	}//end headerTools()
 
 	/**
-	 * The portal's page heads: per page key an eyebrow and a lede, with their translations, as
-	 * trimmed text. Anything else is left out.
+	 * What the account menu and the signed-out header add: the menu's own entries, the other
+	 * languages in the menu (only with the menu itself) and the signed-out word. The site checks
+	 * each entry and word; here only their shape passes.
 	 *
-	 * @param mixed $heads The portal's `pageHeads`.
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
-	 * @return array<string, array<string, mixed>> The heads, keyed by page.
+	 * @return array<string, mixed> The declared tools, none when nothing is declared.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-add-its-own-entries-to-the-account-menu
 	 */
-	private function pageHeads(mixed $heads): array {
-		if (is_array($heads) === false) {
+	private static function headerMenuTools(array $tools): array {
+		$out = [];
+		if (is_array($tools['menuItems'] ?? null) === true) {
+			$out['menuItems'] = array_values(array_filter($tools['menuItems'], 'is_array'));
+		}
+
+		if (is_scalar($tools['signIn'] ?? null) === true || is_array($tools['signIn'] ?? null) === true) {
+			$out['signIn'] = $tools['signIn'];
+		}
+
+		return array_merge($out, self::languagesInMenu(tools: $tools));
+	}//end headerMenuTools()
+
+	/**
+	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 *
+	 * @param array<string, mixed> $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 */
+	private static function languagesInMenu(array $tools): array {
+		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
 			return [];
 		}
 
-		$words = function (mixed $head): array {
-			$out = [];
-			foreach (['eyebrow', 'lede'] as $key) {
-				$value = ($head[$key] ?? null);
-				if (is_string($value) === true && trim($value) !== '') {
-					$out[$key] = trim($value);
-				}
-			}
+		return ['languagesInMenu' => true];
+	}//end languagesInMenu()
 
-			return $out;
-		};
-
-		$out = [];
-		foreach ($heads as $key => $head) {
-			if (is_string($key) === false || is_array($head) === false) {
-				continue;
-			}
-
-			$entry        = $words($head);
-			$translations = ($head['translations'] ?? []);
-			if (is_array($translations) === false) {
-				$translations = [];
-			}
-
-			foreach ($translations as $lang => $own) {
-				if (is_string($lang) === true && is_array($own) === true && $words($own) !== []) {
-					$entry['translations'][$lang] = $words($own);
-				}
-			}
-
-			if ($entry !== []) {
-				$out[$key] = $entry;
-			}
-		}
-
-		return $out;
-	}//end pageHeads()
+	/**
+	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other
+	 * Mijn KVK pages), and a portal without a public start whose `/` opens it (boards
+	 * conduction/PtSignIn, PtHome).
+	 *
+	 * @param array<string, mixed> $portal The portal object.
+	 *
+	 * A closed portal starts in its own area too: it has no public start at all.
+	 *
+	 * @return array{ownAreaBreadcrumb: bool, startsInOwnArea: bool, closed: bool}
+	 *
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 * @spec openspec/specs/site-navigation/spec.md#requirement-a-portal-may-start-in-its-own-area
+	 * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+	 */
+	private static function ownAreaFlags(array $portal): array {
+		return [
+			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			'startsInOwnArea'   => (($portal['startsInOwnArea'] ?? false) === true || ($portal['closed'] ?? false) === true),
+			'closed'            => (($portal['closed'] ?? false) === true),
+		];
+	}//end ownAreaFlags()
 
 }//end class

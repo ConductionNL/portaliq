@@ -133,8 +133,8 @@ import DataBadge from './DataBadge.vue'
 import EmptyState from './EmptyState.vue'
 import Skeleton from './Skeleton.vue'
 import { dayKey } from '../../../shared/recordPage.js'
-import { mijnTranslator } from './rows.js'
 import { clockOf, dayRows, daySummary, openingDay, weekDays } from './timetable.js'
+import { mijnTranslator } from './translator.js'
 
 let counter = 0
 

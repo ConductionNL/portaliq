@@ -51,8 +51,17 @@ export function currentLinkIndex(links) {
  * @return {string} The text.
  */
 export function linkLabel(link, language) {
+	const own = ownLabel(link, language)
+	return own || String(link?.label || link?.href || '').trim()
+}
+
+/**
+ * @param {object} link The authored link.
+ * @param {string} language The page language.
+ * @return {string} The label written for the language, '' when none.
+ */
+function ownLabel(link, language) {
 	const labels =
 		link && link.labels && typeof link.labels === 'object' ? link.labels : {}
-	const own = typeof labels[language] === 'string' ? labels[language].trim() : ''
-	return own || String(link?.label || link?.href || '').trim()
+	return typeof labels[language] === 'string' ? labels[language].trim() : ''
 }

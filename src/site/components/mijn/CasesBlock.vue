@@ -97,7 +97,8 @@ import {
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
 import { caseCard, casesOnScreen } from './cases.js'
-import { mijnTranslator, siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * A case row's id.

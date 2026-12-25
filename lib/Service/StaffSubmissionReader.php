@@ -78,7 +78,7 @@ class StaffSubmissionReader {
 	 *
 	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
 	 */
-	public function find(string $id): ?array {
+	public function byId(string $id): ?array {
 		if (trim($id) === '') {
 			return null;
 		}
@@ -101,5 +101,5 @@ class StaffSubmissionReader {
 		}
 
 		return $this->normalise(row: $entity);
-	}//end find()
+	}//end byId()
 }//end class

@@ -4,8 +4,29 @@
   -->
 
 <template>
+	<!-- A block that wrote its own empty sentence keeps its card frame and
+	     heading and says that sentence (board conduction/PtHome 'Je
+	     omgeving', env-portal-match-1220 C); never "Select an item." on an
+	     overview that has no list to choose from. -->
+	<div
+		v-if="!row && !quietWhenEmpty && emptyText"
+		class="pq-detail pq-detail--empty"
+		:class="`pq-detail--${layout}`"
+		data-testid="detail-card-empty">
+		<div v-if="label" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+		</div>
+		<p class="utrecht-paragraph pq-detail__empty">
+			{{ emptyText }}
+		</p>
+	</div>
 	<p
-		v-if="!row && !quietWhenEmpty"
+		v-else-if="!row && !quietWhenEmpty"
 		class="utrecht-paragraph pq-detail__empty"
 		data-testid="detail-card-empty">
 		<em>{{ t('Select an item.') }}</em>
@@ -75,6 +96,7 @@
 				<MeterValue
 					:value="detailRow[field.field]"
 					:label="field.label || ''"
+					:pausedNote="field.note || ''"
 					:locale="locale" />
 			</template>
 			<!-- A `links` field draws its rows, each a title over one line
@@ -108,7 +130,9 @@
 							scope="col"
 							class="utrecht-table__header-cell"
 							:class="{
-								'pq-detail__num': c > 0 && column.render !== 'text',
+								'pq-detail__num':
+									c > 0
+									&& !['text', 'chip'].includes(column.render),
 							}">
 							{{ column.label }}
 						</th>
@@ -126,9 +150,20 @@
 							class="utrecht-table__cell"
 							:class="{
 								'pq-detail__num':
-									c > 0 && table.columns[c].render !== 'text',
+									c > 0
+									&& !['text', 'chip'].includes(
+										table.columns[c].render,
+									),
 							}">
-							{{ cell }}
+							<DataBadge
+								v-if="
+									table.columns[c].render === 'chip' && cell !== ''
+								"
+								:text="cell"
+								:state="table.tones[r][c]" />
+							<template v-else>
+								{{ cell }}
+							</template>
 						</td>
 					</tr>
 				</tbody>
@@ -289,24 +324,30 @@
 			:locale="locale" />
 
 		<!-- Link rows drawn apart, after the timeline (blockLayout
-		     `apartFields`, board conduction/PtTicket 'Hoort bij'). -->
-		<section
-			v-for="field in apartLinks"
-			:key="`apart-${field.field}`"
-			class="pq-detail__apart"
-			data-testid="detail-card-apart">
-			<h3 v-if="field.label" class="utrecht-heading-4">
-				{{ field.label }}
-			</h3>
-			<LinkRowsValue
-				:rows="field.rows"
-				@navigate="$emit('navigate', $event)" />
-		</section>
+		     `apartFields`, board conduction/PtTicket 'Hoort bij'). Where the
+		     timeline is a block of its own, `apartTarget` is the place after
+		     it and the rows are a card of their own there. -->
+		<Teleport defer :to="apartTarget || 'body'" :disabled="!apartTarget">
+			<section
+				v-for="field in apartLinks"
+				:key="`apart-${field.field}`"
+				class="pq-detail__apart"
+				:class="{ 'pq-detail__apart--own': !!apartTarget }"
+				data-testid="detail-card-apart">
+				<h3 v-if="field.label" class="utrecht-heading-4">
+					{{ field.label }}
+				</h3>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
+			</section>
+		</Teleport>
 	</div>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import DataBadge from '../mijn/DataBadge.vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
 import LinkRowsValue from './LinkRowsValue.vue'
@@ -316,8 +357,14 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
-import { siteHref } from '../mijn/rows.js'
-import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
+import { siteHref } from '../mijn/siteHref.js'
+import {
+	detailFields,
+	fieldsWorded,
+	formatCell,
+	rowIdOf,
+	templated,
+} from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import {
 	factEntries,
@@ -374,6 +421,7 @@ export default {
 	name: 'DetailCard',
 
 	components: {
+		DataBadge,
 		DescriptionList,
 		ItemList,
 		LinkRowsValue,
@@ -399,6 +447,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing while no row is selected: the table above already invites a choice. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** The block's own sentence for no record (blockLayout `empty`/`empties`), or '': then the card asks to select an item. */
+		emptyText: { type: String, default: '' },
 		/** The portal api. */
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */
@@ -425,6 +475,9 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		// The fields the card keeps alone; every field when empty (board
+		// commonground/PtStart 'Apps' draws one field of a record with many).
+		only: { type: Array, default: () => [] },
 		/** The fields (and facts, `<field>:<label>`) drawn first, in this order (blockLayout `fieldOrder`). */
 		fieldOrder: { type: Array, default: () => [] },
 		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
@@ -433,6 +486,10 @@ export default {
 		kindRoutes: { type: Object, default: () => ({}) },
 		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
 		apartFields: { type: Array, default: () => [] },
+		/** Where the apart link rows go instead of the card: the selector of the place after the page's own timeline block ('' keeps them in the card). */
+		apartTarget: { type: String, default: '' },
+		/** The block's own label and render per field (blockLayout `fieldWords`, board conduction/PtTicket 'Gemeld 9 december, 11:20'). */
+		fieldWords: { type: Object, default: () => ({}) },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -540,9 +597,12 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			const context = { locale: this.locale, t: this.t }
-			const entries = detailFields(this.collection, row)
+			const entries = fieldsWorded(
+				detailFields(this.collection, row),
+				this.fieldWords,
+			)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
-				.filter((field) => !this.omit.includes(field.field))
+				.filter((field) => this.shown(field.field))
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
@@ -644,6 +704,7 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
+				.filter((field) => this.kept(field.field))
 				.map((field) =>
 					lineTable(this.collection, field.field, row, context),
 				)
@@ -709,6 +770,29 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether the block keeps a field: every field without `only`, else
+		 * the fields it names.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		kept(name) {
+			return this.only.length === 0 || this.only.includes(name)
+		},
+
+		/**
+		 * Whether a field reads among the facts: kept and not omitted.
+		 *
+		 * @param {string} name The field.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-may-keep-only-the-fields-it-names
+		 * @return {boolean}
+		 */
+		shown(name) {
+			return !this.omit.includes(name) && this.kept(name)
+		},
+
 		/**
 		 * A `links` field as one entry with its rows, or none without a row.
 		 *
@@ -864,6 +948,27 @@ export default {
 </script>
 
 <style scoped>
+/* A card-layout detail on its own surface (boards conduction/PtHome 'Je
+   omgeving', a white card with a cobalt-200 border on the grey ground).
+   Every look is a set token; unset, the card draws flat as before. */
+.pq-detail--card {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
+/* Apart link rows after a timeline block of their own: a card like the
+   detail card (board conduction/PtTicket 'Hoort bij'). */
+.pq-detail__apart--own {
+	padding: var(--nldesign-website-detail-card-padding, 0);
+	border: var(--nldesign-website-detail-card-border-width, 0) solid
+		var(--nldesign-website-detail-card-border-color, transparent);
+	border-radius: var(--nldesign-website-detail-card-border-radius, 0);
+	background: var(--nldesign-website-detail-card-background, transparent);
+}
+
 /* Board kvk/PtStatus 'Al je gegevens': 15, weight 500, not underlined (a
    link standing alone at the end of the heading, not inside running text).
    Only a portal that sets blockLayout `link` draws it; a theme may override. */

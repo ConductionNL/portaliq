@@ -50,13 +50,23 @@ function inSite(route) {
 }
 
 /**
+ * Whether a value is a plain (non-array) object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
  * A block's `kindRoutes` kept to well-formed kinds with in-site routes.
  *
  * @param {unknown} routes The entry's `kindRoutes`.
  * @return {Object<string, string>} The kept routes (empty when none).
  */
 export function kindRoutesIn(routes) {
-	if (!routes || typeof routes !== 'object' || Array.isArray(routes)) {
+	if (!isPlainObject(routes)) {
 		return {}
 	}
 	const kept = {}
@@ -79,6 +89,39 @@ function text(value) {
 }
 
 /**
+ * The route a kind has in this site.
+ *
+ * @param {string} kind The row's kind.
+ * @param {Object<string, string>} routes The kept `kindRoutes`.
+ * @return {string|null} The route, or null.
+ */
+function routeOfKind(kind, routes) {
+	const known = kind !== '' && Object.hasOwn(routes, kind) && inSite(routes[kind])
+	return known ? routes[kind] : null
+}
+
+/**
+ * One row of an item, or null when it has no title.
+ *
+ * @param {object} item The item.
+ * @param {Object<string, string>} routes The kept `kindRoutes`.
+ * @return {{kind: string, title: string, detail: string, route: string|null}|null} The row.
+ */
+function linkRowOf(item, routes) {
+	const title = text(item.title)
+	if (title === '') {
+		return null
+	}
+	const kind = KIND.test(text(item.kind)) ? text(item.kind) : ''
+	return {
+		kind,
+		title,
+		detail: text(item.detail),
+		route: routeOfKind(kind, routes),
+	}
+}
+
+/**
  * The rows of one field: each with its kind, title, detail and the route its
  * kind has in this site (null without one). A row without a title, or that is
  * no object, is left out, so nothing raw reaches the page.
@@ -91,24 +134,8 @@ export function linkRowsOf(value, routes = {}) {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	const rows = []
-	for (const item of value) {
-		if (rows.length >= MAX_ROWS) {
-			break
-		}
-		if (!item || typeof item !== 'object' || Array.isArray(item)) {
-			continue
-		}
-		const title = text(item.title)
-		if (title === '') {
-			continue
-		}
-		const kind = KIND.test(text(item.kind)) ? text(item.kind) : ''
-		const route =
-			kind !== '' && Object.hasOwn(routes, kind) && inSite(routes[kind])
-				? routes[kind]
-				: null
-		rows.push({ kind, title, detail: text(item.detail), route })
-	}
-	return rows
+	return value
+		.map((item) => (isPlainObject(item) ? linkRowOf(item, routes) : null))
+		.filter(Boolean)
+		.slice(0, MAX_ROWS)
 }

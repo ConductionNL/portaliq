@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * staff-screen-for-record-messages: the staff conversations page (board
+ * staff-screen-for-record-messages: the staff conversations page (RecordConversationsView, board
  * portaliq/PtRecordConversations). A teacher sees his threads with their
  * unread badges, filters on one pupil, opens a thread (it is marked read and
  * its badge goes), replies (the reply shows and the box empties), and a
@@ -192,7 +192,7 @@ async function stubStaff(
 	return { calls, bodies }
 }
 
-test.describe('staff conversations page', () => {
+test.describe('staff conversations page (RecordConversationsView)', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript((version) => {
 			window.localStorage.setItem(

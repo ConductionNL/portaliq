@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { withBlockLayout } from '../src/site/lib/blockLayout.js'
+import { pageParts, withBlockLayout } from '../src/site/lib/blockLayout.js'
 
 const page = {
 	id: 'organisationRequests',
@@ -42,11 +42,14 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			)
 			const card = laid.blocks.find((block) => block.type === 'detail')
 			assert.equal(card.label, label)
+			// Mijn Conduction reads the app with its installed version (pipelinq
+			// appName, board 'OpenCatalogi 2.4.0') in place of the bare category.
+			const app = name === 'mijn-conduction' ? 'appName' : 'category'
 			assert.deepEqual(card.fieldOrder, [
 				'reference',
 				'status',
 				'priority',
-				'category',
+				app,
 				'occurredAt',
 				'handlerName',
 				'followerNames',
@@ -55,3 +58,66 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 		}
 	})
 }
+
+// Board conduction/PtTicket: the open ticket in two columns, the conversation
+// (Gesprek and the reply) on the left, its Details card (and Hoort bij) in the
+// side column, under the trail Overzicht > Tickets > the ticket's number,
+// which is the way back.
+test('mijn-conduction lays out an open ticket in two columns under its trail', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const ticketPage = {
+		id: 'organisationRequests',
+		blocks: [...page.blocks, { type: 'messages', collection: 'clientRequests' }],
+	}
+	const laid = withBlockLayout(
+		ticketPage,
+		site.portal.blockLayout,
+		'pipelinq',
+		'nl',
+	)
+	const opened = laid.blocks
+		.filter((block) => block.type !== 'collection')
+		.map((block) => ({ block }))
+	assert.deepEqual(
+		pageParts(opened).map((part) => [
+			part.place,
+			part.items.map((item) => item.block.type),
+		]),
+		[
+			['main', ['messages']],
+			['aside', ['detail']],
+		],
+	)
+
+	const head = site.portal.recordHeads.find(
+		(entry) => entry.collection === 'clientRequests',
+	)
+	assert.deepEqual(
+		head.trail.map((crumb) => [crumb.label, crumb.route]),
+		[
+			['Overzicht', '/mijn'],
+			['Tickets', '/mijn/pipelinq/organisationRequests'],
+		],
+	)
+	assert.equal(head.trailCurrent, '{reference}')
+
+	// The card leaves out what the page already says: the title is the
+	// page's h1, the reporter stands in the head's intro, and the
+	// description and the answers to the client open the Gesprek. The bare
+	// category gives way to the app with its version (pipelinq appName).
+	const card = laid.blocks.find((block) => block.type === 'detail')
+	assert.deepEqual(card.omit, [
+		'title',
+		'reporterName',
+		'firstResponseAt',
+		'description',
+		'customerMessage',
+		'category',
+	])
+	assert.equal(head.back, false)
+})

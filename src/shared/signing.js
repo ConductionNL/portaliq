@@ -77,7 +77,7 @@ export function tableRowActions(actions) {
  */
 export function documentView(result) {
 	const content = documentContent(result)
-	if (!result || !result.ok || content === '') {
+	if (!result?.ok || content === '') {
 		return { state: 'unavailable' }
 	}
 

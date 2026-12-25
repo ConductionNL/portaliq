@@ -30,8 +30,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DemoDataServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ExampleSetLoaderInterface;
-use OCA\Portaliq\Kernel\Contracts\ExampleSiteCatalogueInterface;
-use OCA\Portaliq\Kernel\Contracts\ExampleSiteInstallerInterface;
+use OCA\Portaliq\Service\ExampleSiteSetup;
 use OCA\Portaliq\Settings\PortaliqAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -95,8 +94,7 @@ class SetupController extends Controller {
 	 * @param LoggerInterface $logger          Records a failed import.
 	 * @param DemoDataServiceInterface $demoDataService Imports the shipped demo dataset.
 	 * @param ExampleSetLoaderInterface|null $exampleSets The OpenRegister example sets this app ships (none when null).
-	 * @param ExampleSiteCatalogueInterface|null $sites The example sites this app ships (none when null).
-	 * @param ExampleSiteInstallerInterface|null $siteInstaller Installs an example site.
+	 * @param ExampleSiteSetup|null $sites The example sites this app ships and installs (none when null).
 	 *
 	 * @return void
 	 */
@@ -106,8 +104,7 @@ class SetupController extends Controller {
 		private readonly LoggerInterface $logger,
 		private readonly DemoDataServiceInterface $demoDataService,
 		private readonly ?ExampleSetLoaderInterface $exampleSets=null,
-		private readonly ?ExampleSiteCatalogueInterface $sites=null,
-		private readonly ?ExampleSiteInstallerInterface $siteInstaller=null,
+		private readonly ?ExampleSiteSetup $sites=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -326,7 +323,7 @@ class SetupController extends Controller {
 			return $this->skipped();
 		}
 
-		if (str_starts_with($picked, self::SITE_PREFIX) === true && $this->sites !== null && $this->siteInstaller !== null) {
+		if (str_starts_with($picked, self::SITE_PREFIX) === true && $this->sites !== null) {
 			return $this->loadSite(id: substr($picked, strlen(self::SITE_PREFIX)), picked: $picked);
 		}
 
@@ -363,26 +360,11 @@ class SetupController extends Controller {
 			$choices = array_merge($choices, $this->exampleSets->listChoices());
 		}
 
-		if ($this->sites === null || $this->siteInstaller === null) {
+		if ($this->sites === null) {
 			return $choices;
 		}
 
-		foreach ($this->sites->ids() as $id) {
-			$site = $this->sites->find(id: $id);
-			if ($site === null) {
-				continue;
-			}
-
-			$choices[] = [
-				'id'          => self::SITE_PREFIX . $id,
-				'label'       => (string)($site['name'] ?? $id),
-				'description' => (string)($site['description'] ?? ''),
-				'objectCount' => 0,
-				'icon'        => 'Web',
-			];
-		}
-
-		return $choices;
+		return array_merge($choices, $this->sites->choices(idPrefix: self::SITE_PREFIX));
 	}//end datasetChoices()
 
 	/**
@@ -429,13 +411,12 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function loadSite(string $id, string $picked): JSONResponse {
-		$site = $this->sites->find(id: $id);
-		if ($site === null) {
+		$report = $this->sites->install(id: $id);
+		if ($report['status'] === ExampleSiteSetup::UNKNOWN) {
 			return new JSONResponse(data: ['success' => false, 'message' => 'No example site is called "' . $id . '".'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$report = $this->siteInstaller->install(site: $site);
-		if (($report['available'] ?? false) === false) {
+		if ($report['status'] === ExampleSiteSetup::UNAVAILABLE) {
 			return new JSONResponse(
 				data: ['success' => false, 'message' => 'OpenRegister is not available, so nothing was written.'],
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY,
@@ -445,11 +426,11 @@ class SetupController extends Controller {
 		$this->recordLoaded(picked: $picked);
 
 		$message = 'Example site "' . $id . '" installed.';
-		if (($report['ok'] ?? false) === false) {
+		if ($report['ok'] === false) {
 			$message = 'Example site "' . $id . '" installed, but not everything arrived. Run occ portaliq:example-site:install ' . $id . ' for the details.';
 		}
 
-		return new JSONResponse(data: ['success' => (($report['ok'] ?? false) === true), 'message' => $message]);
+		return new JSONResponse(data: ['success' => $report['ok'], 'message' => $message]);
 	}//end loadSite()
 
 	/**

@@ -29,6 +29,22 @@ export const metaOf = {
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{ name: 'appsField', kind: 'string', label: 'Veld met de apps' },
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Weergave (card voor een kaart, grid voor tegels)',
+		},
+		{
+			name: 'lede',
+			kind: 'json',
+			label: 'Regel onder de kop, {veld} uit de omgeving (nl, en)',
+		},
+		{
+			name: 'link',
+			kind: 'json',
+			label: 'Link naast de kop (label, labels, href)',
+		},
+		{ name: 'empty', kind: 'json', label: 'Zin zonder apps (nl, en)' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },
 	scope: 'signedIn',

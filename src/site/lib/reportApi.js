@@ -165,8 +165,8 @@ export function fillReport(text, vars = {}) {
  */
 export function contactOf(name, reach) {
 	const contact = {}
-	const given = String(name || '').trim()
-	const way = String(reach || '').trim()
+	const given = trimmedText(name)
+	const way = trimmedText(reach)
 	if (given !== '') {
 		contact.name = given
 	}
@@ -174,6 +174,22 @@ export function contactOf(name, reach) {
 		contact[way.includes('@') ? 'email' : 'phone'] = way
 	}
 	return contact
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} It as trimmed text, '' when falsy.
+ */
+function trimmedText(value) {
+	return String(value || '').trim()
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {Array} The value when it is an array, else [].
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**
@@ -242,18 +258,42 @@ async function post(url, body, fetchImpl) {
  */
 function reportBody(filing, proof) {
 	const { challenge, solution } = proof
-	const sent = { ...filing.report }
-	if (challenge.honeypotField) {
-		sent[challenge.honeypotField] = filing.trap === undefined ? '' : filing.trap
-	}
+	const signed = signedFields(challenge)
 	return {
 		caseType: filing.caseType,
 		register: filing.register,
 		schema: filing.schema,
-		report: sent,
+		report: sentReport(filing, challenge),
 		contact: filing.contact,
-		nonce: challenge.nonce || '',
+		nonce: signed.nonce,
 		solution,
+		expiresAt: signed.expiresAt,
+		signature: signed.signature,
+	}
+}
+
+/**
+ * The report as sent: a copy, with the honeypot field filled by the trap.
+ *
+ * @param {object} filing The filing.
+ * @param {object} challenge The challenge the server issued.
+ * @return {object} The report to send.
+ */
+function sentReport(filing, challenge) {
+	const sent = { ...filing.report }
+	if (challenge.honeypotField) {
+		sent[challenge.honeypotField] = filing.trap === undefined ? '' : filing.trap
+	}
+	return sent
+}
+
+/**
+ * @param {object} challenge The challenge the server issued.
+ * @return {{nonce: string, expiresAt: number, signature: string}} Its signed fields, defaulted.
+ */
+function signedFields(challenge) {
+	return {
+		nonce: challenge.nonce || '',
 		expiresAt: challenge.expiresAt || 0,
 		signature: challenge.signature || '',
 	}
@@ -338,11 +378,9 @@ export function reportApi(
 			}
 			return {
 				report: answer.data.report || {},
-				messages: Array.isArray(answer.data.messages)
-					? answer.data.messages
-					: [],
-				terms: Array.isArray(answer.data.terms) ? answer.data.terms : [],
-				facts: Array.isArray(answer.data.facts) ? answer.data.facts : [],
+				messages: listOf(answer.data.messages),
+				terms: listOf(answer.data.terms),
+				facts: listOf(answer.data.facts),
 			}
 		},
 

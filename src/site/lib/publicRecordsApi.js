@@ -176,10 +176,8 @@ export function recordTableCollection(columns, linkKey) {
  * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordFilters(rows, filters, columns) {
-	const keys = new Set(
-		(Array.isArray(columns) ? columns : []).map((column) => column?.key),
-	)
-	return (Array.isArray(filters) ? filters : [])
+	const keys = new Set(listOf(columns).map((column) => column?.key))
+	return listOf(filters)
 		.filter(
 			(filter) =>
 				filter
@@ -192,14 +190,31 @@ export function recordFilters(rows, filters, columns) {
 			key: filter.key,
 			label: filter.label,
 			all: typeof filter.all === 'string' ? filter.all : '',
-			options: [
-				...new Set(
-					(Array.isArray(rows) ? rows : [])
-						.map((row) => String(row?.[filter.key] ?? ''))
-						.filter((value) => value !== ''),
-				),
-			],
+			options: distinctValues(rows, filter.key),
 		}))
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {Array} The value when it is an array, else [].
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * @param {Array<object>} rows The record's rows.
+ * @param {string} key The column key.
+ * @return {Array<string>} The non-empty values the rows hold in the column, first seen first.
+ */
+function distinctValues(rows, key) {
+	return [
+		...new Set(
+			listOf(rows)
+				.map((row) => String(row?.[key] ?? ''))
+				.filter((value) => value !== ''),
+		),
+	]
 }
 
 /**

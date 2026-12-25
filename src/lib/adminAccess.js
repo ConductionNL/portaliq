@@ -61,6 +61,42 @@ export const ADMINISTRABLE_PORTALS_URL = '/apps/portaliq/api/portal-admin/portal
 export const NEW_PORTAL_ACTION = 'new-portal'
 
 /**
+ * One list of the page's config without the new-portal action, or nothing
+ * when the config holds no such list.
+ *
+ * @param {object} config The page's config.
+ * @param {string} key The list's key.
+ * @param {(action: object) => boolean} keep Keeps an action that is not the new-portal one.
+ * @return {object} `{[key]: filtered}` or `{}`.
+ */
+function withoutNewPortal(config, key, keep) {
+	return Array.isArray(config[key]) ? { [key]: config[key].filter(keep) } : {}
+}
+
+/**
+ * The Portals list's config reading the administrable portals.
+ *
+ * @param {object} config The page's config.
+ * @param {(action: object) => boolean} keep Keeps an action that is not the new-portal one.
+ * @return {object} The narrowed config.
+ */
+function administrableConfig(config, keep) {
+	return {
+		...config,
+		...withoutNewPortal(config, 'headerButtons', keep),
+		...withoutNewPortal(config, 'headerActions', keep),
+		entitySource: 'endpoint',
+		sourceConfig: {
+			url: ADMINISTRABLE_PORTALS_URL,
+			rowsPath: 'results',
+			totalPath: 'total',
+			searchParam: '_search',
+		},
+		rowRoute: config.rowRoute || 'PortalDetail',
+	}
+}
+
+/**
  * The pages with the Portals admin list narrowed for a user who is not an
  * instance administrator: that list reads its rows from portaliq's endpoint,
  * which keeps only the portals the user may administer
@@ -85,26 +121,9 @@ export function scopedPortalList(pages, access) {
 		if (!page || page.id !== PORTAL_LIST_PAGE || page.type !== 'index') {
 			return page
 		}
-		const config = page.config || {}
 		return {
 			...page,
-			config: {
-				...config,
-				...(Array.isArray(config.headerButtons)
-					? { headerButtons: config.headerButtons.filter(notNewPortal) }
-					: {}),
-				...(Array.isArray(config.headerActions)
-					? { headerActions: config.headerActions.filter(notNewPortal) }
-					: {}),
-				entitySource: 'endpoint',
-				sourceConfig: {
-					url: ADMINISTRABLE_PORTALS_URL,
-					rowsPath: 'results',
-					totalPath: 'total',
-					searchParam: '_search',
-				},
-				rowRoute: config.rowRoute || 'PortalDetail',
-			},
+			config: administrableConfig(page.config || {}, notNewPortal),
 		}
 	})
 }

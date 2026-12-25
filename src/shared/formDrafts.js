@@ -51,6 +51,19 @@ async function post(conn, path, body) {
 }
 
 /**
+ * @param {*} draft A draft.
+ * @return {boolean} Whether it is an object holding an answers object.
+ */
+function hasAnswers(draft) {
+	return Boolean(
+		draft
+		&& typeof draft === 'object'
+		&& typeof draft.answers === 'object'
+		&& draft.answers !== null,
+	)
+}
+
+/**
  * The draft a route answered, or null.
  *
  * @param {object} body The parsed body.
@@ -58,12 +71,7 @@ async function post(conn, path, body) {
  */
 function draftOf(body) {
 	const draft = body?.draft
-	if (
-		!draft
-		|| typeof draft !== 'object'
-		|| typeof draft.answers !== 'object'
-		|| draft.answers === null
-	) {
+	if (!hasAnswers(draft)) {
 		return null
 	}
 	return {
@@ -71,6 +79,26 @@ function draftOf(body) {
 		savedAt: String(draft.savedAt || ''),
 		keptUntil: draft.keptUntil ? String(draft.keptUntil) : null,
 	}
+}
+
+/**
+ * The outcome of a saved draft; the code only when the answer carried one.
+ *
+ * @param {number} status The HTTP status.
+ * @param {object} body The parsed answer.
+ * @return {object} The outcome.
+ */
+function savedOutcome(status, body) {
+	const outcome = {
+		ok: true,
+		status,
+		savedAt: String(body.savedAt || ''),
+		keptUntil: body.keptUntil || null,
+	}
+	if (typeof body.code === 'string' && body.code !== '') {
+		outcome.code = body.code
+	}
+	return outcome
 }
 
 /**
@@ -92,16 +120,7 @@ export async function saveFormDraft(conn, { route, answers, code = '' }) {
 		if (status !== 200 || body?.saved !== true) {
 			return { ok: false, status }
 		}
-		const outcome = {
-			ok: true,
-			status,
-			savedAt: String(body.savedAt || ''),
-			keptUntil: body.keptUntil || null,
-		}
-		if (typeof body.code === 'string' && body.code !== '') {
-			outcome.code = body.code
-		}
-		return outcome
+		return savedOutcome(status, body)
 	} catch {
 		return { ok: false, status: 0 }
 	}

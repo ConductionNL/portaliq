@@ -70,8 +70,8 @@ final class ActionChoice {
 			$app  = (string)($contribution['app'] ?? '');
 			$kept = array_filter(
 				$contribution['actions'],
-				static fn (mixed $action): bool => is_array($action) === false
-					|| isset($names[PageChoice::keyOf(app: $app, pageId: (string)($action['id'] ?? ''))]) === false
+				fn (mixed $action): bool => is_array($action) === false
+					|| isset($names[$this->keyOf(app: $app, pageId: (string)($action['id'] ?? ''))]) === false
 			);
 			$aggregate['contributions'][$index]['actions'] = array_values($kept);
 		}
@@ -161,4 +161,16 @@ final class ActionChoice {
 
 		return $names;
 	}//end names()
+
+	/**
+	 * The key the page choice uses for one page, as PageChoice::keyOf() builds it.
+	 *
+	 * @param string $app    The contributing app.
+	 * @param string $pageId The page's id.
+	 *
+	 * @return string `<app>:<pageId>`.
+	 */
+	private function keyOf(string $app, string $pageId): string {
+		return $app . ':' . $pageId;
+	}//end keyOf()
 }//end class

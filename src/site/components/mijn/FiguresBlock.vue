@@ -31,7 +31,18 @@
 				<dd class="pq-figures__value" aria-live="polite">
 					{{ figure.value }}
 				</dd>
-				<dd v-if="figure.state" class="pq-figures__state">
+				<!-- The state chip beside the label (board conduction/PtHome),
+				     only over a real value: a state under "Nog niet gemeten"
+				     would vouch for a figure that is not there. -->
+				<dd
+					v-if="figure.state"
+					class="pq-figures__state"
+					:class="
+						figure.stateTone
+							? `pq-figures__state--${figure.stateTone}`
+							: null
+					"
+					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
 				<dd v-if="figure.note" class="pq-figures__note">
@@ -45,10 +56,9 @@
 <script>
 import {
 	figureCollectionOf,
-	figureNoteOf,
+	figureShownOf,
 	figuresIn,
 	figureSources,
-	figureValueOf,
 } from './figures.js'
 
 /**
@@ -92,21 +102,17 @@ export default {
 			)
 		},
 
-		/** @return {Array<object>} The figures with their values. */
+		/**
+		 * @return {Array<object>} The figures with their values, notes and states.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+		 */
 		shown() {
-			return this.figures.map((figure) => {
-				const key = figure.source
-					? `${figure.source.app}:${figure.source.collection}`
-					: ''
-				const rows = this.rows[key]
-				const { value, known } = figureValueOf(
-					figure,
-					Array.isArray(rows) ? rows : null,
-					rows === 'failed',
-					this.locale,
-				)
-				return { ...figure, value, known, note: figureNoteOf(figure, known) }
-			})
+			return this.figures.map((figure) =>
+				figureShownOf(figure, {
+					rowsBySource: this.rows,
+					locale: this.locale,
+				}),
+			)
 		},
 	},
 
@@ -154,27 +160,54 @@ export default {
 
 .pq-figures--over-edge {
 	margin-block-start: calc(-1 * var(--pq-figures-overlap, 2.5rem));
-	padding-inline: var(--utrecht-space-inline-lg, 1.5rem);
+	padding-inline: var(
+		--nldesign-website-account-figures-over-edge-padding-inline,
+		var(--utrecht-space-inline-lg, 1.5rem)
+	);
 }
 
 .pq-figures__row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	gap: var(--utrecht-space-column-md, 1rem);
+	gap: var(
+		--nldesign-website-account-figures-gap,
+		var(--utrecht-space-column-md, 1rem)
+	);
 	margin: 0;
 }
 
 .pq-figures__figure {
 	display: flex;
-	flex-direction: column;
-	gap: var(--utrecht-space-row-2xs, 0.25rem);
-	padding: var(--utrecht-space-block-md, 1rem)
-		var(--utrecht-space-inline-md, 1.25rem);
+	flex-wrap: wrap;
+	align-content: flex-start;
+	align-items: flex-start;
+	gap: var(
+			--nldesign-website-account-figure-row-gap,
+			var(--utrecht-space-row-2xs, 0.25rem)
+		)
+		var(--utrecht-space-column-sm, 0.5rem);
+	padding: var(
+			--nldesign-website-account-figure-padding-block,
+			var(--utrecht-space-block-md, 1rem)
+		)
+		var(
+			--nldesign-website-account-figure-padding-inline,
+			var(--utrecht-space-inline-md, 1.25rem)
+		);
 	background: var(--utrecht-document-background-color, #fff);
 	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-90, #e5e7eb);
-	border-radius: var(--utrecht-border-radius-md, 0.5rem);
-	box-shadow: var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%));
+		var(
+			--nldesign-website-account-figure-border-color,
+			var(--utrecht-color-grey-90, #e5e7eb)
+		);
+	border-radius: var(
+		--nldesign-website-account-figure-border-radius,
+		var(--utrecht-border-radius-md, 0.5rem)
+	);
+	box-shadow: var(
+		--nldesign-website-account-figure-box-shadow,
+		var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%))
+	);
 }
 
 .pq-figures__label {
@@ -182,15 +215,38 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
 	);
-	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
+	font-family: var(--nldesign-website-account-figure-label-font-family, inherit);
+	font-size: var(
+		--nldesign-website-account-figure-label-font-size,
+		var(--utrecht-typography-scale-sm, 0.875rem)
+	);
+	font-weight: var(--nldesign-website-account-figure-label-font-weight, inherit);
+	letter-spacing: var(
+		--nldesign-website-account-figure-label-letter-spacing,
+		normal
+	);
+	text-transform: var(
+		--nldesign-website-account-figure-label-text-transform,
+		none
+	);
 }
 
 .pq-figures__value {
 	margin: 0;
-	color: var(--utrecht-document-color, #111827);
-	font-size: var(--utrecht-typography-scale-2xl, 1.75rem);
+	color: var(
+		--nldesign-website-account-figure-value-color,
+		var(--utrecht-document-color, #111827)
+	);
+	font-size: var(
+		--nldesign-website-account-figure-value-font-size,
+		var(--utrecht-typography-scale-2xl, 1.75rem)
+	);
 	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
-	line-height: 1.15;
+	letter-spacing: var(
+		--nldesign-website-account-figure-value-letter-spacing,
+		normal
+	);
+	line-height: var(--nldesign-website-account-figure-value-line-height, 1.15);
 }
 
 .pq-figures__figure--empty .pq-figures__value {
@@ -202,7 +258,92 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
 
-.pq-figures__state,
+/* Label and state chip share the first row; value and note run across.
+   When the card is too narrow for both (two cards a row at 390 px), the
+   chip wraps under the label instead of covering it. */
+.pq-figures__label {
+	flex: 1 0 auto;
+	order: 0;
+	margin: 0;
+}
+
+.pq-figures__value,
+.pq-figures__note {
+	flex: 0 0 100%;
+	order: 2;
+}
+
+.pq-figures__note {
+	order: 3;
+}
+
+.pq-figures__state {
+	display: inline-flex;
+	flex: none;
+	order: 1;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: var(--nldesign-website-account-figure-state-padding, 2px 10px 2px 8px);
+	border-radius: 999px;
+	background: var(
+		--nldesign-website-account-figure-state-background,
+		var(--nldesign-color-background-subtle, #eef2f8)
+	);
+	color: var(--nldesign-color-text, var(--utrecht-document-color, #152d5c));
+	font-size: var(
+		--nldesign-website-account-figure-state-font-size,
+		var(--utrecht-typography-scale-xs, 0.75rem)
+	);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* A state that follows the value (stateRules) takes its rule's tone. */
+.pq-figures__state--ok {
+	background: var(--nldesign-website-account-figure-state-ok-background, #e8f5ec);
+	color: var(--nldesign-website-account-figure-state-ok-color, #1a7f37);
+}
+
+.pq-figures__state--info {
+	background: var(
+		--nldesign-website-account-figure-state-info-background,
+		#ebf8fd
+	);
+	color: var(--nldesign-website-account-figure-state-info-color, #006b99);
+}
+
+.pq-figures__state--warn {
+	background: var(
+		--nldesign-website-account-figure-state-warn-background,
+		#fff4e5
+	);
+	color: var(--nldesign-website-account-figure-state-warn-color, #9a3412);
+}
+
+.pq-figures__state--bad {
+	background: var(--nldesign-website-account-figure-state-bad-background, #fdecec);
+	color: var(--nldesign-website-account-figure-state-bad-color, #b42318);
+}
+
+.pq-figures__state--ok::before,
+.pq-figures__state--info::before,
+.pq-figures__state--warn::before,
+.pq-figures__state--bad::before {
+	background: currentcolor;
+}
+
+/* The house mark before the state, in the portal's shape
+   (--nldesign-website-house-mark-clip-path; none draws a plain block). */
+.pq-figures__state::before {
+	content: '';
+	flex: none;
+	inline-size: 8px;
+	block-size: 9px;
+	background: var(--nldesign-color-primary, currentcolor);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
+}
+
 .pq-figures__note {
 	margin: 0;
 	color: var(

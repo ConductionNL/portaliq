@@ -272,6 +272,32 @@ export function belongingRecordRoute(nav, task) {
 }
 
 /**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isFilledText(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * Whether a block lists a collection's tasks and names the field with the record.
+ *
+ * @param {object|undefined} block The block.
+ * @param {string} collection The collection.
+ * @return {boolean} True when it does.
+ */
+function isRecordTasksBlock(block, collection) {
+	return (
+		block?.type === 'tasks'
+		&& block.collection === collection
+		&& typeof block.recordField === 'string'
+		&& block.recordField !== ''
+	)
+}
+
+/**
  * @param {object} page A navigation entry's page.
  * @param {{app: string, collection: string, row: object}} task The row, its app and collection.
  * @return {{app: string, collection: string, id: string}|null} The record the page would show the row under, or null.
@@ -281,15 +307,11 @@ function recordLinkOn(page, task) {
 	if (!recordCollection) {
 		return null
 	}
-	const block = [...(page.blocks || [])].find(
-		(candidate) =>
-			candidate?.type === 'tasks'
-			&& candidate.collection === task.collection
-			&& typeof candidate.recordField === 'string'
-			&& candidate.recordField !== '',
+	const block = [...(page.blocks || [])].find((candidate) =>
+		isRecordTasksBlock(candidate, task.collection),
 	)
 	const id = block ? task.row?.[block.recordField] : ''
-	return typeof id === 'string' && id !== ''
+	return isFilledText(id)
 		? { app: task.app, collection: recordCollection, id }
 		: null
 }

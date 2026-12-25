@@ -43,17 +43,25 @@ export function navigationGroups({ residentGroups, menus }) {
 	}))
 
 	;(menus || []).forEach((menu, index) => {
-		const items = []
-		for (const item of menu.items || []) {
-			items.push(menuItem(item))
-			for (const child of item.items || []) {
-				items.push(menuItem(child))
-			}
-		}
-		groups.push({ id: `menu-${index}`, title: String(menu.title || ''), items })
+		groups.push(menuGroup(menu, index))
 	})
 
 	return groups.filter((group) => group.items.length > 0)
+}
+
+/**
+ * One header menu as a group: its items, each followed by its children.
+ *
+ * @param {object} menu A header menu.
+ * @param {number} index Its position.
+ * @return {{id: string, title: string, items: Array<object>}} The group.
+ */
+function menuGroup(menu, index) {
+	const items = (menu.items || []).flatMap((item) => [
+		menuItem(item),
+		...(item.items || []).map((child) => menuItem(child)),
+	])
+	return { id: `menu-${index}`, title: String(menu.title || ''), items }
 }
 
 /**

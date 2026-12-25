@@ -8,11 +8,13 @@
 		:is="component"
 		v-if="component"
 		v-bind="props"
-		:data-testid="`contribution-page-widget-${widget.id}`" />
+		:data-testid="`contribution-page-widget-${widget.id}`"
+		@navigate="$emit('navigate', $event)" />
 </template>
 
 <script>
 import { publicWidgetFor, publicWidgetProps } from '../../components/WidgetGrid.vue'
+import { SIGNED_IN_WIDGETS } from '../../widgets/loaders.js'
 
 /**
  * A widget of a Mijn page's grid that names no block, such as a paragraph
@@ -29,7 +31,16 @@ export default {
 		widget: { type: Object, required: true },
 		/** The serving portal's slug. */
 		portal: { type: String, default: '' },
+		/**
+		 * The signed-in visitor's data (`{api, contributions, nav, t, locale}`),
+		 * or null; a Mijn omgeving widget reads its own rows from it.
+		 */
+		mijn: { type: Object, default: null },
+		/** The page language. */
+		locale: { type: String, default: '' },
 	},
+
+	emits: ['navigate'],
 
 	computed: {
 		/** @return {object|null} The component, or null when the key is not public. */
@@ -37,12 +48,21 @@ export default {
 			return publicWidgetFor(this.widget.widgetKey)
 		},
 
-		/** @return {object} The props the public renderer hands it. */
+		/**
+		 * @return {object} The props the public renderer hands it, with the signed-in data for a Mijn omgeving widget.
+		 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+		 */
 		props() {
-			return publicWidgetProps(this.widget, {
+			const props = publicWidgetProps(this.widget, {
 				portal: this.portal,
 				signedIn: true,
 			})
+			// A Mijn omgeving widget, such as the maintenance line in a side
+			// note, gets the shell's signed-in data as WidgetGrid hands it;
+			// without it the widget shows a sign-in prompt to a signed-in visitor.
+			return SIGNED_IN_WIDGETS.includes(this.widget.widgetKey)
+				? { ...props, mijn: this.mijn, locale: this.locale || 'nl' }
+				: props
 		},
 	},
 }

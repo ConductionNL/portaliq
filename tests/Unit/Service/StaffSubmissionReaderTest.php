@@ -54,7 +54,7 @@ class StaffSubmissionReaderTest extends TestCase {
 			}
 		};
 
-		$row = $this->reader(objects: $objects)->find(id: 'sub-1');
+		$row = $this->reader(objects: $objects)->byId(id: 'sub-1');
 
 		$this->assertSame(['id' => 'sub-1', 'deliveryStatus' => 'failed'], $row);
 		$this->assertSame('sub-1', $objects->asked['id']);
@@ -94,8 +94,8 @@ class StaffSubmissionReaderTest extends TestCase {
 			}
 		};
 
-		$this->assertNull($this->reader(objects: $refusing)->find(id: 'sub-1'));
-		$this->assertNull($this->reader(objects: $missing)->find(id: 'sub-1'));
+		$this->assertNull($this->reader(objects: $refusing)->byId(id: 'sub-1'));
+		$this->assertNull($this->reader(objects: $missing)->byId(id: 'sub-1'));
 	}//end testARefusedOrMissingReadIsNull()
 
 
@@ -107,11 +107,11 @@ class StaffSubmissionReaderTest extends TestCase {
 	public function testABlankIdOrNoOpenRegisterReadsNothing(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$this->assertNull((new StaffSubmissionReader($container, new NullLogger()))->find(id: '  '));
+		$this->assertNull((new StaffSubmissionReader($container, new NullLogger()))->byId(id: '  '));
 
 		$absent = $this->createMock(ContainerInterface::class);
 		$absent->method('get')->willThrowException(new RuntimeException('no app'));
-		$this->assertNull((new StaffSubmissionReader($absent, new NullLogger()))->find(id: 'sub-1'));
+		$this->assertNull((new StaffSubmissionReader($absent, new NullLogger()))->byId(id: 'sub-1'));
 	}//end testABlankIdOrNoOpenRegisterReadsNothing()
 
 

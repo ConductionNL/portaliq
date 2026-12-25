@@ -7,7 +7,9 @@
   Only a pending account, one nobody signed in with yet, offers it. The
   reason comes from VoidAccountDialog and the withdrawal goes through the void
   route behind portal.provision, which refuses an account in use. An active
-  account shows no button, only why.
+  account offers "Close this account" instead: the same reason dialog, the
+  close route behind the same right, which also signs the owner out
+  everywhere. Any other account shows no button, only why.
 
   A widget and not a header action: a detail page's header action cannot
   open a dialog that knows the record in nc-vue 2.57, and its handler map is
@@ -40,6 +42,26 @@
 				{{ t('portaliq', 'Withdraw this account') }}
 			</NcButton>
 		</template>
+		<template v-else-if="active">
+			<p>
+				{{
+					t(
+						'portaliq',
+						'This account is in use. You can close it, for example a test account. Its owner is signed out everywhere and cannot sign in with it again. The cases stay with the organisation.',
+					)
+				}}
+			</p>
+			<NcNoteCard v-if="notice" :type="noticeType">
+				{{ notice }}
+			</NcNoteCard>
+			<NcButton
+				variant="error"
+				:disabled="busy"
+				data-testid="portal-account-close-button"
+				@click="close">
+				{{ t('portaliq', 'Close this account') }}
+			</NcButton>
+		</template>
 		<p v-else class="account-withdraw__in-use">
 			{{
 				t(
@@ -59,6 +81,7 @@ import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import VoidAccountDialog from '../dialogs/VoidAccountDialog.vue'
 import { spawnLookDialog } from '../lib/dialogLook.js'
 import {
+	canCloseAccount,
 	canWithdrawAccount,
 	createStaffAccountActions,
 } from '../lib/staffAccountActions.js'
@@ -97,6 +120,16 @@ export default {
 		pending() {
 			return canWithdrawAccount(this.objectData)
 		},
+
+		/**
+		 * Whether this account is in use and can be closed.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+		 */
+		active() {
+			return canCloseAccount(this.objectData)
+		},
 	},
 
 	/**
@@ -127,6 +160,30 @@ export default {
 			}
 			this.busy = true
 			const outcome = await this.actions.voidAccount(this.objectData, reason)
+			this.busy = false
+			this.notice = outcome.message
+			this.noticeType = outcome.ok ? 'success' : 'error'
+			if (outcome.ok) {
+				window.location.reload()
+			}
+		},
+
+		/**
+		 * Ask for the reason, close the account, and show it in its new state.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+		 */
+		async close() {
+			const reason = await spawnLookDialog(VoidAccountDialog, {
+				title: t('portaliq', 'Close this account'),
+				confirmLabel: t('portaliq', 'Close account'),
+			})
+			if (typeof reason !== 'string' || reason === '') {
+				return
+			}
+			this.busy = true
+			const outcome = await this.actions.closeAccount(this.objectData, reason)
 			this.busy = false
 			this.notice = outcome.message
 			this.noticeType = outcome.ok ? 'success' : 'error'

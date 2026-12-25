@@ -56,13 +56,32 @@ export function closeNotice(storage, id) {
  * @return {Array<{id: string, message: string, level: string, linkLabel: string, linkUrl: string}>}
  */
 export function visibleNotices(notices, closed, now) {
-	return (Array.isArray(notices) ? notices : []).filter((notice) => {
-		if (!notice || typeof notice.id !== 'string' || !notice.message) {
-			return false
-		}
-		const ends = Date.parse(notice.endsAt)
-		return Number.isFinite(ends) && ends > now && !closed.includes(notice.id)
-	})
+	return (Array.isArray(notices) ? notices : []).filter((notice) =>
+		isVisible(notice, closed, now),
+	)
+}
+
+/**
+ * @param {object|null} notice A notice.
+ * @param {string[]} closed The ids closed during this visit.
+ * @param {number} now Now, in milliseconds.
+ * @return {boolean} Whether it is well formed, not over and not closed.
+ */
+function isVisible(notice, closed, now) {
+	if (!notice || typeof notice.id !== 'string' || !notice.message) {
+		return false
+	}
+	return endsAfter(notice.endsAt, now) && !closed.includes(notice.id)
+}
+
+/**
+ * @param {string} endsAt The notice's end, ISO 8601.
+ * @param {number} now Now, in milliseconds.
+ * @return {boolean} Whether the end is a readable date after now.
+ */
+function endsAfter(endsAt, now) {
+	const ends = Date.parse(endsAt)
+	return Number.isFinite(ends) && ends > now
 }
 
 /**

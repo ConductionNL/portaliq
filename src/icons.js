@@ -16,6 +16,7 @@ import Account from 'vue-material-design-icons/Account.vue'
 import AccountBoxOutline from 'vue-material-design-icons/AccountBoxOutline.vue'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountKey from 'vue-material-design-icons/AccountKey.vue'
+import AccountKeyOutline from 'vue-material-design-icons/AccountKeyOutline.vue'
 import AccountLock from 'vue-material-design-icons/AccountLock.vue'
 import AccountMultiple from 'vue-material-design-icons/AccountMultiple.vue'
 import AccountMultipleOutline from 'vue-material-design-icons/AccountMultipleOutline.vue'
@@ -107,6 +108,7 @@ import Tablet from 'vue-material-design-icons/Tablet.vue'
 import Ticket from 'vue-material-design-icons/Ticket.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
+import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import Web from 'vue-material-design-icons/Web.vue'
 import WebBox from 'vue-material-design-icons/WebBox.vue'
 
@@ -114,6 +116,7 @@ export default {
 	Account,
 	AccountBoxOutline,
 	AccountKey,
+	AccountKeyOutline,
 	AccountLock,
 	AccountMultiple,
 	AccountPlus,
@@ -204,6 +207,7 @@ export default {
 	Upload,
 	ContentCopy,
 	ViewDashboardOutline,
+	ViewGridOutline,
 	Web,
 	WebBox,
 	// The Submissions row actions (submission-row-actions).

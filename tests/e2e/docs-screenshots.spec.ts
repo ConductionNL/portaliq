@@ -308,7 +308,7 @@ test.describe('docs: staff tutorial (conversations)', () => {
 			waitUntil: 'load',
 		})
 		await page
-			.waitForLoadState('networkidle', { timeout: 30_000 })
+			.waitForLoadState('domcontentloaded', { timeout: 30_000 })
 			.catch(() => {})
 		await page.waitForTimeout(2000)
 		// A fresh instance opens the app's setup dialog and Nextcloud's own

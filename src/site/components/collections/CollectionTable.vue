@@ -11,14 +11,20 @@
 		data-testid="collection-table-loading">
 		{{ t('Loading…') }}
 	</p>
-	<p
+	<div
 		v-else-if="rows.length === 0"
-		class="utrecht-paragraph pq-collection-table__empty"
+		class="pq-collection-table__empty"
 		data-testid="collection-table-empty">
-		<em>{{
-			collection.kind === 'inbox' ? t('No messages.') : t('No items.')
-		}}</em>
-	</p>
+		<p class="utrecht-paragraph">{{ empty.text }}</p>
+		<p v-if="empty.action" class="utrecht-paragraph">
+			<a
+				class="utrecht-link"
+				:href="empty.action.href"
+				data-testid="collection-table-empty-action">
+				{{ empty.action.label }}
+			</a>
+		</p>
+	</div>
 	<div v-else class="pq-collection-table__scroll">
 		<!-- The sentence the collection declares above its rows (board zuidwaard/PtInvoices). -->
 		<p
@@ -31,9 +37,14 @@
 		     zuidwaard/PtInvoices "Al je facturen"): a title and a line, on
 		     the right an amount over a status pill. A row opens its record;
 		     its actions stay on the record's card. -->
+		<!-- With `tiles` the same entries stand as tiles, three to a row
+		     (board commonground/PtStart "Gezondheid van je omgeving"): a
+		     status mark in the row's tone, the title and its line; the
+		     status reads in words for a screen reader. -->
 		<ul
 			v-if="rowsLayout"
 			class="pq-collection-table__list"
+			:class="{ 'pq-collection-table__list--tiles': tiles }"
 			:aria-labelledby="labelledby || undefined"
 			data-testid="collection-list">
 			<li
@@ -45,6 +56,23 @@
 				}"
 				:aria-current="isCurrent(entry.row) ? 'true' : undefined"
 				data-testid="collection-list-row">
+				<span
+					v-if="tiles"
+					class="pq-collection-table__item-mark"
+					:class="`pq-collection-table__item-mark--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-tile-mark" />
+				<!-- With `rows.numbered` a list row leads with its place in a
+				     badge in the row's tone (board commonground/PtStart: Open
+				     tickets); the shape is a theme token. -->
+				<span
+					v-else-if="numbered"
+					class="pq-collection-table__item-number"
+					:class="`pq-collection-table__item-number--${entry.tone || 'neutral'}`"
+					aria-hidden="true"
+					data-testid="collection-list-number"
+					>{{ rowIndex + 1 }}</span
+				>
 				<span class="pq-collection-table__item-text">
 					<button
 						v-if="selectable"
@@ -62,9 +90,15 @@
 						class="pq-collection-table__item-meta"
 						>{{ entry.subtitle }}</span
 					>
+					<span
+						v-if="tiles && entry.status"
+						class="sr-only"
+						data-testid="collection-tile-status"
+						>{{ entry.status }}</span
+					>
 				</span>
 				<span
-					v-if="entry.amount || entry.status"
+					v-if="!tiles && (entry.amount || entry.status)"
 					class="pq-collection-table__item-end">
 					<strong
 						v-if="entry.amount"
@@ -88,14 +122,30 @@
 			data-testid="collection-table">
 			<thead class="utrecht-table__header" role="rowgroup">
 				<tr class="utrecht-table__row" role="row">
-					<th
-						v-for="column in columns"
-						:key="column.field"
-						scope="col"
-						role="columnheader"
-						class="utrecht-table__header-cell">
-						{{ column.label }}
-					</th>
+					<template v-for="column in columns">
+						<th
+							v-if="column.render !== 'open'"
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell"
+							:class="{
+								'utrecht-table__header-cell--numeric-column':
+									isAmount(column),
+							}">
+							{{ column.label }}
+						</th>
+						<!-- An open column's heading is for screen readers
+						     only (board commonground/PtInvoices draws none). -->
+						<th
+							v-else
+							:key="column.field"
+							scope="col"
+							role="columnheader"
+							class="utrecht-table__header-cell">
+							<span class="sr-only">{{ column.label }}</span>
+						</th>
+					</template>
 					<th
 						v-if="actions.length > 0"
 						scope="col"
@@ -133,6 +183,10 @@
 							'pq-collection-table__cell--moment':
 								column.render === 'date'
 								|| column.render === 'datetime',
+							'utrecht-table__cell--numeric-column utrecht-table__cell--numeric-data':
+								isAmount(column),
+							'pq-collection-table__cell--strong':
+								column.emphasis === 'strong',
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"
@@ -148,23 +202,56 @@
 								&& cellText(row, column) !== ''
 							"
 							class="utrecht-badge-status pq-collection-table__badge"
-							:class="`pq-collection-table__badge--${badge(row, column)}`">
+							:class="`pq-collection-table__badge--${badge(row, column)}`"
+							:style="badgeLook(row, column)">
+							{{ cellText(row, column) }}
+						</span>
+						<!-- A person's name with its initials (render `user`, board
+						     conduction/PtTickets 'Behandelaar'). The mark is decorative. -->
+						<span
+							v-else-if="
+								column.render === 'user'
+								&& cellText(row, column) !== ''
+							"
+							class="pq-collection-table__person"
+							data-testid="collection-table-person">
+							<span
+								v-if="initialsOf(row, column.field) !== ''"
+								class="pq-collection-table__initials"
+								aria-hidden="true"
+								>{{ initialsOf(row, column.field) }}</span
+							>
 							{{ cellText(row, column) }}
 						</span>
 						<MeterValue
 							v-else-if="column.render === 'meter'"
-							:value="row[column.field]"
+							:value="fieldValue(row, column.field)"
 							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
-							:value="String(row[column.field] ?? '')"
+							:value="String(fieldValue(row, column.field) ?? '')"
 							:column="column"
 							compact
 							:open="openQr === qrKey(row, column)"
 							:locale="locale"
 							@toggle="toggleQr(row, column)" />
+						<!-- One word that opens the row, like its first cell
+						     (board commonground/PtInvoices "pdf · UBL": the
+						     papers are on the record's detail). -->
+						<button
+							v-else-if="
+								column.render === 'open' && selectable && column.word
+							"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-collection-table__open"
+							:aria-label="openLabel(row, column)"
+							data-testid="collection-table-open"
+							@click.stop="select(row)">
+							{{ column.word }}
+						</button>
+						<template v-else-if="column.render === 'open'" />
 						<a
 							v-else-if="
 								column.render === 'link' && href(row, column) !== ''
@@ -176,6 +263,15 @@
 						<template v-else>
 							{{ cellText(row, column) }}
 						</template>
+						<!-- The line under a row's first cell, from the table's
+						     `rows.subtitleTemplate` (board conduction/PtTickets:
+						     "T-2026-0871 · OpenCatalogi" under the ticket's title). -->
+						<span
+							v-if="columnIndex === 0 && cellLineOf(row) !== ''"
+							class="pq-collection-table__cell-line"
+							data-testid="collection-table-cell-line"
+							>{{ cellLineOf(row) }}</span
+						>
 					</td>
 					<td
 						v-if="actions.length > 0"
@@ -229,6 +325,7 @@ import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import {
 	amountOf,
+	initialsOf as nameInitials,
 	statusText,
 	subtitleOf,
 	titled,
@@ -236,12 +333,15 @@ import {
 } from '../mijn/displays.js'
 import {
 	badgeModifier,
+	columnValue,
 	deriveColumns,
+	fieldValue,
 	formatCell,
 	rowColumn,
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { emptyState } from './emptyState.js'
 import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
 
@@ -270,6 +370,8 @@ export default {
 		collection: { type: Object, required: true },
 		/** Its rows. */
 		objects: { type: Array, default: () => [] },
+		/** The rows the lead counts, before tabs, search and paging; the rows on screen without it. */
+		leadRows: { type: Array, default: null },
 		/** Whether the rows are still loading. */
 		loading: { type: Boolean, default: false },
 		/** Whether a row can be opened; the table emits `select` then. */
@@ -294,6 +396,13 @@ export default {
 		 * statusField, statusTones}`. Null draws the table.
 		 */
 		rowsLayout: { type: Object, default: null },
+		/** Draw the list as tiles, three to a row (a portal's `display: tiles`). */
+		tiles: { type: Boolean, default: false },
+		/**
+		 * How the table's rows read under their first cell, when drawn as a
+		 * table: `{subtitleTemplate, subtitleTemplates}`. Null draws no line.
+		 */
+		cellLine: { type: Object, default: null },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -303,6 +412,26 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What the table says without rows: the collection's own sentence and action, else a calm default.
+		 *
+		 * @return {{text: string, action: ({label: string, href: string}|null)}}
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 */
+		empty() {
+			return emptyState(this.collection, this.t)
+		},
+
+		/**
+		 * Whether a list's rows lead with their place (`rows.numbered`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/list-row-numbers/specs/portal-contribution-contract/spec.md#requirement-a-list-may-number-its-rows
+		 */
+		numbered() {
+			return this.rowsLayout?.numbered === true
+		},
+
 		/**
 		 * The rows as list entries: title (else the first column's text), the
 		 * line under it, the amount and the status in words with its tone.
@@ -341,13 +470,14 @@ export default {
 		},
 
 		/**
-		 * The collection's sentence above the rows on screen, or ''.
+		 * The collection's sentence about its rows (`leadRows`, else the rows
+		 * on screen), or ''.
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 		 */
 		lead() {
-			return collectionLead(this.collection, this.objects, {
+			return collectionLead(this.collection, this.leadRows ?? this.objects, {
 				locale: this.locale,
 				t: this.t,
 			})
@@ -382,8 +512,36 @@ export default {
 			return this.columns.map((column) => rowColumn(column, row))
 		},
 
+		/**
+		 * The line under a row's first cell, or '' without a template or when
+		 * a field it names has no value.
+		 *
+		 * @param {object} row The row.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-draw-a-line-under-its-first-cell
+		 */
+		cellLineOf(row) {
+			if (!this.cellLine) {
+				return ''
+			}
+			return subtitleOf(row, this.cellLine, this.collection, this.locale)
+		},
+
 		keyOf(row, index) {
 			return rowIdOf(row) || `row-${index}`
+		},
+
+		/**
+		 * Whether a column holds amounts (`render: currency`): its cells and its
+		 * heading stand right, in figures of one width, so the amounts line up
+		 * (board commonground/PtInvoices "Bedrag (zonder btw)").
+		 *
+		 * @param {object} column The column.
+		 * @return {boolean} Whether it holds amounts.
+		 * @spec openspec/changes/table-amounts-right/specs/portal-contribution-contract/spec.md#requirement-a-table-column-of-amounts-stands-right
+		 */
+		isAmount(column) {
+			return column?.render === 'currency'
 		},
 
 		isCurrent(row) {
@@ -416,21 +574,92 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
+		fieldValue,
+
 		toggleQr(row, column) {
 			const key = this.qrKey(row, column)
 			this.openQr = this.openQr === key ? '' : key
 		},
 
+		/**
+		 * The initials of the name in a `user` cell: "JB" for Jules Bakker.
+		 *
+		 * @param {object} row The row.
+		 * @param {string} field The field that holds the name.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-user-column-may-show-the-persons-initials-beside-the-name
+		 */
+		initialsOf(row, field) {
+			return nameInitials(row, field)
+		},
+
+		/**
+		 * An open cell's name for a screen reader: its word and the row's
+		 * first cell, so each row's button says which row it opens.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The open column.
+		 * @return {string}
+		 * @spec openspec/changes/table-open-column/specs/portal-contribution-contract/spec.md#requirement-a-table-block-column-may-open-its-row-with-one-word
+		 */
+		openLabel(row, column) {
+			const first = this.columns[0]
+			const name = first && first !== column ? this.cellText(row, first) : ''
+			return name ? `${column.word}, ${name}` : column.word
+		},
+
+		/**
+		 * A cell's text, its column's field read from the row (an envelope moment too).
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		cellText(row, column) {
-			return formatCell(row?.[column.field], column.render, {
+			return formatCell(columnValue(row, column), column.render, {
 				locale: this.locale,
 				t: this.t,
 				valueLabels: column.valueLabels,
 			})
 		},
 
+		/**
+		 * A badge cell's tone, from its column's field.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-show-when-a-record-last-changed
+		 */
 		badge(row, column) {
-			return badgeModifier(row?.[column.field])
+			return badgeModifier(fieldValue(row, column.field))
+		},
+
+		/**
+		 * A badge cell's look from the set's tokens: the colour of its mark
+		 * by value (`--nldesign-website-table-badge-<value>-color`, board
+		 * conduction/PtTickets: P1 red, P2 orange) and whether its column
+		 * draws it as a pill (`--nldesign-website-table-badge-<field>-border-width`),
+		 * and the pill's fill and words by value (`-<value>-background`,
+		 * `-<value>-text-color`, board commonground/PtInvoices: "Betaald" green
+		 * on pale green). Unset tokens leave the badge as it was.
+		 *
+		 * @param {object} row The row.
+		 * @param {object} column The column.
+		 * @return {Record<string, string>} The custom properties.
+		 * @spec openspec/changes/tickets-table-paging-and-mine-chip/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-page-its-rows
+		 */
+		badgeLook(row, column) {
+			const value = this.badge(row, column)
+			const field = badgeModifier(column.field)
+			return {
+				'--pq-badge-tone': `var(--nldesign-website-table-badge-${value}-color, currentColor)`,
+				'--pq-badge-pill-border-width': `var(--nldesign-website-table-badge-${field}-border-width, 0)`,
+				'--pq-badge-pill-padding': `var(--nldesign-website-table-badge-${field}-padding-inline, 0)`,
+				'--pq-badge-fill': `var(--nldesign-website-table-badge-${value}-background, transparent)`,
+				'--pq-badge-text': `var(--nldesign-website-table-badge-${value}-text-color, currentColor)`,
+			}
 		},
 
 		/**
@@ -498,6 +727,85 @@ export default {
 
 .pq-collection-table__item + .pq-collection-table__item {
 	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-collection-table__list--tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.pq-collection-table__list--tiles .pq-collection-table__item {
+	padding: 0.75rem;
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: var(--utrecht-border-radius-md, 6px);
+	font-size: 0.875rem;
+}
+
+.pq-collection-table__list--tiles
+	.pq-collection-table__item
+	+ .pq-collection-table__item {
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+@media (max-width: 767px) {
+	.pq-collection-table__list--tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-collection-table__item-number {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.625rem;
+	block-size: 1.625rem;
+	border-radius: var(--nldesign-website-collection-list-number-radius, 50%);
+	clip-path: var(--nldesign-website-collection-list-number-clip-path, none);
+	background: var(--nldesign-color-primary, #143462);
+	color: var(--nldesign-color-primary-inverse, #ffffff);
+	font-size: 0.6875rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.pq-collection-table__item-number--warning {
+	background: var(
+		--nldesign-website-collection-list-number-warning-background,
+		#f6ad00
+	);
+	color: var(--nldesign-website-collection-list-number-warning-color, #143462);
+}
+
+.pq-collection-table__item-mark {
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: 0.375rem;
+	border-radius: 50%;
+	background-color: var(--nldesign-color-text-muted, #6b6b6b);
+}
+
+.pq-collection-table__item-mark--success {
+	background-color: var(
+		--utrecht-data-badge-success-background-color,
+		var(--color-success, #1a7f37)
+	);
+}
+
+.pq-collection-table__item-mark--warning {
+	background-color: var(
+		--utrecht-data-badge-warning-background-color,
+		var(--color-warning, #9a3412)
+	);
+}
+
+.pq-collection-table__item-mark--error {
+	background-color: var(
+		--utrecht-data-badge-error-background-color,
+		var(--color-error, #c00)
+	);
 }
 
 .pq-collection-table__item--current {
@@ -588,6 +896,19 @@ export default {
 .pq-collection-table__scroll {
 	overflow-x: auto;
 	container: pq-collection-table / inline-size;
+	/*
+	 * On a tinted page ground the board draws the table as a card
+	 * (conduction/PtTickets): a set gives it ground, border and radius.
+	 * Unset, the table sits on the page as before.
+	 */
+	border: var(--nldesign-website-collection-table-border-width, 0) solid
+		var(--nldesign-website-collection-table-border-color, transparent);
+	border-radius: var(--nldesign-website-collection-table-border-radius, 0);
+	background: var(--nldesign-website-collection-table-background, transparent);
+}
+
+.pq-collection-table__scroll > .pq-collection-table__lead {
+	padding-inline: var(--nldesign-website-collection-table-padding-inline, 0);
 }
 
 .pq-collection-table {
@@ -612,8 +933,63 @@ export default {
 	color: var(--utrecht-table-row-selected-color, inherit);
 }
 
+.pq-collection-table__person {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.pq-collection-table__initials {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, transparent)
+	);
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--utrecht-document-color, CanvasText)
+	);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* An open cell reads as a link and stays on one line. */
+.pq-collection-table__open {
+	font-weight: 700;
+	white-space: nowrap;
+	text-decoration: underline;
+}
+
+/* The line under a row's first cell reads as the list's meta line. */
+.pq-collection-table__cell-line {
+	display: block;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
+}
+
+/* Amounts stand right in figures of one width, so they line up under their
+   heading (board commonground/PtInvoices). */
+.pq-collection-table .utrecht-table__header-cell--numeric-column,
+.pq-collection-table .utrecht-table__cell--numeric-column {
+	text-align: end;
+	white-space: nowrap;
+}
+
+.pq-collection-table .utrecht-table__cell--numeric-data {
+	font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")
@@ -683,9 +1059,41 @@ export default {
 		display: none;
 	}
 
+	/* As label-and-value rows an amount reads after its label, at the start. */
+	.pq-collection-table .utrecht-table__cell--numeric-column {
+		text-align: start;
+	}
+
 	.pq-collection-table__actions {
 		white-space: normal;
 		padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
 	}
+}
+
+/* A badge's mark and pill (board conduction/PtTickets: a small hexagon in
+   the value's colour, the priority in an outlined pill). Size, shape and
+   pill are tokens; unset, the badge reads as plain text as before. */
+.pq-collection-table__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	inline-size: fit-content;
+	gap: var(--nldesign-website-table-badge-gap, 0);
+	padding-block: var(--nldesign-website-table-badge-padding-block, 0);
+	padding-inline: var(--pq-badge-pill-padding, 0);
+	border: var(--pq-badge-pill-border-width, 0) solid
+		var(--nldesign-website-table-badge-border-color, currentColor);
+	border-radius: var(--nldesign-website-table-badge-border-radius, 0);
+	background-color: var(--pq-badge-fill, transparent);
+	color: var(--pq-badge-text, currentColor);
+}
+
+.pq-collection-table__badge::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: var(--nldesign-website-table-badge-mark-size, 0);
+	block-size: var(--nldesign-website-table-badge-mark-block-size, 0);
+	clip-path: var(--nldesign-website-table-badge-mark-clip-path, none);
+	background-color: var(--pq-badge-tone, currentColor);
 }
 </style>

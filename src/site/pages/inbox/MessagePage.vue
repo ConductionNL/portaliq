@@ -261,7 +261,7 @@ import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
-import { siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import {
 	actionOf,
 	attachmentsOf,

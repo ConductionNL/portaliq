@@ -216,7 +216,7 @@ class ActionConfigNormaliser {
 		// surface rather than opening it.
 		$action = ($this->citizenWrite ?? new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
 		// A value shown once, never anonymous (keepiq portal-handover).
-		return (new SensitiveActionKeys())->apply(action: $action);
+		return (new ActionKeyRules())->sensitive(action: $action);
 	}//end shapeOffer()
 
 	/**
@@ -252,7 +252,7 @@ class ActionConfigNormaliser {
 		}
 
 		// The button's words once a time is chosen (the-chosen-time-names-the-button).
-		return (new ChoiceSubmitLabelKey())->apply(action: $action);
+		return (new ActionKeyRules())->choiceSubmitLabel(action: $action);
 	}//end normaliseTextKeys()
 
 	/**
@@ -379,6 +379,7 @@ class ActionConfigNormaliser {
 		$entry = $this->form->declaredInput(entry: $entry, config: $config);
 		$entry = (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 		$entry = $this->form->fieldWidget(entry: $entry, config: $config);
+		$entry = $this->form->visibleWhen(entry: $entry, config: $config);
 
 		return (new FileFieldConfigNormaliser())->apply(entry: $entry, config: $config, actionType: $actionType);
 	}//end fieldConfigEntry()

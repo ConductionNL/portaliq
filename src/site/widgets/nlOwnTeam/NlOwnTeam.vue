@@ -129,6 +129,7 @@
 				</table>
 			</div>
 			<form
+				id="nl-own-team-invite"
 				class="pq-team__invite"
 				data-testid="nl-own-team-invite"
 				@submit.prevent="invite">
@@ -192,7 +193,7 @@
 <script>
 import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
 import { inviteMessage, seatsText, teamLines } from './team.js'
@@ -449,7 +450,7 @@ export default {
 	font-size: 0.75rem;
 }
 
-/* The round mark of board conduction/PtTeam: a hexagon with the initials,
+/* The mark of board conduction/PtTeam: the house mark with the initials,
    in the data badge's colours. */
 .pq-team__initials {
 	display: inline-flex;
@@ -458,7 +459,7 @@ export default {
 	justify-content: center;
 	inline-size: 2.25rem;
 	block-size: 2.5625rem;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	clip-path: var(--nldesign-website-house-mark-clip-path, none);
 	background-color: var(--utrecht-data-badge-background-color, Canvas);
 	color: var(--utrecht-data-badge-color, CanvasText);
 	font-size: 0.75rem;

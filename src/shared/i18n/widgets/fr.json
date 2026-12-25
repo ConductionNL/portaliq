@@ -178,5 +178,7 @@
 	"Your notices": "Vos notifications",
 	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Un interrupteur par type de notification : la personne connectée reçoit-elle un e-mail.",
 	"Next planned maintenance": "Prochaine maintenance prévue",
-	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "La prochaine maintenance prévue de votre environnement en une ligne : quand, ce qui change et combien de temps il est indisponible."
+	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "La prochaine maintenance prévue de votre environnement en une ligne : quand, ce qui change et combien de temps il est indisponible.",
+	"People of your own record": "Personnes de votre propre dossier",
+	"The people one of your own records names, each with a role and one action, such as your team at the supplier.": "Les personnes qu'un de vos propres dossiers nomme, chacune avec un rôle et une action, comme votre équipe chez le fournisseur."
 }

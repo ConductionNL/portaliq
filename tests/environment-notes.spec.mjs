@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 function site(name) {
@@ -86,4 +86,53 @@ test('Mijn commonground.nu heads the open environment with its data line (board 
 		'a part whose field is empty is left out',
 	)
 	assert.doesNotMatch(JSON.stringify(head), /hostingParty|Centric/)
+})
+
+test('Mijn commonground.nu words the stored hosting location in the page language (board commonground/PtEnvironment: Nederland)', () => {
+	const head = recordHeadFor(site('mijn-commonground').recordHeads, {
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+	})
+	const record = {
+		nextcloudVersion: '33.0.1',
+		hostingLocation: 'NL',
+		packageName: 'Gemeente',
+	}
+	assert.equal(
+		filledHead(head, record, 'nl').meta,
+		'Nextcloud 33.0.1 · Nederland · pakket Gemeente',
+	)
+	assert.equal(
+		filledHead(head, record, 'en').meta,
+		'Nextcloud 33.0.1 · the Netherlands · Gemeente package',
+	)
+	assert.equal(
+		filledHead(head, { ...record, hostingLocation: 'BE' }, 'nl').meta,
+		'Nextcloud 33.0.1 · BE · pakket Gemeente',
+		'a value without a word reads as stored',
+	)
+	assert.equal(record.hostingLocation, 'NL', 'the record itself is not changed')
+})
+
+test('mijn-conduction puts storage and users under the environment (board conduction/PtEnvironment)', () => {
+	const own = site('mijn-conduction').blockNotes
+	for (const locale of ['nl', 'en']) {
+		const note = blockNoteFor(own, { app: 'stackiq', collection: 'clientEnvironments', type: 'detail' }, locale)
+		assert.ok(note)
+		assert.equal(note.title, locale === 'nl' ? 'Opslag en gebruikers' : 'Storage and users')
+		assert.doesNotMatch(note.text, /—/)
+		assert.equal(note.widgets.length, 1)
+		assert.equal(note.widgets[0].widgetKey, 'nlOwnUsage')
+		assert.equal(note.widgets[0].props.collection, 'clientEnvironments')
+	}
+	// The side column keeps only its own notes.
+	assert.equal(asideNotesFor(own, where, 'nl').some((note) => note.title === 'Opslag en gebruikers'), false)
+})
+
+test('the contribution page draws the widgets of a note under a block', () => {
+	const page = readFileSync(
+		new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(page, /v-for="widget in blockNoteOf\(item\)\.widgets \|\| \[\]"/)
 })

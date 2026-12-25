@@ -14,6 +14,7 @@ portaliq SHALL keep marketing articles in an `article` schema in the `portaliq` 
 - **WHEN** an editor creates an article with a title and a body
 - **THEN** the article SHALL be stored with status `draft`, the author set to the editor and `publishedAt` empty
 - **AND** a slug SHALL be derived from the title when none was given
+- @e2e exclude covered by ArticleServiceTest::testAnArticleIsCreatedAsADraftByTheSignedInAuthor (phpunit)
 
 #### Scenario: A second article cannot claim a slug already in use
 
@@ -30,12 +31,14 @@ The status SHALL be `draft`, `review`, `published` or `archived`, with the moves
 - **GIVEN** a published article with `publishedAt` set
 - **WHEN** it is published a second time
 - **THEN** `publishedAt` SHALL still hold the first value
+- @e2e exclude covered by ArticleServiceTest::testPublishingTwiceKeepsTheFirstPublicationMoment (phpunit)
 
 #### Scenario: A move the lifecycle does not declare is refused
 
 - **GIVEN** an archived article
 - **WHEN** a caller tries to publish it directly
 - **THEN** the move SHALL be refused and the status SHALL still be `archived`
+- @e2e exclude covered by ArticleServiceTest::testAMoveTheLifecycleDoesNotDeclareIsRefusedAndNothingIsWritten (phpunit)
 
 ### Requirement: An agent-drafted article is marked as such
 
@@ -63,6 +66,7 @@ An article SHALL answer which objects use it. portaliq SHALL ask by dispatching 
 - **GIVEN** an article nothing references
 - **WHEN** its usages are read
 - **THEN** the answer SHALL be an empty list and the response SHALL be successful
+- @e2e exclude covered by ArticleServiceTest::testAnUnusedArticleReportsAnEmptyListAndAFailingListenerIsNotFatal (phpunit)
 
 ### Requirement: A marketer writes and reads an article in portaliq
 

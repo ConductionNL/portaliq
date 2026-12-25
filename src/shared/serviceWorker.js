@@ -114,6 +114,30 @@ self.addEventListener('activate', (event) => {
 	self.clients.claim()
 })
 
+/**
+ * @param {string} pathname The request's path.
+ * @return {boolean} Whether it is the site page or one of the shell's assets.
+ */
+function isShellAsset(pathname) {
+	return (
+		(SITE_PAGE_PATH !== null && pathname === SITE_PAGE_PATH)
+		|| SHELL_ASSET_SUFFIXES.some((suffix) => pathname.endsWith(suffix))
+	)
+}
+
+/**
+ * Whether a cached copy answers the request: always for an asset, for a page
+ * only while offline.
+ *
+ * @param {Request} request The request.
+ * @param {string} key Its cache key.
+ * @return {boolean}
+ */
+function servesFromCache(request, key) {
+	const isPage = request.mode === 'navigate'
+	return cachedUrls.has(key) && (!isPage || isOffline())
+}
+
 self.addEventListener('fetch', (event) => {
 	const url = new URL(event.request.url)
 
@@ -125,20 +149,12 @@ self.addEventListener('fetch', (event) => {
 		return
 	}
 
-	if (event.request.method !== 'GET') {
-		return
-	}
-
-	const isShellAsset =
-		(SITE_PAGE_PATH !== null && url.pathname === SITE_PAGE_PATH)
-		|| SHELL_ASSET_SUFFIXES.some((suffix) => url.pathname.endsWith(suffix))
-	if (!isShellAsset) {
+	if (event.request.method !== 'GET' || !isShellAsset(url.pathname)) {
 		return
 	}
 
 	const key = cacheKey(event.request.url)
-	const isPage = event.request.mode === 'navigate'
-	if (cachedUrls.has(key) && (!isPage || isOffline())) {
+	if (servesFromCache(event.request, key)) {
 		event.respondWith(fromCache(event.request, key))
 		return
 	}

@@ -14,6 +14,16 @@
 import { h } from 'vue'
 
 /**
+ * @param {MouseEvent} [event] The click.
+ * @return {boolean} True when a modifier key is down.
+ */
+function hasModifier(event) {
+	return Boolean(
+		event?.ctrlKey || event?.metaKey || event?.shiftKey || event?.altKey,
+	)
+}
+
+/**
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-shows-other-site-addresses-as-named-links-req-nap-013
  */
 export default {
@@ -38,13 +48,7 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-shows-other-site-addresses-as-named-links-req-nap-013
 		 */
 		follow(event, part) {
-			if (
-				!part.route
-				|| event?.ctrlKey
-				|| event?.metaKey
-				|| event?.shiftKey
-				|| event?.altKey
-			) {
+			if (!part.route || hasModifier(event)) {
 				return
 			}
 			event?.preventDefault?.()

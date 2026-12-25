@@ -29,6 +29,14 @@ export function normaliseRoute(route) {
 }
 
 /**
+ * @param {object} page A page.
+ * @return {number} Its order, last when it has none.
+ */
+function orderOf(page) {
+	return Number.isInteger(page.order) ? page.order : Number.MAX_SAFE_INTEGER
+}
+
+/**
  * Sort pages: by `order`, pages without one last, then by title.
  *
  * @param {object} a A page.
@@ -36,8 +44,8 @@ export function normaliseRoute(route) {
  * @return {number} The comparison.
  */
 function byOrder(a, b) {
-	const oa = Number.isInteger(a.order) ? a.order : Number.MAX_SAFE_INTEGER
-	const ob = Number.isInteger(b.order) ? b.order : Number.MAX_SAFE_INTEGER
+	const oa = orderOf(a)
+	const ob = orderOf(b)
 	return oa - ob || String(a.title || '').localeCompare(String(b.title || ''))
 }
 
@@ -86,6 +94,15 @@ export function flattenPageTree(tree) {
 }
 
 /**
+ * @param {object} page A page.
+ * @param {Set<string>} out The ids of the subtree so far.
+ * @return {boolean} Whether its parent is in the subtree and it is not yet.
+ */
+function isNewChild(page, out) {
+	return Boolean(page.parent && out.has(page.parent) && !out.has(page.id))
+}
+
+/**
  * The ids of a page and everything under it.
  *
  * @param {string} id The page id.
@@ -97,11 +114,9 @@ function subtreeIds(id, pages) {
 	let grew = true
 	while (grew) {
 		grew = false
-		for (const page of pages) {
-			if (page.parent && out.has(page.parent) && !out.has(page.id)) {
-				out.add(page.id)
-				grew = true
-			}
+		for (const page of pages.filter((one) => isNewChild(one, out))) {
+			out.add(page.id)
+			grew = true
 		}
 	}
 	return out

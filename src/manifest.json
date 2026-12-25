@@ -1744,6 +1744,12 @@
             "label": "Invite someone",
             "icon": "EmailPlusOutline",
             "handler": "inviteSomeone"
+          },
+          {
+            "id": "provision-nextcloud-user",
+            "label": "Give a Nextcloud user access",
+            "icon": "AccountKeyOutline",
+            "handler": "provisionNextcloudUser"
           }
         ],
         "_note": "identity-staff-account-screens T04: the generic Add is hidden, because a portal account made through the object form skips the identity de-duplication of the provision route. 'Issue an account' and 'Invite someone' are handlers that post PortalAccountAdminController behind portal.provision; see src/lib/staffAccountActions.js.",
@@ -4875,6 +4881,13 @@
             "icon": "EyeOutline",
             "href": "/apps/portaliq/site?portal=@object.slug",
             "target": "_blank"
+          },
+          {
+            "id": "reload-design",
+            "label": "Load the shipped design again",
+            "icon": "Refresh",
+            "type": "handler",
+            "handler": "reloadPortalDesign"
           },
           {
             "id": "new-notice",

@@ -118,11 +118,12 @@ class PortalCosignController extends Controller implements PortalProtected {
 	/**
 	 * Co-sign: only after the co-signer confirmed they read the request.
 	 *
-	 * @param string $code      The code from the invitation.
-	 * @param bool   $confirmed Whether "Ik heb de aanvraag gelezen en onderteken mee." is ticked.
-	 * @param string $portal    The portal's slug; empty resolves it from the host.
-	 * @param string $case      The case that waits; a link without one (the removed portal hold) is unknown.
-	 * @param string $kind      The obligation kind on that case.
+	 * The `confirmed` request parameter says whether "Ik heb de aanvraag gelezen en onderteken mee." is ticked.
+	 *
+	 * @param string $code   The code from the invitation.
+	 * @param string $portal The portal's slug; empty resolves it from the host.
+	 * @param string $case   The case that waits; a link without one (the removed portal hold) is unknown.
+	 * @param string $kind   The obligation kind on that case.
 	 *
 	 * @return JSONResponse `{state: signed, reference}`, or the refusal.
 	 *
@@ -131,8 +132,8 @@ class PortalCosignController extends Controller implements PortalProtected {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function sign(string $code = '', bool $confirmed = false, string $portal = '', string $case = '', string $kind = ''): JSONResponse {
-		if ($confirmed !== true) {
+	public function sign(string $code = '', string $portal = '', string $case = '', string $kind = ''): JSONResponse {
+		if (filter_var(value: $this->request->getParam(key: 'confirmed', default: false), filter: FILTER_VALIDATE_BOOLEAN) !== true) {
 			return new JSONResponse(['error' => 'not_confirmed'], Http::STATUS_BAD_REQUEST);
 		}
 

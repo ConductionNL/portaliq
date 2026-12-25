@@ -13,11 +13,13 @@ A `kind: inbox` collection MAY declare `reply` naming one of the same contributi
 - **GIVEN** a case app whose inbox collection declares its reply action
 - **WHEN** a resident opens their inbox
 - **THEN** each message from that collection shows a "Reageren" button (board MessageDetail)
+- @e2e exclude covered by PortalInboxReaderTest::testOnlyAMessageWithAReplyDeclarationCarriesIt (phpunit)
 
 #### Scenario: A receipt cannot be answered
 - **GIVEN** a receipt message in portaliq's own inbox collection, which declares no reply
 - **WHEN** the resident opens their inbox
 - **THEN** the receipt shows no "Reageren" button
+- @e2e exclude covered by InboxReplyTest::testCollectionWithoutReplyIs404 and PortalInboxReaderTest::testOnlyAMessageWithAReplyDeclarationCarriesIt (phpunit)
 
 ### Requirement: The reply is built on the server from the resident's own message (REQ-IRA-002)
 
@@ -27,16 +29,19 @@ A `kind: inbox` collection MAY declare `reply` naming one of the same contributi
 - **GIVEN** a handler's message about case Z/2026/09128 in a resident's inbox
 - **WHEN** the resident replies to it
 - **THEN** the case app holds a new message from the resident linked to case Z/2026/09128
+- @e2e exclude covered by InboxReplyTest::testReplyCarriesTheCaseFromTheMessage (phpunit)
 
 #### Scenario: A tampered case reference is overwritten
 - **GIVEN** a reply request whose body names another case
 - **WHEN** the server builds the reply
 - **THEN** the reply carries the case of the original message
+- @e2e exclude covered by InboxReplyTest::testClientCaseIdIsOverwritten (phpunit)
 
 #### Scenario: Someone else's message cannot be answered
 - **GIVEN** a message addressed to another resident
 - **WHEN** a resident posts a reply to its id
 - **THEN** the portal answers 404 and nothing is written
+- @e2e exclude covered by InboxReplyTest::testForeignMessageIs404 (phpunit)
 
 ### Requirement: Files go with the reply (REQ-IRA-003)
 
@@ -51,6 +56,7 @@ The reply form SHALL offer the reply action's declared file fields, honouring th
 - **GIVEN** a reply with two files, the second of which the server refuses
 - **WHEN** the resident sends it
 - **THEN** the reply and the first file exist, and the form names the second file as not added
+- @e2e exclude covered by tests/inbox-reply.spec.mjs 'a file that fails after the text arrived is named, and the reply stays' (node)
 
 ### Requirement: Files that came with a message open (REQ-IRA-004)
 
@@ -79,6 +85,7 @@ A `kind: inbox` collection MAY name `formAction`, the id of one of the same cont
 - **GIVEN** an inbox collection whose `formAction` names an update action, or an action of no contribution
 - **WHEN** the manifest is normalised
 - **THEN** the collection carries no `formAction` and its messages show no form
+- @e2e exclude covered by InboxFormActionNormaliserTest::testDropsAnythingElse (phpunit)
 
 ### Requirement: A time may be asked as radio cards under its day
 
@@ -88,6 +95,7 @@ An action field whose options come from a collection MAY ask `widget: timeChoice
 - **GIVEN** free times on Tuesday 13 October 16:10 and 16:30 and Thursday 15 October 18:30
 - **WHEN** the field is drawn in Dutch
 - **THEN** it shows "Dinsdag 13 oktober" over "16:10 uur" and "16:30 uur", then "Donderdag 15 oktober" over "18:30 uur"
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'timeDays: the times under their day, in start order, a time without a moment last' (node)
 
 ### Requirement: The button may name the chosen time
 
@@ -97,6 +105,7 @@ An action MAY declare `choiceSubmitLabel`, a text with a `{choice}` place. When 
 - **GIVEN** the booking declares `{choice} vastleggen` and Fenna chose Tuesday 16:30
 - **WHEN** the message's form is drawn in Dutch
 - **THEN** the button reads "Dinsdag 16:30 uur vastleggen" (board vaartveld/Berichten)
+- @e2e exclude covered by tests/inbox-form-action.spec.mjs 'SchemaForm: the button names the chosen time when the action gives it words for it' (node)
 
 ### Requirement: A message may ask only some of its form's fields
 

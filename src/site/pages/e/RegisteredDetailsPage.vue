@@ -631,7 +631,7 @@ import {
 	detailsLeadsAndRest,
 	detailsSectionsOf,
 } from '../../components/mijn/home.js'
-import { siteHref } from '../../components/mijn/rows.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
 import { calendarDate, readerLocale } from './format.js'

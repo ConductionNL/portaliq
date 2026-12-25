@@ -20,6 +20,11 @@ export const metaOf = {
 	sampleContent: {
 		label: 'Je omgeving',
 		fields: [
+			{
+				name: 'link',
+				kind: 'json',
+				label: 'Link naast de kop (label, labels, href)',
+			},
 			{ field: 'url', label: 'Adres', link: 'Open de omgeving' },
 			{ field: 'nextcloudVersion', label: 'Nextcloud-versie' },
 		],
@@ -31,7 +36,12 @@ export const metaOf = {
 		{
 			name: 'fields',
 			kind: 'json',
-			label: 'Feiten (field, label, link)',
+			label: 'Feiten (field, label, link, render, from, chip)',
+		},
+		{
+			name: 'link',
+			kind: 'json',
+			label: 'Link naast de kop (label, labels, href)',
 		},
 	],
 	defaultSize: { gridWidth: 8, gridHeight: 3 },

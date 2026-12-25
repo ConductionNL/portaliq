@@ -1072,6 +1072,48 @@ class PortalObjectReaderTest extends TestCase {
 	}//end testReverseViaMalformedMatchFailsClosed()
 
 	/**
+	 * A `via` whose `when` names a field but no `in` is malformed: the
+	 * collection reads zero rows, logs a warning and asks OpenRegister for
+	 * nothing (portal-contribution-contract, malformed filter fails closed).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-via-join-may-grant-only-through-live-join-rows-req-smo-023
+	 */
+	public function testAViaWhenWithoutInFailsClosed(): void {
+		$objectService = $this->objectService(
+			[
+				'learnerProfile' => [['guardianRefs' => ['guardian-1'], 'learnerRef' => 'learner-a', 'status' => 'active']],
+				'gradeEntry' => [['id' => 'g-1', 'learnerRef' => 'learner-a', 'title' => 'Never']],
+			]
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		$reader = new PortalObjectReader($this->container($objectService), $logger, $this->projector());
+		$rows = $reader->readCollection(
+			register: 'scholiq',
+			schema: 'gradeEntry',
+			scopeField: 'learnerRef',
+			subjectRef: 'guardian-1',
+			organisation: '',
+			limit: 200,
+			scopeClaim: '',
+			contributingApp: 'scholiq',
+			via: [
+				'register' => 'scholiq',
+				'schema' => 'learnerProfile',
+				'scopeField' => 'guardianRefs',
+				'targetField' => 'learnerRef',
+				'when' => ['field' => 'status'],
+			],
+			audience: 'parent'
+		);
+
+		$this->assertSame([], $rows, 'a when without in must fail closed');
+		$this->assertCount(0, $objectService->calls);
+
+	}//end testAViaWhenWithoutInFailsClosed()
+
+	/**
 	 * Security invariant: the per-row tenant check on the OUTER rows is
 	 * preserved in reverse mode. A grade for a verified learner but belonging
 	 * to a different tenant is still dropped.
@@ -1597,6 +1639,49 @@ class PortalObjectReaderTest extends TestCase {
 		$this->assertCount(1, $objectService->calls);
 
 	}//end testReadObjectReturnsNullForANonExistentId()
+
+	/**
+	 * A row outside the collection's declared filter reads as not found by
+	 * id, though it is the subject's own; a row inside the filter is returned
+	 * (a draft quote or a report card under review is never handed out).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-via-read-must-query-the-subjects-own-rows-and-honour-the-declared-filter
+	 */
+	public function testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter(): void {
+		$objectService = $this->objectService(
+			[
+				'quote' => [
+					['id' => 'q-sent', 'subjectRef' => 's1', 'status' => 'sent', 'title' => 'Sent'],
+					['id' => 'q-draft', 'subjectRef' => 's1', 'status' => 'draft', 'title' => 'Draft'],
+				],
+			]
+		);
+
+		$reader = new PortalObjectReader($this->container($objectService), $this->createMock(LoggerInterface::class), $this->projector());
+		$read   = static fn (string $id): ?array => $reader->readObject(
+			register: 'pipelinq',
+			schema: 'quote',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			id: $id,
+			filter: ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']]
+		);
+
+		$this->assertNull($read('q-draft'), 'a draft reads as not found');
+		$this->assertSame('Sent', $read('q-sent')['title'] ?? null, 'a sent quote is returned');
+
+		$list = $reader->readCollection(
+			register: 'pipelinq',
+			schema: 'quote',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			filter: ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']]
+		);
+		$this->assertNotEmpty($list);
+		$sent = ['sent', 'accepted', 'rejected', 'expired', 'ordered'];
+		$this->assertSame($sent, $objectService->calls[array_key_last($objectService->calls)]['config']['filters']['status'], 'the list of statuses rides into the query');
+
+	}//end testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter()
 
 	/**
 	 * ISOLATION: a claim-scoped single read resolves the claim server-side and
