@@ -692,5 +692,7 @@
 	"Notifications": "Benachrichtigungen",
 	"Notifications, {count} new": "Benachrichtigungen, {count} neu",
 	"Help": "Hilfe",
-	"Menu of {name}": "Menü von {name}"
+	"Menu of {name}": "Menü von {name}",
+	"Support hours": "Erreichbarkeit des Supports",
+	"Support": "Support"
 }
