@@ -292,11 +292,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
-			const greeting = greetingFor(this.session, this.now || new Date(), this.tr, {
-				comma: this.comma,
-				salutation: this.salutation,
-				locale: this.locale,
-			})
+			const greeting = greetingFor(
+				this.session,
+				this.now || new Date(),
+				this.tr,
+				{
+					comma: this.comma,
+					salutation: this.salutation,
+					locale: this.locale,
+				},
+			)
 			const state = headingStateOf(this.headingState, {
 				rowsBySource: this.statusRows,
 				now: this.now || new Date(),

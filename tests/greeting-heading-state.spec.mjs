@@ -34,7 +34,10 @@ const key = 'stackiq:clientEnvironmentAvailability'
 test('the state of the first rule that holds is said', () => {
 	const clause = headingStateIn(declared, 'nl')
 	const rows = [{ uptimePercent: 99.9 }, { uptimePercent: 99.8 }]
-	assert.equal(headingStateOf(clause, { rowsBySource: { [key]: rows } }), 'alles werkt')
+	assert.equal(
+		headingStateOf(clause, { rowsBySource: { [key]: rows } }),
+		'alles werkt',
+	)
 	assert.equal(
 		headingStateOf(clause, { rowsBySource: { [key]: [{ uptimePercent: 97 }] } }),
 		'er is een storing',
@@ -44,7 +47,9 @@ test('the state of the first rule that holds is said', () => {
 test('the state is said in the page language', () => {
 	const clause = headingStateIn(declared, 'en')
 	assert.equal(
-		headingStateOf(clause, { rowsBySource: { [key]: [{ uptimePercent: 100 }] } }),
+		headingStateOf(clause, {
+			rowsBySource: { [key]: [{ uptimePercent: 100 }] },
+		}),
 		'everything works',
 	)
 })
