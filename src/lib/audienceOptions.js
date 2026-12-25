@@ -61,6 +61,7 @@ export const audienceSelection = {
 			},
 
 			/**
+			 * @param {string|object} option The picked audience.
 			 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
 			 */
 			set(option) {
