@@ -940,6 +940,13 @@
 				"stackiq:clientEnvironmentEvents"
 			]
 		},
+		"support": {
+			"hours": "Werkdagen 8.00 tot 18.00 uur",
+			"outage": {
+				"text": "Storingen: 24 uur per dag, support@commonground.nu",
+				"href": "mailto:support@commonground.nu"
+			}
+		},
 		"footer": {
 			"description": "Vraag over je omgeving, je gebruikers of je contract? Mail ons, we helpen je graag.",
 			"colophon": "Common Ground is het programma van de Vereniging van Nederlandse Gemeenten. commonground.nu wordt aangeboden door Conduction B.V. powered by Conduction",
@@ -2090,13 +2097,22 @@
 				"buttons": [
 					{
 						"action": "resolveRequest",
-						"label": "Zet op opgelost",
+						"label": "Sluiten",
 						"translations": {
 							"en": {
-								"label": "Mark as resolved"
+								"label": "Close"
 							}
 						},
 						"secondary": true
+					},
+					{
+						"action": "approveRequest",
+						"label": "Akkoord geven",
+						"translations": {
+							"en": {
+								"label": "Approve"
+							}
+						}
 					}
 				],
 				"translations": {
