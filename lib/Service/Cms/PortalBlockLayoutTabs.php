@@ -100,22 +100,20 @@ class PortalBlockLayoutTabs {
 	 * @return list<array<string, mixed>> The kept tabs.
 	 */
 	private function distinctTabs(array $declared): array {
+		// Keyed by id, so a repeated id keeps its first tab.
 		$items = [];
-		$seen  = [];
 		foreach ($declared as $item) {
 			$one = $this->tab(item: $item);
-			if ($one === null || isset($seen[$one['id']]) === true) {
-				continue;
+			if ($one !== null && isset($items[$one['id']]) === false) {
+				$items[$one['id']] = $one;
 			}
 
-			$seen[$one['id']] = true;
-			$items[]          = $one;
 			if (count($items) === self::MAX_TABS) {
 				break;
 			}
 		}
 
-		return $items;
+		return array_values($items);
 	}//end distinctTabs()
 
 	/**

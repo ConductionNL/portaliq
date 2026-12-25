@@ -100,24 +100,31 @@ class PortalOverviewFigures {
 			return null;
 		}
 
-		$one = [
+		return [
 			...$this->keyed(figure: $figure),
 			...$label,
 			...$this->wordings(figure: $figure),
+			...$this->rulesAndSource(figure: $figure),
+			...(new PortalFigureAgainst())->project(figures: $this, figure: $figure),
 		];
-
-		$rules = (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null));
-		if ($rules !== []) {
-			$one['stateRules'] = $rules;
-		}
-
-		$source = $this->source(source: ($figure['source'] ?? null));
-		if ($source !== null) {
-			$one['source'] = $source;
-		}
-
-		return [...$one, ...(new PortalFigureAgainst())->project(figures: $this, figure: $figure)];
 	}//end figure()
+
+	/**
+	 * A figure's `stateRules` and `source`, each only when it holds something.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rulesAndSource(array $figure): array {
+		return array_filter(
+			[
+				'stateRules' => (new PortalFigureStateRules())->project(rules: ($figure['stateRules'] ?? null)),
+				'source'     => $this->source(source: ($figure['source'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== [] && $part !== null
+		);
+	}//end rulesAndSource()
 
 	/**
 	 * A figure's `key`, when it has a valid one.

@@ -70,7 +70,7 @@ final class ResidentMenuBadges {
 	 * @return array<string, mixed>|null
 	 */
 	private function badge(mixed $name, mixed $badge): ?array {
-		if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false || is_array($badge) === false) {
+		if ($this->isAppEntry(name: $name) === false || is_array($badge) === false) {
 			return null;
 		}
 
@@ -79,19 +79,38 @@ final class ResidentMenuBadges {
 			return null;
 		}
 
-		$one   = ['collection' => $collection];
-		$where = $this->where(declared: ($badge['where'] ?? null));
-		if ($where !== []) {
-			$one['where'] = $where;
-		}
-
-		$label = $this->text(value: ($badge['label'] ?? ''));
-		if ($label !== '') {
-			$one['label'] = mb_substr($label, 0, 120);
-		}
-
-		return $one;
+		return ['collection' => $collection, ...$this->badgeExtras(badge: $badge)];
 	}//end badge()
+
+	/**
+	 * Whether a menu entry name is a valid `<app>:<entry>` name.
+	 *
+	 * @param mixed $name The menu entry.
+	 *
+	 * @return bool
+	 */
+	private function isAppEntry(mixed $name): bool {
+		return is_string($name) === true && str_contains($name, ':') === true && $this->isName(item: $name) === true;
+	}//end isAppEntry()
+
+	/**
+	 * A badge's filter and label, each only when it holds something.
+	 *
+	 * @param array<mixed> $badge The declared badge.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function badgeExtras(array $badge): array {
+		$label = $this->text(value: ($badge['label'] ?? ''));
+
+		return array_filter(
+			[
+				'where' => $this->where(declared: ($badge['where'] ?? null)),
+				'label' => mb_substr($label, 0, 120),
+			],
+			fn (mixed $part): bool => $part !== [] && $part !== ''
+		);
+	}//end badgeExtras()
 
 	/**
 	 * A count's filter: field names to lists of plain values, at most 5

@@ -337,7 +337,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 		$result  = ['unbound' => [], 'missing' => []];
 		$changed = false;
 		foreach ($domains as $i => $domain) {
-			if (($domain['verified'] ?? false) !== true || trim((string)($domain['verificationToken'] ?? '')) === '') {
+			if ($this->isRecheckable(domain: $domain) === false) {
 				continue;
 			}
 
@@ -351,6 +351,17 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 
 		return [$domains, $result, $changed];
 	}//end recheckedDomains()
+
+	/**
+	 * Whether a domain entry is verified and still carries its verification token.
+	 *
+	 * @param array<string, mixed> $domain The domain entry.
+	 *
+	 * @return bool True when a re-check applies.
+	 */
+	private function isRecheckable(array $domain): bool {
+		return ($domain['verified'] ?? false) === true && trim((string)($domain['verificationToken'] ?? '')) !== '';
+	}//end isRecheckable()
 
 	/**
 	 * One verified domain after a re-check, and what the re-check found.
