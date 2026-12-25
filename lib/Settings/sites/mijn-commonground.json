@@ -1005,6 +1005,7 @@
 			{
 				"type": "figures",
 				"display": "overEdge",
+				"stateFirst": true,
 				"place": "top",
 				"figures": [
 					{
@@ -1252,7 +1253,29 @@
 						"label": "Opslag en gebruikers",
 						"app": "stackiq",
 						"collection": "clientEnvironments",
-						"extendHref": "/bestellen",
+						"contractApp": "shillinq",
+						"contractCollection": "subscriptions",
+						"storageField": "contractedStorageBytes",
+						"licencesField": "contractedSeats",
+						"notes": {
+							"storage": {
+								"note": "Back-ups tellen niet mee.",
+								"notes": {
+									"en": "Back-ups do not count."
+								},
+								"warning": "Bijna vol. Breid je opslag uit, of ruim oude versies op.",
+								"warnings": {
+									"en": "Almost full. Extend your storage, or clear out old versions."
+								}
+							},
+							"users": {
+								"warns": false,
+								"note": "{left} licenties vrij. Het aantal mag elke maand anders zijn.",
+								"notes": {
+									"en": "{left} licences free. The number may differ every month."
+								}
+							}
+						},
 						"link": {
 							"label": "Uitbreiden",
 							"labels": {
