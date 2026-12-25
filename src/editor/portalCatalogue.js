@@ -85,7 +85,12 @@ export function translatedCard(card, translate) {
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
  */
-export function portalCatalogue({ catalogue, registry, publicKeys, translate = (key) => key }) {
+export function portalCatalogue({
+	catalogue,
+	registry,
+	publicKeys,
+	translate = (key) => key,
+}) {
 	const mounted = new Set(publicKeys || [])
 	const reason = t('portaliq', 'Not on a public page')
 	const cards = catalogue({

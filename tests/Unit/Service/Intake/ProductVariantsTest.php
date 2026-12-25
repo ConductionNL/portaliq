@@ -83,6 +83,23 @@ class ProductVariantsTest extends TestCase {
 	}//end testVariantsOfThePublishedProductOnThePortal()
 
 	/**
+	 * The catalogue is read from opencatalogi's register 'publication'
+	 * (lib/Settings/publication_register.json), never a register named
+	 * after the app, which no opencatalogi release ships.
+	 *
+	 * @return void
+	 */
+	public function testTheCatalogueIsReadFromOpencatalogisPublicationRegister(): void {
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->expects(matcher: $this->once())->method(constraint: 'readCollection')->with(
+			$this->identicalTo(value: 'publication'),
+			$this->identicalTo(value: 'publication'),
+		)->willReturn(value: self::rows());
+
+		(new ProductVariants(reader: $reader))->variantsOf(portal: 'zuid', product: 'parkeervergunning');
+	}//end testTheCatalogueIsReadFromOpencatalogisPublicationRegister()
+
+	/**
 	 * An unreadable catalogue offers nothing.
 	 *
 	 * @return void

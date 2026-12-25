@@ -184,8 +184,6 @@ export function clockOf(date, locale = 'nl') {
 		return ''
 	}
 	const pad = (n) => String(n).padStart(2, '0')
-	const glue = textLanguage(locale, MIJN_LANGUAGES) === 'nl'
-		? '.'
-		: ':'
+	const glue = textLanguage(locale, MIJN_LANGUAGES) === 'nl' ? '.' : ':'
 	return `${pad(date.getHours())}${glue}${pad(date.getMinutes())}`
 }

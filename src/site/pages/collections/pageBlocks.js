@@ -113,6 +113,30 @@ export function resolveBlocks(page, contribution) {
 }
 
 /**
+ * Whether a block adds a new row to a record page's own list: an action block
+ * (not bound to the open record) whose `create` action writes the register
+ * and schema the list reads ("Nieuw ticket" over the tickets, board
+ * conduction/PtTickets). Such a block stands with the list and leaves the
+ * open record (board conduction/PtTicket).
+ *
+ * @param {object} item The resolved block.
+ * @param {object|null|undefined} list The record page's list collection.
+ * @return {boolean} True when it does.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+ */
+export function addsToTheList(item, list) {
+	const action = item?.action
+	return Boolean(
+		item?.kind === 'action'
+		&& item.block?.withRecord !== true
+		&& action?.type === 'create'
+		&& list?.schema
+		&& action.schema === list.schema
+		&& (action.register || '') === (list.register || ''),
+	)
+}
+
+/**
  * The blocks of a record page without the writes on the open record: the
  * forms and buttons bound to it (`withRecord`), the documents block's add
  * button and the detail card's propose-change, edit and card actions. Used for a record read
@@ -124,22 +148,47 @@ export function resolveBlocks(page, contribution) {
  */
 export function withoutRecordWrites(items) {
 	return items
-		.filter(
-			(item) =>
-				!(
-					(item.kind === 'action' || item.kind === 'cta')
-					&& item.block?.withRecord === true
-				),
-		)
-		.map((item) => {
-			if (item.kind === 'documents' && item.block?.upload === true) {
-				return { ...item, block: { ...item.block, upload: false } }
-			}
-			if (item.kind === 'detail' && (item.proposeAction || item.editAction || item.cardAction)) {
-				return { ...item, proposeAction: null, editAction: null, cardAction: null }
-			}
-			return item
-		})
+		.filter((item) => !isRecordWrite(item))
+		.map((item) => readOnlyItem(item))
+}
+
+/**
+ * Whether a block is an action or cta that writes to the open record.
+ *
+ * @param {object} item The resolved block.
+ * @return {boolean} True when it does.
+ */
+function isRecordWrite(item) {
+	return (
+		(item.kind === 'action' || item.kind === 'cta')
+		&& item.block?.withRecord === true
+	)
+}
+
+/**
+ * A block without the writes it offers.
+ *
+ * @param {object} item The resolved block.
+ * @return {object} The block, read-only.
+ */
+function readOnlyItem(item) {
+	if (item.kind === 'documents' && item.block?.upload === true) {
+		return { ...item, block: { ...item.block, upload: false } }
+	}
+	if (item.kind === 'detail' && offersWrites(item)) {
+		return { ...item, proposeAction: null, editAction: null, cardAction: null }
+	}
+	return item
+}
+
+/**
+ * Whether a detail block offers a propose, edit or card action.
+ *
+ * @param {object} item The detail block.
+ * @return {boolean} True when it offers one.
+ */
+function offersWrites(item) {
+	return Boolean(item.proposeAction || item.editAction || item.cardAction)
 }
 
 /**
@@ -173,19 +222,28 @@ function foldTile(out, item) {
 	} else if (last && last.kind === 'tiles' && !item.block.groupHeading) {
 		last.tiles.push(item.block)
 	} else {
-		// A tile with a heading of its own starts a new run under that heading.
-		const run = {
-			index: item.index,
-			block: item.block,
-			kind: 'tiles',
-			tiles: [item.block],
-		}
-		if (item.block?.groupHeading) {
-			run.heading = String(item.block.groupHeading)
-			run.lead = String(item.block.groupLead || '')
-		}
-		out.push(run)
+		out.push(tileRun(item))
 	}
+}
+
+/**
+ * A run of tiles started by one tile.
+ *
+ * @param {object} item The tile block.
+ * @return {object} The run; a tile with a heading of its own starts it under that heading.
+ */
+function tileRun(item) {
+	const run = {
+		index: item.index,
+		block: item.block,
+		kind: 'tiles',
+		tiles: [item.block],
+	}
+	if (item.block?.groupHeading) {
+		run.heading = String(item.block.groupHeading)
+		run.lead = String(item.block.groupLead || '')
+	}
+	return run
 }
 
 /**
@@ -311,7 +369,7 @@ function tableOf(spot, found) {
  */
 export function cardActionOf(found) {
 	const card = found?.collection?.detailAction
-	if (!card || typeof card.action !== 'string' || typeof card.buttonTemplate !== 'string') {
+	if (!isCardDeclaration(card)) {
 		return null
 	}
 	const action = (found.rowActions || []).find(
@@ -322,10 +380,34 @@ export function cardActionOf(found) {
 	}
 	return {
 		action,
-		label: typeof card.label === 'string' ? card.label : '',
-		text: typeof card.textTemplate === 'string' ? card.textTemplate : '',
+		label: stringOrEmpty(card.label),
+		text: stringOrEmpty(card.textTemplate),
 		buttonTemplate: card.buttonTemplate,
 	}
+}
+
+/**
+ * Whether a `detailAction` names an action and a button template.
+ *
+ * @param {object|undefined} card The `detailAction`.
+ * @return {boolean} True when it does.
+ */
+function isCardDeclaration(card) {
+	return (
+		Boolean(card)
+		&& typeof card.action === 'string'
+		&& typeof card.buttonTemplate === 'string'
+	)
+}
+
+/**
+ * A value when it is a string, else ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The string.
+ */
+function stringOrEmpty(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**

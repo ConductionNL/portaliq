@@ -25,6 +25,11 @@ export const metaOf = {
 	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de knoppen' },
+		{
+			name: 'eyebrow',
+			kind: 'string',
+			label: 'Klein label boven de kop (kaart)',
+		},
 		{ name: 'display', kind: 'string', label: 'Weergave: buttons of card' },
 		{ name: 'intro', kind: 'text', label: 'Tekst op de kaart' },
 		{

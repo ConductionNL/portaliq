@@ -33,6 +33,7 @@ use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IL10N;
@@ -59,6 +60,9 @@ class ObjectAccountController extends Controller {
 		'not_active'       => Http::STATUS_CONFLICT,
 		'portal_mismatch'  => Http::STATUS_CONFLICT,
 		'mode_not_offered' => Http::STATUS_CONFLICT,
+		'mail_not_sent'    => Http::STATUS_SERVICE_UNAVAILABLE,
+		'unknown_account'  => Http::STATUS_NOT_FOUND,
+		'already_active'   => Http::STATUS_BAD_REQUEST,
 	];
 
 	/**
@@ -84,22 +88,84 @@ class ObjectAccountController extends Controller {
 	 * Whether the clerk can create accounts here: a portal is named and the
 	 * clerk holds the right. The clerk's button reads this to show itself.
 	 *
-	 * @return JSONResponse `{available, portal}`.
+	 * @param string $portal The portal the client uses, or '' for the one the deployment named.
+	 * @param string $email  A contact's address: the answer then carries that account's `state`.
 	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @return JSONResponse `{available, portal}`, plus `state` (`none`, `invited`, `active`) for an address.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	#[NoAdminRequired]
-	public function availability(): JSONResponse {
-		$user = $this->userSession->getUser();
-		$portal = $this->service->configuredPortal();
-		$available = $user !== null && $portal !== '' && $this->actionAuth->can(user: $user, action: StaffAction::PROVISION);
-
-		if ($available === false) {
-			$portal = '';
+	public function availability(string $portal='', string $email=''): JSONResponse {
+		$open = $this->openPortal(portal: $portal);
+		$answer = ['available' => $open !== '', 'portal' => $open];
+		if ($open !== '' && $email !== '') {
+			$answer['state'] = $this->service->state(portal: $open, email: $email);
 		}
 
-		return new JSONResponse(['available' => $available, 'portal' => $portal]);
+		return new JSONResponse($answer);
 	}//end availability()
+
+	/**
+	 * Send the set-password link again to an account that never signed in.
+	 * Nextcloud's rate limiter holds a clerk to ten an hour.
+	 *
+	 * @param string $portal The portal the account is on.
+	 * @param string $email  The account's address.
+	 *
+	 * @return JSONResponse `{state: invited, message}`, or a refusal.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 3600)]
+	public function resend(string $portal='', string $email=''): JSONResponse {
+		$open = $this->openPortal(portal: $portal);
+		if ($open === '') {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$answer = $this->service->resend(portal: $open, email: $email);
+		if ($answer !== 'sent') {
+			return $this->refused(refusal: $answer);
+		}
+
+		$message = $this->l->t('A new invitation went to %1$s.', [strtolower(trim($email))]);
+		return new JSONResponse(['state' => 'invited', 'message' => $message]);
+	}//end resend()
+
+	/**
+	 * The portal's slug when it is published and the signed-in clerk holds
+	 * `portal.provision`, else ''.
+	 *
+	 * @param string $portal The asked portal, or '' for the configured one.
+	 *
+	 * @return string
+	 */
+	private function openPortal(string $portal): string {
+		$user = $this->userSession->getUser();
+		$slug = $this->service->availablePortal(slug: $portal);
+		if ($user === null || $slug === '' || $this->actionAuth->can(user: $user, action: StaffAction::PROVISION) === false) {
+			return '';
+		}
+
+		return $slug;
+	}//end openPortal()
+
+	/**
+	 * The refusal answer: its error word, its status and the clerk's sentence.
+	 *
+	 * @param string $refusal The refusal word.
+	 *
+	 * @return JSONResponse
+	 */
+	private function refused(string $refusal): JSONResponse {
+		return new JSONResponse(
+			['error' => $refusal, 'message' => $this->refusalText(refusal: $refusal)],
+			(self::REFUSAL_STATUS[$refusal] ?? Http::STATUS_BAD_REQUEST)
+		);
+	}//end refused()
 
 	/**
 	 * Create, or find, the account for a register object.
@@ -158,10 +224,7 @@ class ObjectAccountController extends Controller {
 			]
 		);
 		if (is_string($answer) === true) {
-			return new JSONResponse(
-				['error' => $answer, 'message' => $this->refusalText(refusal: $answer)],
-				(self::REFUSAL_STATUS[$answer] ?? Http::STATUS_BAD_REQUEST)
-			);
+			return $this->refused(refusal: $answer);
 		}
 
 		$answer['message'] = $this->doneText(answer: $answer);
@@ -178,14 +241,11 @@ class ObjectAccountController extends Controller {
 	private function doneText(array $answer): string {
 		$name = (string)$answer['organisationName'];
 		$login = (string)$answer['loginName'];
-		if ($answer['initialPassword'] === '') {
-			return $this->l->t('%1$s can now sign in to the portal as %2$s, with the password of that account.', [$name, $login]);
+		if (($answer['state'] ?? '') === 'invited') {
+			return $this->l->t('%1$s gets an e-mail at %2$s to set a password and sign in to the portal.', [$name, $login]);
 		}
 
-		return $this->l->t(
-			'Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.',
-			[$name, $login, (string)$answer['initialPassword']]
-		);
+		return $this->l->t('%1$s can now sign in to the portal as %2$s, with the password of that account.', [$name, $login]);
 	}//end doneText()
 
 	/**
@@ -201,6 +261,9 @@ class ObjectAccountController extends Controller {
 			'unknown_object' => $this->l->t('This record cannot be found, or you may not see it.'),
 			'unknown_portal', 'portal_mismatch', 'mode_not_offered' => $this->l->t('The portal does not offer sign-in with an account.'),
 			'conflict', 'not_active' => $this->l->t('Another portal account already uses this e-mail address.'),
+			'mail_not_sent' => $this->l->t('The account exists, but the invitation e-mail was not sent. Try sending it again later.'),
+			'unknown_account' => $this->l->t('There is no account for this address on this portal yet.'),
+			'already_active' => $this->l->t('This person already signed in. They can reset their own password from the sign-in page.'),
 			default => $this->l->t('The account could not be created.'),
 		};
 	}//end refusalText()

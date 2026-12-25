@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalTimelineController;
+use OCA\Portaliq\Controller\ProvenTimelineObject;
 use OCA\Portaliq\Service\MandatedCaseReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalSessionService;
@@ -95,6 +96,42 @@ class PortalTimelineControllerTest extends TestCase {
 
 	}//end testNoSessionIsA401()
 
+	/**
+	 * A request without a bearer is told it is not signed in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-timeline/spec.md#scenario-no-session
+	 */
+	public function testNoSessionAnswersThatItIsNotSignedIn(): void {
+		$response = $this->controller(subject: null)->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['authenticated' => false], actual: $response->getData());
+	}//end testNoSessionAnswersThatItIsNotSignedIn()
+
+	/**
+	 * Two entries from the app come back both, in the app's order, under the
+	 * declared label: none added, none dropped, none reordered by the server.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-timeline/spec.md#scenario-two-entries-come-back
+	 */
+	public function testTwoEntriesComeBackAsTheAppAnsweredThem(): void {
+		$entries    = [
+			['id' => 'e1', 'message' => 'Ontvangen', 'occurredAt' => '2026-09-18T09:00:00+00:00'],
+			['id' => 'e2', 'message' => 'In behandeling', 'occurredAt' => '2026-09-20T10:00:00+00:00'],
+		];
+		$controller = $this->controller();
+		$this->doubles['timelines']->expects($this->once())->method('entries')->willReturn($entries);
+
+		$response = $controller->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['label' => 'Wat er is gebeurd', 'entries' => $entries], actual: $response->getData());
+	}//end testTwoEntriesComeBackAsTheAppAnsweredThem()
+
 	public function testACollectionOutsideTheSubjectsContributionsIsA403(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->expects($this->never())->method('readObject');
@@ -125,7 +162,10 @@ class PortalTimelineControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['timelines']->method('entries')->willReturn(null);
 
-		$this->assertSame(Http::STATUS_BAD_GATEWAY, $controller->show(register: 'dossiq', schema: 'case', id: 'case-1')->getStatus());
+		$response = $controller->show(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+		$this->assertSame(['error' => 'timeline_unavailable'], $response->getData());
 
 	}//end testATimelineThatCouldNotBeReadIsA502NotAnEmptyHistory()
 
@@ -323,6 +363,24 @@ class PortalTimelineControllerTest extends TestCase {
 	}//end testTheAppointmentsOfTheOwnersCaseAreServedAndAFailedReadIsA502()
 
 	/**
+	 * The appointments of a record that is not the subject's are one 404,
+	 * and the app's provider is never asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#scenario-a-foreign-record
+	 */
+	public function testTheAppointmentsOfAForeignRecordAreA404WithoutAskingTheProvider(): void {
+		$collection = self::COLLECTION + ['appointments' => ['label' => 'Afspraken', 'provider' => 'caseAppointments']];
+		$controller = $this->controller(collection: $collection, owned: null);
+		$this->doubles['timelines']->expects($this->never())->method('entries');
+
+		$response = $controller->appointments(register: 'dossiq', schema: 'case', id: 'someone-elses');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testTheAppointmentsOfAForeignRecordAreA404WithoutAskingTheProvider()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The subject behind the bearer.
@@ -363,7 +421,7 @@ class PortalTimelineControllerTest extends TestCase {
 
 		$this->doubles = ['reader' => $reader, 'timelines' => $timelines];
 
-		return new PortalTimelineController($request, $registry, $session, $reader, $timelines, new StepsProviderMethod(), null, $mandatedCases);
+		return new PortalTimelineController($request, new ProvenTimelineObject(new \OCA\Portaliq\Controller\TimelineProofCollections($registry, $session), new \OCA\Portaliq\Controller\TimelineProofReads($reader, $mandatedCases)), $timelines, new StepsProviderMethod());
 
 	}//end controller()
 

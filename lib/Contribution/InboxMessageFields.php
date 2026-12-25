@@ -45,9 +45,11 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	/**
 	 * The inbox fields an app may name, as the inbox row calls them.
 	 * `readAt` is the one exception: the row gets `read`, true when the
-	 * named field holds a value.
+	 * named field holds a value. `archived` names the app's own boolean the
+	 * resident archives a message with; the row gets `archived`, true only
+	 * when that field holds true (board conduction/PtMessages).
 	 */
-	public const KEYS = ['subject', 'body', 'receivedAt', 'readAt', 'attachments', 'readReceiptRequested'];
+	public const KEYS = ['subject', 'body', 'receivedAt', 'readAt', 'attachments', 'readReceiptRequested', 'archived'];
 
 	/**
 	 * The field of a message row that holds the id of the record it is
@@ -56,6 +58,12 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * they give the message a `recordLink`, as a task names its case.
 	 */
 	public const RECORD = ['recordField', 'recordCollection'];
+
+	/**
+	 * The named fields that set a row flag instead of copying their value,
+	 * by the row key they set.
+	 */
+	private const FLAGS = ['readAt' => 'read', 'archived' => 'archived'];
 
 	/**
 	 * The extra message fields a collection names at its top level, and the
@@ -219,20 +227,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 */
 	public function withRecordLink(array $row, array $collection, string $app): array {
-		$field  = ($collection['recordField'] ?? null);
-		$target = ($collection['recordCollection'] ?? null);
-		if (is_string($field) === false || is_string($target) === false || $app === '' || is_array($row['recordLink'] ?? null) === true) {
-			return $row;
-		}
-
-		$id = ($row[$field] ?? null);
-		if (is_scalar($id) === false || trim((string)$id) === '') {
-			return $row;
-		}
-
-		$row['recordLink'] = ['app' => $app, 'collection' => $target, 'id' => trim((string)$id)];
-
-		return $row;
+		return (new InboxRecordLink())->link(row: $row, collection: $collection, app: $app);
 	}//end withRecordLink()
 
 	/**
@@ -290,8 +285,8 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 */
 	private function withMessageFields(array $row, array $fields): array {
 		foreach ($fields as $key => $field) {
-			if ($key === 'readAt') {
-				$row['read'] = $this->filled(value: ($row[$field] ?? null));
+			if (array_key_exists($key, self::FLAGS) === true) {
+				$row[self::FLAGS[$key]] = $this->flagOf(key: $key, value: ($row[$field] ?? null));
 				continue;
 			}
 
@@ -302,6 +297,25 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 
 		return $row;
 	}//end withMessageFields()
+
+	/**
+	 * The row flag a named field sets: `read` when the read date holds a
+	 * value, `archived` only when the archive field holds true.
+	 *
+	 * @param string $key   `readAt` or `archived`.
+	 * @param mixed  $value The app's own field value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function flagOf(string $key, mixed $value): bool {
+		if ($key === 'archived') {
+			return $value === true;
+		}
+
+		return $this->filled(value: $value);
+	}//end flagOf()
 
 	/**
 	 * Copy the extra fields onto the row; the action only when it stays in the portal.

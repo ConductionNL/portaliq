@@ -43,13 +43,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Auth\PortalProtected;
-use OCA\Portaliq\Event\PortalClientWriteEvent;
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\AuditTrailServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\CitizenWriteRecorderInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalTaskGatewayInterface;
-use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -67,49 +63,19 @@ use OCP\IRequest;
 class PortalTaskProxyController extends Controller implements PortalProtected {
 
 	/**
-	 * The audit verb recorded for a confirmed task completion.
-	 */
-	public const VERB_COMPLETE = 'complete';
-
-	/**
-	 * The proof-log `actionId` a task completion is logged under (WMEBV). A
-	 * task has no declared manifest action to name, so a fixed id names the
-	 * deed — in the `noun.verb` dialect of the notification rule keys.
-	 */
-	public const ACTION_COMPLETE = 'task.complete';
-
-	/**
-	 * The audit target's stand-in register. A portal task is openregister's
-	 * own row, not an object in a register, so the owning app names the
-	 * namespace — the same convention a forwarded action uses (its appId
-	 * rides in the register slot).
-	 */
-	private const TASK_REGISTER = 'openregister';
-
-	/**
-	 * The audit target's stand-in schema for a portal task.
-	 */
-	private const TASK_SCHEMA = 'portalTask';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
 	 * @param BearerSessionResolverInterface $session Resolves the bearer subject (fail-closed).
 	 * @param PortalTaskGatewayInterface $gateway The assertion-signed seam client.
-	 * @param AuditTrailServiceInterface $auditor Records the `complete` audit fact (fail-safe, never throws).
-	 * @param SubmissionReceiptServiceInterface $receiptService WMEBV ontvangstbevestiging + proof log (fail-safe, never throws).
-	 * @param CitizenWriteRecorderInterface $recorder Announces a citizen's task answer
-	 *                                       as a portal write.
+	 * @param TaskCompletionLedger $ledger Audits, acknowledges and announces a confirmed completion.
 	 * @param IL10N $l10n The sentence a second answer is refused with.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly BearerSessionResolverInterface $session,
 		private readonly PortalTaskGatewayInterface $gateway,
-		private readonly AuditTrailServiceInterface $auditor,
-		private readonly SubmissionReceiptServiceInterface $receiptService,
-		private readonly CitizenWriteRecorderInterface $recorder,
+		private readonly TaskCompletionLedger $ledger,
 		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -258,8 +224,9 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	 * @return JSONResponse
 	 */
 	private function relayCompletion(TaskCompletionRun $run): JSONResponse {
-		$run->answers = $this->answers();
-		$run->files   = $this->uploads();
+		$sent         = new TaskAnswerRequest(request: $this->request);
+		$run->answers = $sent->answers();
+		$run->files   = $sent->uploads();
 
 		$answer = $this->gateway->completeTask(
 			subject: $run->subject,
@@ -270,10 +237,10 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 			files: $run->files
 		);
 		if ($this->isConfirmed(answer: $answer) === true) {
-			$this->recordCompletion(run: $run, task: $answer['body']);
+			$this->ledger->record(run: $run, task: $answer['body']);
 		}
 
-		$this->announceClientAnswer(run: $run, answer: $answer);
+		$this->ledger->announce(run: $run, answer: $answer);
 
 		return $this->relay(answer: $answer);
 	}//end relayCompletion()
@@ -288,40 +255,6 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	private function isConfirmed(?array $answer): bool {
 		return $answer !== null && $answer['status'] >= Http::STATUS_OK && $answer['status'] < Http::STATUS_MULTIPLE_CHOICES;
 	}//end isConfirmed()
-
-	/**
-	 * Raise the citizen write event for a task the CLIENT audience answered.
-	 * A partner or supplier answering a task of their own is not a citizen
-	 * write, so it raises nothing here; `partner-tasks-in-the-portal` owns that
-	 * audience's path.
-	 *
-	 * @param TaskCompletionRun                                   $run    The answer, with its answers relayed.
-	 * @param array{status: int, body: array<string, mixed>}|null $answer The seam's answer.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	private function announceClientAnswer(TaskCompletionRun $run, ?array $answer): void {
-		if ($answer === null
-			|| $answer['status'] >= Http::STATUS_BAD_REQUEST
-			|| (string)($run->subject['audience'] ?? '') !== 'client'
-		) {
-			return;
-		}
-
-		$task = $answer['body'];
-		$this->recorder->announce(
-			register: (string)($task['objectRegister'] ?? ''),
-			schema: (string)($task['objectSchema'] ?? ''),
-			caseId: (string)($task['objectId'] ?? $run->uuid),
-			act: PortalClientWriteEvent::ACT_TASK_ANSWER,
-			fields: array_map(strval(...), array_keys($run->answers)),
-			subject: $run->subject,
-			action: ['id' => 'portal-task', 'minTrust' => ''],
-			occurredAt: $this->recorder->now()
-		);
-	}//end announceClientAnswer()
 
 	/**
 	 * Whether the seam's task row already reads answered. The seam names the
@@ -388,84 +321,6 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	}//end subject()
 
 	/**
-	 * Audit and acknowledge a CONFIRMED completion — the
-	 * ContributionController::create() pattern: one proof record in
-	 * OpenRegister's audit trail (verb `complete`, target the task; a fact,
-	 * never payload) and the WMEBV ontvangstbevestiging + proof log through
-	 * SubmissionReceiptService. Fired only after the seam answered 2xx, so
-	 * the audited/acknowledged deed has already happened.
-	 *
-	 * @param TaskCompletionRun    $run  The confirmed answer.
-	 * @param array<string, mixed> $task The seam's completed task row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/supplier-portal/spec.md#append-only-portal-audit-trail-on-every-mutation-download-and-session-event
-	 * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
-	 * @spec openspec/specs/supplier-portal/spec.md#proof-of-receipt-log-satisfying-the-wmebv-burden-of-proof
-	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-proof-log-record-names-the-submitted-action-as-the-resident-read-it
-	 */
-	private function recordCompletion(TaskCompletionRun $run, array $task): void {
-		$run->taskUuid = (string)($task['uuid'] ?? $run->uuid);
-		if ($run->taskUuid === '') {
-			$run->taskUuid = $run->uuid;
-		}
-
-		$this->auditor->record(
-			verb: self::VERB_COMPLETE,
-			subjectRef: (string)($run->subject['subjectRef'] ?? ''),
-			organisation: (string)($run->subject['organisation'] ?? ''),
-			register: self::TASK_REGISTER,
-			schema: self::TASK_SCHEMA,
-			id: $run->taskUuid,
-			jti: (string)($run->subject['jti'] ?? '')
-		);
-
-		$this->receiptCompletion(run: $run, task: $task);
-	}//end recordCompletion()
-
-	/**
-	 * The WMEBV ontvangstbevestiging and proof log of a confirmed completion,
-	 * named by the task's title.
-	 *
-	 * @param TaskCompletionRun    $run  The confirmed answer, with its completed uuid.
-	 * @param array<string, mixed> $task The seam's completed task row.
-	 *
-	 * @return void
-	 */
-	private function receiptCompletion(TaskCompletionRun $run, array $task): void {
-		$this->receiptService->record(
-			subjectRef: (string)($run->subject['subjectRef'] ?? ''),
-			organisation: (string)($run->subject['organisation'] ?? ''),
-			appId: AppIdentity::APP_ID,
-			actionId: self::ACTION_COMPLETE,
-			whitelistedData: $this->completionCopy(run: $run, task: $task),
-			audience: (string)($run->subject['audience'] ?? ''),
-			actionTitle: ($task['displayTitle'] ?? $task['title'] ?? '')
-		);
-	}//end receiptCompletion()
-
-	/**
-	 * The WMEBV copy of the completion for the receipt and proof log.
-	 *
-	 * @param TaskCompletionRun    $run  The confirmed answer, with its completed uuid.
-	 * @param array<string, mixed> $task The seam's completed task row.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function completionCopy(TaskCompletionRun $run, array $task): array {
-		return $this->receiptService->taskCompletionCopy(
-			taskUuid: $run->taskUuid,
-			task: $task,
-			answers: $run->answers,
-			comment: $run->comment,
-			outcome: $run->outcome,
-			files: $run->files
-		);
-	}//end completionCopy()
-
-
-	/**
 	 * Translate the gateway's answer for the resident (design D-3).
 	 *
 	 * @param array{status: int, body: array<string, mixed>}|null $answer The
@@ -497,88 +352,4 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 		return new JSONResponse($answer['body'], $answer['status']);
 	}//end relay()
 
-	/**
-	 * The submitted answers: a JSON object string (multipart) or an array.
-	 * Anything else reads as no answers.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function answers(): array {
-		$raw = $this->request->getParam('answers');
-		if (is_array($raw) === true) {
-			return $raw;
-		}
-
-		if (is_string($raw) === true && $raw !== '') {
-			$decoded = json_decode($raw, true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
-		}
-
-		return [];
-	}//end answers()
-
-	/**
-	 * The uploaded files, normalised to a list of {name, type, tmp_name, size}
-	 * entries whichever way PHP shaped `$_FILES` (`file` single, `files[]`
-	 * multiple).
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function uploads(): array {
-		$uploads = [];
-
-		$single = $this->request->getUploadedFile('file');
-		if (is_array($single) === true && isset($single['tmp_name']) === true && is_string($single['tmp_name']) === true) {
-			$uploads[] = $single;
-		}
-
-		return array_merge($uploads, $this->manyUploads(many: $this->request->getUploadedFile('files')));
-	}//end uploads()
-
-	/**
-	 * The uploads of the `files` field: PHP's multi-upload shape, parallel
-	 * arrays per field, one upload per entry; a single upload as it came.
-	 *
-	 * @param mixed $many The uploaded `files` field.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function manyUploads(mixed $many): array {
-		if (is_array($many) === false || isset($many['tmp_name']) === false) {
-			return [];
-		}
-
-		if (is_array($many['tmp_name']) === false) {
-			return $this->singleUpload(upload: $many);
-		}
-
-		$uploads = [];
-		foreach (array_keys($many['tmp_name']) as $key) {
-			$uploads[] = [
-				'name' => ($many['name'][$key] ?? 'upload'),
-				'type' => ($many['type'][$key] ?? 'application/octet-stream'),
-				'tmp_name' => ($many['tmp_name'][$key] ?? ''),
-				'size' => ($many['size'][$key] ?? 0),
-			];
-		}
-
-		return $uploads;
-	}//end manyUploads()
-
-	/**
-	 * A single upload of the `files` field, when it names its temp file.
-	 *
-	 * @param array<string, mixed> $upload The uploaded field.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function singleUpload(array $upload): array {
-		if (is_string($upload['tmp_name']) === true) {
-			return [$upload];
-		}
-
-		return [];
-	}//end singleUpload()
 }//end class

@@ -31,8 +31,6 @@ use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Service\Articles\PageArticle;
 use OCA\Portaliq\Service\Cms\ContentLocale;
 use OCA\Portaliq\Service\Cms\MediaReferences;
-use OCA\Portaliq\Service\Cms\PortalHelp;
-use OCA\Portaliq\Service\Cms\PortalShell;
 use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -94,7 +92,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @param PortalRegisterContext $context      Points the shared ObjectService at this app's schemas.
 	 * @param MediaReferences       $media        Resolves a page's media:<id> references.
 	 * @param PortalRegionResolver  $regions      Groups a page's widgets by region.
-	 * @param PortalShell           $shell        Projects the portal's header, footer and regions.
+	 * @param CmsRowShapes          $shapes       The menu, layout, help text and shell shapers.
 	 * @param PageArticle|null      $articles     Resolves the article a markdown page names.
 	 * @param ContentLocale         $locales      Chooses the rows in the visitor's language.
 	 *
@@ -107,7 +105,7 @@ class CmsReader implements CmsReaderInterface {
 		PortalRegisterContext $context,
 		private readonly MediaReferences $media,
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
-		private readonly PortalShell $shell=new PortalShell(),
+		private readonly CmsRowShapes $shapes=new CmsRowShapes(),
 		private readonly ?PageArticle $articles=null,
 		private readonly ContentLocale $locales=new ContentLocale(),
 	) {
@@ -146,7 +144,7 @@ class CmsReader implements CmsReaderInterface {
 		);
 		usort($rows, static fn ($a, $b) => (int)($a['position'] ?? 0) <=> (int)($b['position'] ?? 0));
 
-		$menus = array_map(fn (array $row) => $this->shapeMenu(row: $row), $rows);
+		$menus = array_map(fn (array $row) => $this->shapes->menu(row: $row), $rows);
 		$this->cache->store($key, json_encode($menus));
 
 		return $menus;
@@ -185,7 +183,7 @@ class CmsReader implements CmsReaderInterface {
 				'title'   => (string)($row['title'] ?? ''),
 				'route'   => (string)($row['route'] ?? ''),
 				'summary' => (string)($row['summary'] ?? ''),
-				'helpText' => (new PortalHelp())->pageText(value: ($row['helpText'] ?? null)),
+				'helpText' => $this->shapes->helpText(value: ($row['helpText'] ?? null)),
 				'locale'  => (string)($row['locale'] ?? ''),
 				'bodyType' => (string)($row['body']['type'] ?? ''),
 			];
@@ -433,77 +431,6 @@ class CmsReader implements CmsReaderInterface {
 	}//end glossary()
 
 	/**
-	 * Shape a stored menu row for the API.
-	 *
-	 * @param array $row The stored menu.
-	 *
-	 * @return array The API shape.
-	 */
-	private function shapeMenu(array $row): array {
-		$items = [];
-		foreach ((array)($row['items'] ?? []) as $item) {
-			if (is_array($item) === true) {
-				$items[] = $this->shapeMenuItem(item: $item);
-			}
-		}
-
-		usort($items, static fn ($a, $b) => $a['order'] <=> $b['order']);
-
-		return [
-			'title'    => (string)($row['title'] ?? ''),
-			'position' => (int)($row['position'] ?? 0),
-			'items'    => $items,
-		];
-	}//end shapeMenu()
-
-	/**
-	 * Shape one top-level menu item, with its children ordered.
-	 *
-	 * @param array $item The stored item.
-	 *
-	 * @return array The API shape.
-	 */
-	private function shapeMenuItem(array $item): array {
-		$children = [];
-		foreach ((array)($item['items'] ?? []) as $child) {
-			if (is_array($child) === true) {
-				$children[] = $this->shapeMenuChild(child: $child);
-			}
-		}
-
-		usort($children, static fn ($a, $b) => $a['order'] <=> $b['order']);
-
-		return [
-			'order'       => (int)($item['order'] ?? 0),
-			'name'        => (string)($item['name'] ?? ''),
-			'link'        => (string)($item['link'] ?? ''),
-			'description' => (string)($item['description'] ?? ''),
-			'icon'        => (string)($item['icon'] ?? ''),
-			'items'       => $children,
-		];
-	}//end shapeMenuItem()
-
-	/**
-	 * Shape one child of a menu item.
-	 *
-	 * Only ONE level of children is emitted. A third level in stored data is
-	 * dropped here rather than passed on, so a consumer never has to guess
-	 * how deep the tree can go.
-	 *
-	 * @param array $child The stored child.
-	 *
-	 * @return array The API shape.
-	 */
-	private function shapeMenuChild(array $child): array {
-		return [
-			'order' => (int)($child['order'] ?? 0),
-			'name'  => (string)($child['name'] ?? ''),
-			'link'  => (string)($child['link'] ?? ''),
-			'icon'  => (string)($child['icon'] ?? ''),
-		];
-	}//end shapeMenuChild()
-
-	/**
 	 * A page's search-engine fields, stored flat as `seo*` so the page form
 	 * shows them, served as one `seo` object to the API and the head
 	 * (site-page-seo-history-and-media). Missing fields are empty, never absent.
@@ -533,7 +460,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
 	public function shell(array $portal): array {
-		return $this->shell->project(portal: $portal);
+		return $this->shapes->shell(portal: $portal);
 	}//end shell()
 
 	/**
@@ -551,7 +478,7 @@ class CmsReader implements CmsReaderInterface {
 			'title'   => (string)($row['title'] ?? ''),
 			'route'   => (string)($row['route'] ?? ''),
 			'summary' => (string)($row['summary'] ?? ''),
-			'helpText' => (new PortalHelp())->pageText(value: ($row['helpText'] ?? null)),
+			'helpText' => $this->shapes->helpText(value: ($row['helpText'] ?? null)),
 			'locale'  => (string)($row['locale'] ?? ''),
 			'seo'     => $this->shapeSeo(row: $row),
 			'hero'    => $this->media->hero(portal: $portal, value: ($row['heroImage'] ?? null)),
@@ -624,113 +551,13 @@ class CmsReader implements CmsReaderInterface {
 		// is reported, not dropped silently. An empty map stays an object.
 		$grouped = $this->regions->group(widgets: $widgets);
 
-		$layout = $this->shapeColumns(body: $body) + $this->shapeBands(body: $body) + $this->shapeTrail(body: $body);
+		$layout = $this->shapes->layoutKeys(body: $body);
 
 		return ['widgets' => $widgets] + $layout + [
 			'regions'        => $this->regions->forJson(regions: $grouped['regions']),
 			'unknownRegions' => $grouped['unknownRegions'],
 		];
 	}//end shapeGrid()
-
-	/**
-	 * The page's columns: a fixed-width aside column, when the page asks for
-	 * one (site-aside-column), and the room between its columns, when it
-	 * names one (board rijkshuisstijl/PtStart); the site checks the ranges.
-	 *
-	 * @param array $body The stored body.
-	 *
-	 * @return array `aside` and `columnGap` when asked for, or nothing.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
-	 */
-	private function shapeColumns(array $body): array {
-		$columns = [];
-		if (is_numeric($body['columnGap'] ?? null) === true) {
-			$columns['columnGap'] = (int) $body['columnGap'];
-		}
-
-		$aside = $body['aside'] ?? null;
-		if (is_array($aside) === false || is_numeric($aside['width'] ?? null) === false) {
-			return $columns;
-		}
-
-		$gap = null;
-		if (is_numeric($aside['gap'] ?? null) === true) {
-			$gap = (int) $aside['gap'];
-		}
-
-		return ['aside' => ['width' => (int) $aside['width'], 'gap' => $gap]] + $columns;
-	}//end shapeColumns()
-
-	/**
-	 * The rows the page paints on a band of the theme, when it names any
-	 * (rows-on-a-band): each `from`, `to` and `tone`, as integers and a
-	 * string; the site checks the range and the tone.
-	 *
-	 * @param array $body The stored body.
-	 *
-	 * @return array `['bands' => ...]`, or nothing.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
-	 */
-	private function shapeBands(array $body): array {
-		$bands = [];
-		foreach ((array)($body['bands'] ?? []) as $band) {
-			if (is_array($band) === false || is_numeric($band['from'] ?? null) === false
-				|| is_numeric($band['to'] ?? null) === false || is_string($band['tone'] ?? null) === false
-			) {
-				continue;
-			}
-
-			$bands[] = ['from' => (int)$band['from'], 'to' => (int)$band['to'], 'tone' => $band['tone']];
-		}
-
-		if ($bands === []) {
-			return [];
-		}
-
-		return ['bands' => $bands];
-	}//end shapeBands()
-
-	/**
-	 * The crumbs a page names above itself, when it names any (board
-	 * frankendesk/PtService): each `label` and in-site `route` as strings, at
-	 * most five; the site checks the words and the route again.
-	 *
-	 * @param array $body The stored body.
-	 *
-	 * @return array `['trail' => ...]`, or nothing.
-	 *
-	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
-	 */
-	private function shapeTrail(array $body): array {
-		$trail = [];
-		foreach ((array)($body['trail'] ?? []) as $crumb) {
-			if (is_array($crumb) === false || is_string($crumb['label'] ?? null) === false
-				|| is_string($crumb['route'] ?? null) === false
-			) {
-				continue;
-			}
-
-			$label = trim($crumb['label']);
-			$route = trim($crumb['route']);
-			if ($label === '' || str_starts_with($route, '/') === false || str_starts_with($route, '//') === true) {
-				continue;
-			}
-
-			$trail[] = ['label' => $label, 'route' => $route];
-			if (count($trail) === 5) {
-				break;
-			}
-		}
-
-		if ($trail === []) {
-			return [];
-		}
-
-		return ['trail' => $trail];
-	}//end shapeTrail()
 
 	/**
 	 * Hits and misses of the content cache since it was first used.

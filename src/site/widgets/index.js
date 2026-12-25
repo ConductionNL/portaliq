@@ -68,6 +68,21 @@ import { metaOf as lookupFormMeta } from './nlLookupForm/meta.js'
 import { metaOf as newsArticleMeta } from './nlNewsArticle/meta.js'
 import { metaOf as newsListMeta } from './nlNewsList/meta.js'
 import { metaOf as noteMeta } from './nlNote/meta.js'
+import { metaOf as ownAccountMeta } from './nlOwnAccount/meta.js'
+import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
+import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
+import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
+import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
+import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
+import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
+import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
+import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
+import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
+import { metaOf as ownPeopleMeta } from './nlOwnPeople/meta.js'
+import { metaOf as ownRecordListMeta } from './nlOwnRecordList/meta.js'
+import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
+import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
+import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
 import { metaOf as paragraphMeta } from './nlParagraph/meta.js'
 import { metaOf as portalCountsMeta } from './nlPortalCounts/meta.js'
 import { metaOf as productFinderMeta } from './nlProductFinder/meta.js'
@@ -168,6 +183,21 @@ export const metas = {
 	nlFigures: figuresMeta,
 	nlCalendar: calendarMeta,
 	nlRecordSwitcher: recordSwitcherMeta,
+	nlOwnFacts: ownFactsMeta,
+	nlOwnHealth: ownHealthMeta,
+	nlOwnAvailability: ownAvailabilityMeta,
+	nlOwnChanges: ownChangesMeta,
+	nlOwnMaintenance: ownMaintenanceMeta,
+	nlOwnApps: ownAppsMeta,
+	nlOwnBackups: ownBackupsMeta,
+	nlOwnUsage: ownUsageMeta,
+	nlOwnTiles: ownTilesMeta,
+	nlOwnTeam: ownTeamMeta,
+	nlOwnPeople: ownPeopleMeta,
+	nlOwnDomain: ownDomainMeta,
+	nlOwnRecordList: ownRecordListMeta,
+	nlOwnNotices: ownNoticesMeta,
+	nlOwnAccount: ownAccountMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
 }
@@ -272,19 +302,33 @@ function galleryProblems(meta, key) {
 	}
 
 	const sample = meta.sampleContent
-	if (!sample || typeof sample !== 'object' || Array.isArray(sample)) {
+	if (!isPlainObject(sample)) {
 		problems.push(`${key}: sampleContent is not an object`)
 		return problems
 	}
 
-	const names = new Set((meta.fields || []).map((field) => field.name))
-	for (const name of Object.keys(sample)) {
-		if (!names.has(name) && !/^sample[A-Z]/.test(name)) {
-			problems.push(`${key}: sampleContent.${name} is not one of its fields`)
-		}
-	}
+	return problems.concat(sampleProblems(meta, key, sample))
+}
 
-	return problems
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is an object that is not an array.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * @param {object} meta The candidate.
+ * @param {string} key The key it is registered under.
+ * @param {object} sample Its sample content.
+ * @return {Array<string>} A problem for each sample name that is not a field or a `sample…` prop.
+ */
+function sampleProblems(meta, key, sample) {
+	const names = new Set((meta.fields || []).map((field) => field.name))
+	return Object.keys(sample)
+		.filter((name) => !names.has(name) && !/^sample[A-Z]/.test(name))
+		.map((name) => `${key}: sampleContent.${name} is not one of its fields`)
 }
 
 /** The checks of a meta, in the order their problems are reported. */

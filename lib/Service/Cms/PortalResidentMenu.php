@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Cms;
 
 /**
  * Projects `residentMenu` on named keys: plain text, item names only, at
- * most 12 groups of 20 items, and at most 20 left-out items.
+ * most 12 groups of 20 items, and at most 60 left-out items.
  *
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
@@ -36,12 +36,19 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalResidentMenu {
 
 	/**
+	 * The most items a portal may leave out of the menu. A site that lays out
+	 * its own menu leaves out every app page its design has no place for, so
+	 * none is appended under its app's name (mijn-conduction: 42).
+	 */
+	public const MAX_LEFT_OUT = 60;
+
+	/**
 	 * The resident menu's card label, groups and left-out items, each only
 	 * when the portal names them.
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, onlyDeclared?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -65,9 +72,17 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
+				// A count beside a contributed page whose app declares none.
+				'badges'    => (new ResidentMenuBadges())->project(declared: ($menu['badges'] ?? null)),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// Only the declared groups: a contributed page the layout does not place is left
+		// out instead of standing under its app's own name (env-portal-match-1220).
+		if (($menu['onlyDeclared'] ?? false) === true) {
+			$projected['onlyDeclared'] = true;
+		}
 
 		// The menu in the header bar instead of beside the content, only when asked for.
 		if (($menu['inHeader'] ?? false) === true) {
@@ -205,8 +220,9 @@ class PortalResidentMenu {
 
 	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most
-	 * 40, each once, never `overview` (resident-menu-leave-out). A portal on
-	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28).
+	 * 60, each once, never `overview` (resident-menu-leave-out). A portal on
+	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28; Mijn
+	 * Conduction 42, every app page its design has no place for).
 	 *
 	 * @param mixed $declared The declared list.
 	 *
@@ -221,7 +237,7 @@ class PortalResidentMenu {
 		}
 
 		$names = [];
-		foreach (array_slice($declared, 0, 40) as $item) {
+		foreach (array_slice($declared, 0, self::MAX_LEFT_OUT) as $item) {
 			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}

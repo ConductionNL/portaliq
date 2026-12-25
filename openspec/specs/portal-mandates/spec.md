@@ -9,16 +9,16 @@ Mandates on the portal: how a case list for someone a resident acts for reads th
 A case list read under a mandate MUST read each collection by the represented party in its typed form (`subject:<ref>` or `kvk:<8 digits>`) and in its bare form. A case found by both reads MUST be listed once.
 
 #### Scenario: Linda sees her father's cases
-@e2e exclude PHP: tests/Unit/Service/PortalCaseListReaderTest.php
 - GIVEN Henk gave Linda a mandate, and dossiq stored Henk's case with the party `subject:henk`
 - WHEN Linda opens "Mijn zaken" acting for Henk
 - THEN Henk's case is listed
+- @e2e exclude covered by MandatedCaseReaderTest::testTheCaseOpensUnderTheMandateThatListedIt (phpunit)
 
 #### Scenario: A case stored with the bare party still opens
-@e2e exclude PHP: tests/Unit/Service/PortalCaseListReaderTest.php
 - GIVEN a case written before the typed form, with the party `henk`
 - WHEN Linda opens "Mijn zaken" acting for Henk
 - THEN that case is listed too, and a case found both ways is listed once
+- @e2e exclude covered by PortalCaseListReaderTest::testAPartyStoredBareStillOpensTheCasesOfItsMandate (phpunit)
 
 ### Requirement: A mandate MUST name its party in a typed form (REQ-SMR-001)
 
@@ -28,11 +28,13 @@ Every mandate portaliq writes MUST store `onBehalfOf` as `kvk:` followed by 8 di
 - GIVEN a mandate written before this change with `onBehalfOf: "87654321"`
 - WHEN its holder opens "Mijn zaken"
 - THEN the mandate counts as `kvk:87654321`
+- @e2e exclude covered by PortalMandateServiceTest::testAnUntypedKvkNumberReadsAsKvk (phpunit)
 
 #### Scenario: A grant writes the typed form
 - GIVEN staff grant an access request for company 87654321
 - WHEN the mandate is written
 - THEN its `onBehalfOf` is `kvk:87654321`
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit)
 
 ### Requirement: The represented party MUST see who may act for it (REQ-SMR-002)
 
@@ -47,6 +49,7 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 - GIVEN a mandate on behalf of KVK 87654321
 - WHEN the session of KVK 12345678 asks to revoke it
 - THEN the answer is 404 and the mandate stays active
+- @e2e exclude covered by PortalMandateAdminServiceTest::testAnotherPartysMandateIsNotFound (phpunit)
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 
@@ -63,12 +66,14 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN an invitation Jan sent from his own session
 - WHEN Jan himself opens the link and accepts
 - THEN no mandate is written and the answer is that he cannot accept his own invitation
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheInviterCannotAcceptAndAnInvitationIsSpentOnce (phpunit)
 
 #### Scenario: Tom accepts
 - GIVEN an invitation from KVK 12345678 to tom@example.nl for "Mag alleen bezwaren indienen en volgen", valid until 30 June 2027
 - WHEN Tom signs in with DigiD and accepts it
 - THEN a mandate exists with holder `subject:<Tom's subjectRef>` on behalf of `kvk:12345678` with that label, scope and end date
 - AND the company list shows Tom as "Actief"
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTomAcceptsAndTheMandateCarriesTheTerms (phpunit)
 
 #### Scenario: A private person authorises their daughter
 - GIVEN H. Bakker signs in with DigiD and invites linda@example.nl to act for him on all cases
@@ -80,6 +85,7 @@ Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand 
 - GIVEN the invitation form with end date 1 January 2026
 - WHEN the party sends it on 2 October 2026
 - THEN no invitation is sent and the form names the end date
+- @e2e exclude covered by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused (phpunit)
 
 ### Requirement: Either side MUST be able to end a mandate (REQ-SMR-004)
 
@@ -95,6 +101,7 @@ The represented party MUST be able to revoke a mandate, revoke an open invitatio
 - GIVEN Administratiekantoor Kramer holds an active mandate from KVK 12345678
 - WHEN Jan-Willem chooses "Intrekken" for it
 - THEN Kramer's next request reads no case of KVK 12345678
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheCompanyRevokesKramerAndTheHolderStopsItsOwn (phpunit)
 
 ### Requirement: A company MUST hold the mandate it accepts (REQ-SMR-005)
 
@@ -114,6 +121,7 @@ When an eHerkenning session for a company accepts an invitation, the mandate's h
 - GIVEN a mandate written before this change, with `subjectRef` and no `holder`
 - WHEN that account signs in
 - THEN the mandate counts as held by `subject:<that subjectRef>`
+- @e2e exclude covered by PortalMandateServiceTest::testAMandateWithoutHolderIsHeldByItsSubject (phpunit)
 
 ### Requirement: A mandate MUST move only forward through its states (REQ-SMR-006)
 
@@ -128,6 +136,7 @@ An invitation MUST be pending until it is accepted, revoked or expired. Acceptin
 - GIVEN a pending invitation
 - WHEN the represented party revokes it
 - THEN accepting the token afterwards is refused and no mandate is created
+- @e2e exclude covered by PortalMandateAdminServiceTest::testARevokedOrExpiredInvitationCannotBeAccepted (phpunit)
 
 #### Scenario: Active to revoked
 - GIVEN an active mandate
@@ -138,11 +147,13 @@ An invitation MUST be pending until it is accepted, revoked or expired. Acceptin
 - GIVEN an active mandate with end date 1 October 2026
 - WHEN its holder signs in on 2 October 2026
 - THEN it grants nothing and reads expired in both lists
+- @e2e exclude covered by PortalMandateServiceTest::testAnExpiredMandateGrantsNothing (phpunit)
 
 #### Scenario: Expired stays expired
 - GIVEN an expired mandate
 - WHEN the represented party sets a new end date in the future
 - THEN the change is refused and the mandate stays expired
+- @e2e exclude covered by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused (phpunit)
 
 ### Requirement: The holder MUST see who gave a mandate and when (REQ-SMR-007)
 
@@ -153,6 +164,7 @@ Each mandate the session holds MUST say who gave it and on which day, as the boa
 - WHEN Tom opens "Toegang tot zaken"
 - THEN his mandate reads "… · gegeven door {the company} op 2 oktober 2026 · …"
 - AND the held answer carries `givenBy: party` and no `grantedBy`
+- @e2e exclude covered by PortalMandateAdminServiceTest::testTheHolderSeesWhoGaveTheMandateAndWhen (phpunit)
 
 #### Scenario: A mandate from an answered access request names the organisation
 - GIVEN a clerk granted Linda's access request for H. Bakker on 12 September 2026
@@ -168,10 +180,10 @@ A mandate that reaches down the party tree MUST show, under "Reikt tot", one lin
 - AND Tom holds a mandate for KVK 10000000 with reach `tree`
 - WHEN Tom opens "Toegang tot zaken"
 - THEN "Reikt tot" lists the company at "niveau 1, de organisatie van de machtiging" and the two others at "niveau 2, eronder"
-- @e2e exclude {the tree needs a party schema with a parent recorded; covered by MandateControllerTest and tests/mandates-page.spec.mjs}
+- @e2e exclude covered by PortalPartyTreeResolverTest::testTheTreeCarriesNamesAndLevelsFromOne (phpunit)
 
 #### Scenario: Without a recorded tree only the company is listed
 - GIVEN no organisation is recorded below KVK 10000000
 - WHEN Tom opens "Toegang tot zaken"
 - THEN "Reikt tot" lists only the company
-- @e2e exclude {covered by PortalPartyTreeResolverTest and tests/mandates-page.spec.mjs}
+- @e2e exclude covered by PortalPartyTreeResolverTest::testNoTreeRecordedReachesTheCompanyAlone (phpunit)

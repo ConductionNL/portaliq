@@ -83,7 +83,7 @@ class PortalBlockLayoutRows {
 	/**
 	 * The row keys, well formed: `{titleTemplate?, subtitleTemplate?,
 	 * subtitleTemplates?, amountField?, statusField?, statusTones?,
-	 * translations?}`; empty when nothing usable is left.
+	 * numbered?, translations?}`; empty when nothing usable is left.
 	 *
 	 * @param mixed $rows The entry's `rows`.
 	 *
@@ -110,6 +110,10 @@ class PortalBlockLayoutRows {
 		);
 		if ($tones !== []) {
 			$out['statusTones'] = $tones;
+		}
+
+		if (($rows['numbered'] ?? null) === true) {
+			$out['numbered'] = true;
 		}
 
 		$translations = $this->translations(translations: ($rows['translations'] ?? null));

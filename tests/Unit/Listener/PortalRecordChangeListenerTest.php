@@ -114,7 +114,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 
 		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('servedAudiences')->willReturn(['client', 'guardian']);
-		$registry->method('aggregateFor')->willReturn(['contributions' => [
+		$registry->method('ruleContributionsFor')->willReturn([
 			[
 				'app' => 'dossiq',
 				'audience' => 'client',
@@ -125,7 +125,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 				],
 				'notifications' => $notifications,
 			],
-		]]);
+		]);
 
 		$mapper = new class {
 			/**

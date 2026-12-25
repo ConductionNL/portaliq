@@ -445,6 +445,7 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 	test.setTimeout(180_000)
 
 	// REQ-SSR-004, scenario "A misspelt title is still found" (task T11).
+	// @e2e portal-federated-search::a-misspelt-title-is-still-found
 	test('REQ-SSR-004: "parkeervergunnig" in the default order sends _fuzzy and finds "Parkeervergunning bewoners"', async ({
 		page,
 	}) => {
@@ -500,7 +501,8 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 				title: `Belastingen e2e ${Date.now().toString(36)}`,
 				summary: 'Alles over de hondenbelasting en hoe u die betaalt.',
 				// opencatalogi's lifecycle refuses `submit` (in_review) without one.
-				description: 'Wie een hond houdt, betaalt hondenbelasting. Hier leest u hoe en wanneer.',
+				description:
+					'Wie een hond houdt, betaalt hondenbelasting. Hier leest u hoe en wanneer.',
 				publicationDate: new Date(Date.now() - 60_000).toISOString(),
 			},
 		})

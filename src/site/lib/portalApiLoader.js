@@ -28,7 +28,9 @@ export function loadPortalApi() {
 		return Promise.resolve(portalApiLib.value)
 	}
 	if (pending === null) {
-		pending = import(/* webpackChunkName: "portal-api" */ '../../shared/portalApi.js')
+		pending = import(
+			/* webpackChunkName: "portal-api" */ '../../shared/portalApi.js'
+		)
 			.then((module) => {
 				portalApiLib.value = module
 				return module

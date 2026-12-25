@@ -49,7 +49,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		await page.evaluate('document.fonts.ready')
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::the-design-system-token-layer-is-present
 	test('the design system token layer is actually present', async ({ page }) => {
 		// THE PAGE RENDERS WITHOUT TOKENS. Every `ac-*` and `utrecht-*` rule
 		// resolves its `var(--utrecht-…)` to the declaration's own fallback, so
@@ -105,7 +105,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::the-webfonts-the-app-ships-load
 	test('the webfonts this repository ships actually load', async ({ page }) => {
 		const faces = await page.evaluate<{ family: string; status: string }[]>(`
 			Array.from(document.fonts).map((f) => ({ family: f.family, status: f.status }))
@@ -181,7 +181,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		expect(Math.abs(resolved - fallback)).toBeGreaterThan(1)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::a-submenu-opens-as-a-dropdown-without-growing-the-navigation-bar
 	test('a submenu is a dropdown, so it never changes the navigation bar height', async ({
 		page,
 	}) => {
@@ -215,7 +215,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::an-open-dropdown-closes-on-navigation
 	test('an open dropdown never survives navigation and blocks the page', async ({
 		page,
 	}) => {
@@ -261,7 +261,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		expect(blocked).toBe(false)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::escape-closes-an-open-dropdown
 	test('Escape dismisses an open dropdown', async ({ page }) => {
 		// A separate test on a FRESH page, deliberately. Re-focusing the same
 		// anchor at the end of the test above would not reopen the menu: it
@@ -290,7 +290,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		await expect(dropdown).toBeHidden()
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::the-footer-renders-both-bands
 	test('the footer renders both bands, not one', async ({ page }) => {
 		const sections = page.locator('.ac-footer > section')
 		await expect(sections).toHaveCount(2)
@@ -312,7 +312,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		expect(firstBg).not.toBe(lastBg)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::footer-text-is-readable-on-its-band
 	test('footer text is readable against the band it sits on', async ({ page }) => {
 		const band = page.locator('.ac-footer > section').first()
 
@@ -341,7 +341,7 @@ test.describe('site renderer — NL Design System adoption', () => {
 		expect(distance(fg, bg)).toBeGreaterThan(150)
 	})
 
-	// @e2e portaliq-cms::a-portals-theme-must-change-what-a-visitor-sees
+	// @e2e portaliq-cms::main-content-shares-the-navigation-and-footer-column
 	test('main content sits in the same column as the navigation and footer', async ({
 		page,
 	}) => {

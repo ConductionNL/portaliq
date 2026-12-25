@@ -44,7 +44,11 @@ export function keepDownloadToken(location, history, storage) {
 		return false
 	}
 	try {
-		history?.replaceState(null, '', `${location.pathname || ''}${location.search || ''}`)
+		history?.replaceState(
+			null,
+			'',
+			`${location.pathname || ''}${location.search || ''}`,
+		)
 	} catch {
 		// An address bar that cannot be rewritten still keeps the token.
 	}
@@ -64,7 +68,11 @@ export function keepDownloadToken(location, history, storage) {
  */
 export function hasDownloadToken(storage) {
 	try {
-		return parseDownloadFragment(PREFIX + (storage?.getItem(DOWNLOAD_STORAGE_KEY) || '')) !== ''
+		return (
+			parseDownloadFragment(
+				PREFIX + (storage?.getItem(DOWNLOAD_STORAGE_KEY) || ''),
+			) !== ''
+		)
 	} catch {
 		return false
 	}
@@ -78,7 +86,9 @@ export function hasDownloadToken(storage) {
  */
 export function takeDownloadToken(storage) {
 	try {
-		const token = parseDownloadFragment(PREFIX + (storage?.getItem(DOWNLOAD_STORAGE_KEY) || ''))
+		const token = parseDownloadFragment(
+			PREFIX + (storage?.getItem(DOWNLOAD_STORAGE_KEY) || ''),
+		)
 		storage?.removeItem(DOWNLOAD_STORAGE_KEY)
 		return token
 	} catch {

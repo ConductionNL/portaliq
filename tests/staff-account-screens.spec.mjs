@@ -25,6 +25,7 @@ import {
 	registrationOf,
 } from '../src/lib/registrationSettings.js'
 import {
+	canCloseAccount,
 	canWithdrawAccount,
 	createStaffAccountActions,
 	createStaffAccountHandlers,
@@ -196,6 +197,28 @@ test('only a pending account offers withdrawal, and withdrawing needs a reason',
 	assert.equal(used.message, 'Only an account that was never used can be withdrawn.')
 })
 
+test('an active account is closed with a reason through the guarded close route (REQ-ISA-012)', async () => {
+	assert.equal(canCloseAccount({ status: 'active' }), true)
+	assert.equal(canCloseAccount({ status: 'pending' }), false)
+	assert.equal(canCloseAccount({ status: 'void' }), false)
+	assert.equal(canCloseAccount(null), false)
+
+	const http = transport(() => ({ status: 200, data: { status: 'void', sessionsRevoked: 1 } }))
+	const actions = staffActions(http)
+	assert.equal((await actions.closeAccount({ subjectRef: 's-1' }, '  ')).ok, false)
+	assert.equal(http.calls.length, 0)
+	const outcome = await actions.closeAccount({ subjectRef: 's-1' }, ' Test account ')
+	assert.equal(http.calls[0].url, '/apps/portaliq/api/accounts/close')
+	assert.deepEqual(http.calls[0].body, { subjectRef: 's-1', reason: 'Test account' })
+	assert.equal(outcome.ok, true)
+	assert.equal(outcome.message, 'The account is closed and signed out everywhere.')
+
+	const pending = await staffActions(transport(() => ({ status: 400, data: { error: 'not_active' } }))).closeAccount({ subjectRef: 's-1' }, 'x')
+	assert.equal(pending.message, 'Only an active account can be closed.')
+	const refused = await staffActions(transport(() => ({ status: 403, data: {} }))).closeAccount({ subjectRef: 's-1' }, 'x')
+	assert.equal(refused.ok, false)
+})
+
 /**
  * The row handlers over recording collaborators.
  *
@@ -354,7 +377,7 @@ test('the accounts index offers "Issue an account" instead of the generic add', 
 	assert.equal(config.showAdd, false)
 	assert.deepEqual(
 		(config.headerActions || []).map((a) => a.handler),
-		['issueAccount', 'inviteSomeone'],
+		['issueAccount', 'inviteSomeone', 'provisionNextcloudUser'],
 	)
 })
 

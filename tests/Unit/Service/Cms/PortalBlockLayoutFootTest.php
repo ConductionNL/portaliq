@@ -1,0 +1,142 @@
+<?php
+
+/**
+ * Tests for PortalBlockLayoutFoot: the line under a collection table.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use OCA\Portaliq\Service\Cms\PortalBlockLayoutFoot;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+ */
+class PortalBlockLayoutFootTest extends TestCase {
+
+	/**
+	 * A foot keeps its sentence, its sum field and its label with well formed languages, and nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 */
+	public function testAFootKeepsItsWordsAndItsSumField(): void {
+		$foot = new PortalBlockLayoutFoot();
+
+		$this->assertSame(
+			expected: ['foot' => [
+				'sentence'  => '{count} van {all} facturen',
+				'sentences' => ['en' => '{count} of {all} invoices'],
+				'sumField'  => 'grossAmount',
+				'sumLabel'  => 'Totaal',
+				'sumLabels' => ['en' => 'Total'],
+			],
+			],
+			actual: $foot->forEntry(
+				entry: ['foot' => [
+					'sentence'  => ' {count} van {all} facturen ',
+					'sentences' => ['en' => '{count} of {all} invoices', 'english' => 'x'],
+					'sumField'  => 'grossAmount',
+					'sumLabel'  => 'Totaal',
+					'sumLabels' => ['en' => 'Total', 'de' => ''],
+					'extra'     => true,
+				],
+				],
+			),
+		);
+	}//end testAFootKeepsItsWordsAndItsSumField()
+
+	/**
+	 * A foot without words and without a well formed sum field is left out; a sum label without a sum field too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 */
+	public function testAFootWithoutWordsOrSumIsLeftOut(): void {
+		$foot = new PortalBlockLayoutFoot();
+
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: []));
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => 'Totaal']));
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => ['sentence' => '  ', 'sumField' => 'gross amount']]));
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => ['sumLabel' => 'Totaal']]));
+		$this->assertSame(
+			expected: ['foot' => ['sumField' => 'grossAmount']],
+			actual: $foot->forEntry(entry: ['foot' => ['sumField' => 'grossAmount']]),
+		);
+	}//end testAFootWithoutWordsOrSumIsLeftOut()
+
+	/**
+	 * Only a collection table keeps a foot; mijn-commonground's invoices table adds up the gross amounts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/table-foot-line/specs/portal-contribution-contract/spec.md#requirement-a-collection-table-may-write-a-foot-line-under-its-rows
+	 */
+	public function testTheCommongroundInvoicesTableHasAFoot(): void {
+		$out = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'action', 'collection' => '', 'behindButton' => true, 'foot' => ['sentence' => 'x']],
+			],
+		);
+		$this->assertArrayNotHasKey(key: 'foot', array: $out[0]);
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $found);
+		$this->assertSame(expected: ['salesInvoices', 'netAmount'], actual: [$found[0]['collection'], $found[0]['foot']['sumField']]);
+	}//end testTheCommongroundInvoicesTableHasAFoot()
+	/**
+	 * A foot keeps a well formed year field and drops a bad one; the commonground invoices foot names the invoice date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/foot-line-year/specs/portal-contribution-contract/spec.md#requirement-a-foot-line-may-name-the-year-of-its-rows
+	 */
+	public function testAFootKeepsAWellFormedYearField(): void {
+		$foot = new PortalBlockLayoutFoot();
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']],
+			actual: $foot->forEntry(entry: ['foot' => ['sentence' => '{count} in {year}', 'yearField' => 'invoiceDate']]),
+		);
+		$this->assertSame(
+			expected: ['foot' => ['sentence' => 'x']],
+			actual: $foot->forEntry(entry: ['foot' => ['sentence' => 'x', 'yearField' => 'invoice date']]),
+		);
+		$this->assertSame(expected: [], actual: $foot->forEntry(entry: ['foot' => ['yearField' => 'invoiceDate']]));
+
+		$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/mijn-commonground.json';
+		$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
+		$found  = array_values(
+			array_filter(
+				(new PortalBlockLayout())->project(layout: $layout),
+				static fn (array $entry): bool => isset($entry['foot']) === true
+			)
+		);
+		$this->assertSame(expected: 'invoiceDate', actual: $found[0]['foot']['yearField']);
+	}//end testAFootKeepsAWellFormedYearField()
+}//end class

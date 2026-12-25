@@ -155,9 +155,7 @@ const FILE_TYPES = ['pdf', 'jpg', 'jpeg', 'png']
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t03
  */
 export function actionWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**
@@ -245,9 +243,17 @@ export function daysLeftLine(action, today, words) {
 		return ''
 	}
 	const days = daysBetween(today, action.endDate)
-	if (Number.isNaN(days)) {
-		return ''
-	}
+	return Number.isNaN(days) ? '' : daysLeftWords(days, words)
+}
+
+/**
+ * The words for a number of days left.
+ *
+ * @param {number} days The days left; negative once the date has passed.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The line.
+ */
+function daysLeftWords(days, words) {
 	if (days < 0) {
 		return words.overdue
 	}

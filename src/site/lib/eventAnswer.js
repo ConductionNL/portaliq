@@ -8,7 +8,7 @@
 // carries the answer and says the outcome in words. Every network call
 // takes its `fetch` as a parameter, so a plain node test asserts it.
 //
-// @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 
 /**
  * The event routes' base from the content API base: `/api/content` and
@@ -50,15 +50,23 @@ export async function fetchOwnEvent({ base, token, id, fetch }) {
 		if (!response.ok) {
 			return null
 		}
-		const feed = await response.json()
-		return (
-			(Array.isArray(feed) ? feed : []).find(
-				(event) => event && String(event.id ?? '') === String(id),
-			) || null
-		)
+		return eventOf(await response.json(), id)
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {*} feed The feed's answer.
+ * @param {string} id The event id.
+ * @return {object|null} The event with that id, or null.
+ */
+function eventOf(feed, id) {
+	const events = Array.isArray(feed) ? feed : []
+	return (
+		events.find((event) => event && String(event.id ?? '') === String(id))
+		|| null
+	)
 }
 
 /**
@@ -100,6 +108,23 @@ const REFUSALS = Object.freeze({
 })
 
 /**
+ * What a saved or refused answer says: the key of its message.
+ *
+ * @param {Response} answer The response.
+ * @return {Promise<string>} The message key.
+ */
+async function answerOutcome(answer) {
+	if (answer.ok) {
+		return 'answerSaved'
+	}
+	if (answer.status !== 422) {
+		return 'answerFailed'
+	}
+	const reason = await answer.json().catch(() => ({}))
+	return REFUSALS[reason?.error] || 'answerFailed'
+}
+
+/**
  * Send her answer. Resolves to the key of the words the card says: `answerSaved`,
  * or the refusal's key, or `answerFailed` for anything else.
  *
@@ -133,14 +158,7 @@ export async function sendAnswer({
 			credentials: 'same-origin',
 			body: JSON.stringify(body),
 		})
-		if (answer.ok) {
-			return 'answerSaved'
-		}
-		if (answer.status === 422) {
-			const reason = await answer.json().catch(() => ({}))
-			return REFUSALS[reason?.error] || 'answerFailed'
-		}
-		return 'answerFailed'
+		return await answerOutcome(answer)
 	} catch {
 		return 'answerFailed'
 	}

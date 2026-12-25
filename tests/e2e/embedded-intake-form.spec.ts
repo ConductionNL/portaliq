@@ -294,7 +294,7 @@ test.describe('embedded-intake-form', () => {
 		await expect(page.locator('#portaliq-embed')).not.toBeEmpty()
 	})
 
-	// @e2e embedded-intake-form::a-frame-on-another-site-gets-a-message
+	// @e2e embedded-intake-form::a-frame-on-another-site-shows-no-field
 	test('a frame on a page of another origin gets words, judged by its Referer', async ({
 		page,
 		request,
@@ -343,7 +343,8 @@ test.describe('embedded-intake-form', () => {
 		}
 	}
 
-	// @e2e embedded-intake-form::a-municipality-frames-the-form-on-its-own-site
+	// @e2e embedded-intake-form::a-frame-on-an-allowed-site-renders-the-form
+	// @e2e embedded-intake-form::a-frame-on-another-site-shows-no-field
 	test('a page on the allowed origin frames the form in a real browser, and a page elsewhere gets no field', async ({
 		page,
 		request,
@@ -481,6 +482,7 @@ test.describe('embedded-intake-form', () => {
 		expect(csp).not.toContain(ALLOWED_ORIGIN)
 	})
 
+	// @e2e embedded-intake-form::a-visitor-submits-without-an-account
 	test('a visitor submits without an account and gets a reference and a follow link', async ({
 		request,
 	}) => {
@@ -513,6 +515,7 @@ test.describe('embedded-intake-form', () => {
 		expect(fromElsewhere.status()).toBe(403)
 	})
 
+	// @e2e embedded-intake-form::a-signed-in-visitor-is-anonymous-in-the-frame
 	test('a visitor signed in to the portal elsewhere is anonymous inside the frame', async ({
 		request,
 	}) => {

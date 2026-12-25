@@ -20,7 +20,11 @@ import {
 	longDate,
 	toDate,
 } from '../src/site/components/mijn/dates.js'
-import { authoredLink, staysInSite } from '../src/site/components/mijn/links.js'
+import {
+	authoredLink,
+	isJumpOnPage,
+	staysInSite,
+} from '../src/site/components/mijn/links.js'
 import { eventRows } from '../src/site/widgets/nlEventList/events.js'
 import { listLines } from '../src/site/widgets/nlList/lines.js'
 import { splitLead } from '../src/site/widgets/nlNewsArticle/article.js'
@@ -77,6 +81,48 @@ test('an authored link is a route in the site, an outside address, or nothing', 
 	assert.equal(staysInSite({ button: 0 }, { route: '/a' }), true)
 	assert.equal(staysInSite({ button: 0, ctrlKey: true }, { route: '/a' }), false)
 	assert.equal(staysInSite({ button: 0 }, { route: '' }), false)
+})
+
+test('an authored fragment jumps on the page itself and never leaves the site', () => {
+	// Board conduction/PtTeam: the head button 'Nodig een collega uit' jumps
+	// to the team's invite form on the same page (env-portal-match-1220).
+	assert.deepEqual(authoredLink('#nl-own-team-invite'), {
+		href: '#nl-own-team-invite',
+		route: '',
+	})
+	assert.equal(
+		staysInSite({ button: 0 }, authoredLink('#nl-own-team-invite')),
+		false,
+	)
+	assert.equal(authoredLink('#'), null)
+	assert.equal(authoredLink('#a b'), null)
+	assert.equal(authoredLink('#"><script>'), null)
+	assert.equal(authoredLink('#1st'), null)
+})
+
+test('a fragment step in the history keeps the page, a route step loads it', () => {
+	assert.equal(
+		isJumpOnPage('/team', { route: '/team', hash: '#mc-team-account' }),
+		true,
+	)
+	assert.equal(isJumpOnPage('/team', { route: '/team', hash: '' }), false)
+	assert.equal(isJumpOnPage('/team', { route: '/team', hash: '#' }), false)
+	assert.equal(
+		isJumpOnPage('/mijn', { route: '/team', hash: '#mc-team-account' }),
+		false,
+	)
+
+	const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
+	assert.match(
+		app,
+		/onPopState\(\) \{\s*const next = this\.routeFromLocation\(\)[\s\S]*?isJumpOnPage\(next, \{\s*route: this\.route,\s*hash: window\.location\.hash,?\s*\}\)[\s\S]*?return/,
+	)
+	// A grid cell carries its placement id, so a fragment can name it.
+	const grid = readFileSync(
+		new URL('../src/site/components/WidgetGrid.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(grid, /:id="widget\.id \|\| null"[^>]*class="pq-grid__cell"/)
 })
 
 test('the dated list sorts, leaves out what is over, and cuts to the limit', () => {
@@ -225,21 +271,42 @@ test('the sign-in card never offers a way the portal did not declare', () => {
 })
 
 test('the grid hands the host data to the new widgets after the authored props', async () => {
-	const state = { ...{ portal: 'zuid', signedIn: true, signInRoutes: [{ key: 'digid', label: 'DigiD', href: '/inloggen/digid' }] }, routeParam: 'n1' }
+	const state = {
+		...{
+			portal: 'zuid',
+			signedIn: true,
+			signInRoutes: [
+				{ key: 'digid', label: 'DigiD', href: '/inloggen/digid' },
+			],
+		},
+		routeParam: 'n1',
+	}
 	const authored = { portal: 'elders', routeParam: 'x', signedIn: false }
-	assert.deepEqual(await hostProps('nlNewsList', authored, state), { portal: 'zuid', routeParam: 'n1', signedIn: false })
+	assert.deepEqual(await hostProps('nlNewsList', authored, state), {
+		portal: 'zuid',
+		routeParam: 'n1',
+		signedIn: false,
+	})
 	for (const key of ['nlNewsArticle', 'nlPublicDetail']) {
 		const props = await hostProps(key, authored, state)
 		assert.equal(props.portal, 'zuid')
 		assert.equal(props.routeParam, 'n1')
 		assert.equal(props.signedIn, true)
-		assert.deepEqual(props.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
+		assert.deepEqual(props.ways, [
+			{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' },
+		])
 	}
 
-	const signIn = await hostProps('nlSignIn', { title: 'Inloggen', signedIn: false }, state)
+	const signIn = await hostProps(
+		'nlSignIn',
+		{ title: 'Inloggen', signedIn: false },
+		state,
+	)
 	assert.equal(signIn.title, 'Inloggen')
 	assert.equal(signIn.signedIn, true)
-	assert.deepEqual(signIn.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
+	assert.deepEqual(signIn.ways, [
+		{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' },
+	])
 })
 
 test('T7: the app hands its sign-in routes to the grid, and the grid to nlSignIn', async () => {
@@ -249,8 +316,18 @@ test('T7: the app hands its sign-in routes to the grid, and the grid to nlSignIn
 		context.slice(0, context.indexOf('},')),
 		/signInRoutes: this\.signInRoutes/,
 	)
-	const ways = (await hostProps('nlSignIn', {}, { signInRoutes: [{ mode: 'email', label: 'E-mail', href: '/e' }] })).ways
-	assert.deepEqual(ways, [{ id: 'email', label: 'E-mail', href: '/e' }], 'a route without a key is named by its mode')
+	const ways = (
+		await hostProps(
+			'nlSignIn',
+			{},
+			{ signInRoutes: [{ mode: 'email', label: 'E-mail', href: '/e' }] },
+		)
+	).ways
+	assert.deepEqual(
+		ways,
+		[{ id: 'email', label: 'E-mail', href: '/e' }],
+		'a route without a key is named by its mode',
+	)
 })
 
 test('the sign-in card does not invite a signed-in visitor to sign in', () => {

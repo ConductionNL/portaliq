@@ -60,6 +60,58 @@ class ActionConfigNormaliserTest extends TestCase {
 	}//end testAWidgetHintIsKeptOnlyWhenKnown()
 
 	/**
+	 * A local `visibleWhen` is kept, so the form shows the field once the
+	 * other answer holds; a condition the portal cannot decide is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 */
+	public function testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped(): void {
+		$local   = ['field' => 'reasonKind', 'op' => '==', 'value' => 'ziek'];
+		$configs = $this->absenceConfigs(
+			[
+				'reason'  => ['label' => 'Toelichting', 'visibleWhen' => $local],
+				'dateTo'  => ['visibleWhen' => ['field' => 'dateFrom', 'op' => '<', 'value' => '@today']],
+				'dateFrom' => ['visibleWhen' => 'reasonKind'],
+			]
+		);
+
+		$this->assertSame(expected: $local, actual: $configs['reason']['visibleWhen']);
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateTo'], message: 'a clock condition is not decided locally');
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['dateFrom'], message: 'a condition is an object');
+	}//end testALocalVisibleWhenIsKeptAndAnUndecidableOneDropped()
+
+	/**
+	 * `draftLabel` names the "save for later" button in the app's words; a
+	 * value that is not text is dropped (action-draft-label).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/action-draft-label/tasks.md#T1
+	 */
+	public function testADraftLabelIsKeptOnlyAsText(): void {
+		$normalise = fn (mixed $label): array => (new PortalManifestNormaliser($this->schemaReader()))->normalise(
+			[
+				'collections' => [],
+				'actions'     => [
+					[
+						'id'         => 'createExcuseRequest',
+						'type'       => 'create',
+						'schema'     => 'excuse-request',
+						'fields'     => ['dateFrom', 'dateTo', 'reason', 'reasonKind'],
+						'draftLabel' => $label,
+					],
+				],
+			]
+		)['actions'][0];
+
+		$this->assertSame('Bewaren voor later', $normalise('Bewaren voor later')['draftLabel']);
+		$this->assertArrayNotHasKey('draftLabel', $normalise(['Bewaren voor later']));
+		$this->assertArrayNotHasKey('draftLabel', $normalise(7));
+	}//end testADraftLabelIsKeptOnlyAsText()
+
+	/**
 	 * `choiceOptions` keeps only values among the field's options, in the
 	 * declared order; `otherLabel` travels with it.
 	 *

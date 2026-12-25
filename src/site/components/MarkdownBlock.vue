@@ -48,10 +48,10 @@ let pending = null
  * THE RENDERER IS NOT IN THE ENTRY (portal-theme-blocks-and-contributed-pages
  * task 1). marked and DOMPurify are about a seventh of the visitor's first
  * download, and every page that shows markdown first fetches that markdown
- * from the content API. `src/site/main.js` starts this load at boot, so the
- * chunk travels beside the content request instead of behind it, and a page
- * without markdown never waits for it. Calling it again returns the same
- * promise.
+ * from the content API. The first block that has markdown starts this load,
+ * so a page without markdown never downloads the chunk; the price is one
+ * chunk fetch after the content on a markdown page. Calling it again returns
+ * the same promise.
  *
  * @return {Promise<MarkdownRenderer>} The renderer, `cnRenderMarkdown`.
  *

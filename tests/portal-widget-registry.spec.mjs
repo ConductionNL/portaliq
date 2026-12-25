@@ -137,7 +137,10 @@ test('the registration marks every widget public, on the portal page surface', (
 		REGISTER,
 		/surfaces: library \? library\.surfaces : \[PORTAL_PAGE_SURFACE\]/,
 	)
-	assert.match(REGISTER, /portalWidgetEntries\(publicWidgetKeys\(\)/)
+	// The keys are the public set, less those already registered (a key that
+	// becomes public later, the assistant, is registered on a second call).
+	assert.match(REGISTER, /const keys = publicWidgetKeys\(\)\.filter\(\(key\) => !registered\.has\(key\)\)/)
+	assert.match(REGISTER, /portalWidgetEntries\(keys,/)
 })
 
 test('the registration is loaded by the editor and not by the visitor', () => {

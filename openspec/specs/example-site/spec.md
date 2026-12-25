@@ -12,6 +12,7 @@ The shipped Zuiddrecht site MUST declare `organisation: zuiddrecht`, the slug of
 - GIVEN `lib/Settings/sites/zuiddrecht.json`
 - WHEN it is read
 - THEN its portal names organisation `zuiddrecht` and no text holds a bracketed placeholder
+- @e2e exclude covered by tests/example-site.spec.mjs 'the Zuiddrecht site names its organisation and no placeholder text' (node)
 
 ### Requirement: The example site shows stackiq's software catalogue to anyone
 
@@ -82,11 +83,14 @@ that exist.
 - THEN the portal, 3 menus, 33 pages and 4 news items exist, and the command exits 0
 
 #### Scenario: A second run
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testASecondRunChangesNothing (phpunit)
 - GIVEN the site was installed and an editor changed the home page
 - WHEN the command runs again
 - THEN nothing is written and the changed home page is as the editor left it
+- @e2e exclude covered by ExampleSiteInstallerTest::testASecondRunChangesNothing (phpunit)
 
 #### Scenario: An unknown site
+@e2e exclude PHPUnit tests/Unit/Command/ExampleSiteCommandsTest.php
 - GIVEN no declaration named `nergens`
 - WHEN the command runs with `nergens`
 - THEN it exits 1 and names `zuiddrecht`
@@ -100,14 +104,18 @@ named in the output and MUST end the command with exit code 2. The answer of the
 NOT be used as proof.
 
 #### Scenario: The register drops a key
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAKeyTheRegisterDropsIsNamed (phpunit)
 - GIVEN a register whose portal schema does not know `headerSearch`
 - WHEN the site is installed
 - THEN the report names `portal zuiddrecht: headerSearch.label` among the lost keys and the command exits 2
+- @e2e exclude covered by ExampleSiteInstallerTest::testAKeyTheRegisterDropsIsNamed (phpunit)
 
 #### Scenario: A page does not arrive
+@e2e exclude covered by tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php::testAPageThatDoesNotArriveIsNamed (phpunit)
 - GIVEN a store that refuses one page
 - WHEN the site is installed
 - THEN the report counts 32 of 33 pages and names the route that is missing
+- @e2e exclude covered by ExampleSiteInstallerTest::testAPageThatDoesNotArriveIsNamed (phpunit)
 
 ### Requirement: An administrator must be able to remove an example site
 
@@ -120,11 +128,13 @@ starts clean.
 - GIVEN the site was installed on a fresh instance
 - WHEN the administrator runs the remove command
 - THEN the portal, its menus, pages and news items are gone
+- @e2e exclude covered by ExampleSiteInstallerTest::testRemoveDeletesWhatTheInstallCreated (phpunit)
 
 #### Scenario: Content of the organisation's own
 - GIVEN an editor added a page to the installed portal
 - WHEN the administrator runs the remove command
 - THEN that page and the portal stay, and the output says why the portal was kept
+- @e2e exclude covered by ExampleSiteInstallerTest::testRemoveKeepsContentThatIsNotFromTheSite (phpunit)
 
 ### Requirement: A shipped declaration must fit the schemas and the blocks it names
 
@@ -135,6 +145,7 @@ takes. Every link to a page of the site, in a menu, a block or the portal record
 declared page or to the resident's own area. No text MUST hold an em-dash.
 
 #### Scenario: The Zuiddrecht declaration
+@e2e exclude Checked in node: tests/example-site.spec.mjs, in check:specs
 - GIVEN `lib/Settings/sites/zuiddrecht.json`
 - WHEN the check runs
 - THEN no unknown key, unknown widget, unknown prop or dead link is found
@@ -147,6 +158,7 @@ item MUST be drawn in the line under the menu bar, as high as that line, in
 was.
 
 #### Scenario: Zuiddrecht
+@e2e exclude CSS contract in tests/example-site.spec.mjs; live screenshot by the coordinator
 - GIVEN a portal on a set with a 5px red line and the two tokens (blue, in the line)
 - WHEN the page for "Afval" is open
 - THEN a blue piece of 5px sits in the red line under "Afval", and the item has no bar above the line
@@ -158,6 +170,7 @@ address for that route, and a plain click on it MUST stay in the site. Web, mail
 addresses MUST pass unchanged; anything else MUST NOT become a link.
 
 #### Scenario: A portal served through Nextcloud
+@e2e exclude Rendered in node: tests/example-site.spec.mjs
 - GIVEN the site at `/apps/portaliq/site?portal=zuiddrecht`
 - WHEN a link list holds `/afval`
 - THEN the link's address keeps `portal=zuiddrecht` and names the route `/afval`
@@ -183,6 +196,7 @@ Inloggen board, and the page's heading, introduction and notice.
 - GIVEN the installed site
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page reads "Inloggen op Mijn Zuiddrecht" with the cards "Als inwoner" and "Namens een bedrijf"
+- @e2e exclude covered by tests/example-site.spec.mjs 'the Zuiddrecht site offers its three ways in as the Inloggen board shows' (node)
 
 ### Requirement: Portaliq ships a citizen portal example site for the ministry example (REQ-EXS-MO-001)
 
@@ -211,11 +225,11 @@ footer and start page of the boards zuidwaard/PtHeader, PtFooter and PtStart, an
 menus and the start page link to. Every page SHALL say or link to the statement that the company
 is fictional, and every name, number and address in it SHALL be fictional.
 
-#### Scenario: Installing the site
+#### Scenario: Installing the customer portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
 - **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
 
-#### Scenario: A visitor opens the start page
+#### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
 - **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
@@ -273,6 +287,7 @@ path with `..` or an image the app does not ship SHALL write no logo.
 #### Scenario: The KVK portal carries the KVK logo
 - **WHEN** `mijn-kvk` is installed
 - **THEN** its `logo` is the address of `img/example-sites/kvk-logo.svg`
+- @e2e exclude covered by ExampleSitePortalBindingTest::testALogoAssetBecomesTheLogoAddress and ExampleSitePortalBindingTest::testTheShippedKvkSiteDeclaresBoth (phpunit)
 
 ### Requirement: Portaliq ships a business portal example site (REQ-EXS-KVK-001)
 
@@ -282,7 +297,7 @@ board's copy (heading "Inloggen bij Mijn KVK", the intro, three points, a sign-i
 under "Wil je iets regelen zonder in te loggen?" and "Hulp nodig?"). Every name and number in it
 SHALL be fictional.
 
-#### Scenario: Installing the site
+#### Scenario: Installing the business portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
 - **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
 

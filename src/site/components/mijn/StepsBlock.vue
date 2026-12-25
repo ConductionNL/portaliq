@@ -17,13 +17,8 @@
 		data-testid="mijn-steps-block">
 		<!-- The heading, with the count line beside it when the portal
 		     gives one (steps-reached-and-count, board kvk/PtStatus). -->
-		<div
-			v-if="heading && !highlight && countLine"
-			class="pq-steps-block__head">
-			<component
-				:is="`h${level}`"
-				:id="headingId"
-				class="utrecht-heading-3">
+		<div v-if="heading && !highlight && countLine" class="pq-steps-block__head">
+			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
 				{{ heading }}
 			</component>
 			<p class="pq-steps-block__count" data-testid="mijn-steps-count">
@@ -91,9 +86,14 @@ import LoadError from './LoadError.vue'
 import ProcessSteps from './ProcessSteps.vue'
 import Skeleton from './Skeleton.vue'
 import { stepsCount, stepsShown } from '../../lib/blockLayout.js'
-import { loadRecordAnswer, recordIdOf, recordRevisionOf, refreshRecordAnswer } from './recordAnswer.js'
-import { mijnTranslator } from './rows.js'
+import {
+	loadRecordAnswer,
+	recordIdOf,
+	recordRevisionOf,
+	refreshRecordAnswer,
+} from './recordAnswer.js'
 import { stepMoment } from './stepMoment.js'
+import { mijnTranslator } from './translator.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
@@ -281,7 +281,11 @@ export default {
 			const sameCase = this.revisedId === this.recordId
 			this.revisedId = this.recordId
 			if (sameCase && before && now !== before && this.answer !== null) {
-				refreshRecordAnswer(this, { api: this.api, fetch: 'fetchSteps', list: 'steps' })
+				refreshRecordAnswer(this, {
+					api: this.api,
+					fetch: 'fetchSteps',
+					list: 'steps',
+				})
 			}
 		},
 	},
@@ -377,7 +381,10 @@ export default {
 
 .pq-steps-block__count {
 	margin: 0;
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, var(--nldesign-color-text-subdued, inherit)));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--nldesign-color-text-subdued, inherit))
+	);
 	font-size: 0.875rem;
 	font-weight: 300;
 }

@@ -1744,6 +1744,12 @@
             "label": "Invite someone",
             "icon": "EmailPlusOutline",
             "handler": "inviteSomeone"
+          },
+          {
+            "id": "provision-nextcloud-user",
+            "label": "Give a Nextcloud user access",
+            "icon": "AccountKeyOutline",
+            "handler": "provisionNextcloudUser"
           }
         ],
         "_note": "identity-staff-account-screens T04: the generic Add is hidden, because a portal account made through the object form skips the identity de-duplication of the provision route. 'Issue an account' and 'Invite someone' are handlers that post PortalAccountAdminController behind portal.provision; see src/lib/staffAccountActions.js.",
@@ -3565,8 +3571,24 @@
             "type": "data",
             "title": "Portal details",
             "icon": "Web",
+            "_note": "The own area's layout lists (blocks, notes, overview, greeting, details cards, record heads) are lists of objects the site editor writes; in this field grid they drew as raw tables squeezed into one cell, a letter per line (design audit 15 Dec 2026, blocker). They stay out of Overzicht; the site editor is where they are read and changed. The other lists of objects (domains, themes, hidden case types, preview accounts, editors) have their own Instellingen section or side card, so no list of objects reaches this grid (tests/portal-overview-no-object-tables.spec.mjs).",
             "content": {
-              "columns": 2
+              "columns": 2,
+              "exclude": [
+                "blockLayout",
+                "blockNotes",
+                "overview",
+                "overviewAside",
+                "greetingActions",
+                "greetingCounts",
+                "detailsCards",
+                "recordHeads",
+                "domains",
+                "themes",
+                "hiddenCaseTypes",
+                "previewAccounts",
+                "editors"
+              ]
             }
           },
           {
@@ -4859,6 +4881,13 @@
             "icon": "EyeOutline",
             "href": "/apps/portaliq/site?portal=@object.slug",
             "target": "_blank"
+          },
+          {
+            "id": "reload-design",
+            "label": "Load the shipped design again",
+            "icon": "Refresh",
+            "type": "handler",
+            "handler": "reloadPortalDesign"
           },
           {
             "id": "new-notice",

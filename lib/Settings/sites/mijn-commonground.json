@@ -1,0 +1,3247 @@
+{
+	"$comment": "The client portal of commonground.nu at mijn.commonground.nu, after the boards commonground/PtHeader, PtFooter, PtSignIn, PtStart, PtEnvironment, PtCredentials, PtUsers, PtTickets, PtInvoices and PtOrder (design-system main). Runs beside mijn-conduction on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-commonground`. The host is not claimed here: an operator adds and verifies mijn.commonground.nu on the portal. The surface names no operator or hosting partner; its mark is powered by Conduction, and hiddenFields keeps stackiq's hostingParty on the server. The main menu links to the public commonground.nu site, which is built separately; its paths are the contract with that site. Omgeving en apps holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page. Gebruikers en groepen has no source yet (client-organisation-users Q1): its page says so and sends the client to a ticket. Bestellen of uitbreiden has no catalogue yet (client-plan-order Q1): its form writes the order as a pipelinq ticket through createRequest, category Sales, and shows no price. clientLink and secondStepTrust as on mijn-conduction: both portals share Conduction's client list in pipelinq. The theme set commonground lands with thematiq; until it does the portal renders unthemed and logs the missing theme. Een bestand of map terugzetten (/terugzetten) asks for a restore from a back-up as a pipelinq ticket through createRequest, category Technisch (client-environment-status REQ-CES-008). Onderhoud verplaatsen (/onderhoud-verplaatsen) asks for planned maintenance to be moved as a pipelinq ticket through createRequest, category Technisch; the portal never changes the plan itself (client-environment-status REQ-CES-007).",
+	"id": "mijn-commonground",
+	"name": "Mijn commonground.nu",
+	"description": "The client portal of commonground.nu: a client sees their tickets, invoices and contract, in the commonground house style.",
+	"portal": {
+		"slug": "mijn-commonground",
+		"title": "Mijn commonground.nu",
+		"organisation": "conduction",
+		"bindsDefaultOrganisation": true,
+		"status": "published",
+		"closed": true,
+		"kind": "site",
+		"theme": "commonground",
+		"headerVariant": "single",
+		"signedInHeaderVariant": "double",
+		"ownAreaBreadcrumb": false,
+		"pageHeads": {
+			"shillinq:salesInvoices": {
+				"eyebrow": "Facturen en contract",
+				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"filledTitle": [
+					"€ {valuePerInterval} per maand, {allPaid}",
+					"€ {valuePerInterval} per maand"
+				],
+				"filledLede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf, naar {email}.",
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientOrganisation"
+					},
+					{
+						"app": "pipelinq",
+						"collection": "clientContracts"
+					},
+					{
+						"app": "shillinq",
+						"collection": "salesInvoices",
+						"every": {
+							"field": "lifecycleState",
+							"values": [
+								"paid"
+							],
+							"as": "allPaid",
+							"word": "alles betaald",
+							"words": {
+								"en": "all paid"
+							}
+						}
+					}
+				],
+				"actions": [
+					{
+						"route": "/mijn/details",
+						"label": "Factuurgegevens wijzigen",
+						"labels": {
+							"en": "Change billing details"
+						},
+						"tone": "secondary"
+					},
+					{
+						"route": "/bestellen",
+						"label": "Pakket wijzigen",
+						"labels": {
+							"en": "Change package"
+						},
+						"tone": "primary"
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract",
+						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf.",
+						"filledTitle": [
+							"€ {valuePerInterval} a month, {allPaid}",
+							"€ {valuePerInterval} a month"
+						],
+						"filledLede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf, at {email}."
+					}
+				},
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				]
+			},
+			"pipelinq:organisationRequests": {
+				"eyebrow": "Tickets",
+				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"filledTitle": [
+					"{openCount} open, {waitingCount} wacht op jou",
+					"{openCount} open"
+				],
+				"rows": [
+					{
+						"app": "pipelinq",
+						"collection": "clientRequests",
+						"counts": [
+							{
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								],
+								"as": "openCount"
+							},
+							{
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								],
+								"as": "waitingCount"
+							}
+						]
+					}
+				],
+				"actions": [
+					{
+						"action": "createRequest",
+						"label": "Storing melden",
+						"labels": {
+							"en": "Report an outage"
+						},
+						"tone": "danger"
+					},
+					{
+						"action": "createRequest",
+						"label": "Ticket aanmaken",
+						"labels": {
+							"en": "Create a ticket"
+						},
+						"tone": "primary"
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Tickets",
+						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once.",
+						"filledTitle": [
+							"{openCount} open, {waitingCount} waiting for you",
+							"{openCount} open"
+						]
+					}
+				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
+			},
+			"keepiq:credentialHandovers": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Sleutels en wachtwoorden voor je omgeving. Je bekijkt elk gegeven één keer, hier, nooit per mail.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Keys and passwords for your environment. You view each one once, here, never by mail."
+					}
+				}
+			},
+			"pipelinq:contracts": {
+				"eyebrow": "Facturen en contract",
+				"tabs": [
+					{
+						"route": "/mijn/shillinq/salesInvoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						}
+					},
+					{
+						"route": "/mijn/pipelinq/contracts",
+						"label": "Contract en afspraken",
+						"labels": {
+							"en": "Contract and agreements"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract"
+					}
+				}
+			}
+		},
+		"headerTools": {
+			"accountMenu": true,
+			"notifications": "/mijn/inbox",
+			"organisation": "/mijn/details",
+			"menuItems": [
+				{
+					"route": "/mijn/details",
+					"label": {
+						"nl": "Je gegevens",
+						"en": "Your details"
+					}
+				},
+				{
+					"route": "/mijn/account",
+					"label": {
+						"nl": "Je account",
+						"en": "Your account"
+					}
+				}
+			],
+			"signIn": {
+				"nl": "Inloggen",
+				"en": "Log in"
+			}
+		},
+		"logoAsset": "example-sites/commonground-logo.svg",
+		"logoInverseAsset": "example-sites/commonground-logo-light.svg",
+		"tokens": {
+			"--nldesign-website-house-mark-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-table-badge-padding-block": "2px",
+			"--nldesign-website-table-badge-border-radius": "999px",
+			"--nldesign-website-table-badge-lifecyclestate-padding-inline": "10px",
+			"--nldesign-website-table-badge-paid-background": "#e3f4e8",
+			"--nldesign-website-table-badge-paid-text-color": "#1d6b36",
+			"--nldesign-website-table-badge-issued-background": "#fff3d1",
+			"--nldesign-website-table-badge-issued-text-color": "#6b4e00",
+			"--nldesign-website-table-badge-overdue-background": "#fde4e1",
+			"--nldesign-website-table-badge-overdue-text-color": "#a3261b",
+			"--nldesign-website-own-people-initials-size": "44px",
+			"--nldesign-website-own-people-initials-radius": "0",
+			"--nldesign-website-own-people-initials-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-own-people-initials-background": "#ebf8fd",
+			"--nldesign-website-own-people-initials-color": "#143462",
+			"--nldesign-website-own-people-initials-font-size": "14px",
+			"--nldesign-website-own-people-initials-font-weight": "800",
+			"--nldesign-website-own-people-line-gap": "14px",
+			"--nldesign-website-own-maintenance-card-background": "#143462",
+			"--nldesign-website-own-maintenance-card-color": "#ffffff",
+			"--nldesign-website-own-maintenance-card-eyebrow-color": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-text-color": "#e6edf7",
+			"--nldesign-website-own-maintenance-card-title-font-size": "20px",
+			"--nldesign-website-own-maintenance-card-primary-background": "#f6ad00",
+			"--nldesign-website-own-maintenance-card-primary-color": "#143462",
+			"--nldesign-website-own-maintenance-card-secondary-border-color": "#a9bad6",
+			"--nldesign-website-own-maintenance-card-secondary-color": "#ffffff",
+			"--nldesign-color-header-background": "#ffffff",
+			"--nldesign-color-header-text": "#262d30",
+			"--nldesign-color-page-background": "#f5f7fa",
+			"--nldesign-website-header-band": "light",
+			"--nldesign-website-header-link-color": "#006b99",
+			"--nldesign-website-band-split-start": "#f6ad00",
+			"--nldesign-website-band-split-end": "#00a1e5",
+			"--nldesign-website-masthead-height": "72px",
+			"--nldesign-website-nav-font-size": "14px",
+			"--nldesign-website-nav-padding-block": "18px 17px",
+			"--nldesign-website-account-padding-block-start": "32px",
+			"--nldesign-website-account-figure-border-color": "#e3e3e3",
+			"--nldesign-website-account-figure-box-shadow": "none",
+			"--nldesign-website-account-figure-padding-block": "24px",
+			"--nldesign-website-account-figure-padding-inline": "24px",
+			"--nldesign-website-overview-card-title-font-size": "20px",
+			"--nldesign-website-overview-card-title-line-height": "24px",
+			"--nldesign-website-account-greeting-font-size": "32px",
+			"--nldesign-website-account-greeting-line-height": "38.4px",
+			"--nldesign-website-account-greeting-eyebrow-font-size": "12px",
+			"--nldesign-website-account-greeting-eyebrow-font-weight": "800",
+			"--nldesign-website-account-greeting-eyebrow-letter-spacing": "0.12em",
+			"--nldesign-website-account-greeting-eyebrow-text-transform": "uppercase",
+			"--nldesign-website-account-greeting-eyebrow-color": "#006b99",
+			"--nldesign-website-footer-cta-background": "#f6ad00",
+			"--nldesign-website-footer-cta-border-color": "#f6ad00",
+			"--nldesign-website-footer-cta-border-width": "1px",
+			"--nldesign-website-footer-cta-color": "#143462",
+			"--nldesign-website-footer-cta-font-size": "15px",
+			"--nldesign-website-footer-cta-font-weight": "700",
+			"--nldesign-website-footer-cta-min-height": "44px",
+			"--nldesign-website-footer-cta-padding-block": "0px",
+			"--nldesign-website-footer-cta-padding-inline": "20px",
+			"--nldesign-website-footer-cta-hover-background": "#ffc200",
+			"--nldesign-website-footer-cta-hover-color": "#143462",
+			"--nldesign-website-footer-padding-block-start": "48px",
+			"--nldesign-website-secondary-action-background": "#ffffff",
+			"--nldesign-website-collection-table-background": "#ffffff",
+			"--nldesign-website-collection-table-border-width": "1px",
+			"--nldesign-website-collection-table-border-color": "#e3e3e3",
+			"--nldesign-website-collection-table-border-radius": "12px",
+			"--nldesign-website-collection-table-padding-inline": "16px",
+			"--nldesign-website-table-font-size": "0.875rem",
+			"--utrecht-table-header-cell-font-size": "0.6875rem",
+			"--utrecht-table-header-cell-font-weight": "600",
+			"--utrecht-table-header-cell-text-transform": "uppercase",
+			"--utrecht-table-header-cell-color": "#5c6b7a",
+			"--utrecht-table-header-background-color": "#f5f7fa",
+			"--nldesign-website-table-head-letter-spacing": "0.04em",
+			"--nldesign-website-table-cell-padding-inline": "16px",
+			"--utrecht-table-row-border-block-end-color": "#e3e3e3",
+			"--nldesign-website-table-title-white-space": "nowrap",
+			"--nldesign-website-table-title-min-block-size": "24px",
+			"--nldesign-website-table-title-padding-inline": "0px",
+			"--nldesign-website-table-title-padding-block": "0px",
+			"--nldesign-website-table-title-font-weight": "400",
+			"--nldesign-website-table-title-color": "#5a6469",
+			"--nldesign-website-table-strong-color": "#143462",
+			"--nldesign-website-table-open-font-size": "0.8125rem",
+			"--nldesign-website-table-open-min-block-size": "24px",
+			"--nldesign-website-table-open-padding-inline": "0px",
+			"--nldesign-website-table-open-padding-block": "0px",
+			"--nldesign-website-note-aside-background": "#ffffff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-note-aside-border-radius": "12px",
+			"--nldesign-website-note-aside-padding": "20px",
+			"--nldesign-website-note-aside-title-font-size": "16px",
+			"--nldesign-website-note-aside-title-line-height": "19.2px",
+			"--nldesign-website-note-tint-background": "#fef3d7",
+			"--nldesign-website-note-tint-border-width": "1px",
+			"--nldesign-website-note-tint-border-radius": "12px",
+			"--nldesign-website-note-tint-padding": "20px",
+			"--nldesign-website-note-tint-title-font-size": "16px",
+			"--nldesign-website-note-tint-title-line-height": "19.2px",
+			"--nldesign-website-account-panel-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-background": "#ffffff",
+			"--nldesign-website-overview-card-border-width": "1px",
+			"--nldesign-website-overview-card-border-color": "#e3e3e3",
+			"--nldesign-website-overview-card-border-radius": "12px",
+			"--nldesign-website-overview-card-padding-block": "24px",
+			"--nldesign-website-overview-card-padding-inline": "24px",
+			"--nldesign-website-overview-card-heading-font-size": "20px",
+			"--nldesign-website-overview-card-heading-line-height": "24px",
+			"--nldesign-website-tab-count-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-tab-count-min-width": "22px",
+			"--nldesign-website-tab-count-padding-inline": "0px",
+			"--nldesign-website-tab-count-border-radius": "0px",
+			"--nldesign-website-tab-count-line-height": "22px",
+			"--nldesign-website-tab-count-font-size": "11px",
+			"--nldesign-website-tab-count-font-weight": "700",
+			"--nldesign-website-tab-count-background": "#e3e3e3",
+			"--nldesign-website-tab-count-color": "#143462",
+			"--nldesign-website-tab-count-active-background": "#143462",
+			"--nldesign-website-tab-count-active-color": "#ffffff",
+			"--nldesign-website-tab-count-warning-background": "#f6ad00",
+			"--nldesign-website-tab-count-warning-color": "#143462",
+			"--nldesign-website-note-aside-gap": "0.5rem",
+			"--nldesign-website-note-aside-text-font-size": "14px",
+			"--nldesign-website-collection-list-number-radius": "0",
+			"--nldesign-website-collection-list-number-clip-path": "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)",
+			"--nldesign-website-head-tab-gap": "24px",
+			"--nldesign-website-head-tab-padding-block": "11px",
+			"--nldesign-website-head-tab-rule-color": "#e3e3e3",
+			"--nldesign-website-head-tab-color": "#262d30",
+			"--nldesign-website-head-tab-font-weight": "600",
+			"--nldesign-website-head-tab-current-color": "#143462",
+			"--nldesign-website-head-tab-current-font-weight": "700",
+			"--nldesign-website-head-link-font-size": "0.875rem",
+			"--nldesign-website-head-link-font-weight": "600",
+			"--nldesign-website-head-link-text-decoration": "none",
+			"--nldesign-website-head-tab-current-border-color": "#f6ad00"
+		},
+		"texts": {
+			"en": {
+				"Alle tickets": "All tickets",
+				"Naar de omgeving": "Go to your environment",
+				"Ook bereikbaar op": "Also reachable at",
+				"Testomgeving": "Test environment",
+				"Nextcloud-editie": "Nextcloud edition",
+				"Opslag in gebruik": "Storage in use",
+				"Actief (30 dagen)": "Active (30 days)",
+				"Vandaag actief": "Active today",
+				"Inlogdienst": "Identity provider",
+				"Groepensynchronisatie": "Group synchronisation",
+				"Tweede stap": "Second step",
+				"Bewaartermijn back-ups": "Back-up retention",
+				"Locatie back-ups": "Back-up location",
+				"Back-ups versleuteld": "Back-ups encrypted",
+				"Hersteltijd (uren)": "Restore time (hours)",
+				"Laatste melding": "Last report",
+				"Bron van de melding": "Report source",
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply",
+				"Je aanspreekpunt": "Your contact",
+				"{name} is je aanspreekpunt": "{name} is your contact",
+				"Volgende update": "Next update",
+				"Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.": "Working days 8 to 18. Outages: day and night through a ticket.",
+				"Je aanspreekpunt staat hier zodra we die voor je hebben gekozen.": "Your contact shows here as soon as we have chosen one for you."
+			},
+			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
+				"You wrote": "Je schreef",
+				"Finish your application {name}": "Maak je aanvraag {name} af",
+				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"You have no messages yet.": "Je hebt nog geen berichten.",
+				"Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
+				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
+				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+				"Your appointments could not be loaded.": "Je afspraken konden niet worden geladen.",
+				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+				"Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+				"You have no running cases.": "Je hebt geen lopende zaken.",
+				"You have no cases yet.": "Je hebt nog geen zaken.",
+				"What you still have to do": "Wat je nog moet doen",
+				"From you": "Van jou",
+				"Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+				"On whose behalf you act": "Namens wie je werkt",
+				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
+				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
+				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
+				"Everyone you act for": "Iedereen voor wie je zaken regelt",
+				"Wat u nog moet doen": "Wat je nog moet doen",
+				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"Changes on your cases": "Wijzigingen in je zaken",
+				"Delete this message? You cannot undo this.": "Dit bericht verwijderen? Dit kun je niet ongedaan maken.",
+				"Delete {count} messages? You cannot undo this.": "{count} berichten verwijderen? Dit kun je niet ongedaan maken.",
+				"No open tasks.": "Je hebt geen open taken.",
+				"This newsletter has no items for you.": "Deze nieuwsbrief heeft geen berichten voor jou.",
+				"This task does not exist or is not yours.": "Deze taak bestaat niet of is niet van jou.",
+				"The form for this task is not available to you right now.": "Het formulier voor deze taak is nu niet voor jou beschikbaar.",
+				"You": "Jij",
+				"You can add at most 1 file.": "Je kunt maximaal 1 bestand toevoegen.",
+				"You can add at most {count} files.": "Je kunt maximaal {count} bestanden toevoegen.",
+				"Your choices are saved.": "Je keuzes zijn opgeslagen.",
+				"Your choices could not be saved. Try again.": "Je keuzes zijn niet opgeslagen. Probeer het opnieuw.",
+				"Your language choice could not be saved.": "Je taalkeuze kon niet worden opgeslagen.",
+				"Your task has been submitted. Thank you.": "Je taak is ingediend. Dank je wel.",
+				"Your answer has been sent.": "Je antwoord is verstuurd.",
+				"Go to your case": "Naar je zaak",
+				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou.",
+				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
+				"U heeft nog geen berichten.": "Je hebt nog geen berichten.",
+				"You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.": "Je logt in met een link die wij naar je e-mailadres sturen. Er is geen wachtwoord dat je kunt vergeten of dat gestolen kan worden. Een link werkt 15 minuten en één keer.",
+				"These are the devices you are signed in on. Sign out on a device you no longer use.": "Op deze apparaten ben je ingelogd. Log uit op een apparaat dat je niet meer gebruikt.",
+				"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
+				"Is there a device you do not recognise? Sign out everywhere and call us.": "Herken je een apparaat niet? Log overal uit en bel ons.",
+				"You will find it as a case of its own in My cases.": "Je vindt het als eigen zaak in Mijn zaken.",
+				"How you are signed in, how we reach you and what we let you know about.": "Hoe je bent ingelogd, hoe wij je bereiken en waarover wij je laten weten.",
+				"Who may arrange matters for you, and for whom you arrange matters.": "Wie zaken voor je mag regelen, en voor wie jij zaken regelt.",
+				"Who may arrange matters for you?": "Wie mag zaken regelen voor jou?",
+				"Nobody may arrange matters for you yet.": "Nog niemand mag zaken voor jou regelen.",
+				"On whose behalf you work": "Namens wie je werkt",
+				"Do you choose a company or person? Then My cases shows their cases.": "Kies je een bedrijf of persoon? Dan zie je bij Mijn zaken hun zaken.",
+				"Your mandate for {party}": "Je machtiging voor {party}",
+				"Whether you see a case of an organisation below it is decided by the case app for each kind of case. Such a case always says which organisation it belongs to.": "Of je een zaak van een organisatie eronder ziet, bepaalt de zaakapp per soort zaak. Bij zo'n zaak staat altijd van welke organisatie hij is.",
+				"Stop this mandate? You can no longer act for them.": "Deze machtiging stoppen? Je kunt dan niet meer namens hen handelen.",
+				"Did you authorise someone through DigiD Machtigen? You do not see that mandate here. You arrange and view it on digid.nl.": "Heb je iemand gemachtigd via DigiD Machtigen? Die machtiging zie je hier niet. Je regelt en bekijkt haar op digid.nl.",
+				"Nothing for you at {theme} right now.": "Er is nu niets voor jou bij {theme}.",
+				"Your change is saved.": "Je wijziging is opgeslagen.",
+				"People and organisations you work with. With a contact you can send messages and make a plan together.": "Mensen en organisaties met wie je samenwerkt. Met een contact kun je berichten sturen en samen een plan maken.",
+				"{name} wants to add you as a contact": "{name} wil je toevoegen als contact",
+				"Someone only becomes your contact once you have both approved each other.": "Iemand wordt pas je contact als jullie elkaar allebei hebben goedgekeurd.",
+				"Your contacts": "Je contacten",
+				"Your message": "Je bericht",
+				"You find the conversation under Messages.": "Je vindt het gesprek terug onder Berichten.",
+				"Your message has been sent. You find the conversation under Messages.": "Je bericht is verstuurd. Je vindt het gesprek terug onder Berichten.",
+				"Your message could not be sent. Try again.": "Je bericht kon niet worden verstuurd. Probeer het opnieuw.",
+				"You have no contacts yet.": "Je hebt nog geen contacten.",
+				"What does a contact see of you?": "Wat ziet een contact van jou?",
+				"A contact sees your name and the messages you send them. A contact never sees your cases.": "Een contact ziet je naam en de berichten die je hen stuurt. Een contact ziet nooit je zaken.",
+				"Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.": "Nodig iemand uit om je contact te worden, bijvoorbeeld een familielid of iemand die je helpt. Wij sturen een e-mail met een persoonlijke link.",
+				"Of the person you want to invite.": "Van de persoon die je wilt uitnodigen.",
+				"This message is in the e-mail, below your name.": "Dit bericht staat in de e-mail, onder je naam.",
+				"Once the account is made you are contacts of each other. You do not have to approve anything else.": "Na het aanmaken van het account zijn jullie elkaars contact. Je hoeft niets meer goed te keuren.",
+				"Does this person already have an account? Then they get no invitation, but a request to approve you.": "Heeft deze persoon al een account? Dan krijgt hij of zij geen uitnodiging, maar een verzoek om jou goed te keuren.",
+				"The person receives your invitation.": "De ander ontvangt je uitnodiging.",
+				"You become contacts once they accept.": "Jullie zijn contacten zodra de ander accepteert.",
+				"You have already invited this person, or you are already connected.": "Je hebt deze persoon al uitgenodigd, of jullie zijn al met elkaar verbonden.",
+				"You sent the most invitations for today. Try again tomorrow.": "Je hebt het maximale aantal uitnodigingen voor vandaag verstuurd. Probeer het morgen opnieuw.",
+				"Did you get a letter with a code? Fill it in here. After that you see what is shared with you.": "Heb je een brief met een code gekregen? Vul de code hier in. Daarna zie je wat met jou is gedeeld.",
+				"The code is right. You now see what is shared with you.": "De code klopt. Je ziet nu wat met jou is gedeeld.",
+				"You need a more secure way to sign in for this invitation.": "Voor deze uitnodiging moet je op een veiligere manier inloggen.",
+				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
+				"Ask for access to the cases of a company or person you act for. The organisation answers your request.": "Vraag toegang aan tot de zaken van een bedrijf of persoon namens wie je handelt. De organisatie beantwoordt je aanvraag.",
+				"Give a reason for your request.": "Geef een reden voor je aanvraag.",
+				"How should we contact you?": "Hoe wil je dat we contact met je opnemen?",
+				"If you withdraw, we stop handling your request. You cannot undo this.": "Als je intrekt, stoppen wij met de behandeling. Je kunt dit niet terugdraaien.",
+				"No registered details were found for you.": "Er zijn geen geregistreerde gegevens van jou gevonden.",
+				"Say whose cases you need access to.": "Vul in voor wiens zaken je toegang wilt.",
+				"Sent by you": "Door jou gestuurd",
+				"These are the details the Chamber of Commerce (KvK) holds about your company.": "Dit zijn de gegevens die de Kamer van Koophandel (KvK) over je bedrijf heeft.",
+				"These are the details the Personal Records Database (BRP) holds about you.": "Dit zijn de gegevens die de Basisregistratie Personen (BRP) over jou heeft.",
+				"This address is already on your account.": "Dit adres staat al bij je account.",
+				"This answer cannot be changed from the portal.": "Dit antwoord kun je niet vanuit het portaal wijzigen.",
+				"This case is not yours.": "Deze zaak is niet van jou.",
+				"Whose cases do you need access to?": "Voor wiens zaken wil je toegang?",
+				"Why are you withdrawing? (optional)": "Waarom trek je in? (niet verplicht)",
+				"Why do you need access?": "Waarom heb je toegang nodig?",
+				"Withdraw this request?": "Wil je deze aanvraag intrekken?",
+				"We still need documents from you. Send them before {due}, and we will decide by {legal}.": "Wij hebben nog stukken van je nodig. Stuur ze voor {due}, dan nemen wij uiterlijk {legal} een besluit.",
+				"We still need documents from you. Send them before {due}.": "Wij hebben nog stukken van je nodig. Stuur ze voor {due}.",
+				"We still need documents from you.": "Wij hebben nog stukken van je nodig.",
+				"We have your answer. The handler is looking at it.": "Wij hebben je antwoord. De behandelaar kijkt ernaar.",
+				"Your reply": "Je antwoord",
+				"Your answer could not be sent. Please try again.": "Je antwoord kon niet worden verstuurd. Probeer het opnieuw.",
+				"You have no e-mail address on your account.": "Er staat geen e-mailadres bij je account.",
+				"You have no phone number on your account.": "Er staat geen telefoonnummer bij je account.",
+				"You have not asked for access yet.": "Je hebt nog geen toegang aangevraagd.",
+				"Your account cannot be shown right now.": "Je account kan nu niet worden getoond.",
+				"Your cases could not be loaded. Try again later.": "Je zaken konden niet worden geladen. Probeer het later opnieuw.",
+				"Your change has been saved.": "Je wijziging is opgeslagen.",
+				"Your choice is saved.": "Je keuze is opgeslagen.",
+				"Your e-mail address is confirmed.": "Je e-mailadres is bevestigd.",
+				"Your name is saved.": "Je naam is opgeslagen.",
+				"Your portal account is removed. Your cases stay with the organisation.": "Je portaalaccount wordt verwijderd. Je zaken blijven bij de organisatie.",
+				"Your preferred address is changed.": "Je voorkeursadres is gewijzigd.",
+				"Your reason: {reason}": "Je reden: {reason}",
+				"Your registered details cannot be shown right now.": "Je geregistreerde gegevens kunnen nu niet worden getoond.",
+				"Your request could not be sent. Try again later.": "Je aanvraag kon niet worden verstuurd. Probeer het later opnieuw.",
+				"Your request has been sent.": "Je aanvraag is verstuurd.",
+				"Your request has been withdrawn.": "Je aanvraag is ingetrokken.",
+				"Your requests": "Je aanvragen",
+				"Log in to view your information.": "Log in om je gegevens te bekijken.",
+				"Install this app on your device?": "Wil je deze app op je apparaat installeren?",
+				"Messages from school are translated by AI into this language. You can always see the original text.": "Berichten van school worden door AI naar deze taal vertaald. Je kunt altijd de oorspronkelijke tekst bekijken.",
+				"News from school is translated by AI into your language. You can always see the original text.": "Nieuws van school wordt door AI naar je taal vertaald. Je kunt altijd de oorspronkelijke tekst bekijken.",
+				"Why do you decline?": "Waarom weiger je?",
+				"You signed {documentName}.": "Je hebt {documentName} ondertekend.",
+				"You declined to sign {documentName}.": "Je hebt geweigerd {documentName} te ondertekenen.",
+				"This record is not in your list, so nothing of it is shown.": "Dit staat niet in je lijst, dus we tonen er niets van.",
+				"You will be signed out soon": "Je wordt zo uitgelogd",
+				"You will be signed out in {time} because you have been inactive.": "Je wordt over {time} uitgelogd omdat je niets hebt gedaan.",
+				"Your session ends in {time}. Sign in again to keep going.": "Je sessie stopt over {time}. Log opnieuw in om verder te gaan.",
+				"You were signed out because you were inactive.": "Je bent uitgelogd omdat je een tijd niets hebt gedaan.",
+				"What you have not sent yet is lost then.": "Wat je nog niet hebt verstuurd, gaat dan verloren.",
+				"Log in with your account": "Inloggen met je account",
+				"This part of your portal is not available on this site yet.": "Dit deel van je portaal is op deze site nog niet beschikbaar.",
+				"Someone shared this dossier with you. You see only the documents that are public now.": "Iemand heeft dit dossier met jou gedeeld. Je ziet alleen de documenten die nu openbaar zijn.",
+				"Saved, but the next step did not go through. You can take it from the list.": "Opgeslagen, maar de volgende stap is niet gelukt. Je kunt die vanuit de lijst nog doen.",
+				"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen.",
+				"We filled in some things for you": "Wij vulden al iets voor je in",
+				"This comes from your account. Is something wrong? Change it here for this request.": "Dit komt uit je account. Klopt iets niet? Pas het hier aan voor dit verzoek.",
+				"Fill this in. Then you can continue.": "Vul dit aan. Daarna kun je verder.",
+				"Change at least one field before you send a proposal.": "Wijzig minstens één veld voordat je een voorstel indient.",
+				"Your proposals": "Je voorstellen",
+				"Your details and account": "Je gegevens en account",
+				"Sign in to accept your invitation.": "Log in om je uitnodiging aan te nemen.",
+				"Your invitation is accepted. You now see what is shared with you.": "Je uitnodiging is aangenomen. Je ziet nu wat met jou is gedeeld.",
+				"You cannot accept an invitation with this account. Sign in another way and try again.": "Met dit account kun je geen uitnodiging aannemen. Log op een andere manier in en probeer het opnieuw.",
+				"Your account is already linked in another way. Contact the organisation that invited you.": "Je account is al op een andere manier gekoppeld. Neem contact op met de organisatie die je uitnodigde.",
+				"Your answers are saved until {date}. You can continue later.": "Je antwoorden zijn bewaard tot {date}. Je kunt later verdergaan.",
+				"Your answers could not be saved.": "Je antwoorden konden niet worden bewaard.",
+				"You are now connected with the person who invited you.": "Je bent nu verbonden met de persoon die je heeft uitgenodigd.",
+				"You may now arrange matters on behalf of the person who invited you.": "Je mag nu zaken regelen namens de persoon die je heeft uitgenodigd.",
+				"You cannot accept your own invitation.": "Je kunt je eigen uitnodiging niet aannemen.",
+				"Not everything is filled in correctly. Check your answers.": "Niet alles is goed ingevuld. Kijk je antwoorden na.",
+				"Did you run into something you could not use? Tell us, and we will help you another way.": "Kon je iets niet gebruiken? Laat het ons weten, dan helpen we je op een andere manier.",
+				"The e-mail address you signed up with": "Het e-mailadres waarmee je bent ingeschreven",
+				"If this address is known to us, you will receive a link.": "Als dit adres bij ons bekend is, ontvang je een link.",
+				"You sign in as {address}.": "Je logt in als {address}.",
+				"Not sent yet. It counts once you send it.": "Nog niet verstuurd. Het telt pas als je het verstuurt.",
+				"Your request may still be processing. Check My cases in a few minutes before you send it again.": "Je verzoek wordt misschien nog verwerkt. Kijk over een paar minuten in Mijn zaken voordat je het opnieuw verstuurt.",
+				"For these papers you must log in with {providers}.": "Voor deze stukken moet je inloggen met {providers}.",
+				"Do you want to continue later?": "Wil je later verder gaan?",
+				"Save your answers, so you do not have to start again. We send nothing yet and make no case yet.": "Sla je antwoorden op. Dan hoef je niet opnieuw te beginnen. Wij versturen nog niets en maken nog geen zaak aan.",
+				"We keep your answers for {days} days, until {date}. Open this form again to continue.": "Wij bewaren je antwoorden {days} dagen, tot {date}. Open dit formulier opnieuw om verder te gaan.",
+				"You already started this form": "Je was al bezig met dit formulier",
+				"You filled in answers on {moment}. Do you want to continue with them?": "Je hebt op {moment} al antwoorden ingevuld. Wil je daarmee verder gaan?",
+				"You already filled in answers. Do you want to continue with them?": "Je hebt al antwoorden ingevuld. Wil je daarmee verder gaan?",
+				"If you start again, we throw the earlier answers away.": "Begin je opnieuw, dan gooien wij de eerdere antwoorden weg.",
+				"Your details": "Je gegevens",
+				"Log in with your own DigiD to co-sign.": "Log in met je eigen DigiD om mee te ondertekenen.",
+				"Thank you. You co-signed the request.": "Dank je wel. Je hebt de aanvraag mede-ondertekend.",
+				"Tick that you have read the request.": "Vink aan dat je de aanvraag hebt gelezen.",
+				"You cannot change the request.": "Je kunt de aanvraag niet wijzigen.",
+				"You cannot co-sign your own request.": "Je kunt je eigen aanvraag niet mede-ondertekenen.",
+				"You refused to co-sign. The applicant is told.": "Je hebt geweigerd mee te ondertekenen. De aanvrager krijgt bericht.",
+				"You need to sign in to send this form.": "Je moet ingelogd zijn om dit formulier te versturen.",
+				"You send this without an account. It is not linked to an account and cannot be found again later.": "Je verstuurt dit zonder account. Het wordt niet aan een account gekoppeld en is later niet terug te vinden.",
+				"Sent. You will receive a confirmation.": "Verstuurd. Je ontvangt een bevestiging.",
+				"You are signed in with DigiD. Read the request carefully.": "Je bent ingelogd met DigiD. Lees de aanvraag goed door.",
+				"You cannot change the request. Is something wrong? Then refuse, and let the applicant know what should be different.": "Je kunt de aanvraag niet wijzigen. Klopt er iets niet? Weiger dan, en laat de aanvrager weten wat er anders moet.",
+				"If you refuse, we let the applicant know. We then do not handle the request.": "Weiger je, dan laten wij de aanvrager dat weten. Wij nemen de aanvraag dan niet in behandeling.",
+				"You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.": "Je wordt gevraagd een aanvraag mede te ondertekenen. Je logt in met je eigen DigiD. Daarna zie je de aanvraag en beslis je.",
+				"You come here through the link in the e-mail we sent you. You do not need to enter a code.": "Je komt hier via de link in de e-mail die je van ons kreeg. Je hoeft geen code in te voeren."
+			}
+		},
+		"regions": {
+			"header": [
+				{
+					"id": "brand-header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"lockup": true,
+						"lockupWithoutRule": true,
+						"stripePlacement": "top",
+						"mastheadName": "commonground.nu",
+						"subtitle": {
+							"nl": "DAWO, zelf gehost",
+							"en": "DAWO, self-hosted"
+						},
+						"action": {
+							"label": {
+								"nl": "Omgeving aanvragen",
+								"en": "Request an environment"
+							},
+							"href": "https://commonground.nu/aanvragen",
+							"appearance": "primary",
+							"signedOutOnly": true
+						}
+					}
+				}
+			]
+		},
+		"domains": [],
+		"locales": [
+			"nl",
+			"en"
+		],
+		"authentication": {
+			"modes": [
+				"public",
+				"nextcloud"
+			],
+			"minTrust": "low",
+			"secondStepTrust": "substantial",
+			"modeLabels": {
+				"nextcloud": {
+					"title": "Met je e-mailadres",
+					"text": "Voor gebruikers die een account kregen van commonground.nu of van de beheerder in hun organisatie.",
+					"button": "Inloggen",
+					"icon": "none",
+					"form": "password",
+					"userLabel": "E-mailadres",
+					"userPlaceholder": "naam@gemeente.nl",
+					"passwordLabel": "Wachtwoord",
+					"lostPasswordLabel": "Wachtwoord vergeten?",
+					"resetButtonLabel": "Stuur een link",
+					"resetSentLabel": "Hoort dit adres bij een account? Dan krijg je zo een mail met een link om een nieuw wachtwoord te kiezen."
+				}
+			},
+			"signInPage": {
+				"eyebrow": "platform.commonground.nu",
+				"title": "Inloggen op Mijn commonground.nu",
+				"intro": "Voor gebruikers van DAWO.",
+				"layout": "split",
+				"panel": {
+					"tone": "accent",
+					"logo": "inverse",
+					"holds": "help",
+					"wordmark": "Common Ground",
+					"title": "Mijn commonground.nu",
+					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
+					"items": [
+						{
+							"title": "Zie in één oogopslag of alles werkt.",
+							"icon": "CheckboxMarkedOutline"
+						},
+						{
+							"title": "Nodig collega's uit en beheer groepen.",
+							"icon": "AccountMultiple"
+						},
+						{
+							"title": "Zet apps aan, volg updates, open een ticket.",
+							"icon": "ViewDashboardOutline"
+						}
+					],
+					"poweredBy": "powered by Conduction"
+				},
+				"accountHelp": {
+					"title": "Nog geen account?",
+					"text": "Werkt je gemeente al met DAWO? Dan zet de beheerder van je gemeente je erbij. Vraag het aan je functioneel beheerder.",
+					"link": {
+						"text": "Nog geen omgeving voor je gemeente?",
+						"label": "Neem contact op",
+						"href": "https://commonground.nu/contact"
+					}
+				}
+			},
+			"translations": {
+				"en": {
+					"modeLabels": {
+						"nextcloud": {
+							"title": "With your e-mail address",
+							"text": "For users who got an account from commonground.nu or from the administrator in their organisation.",
+							"button": "Log in",
+							"userLabel": "E-mail address",
+							"userPlaceholder": "name@municipality.nl",
+							"passwordLabel": "Password",
+							"lostPasswordLabel": "Forgot your password?",
+							"resetButtonLabel": "Send a link",
+							"resetSentLabel": "Does this address belong to an account? Then you will get an e-mail with a link to choose a new password shortly."
+						}
+					},
+					"signInPage": {
+						"title": "Log in to Mijn commonground.nu",
+						"intro": "For DAWO users.",
+						"layout": "split",
+						"panel": {
+							"tone": "accent",
+							"logo": "inverse",
+							"holds": "help",
+							"wordmark": "Common Ground",
+							"title": "Mijn commonground.nu",
+							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
+							"items": [
+								{
+									"title": "See at a glance whether everything works.",
+									"icon": "CheckboxMarkedOutline"
+								},
+								{
+									"title": "Invite colleagues and manage groups.",
+									"icon": "AccountMultiple"
+								},
+								{
+									"title": "Turn apps on, follow updates, open a ticket.",
+									"icon": "ViewDashboardOutline"
+								}
+							],
+							"poweredBy": "powered by Conduction"
+						},
+						"accountHelp": {
+							"title": "No account yet?",
+							"text": "Does your municipality already work with DAWO? Then your municipality's administrator adds you. Ask your application administrator.",
+							"link": {
+								"text": "No environment for your municipality yet?",
+								"label": "Get in touch",
+								"href": "https://commonground.nu/contact"
+							}
+						}
+					}
+				}
+			}
+		},
+		"accountLabel": "Mijn omgeving",
+		"accountLabels": {
+			"en": "My environment"
+		},
+		"clientLink": {
+			"app": "pipelinq",
+			"register": "pipelinq",
+			"contactSchema": "contact",
+			"emailField": "email",
+			"clientField": "client",
+			"clientSchema": "client"
+		},
+		"hiddenFields": {
+			"stackiq:clientEnvironments": [
+				"hostingParty"
+			]
+		},
+		"help": {
+			"intro": "Hulp nodig?",
+			"hours": "Werkdagen van 8.00 tot 18.00 uur. Storingen meld je dag en nacht met een ticket.",
+			"email": "support@commonground.nu"
+		},
+		"residentMenu": {
+			"onlyDeclared": true,
+			"inHeader": true,
+			"groups": [
+				{
+					"title": "Overzicht",
+					"titles": {
+						"en": "Overview"
+					},
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Omgeving en apps",
+					"titles": {
+						"en": "Environment and apps"
+					},
+					"items": [
+						"stackiq:clientEnvironments",
+						"stackiq:clientMaintenance",
+						"keepiq:credentialHandovers",
+						{
+							"name": "Bestand of map terugzetten",
+							"names": {
+								"en": "Restore a file or folder"
+							},
+							"link": "/terugzetten"
+						},
+						{
+							"name": "Onderhoud verplaatsen",
+							"names": {
+								"en": "Move planned maintenance"
+							},
+							"link": "/onderhoud-verplaatsen"
+						}
+					]
+				},
+				{
+					"title": "Gebruikers en groepen",
+					"titles": {
+						"en": "Users and groups"
+					},
+					"items": [
+						{
+							"name": "Gebruikers en groepen",
+							"names": {
+								"en": "Users and groups"
+							},
+							"link": "/gebruikers-en-groepen"
+						}
+					]
+				},
+				{
+					"title": "Tickets",
+					"titles": {
+						"en": "Tickets"
+					},
+					"items": [
+						"pipelinq:organisationRequests"
+					]
+				},
+				{
+					"title": "Facturen en contract",
+					"titles": {
+						"en": "Invoices and contract"
+					},
+					"items": [
+						"shillinq:salesInvoices",
+						"pipelinq:contracts"
+					]
+				},
+				{
+					"title": "Bestellen of uitbreiden",
+					"titles": {
+						"en": "Order or extend"
+					},
+					"items": [
+						{
+							"name": "Bestellen of uitbreiden",
+							"names": {
+								"en": "Order or extend"
+							},
+							"link": "/bestellen"
+						}
+					]
+				}
+			],
+			"labels": {
+				"pipelinq:organisationRequests": {
+					"nl": "Tickets",
+					"en": "Tickets"
+				},
+				"pipelinq:contracts": {
+					"nl": "Contract",
+					"en": "Contract"
+				},
+				"shillinq:salesInvoices": {
+					"nl": "Facturen",
+					"en": "Invoices"
+				},
+				"stackiq:clientEnvironments": {
+					"nl": "Je omgeving",
+					"en": "Your environment"
+				},
+				"stackiq:clientMaintenance": {
+					"nl": "Updates",
+					"en": "Updates"
+				},
+				"keepiq:credentialHandovers": {
+					"nl": "Toegangsgegevens",
+					"en": "Access details"
+				}
+			},
+			"badges": {
+				"pipelinq:organisationRequests": {
+					"collection": "clientRequests",
+					"where": {
+						"status": [
+							"new",
+							"open",
+							"in_progress",
+							"awaiting_customer"
+						]
+					}
+				}
+			},
+			"leaveOut": [
+				"inbox",
+				"messages",
+				"details",
+				"account",
+				"cases",
+				"tasks",
+				"access",
+				"decidiq:citizenReactions",
+				"decidiq:citizenVotes",
+				"decidiq:citizenBudgetProposals",
+				"decidiq:citizenNotifications",
+				"decidiq:citizenSubscriptions",
+				"decidiq:publicCalendar",
+				"decidiq:publicBroadcasts",
+				"decidiq:motionsOpenForAdvice",
+				"opencatalogi:dossiers",
+				"opencatalogi:zoekopdrachten",
+				"pipelinq:requests",
+				"pipelinq:complaints",
+				"pipelinq:questions",
+				"pipelinq:myQuestions",
+				"pipelinq:ownRequests",
+				"pipelinq:ownComplaints",
+				"pipelinq:customerLoyalty",
+				"pipelinq:customerBookings",
+				"pipelinq:quotes",
+				"pipelinq:leads",
+				"zaakafhandelapp:citizenZaken",
+				"zaakafhandelapp:citizenTaken",
+				"zaakafhandelapp:citizenBerichten",
+				"shillinq:invoices",
+				"shillinq:projectInvoices",
+				"shillinq:quotes",
+				"shillinq:salesOrders",
+				"shillinq:contracts",
+				"shillinq:paymentRequests",
+				"shillinq:requestPayments",
+				"shillinq:subscriptions",
+				"planninq:clientProjects",
+				"planninq:clientAppointments",
+				"pipelinq:organisationComplaints",
+				"pipelinq:contactmoments",
+				"stackiq:clientEnvironmentChecks",
+				"stackiq:clientEnvironmentAvailability",
+				"stackiq:clientEnvironmentBackups",
+				"stackiq:clientEnvironmentEvents"
+			]
+		},
+		"support": {
+			"hours": "Werkdagen 8.00 tot 18.00 uur",
+			"outage": {
+				"text": "Storingen: 24 uur per dag, support@commonground.nu",
+				"href": "mailto:support@commonground.nu"
+			}
+		},
+		"footer": {
+			"description": "Vraag over je omgeving, je gebruikers of je contract? Mail ons, we helpen je graag.",
+			"colophon": "Common Ground is het programma van de Vereniging van Nederlandse Gemeenten. commonground.nu wordt aangeboden door Conduction B.V. powered by Conduction",
+			"cta": {
+				"label": "Contact en openingstijden",
+				"href": "https://commonground.nu/contact"
+			},
+			"contact": {
+				"title": "Contact",
+				"lines": [
+					{
+						"text": "support@commonground.nu",
+						"href": "mailto:support@commonground.nu"
+					},
+					{
+						"text": "Werkdagen 8.00 tot 18.00 uur"
+					},
+					{
+						"text": "Storingen: 24 uur per dag"
+					}
+				]
+			},
+			"translations": {
+				"en": {
+					"description": "A question about your environment, your users or your contract? Mail us, we are happy to help.",
+					"colophon": "Common Ground is the programme of the Association of Netherlands Municipalities. commonground.nu is offered by Conduction B.V. powered by Conduction",
+					"cta": {
+						"label": "Contact and opening hours"
+					},
+					"contact": {
+						"title": "Contact",
+						"lines": [
+							{
+								"text": "support@commonground.nu",
+								"href": "mailto:support@commonground.nu"
+							},
+							{
+								"text": "Working days 8.00 to 18.00"
+							},
+							{
+								"text": "Outages: 24 hours a day"
+							}
+						]
+					}
+				}
+			}
+		},
+		"overview": [
+			{
+				"type": "greeting",
+				"eyebrow": "Overzicht",
+				"eyebrows": {
+					"en": "Overview"
+				}
+			},
+			{
+				"type": "figures",
+				"display": "overEdge",
+				"place": "top",
+				"figures": [
+					{
+						"key": "availability",
+						"label": "Beschikbaarheid",
+						"labels": {
+							"en": "Availability"
+						},
+						"empty": "Nog niet gemeten",
+						"empties": {
+							"en": "Not measured yet"
+						},
+						"note": "beschikbaar deze maand",
+						"notes": {
+							"en": "available this month"
+						},
+						"stateRules": [
+							{
+								"from": 99.5,
+								"state": "Alles werkt",
+								"states": {
+									"en": "All working"
+								},
+								"tone": "ok"
+							},
+							{
+								"from": 95,
+								"state": "Verstoord",
+								"states": {
+									"en": "Disrupted"
+								},
+								"tone": "warn"
+							},
+							{
+								"state": "Storing",
+								"states": {
+									"en": "Outage"
+								},
+								"tone": "bad"
+							}
+						],
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
+						}
+					},
+					{
+						"key": "users",
+						"label": "Gebruikers",
+						"labels": {
+							"en": "Users"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "gebruikers",
+						"notes": {
+							"en": "users"
+						},
+						"noteFrom": "{left} licenties vrij",
+						"noteFroms": {
+							"en": "{left} licences free"
+						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} actief",
+								"states": {
+									"en": "{value} active"
+								},
+								"tone": "ok"
+							}
+						],
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "usersTotal"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedSeats",
+							"aggregate": "sum",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
+						}
+					},
+					{
+						"key": "storage",
+						"label": "Opslag",
+						"labels": {
+							"en": "Storage"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "opslag in gebruik",
+						"notes": {
+							"en": "storage in use"
+						},
+						"noteFrom": "van {against}",
+						"noteFroms": {
+							"en": "of {against}"
+						},
+						"stateRules": [
+							{
+								"from": 90,
+								"state": "Bijna vol",
+								"states": {
+									"en": "Almost full"
+								},
+								"tone": "warn",
+								"share": true
+							}
+						],
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "storageUsedBytes",
+							"format": "bytes"
+						},
+						"against": {
+							"app": "shillinq",
+							"collection": "subscriptions",
+							"field": "contractedStorageBytes",
+							"aggregate": "sum",
+							"format": "bytes",
+							"where": {
+								"field": "status",
+								"in": [
+									"active",
+									"paused"
+								]
+							}
+						}
+					},
+					{
+						"key": "apps",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "apps aan",
+						"notes": {
+							"en": "apps on"
+						},
+						"stateRules": [
+							{
+								"from": 1,
+								"state": "{value} aan",
+								"states": {
+									"en": "{value} on"
+								},
+								"tone": "info"
+							}
+						],
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "apps"
+						}
+					},
+					{
+						"key": "tickets",
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"empty": "Geen open tickets",
+						"empties": {
+							"en": "No open tickets"
+						},
+						"note": "open tickets",
+						"notes": {
+							"en": "open tickets"
+						},
+						"source": {
+							"app": "pipelinq",
+							"collection": "clientRequests",
+							"where": {
+								"field": "status",
+								"in": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							}
+						}
+					}
+				]
+			},
+			{
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientEnvironmentChecks",
+				"label": "Gezondheid van je omgeving",
+				"labels": {
+					"en": "Health of your environment"
+				},
+				"empty": "De gezondheid van je omgeving staat hier zodra we die voor je meten.",
+				"empties": {
+					"en": "The health of your environment shows here as soon as we measure it for you."
+				},
+				"display": "tiles",
+				"place": "main",
+				"rows": {
+					"titleTemplate": "{service}",
+					"subtitleTemplate": "{text}",
+					"statusField": "state",
+					"statusTones": {
+						"ok": "success",
+						"warning": "warning",
+						"failed": "error",
+						"unknown": "neutral"
+					}
+				},
+				"headLink": {
+					"label": "Naar de omgeving",
+					"page": "clientEnvironments"
+				}
+			},
+			{
+				"type": "widget",
+				"place": "main",
+				"widget": {
+					"widgetKey": "nlOwnUsage",
+					"props": {
+						"label": "Opslag en gebruikers",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"extendHref": "/bestellen",
+						"link": {
+							"label": "Uitbreiden",
+							"labels": {
+								"en": "Extend"
+							},
+							"href": "/bestellen"
+						}
+					}
+				}
+			},
+			{
+				"type": "collection",
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"label": "Open tickets",
+				"labels": {
+					"en": "Open tickets"
+				},
+				"empty": "Je hebt geen open tickets. Loopt er iets niet goed? Meld het met een nieuw ticket.",
+				"empties": {
+					"en": "You have no open tickets. Is something not working? Report it with a new ticket."
+				},
+				"display": "list",
+				"place": "main",
+				"limit": 3,
+				"rows": {
+					"titleTemplate": "{title}",
+					"subtitleTemplate": "{reference} · {handlerName} werkt eraan · {agreement.dueAt:soon} antwoord",
+					"subtitleTemplates": {
+						"new": "{reference} · vraag van {reporterName}",
+						"awaiting_customer": "{reference} · wacht op jouw akkoord sinds {@self.updated:relative}"
+					},
+					"statusField": "status",
+					"statusTones": {
+						"new": "neutral",
+						"open": "neutral",
+						"in_progress": "neutral",
+						"awaiting_customer": "warning"
+					},
+					"numbered": true,
+					"translations": {
+						"en": {
+							"subtitleTemplate": "{reference} · {handlerName} is on it · answer {agreement.dueAt:soon}",
+							"subtitleTemplates": {
+								"new": "{reference} · asked by {reporterName}",
+								"awaiting_customer": "{reference} · waiting for your approval since {@self.updated:relative}"
+							}
+						}
+					}
+				},
+				"where": {
+					"field": "status",
+					"in": [
+						"new",
+						"open",
+						"in_progress",
+						"awaiting_customer"
+					]
+				},
+				"headLink": {
+					"label": "Alle tickets",
+					"page": "organisationRequests"
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnMaintenance",
+					"props": {
+						"label": "Volgende update",
+						"app": "stackiq",
+						"collection": "clientMaintenance",
+						"display": "card",
+						"actions": [
+							{
+								"label": "Wat verandert er",
+								"labels": {
+									"en": "What changes"
+								},
+								"href": "/mijn/stackiq/clientEnvironments"
+							},
+							{
+								"label": "Verplaatsen",
+								"labels": {
+									"en": "Move"
+								},
+								"href": "/onderhoud-verplaatsen"
+							}
+						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnApps",
+					"props": {
+						"label": "Apps",
+						"app": "stackiq",
+						"collection": "clientEnvironments",
+						"appsField": "apps",
+						"display": "grid",
+						"link": {
+							"label": "Beheren",
+							"labels": {
+								"en": "Manage"
+							},
+							"href": "/mijn/stackiq/clientEnvironments"
+						},
+						"empty": {
+							"nl": "Je apps staan hier zodra je omgeving is ingericht.",
+							"en": "Your apps show here as soon as your environment is set up."
+						}
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnFacts",
+					"props": {
+						"label": "Contract en facturen",
+						"app": "pipelinq",
+						"collection": "clientContracts",
+						"link": {
+							"label": "Bekijken",
+							"labels": {
+								"en": "View"
+							},
+							"href": "/mijn/pipelinq/contracts"
+						},
+						"fields": [
+							{
+								"field": "title",
+								"label": "Pakket",
+								"labels": {
+									"en": "Package"
+								}
+							},
+							{
+								"field": "valuePerInterval",
+								"label": "Per maand",
+								"labels": {
+									"en": "Per month"
+								},
+								"render": "currency",
+								"suffix": "zonder btw",
+								"suffixes": {
+									"en": "excl. VAT"
+								}
+							},
+							{
+								"field": "invoiceDate",
+								"label": "Laatste factuur",
+								"labels": {
+									"en": "Latest invoice"
+								},
+								"render": "month",
+								"from": {
+									"app": "shillinq",
+									"collection": "salesInvoices"
+								},
+								"chip": "lifecycleState",
+								"chipTones": {
+									"paid": "success",
+									"issued": "warning",
+									"disputed": "warning",
+									"overdue": "error"
+								}
+							},
+							{
+								"field": "processingAgreementSignedOn",
+								"label": "Verwerkersovereenkomst",
+								"labels": {
+									"en": "Processing agreement"
+								},
+								"render": "shortDate",
+								"prefix": "getekend",
+								"prefixes": {
+									"en": "signed"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"type": "widget",
+				"place": "aside",
+				"widget": {
+					"widgetKey": "nlOwnPeople",
+					"props": {
+						"label": "Je aanspreekpunt",
+						"app": "pipelinq",
+						"collection": "clientOrganisation",
+						"field": "portalTeam",
+						"display": "line",
+						"sentence": "{name} is je aanspreekpunt",
+						"note": "Werkdagen 8 tot 18 uur. Storingen: dag en nacht via een ticket.",
+						"empty": "Je aanspreekpunt staat hier zodra we die voor je hebben gekozen."
+					}
+				}
+			}
+		],
+		"blockLayout": [
+			{
+				"type": "richText",
+				"collection": "",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"hidden": true
+			},
+			{
+				"type": "messages",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"display": "conversation",
+				"askOpen": true,
+				"oldestFirst": true,
+				"askLabel": "Je antwoord",
+				"askLabels": {
+					"en": "Your reply"
+				},
+				"askForm": {
+					"fields": {
+						"description": {
+							"placeholder": "Schrijf je antwoord.",
+							"placeholders": {
+								"en": "Write your reply."
+							},
+							"help": "Je antwoord gaat naar je behandelaar. Iedereen met de rol Beheerder leest mee.",
+							"helps": {
+								"en": "Your reply goes to your handler. Everyone with the Administrator role reads along."
+							}
+						}
+					}
+				},
+				"place": "main"
+			},
+			{
+				"type": "collection",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 1,
+				"label": "Je tickets",
+				"labels": {
+					"en": "Your tickets"
+				},
+				"tabs": {
+					"field": "status",
+					"items": [
+						{
+							"id": "open",
+							"label": "Open",
+							"labels": {
+								"en": "Open"
+							},
+							"in": [
+								"new",
+								"open",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						{
+							"id": "waiting",
+							"label": "Wacht op jou",
+							"labels": {
+								"en": "Waiting for you"
+							},
+							"in": [
+								"awaiting_customer"
+							],
+							"tone": "warning"
+						},
+						{
+							"id": "closed",
+							"label": "Gesloten",
+							"labels": {
+								"en": "Closed"
+							},
+							"in": [
+								"resolved",
+								"closed"
+							]
+						}
+					]
+				},
+				"search": {
+					"label": "Zoek een ticket",
+					"labels": {
+						"en": "Find a ticket"
+					},
+					"placeholder": "Zoek op nummer of onderwerp",
+					"placeholders": {
+						"en": "Search by number or subject"
+					}
+				},
+				"heading": false
+			},
+			{
+				"type": "action",
+				"collection": "",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 2,
+				"behindButton": true,
+				"label": "Nieuw ticket",
+				"labels": {
+					"en": "New ticket"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "what",
+							"title": "Wat wil je",
+							"titles": {
+								"en": "What you want"
+							},
+							"description": "Drie stappen. We nemen binnen twee werkdagen contact op met een plan en een datum.",
+							"descriptions": {
+								"en": "Three steps. We get in touch within two working days with a plan and a date."
+							},
+							"fields": [
+								"category"
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"titles": {
+								"en": "Details"
+							},
+							"fields": [
+								"title",
+								"description"
+							]
+						},
+						{
+							"id": "confirm",
+							"title": "Bevestig",
+							"titles": {
+								"en": "Confirm"
+							},
+							"review": true
+						}
+					],
+					"fields": {
+						"category": {
+							"label": "Wat vraag je aan?",
+							"labels": {
+								"en": "What are you asking for?"
+							},
+							"widget": "choices",
+							"otherLabel": "Iets anders",
+							"otherLabels": {
+								"en": "Something else"
+							},
+							"options": [
+								{
+									"value": "Sales",
+									"label": "Een app erbij",
+									"labels": {
+										"en": "An extra app"
+									},
+									"text": "In je huidige omgeving, met jouw gegevens en huisstijl.",
+									"texts": {
+										"en": "In your current environment, with your data and house style."
+									}
+								},
+								{
+									"value": "Technisch",
+									"label": "Een extra omgeving",
+									"labels": {
+										"en": "An extra environment"
+									},
+									"text": "Test of acceptatie, los van productie.",
+									"texts": {
+										"en": "Test or acceptance, apart from production."
+									}
+								},
+								{
+									"value": "Accountbeheer",
+									"label": "Meer ruimte",
+									"labels": {
+										"en": "More room"
+									},
+									"text": "Gebruikers, opslag of een hogere SLA.",
+									"texts": {
+										"en": "Users, storage or a higher SLA."
+									}
+								}
+							]
+						},
+						"title": {
+							"label": "Onderwerp",
+							"labels": {
+								"en": "Subject"
+							},
+							"placeholder": "Waar gaat het over?",
+							"placeholders": {
+								"en": "What is it about?"
+							}
+						},
+						"description": {
+							"label": "Waarvoor ga je het gebruiken?",
+							"labels": {
+								"en": "What will you use it for?"
+							},
+							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
+							"helps": {
+								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
+				}
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Details",
+				"labels": {
+					"en": "Details"
+				},
+				"fieldOrder": [
+					"reference",
+					"status",
+					"priority",
+					"category",
+					"occurredAt",
+					"handlerName",
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
+				],
+				"place": "aside",
+				"omit": [
+					"title",
+					"reporterName",
+					"firstResponseAt",
+					"description",
+					"customerMessage"
+				]
+			},
+			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"columns": [
+					"invoiceNumber",
+					{
+						"field": "invoiceDate",
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"render": "month",
+						"emphasis": "strong"
+					},
+					{
+						"field": "invoiceLines",
+						"label": "Omschrijving",
+						"labels": {
+							"en": "Description"
+						},
+						"itemField": "itemName"
+					},
+					{
+						"field": "netAmount",
+						"label": "Bedrag (zonder btw)",
+						"labels": {
+							"en": "Amount (excl. VAT)"
+						},
+						"render": "currency",
+						"emphasis": "strong"
+					},
+					{
+						"field": "lifecycleState",
+						"label": "Status",
+						"labels": {
+							"en": "Status"
+						},
+						"render": "badge"
+					},
+					{
+						"field": "id",
+						"label": "Documenten",
+						"labels": {
+							"en": "Documents"
+						},
+						"render": "open",
+						"word": "pdf · UBL",
+						"words": {
+							"en": "pdf · UBL"
+						}
+					}
+				],
+				"foot": {
+					"sentence": "{count} van {all} facturen in {year}",
+					"sentences": {
+						"en": "{count} of {all} invoices in {year}"
+					},
+					"sumField": "netAmount",
+					"sumLabel": "Totaal {year}",
+					"sumLabels": {
+						"en": "Total {year}"
+					},
+					"yearField": "invoiceDate"
+				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"hidden": true
+			}
+		],
+		"blockNotes": [
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Je contract",
+				"text": "Je pakket en wat het per maand kost.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "title",
+									"label": "Pakket",
+									"labels": {
+										"en": "Package"
+									}
+								},
+								{
+									"field": "lineItems",
+									"itemLabel": "description",
+									"itemCount": "quantity",
+									"itemAmount": "unitValue"
+								},
+								{
+									"field": "valuePerInterval",
+									"label": "Per maand",
+									"labels": {
+										"en": "Per month"
+									},
+									"render": "currency",
+									"suffix": "zonder btw",
+									"suffixes": {
+										"en": "excl. VAT"
+									}
+								},
+								{
+									"field": "billingInterval",
+									"label": "Looptijd",
+									"labels": {
+										"en": "Term"
+									},
+									"valueLabels": {
+										"monthly": "per maand, opzegbaar per maand",
+										"quarterly": "per kwartaal",
+										"annual": "per jaar"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"monthly": "monthly, cancel any month",
+											"quarterly": "per quarter",
+											"annual": "per year"
+										}
+									}
+								},
+								{
+									"field": "startDate",
+									"label": "Sinds",
+									"labels": {
+										"en": "Since"
+									},
+									"render": "date"
+								},
+								{
+									"field": "purchaseOrderNumber",
+									"label": "Inkoopnummer",
+									"labels": {
+										"en": "Purchase order"
+									}
+								},
+								{
+									"field": "hostingLocation",
+									"label": "Data",
+									"labels": {
+										"en": "Data"
+									},
+									"from": {
+										"app": "stackiq",
+										"collection": "clientEnvironments"
+									},
+									"valueLabels": {
+										"NL": "Nederland",
+										"DE": "Duitsland",
+										"EU": "Europese Unie"
+									},
+									"valueLabelsByLanguage": {
+										"en": {
+											"NL": "the Netherlands",
+											"DE": "Germany",
+											"EU": "European Union"
+										}
+									}
+								}
+							]
+						}
+					}
+				],
+				"link": {
+					"label": "Contract en afspraken",
+					"route": "/mijn/pipelinq/contracts"
+				},
+				"translations": {
+					"en": {
+						"title": "Your contract",
+						"text": "Your package and what it costs per month.",
+						"label": "Contract and agreements"
+					}
+				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Factuuradres",
+				"text": "Hier sturen we je facturen heen.",
+				"tone": "tint",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie",
+									"labels": {
+										"en": "Organisation"
+									}
+								},
+								{
+									"field": "address",
+									"label": "Adres",
+									"labels": {
+										"en": "Address"
+									}
+								},
+								{
+									"field": "email",
+									"label": "E-mail",
+									"labels": {
+										"en": "Email"
+									}
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Billing address",
+						"text": "This is where we send your invoices."
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "foot",
+				"title": "Storingen en onderhoud",
+				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHealth",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentChecks",
+							"summaryOnly": true
+						}
+					},
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientMaintenance"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Outages and maintenance",
+						"text": "Earlier outages and all maintenance are on [your environment](/mijn/stackiq/clientEnvironments)."
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "foot",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "foot",
+				"title": "Zelf oplossen",
+				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
+				"translations": {
+					"en": {
+						"title": "Fix it yourself",
+						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Toegangsgegevens",
+				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"link": {
+					"label": "Bekijk je toegangsgegevens",
+					"route": "/mijn/keepiq/credentialHandovers"
+				},
+				"translations": {
+					"en": {
+						"title": "Access details",
+						"text": "You only get keys and passwords here, never by mail or chat.",
+						"label": "View your access details"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "rows",
+				"title": "Back-ups",
+				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"link": {
+					"label": "Een bestand of map terugzetten",
+					"route": "/terugzetten"
+				},
+				"translations": {
+					"en": {
+						"title": "Back-ups",
+						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
+						"label": "Restore a file or folder"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"display": "rows",
+				"title": "Zo werkt het",
+				"text": "Eén keer bekijken | Je toont een gegeven één keer en zet het in je eigen wachtwoordkluis. Daarna is het hier weg.\nWat het platform ziet | Wanneer je het bekeken of bevestigd hebt. Niet waar je het opslaat, niet wie het daarna gebruikt.\nKwijt of twijfel | Vraag rotatie aan. Je krijgt een nieuw gegeven, het oude stopt. Bij misbruik binnen 4 kantooruren.",
+				"translations": {
+					"en": {
+						"title": "How it works",
+						"text": "View once | You show a value once and put it in your own password vault. After that it is gone from here.\nWhat the platform sees | When you viewed or confirmed it. Not where you keep it, not who uses it afterwards.\nLost or in doubt | Ask for a rotation. You get a new value and the old one stops. In case of misuse within 4 office hours."
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"title": "Wie mag bekijken",
+				"text": "Beheerders van je omgeving.\nWie het eerst opent, ziet het. De ander ziet dan wie en wanneer.\n[Rollen wijzig je onder Gebruikers en groepen](/gebruikers-en-groepen)",
+				"translations": {
+					"en": {
+						"title": "Who may view",
+						"text": "The administrators of your environment.\nWhoever opens it first sees it. The other sees who and when.\n[Change roles under Users and groups](/gebruikers-en-groepen)"
+					}
+				}
+			},
+			{
+				"app": "keepiq",
+				"collection": "credentialHandovers",
+				"type": "collection",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Je beheerdersaccount is van jou",
+				"text": "Je maakte het zelf aan bij de start van de omgeving. Het platform heeft dat wachtwoord nooit gehad en kan het niet zien. Kwijt? Herstel het via platform.commonground.nu.",
+				"translations": {
+					"en": {
+						"title": "Your administrator account is yours",
+						"text": "You created it yourself when the environment started. The platform never had that password and cannot see it. Lost it? Recover it through platform.commonground.nu."
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"hint": false,
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Sluiten",
+						"translations": {
+							"en": {
+								"label": "Close"
+							}
+						},
+						"secondary": true
+					},
+					{
+						"action": "approveRequest",
+						"label": "Akkoord geven",
+						"translations": {
+							"en": {
+								"label": "Approve"
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+					}
+				}
+			},
+			{
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"eyebrow": "Omgeving en apps",
+				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"buttons": [
+					{
+						"href": "https://{testHost}",
+						"label": "Open de testomgeving",
+						"secondary": true,
+						"translations": {
+							"en": {
+								"label": "Open the test environment"
+							}
+						}
+					},
+					{
+						"href": "https://{host}",
+						"label": "Open de werkplek",
+						"translations": {
+							"en": {
+								"label": "Open the workplace"
+							}
+						}
+					}
+				],
+				"valueLabels": {
+					"hostingLocation": {
+						"NL": "Nederland",
+						"DE": "Duitsland",
+						"EU": "Europese Unie"
+					}
+				},
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}",
+						"valueLabels": {
+							"hostingLocation": {
+								"NL": "the Netherlands",
+								"DE": "Germany",
+								"EU": "European Union"
+							}
+						}
+					}
+				}
+			}
+		],
+		"greetingLine": "DAWO van {organisationName}",
+		"greetingLines": {
+			"en": "DAWO of {organisationName}"
+		},
+		"greetingActions": [
+			{
+				"label": "Gebruiker uitnodigen",
+				"labels": {
+					"en": "Invite a user"
+				},
+				"route": "/gebruikers-en-groepen"
+			},
+			{
+				"label": "Ticket aanmaken",
+				"labels": {
+					"en": "Create a ticket"
+				},
+				"route": "/mijn/pipelinq/organisationRequests",
+				"primary": true
+			}
+		]
+	},
+	"forms": [],
+	"menus": [
+		{
+			"locale": "nl",
+			"title": "Hoofdmenu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "Wat je krijgt",
+					"link": "https://commonground.nu/wat-je-krijgt"
+				},
+				{
+					"order": 2,
+					"name": "De apps",
+					"link": "https://commonground.nu/apps"
+				},
+				{
+					"order": 3,
+					"name": "Pakketten",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 4,
+					"name": "Hoe het werkt",
+					"link": "https://commonground.nu/hoe-het-werkt"
+				},
+				{
+					"order": 5,
+					"name": "Vertrouwen",
+					"link": "https://commonground.nu/vertrouwen"
+				}
+			]
+		},
+		{
+			"locale": "nl",
+			"title": "Snel naar",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Omgeving bestellen",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 2,
+					"name": "Facturen",
+					"link": "/mijn/shillinq/salesInvoices"
+				},
+				{
+					"order": 3,
+					"name": "De apps van DAWO",
+					"link": "https://commonground.nu/apps"
+				}
+			]
+		},
+		{
+			"locale": "nl",
+			"title": "Over deze website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "https://www.conduction.nl/privacy/"
+				},
+				{
+					"order": 3,
+					"name": "Open source",
+					"link": "https://github.com/ConductionNL"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Main menu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "What you get",
+					"link": "https://commonground.nu/wat-je-krijgt"
+				},
+				{
+					"order": 2,
+					"name": "The apps",
+					"link": "https://commonground.nu/apps"
+				},
+				{
+					"order": 3,
+					"name": "Packages",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 4,
+					"name": "How it works",
+					"link": "https://commonground.nu/hoe-het-werkt"
+				},
+				{
+					"order": 5,
+					"name": "Trust",
+					"link": "https://commonground.nu/vertrouwen"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Go to",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Order an environment",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 2,
+					"name": "Invoices",
+					"link": "/mijn/shillinq/salesInvoices"
+				},
+				{
+					"order": 3,
+					"name": "The apps of DAWO",
+					"link": "https://commonground.nu/apps"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "About this website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Accessibility",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "https://www.conduction.nl/privacy/"
+				},
+				{
+					"order": 3,
+					"name": "Open source",
+					"link": "https://github.com/ConductionNL"
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"route": "/",
+			"title": "Mijn commonground.nu",
+			"summary": "Het portaal van je DAWO-omgeving: je gebruikers, je apps, je updates, je tickets en je contract op één plek.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "split"
+					}
+				],
+				"widgets": [
+					{
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 7,
+						"gridHeight": 4,
+						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
+							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
+							"items": [
+								"Zie in één oogopslag of alles werkt.",
+								"Nodig collega's uit en beheer groepen.",
+								"Zet apps aan, volg updates, open een ticket."
+							],
+							"badge": "powered by Conduction"
+						}
+					},
+					{
+						"id": "mcg-start-05-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 0,
+						"gridWidth": 5,
+						"gridHeight": 4,
+						"props": {
+							"eyebrow": "platform.commonground.nu",
+							"heading": "Inloggen",
+							"display": "card",
+							"tone": "outline",
+							"intro": "Je logt in met je e-mailadres en het wachtwoord van je account.",
+							"buttonLabel": "Inloggen",
+							"note": "Je account is beveiligd met een tweede stap. Nog geen omgeving?",
+							"noteLink": {
+								"label": "Vraag er een aan",
+								"href": "https://commonground.nu/aanvragen"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/",
+			"title": "Mijn commonground.nu",
+			"summary": "The portal of your DAWO environment: your users, your apps, your updates, your tickets and your contract in one place.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "split"
+					}
+				],
+				"widgets": [
+					{
+						"id": "mcg-start-01-panel",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 7,
+						"gridHeight": 4,
+						"props": {
+							"tone": "inverse",
+							"heading": "Mijn commonground.nu",
+							"headingLevel": 1,
+							"logo": true,
+							"itemMark": "emblem",
+							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
+							"items": [
+								"See at a glance whether everything works.",
+								"Invite colleagues and manage groups.",
+								"Turn apps on, follow updates, open a ticket."
+							],
+							"badge": "powered by Conduction"
+						}
+					},
+					{
+						"id": "mcg-start-05-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 0,
+						"gridWidth": 5,
+						"gridHeight": 4,
+						"props": {
+							"eyebrow": "platform.commonground.nu",
+							"heading": "Log in",
+							"display": "card",
+							"tone": "outline",
+							"intro": "You log in with your e-mail address and your account's password.",
+							"buttonLabel": "Log in",
+							"note": "Your account is protected by a second step. No environment yet?",
+							"noteLink": {
+								"label": "Ask for one",
+								"href": "https://commonground.nu/aanvragen"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/gebruikers-en-groepen",
+			"title": "Gebruikers en groepen",
+			"summary": "Gebruikers, groepen en licenties van je werkplek.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-users-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Gebruikers en groepen",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-users-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hier zie en beheer je straks de gebruikers, groepen en licenties van je werkplek. Dat kan nog niet vanuit dit portaal: het portaal kan je werkplek nog niet lezen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-users-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wil je iemand uitnodigen, een licentie intrekken of een groep wijzigen? Maak een ticket. Het platformteam regelt het en laat je weten wanneer het klaar is."
+						}
+					},
+					{
+						"id": "cg-users-04",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Maak een ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Een gebruiker komt uit Entra ID",
+							"text": "Naam, e-mail en afdeling wijzig je in Entra ID. De licentie, de rol in DAWO en de opslaglimiet regelt het platformteam voor je, met een ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Iemand uitnodigen zonder Entra-account",
+							"text": "Een gast van een andere organisatie krijgt een eigen inlog met een tweede stap, en alleen wat je deelt.",
+							"buttons": [
+								{
+									"label": "Gast uitnodigen",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/gebruikers-en-groepen",
+			"title": "Users and groups",
+			"summary": "Users, groups and licences of your workplace.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-users-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Users and groups",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-users-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This is where you will see and manage the users, groups and licences of your workplace. You cannot do that from this portal yet: the portal cannot read your workplace yet.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-users-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Want to invite someone, revoke a licence or change a group? Open a ticket. The platform team takes care of it and tells you when it is done."
+						}
+					},
+					{
+						"id": "cg-users-04",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Open a ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "A user comes from Entra ID",
+							"text": "You change name, e-mail and department in Entra ID. The platform team sets the licence, the role in DAWO and the storage limit for you, through a ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Invite someone without an Entra account",
+							"text": "A guest from another organisation gets their own sign-in with a second step, and only what you share.",
+							"buttons": [
+								{
+									"label": "Invite a guest",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bestellen",
+			"title": "Bestellen of uitbreiden",
+			"summary": "Meer opslag, meer licenties, een app of een tweede omgeving.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-order-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pas je omgeving aan",
+							"level": 1,
+							"eyebrow": "Bestellen of uitbreiden"
+						}
+					},
+					{
+						"id": "cg-order-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Meer licenties, meer opslag, een app of een tweede omgeving. Zet hier wat je wilt. Je aanvraag wordt een ticket en het platformteam stuurt je een voorstel. We zetten de wijziging pas door als je akkoord geeft.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "Wat wil je?",
+									"state": "current",
+									"text": "Zet in je aanvraag wat je wilt."
+								},
+								{
+									"label": "Controleren",
+									"state": "upcoming",
+									"text": "Je krijgt een voorstel in je ticket."
+								},
+								{
+									"label": "Bevestigd",
+									"state": "upcoming",
+									"text": "Na je akkoord zetten we het door."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
+						}
+					},
+					{
+						"id": "cg-order-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je aanpassen aan je omgeving?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Bestelling: "
+							},
+							"wording": {
+								"signIn": "Log in om iets te bestellen.",
+								"missing": "Je kunt nu niets bestellen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. Je krijgt een voorstel in dat ticket.",
+								"questions": "Naar je tickets"
+							}
+						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "Wat kun je aanvragen?",
+							"items": [
+								{
+									"text": "Meer licenties"
+								},
+								{
+									"text": "Meer opslag"
+								},
+								{
+									"text": "Een app of optie erbij"
+								},
+								{
+									"text": "Een tweede omgeving, met een eigen adres en eigen gebruikers"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Liever eerst een offerte?",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt, dan krijg je hem binnen een werkdag.",
+							"buttons": [
+								{
+									"label": "Naar je tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bestellen",
+			"title": "Order or extend",
+			"summary": "More storage, more licences, an app or a second environment.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-order-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Change your environment",
+							"level": 1,
+							"eyebrow": "Order or extend"
+						}
+					},
+					{
+						"id": "cg-order-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "More licences, more storage, an app or a second environment. Tell us what you want here. Your request becomes a ticket and the platform team sends you a proposal. We only make the change once you agree.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-order-07",
+						"widgetKey": "nlSteps",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "bars",
+							"steps": [
+								{
+									"label": "What do you want?",
+									"state": "current",
+									"text": "Say what you want in your request."
+								},
+								{
+									"label": "Check",
+									"state": "upcoming",
+									"text": "You get a proposal in your ticket."
+								},
+								{
+									"label": "Confirmed",
+									"state": "upcoming",
+									"text": "Once you agree, we make the change."
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Say in your request what you want, from when, and your purchase order number if you have one."
+						}
+					},
+					{
+						"id": "cg-order-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to change in your environment?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Order: "
+							},
+							"wording": {
+								"signIn": "Log in to order.",
+								"missing": "You cannot order from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is a ticket now. You get a proposal in that ticket.",
+								"questions": "Go to your tickets"
+							}
+						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "What can you request?",
+							"items": [
+								{
+									"text": "More licences"
+								},
+								{
+									"text": "More storage"
+								},
+								{
+									"text": "An extra app or option"
+								},
+								{
+									"text": "A second environment, with its own address and its own users"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Rather have a quote first?",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote, and you get it within one working day.",
+							"buttons": [
+								{
+									"label": "To your tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/terugzetten",
+			"title": "Een bestand of map terugzetten",
+			"summary": "Vraag een terugzetting uit een back-up aan. Je aanvraag wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-restore-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een bestand of map terugzetten",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-restore-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kwijt of per ongeluk overschreven? Vraag hier aan dat we een bestand of map terugzetten uit een back-up. Je aanvraag wordt een ticket voor je organisatie.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-restore-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zet in je aanvraag welk bestand of welke map het is, waar die stond en uit welke back-up je hem terug wilt, bijvoorbeeld die van vannacht. Wij zetten niets terug zonder dat je het in het ticket bevestigt."
+						}
+					},
+					{
+						"id": "cg-restore-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je terugzetten?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Terugzetten: "
+							},
+							"wording": {
+								"signIn": "Log in om een terugzetting aan te vragen.",
+								"missing": "Je kunt nu geen terugzetting aanvragen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. We melden in dat ticket wanneer het terug staat.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/terugzetten",
+			"title": "Restore a file or folder",
+			"summary": "Ask for a restore from a back-up. Your request becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-restore-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Restore a file or folder",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-restore-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Lost or overwritten by mistake? Ask here for a file or folder to be restored from a back-up. Your request becomes a ticket for your organisation.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-restore-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Put in your request which file or folder it is, where it was and from which back-up you want it back, for example last night's. We restore nothing until you confirm it in the ticket."
+						}
+					},
+					{
+						"id": "cg-restore-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want restored?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Restore: "
+							},
+							"wording": {
+								"signIn": "Log in to ask for a restore.",
+								"missing": "You cannot ask for a restore from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is a ticket now. We tell you in that ticket when it is back.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/onderhoud-verplaatsen",
+			"title": "Onderhoud verplaatsen",
+			"summary": "Vraag aan om gepland onderhoud te verplaatsen. Je aanvraag wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-move-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Onderhoud verplaatsen",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-move-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Komt het geplande onderhoud slecht uit? Vraag hier aan om het te verplaatsen. Je aanvraag wordt een ticket voor je organisatie.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-move-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zet in je aanvraag om welk onderhoud het gaat, bijvoorbeeld de update naar Nextcloud 33.0.2 op zaterdag 20 december, en waarom het niet uitkomt. Het onderhoud houdt zijn datum tot wij die in overleg aanpassen."
+						}
+					},
+					{
+						"id": "cg-move-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Welk onderhoud wil je verplaatsen?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Onderhoud verplaatsen: "
+							},
+							"wording": {
+								"signIn": "Log in om onderhoud te laten verplaatsen.",
+								"missing": "Je kunt nu geen verplaatsing aanvragen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. We spreken in dat ticket een nieuwe datum met je af.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/onderhoud-verplaatsen",
+			"title": "Move planned maintenance",
+			"summary": "Ask for planned maintenance to be moved. Your request becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-move-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Move planned maintenance",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-move-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Does the planned maintenance come at a bad time? Ask here for it to be moved. Your request becomes a ticket for your organisation.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-move-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Put in your request which maintenance it is, for example the update to Nextcloud 33.0.2 on Saturday 20 December, and why the moment does not suit you. The maintenance keeps its date until we agree a new one with you."
+						}
+					},
+					{
+						"id": "cg-move-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Which maintenance do you want moved?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Technisch"
+							},
+							"initial": {
+								"title": "Move maintenance: "
+							},
+							"wording": {
+								"signIn": "Log in to ask for maintenance to be moved.",
+								"missing": "You cannot ask for a move from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is a ticket now. We agree a new date with you in that ticket.",
+								"questions": "Go to your tickets"
+							}
+						}
+					}
+				]
+			}
+		}
+	],
+	"news": [],
+	"glossary": []
+}

@@ -57,7 +57,7 @@ test('only the board\'s sortable column sorts, and no column filters in its head
 	assert.ok(notices.content.columns.every((c) => c.filterable === false))
 })
 
-test('the header names the domain, theme and pages, and offers the website and a new notice', () => {
+test('the header names the domain, theme and pages, and offers the website, a design reload and a new notice', () => {
 	assert.match(portal.headerMeta, /\{count:pages\}/)
 	assert.deepEqual(portal.headerMetaCounts.pages.filter, { portal: '@object.slug' })
 	assert.deepEqual(portal.quickActions, ['view-website'])
@@ -66,7 +66,7 @@ test('the header names the domain, theme and pages, and offers the website and a
 		assert.deepEqual(portal.primaryActionByStage[stage].tabs, ['portal-notices'])
 	}
 	const ids = portal.headerActions.map((a) => a.id)
-	assert.deepEqual(ids, ['view-website', 'new-notice'])
+	assert.deepEqual(ids, ['view-website', 'reload-design', 'new-notice'])
 })
 
 test('every new label reads in Dutch', () => {

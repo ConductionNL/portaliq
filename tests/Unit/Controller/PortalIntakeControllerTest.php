@@ -296,6 +296,7 @@ class PortalIntakeControllerTest extends TestCase {
 		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('sign_in_required', $response->getData()['error']);
 
 	}//end testAFormRequiringDigidAcceptsNothingFromAnAnonymousVisitor()
 

@@ -65,7 +65,7 @@ test('the site hands the portal list to the menu in every place', () => {
 	assert.match(app, /residentMenuSource\(\) \{[^}]*leaveOut: this\.site\?\.residentMenu\?\.leaveOut,/)
 	// Beside the content, in the menu block, in the header bar (residentMenu.inHeader),
 	// and where the header bar marks the current item on a record page (#3876).
-	assert.equal(app.split('residentMenuGroups(this.nav, this.residentMenuSource)').length - 1, 4)
+	assert.equal(app.split(/residentMenuGroups\(\s*this\.nav,\s*this\.residentMenuSource,?\s*\)/).length - 1, 4)
 })
 
 test('Zuiddrecht leaves out the contributed pages its MyMenu board does not draw', () => {

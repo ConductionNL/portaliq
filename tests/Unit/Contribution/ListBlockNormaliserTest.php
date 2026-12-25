@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BoardKeys::class)]
 #[UsesClass(CollectionProjection::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\DocumentsBlockExtras::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\DocumentsBlockKeys::class)]
 class ListBlockNormaliserTest extends TestCase {
 
 	/**

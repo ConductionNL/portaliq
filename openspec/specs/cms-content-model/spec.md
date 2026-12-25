@@ -53,6 +53,7 @@ levels SHALL be rejected.
 - **GIVEN** a menu item whose sub-item declares its own sub-items
 - **WHEN** it is written
 - **THEN** the write is rejected
+- @e2e exclude covered by CmsContentModelTest::testThreeLevelNestingIsRejected (phpunit)
 
 ### Requirement: A page body MUST be a widget grid or markdown
 
@@ -72,12 +73,14 @@ restated. A `markdown` body SHALL hold markdown source as text.
 - **GIVEN** a page with a `markdown` body
 - **WHEN** it is read back
 - **THEN** the markdown source is returned byte-identical to what was written
+- @e2e exclude covered by CmsReaderTest::testAMarkdownPageIsReturnedAsSource (phpunit)
 
 #### Scenario: An unknown body type is rejected
 
 - **GIVEN** a page whose body declares `type: "html"`
 - **WHEN** it is written
 - **THEN** the write is rejected naming the accepted values
+- @e2e exclude covered by CmsContentModelTest::testAnUnknownBodyTypeIsRejected (phpunit)
 
 ### Requirement: The register MUST declare a glossary term
 
@@ -110,15 +113,18 @@ number of objects it changed, and SHALL NOT run as part of app installation.
 - **THEN** it reports the count of objects assigned a website
 - **AND** a run that assigns none is distinguishable from a run that did not
   execute
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testContentWithoutAPortalTakesTheOnlyPortalAndTheCountIsReported and BackfillCmsPortalReferenceTest::testASecondRunWritesNothingAndSaysSo (phpunit)
 
 #### Scenario: Re-running the repair changes nothing
 
 - **GIVEN** the repair step has completed
 - **WHEN** it runs again
 - **THEN** it reports zero objects changed and modifies nothing
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testASecondRunWritesNothingAndSaysSo (phpunit)
 
 #### Scenario: No content object is left unscoped
 
 - **GIVEN** the repair step has completed
 - **WHEN** the `cms` register is queried for objects with no website
 - **THEN** the result is empty
+- @e2e exclude covered by BackfillCmsPortalReferenceTest::testAfterTheRunNoContentObjectIsLeftWithoutAPortal (phpunit)

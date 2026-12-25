@@ -673,15 +673,27 @@ export default {
 		 */
 		stepTotal(column) {
 			if (this.mode === 'end') {
-				return n('portaliq', '{visits} visit, {count} began here', '{visits} visits, {count} began here', column.sessions, {
+				return n(
+					'portaliq',
+					'{visits} visit, {count} began here',
+					'{visits} visits, {count} began here',
+					column.sessions,
+					{
+						visits: column.sessions,
+						count: column.dropOffs,
+					},
+				)
+			}
+			return n(
+				'portaliq',
+				'{visits} visit, {count} ended here',
+				'{visits} visits, {count} ended here',
+				column.sessions,
+				{
 					visits: column.sessions,
 					count: column.dropOffs,
-				})
-			}
-			return n('portaliq', '{visits} visit, {count} ended here', '{visits} visits, {count} ended here', column.sessions, {
-				visits: column.sessions,
-				count: column.dropOffs,
-			})
+				},
+			)
 		},
 
 		/**
@@ -755,11 +767,17 @@ export default {
 		bandTitle(link) {
 			const from = this.result.columns[link.step].nodes[link.source]
 			const to = this.result.columns[link.step + 1].nodes[link.target]
-			return n('portaliq', '{from} to {to}: {visits} visit', '{from} to {to}: {visits} visits', link.sessions, {
-				from: this.pageName(from),
-				to: this.pageName(to),
-				visits: link.sessions,
-			})
+			return n(
+				'portaliq',
+				'{from} to {to}: {visits} visit',
+				'{from} to {to}: {visits} visits',
+				link.sessions,
+				{
+					from: this.pageName(from),
+					to: this.pageName(to),
+					visits: link.sessions,
+				},
+			)
 		},
 	},
 }

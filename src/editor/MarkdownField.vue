@@ -8,11 +8,13 @@
   block stores (`props.markdown`) and what every existing page holds. The
   textarea keeps `data-testid="designer-field-markdown"`: the film recorder
   types into it.
+
+  It draws no label of its own: the form that places it labels the textarea
+  through `id` (FieldListForm: the field's label and "(required)"). A second
+  label pointing at the same id made the accessible name read "Text Text".
 -->
 <template>
 	<div class="markdown-field">
-		<label :for="id">{{ t('portaliq', 'Text') }}</label>
-
 		<div
 			ref="toolbar"
 			class="markdown-field__toolbar"
@@ -75,6 +77,7 @@
 		<textarea
 			:id="id"
 			ref="textarea"
+			:aria-labelledby="`${id}-label`"
 			class="markdown-field__input"
 			rows="8"
 			data-testid="designer-field-markdown"
@@ -120,7 +123,7 @@ export default {
 			default: '',
 		},
 
-		/** The textarea's id, which the label points at. */
+		/** The textarea's id, which the caller's label points at. */
 		id: {
 			type: String,
 			required: true,

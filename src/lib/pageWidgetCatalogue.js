@@ -221,17 +221,9 @@ function introspectable(key) {
  * @return {string} One of `text`, `string`, `number`, `boolean`, `json`.
  */
 function kindFor(name, definition) {
-	const type = definition?.type
-	if (type === Boolean) {
-		return 'boolean'
-	}
-
-	if (type === Number) {
-		return 'number'
-	}
-
-	if (type === Array || type === Object) {
-		return 'json'
+	const typed = kindOfType(definition?.type)
+	if (typed !== null) {
+		return typed
 	}
 
 	// A long-form string gets a textarea. Judged by name because Vue's prop
@@ -242,6 +234,20 @@ function kindFor(name, definition) {
 	}
 
 	return 'string'
+}
+
+/**
+ * @param {Function|undefined} type A Vue prop type.
+ * @return {string|null} The editor kind a Boolean, Number, Array or Object prop takes, else null.
+ */
+function kindOfType(type) {
+	if (type === Boolean) {
+		return 'boolean'
+	}
+	if (type === Number) {
+		return 'number'
+	}
+	return type === Array || type === Object ? 'json' : null
 }
 
 /**
@@ -319,25 +325,32 @@ export function fieldsFor(key) {
 	// first: it reads what a component ACCEPTS, which is not the same question
 	// as what an author should be asked, and that is why new widgets answer it
 	// themselves.
-	if (siteWidgetMetas[key]) {
-		return siteWidgetMetas[key].fields
+	if (siteWidgetMetas[key] || FIELD_OVERRIDES[key]) {
+		return siteWidgetMetas[key]
+			? siteWidgetMetas[key].fields
+			: FIELD_OVERRIDES[key]
 	}
 
-	if (FIELD_OVERRIDES[key]) {
-		return FIELD_OVERRIDES[key]
-	}
+	return introspectedFields(key)
+}
 
-	const component = introspectable(key)
-	if (!component || !component.props) {
+/**
+ * The fields an author is asked for, read from a component's props.
+ *
+ * @param {string} key The widget key.
+ * @return {Array<{name: string, kind: string, label: string}>} The fields.
+ */
+function introspectedFields(key) {
+	const props = introspectable(key)?.props
+	if (!props) {
 		// An app widget, or a key this build does not know. It is still
 		// placeable — the geometry is the page's, not the widget's — and its
 		// configuration is edited as JSON rather than not at all.
 		return []
 	}
-
 	const hidden = HOST_SUPPLIED[key] || []
 
-	return Object.keys(component.props)
+	return Object.keys(props)
 		.filter(
 			(name) =>
 				!hidden.includes(name)
@@ -346,8 +359,7 @@ export function fieldsFor(key) {
 		)
 		.map((name) => ({
 			name,
-			kind:
-				KIND_OVERRIDES[key]?.[name] || kindFor(name, component.props[name]),
+			kind: KIND_OVERRIDES[key]?.[name] || kindFor(name, props[name]),
 			label: humanise(name),
 		}))
 }

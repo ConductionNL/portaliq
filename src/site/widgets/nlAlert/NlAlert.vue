@@ -14,7 +14,10 @@
 		class="utrecht-alert nl-alert"
 		:class="[
 			`utrecht-alert--${safeKind}`,
-			{ 'nl-alert--row': button && !heading && button.look !== 'link', 'nl-alert--marked': mark },
+			{
+				'nl-alert--row': button && !heading && button.look !== 'link',
+				'nl-alert--marked': mark,
+			},
 		]"
 		:role="urgent ? 'alert' : 'status'"
 		:aria-live="urgent ? 'assertive' : 'polite'"

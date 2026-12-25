@@ -45,6 +45,7 @@ A case the person may read because of a mandate SHALL show that mandate's label.
 - **GIVEN** a business user acting under the mandate "Bakkerij Jansen BV"
 - **WHEN** they open "My cases"
 - **THEN** each of the company's cases shows "Bakkerij Jansen BV"
+- @e2e exclude covered by tests/my-cases-acting-for.spec.mjs 'site: a mandated case carries its label, a group too large is refused, and the case screen reads under the mandate' (node)
 
 ### Requirement: You choose whom you act for (REQ-CMC-004)
 
@@ -91,12 +92,12 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - WHEN the resident opens "Mijn zaken"
 - THEN the row shows "Ontvangen"
 - AND the row still carries the raw `status`
-- @e2e exclude pinned by `PortalCaseListReaderTest::testEachRowCarriesTheStatusWordsTheCollectionNames` and `tests/my-cases-page.spec.mjs`
 
 #### Scenario: A label field the rows never carry is dropped
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`
 - WHEN the manifest is normalised
 - THEN the collection has no `statusLabelField`
+- @e2e exclude covered by PortalManifestNormaliserTest::testAStatusLabelFieldIsKeptOnlyWhenItNamesAProjectedField (phpunit)
 
 ### Requirement: A case on "My cases" shows its status in words, never a code
 
@@ -111,6 +112,7 @@ Each case on the site's "My cases" page MUST show its status as the status's pub
 - GIVEN a case whose only status value is a uuid
 - WHEN the row renders
 - THEN it shows no status
+- @e2e exclude covered by tests/my-cases-page.spec.mjs 'a case status reads as its public label, never as a uuid' (node)
 
 ### Requirement: My cases MUST name each case's type (REQ-SMO-030)
 
@@ -134,8 +136,10 @@ Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a 
 - WHEN she opens Mijn zaken
 - THEN "Wissel naar" offers "Uzelf, Linda de Vries", "Henk de Vries" and "Iedereen voor wie u zaken regelt"
 - AND choosing "Henk de Vries" lists Henk's cases
+- @e2e exclude covered by tests/my-cases-parties.spec.mjs 'the choices are the resident by name, each party, and everyone' (node)
 
 #### Scenario: Everyone lists every case once
+@e2e exclude Node: tests/my-cases-parties.spec.mjs
 - GIVEN Linda chooses "Iedereen voor wie u zaken regelt"
 - WHEN the list is read
 - THEN her own cases and Henk's stand in one list, each case once
@@ -176,6 +180,7 @@ Mijn zaken SHALL open on "Iedereen voor wie u zaken regelt" unless the page is f
 - **WHEN** she opens Mijn zaken
 - **THEN** "Wissel naar" shows "Iedereen voor wie u zaken regelt" and the bar reads "U ziet nu de zaken van iedereen voor wie u zaken regelt." (board huisstijl/NamensBalk; for herself it reads "U regelt nu uw eigen zaken.")
 - **AND** the list holds her own cases and Henk's, each once
+- @e2e exclude covered by tests/mijn-lists.spec.mjs 'Linda acts for her father: one bar with "Wissel naar" inside it' (node)
 
 ### Requirement: The case page shows the open tasks of that case (REQ-CPT-001)
 
@@ -185,6 +190,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 - **WHEN** a resident opens case 2026-0082, which has one open task "Stuur een kopie van uw ID-bewijs" due 18 October and a legal decision date of 1 November
 - **THEN** the banner reads "Wij hebben nog stukken van u nodig. Stuur ze voor 18 oktober, dan nemen wij uiterlijk 1 november een besluit."
 - **AND** the task links to its task page
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: one open task shows the banner with a link to the task; another case's task shows none' (node)
 
 #### Scenario: A task of another case stays away
 - **WHEN** the resident opens case 2026-0082 while her only open task belongs to case 2026-0061
@@ -201,6 +207,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 #### Scenario: Both dates are set
 - **WHEN** a case has `plannedDecisionDate` 20 October and `legalDecisionDate` 1 November
 - **THEN** Gegevens shows "Verwacht besluit: 20 oktober 2026" and "Uiterlijk klaar op: 1 november 2026"
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'site: Gegevens shows both dates, or only the one that is set' (node)
 
 #### Scenario: Only the legal date is set
 - **WHEN** a case has only `legalDecisionDate`
@@ -214,6 +221,7 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 - **WHEN** a case sits in status "In behandeling" and its case type maps that status to `{label: "Stuur de ontbrekende stukken", kind: "task", target: "aanvullen"}` with an open task of that type
 - **THEN** the current step shows "Stuur de ontbrekende stukken", which opens that task
 - **AND** the next step reads "Volgende stap: besluit" in grey
+- @e2e exclude covered by tests/case-page-next-step.spec.mjs 'the button follows the case type: a task that is open, a page, an action that is offered' (node)
 
 #### Scenario: The task is already done
 - **WHEN** the mapped task type has no open task on the case
@@ -227,8 +235,10 @@ An eHerkenning session that carries its company's KVK number SHALL also list, fr
 - **GIVEN** two employees of KVK 12345678, and a case the first filed with `portalParty` "kvk:12345678"
 - **WHEN** the second signs in with eHerkenning for that company and opens Mijn zaken
 - **THEN** the case is on the list
+- @e2e exclude covered by PortalCaseListReaderTest::testACompanySessionListsTheCasesFiledForItsCompany (phpunit)
 
 #### Scenario: A resident reads no company's cases
 - **GIVEN** a resident signed in with DigiD
 - **WHEN** they open Mijn zaken
 - **THEN** no collection is read by party
+- @e2e exclude covered by PortalCaseListReaderTest::testNoOtherSessionReadsByTheParty (phpunit)

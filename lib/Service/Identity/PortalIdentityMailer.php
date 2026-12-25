@@ -34,9 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use DateTime;
 use DateTimeInterface;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailSite;
@@ -46,7 +44,6 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
-use OCP\Mail\IMessage;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -108,6 +105,13 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 			'heading' => 'You are invited',
 			'intro' => 'Open the link and sign in. After that you see what %1$s shares with you.',
 			'button' => 'Open the portal',
+		],
+		self::TEMPLATE_PASSWORD_SETUP => [
+			'absolute' => true,
+			'subject' => 'Your account for the portal of %1$s',
+			'heading' => 'Set your password',
+			'intro' => 'An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.',
+			'button' => 'Set your password',
 		],
 		self::TEMPLATE_CONTACT_INVITATION => [
 			'fragment' => 'contact-invitation',
@@ -203,6 +207,13 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	];
 
 	/**
+	 * The app whose translations the mails are written in.
+	 *
+	 * @var string
+	 */
+	private const APP_ID = 'portaliq';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IMailer $mailer Sends the mail.
@@ -254,12 +265,30 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 		$portal = ($portal ?? $this->site->portal(organisation: $organisation));
 		$name   = $this->site->name(portal: $portal, organisation: $organisation);
 		$link   = $this->linkFor(keys: $keys, portalSlug: trim((string)($portal['slug'] ?? '')), organisation: $organisation);
-		$link  .= '#' . $keys['fragment'] . '=' . rawurlencode($secret);
+		$link   = ($this->wholeLink(keys: $keys, secret: $secret) ?? $link.'#'.$keys['fragment'].'='.rawurlencode($secret));
 
 		$run    = new IdentityMailRun(template: $template, keys: $keys, email: $email, portal: $portal, name: $name, link: $link, details: $details);
 
 		return $this->deliver(run: $run);
 	}//end send()
+
+	/**
+	 * The secret itself when the template's secret is a whole link
+	 * (Nextcloud's set-password link), else null: the button then opens the
+	 * portal's address with the secret in its fragment.
+	 *
+	 * @param array<string, mixed> $keys   The template's keys.
+	 * @param string               $secret The secret, or the whole link.
+	 *
+	 * @return string|null
+	 */
+	private function wholeLink(array $keys, string $secret): ?string {
+		if (($keys['absolute'] ?? false) === true) {
+			return $secret;
+		}
+
+		return null;
+	}//end wholeLink()
 
 	/**
 	 * Write and send one identity mail, and log how it went.
@@ -270,8 +299,8 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	 */
 	private function deliver(IdentityMailRun $run): bool {
 		try {
-			$l10n   = $this->l10nFactory->get(AppIdentity::APP_ID, $this->site->language(portal: $run->portal));
-			$failed = $this->mailer->send($this->messageTo(email: $run->email, mail: $this->composeMail(run: $run, l10n: $l10n)));
+			$l10n   = $this->l10nFactory->get(self::APP_ID, $this->site->language(portal: $run->portal));
+			$failed = $this->sendTo(email: $run->email, mail: $this->composeMail(run: $run, l10n: $l10n));
 		} catch (Throwable $failure) {
 			// The exception's own message is left out on purpose: a transport
 			// error may quote the recipient or the body back.
@@ -333,20 +362,20 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	}//end composeMail()
 
 	/**
-	 * One message to one address, carrying the written mail.
+	 * Send one message to one address, carrying the written mail.
 	 *
 	 * @param string         $email The recipient.
 	 * @param IEMailTemplate $mail  The written mail.
 	 *
-	 * @return IMessage
+	 * @return array<int, string> The recipients the mail server refused.
 	 */
-	private function messageTo(string $email, IEMailTemplate $mail): IMessage {
+	private function sendTo(string $email, IEMailTemplate $mail): array {
 		$message = $this->mailer->createMessage();
 		$message->setTo([$email]);
 		$message->useTemplate($mail);
 
-		return $message;
-	}//end messageTo()
+		return $this->mailer->send($message);
+	}//end sendTo()
 
 	/**
 	 * The lines that say who invited the reader and what they wrote.
@@ -532,7 +561,7 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 		$name   = $this->site->name(portal: $notice->portal, organisation: $notice->organisation);
 
 		try {
-			$failed = $this->mailer->send($this->messageTo(email: $notice->email, mail: $this->noticeMail(notice: $notice, name: $name)));
+			$failed = $this->sendTo(email: $notice->email, mail: $this->noticeMail(notice: $notice, name: $name));
 		} catch (Throwable $failure) {
 			$this->logger->warning('Portaliq: identity mail not sent', ['template' => $notice->template, 'exception' => get_class($failure)]);
 			return false;
@@ -551,12 +580,8 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	 */
 	private function noticeMail(IdentityNotice $notice, string $name): IEMailTemplate {
 		$keys = self::NOTICES[$notice->template];
-		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->site->language(portal: $notice->portal));
-		// IL10N::l() reads only a mutable \DateTime; a DateTimeImmutable would
-		// be cast to an integer and read as 1 January 1970.
-		$when = new DateTime('@' . $notice->moment->getTimestamp());
-		$when->setTimezone($notice->moment->getTimezone());
-		$day = (string)$l10n->l($keys['moment'], $when, ['width' => 'long']);
+		$l10n = $this->l10nFactory->get(self::APP_ID, $this->site->language(portal: $notice->portal));
+		$day = (string)$l10n->l($keys['moment'], $notice->mutableMoment(), ['width' => 'long']);
 
 		$mail = $this->mailer->createEMailTemplate('portaliq.identity.' . $notice->template, []);
 		$mail->setSubject($l10n->t($keys['subject'], [$name]));

@@ -52,6 +52,13 @@ interface NotificationChannelsInterface {
 	public const CHANNEL_PUSH = 'push';
 
 	/**
+	 * The kind news counts as: off until the resident switches it on.
+	 *
+	 * @var string
+	 */
+	public const KIND_NEWS = 'news';
+
+	/**
 	 * The record a change rule is about, from the job argument, or [].
 	 *
 	 * @param array<string, mixed> $argument The job argument.

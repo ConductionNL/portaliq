@@ -45,6 +45,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Contribution\SensitiveActionKeys;
+use OCA\Portaliq\Contribution\PortalHiddenFields;
+use OCA\Portaliq\Service\AppStoreLines;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
@@ -239,6 +242,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param AccountExportInterface|null $accountExport Packs everything the resident's screens read as one zip
 	 *                                                   behind a mailed one-time link. Absent answers 404.
 	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
+	 * @param AppStoreLines|null          $appStoreLines Marks installed apps against the app store (client-environment-status).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -284,6 +288,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?MandatedFiling $mandatedFiling = null,
 		private readonly ?AccountExportInterface $accountExport = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
+		private readonly ?AppStoreLines $appStoreLines = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -435,6 +440,7 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
 		$aggregate = $this->withPageGrids(aggregate: $aggregate);
+		$aggregate = $this->hiddenFields()->aggregate(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
 		$aggregate['unreadCount'] = $this->inboxReader->unreadCount(subject: $subject, aggregate: $aggregate);
 		// Announce the "Mijn taken" surface (portal-task-delivery) for
@@ -861,6 +867,161 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['object' => $updated]);
 	}//end markUnread()
+
+	/**
+	 * Archive ONE inbox message (board conduction/PtMessages "Archiveer"), with
+	 * the guards of markRead(): an inbox the subject may read, its trust level,
+	 * and a write that is the LITERAL `[<archived field> => true]` on the
+	 * subject's own row. Only a collection that names its archive field in
+	 * `messageFields.archived` can archive; any other answers 409 and writes
+	 * nothing. Another resident's message, or none, is the same 404. The
+	 * register and schema come from the route, as for markRead().
+	 *
+	 * @param string $id The message id (never trusted; ownership re-checked server-side).
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function archiveMessage(string $id): JSONResponse {
+		return $this->setArchived(id: $id, archived: true);
+	}//end archiveMessage()
+
+	/**
+	 * Take ONE inbox message out of the archive again, with the same guards
+	 * as archiveMessage(); the write is the LITERAL `[<archived field> => false]`.
+	 *
+	 * @param string $id The message id (never trusted; ownership re-checked server-side).
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function unarchiveMessage(string $id): JSONResponse {
+		return $this->setArchived(id: $id, archived: false);
+	}//end unarchiveMessage()
+
+	/**
+	 * Write the archive flag of ONE of the subject's own inbox messages.
+	 *
+	 * @param string $id       The message id.
+	 * @param bool   $archived The value to write.
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function setArchived(string $id, bool $archived): JSONResponse {
+		$subject = $this->subject();
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$target = $this->routedMessage(id: $id);
+		$match  = $this->archivableInbox(subject: $subject, target: $target);
+		if ($match instanceof JSONResponse) {
+			return $match;
+		}
+
+		$target['data'] = [$match['archiveField'] => $archived];
+		return $this->writeOwnMessage(owner: ['subject' => $subject, 'inbox' => $match], target: $target);
+	}//end setArchived()
+
+	/**
+	 * The message a route names: its register and schema from the route,
+	 * its id as given.
+	 *
+	 * @param string $id The message id.
+	 *
+	 * @return array{register: string, schema: string, id: string}
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function routedMessage(string $id): array {
+		return [
+			'register' => (string)$this->request->getParam('register', ''),
+			'schema'   => (string)$this->request->getParam('schema', ''),
+			'id'       => $id,
+		];
+	}//end routedMessage()
+
+	/**
+	 * The inbox collection the subject may archive a message in, with its
+	 * archive field under `archiveField`; 403 when the subject may not read it
+	 * or its trust level is not met, 409 when it names no archive field.
+	 *
+	 * @param array<string, mixed>  $subject The resolved subject.
+	 * @param array<string, string> $target  The message: register, schema and id.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function archivableInbox(array $subject, array $target): array|JSONResponse {
+		$match = $this->trustedInboxCollection(subject: $subject, register: $target['register'], schema: $target['schema']);
+		if ($match instanceof JSONResponse) {
+			return $match;
+		}
+
+		$field = ($match['collection']['messageFields']['archived'] ?? null);
+		if (is_string($field) === false || $field === '') {
+			return new JSONResponse(['error' => 'archive_not_supported'], Http::STATUS_CONFLICT);
+		}
+
+		$match['archiveField'] = $field;
+		return $match;
+	}//end archivableInbox()
+
+	/**
+	 * Write a literal payload on ONE of the subject's own inbox messages,
+	 * scoped on the inbox's scope field; another resident's message, or
+	 * none, is the same 404.
+	 *
+	 * @param array<string, mixed> $owner  The subject and its matched inbox.
+	 * @param array<string, mixed> $target The message (register, schema, id) and the `data` to write.
+	 *
+	 * @return JSONResponse The updated message, or 404 / 422 / 500.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function writeOwnMessage(array $owner, array $target): JSONResponse {
+		$scopeValue = $this->inboxScopeValue(subject: $owner['subject'], inbox: $owner['inbox']);
+		if ($scopeValue === null || $scopeValue === '') {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$write = [
+			...$target,
+			'scopeField'   => (string)($owner['inbox']['collection']['scopeField'] ?? 'subjectRef'),
+			'subjectRef'   => $scopeValue,
+			'organisation' => (string)($owner['subject']['organisation'] ?? ''),
+			'context'      => 'archiveMessage',
+		];
+		return $this->objectResponse(updated: $this->writeScoped(...$write));
+	}//end writeOwnMessage()
+
+	/**
+	 * A scoped write's answer: the refusal as it is, else the updated object.
+	 *
+	 * @param array<string, mixed>|JSONResponse $updated What writeScoped() returned.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	private function objectResponse(array|JSONResponse $updated): JSONResponse {
+		if ($updated instanceof JSONResponse) {
+			return $updated;
+		}
+
+		return new JSONResponse(['object' => $updated]);
+	}//end objectResponse()
 
 	/**
 	 * The inbox collection the subject may mark messages read in, or the 403
@@ -1419,6 +1580,7 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$objects = $this->screenRows(subject: $subject, match: $match, register: $target['register'], schema: $target['schema']);
+		$objects = ($this->appStoreLines?->enrich(collection: $match['collection'], rows: $objects) ?? $objects);
 
 		return new JSONResponse(['register' => $target['register'], 'schema' => $target['schema'], 'objects' => $objects]);
 	}//end collectionRows()
@@ -1470,12 +1632,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
 	 */
 	private function screenRows(array $subject, array $match, string $register, string $schema): array {
-		return $this->collectionRowsReader()->rows(
+		$rows = $this->collectionRowsReader()->rows(
 			request: $this->request,
 			subject: $subject,
 			match: $match,
 			target: ['register' => $register, 'schema' => $schema]
 		);
+
+		// A field the serving portal hides never leaves the server, in the list or its PDF.
+		return $this->hiddenFields()->rows(app: (string)$match['app'], collection: $match['collection'], rows: $rows);
 	}//end screenRows()
 
 	/**
@@ -1588,6 +1753,24 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end object()
 
 	/**
+	 * The fields the serving portal leaves out of contributed collections
+	 * (client-environment-status: mijn.commonground.nu names no hosting party).
+	 *
+	 * @return PortalHiddenFields
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	private function hiddenFields(): PortalHiddenFields {
+		if ($this->portals === null) {
+			return new PortalHiddenFields();
+		}
+
+		$slug = $this->requestedPortal->slug(request: $this->request);
+
+		return PortalHiddenFields::fromPortal(portal: $this->portals->resolve(request: $this->request, portalSlug: $slug));
+	}//end hiddenFields()
+
+	/**
 	 * The answer for one owned object: its files when the collection opts in,
 	 * and the user names the screen shows.
 	 *
@@ -1602,7 +1785,7 @@ class ContributionController extends Controller implements PortalProtected {
 		// listing itself never widens which ROWS are visible, only what a row
 		// the subject already owns additionally shows.
 		if (($collection['filesDownload'] ?? false) === true) {
-			$object['_files'] = $this->fileReader->listFiles(register: $target['register'], schema: $target['schema'], id: $target['id']);
+			$object['_files'] = $this->filesOf(collection: $collection, target: $target);
 		}
 
 		$object = $this->userNames->row(row: $object, collection: $collection);
@@ -1652,7 +1835,9 @@ class ContributionController extends Controller implements PortalProtected {
 			return null;
 		}
 
-		return $this->columnsFor(subject: $subject)->row(row: $object, collection: $collection);
+		$row = $this->columnsFor(subject: $subject)->row(row: $object, collection: $collection);
+
+		return $this->hiddenFields()->rows(app: (string)$match['app'], collection: $collection, rows: [$row])[0];
 	}//end screenRow()
 
 	/**
@@ -1953,8 +2138,54 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		// A collection that serves only the files shared with the subject
+		// streams nothing else, with the same 404 as a file that is not there.
+		$sharedIds = [];
+		if (($match['collection']['filesShared'] ?? false) === true) {
+			$sharedIds = array_map('strval', array_column($this->filesOf(collection: $match['collection'], target: $target), 'id'));
+		}
+
+		if (($match['collection']['filesShared'] ?? false) === true && in_array($fileId, $sharedIds, true) === false) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
 		return $this->streamOwnedFile(subject: $subject, target: $target, fileId: $fileId);
 	}//end downloadFile()
+
+	/**
+	 * The files a subject sees on an object already proven theirs: every file
+	 * in its folder, or, for a collection that declares `filesShared`, only
+	 * the ones shared with the subject: what they uploaded themselves
+	 * (TAG_FROM_APPLICANT) and what the organisation released. An internal
+	 * file a handler keeps on the same object is never listed.
+	 *
+	 * @param array<string, mixed>                                $collection The collection.
+	 * @param array{register: string, schema: string, id: string} $target     The owned object.
+	 *
+	 * @return array<int, array<string, mixed>> The files' safe metadata.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-collection-may-list-and-serve-only-the-files-shared-with-the-subject
+	 */
+	private function filesOf(array $collection, array $target): array {
+		if (($collection['filesShared'] ?? false) !== true) {
+			return $this->fileReader->listFiles(register: $target['register'], schema: $target['schema'], id: $target['id']);
+		}
+
+		[$register, $schema, $objectId] = [$target['register'], $target['schema'], $target['id']];
+		$files = array_merge(
+			$this->fileReader->listTaggedFiles(register: $register, schema: $schema, id: $objectId, tag: PortalFileWriterInterface::TAG_FROM_APPLICANT),
+			$this->fileReader->listReleasedFiles(register: $register, schema: $schema, id: $objectId)
+		);
+
+		$shared = [];
+		foreach ($files as $file) {
+			$shared[(string)($file['id'] ?? '')] ??= $file;
+		}
+
+		unset($shared['']);
+
+		return array_values($shared);
+	}//end filesOf()
 
 	/**
 	 * Stream a file of an object already proven the subject's, and audit the
@@ -1996,7 +2227,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function downloadableCollection(array $subject, string $register, string $schema): array|JSONResponse {
 		$collectionId = (string)$this->request->getParam('collection', '');
-		$match = ($this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId) ?? $this->ownMessageFiles(register: $register, schema: $schema, collectionId: $collectionId));
+		$match = (
+			$this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId)
+			?? $this->ownMessageFiles(register: $register, schema: $schema, collectionId: $collectionId)
+		);
 		if ($match === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -2417,7 +2651,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function liveDraftOf(array $action, string $subjectRef): array|null {
 		try {
-			$draft = $this->drafts->find(action: $action, subjectRef: $subjectRef);
+			$draft = $this->drafts->existing(action: $action, subjectRef: $subjectRef);
 		} catch (\Throwable) {
 			// The draft could not be looked up: the answers are written as a new object, as before.
 			$draft = null;
@@ -3373,7 +3607,14 @@ class ContributionController extends Controller implements PortalProtected {
 			$this->discardForwardedDraft(subject: $subject, action: $action);
 		}
 
-		return new JSONResponse($decoded, $status);
+		$answer = new JSONResponse($decoded, $status);
+		if (SensitiveActionKeys::isSensitive(action: $action) === true) {
+			// A value shown once is kept by no cache on the way (keepiq portal-handover).
+			$answer->addHeader('Cache-Control', 'no-store, max-age=0');
+			$answer->addHeader('Pragma', 'no-cache');
+		}
+
+		return $answer;
 	}//end forwardAndAnswer()
 
 	/**

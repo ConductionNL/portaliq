@@ -56,12 +56,140 @@
 			</button>
 		</form>
 
-		<template v-if="session">
+		<!-- One box for the signed-in controls: on a wide screen it adds
+		     nothing (display: contents), on a phone it keeps the bell, the
+		     help and the person on the logo row (board conduction/PtHeader). -->
+		<div v-if="session" class="pq-header-tools__session">
+			<!-- The bell and help buttons the portal declares in headerTools
+			     (boards conduction/PtHeader, commonground/PtHeader). -->
 			<a
-				v-if="accountLink"
+				v-for="action in actions"
+				:key="action.kind"
+				class="pq-header-tools__action"
+				:class="'pq-header-tools__action--' + action.kind"
+				:href="hrefFor(action.route)"
+				:aria-label="action.label"
+				data-testid="site-header-action"
+				:data-kind="action.kind"
+				@click.prevent="$emit('navigate', action.route)">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path
+						:d="action.kind === 'help' ? HELP : BELL"
+						fill="currentColor" />
+				</svg>
+				<span
+					v-if="action.count"
+					class="pq-header-tools__count"
+					aria-hidden="true"
+					>{{ action.count }}</span
+				>
+			</a>
+			<div
+				v-if="accountMenu"
+				class="pq-header-tools__account-menu"
+				data-testid="site-account-menu"
+				@keydown.esc="accountMenuOpen = false">
+				<button
+					type="button"
+					class="pq-header-tools__chip"
+					aria-haspopup="menu"
+					:aria-expanded="String(accountMenuOpen)"
+					aria-controls="pq-account-menu"
+					data-testid="site-own-area"
+					@click="accountMenuOpen = !accountMenuOpen">
+					<span
+						v-if="person"
+						class="pq-header-tools__initials"
+						aria-hidden="true"
+						>{{ person.initials }}</span
+					>
+					<span class="pq-header-tools__who">
+						<span
+							class="pq-header-tools__name"
+							data-testid="site-auth-subject"
+							>{{ person ? person.name : signedInLabel }}</span
+						>
+						<span
+							v-if="person && person.subline"
+							class="pq-header-tools__subline"
+							data-testid="site-auth-subline"
+							>{{ person.subline }}</span
+						>
+					</span>
+					<!-- The menu wording follows the visible name, so the
+					accessible name starts with what is on screen (WCAG 2.5.3). -->
+					<span
+						v-if="person"
+						class="pq-header-tools__hint"
+						data-testid="site-own-area-hint"
+						>,
+						{{ accountMenuLabel.replace('{name}', person.name) }}</span
+					>
+					<svg
+						class="pq-header-tools__chevron"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false">
+						<path :d="CHEVRON" fill="currentColor" />
+					</svg>
+				</button>
+				<ul
+					v-show="accountMenuOpen"
+					id="pq-account-menu"
+					class="pq-header-tools__menu-list"
+					role="menu">
+					<!-- The portal's own entries (headerTools.menuItems), such
+					     as "Je gegevens" (board commonground/PtHeader). -->
+					<li
+						v-for="item in menuItems"
+						:key="item.route"
+						role="none"
+						data-testid="site-account-menu-item">
+						<a
+							role="menuitem"
+							:href="hrefFor(item.route)"
+							@click.prevent="openMenuItem(item.route)"
+							>{{ item.label }}</a
+						>
+					</li>
+					<!-- The other languages, when the portal lists them here
+					     instead of in the header (headerTools.languagesInMenu). -->
+					<li
+						v-for="link in languageLinks"
+						:key="'lang-' + link.locale"
+						role="none"
+						data-testid="site-account-menu-language">
+						<a
+							role="menuitem"
+							:href="link.href"
+							:hreflang="link.locale"
+							:lang="link.locale"
+							>{{ link.label }}</a
+						>
+					</li>
+					<li v-if="accountLink" role="none">
+						<a
+							role="menuitem"
+							:href="accountLink.href"
+							@click.prevent="openAccountLink"
+							>{{ accountLink.label }}</a
+						>
+					</li>
+					<li role="none">
+						<button
+							type="button"
+							role="menuitem"
+							data-testid="site-signout"
+							@click="signOut">
+							{{ signOutLabel }}
+						</button>
+					</li>
+				</ul>
+			</div>
+			<a
+				v-else-if="accountLink"
 				class="pq-header-tools__chip"
 				:href="accountLink.href"
-				:aria-label="pillLabel || null"
 				data-testid="site-own-area"
 				@click.prevent="$emit('navigate', accountLink.route)">
 				<span
@@ -97,22 +225,38 @@
 						{{ person.subline }}
 					</span>
 				</span>
+				<span
+					v-if="pillLabel"
+					class="pq-header-tools__hint"
+					data-testid="site-own-area-hint"
+					>, {{ pillLabel }}</span
+				>
 			</a>
 			<button
+				v-if="!accountMenu"
 				type="button"
 				class="pq-header-tools__signout"
 				data-testid="site-signout"
 				@click="$emit('signout')">
 				{{ signOutLabel }}
 			</button>
-		</template>
+		</div>
 		<a
 			v-else-if="accountLabel"
-			class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action pq-header-tools__account"
+			class="utrecht-button-link utrecht-button-link--html-a pq-header-tools__account"
+			:class="
+				signIn
+					? 'pq-header-tools__sign-in'
+					: 'utrecht-button-link--primary-action'
+			"
 			:href="accountHref"
 			data-testid="site-account-button"
 			@click.prevent="$emit('navigate', accountRoute)">
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<svg
+				v-if="!signIn"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false">
 				<path
 					:d="PERSON"
 					fill="none"
@@ -120,7 +264,11 @@
 					stroke-width="2.4"
 					stroke-linecap="round" />
 			</svg>
-			{{ accountLabel }}
+			<!-- A portal that names a sign-in word (headerTools.signIn) draws
+			     the way in as a plain link with that word, so the masthead's one
+			     action stays the only filled button (board commonground/PtHeader:
+			     "Inloggen"). -->
+			{{ signIn || accountLabel }}
 		</a>
 
 		<button
@@ -172,6 +320,8 @@ export default {
 		accountLabel: { type: String, default: '' },
 		/** The own area's route and address. */
 		accountRoute: { type: String, default: '/mijn' },
+		/** The signed-out way in as a plain link with this word; empty draws the account button with accountLabel. */
+		signIn: { type: String, default: '' },
 		accountHref: { type: String, default: '' },
 		/** The visitor's portal session, or null. */
 		session: { type: Object, default: null },
@@ -186,6 +336,18 @@ export default {
 		hasMenu: { type: Boolean, default: false },
 		menuOpen: { type: Boolean, default: false },
 		menuLabel: { type: String, default: 'Menu' },
+		/** `[{kind, route, label, count}]` from headerToolsOf(): the bell and help buttons. */
+		actions: { type: Array, default: () => [] },
+		/** Whether the chip opens a menu holding the own area and signing out. */
+		accountMenu: { type: Boolean, default: false },
+		/** `[{route, label}]` from headerToolsOf(): the menu's own entries before the own area. */
+		menuItems: { type: Array, default: () => [] },
+		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
+		languageLinks: { type: Array, default: () => [] },
+		/** The chip's accessible name when it opens the menu; {name} is the person. */
+		accountMenuLabel: { type: String, default: 'Menu of {name}' },
+		/** A route's address, for the action links. */
+		hrefFor: { type: Function, default: (route) => '#' + route },
 	},
 
 	emits: ['search', 'navigate', 'signout', 'toggleMenu'],
@@ -195,6 +357,11 @@ export default {
 			term: '',
 			suggestListId: 'pq-header-suggest',
 			suggestState: { expanded: false, activeId: '' },
+			accountMenuOpen: false,
+			// Filled, as boards conduction/PtHeader and commonground/PtHeader draw them.
+			BELL: 'M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z',
+			HELP: 'M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z',
+			CHEVRON: 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
 			// Outlined, as the Zuiddrecht Kop and MobileHome boards draw them: a
 			// magnifier, a person and three bars, stroked in the text colour.
 			SEARCH: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
@@ -220,6 +387,39 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close the account menu and follow its account link.
+		 *
+		 * @return {void}
+		 */
+		openAccountLink() {
+			this.accountMenuOpen = false
+			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/**
+		 * Close the account menu and open one of its entries.
+		 *
+		 * @param {string} route The entry's route.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+		 */
+		openMenuItem(route) {
+			this.accountMenuOpen = false
+			this.$emit('navigate', route)
+		},
+
+		/**
+		 * Close the account menu and sign out.
+		 *
+		 * @return {void}
+		 */
+		signOut() {
+			this.accountMenuOpen = false
+			this.$emit('signout')
+		},
+
 		/**
 		 * The search input's keys go to the suggestion list first.
 		 *

@@ -54,24 +54,11 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private const SCHEMA = 'portalFormBinding';
 
 	/**
-	 * The register the published form leaf lives in, unless the binding names
-	 * another one.
+	 * Finds the published form a binding resolves to.
+	 *
+	 * @var PortalFormLookup
 	 */
-	private const DEFAULT_FORM_REGISTER = 'buildiq';
-
-	/**
-	 * The schema the published form leaf lives in, unless the binding names
-	 * another one.
-	 */
-	private const DEFAULT_FORM_SCHEMA = 'registrationForm';
-
-	/**
-	 * The property of a published form that names the case type it serves:
-	 * buildiq's `registrationForm` calls it `typeValue` (beside `typeProperty`).
-	 * Asking for `caseType`, a property that schema does not declare, found no
-	 * form at all (found live, 25 Nov 2026).
-	 */
-	private const FORM_TYPE_FIELD = 'typeValue';
+	private ?PortalFormLookup $forms = null;
 
 	/**
 	 * Reads the fields of a published form.
@@ -79,13 +66,6 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @var PortalFormFields
 	 */
 	private readonly PortalFormFields $fields;
-
-	/**
-	 * Reads and prices a product's variants from the portal's catalogue.
-	 *
-	 * @var ProductVariants|null
-	 */
-	private ?ProductVariants $variants = null;
 
 	/**
 	 * Constructor.
@@ -114,8 +94,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	) {
 		// A productVariant field reads its product's variants from the
 		// portal's catalogue through the same reader (REQ-DIF-006).
-		$this->variants = new ProductVariants(reader: $reader);
-		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->variants);
+		$this->forms    = new PortalFormLookup(reader: $reader);
+		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->forms->variants());
 	}//end __construct()
 
 	/**
@@ -348,7 +328,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	public function render(array $binding): array {
-		$settings = $this->renderSettings(binding: $binding);
+		$settings = (new FormRenderSettings())->settings(binding: $binding);
 
 		if ($this->caseTypes?->hidesBinding(binding: $binding) === true) {
 			// The portal does not show this case type, so its form does not
@@ -362,97 +342,6 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 
 		return $this->hostedRender(binding: $binding, settings: $settings);
 	}//end render()
-
-	/**
-	 * The intake settings a binding declares, as render() carries them.
-	 *
-	 * @param array<string, mixed> $binding The binding.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-	 */
-	private function renderSettings(array $binding): array {
-		return [
-			'addressLookup' => (($binding['addressLookup'] ?? false) === true),
-			// A form in parts shows them as a task list beside it (board frankendesk/PtForm).
-			'progress' => $this->progressOf(binding: $binding),
-			// The first part's number on the numbered line: 0 when the form opens with "Voordat u begint" (board rijkshuisstijl/PtForm).
-			'progressFrom' => $this->progressFromOf(binding: $binding),
-			// Cards beside the form, each step's own button words, and whether "Hulp nodig?" shows at the title.
-			'aside' => $this->listOrNull(value: ($binding['aside'] ?? null)),
-			'stepButtons' => $this->arrayOrNull(value: ($binding['stepButtons'] ?? null)),
-			'helpLink' => (($binding['helpLink'] ?? true) !== false),
-			'prefillFromEarlierCases' => (($binding['prefillFromEarlierCases'] ?? false) === true),
-			'challenge' => (($binding['challenge'] ?? false) === true),
-			// The form shows "Voor medewerkers" (resident-identity-in-forms T06).
-			'staffMayFill' => (($binding['staffMayFill'] ?? false) === true),
-			'confirmationText' => (string)($binding['confirmationText'] ?? ''),
-			// The introduction, the statements asked, the confirmation page and
-			// mail (form-statements-intro-and-confirmation-mail). Carried as the
-			// binding declares them; the controller adds the portal's wording.
-			'intro' => $this->shownIntro(intro: ($binding['intro'] ?? null)),
-			'statementsDeclared' => $this->arrayOrNull(value: ($binding['statements'] ?? null)),
-			'confirmation' => $this->arrayOrNull(value: ($binding['confirmation'] ?? null)),
-			'confirmationMail' => ((($binding['confirmationMail']['enabled'] ?? false)) === true),
-			// "Save and continue later" when the binding names its journey
-			// (intake-conditional-questions-and-drafts REQ-ICQ-005); never the reference itself.
-			'savesDrafts' => (trim((string)($binding['journeyRef'] ?? '')) !== ''),
-		];
-	}//end renderSettings()
-
-	/**
-	 * How a form in parts shows its progress: `tasks` when the binding asks for it, else `steps`.
-	 *
-	 * @param array<string, mixed> $binding The binding.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
-	 */
-	private function progressOf(array $binding): string {
-		$progress = ($binding['progress'] ?? '');
-		if ($progress === 'tasks' || $progress === 'line') {
-			return $progress;
-		}
-
-		return 'steps';
-	}//end progressOf()
-
-	/**
-	 * The first part's number on the numbered line: 0 when the binding says so, else 1.
-	 *
-	 * @param array<string, mixed> $binding The binding.
-	 *
-	 * @return int 0 or 1.
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
-	 */
-	private function progressFromOf(array $binding): int {
-		if (($binding['progressFrom'] ?? 1) === 0) {
-			return 0;
-		}
-
-		return 1;
-	}//end progressFromOf()
-
-	/**
-	 * A list as declared, or null when the value is no non-empty list.
-	 *
-	 * @param mixed $value The declared value.
-	 *
-	 * @return array<int, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
-	 */
-	private function listOrNull(mixed $value): ?array {
-		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
-			return null;
-		}
-
-		return $value;
-	}//end listOrNull()
 
 	/**
 	 * The render of a binding whose form lives elsewhere.
@@ -679,13 +568,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	public function publishedForm(array $binding): ?array {
-		$typeId = (string)($binding['typeId'] ?? '');
-		$audience = (string)($binding['audience'] ?? '');
-		if ($typeId === '' || $audience === '') {
-			return null;
-		}
-
-		return $this->matchingForm(binding: $binding, typeId: $typeId, audience: $audience);
+		return $this->forms?->publishedForm(binding: $binding);
 	}//end publishedForm()
 
 	/**
@@ -700,125 +583,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function getVariantFee(array $binding, array $object): array {
-		if ($this->variants === null) {
-			return ['applies' => false, 'fee' => null];
-		}
-
-		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
+		return ($this->forms?->variantFee(binding: $binding, object: $object) ?? ['applies' => false, 'fee' => null]);
 	}//end getVariantFee()
-
-	/**
-	 * The published form of a case type and audience that answers the binding.
-	 *
-	 * @param array<string, mixed> $binding  The binding being resolved.
-	 * @param string               $typeId   The case type the binding names.
-	 * @param string               $audience The audience the binding names.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function matchingForm(array $binding, string $typeId, string $audience): array|null {
-		$rows = $this->formRows(binding: $binding, typeId: $typeId, audience: $audience);
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true && $this->formAnswersTheBinding(row: $row, binding: $binding, typeId: $typeId, audience: $audience) === true) {
-				return $row;
-			}
-		}
-
-		return null;
-	}//end matchingForm()
-
-	/**
-	 * The form rows of a case type and audience, from the binding's form store.
-	 *
-	 * @param array<string, mixed> $binding  The binding being resolved.
-	 * @param string               $typeId   The case type the binding names.
-	 * @param string               $audience The audience the binding names.
-	 *
-	 * @return array<int, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function formRows(array $binding, string $typeId, string $audience): array {
-		return $this->reader->readCollection(
-			register: (string)($binding['formRegister'] ?? self::DEFAULT_FORM_REGISTER),
-			schema: (string)($binding['formSchema'] ?? self::DEFAULT_FORM_SCHEMA),
-			scopeField: self::FORM_TYPE_FIELD,
-			subjectRef: $typeId,
-			organisation: '',
-			limit: 20,
-			filter: ['audience' => $audience]
-		);
-	}//end formRows()
-
-	/**
-	 * Whether one form row is the published form this binding asked for.
-	 *
-	 * The reader's filter narrows; this re-checks the answer, because
-	 * rendering the WRONG audience's form would hand a citizen a supplier's
-	 * questions.
-	 *
-	 * @param array<string, mixed> $row One row the reader returned.
-	 * @param array<string, mixed> $binding The binding being resolved.
-	 * @param string $typeId The case type the binding names.
-	 * @param string $audience The audience the binding names.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function formAnswersTheBinding(array $row, array $binding, string $typeId, string $audience): bool {
-		// Buildiq's typeValue, or caseType on a row written before it.
-		$formType = (string)($row[self::FORM_TYPE_FIELD] ?? $row['caseType'] ?? '');
-		if ($formType !== $typeId || ($row['audience'] ?? '') !== $audience) {
-			return false;
-		}
-
-		if ((string)($row['status'] ?? 'published') !== 'published') {
-			return false;
-		}
-
-		$name = (string)($binding['formName'] ?? '');
-
-		return ($name === '' || (string)($row['name'] ?? '') === $name);
-	}//end formAnswersTheBinding()
-
-	/**
-	 * The introduction the form opens with, or null when it opens at step 1:
-	 * an `intro` an administrator switched off (`enabled` false) is kept on
-	 * the binding but not shown. Absent `enabled` reads as on.
-	 *
-	 * @param mixed $intro The binding's `intro`.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t06
-	 */
-	private function shownIntro(mixed $intro): ?array {
-		$intro = $this->arrayOrNull(value: $intro);
-		if ($intro === null || ($intro['enabled'] ?? true) === false) {
-			return null;
-		}
-
-		return $intro;
-	}//end shownIntro()
-
-	/**
-	 * A value when it is an array, otherwise null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function arrayOrNull(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end arrayOrNull()
 
 	/**
 	 * The host a URL names, for the card the visitor reads before leaving.

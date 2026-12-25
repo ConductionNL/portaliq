@@ -68,13 +68,65 @@ export default {
 	border-block-end: 1px solid var(--utrecht-color-grey-90, #e6e6e6);
 }
 
+/* Rows: a set may draw the facts as its boards do (record-rows-tokens, board
+   conduction/PtTicket "Details": a 120px label column, rows 10 apart with 12
+   between label and value, no rule, the label 11px mono in capitals with
+   0.88px between letters, the value 14px of weight 500). Without the tokens
+   the rows keep the look above. */
+.pq-description-list:not(.pq-description-list--pairs) {
+	.pq-description-list__item {
+		grid-template-columns:
+			minmax(
+				var(--nldesign-website-record-rows-key-min-width, 8rem),
+				var(--nldesign-website-record-rows-key-max-width, 1fr)
+			)
+			minmax(0, 2fr);
+		gap: var(
+			--nldesign-website-record-rows-gap,
+			var(--utrecht-space-inline-md, 1rem)
+		);
+		padding-block: var(
+			--nldesign-website-record-rows-padding-block,
+			var(--utrecht-space-block-sm, 0.5rem)
+		);
+		border-block-end-width: var(--nldesign-website-record-rows-rule-width, 1px);
+	}
+
+	.pq-description-list__key {
+		font-family: var(--nldesign-website-record-rows-key-font-family, inherit);
+		font-size: var(--nldesign-website-record-rows-key-font-size, inherit);
+		text-transform: var(--nldesign-website-record-rows-key-text-transform, none);
+		letter-spacing: var(
+			--nldesign-website-record-rows-key-letter-spacing,
+			normal
+		);
+		font-weight: var(
+			--nldesign-website-record-rows-key-font-weight,
+			var(--utrecht-data-list-item-key-font-weight, bold)
+		);
+		color: var(
+			--nldesign-website-record-rows-key-color,
+			var(
+				--utrecht-data-list-item-key-color,
+				var(--utrecht-document-color, inherit)
+			)
+		);
+	}
+
+	.pq-description-list__value {
+		font-size: var(--nldesign-website-record-rows-value-font-size, inherit);
+		font-weight: var(--nldesign-website-record-rows-value-font-weight, inherit);
+	}
+}
+
 /* Pairs: the label small over its value, two to a row, a light rule under
    each fact (detail-facts-as-pairs, board kvk/PtStatus: 16 under the
    heading, rows 12 apart, 10 above each rule of #efefef, label 13 over a
    15 value of weight 500 with 3 between). */
 .pq-description-list--pairs {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--nldesign-website-record-pairs-row-gap, 12px) var(--nldesign-website-record-pairs-column-gap, 24px);
+	gap: var(--nldesign-website-record-pairs-row-gap, 12px)
+		var(--nldesign-website-record-pairs-column-gap, 24px);
 	margin-block-start: var(--nldesign-website-record-pairs-heading-gap, 16px);
 }
 
@@ -82,13 +134,20 @@ export default {
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
 	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-record-pairs-rule-color,
+			color-mix(in srgb, CanvasText 6%, Canvas)
+		);
 }
 
 .pq-description-list--pairs .pq-description-list__key {
 	font-size: var(--nldesign-website-record-pairs-key-font-size, 0.8125rem);
 	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
-	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #757575));
+	color: var(
+		--nldesign-website-record-pairs-key-color,
+		var(--color-text-maxcontrast, #757575)
+	);
 }
 
 .pq-description-list--pairs .pq-description-list__value {
@@ -108,7 +167,11 @@ export default {
 	}
 }
 
+/* A long one-word term ("Verwerkersovereenkomst") breaks inside its
+   column instead of running into the value. */
 .pq-description-list__key {
+	overflow-wrap: anywhere;
+	hyphens: auto;
 	font-weight: var(--utrecht-data-list-item-key-font-weight, bold);
 	color: var(
 		--utrecht-data-list-item-key-color,
@@ -116,8 +179,13 @@ export default {
 	);
 }
 
+/* A long value with no space (an e-mail address, a url) breaks inside its
+   column rather than running past the card (board commonground/PtInvoices
+   "Factuuradres"). */
 .pq-description-list__value {
 	margin: 0;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
 	color: var(
 		--utrecht-data-list-item-value-color,
 		var(--utrecht-document-color, inherit)

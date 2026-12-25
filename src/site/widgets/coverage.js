@@ -997,6 +997,81 @@ export const SITE_COMPOSITIONS = [
 		why: "For whom a page shows: a radio group over the signed-in visitor's own records (site-nlds-widget-palette T9).",
 	},
 	{
+		key: 'nlOwnFacts',
+		composes: ['Description List', 'Link'],
+		why: "The facts of one of the signed-in visitor's own records, each address with a link that opens it (client-environment-status task 2).",
+	},
+	{
+		key: 'nlOwnHealth',
+		composes: ['Data Badge'],
+		why: "One state per service of the signed-in visitor's own environment as data badges whose text carries the state, under a one-line summary (client-environment-status task 4).",
+	},
+	{
+		key: 'nlOwnAvailability',
+		composes: ['Paragraph'],
+		why: "The availability of the signed-in visitor's own environment over a period: the figure, one mark per day and each incident written out with its date and duration (client-environment-status task 2, REQ-CES-004).",
+	},
+	{
+		key: 'nlOwnChanges',
+		composes: ['Data Badge'],
+		why: "The latest changes to the signed-in visitor's own environment, newest first, an incident marked apart by a data badge whose text says so (client-environment-status task 2, REQ-CES-009).",
+	},
+	{
+		key: 'nlOwnMaintenance',
+		composes: ['Paragraph'],
+		why: "The next planned maintenance of the signed-in visitor's own environment in one line: when, what changes and how long it is down (board commonground/PtTickets 'Storingen en onderhoud').",
+	},
+	{
+		key: 'nlOwnApps',
+		composes: ['Data Badge'],
+		why: "The apps installed in the signed-in visitor's own environment with installed and newest version and a state in a data badge whose text says it (client-environment-status task 2, REQ-CES-005).",
+	},
+	{
+		key: 'nlOwnBackups',
+		composes: ['Data Badge'],
+		why: "The latest back-up runs of the signed-in visitor's own environment and the last restore test, the result in a data badge whose text says it (client-environment-status task 2, REQ-CES-008).",
+	},
+	{
+		key: 'nlOwnUsage',
+		composes: ['Data Badge'],
+		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
+	},
+	{
+		key: 'nlOwnTiles',
+		composes: ['Card as Link', 'Data Badge'],
+		why: "The overview's row of tiles, each a link with a state in a data badge, a number read from the app that owns it and a short note; which tiles and in which order is site configuration (client-environment-status task 8, REQ-CES-013).",
+	},
+	{
+		key: 'nlOwnTeam',
+		composes: ['Data Badge'],
+		why: "The people of the signed-in visitor's own organisation with their role in a data badge, last activity and the seats in use (client-organisation-users task 2, REQ-COU-002).",
+	},
+	{
+		key: 'nlOwnDomain',
+		composes: ['Description List'],
+		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",
+	},
+	{
+		key: 'nlOwnRecordList',
+		composes: ['Table', 'Link'],
+		why: "The signed-in visitor's own rows of several collections in one table, newest first, each with its folder, date and status (board conduction/PtDocuments 'Alle documenten', client-documents-overview REQ-CDO-001).",
+	},
+	{
+		key: 'nlOwnNotices',
+		composes: ['Switch'],
+		why: "The signed-in person's own notice choices as board conduction/PtTeam draws them ('Meldingen'): per kind a label, how it arrives and an e-mail switch that saves at once, over the account's own preferences (REQ-NAP-007).",
+	},
+	{
+		key: 'nlOwnPeople',
+		composes: ['Avatar', 'Link'],
+		why: "The people one of the signed-in visitor's own records names, as board conduction/PtHome draws 'Je team bij Conduction': initials, name, role and one action each, with a line under the list.",
+	},
+	{
+		key: 'nlOwnAccount',
+		composes: ['Description List'],
+		why: "The signed-in person's own account as board conduction/PtTeam draws it: initials in a hexagon, the name, the organisation they act for and the account's e-mail address, read from the visitor's own details only (portal-profile REQ-IPP-001).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

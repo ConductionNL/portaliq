@@ -56,11 +56,12 @@ export const MAX_RANGE_DAYS = 366
  * @param {string} from YYYY-MM-DD.
  * @param {string} to   YYYY-MM-DD.
  * @return {Array<string>} Dates as YYYY-MM-DD.
+ * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
  */
 export function daysBetween(from, to) {
 	const start = parseDay(from)
 	const end = parseDay(to)
-	if (start === null || end === null || start > end) {
+	if ([start, end].includes(null) || start > end) {
 		return []
 	}
 	const out = []
@@ -404,14 +405,23 @@ function foldPages(pages, record) {
 function foldReferrers(channels, record) {
 	list(record.referrers).forEach((referrer) => {
 		const channel = String(referrer.channel || 'direct')
-		const host = String(referrer.host || '')
 		const row = channels[channel] || { channel, count: 0, hosts: {} }
 		row.count += num(referrer.count)
-		if (host !== '') {
-			row.hosts[host] = (row.hosts[host] || 0) + num(referrer.count)
-		}
+		addHost(row, String(referrer.host || ''), num(referrer.count))
 		channels[channel] = row
 	})
+}
+
+/**
+ * @param {{hosts: Object<string, number>}} row The channel's row.
+ * @param {string} host The referring host, '' for none.
+ * @param {number} count The visits it sent.
+ * @return {void}
+ */
+function addHost(row, host, count) {
+	if (host !== '') {
+		row.hosts[host] = (row.hosts[host] || 0) + count
+	}
 }
 
 /**
@@ -658,14 +668,25 @@ function foldFunnels(outcomes, record) {
 		if (id === '') {
 			return
 		}
-		if (!outcomes.funnels[id]) {
-			outcomes.funnels[id] = { id, name: '', steps: [] }
-			outcomes.funnelOrder.push(id)
-		}
-		const row = outcomes.funnels[id]
+		const row = funnelRow(outcomes, id)
 		row.name = String(funnel.name || row.name || id)
 		addFunnelSteps(row.steps, funnel.steps)
 	})
+}
+
+/**
+ * The funnel's row, created in first-seen order.
+ *
+ * @param {object} outcomes The accumulators.
+ * @param {string} id The funnel's id.
+ * @return {{id: string, name: string, steps: Array<object>}} The row.
+ */
+function funnelRow(outcomes, id) {
+	if (!outcomes.funnels[id]) {
+		outcomes.funnels[id] = { id, name: '', steps: [] }
+		outcomes.funnelOrder.push(id)
+	}
+	return outcomes.funnels[id]
 }
 
 /**
@@ -843,14 +864,22 @@ function addErrorPages(pages, day) {
 function foldExperiments(outcomes, record) {
 	list(record.experiments).forEach((experiment) => {
 		const id = String(experiment.id || '')
-		if (id === '') {
-			return
+		if (id !== '') {
+			foldExperiment(experimentRow(outcomes, id), experiment, id)
 		}
-		const row = experimentRow(outcomes, id)
-		row.name = String(experiment.name || row.name || id)
-		row.status = String(experiment.status || row.status)
-		addVariants(row, experiment.variants)
 	})
+}
+
+/**
+ * @param {object} row The experiment's row.
+ * @param {object} experiment A day's experiment.
+ * @param {string} id The experiment's id.
+ * @return {void}
+ */
+function foldExperiment(row, experiment, id) {
+	row.name = String(experiment.name || row.name || id)
+	row.status = String(experiment.status || row.status)
+	addVariants(row, experiment.variants)
 }
 
 /**
@@ -1291,6 +1320,17 @@ function list(value) {
 }
 
 /**
+ * @param {object} portal The portal.
+ * @return {string} The route of its header search when it is a path of the portal, else `/zoeken`.
+ */
+function searchRoute(portal) {
+	const configured = String(
+		(portal.headerSearch && portal.headerSearch.route) || '',
+	)
+	return /^\/(?!\/)/.test(configured) ? configured : '/zoeken'
+}
+
+/**
  * The public site's search page for one term (portal-traffic-zero-result-searches):
  * the portal's own search route, else `/zoeken`, opened with the term typed in.
  *
@@ -1303,12 +1343,9 @@ function list(value) {
  */
 export function searchLinkOf(portal, term, generateUrlFn) {
 	const slug = String((portal && portal.slug) || '')
-	if (slug === '' || String(term || '') === '') {
+	if ([slug, String(term || '')].includes('')) {
 		return ''
 	}
-	const configured = String(
-		(portal.headerSearch && portal.headerSearch.route) || '',
-	)
-	const route = /^\/(?!\/)/.test(configured) ? configured : '/zoeken'
+	const route = searchRoute(portal)
 	return `${pageSiteUrl({ route, portal: slug }, generateUrlFn)}&_search=${encodeURIComponent(term)}`
 }

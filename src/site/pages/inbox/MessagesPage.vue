@@ -264,7 +264,7 @@ import DataBadge from '../../components/mijn/DataBadge.vue'
 import EmptyState from '../../components/mijn/EmptyState.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import Skeleton from '../../components/mijn/Skeleton.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import {
 	chosenContact,
 	contactOptions,

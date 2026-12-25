@@ -64,7 +64,7 @@ class PortalDraftControllerGoldenTest extends TestCase {
 
 			return ($world['match'] ?? null);
 		});
-		$actions->method('find')->willReturnCallback(function (array $action, string $subjectRef) use ($world) {
+		$actions->method('existing')->willReturnCallback(function (array $action, string $subjectRef) use ($world) {
 			$this->calls[] = "find $subjectRef";
 			return ($world['draft'] ?? null);
 		});

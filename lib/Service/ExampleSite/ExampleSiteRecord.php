@@ -61,7 +61,8 @@ class ExampleSiteRecord {
 	 *
 	 * @param string $site The site's id.
 	 *
-	 * @return array{portal: string, menu: array<int, string>, page: array<int, string>, newsItem: array<int, string>, glossaryTerm: array<int, string>}
+	 * @return array<string, mixed> `portal`, the created ids per schema, and `installed`:
+	 *                              per schema, key to the fingerprint of what was last written.
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-site
 	 */
@@ -82,8 +83,30 @@ class ExampleSiteRecord {
 			);
 		}
 
-		return $record;
+		return $record + ['installed' => $this->installedOf(decoded: $decoded)];
 	}//end read()
+
+	/**
+	 * The fingerprints of what the install last wrote, per schema and key.
+	 *
+	 * @param array<string, mixed> $decoded The stored record.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>>
+	 *
+	 * @spec openspec/changes/example-site-reload/specs/example-site/spec.md#requirement-an-administrator-reloads-a-shipped-site-without-losing-edits
+	 */
+	private function installedOf(array $decoded): array {
+		$installed = [];
+		// The portal keeps its fingerprint too (example-site-reload-portal-settings).
+		foreach ([...self::SCHEMAS, 'portal'] as $schema) {
+			$fingerprints = ($decoded['installed'][$schema] ?? []);
+			if (is_array($fingerprints) === true && $fingerprints !== []) {
+				$installed[$schema] = array_filter($fingerprints, 'is_array');
+			}
+		}
+
+		return $installed;
+	}//end installedOf()
 
 	/**
 	 * Whether a record names nothing.

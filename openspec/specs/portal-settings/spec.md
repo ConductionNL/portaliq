@@ -32,6 +32,7 @@ A domain SHALL carry `certificateValidUntil` and `certificateCheckedAt`. A verif
 #### Scenario: The host does not answer
 - **WHEN** the host does not answer on port 443
 - **THEN** `certificateValidUntil` keeps its earlier value and `certificateCheckedAt` is updated
+- @e2e exclude covered by PortalDomainVerifierTest::testAHostThatDoesNotAnswerKeepsTheEarlierEndDate (phpunit)
 
 ### Requirement: A portal lists who looks after it (REQ-PDE-003)
 
@@ -77,11 +78,13 @@ When a request for the bare address of the instance (`/`, `/index.php` or `/inde
 - GIVEN a verified domain whose `landingRoute` is `//evil.example`
 - WHEN a visitor opens its bare address
 - THEN the answer is 302 to the long address of the site's home
+- @e2e exclude covered by HostRootRedirectBootTest::testADomainWithALandingPageLeadsThere and SiteAddressingTest::testALandingRouteThatIsNotAPlainPathIsDropped (phpunit)
 
 #### Scenario: A domain that declares root serving without the proxy rule
 - GIVEN a verified domain with `servedAtRoot: true`
 - WHEN its bare address reaches Nextcloud
 - THEN the answer is 302 to the long address, never to `/`
+- @e2e exclude covered by HostRootRedirectBootTest::testTheBareAddressOfAPortalHostLeadsToTheSite (phpunit)
 
 ### Requirement: Any other host must keep Nextcloud's own root (REQ-HRR-002)
 
@@ -97,16 +100,19 @@ A request on a host that matches no verified domain of a published portal MUST g
 - GIVEN a portal lists `claimed.example` unverified, with `landingRoute: /mijn`
 - WHEN a visitor opens `https://claimed.example/`
 - THEN the app sends no redirect
+- @e2e exclude covered by PortalResolverTest::testAnUnverifiedDomainDoesNotResolve (phpunit)
 
 #### Scenario: A forged host header
 - GIVEN Nextcloud resolves the request host as the workplace host
 - WHEN the request carries `Host: www.gemeente.example` from an untrusted client
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testAForgedHostHeaderGetsNoRedirect (phpunit)
 
 #### Scenario: The portals cannot be read
 - GIVEN reading the published portals fails
 - WHEN a visitor opens the bare address of a portal host
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testAPortalReadThatFailsGetsNoRedirect (phpunit)
 
 ### Requirement: An employee must still reach the sign-in of Nextcloud on a portal host (REQ-HRR-003)
 
@@ -122,6 +128,7 @@ The app MUST NOT redirect any request but the bare address as a page. `/login`, 
 - GIVEN a portal with the verified domain `www.gemeente.example`
 - WHEN a request on that host asks for `/apps/files`, posts to `/`, runs `cron.php` or asks for `/` as JSON
 - THEN the app sends no redirect
+- @e2e exclude covered by HostRootRedirectBootTest::testOnlyTheBareAddressIsRedirected (phpunit)
 
 ### Requirement: A verified domain may serve the site at its root (REQ-SRH-001)
 
@@ -143,6 +150,7 @@ A portal domain SHALL accept `servedAtRoot`, a boolean, default false. The site 
 - THEN every link is a long address with `?route=`, as before
 
 #### Scenario: The long address on a declaring host
+@e2e exclude Unit test in node: tests/site-address.spec.mjs
 - GIVEN the domain `www.gemeente.example` declares `servedAtRoot: true`
 - WHEN a visitor opens `https://www.gemeente.example/index.php/apps/portaliq/site?route=/afval`
 - THEN links on that page are long addresses
@@ -151,14 +159,14 @@ A portal domain SHALL accept `servedAtRoot`, a boolean, default false. The site 
 
 A portal domain SHALL accept `landingRoute`, a site route with a leading slash. When the request host matches that verified domain and the request names no page, the site MUST open that route. A named page MUST win over it. A value that is not a plain path (a scheme, `//`, a backslash, a query, a fragment, whitespace or a control character) MUST be ignored. One portal MAY carry several domains with different landing routes.
 
-#### Scenario: The host of the signed-in area
+#### Scenario: The host of the signed-in area opens its own landing page
 @e2e exclude Needs the proxy rule; covered by PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php
 - GIVEN a portal with the verified domains `www.gemeente.example` and `mijn.gemeente.example`, the second with `landingRoute: /mijn`
 - WHEN a visitor opens `https://mijn.gemeente.example/`
 - THEN the page `/mijn` of that portal is shown, which asks a signed-out visitor to sign in
 - AND `https://www.gemeente.example/` shows the home page
 
-#### Scenario: A landing route that leads elsewhere
+#### Scenario: A domain landing route that leads elsewhere shows the home page
 - GIVEN a domain whose `landingRoute` is `//evil.example`
 - WHEN a visitor opens the bare address of that host
 - THEN the home page is shown
@@ -171,6 +179,7 @@ A request on a host that matches no verified domain, and that names no published
 - GIVEN no portal lists `nobody.example`
 - WHEN a request for `/index.php/apps/portaliq/site/afval` arrives on that host
 - THEN the answer is 404 with no portal's title or theme
+- @e2e exclude covered by PortalResolverTest::testAnUnknownHostDoesNotFallBackToAnySite (phpunit)
 
 #### Scenario: An unverified domain that declares root serving
 @e2e exclude PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php and tests/Unit/Service/PortalResolverTest.php
@@ -178,7 +187,7 @@ A request on a host that matches no verified domain, and that names no published
 - WHEN a request arrives on that host
 - THEN the answer is 404 and no landing page is opened
 
-#### Scenario: A forged host header
+#### Scenario: A forged host header gets no site
 @e2e exclude PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php and tests/Unit/Service/PortalResolverTest.php
 - GIVEN Nextcloud resolves the request host as the workplace host
 - WHEN the request carries `Host: www.gemeente.example` from an untrusted client
@@ -189,6 +198,7 @@ A request on a host that matches no verified domain, and that names no published
 The renderer SHALL read the page from `?route=` first, then from the path (the whole path on a short address, the part after the site route on a long one), then from the landing route, then `/`. It SHALL write links and history entries through one helper, keeping only `?portal=` and `?lang=` on a link. An address it writes MUST read back as the route it was written for.
 
 #### Scenario: Back and forward on short addresses
+@e2e exclude Unit test in node: tests/site-address.spec.mjs; browser history needs the proxy rule, live check is task T7
 - GIVEN a visitor on `https://www.gemeente.example/afval` follows a link to `/contact`
 - WHEN the visitor goes back
 - THEN the address is `https://www.gemeente.example/afval` and the page `/afval` is shown
@@ -207,8 +217,10 @@ A sign-in's `returnTo` MUST be accepted as a short address when the request host
 - GIVEN a host whose domain does not declare `servedAtRoot`
 - WHEN a sign-in arrives with `returnTo=/mijn/inbox`
 - THEN that address is refused and the sign-in returns to the portal
+- @e2e exclude covered by SiteReturnAddressTest::testAShortAddressIsRefusedElsewhere (phpunit)
 
 #### Scenario: A Nextcloud path is not a short address
 - GIVEN the domain `www.gemeente.example` declares `servedAtRoot: true`
 - WHEN a sign-in arrives with `returnTo=/index.php/apps/files`
 - THEN that address is refused
+- @e2e exclude covered by SiteReturnAddressTest::testAHostServedAtRootRefusesWhatIsNotASitePage (phpunit)

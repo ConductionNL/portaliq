@@ -34,8 +34,10 @@ use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PublishedPortalsInterface;
 use OCA\Portaliq\Kernel\Contracts\SharedBlockPortalsInterface;
 use OCA\Portaliq\Service\Cms\SharedBlockPortals;
+use OCA\Portaliq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,6 +77,7 @@ class CmsCacheInvalidationListener implements IEventListener {
 	 * @param LoggerInterface $logger The logger.
 	 * @param PublishedPortalsInterface|null $portals Lists the portals of a shared block's organisation.
 	 * @param SharedBlockPortalsInterface $blocks Tells which portals a write to a shared block can touch.
+	 * @param ContainerInterface|null $container For OpenRegister's schema mapper; without it every write with a portal is treated as content.
 	 *
 	 * @return void
 	 */
@@ -83,6 +86,7 @@ class CmsCacheInvalidationListener implements IEventListener {
 		private readonly LoggerInterface $logger,
 		private readonly ?PublishedPortalsInterface $portals=null,
 		private readonly SharedBlockPortalsInterface $blocks=new SharedBlockPortals(),
+		private readonly ?ContainerInterface $container=null,
 	) {
 	}//end __construct()
 
@@ -140,11 +144,62 @@ class CmsCacheInvalidationListener implements IEventListener {
 			return;
 		}
 
+		// Asked only once the data names a portal, so a write without one
+		// costs nothing extra. The cache holds nothing read from this schema
+		// (a sign-in state, a mail log line, another app's object with a slug),
+		// so clearing the portal's whole cache for it is work nobody asked for.
+		if ($this->feedsNoContent(object: $object) === true) {
+			return;
+		}
+
 		// Cheap enough to run unconditionally: this is a cache drop, not
 		// I/O, and getting it wrong the other way (skipping an
 		// invalidation) is invisible until someone reports stale content.
 		$this->reader->invalidate(portal: $portal);
 	}//end invalidateFor()
+
+
+	/**
+	 * Whether the written object's schema is known NOT to be one the content
+	 * cache reads from.
+	 *
+	 * Every cached read goes through PortalRegisterContext, which resolves the
+	 * schema PORTALIQ OWNS by slug, and reads only the CMS schemas. So a schema
+	 * of another application, or a portaliq schema outside the CMS list, cannot
+	 * change a cached answer. Anything unknown (no mapper, no owner recorded,
+	 * a lookup that fails) answers false and keeps the invalidation: a missed
+	 * drop is stale content, an extra one only costs time.
+	 *
+	 * @param object $object The written object.
+	 *
+	 * @return bool True when the write cannot touch cached content.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-public-content-reads-must-be-cached-keyed-by-audience
+	 */
+	private function feedsNoContent(object $object): bool {
+		if ($this->container === null || method_exists($object, 'getSchema') === false) {
+			return false;
+		}
+
+		try {
+			$owner = (new SchemaIdMemo())->ownerOf(
+				mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'),
+				schemaId: (string)$object->getSchema()
+			);
+		} catch (Throwable) {
+			return false;
+		}
+
+		if ($owner === null) {
+			return false;
+		}
+
+		if (strtolower($owner['application']) !== AppIdentity::APP_ID) {
+			return true;
+		}
+
+		return in_array(strtolower($owner['slug']), array_map('strtolower', self::CMS_SCHEMAS), true) === false;
+	}//end feedsNoContent()
 
 
 	/**

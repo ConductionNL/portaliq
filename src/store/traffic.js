@@ -94,6 +94,22 @@ function firstPortal(portals) {
 }
 
 /**
+ * @param {object|null} portal A portal row.
+ * @return {boolean} Whether it has a slug.
+ */
+function hasSlug(portal) {
+	return Boolean(portal) && typeof portal.slug === 'string'
+}
+
+/**
+ * @param {Array<object>} portals The portals.
+ * @return {string} The slug of the portal the page opens on, '' for none.
+ */
+function slugOfFirst(portals) {
+	return (firstPortal(portals) || {}).slug || ''
+}
+
+/**
  * Whether a row is one day's record of the portal.
  *
  * @param {object|null} row The row.
@@ -301,11 +317,9 @@ export const useTrafficReportStore = defineStore('portaliq-traffic-report', {
 				const rows = await this.objects().fetchCollection('portal', {
 					_limit: 200,
 				})
-				this.portals = (rows || []).filter(
-					(p) => p && typeof p.slug === 'string',
-				)
+				this.portals = (rows || []).filter(hasSlug)
 				if (!this.portal) {
-					this.portalSlug = (firstPortal(this.portals) || {}).slug || ''
+					this.portalSlug = slugOfFirst(this.portals)
 				}
 			} catch (error) {
 				this.error = errorText(error)

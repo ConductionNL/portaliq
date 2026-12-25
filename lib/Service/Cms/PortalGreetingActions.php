@@ -46,7 +46,7 @@ class PortalGreetingActions {
 	private const LABEL_LENGTH = 80;
 
 	/**
-	 * The actions, well formed: `[{label, route, labels?}]`.
+	 * The actions, well formed: `[{label, route, labels?, primary?, icon?}]`.
 	 *
 	 * @param mixed $actions The portal's `greetingActions`.
 	 *
@@ -92,14 +92,36 @@ class PortalGreetingActions {
 			return null;
 		}
 
-		$one    = ['label' => $label, 'route' => $route];
+		return ['label' => $label, 'route' => $route, ...$this->extras(action: $action)];
+	}//end action()
+
+	/**
+	 * An action's labels per language, its primary mark and its icon, each only when set.
+	 *
+	 * @param array<mixed> $action One entry.
+	 *
+	 * @return array<string, mixed> `labels`, `primary` and `icon`, when given.
+	 */
+	private function extras(array $action): array {
+		$out    = [];
 		$labels = $this->labels(labels: ($action['labels'] ?? null));
 		if ($labels !== []) {
-			$one['labels'] = $labels;
+			$out['labels'] = $labels;
 		}
 
-		return $one;
-	}//end action()
+		// The main action when it is not the first button (board conduction/PtHome).
+		if (($action['primary'] ?? false) === true) {
+			$out['primary'] = true;
+		}
+
+		// An icon before the words, by its Material Design Icons name (board conduction/PtHome: the plus on Nieuw ticket).
+		$icon = ($action['icon'] ?? null);
+		if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{0,63}$/', $icon) === 1) {
+			$out['icon'] = $icon;
+		}
+
+		return $out;
+	}//end extras()
 
 	/**
 	 * The label per language: keys are language tags, values plain text.

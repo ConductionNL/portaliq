@@ -28,6 +28,7 @@ function site(portal: string, route = '/mijn') {
 }
 
 test.describe('identity-ways-in-screens', () => {
+	// @e2e portal-ways-in::registration-under-activation
 	test('Registration under activation', async ({ page }) => {
 		await page.goto(site('e2e-ways-in'))
 		const door = page.getByTestId('way-in-register')
@@ -51,18 +52,29 @@ test.describe('identity-ways-in-screens', () => {
 		await expect(page).not.toHaveURL(/#activate=/)
 	})
 
+	// @e2e portal-ways-in::registration-is-off
 	test('Registration is off', async ({ page }) => {
 		await page.goto(site('e2e-registration-off'))
-		await expect(page.getByTestId('site-account-signin')).toBeVisible()
+		const card = page.getByTestId('site-account-signin')
+		await expect(card).toBeVisible()
+		// The visitor can still sign in, and nothing on the card offers an account.
+		await expect(page.getByTestId('site-account-signin-route')).toBeVisible()
+		await expect(card).not.toContainText(/Create an account|Account aanmaken/)
 		await expect(page.getByTestId('way-in-register')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::no-e-mail-based-sign-in-no-registration
 	test('No e-mail based sign-in, no registration', async ({ page }) => {
 		await page.goto(site('e2e-digid-only'))
-		await expect(page.getByTestId('site-account-signin')).toBeVisible()
+		const card = page.getByTestId('site-account-signin')
+		await expect(card).toBeVisible()
+		// The visitor can still sign in, and nothing on the card offers an account.
+		await expect(page.getByTestId('site-account-signin-route')).toBeVisible()
+		await expect(card).not.toContainText(/Create an account|Account aanmaken/)
 		await expect(page.getByTestId('way-in-register')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::a-reference-link-arrives-by-mail
 	test('A reference link arrives by mail and opens one case read only', async ({
 		page,
 	}) => {

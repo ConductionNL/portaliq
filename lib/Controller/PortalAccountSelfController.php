@@ -343,6 +343,10 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
+		if (trim($reason) === '') {
+			return new JSONResponse(['error' => 'reason_required'], Http::STATUS_BAD_REQUEST);
+		}
+
 		$recorded = $this->accessRequests->request(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			organisation: (string)($subject['organisation'] ?? ''),
@@ -350,7 +354,9 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 			reason: $reason
 		);
 		if ($recorded === null) {
-			return new JSONResponse(['error' => 'reason_required'], Http::STATUS_BAD_REQUEST);
+			// The reason was given, so the store refused the write: the page
+			// must not ask the resident for a reason they already gave.
+			return new JSONResponse(['error' => 'not_recorded'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return new JSONResponse(['state' => 'pending']);

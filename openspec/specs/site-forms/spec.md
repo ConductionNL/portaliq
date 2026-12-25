@@ -27,6 +27,7 @@ An attached action's listing MUST carry its `optionsProviders`, and the forward 
 The answer of an attached action's forward MUST keep its status, and the app's `errors` and `invalid` per field MUST be shown on those fields, as on an endpoint form.
 
 #### Scenario: dossiq refuses a date on the dossier page
+@e2e exclude Node: tests/site-form-steps.spec.mjs
 - GIVEN dossiq answers 400 with `errors.onderwerp` "Zeg waar uw verzoek over gaat."
 - WHEN the resident sends the request from her dossier
 - THEN the error summary links that field with that sentence, and the form does not say "Opslaan is niet gelukt"
@@ -47,6 +48,7 @@ A field with `widget: count` MUST render as a − button, the number and a + but
 - **GIVEN** the stepper starts at 1 with unit deelnemer/deelnemers and price label [PRIJS], max 3
 - **WHEN** the employer presses + three times and − once
 - **THEN** the line reads "2 deelnemers × [PRIJS]" and the field holds 2
+- @e2e exclude covered by tests/site-count-field.spec.mjs 'through the action form: the stepper starts at min and steps within max' (node)
 
 ### Requirement: A choice card may carry a second line
 
@@ -56,11 +58,13 @@ A `collection` options provider MAY declare `descriptionField`; each option MUST
 - GIVEN the absence form's `learnerRef` provider with `labelField: givenName` and `descriptionField: groupLabel`
 - WHEN a guardian of Vera ("Groep 7 · Meester Daan") and Sami ("Groep 4 · Juf Esra") opens the form
 - THEN she sees a card "Vera" with "Groep 7 · Meester Daan" under it and a card "Sami" with "Groep 4 · Juf Esra" under it
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'a child card carries its group and teacher as a second line (wilgenboom/MobielDetail)' and 'a collection option carries the row field its provider names as its description' (node)
 
 #### Scenario: When, as today and tomorrow
 - GIVEN a `dateChoices` field with two named days, opened on Monday 5 October 2026
 - WHEN the form renders in Dutch
 - THEN the cards read "Vandaag" over "Maandag 5 oktober" and "Morgen" over "Dinsdag 6 oktober", then "Een andere dag"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'named days: a name over the date, as wilgenboom/MobielDetail draws them' (node)
 
 ### Requirement: Today reads as the whole day
 
@@ -71,6 +75,7 @@ On a `dateChoices` field, today's card MUST read its date followed by ", de hele
 - WHEN his mother opens "Wanneer?"
 - THEN the first card reads "Vandaag" over "Maandag 5 oktober, de hele dag"
 - AND the second reads "Morgen" over "Dinsdag 6 oktober"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'named days: a name over the date, as wilgenboom/MobielDetail draws them' (node)
 
 ### Requirement: A form must send each value in the type its field declares
 
@@ -81,6 +86,7 @@ or boolean field out of the body. The form MUST refuse a number field that holds
 it sends.
 
 #### Scenario: Milan logs his hours
+@e2e exclude Node: tests/site-action-forms.spec.mjs; PHPUnit SchemaInputHintNormaliserTest; checked live on the proof instance
 - GIVEN the action `submitHourWeek` whose schema declares `hoursSubmitted` as a number
 - WHEN Milan types "16" and sends the form
 - THEN the body holds `hoursSubmitted: 16`, not `"16"`
@@ -123,18 +129,21 @@ create about a record keeps opening only with that record). Pressing that button
 nothing. An action without fields to fill in keeps its single button.
 
 #### Scenario: Petra approves a week of hours
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the trainer's cta "Uren goedkeuren" on the endpoint action `approveHourWeek`
 - WHEN Petra presses it
 - THEN the form asks for the week, the hours and a note, and nothing is sent yet
 - AND when she sends it, the portal forwards `hourWeekId` and `hoursApproved` as a number
 
 #### Scenario: Linda books places and fills in a birth date
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the greeting's "Medewerkers inschrijven" on `enrolEmployees` and the block `supplyBirthDate`
 - WHEN Linda opens them
 - THEN each shows its form (course and date with a count of participants; participant and birth date)
 - AND sending it reaches learniq's endpoint with her answers
 
 #### Scenario: The guardian reports an absence from the overview
+@e2e exclude Node: tests/site-action-forms.spec.mjs
 - GIVEN the greeting's "Afwezig melden" on the create action `createExcuseRequest`
 - WHEN the guardian presses it
 - THEN the absence form opens, and sending it creates the request
@@ -146,6 +155,7 @@ the row's own values, and MUST send only the answers in its PATCH. An update row
 values are all set by the action MUST still run at once.
 
 #### Scenario: Milan fills in his self-assessment
+@e2e exclude Node: tests/site-action-forms.spec.mjs; checked live on the proof instance
 - GIVEN the row action "Nu invullen" (`fillInSelfAssessment`) on work process B1-K2-W1
 - WHEN Milan presses it
 - THEN a form asks for his estimate and nothing is sent yet
@@ -187,6 +197,7 @@ leaves the page, MUST no longer count.
 #### Scenario: No card offers a change
 - GIVEN My details whose cards offer no update action, or a record read under a mandate
 - THEN no "Gegevens wijzigen" button shows
+- @e2e exclude covered by tests/details-change-button.spec.mjs 'My details shows the button only while a card offers its change, and it opens that card' (node)
 
 ### Requirement: A refused answer must say in plain words which field to change
 
@@ -205,6 +216,7 @@ else "Opslaan is niet gelukt."
 - THEN the portal answers 422 `{error: "invalid", invalid: {notes: "number"}}`
 
 #### Scenario: The app refuses without naming a field
+@e2e exclude Node: tests/site-action-forms.spec.mjs
 - GIVEN learniq answers 422 `{error: "incomplete"}`
 - WHEN the form receives it
 - THEN the form says "Niet alles is goed ingevuld. Kijk uw antwoorden na.", not "Dit is nu niet beschikbaar"
@@ -218,11 +230,13 @@ When the app that owns a record refuses a portal create before it is stored (Ope
 - WHEN a resident submits that reaction through the portal
 - THEN the portal answers 409 `{error: "refused"}`
 - AND the form says "Dit kan voor dit item niet meer."
+- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testARefusalByTheOwningAppIsNoLongerPossible (phpunit) and tests/site-action-forms.spec.mjs 'a refused value lands on its field in plain words' (node)
 
 #### Scenario: A store failure stays a failure
 - GIVEN OpenRegister fails on the write for another reason than a refusal
 - WHEN a resident submits a form
 - THEN the portal answers 502 `write_failed`
+- @e2e exclude covered by ContributionControllerRequiredFieldsTest::testARefusalOfAnotherFieldStaysAWriteFailure (phpunit)
 
 ### Requirement: Saving a form first says what saving does (REQ-FSR-001)
 
@@ -260,6 +274,7 @@ When a resident opens a form for which they have a live draft, the site SHALL as
 The contact block SHALL render its form in the page's language, with the same words as the other site forms, and an optional field's label SHALL read its name, a space and the optional mark.
 
 #### Scenario: A Dutch resident opens the contact question form
+@e2e exclude needs a signed-in portal session and pipelinq's action; covered by tests/contact-form.spec.mjs
 - **GIVEN** a resident signed in on a Dutch page
 - **WHEN** she opens `/contact/vraag` and the form has a field that is not required
 - **THEN** the form says "Een veld zonder "niet verplicht" moet u invullen."
@@ -285,6 +300,7 @@ Every form the site renders (the published intake form, a create or update actio
 - THEN the label reads "Wilt u iets toelichten? (niet verplicht)"
 - AND no label on the form carries an asterisk
 - AND the text above the fields reads: Een veld zonder "niet verplicht" moet u invullen.
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the suffix sits inside the label of an optional field, never on a required one' (node)
 
 #### Scenario: A required field is announced as required
 - GIVEN a required field on a published intake form
@@ -301,6 +317,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - THEN a summary with the heading "Er ontbreekt nog iets" appears above the fields and has focus
 - AND it holds the link "Kies de laatste dag dat Vera afwezig is"
 - AND following the link puts focus in the "Tot en met welke dag?" field
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A step with three errors
 - GIVEN step 2 of the Woo request with a wrong e-mail address, a wrong postcode and the privacy statement not accepted
@@ -314,6 +331,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident presses "Volgende stap"
 - THEN the summary heading reads "Er is 1 fout"
 - AND the document title starts with "Fout: "
+- @e2e exclude covered by tests/site-form-steps.spec.mjs 'a failed step counts its errors; a failed send reads "Er ontbreekt nog iets" (REQ-SMF-002)' (node) and tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: A link to a field group focuses its first input
 - GIVEN a failed send whose summary links the start date, asked as day, month and year
@@ -326,6 +344,7 @@ When a submit or a step fails validation, on the client or on the server, the fo
 - WHEN the resident submits
 - THEN the summary lists the server's message for `email` as a link
 - AND the message also shows under the `email` field
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'the server refusal of an empty required field lands in the summary of an action form' (node)
 
 ### Requirement: A date field MUST be asked as day, month and year (REQ-SMF-003)
 
@@ -335,6 +354,7 @@ A field whose input is a date MUST render as a fieldset whose legend is the ques
 - GIVEN the Woo request step "Periode en documenten" of `DossiqWoo.dc.html`
 - WHEN the resident fills Dag 1, Maand 3, Jaar 2026
 - THEN the answer sent is `2026-03-01`
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the date group sends yyyy-mm-dd, keeps a bad date as typed, and shows a cleared value' (node)
 
 #### Scenario: 31 February is refused
 - GIVEN a date group filled with 31, 2, 2026
@@ -350,6 +370,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.requiredMessage`, a 
 - WHEN the guardian sends the form with "Tot en met welke dag?" empty
 - THEN the summary links "Kies de laatste dag dat Vera afwezig is"
 - AND the same text stands under the field
+- @e2e exclude covered by tests/site-form-fields.spec.mjs 'the summary heading takes focus, each link focuses its field, the title says Fout' (node)
 
 #### Scenario: Without its own words the field keeps the generic message
 - GIVEN a required field `reasonKind` without `requiredMessage`
@@ -365,6 +386,7 @@ A file field on a create or update action MUST render a real file input behind a
 - WHEN the guardian chooses `afsprakenkaart.jpg`
 - THEN the form lists "afsprakenkaart.jpg" with a remove control
 - AND the button reads "Bestand of foto kiezen"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'a file field: a button-like label, the chosen file by name, a remove control' (node)
 
 ### Requirement: An action field MAY ask for choice cards or named days (REQ-SMF-005)
 
@@ -374,17 +396,20 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - GIVEN learniq's absence action declares `fieldConfigs.reasonKind.widget: choices`
 - WHEN the guardian opens the form
 - THEN "Waarom is Vera afwezig?" shows three radio cards: "Ziek", "Dokter of tandarts", "Een andere reden"
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'through the action form: cards and the other select send the same value a select would' (node)
 
 #### Scenario: Three cards out of six kinds
 - GIVEN `reasonKind` has six options and declares `choiceOptions: [illness, medical-appointment]` and `otherLabel: "Een andere reden"`
 - WHEN the guardian chooses "Een andere reden"
 - THEN a select with the other four kinds appears
 - AND the chosen kind is sent as `reasonKind`
+- @e2e exclude covered by tests/site-form-widgets.spec.mjs 'three cards out of six kinds; the other card reveals a select with the rest' (node)
 
 #### Scenario: A choice option the field does not have is dropped
 - GIVEN `reasonKind` declares `choiceOptions: [illness, holiday]` and has no option `holiday`
 - WHEN the contribution is normalised
 - THEN `choiceOptions` holds only `illness`
+- @e2e exclude covered by FieldWidgetNormaliserTest::testAStaticProviderNarrowsTheSubset (phpunit)
 
 #### Scenario: The absence form offers named days
 - GIVEN learniq's absence action declares `fieldConfigs.lastDay.widget: dateChoices` and names no number of days
@@ -396,6 +421,7 @@ The contribution contract MUST accept `fieldConfigs.<field>.widget` with the val
 - GIVEN an action declares `fieldConfigs.reasonKind.widget: slider`
 - WHEN the contribution is normalised
 - THEN the field config has no `widget` and the field renders as a select
+- @e2e exclude covered by FieldWidgetNormaliserTest::testAnUnknownWidgetLeavesTheEntry (phpunit)
 
 ### Requirement: A date typed or pasted whole fills day, month and year (REQ-RR3-001)
 
@@ -428,6 +454,7 @@ A stepped form SHALL read or offer to save a draft only when its action declares
 - **GIVEN** a create action that declares a draft, and a resident without one
 - **WHEN** the form opens
 - **THEN** the drafts endpoint answers 200 `{found: false}` and the form starts empty
+- @e2e exclude covered by PortalDraftControllerTest::testNoDraftIsAQuietAnswerAndAnUnknownActionIsNotFound (phpunit)
 
 ### Requirement: A date question may fill a range (REQ-SDR-001)
 
@@ -447,11 +474,13 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **GIVEN** the same form
 - **WHEN** his mother picks "Meerdere dagen" and types 5 10 2026 and 7 10 2026
 - **THEN** the form sends `dateTo` `2026-10-07`, and the review reads "5 oktober 2026 tot en met 7 oktober 2026"
+- @e2e exclude covered by tests/date-range-answer.spec.mjs 'the review reads the first and the last day' (node)
 
 #### Scenario: The last day before the first
 - **GIVEN** the same form
 - **WHEN** the last day typed is 5 10 2026 and the first 7 10 2026
 - **THEN** the question "Wanneer?" shows that the last day cannot be before the first day, and nothing is sent
+- @e2e exclude covered by tests/date-range-answer.spec.mjs 'a last day before the first day is refused on the question' (node)
 
 #### Scenario: A range end that does not fit
 - **GIVEN** an app declares `rangeEnd` naming the field itself, a field outside its `fields`, or a field that is no date
@@ -510,3 +539,4 @@ as something to do.
 - WHEN she opens her overview
 - THEN Vraagt uw actie lists "Maak uw aanvraag Uittreksel bevolkingsregister af", "Concept, opgeslagen op ... · 2 van 4 onderdelen ingevuld" and the tag Concept, after the questions the ministry asks her (board frankendesk/PtOverview)
 - test: `tests/mijn-components.spec.mjs` ('a tasks block with drafts lists the unfinished forms after its own rows'), PHPUnit `ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot`, `PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms`
+- @e2e exclude covered by tests/mijn-components.spec.mjs ('a tasks block with drafts lists the unfinished forms after its own rows'), ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot, PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms (node, named by this scenario)

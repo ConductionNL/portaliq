@@ -20,6 +20,106 @@
 // throw the UI has to guard.
 
 /**
+ * The JSON body of an answer, or the fallback when it has none.
+ *
+ * @param {Response} res The answer.
+ * @param {*} [fallback] What an unreadable body stands for.
+ * @return {Promise<*>} The body.
+ */
+function jsonOf(res, fallback = {}) {
+	return res.json().catch(() => fallback)
+}
+
+/**
+ * Throw for an unreadable collection unless the caller asked for null.
+ *
+ * @param {boolean} orNull Whether a failed read answers null.
+ * @return {void}
+ * @throws {TypeError} When `orNull` is false.
+ */
+function refuseUnreadable(orNull) {
+	if (!orNull) {
+		throw new TypeError('The collection could not be read.')
+	}
+}
+
+/**
+ * @param {*} body A request body.
+ * @return {boolean} Whether it is multipart form data.
+ */
+function isFormData(body) {
+	return typeof FormData !== 'undefined' && body instanceof FormData
+}
+
+/**
+ * The `body` part of a request init: none for a null body, as is for
+ * multipart, JSON otherwise.
+ *
+ * @param {*} body The body.
+ * @param {boolean} multipart Whether it is multipart.
+ * @return {{body?: *}} The part.
+ */
+function requestBody(body, multipart) {
+	if (body === null) {
+		return {}
+	}
+	return { body: multipart ? body : JSON.stringify(body) }
+}
+
+/**
+ * @param {object|undefined} collection A manifest collection.
+ * @return {boolean} Whether its rows come from an app's endpoint action.
+ */
+function isSourcedList(collection) {
+	return Boolean(collection?.source?.app && collection.source.action)
+}
+
+/**
+ * The answer of a granted withdrawal.
+ *
+ * @param {number} status The HTTP status.
+ * @param {object} json The answer.
+ * @return {{ok: true, status: number, case: object|null, withdrawal: object|null}}
+ */
+function withdrawn(status, json) {
+	return {
+		ok: true,
+		status,
+		case: json.case || null,
+		withdrawal: json.withdrawal || null,
+	}
+}
+
+/**
+ * @param {object|undefined} source An inbox collection.
+ * @param {string} id A message id.
+ * @return {boolean} Whether both name a message to read.
+ */
+function isMessageSource(source, id) {
+	return Boolean(id && source?.register && source?.schema)
+}
+
+/**
+ * The path that reads one inbox message.
+ *
+ * @param {{register: string, schema: string, collection?: string}} source The inbox collection.
+ * @param {string} id The message id.
+ * @return {string} The path under the portal API.
+ */
+function inboxReadPath(source, id) {
+	const where = `${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`
+	return `/inbox/${where}/${encodeURIComponent(id)}?collection=${encodeURIComponent(source.collection || '')}`
+}
+
+/**
+ * @param {object|null} body The answer.
+ * @return {object|null} Its message, or null.
+ */
+function messageOf(body) {
+	return body && typeof body.message === 'object' ? body.message : null
+}
+
+/**
  * The mandate the resident acts under, as a query part of a create, or none.
  * The same key and `self` value as `myCases.js` (ACTING_FOR_KEY,
  * ACTING_FOR_SELF), kept here because this module imports nothing. The
@@ -195,7 +295,7 @@ function myCasesAnswer(res, json) {
  * @param {string} suffix The action's path suffix.
  * @return {string|null} The path.
  */
-function inboxMessagePath(message, suffix) {
+export function inboxMessagePath(message, suffix) {
 	const source = message._source || {}
 	const id = inboxIdOf(message)
 	if (!id || !source.register || !source.schema) {
@@ -221,7 +321,7 @@ function inboxIdOf(message) {
  * @return {Promise<string>} The bearer.
  */
 async function issuedToken(res) {
-	const body = await res.json().catch(() => null)
+	const body = await jsonOf(res, null)
 	return body && body.token ? body.token : ''
 }
 
@@ -296,7 +396,7 @@ function completionRequest(form, auth) {
  * @return {Promise<{ok: boolean, status: number, code: string, body: object}>} The outcome.
  */
 async function completionAnswer(res) {
-	const body = await res.json().catch(() => ({}))
+	const body = await jsonOf(res)
 	return { ok: res.ok, status: res.status, code: body.code || '', body }
 }
 
@@ -328,6 +428,22 @@ async function threadsIn(res, failed) {
 	}
 	const json = await res.json()
 	return Array.isArray(json) ? json : failed
+}
+
+/**
+ * The rows an endpoint action answered for a sourced collection, or null
+ * when the answer holds no list.
+ *
+ * @param {object|null} body The relayed answer.
+ * @return {Array<object>|null} The rows.
+ */
+export function sourcedRows(body) {
+	for (const key of ['objects', 'results', 'items']) {
+		if (body && Array.isArray(body[key])) {
+			return body[key].filter((row) => row && typeof row === 'object')
+		}
+	}
+	return null
 }
 
 /**
@@ -430,24 +546,37 @@ function descriptionOf(row, field) {
  */
 export async function staffMessaging(method, path, body = null, session = {}) {
 	try {
-		const res = await fetch(`${session.appRoot || ''}/api/staff/messages${path}`, {
-			method,
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				...(body ? { 'Content-Type': 'application/json' } : {}),
-				...(session.requestToken ? { requesttoken: session.requestToken } : {}),
+		const res = await fetch(
+			`${session.appRoot || ''}/api/staff/messages${path}`,
+			{
+				method,
+				credentials: 'same-origin',
+				headers: {
+					Accept: 'application/json',
+					...(body ? { 'Content-Type': 'application/json' } : {}),
+					...(session.requestToken
+						? { requesttoken: session.requestToken }
+						: {}),
+				},
+				...(body ? { body: JSON.stringify(body) } : {}),
 			},
-			...(body ? { body: JSON.stringify(body) } : {}),
-		})
-		const data = await res.json().catch(() => null)
+		)
+		const data = await jsonOf(res, null)
 		return { ok: res.ok, status: res.status, data }
 	} catch {
 		return { ok: false, status: 0, data: null }
 	}
 }
 
-export function createPortalApi(config, store = {}) {
+/**
+ * The request plumbing of the portal API: addresses, headers and the
+ * fetch helpers every call of {@link createPortalApi} is built from.
+ *
+ * @param {object} config The portal config (`apiBase`, `organisationSlug`, `language`).
+ * @param {object} store Optional `{getToken, setToken}` bearer storage.
+ * @return {object} The helpers.
+ */
+function portalTransport(config, store) {
 	const base = config.apiBase
 	const readToken = store.getToken || (() => null)
 	const writeToken = store.setToken || (() => {})
@@ -494,17 +623,19 @@ export function createPortalApi(config, store = {}) {
 	}
 
 	/**
+	 * Send a JSON write and read the answer as `{ ok, status, object }`, or a refusal.
 	 *
-	 * @param method
-	 * @param path
-	 * @param body
+	 * @param {{method: string, path: string}} route The HTTP method and the path under the portal API.
+	 * @param {object} body The JSON body.
+	 * @return {Promise<object>} The envelope.
 	 */
-	async function send(method, path, body) {
+	async function send(route, body) {
+		const { method, path } = route
 		const res = await fetch(`${base}${path}`, jsonInit(method, body || {}))
 		if (!res.ok) {
-			return writeRefusal(res.status, await res.json().catch(() => ({})))
+			return writeRefusal(res.status, await jsonOf(res))
 		}
-		const json = await res.json().catch(() => ({}))
+		const json = await jsonOf(res)
 		return { ok: true, status: res.status, object: json.object || json }
 	}
 
@@ -547,17 +678,17 @@ export function createPortalApi(config, store = {}) {
 	 * Send a write and keep the refusal the server named (identity-profile-page):
 	 * `{ ok, status, error, data }`, where `error` is the answer's `error` code.
 	 *
-	 * @param {string} method The HTTP method.
-	 * @param {string} path The path under the portal API.
+	 * @param {{method: string, path: string}} route The HTTP method and the path under the portal API.
 	 * @param {object} body The JSON body.
 	 * @return {Promise<object>} The envelope.
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 	 */
-	async function answer(method, path, body) {
+	async function answer(route, body) {
+		const { method, path } = route
 		try {
 			const res = await fetch(`${base}${path}`, jsonInit(method, body || {}))
-			const data = await res.json().catch(() => ({}))
+			const data = await jsonOf(res)
 			return {
 				ok: res.ok,
 				status: res.status,
@@ -585,7 +716,7 @@ export function createPortalApi(config, store = {}) {
 				body: form,
 			})
 			if (res.ok) {
-				const json = await res.json().catch(() => ({}))
+				const json = await jsonOf(res)
 				return {
 					retry: false,
 					result: { ok: true, file: json.file || json },
@@ -703,6 +834,120 @@ export function createPortalApi(config, store = {}) {
 		}
 	}
 
+	/**
+	 * List a collection its app answers through one of its endpoint actions
+	 * (`source: {app, action}`) instead of OpenRegister: the app keeps rows
+	 * the portal never stores (keepiq portal-handover). The answer's
+	 * `objects`, `results` or `items` are the rows.
+	 *
+	 * @param {object} collection Manifest collection with `source`.
+	 * @param {boolean} orNull Answer null on a failed read.
+	 * @return {Promise<Array<object>|null>} The rows, or `[]` (null with `orNull`).
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	async function readSourced(collection, orNull) {
+		let rows
+		try {
+			const res = await fetch(
+				`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+						...authHeaders(),
+					},
+					body: '{}',
+				},
+			)
+			rows = res.ok ? sourcedRows(await jsonOf(res, null)) : null
+		} catch {
+			rows = null
+		}
+		return rows === null && !orNull ? [] : rows
+	}
+
+	return {
+		base,
+		portalHeader,
+		authHeaders,
+		get,
+		send,
+		answer,
+		attachOnce,
+		appRoot,
+		draftUrl,
+		col,
+		mandateQuery,
+		citizenCase,
+		citizenCaseUrl,
+		rowActionUrl,
+		saveDocument,
+		saveDownload,
+		fetchList,
+		readSourced,
+		jsonInit,
+		caseRefusal,
+		writeToken,
+	}
+}
+
+/**
+ *
+ * @param config
+ * @param store
+ */
+export function createPortalApi(config, store = {}) {
+	const {
+		base,
+		portalHeader,
+		authHeaders,
+		get,
+		send,
+		answer,
+		attachOnce,
+		appRoot,
+		draftUrl,
+		col,
+		mandateQuery,
+		citizenCase,
+		citizenCaseUrl,
+		rowActionUrl,
+		saveDocument,
+		saveDownload,
+		fetchList,
+		readSourced,
+		jsonInit,
+		caseRefusal,
+		writeToken,
+	} = portalTransport(config, store)
+
+	/**
+	 * Post a forwarded action and relay the answer: multipart when it has
+	 * files, JSON otherwise; status 0 on a network error.
+	 *
+	 * @param {{url: string, form: FormData|null, json: object}} post The address, the multipart body when files travel, and the JSON body when none do.
+	 * @param {object} options The form's submission key.
+	 * @return {Promise<{ok: boolean, status: number, body: object}>} The relayed answer.
+	 */
+	async function relay({ url, form, json }, options) {
+		try {
+			const res = await fetch(url, {
+				method: 'POST',
+				headers: {
+					...(form ? {} : { 'Content-Type': 'application/json' }),
+					Accept: 'application/json',
+					...authHeaders(),
+					...submissionHeaders(options),
+				},
+				body: form || JSON.stringify(json || {}),
+			})
+			return { ok: res.ok, status: res.status, body: await jsonOf(res) }
+		} catch {
+			return { ok: false, status: 0, body: {} }
+		}
+	}
+
 	return {
 		/**
 		 * Resolve the current session (fail-closed). Returns the session object
@@ -750,7 +995,7 @@ export function createPortalApi(config, store = {}) {
 						...authHeaders(),
 					},
 				})
-				return myCasesAnswer(res, await res.json().catch(() => ({})))
+				return myCasesAnswer(res, await jsonOf(res))
 			} catch {
 				return myCasesAnswer({ ok: false, status: 0 }, {})
 			}
@@ -797,6 +1042,120 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The signed-in person's own read-only card: name and e-mail from the
+		 * organisation's account, job and the phone for outages from the
+		 * operator's contact person (client-organisation-users REQ-COU-005).
+		 *
+		 * @return {Promise<object|null>} `{fields}`, or null when it cannot be read.
+		 */
+		async fetchOwnCard() {
+			const res = await fetch(`${base}/team/me`, {
+				headers: {
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+			})
+			if (!res.ok) {
+				return null
+			}
+			return jsonOf(res, null)
+		},
+
+		/**
+		 * The client's own team with roles and seats; only the client
+		 * administrator may read it (client-organisation-users REQ-COU-002).
+		 *
+		 * @return {Promise<{ok: boolean, status: number, team: object|null}>}
+		 */
+		async fetchTeam() {
+			const res = await fetch(`${base}/team`, {
+				headers: {
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+			})
+			const body = await jsonOf(res, null)
+			return {
+				ok: res.ok && body !== null,
+				status: res.status,
+				team: res.ok ? body : null,
+			}
+		},
+
+		/**
+		 * Change a colleague's role (client-organisation-users REQ-COU-003).
+		 *
+		 * @param {string} subjectRef The colleague's subject reference.
+		 * @param {string} role `administrator` or `member`.
+		 * @return {Promise<{ok: boolean, status: number}>}
+		 */
+		async changeTeamRole(subjectRef, role) {
+			const res = await fetch(
+				`${base}/team/${encodeURIComponent(subjectRef)}/role`,
+				{
+					method: 'PATCH',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+					body: JSON.stringify({ role }),
+				},
+			).catch(() => null)
+			return { ok: res?.ok === true, status: res?.status ?? 0 }
+		},
+
+		/**
+		 * Withdraw a colleague's access (client-organisation-users REQ-COU-004).
+		 *
+		 * @param {string} subjectRef The colleague's subject reference.
+		 * @return {Promise<{ok: boolean, status: number}>}
+		 */
+		async withdrawTeamMember(subjectRef) {
+			const res = await fetch(
+				`${base}/team/${encodeURIComponent(subjectRef)}`,
+				{
+					method: 'DELETE',
+					headers: {
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+				},
+			).catch(() => null)
+			return { ok: res?.ok === true, status: res?.status ?? 0 }
+		},
+
+		/**
+		 * Invite a colleague into the client's team (client-organisation-users REQ-COU-003).
+		 *
+		 * @param {string} email The colleague's address.
+		 * @param {string} role `administrator` or `member`.
+		 * @return {Promise<{ok: boolean, status: number, result: string}>}
+		 */
+		async inviteTeamMember(email, role) {
+			const res = await fetch(`${base}/team/invitations`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+				body: JSON.stringify({ email, role }),
+			}).catch(() => null)
+			const body = res ? await jsonOf(res, null) : null
+			return {
+				ok: res?.ok === true,
+				status: res?.status ?? 0,
+				result: typeof body?.result === 'string' ? body.result : '',
+			}
+		},
+
+		/**
 		 * One portal task's detail through the proxy.
 		 *
 		 * @param {string} uuid The task uuid.
@@ -806,7 +1165,7 @@ export function createPortalApi(config, store = {}) {
 			const res = await fetch(`${base}/tasks/${encodeURIComponent(uuid)}`, {
 				headers: { Accept: 'application/json', ...authHeaders() },
 			})
-			const body = await res.json().catch(() => ({}))
+			const body = await jsonOf(res)
 			if (!res.ok) {
 				return {
 					ok: false,
@@ -854,7 +1213,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('PATCH', path, {})
+			return send({ method: 'PATCH', path }, {})
 		},
 
 		/**
@@ -870,7 +1229,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('DELETE', path, {})
+			return send({ method: 'DELETE', path }, {})
 		},
 
 		/**
@@ -900,10 +1259,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
 		 */
 		async fetchMessage(source, id) {
-			if (!id || !source?.register || !source?.schema) {
+			if (!isMessageSource(source, id)) {
 				return { ok: false, status: 404, message: null }
 			}
-			const path = `/inbox/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}/${encodeURIComponent(id)}?collection=${encodeURIComponent(source.collection || '')}`
+			const path = inboxReadPath(source, id)
 			let res
 			try {
 				res = await fetch(`${base}${path}`, {
@@ -919,9 +1278,7 @@ export function createPortalApi(config, store = {}) {
 			if (!res.ok) {
 				return { ok: false, status: res.status, message: null }
 			}
-			const body = await res.json().catch(() => null)
-			const message =
-				body && typeof body.message === 'object' ? body.message : null
+			const message = messageOf(await jsonOf(res, null))
 			return { ok: message !== null, status: res.status, message }
 		},
 
@@ -937,7 +1294,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0 }
 			}
-			return send('DELETE', path, {})
+			return send({ method: 'DELETE', path }, {})
 		},
 
 		/**
@@ -955,7 +1312,7 @@ export function createPortalApi(config, store = {}) {
 			if (path === null) {
 				return { ok: false, status: 0, object: null, error: '', errors: {} }
 			}
-			return send('POST', path, data)
+			return send({ method: 'POST', path }, data)
 		},
 
 		/**
@@ -1029,7 +1386,7 @@ export function createPortalApi(config, store = {}) {
 					},
 					...(body ? { body: JSON.stringify(body) } : {}),
 				})
-				const data = await res.json().catch(() => null)
+				const data = await jsonOf(res, null)
 				return { ok: res.ok, status: res.status, data }
 			} catch {
 				return { ok: false, status: 0, data: null }
@@ -1061,7 +1418,7 @@ export function createPortalApi(config, store = {}) {
 				if (res.ok) {
 					return { ok: true, error: '' }
 				}
-				const json = await res.json().catch(() => ({}))
+				const json = await jsonOf(res)
 				return { ok: false, error: String(json?.error || res.status) }
 			} catch {
 				return { ok: false, error: 'network' }
@@ -1081,8 +1438,7 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{ok: boolean, status: number, json?: object, res?: Response}>} The answer.
 		 */
 		async request(method, path, body = null, raw = false) {
-			const multipart =
-				typeof FormData !== 'undefined' && body instanceof FormData
+			const multipart = isFormData(body)
 			try {
 				const res = await fetch(`${base}${path}`, {
 					method,
@@ -1095,9 +1451,7 @@ export function createPortalApi(config, store = {}) {
 						...portalHeader,
 						...authHeaders(),
 					},
-					...(body === null
-						? {}
-						: { body: multipart ? body : JSON.stringify(body) }),
+					...requestBody(body, multipart),
 				})
 				if (raw) {
 					return { ok: res.ok, status: res.status, res }
@@ -1105,7 +1459,7 @@ export function createPortalApi(config, store = {}) {
 				return {
 					ok: res.ok,
 					status: res.status,
-					json: await res.json().catch(() => ({})),
+					json: await jsonOf(res),
 				}
 			} catch {
 				return { ok: false, status: 0, json: {} }
@@ -1207,7 +1561,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
 		 */
 		async signOutDevice(id) {
-			return answer('DELETE', `/session/devices/${encodeURIComponent(id)}`)
+			return answer({
+				method: 'DELETE',
+				path: `/session/devices/${encodeURIComponent(id)}`,
+			})
 		},
 
 		/**
@@ -1218,7 +1575,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
 		 */
 		async signOutEverywhere() {
-			return answer('DELETE', '/session/devices')
+			return answer({ method: 'DELETE', path: '/session/devices' })
 		},
 
 		/**
@@ -1230,7 +1587,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
 		 */
 		async requestExport() {
-			return answer('POST', '/account/export')
+			return answer({ method: 'POST', path: '/account/export' })
 		},
 
 		/**
@@ -1306,7 +1663,10 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status }` result envelope.
 		 */
 		async setMessageLanguage(language) {
-			return send('PATCH', '/identity/details', { messageLanguage: language })
+			return send(
+				{ method: 'PATCH', path: '/identity/details' },
+				{ messageLanguage: language },
+			)
 		},
 
 		/**
@@ -1318,7 +1678,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async setDisplayName(displayName) {
-			return answer('PATCH', '/identity/details', { displayName })
+			return answer(
+				{ method: 'PATCH', path: '/identity/details' },
+				{ displayName },
+			)
 		},
 
 		/**
@@ -1331,7 +1694,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async addContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1344,7 +1710,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async preferContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses/preferred', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses/preferred' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1357,7 +1726,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async removeContactAddress(kind, value) {
-			return answer('POST', '/identity/addresses/remove', { kind, value })
+			return answer(
+				{ method: 'POST', path: '/identity/addresses/remove' },
+				{ kind, value },
+			)
 		},
 
 		/**
@@ -1369,7 +1741,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async setContactChannel(channel) {
-			return answer('PUT', '/identity/contact-channel', { channel })
+			return answer(
+				{ method: 'PUT', path: '/identity/contact-channel' },
+				{ channel },
+			)
 		},
 
 		/**
@@ -1381,7 +1756,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async confirmEmail(token) {
-			return answer('POST', '/identity/email/confirm', { token })
+			return answer(
+				{ method: 'POST', path: '/identity/email/confirm' },
+				{ token },
+			)
 		},
 
 		/**
@@ -1399,14 +1777,11 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/specs/portal-identity-space/spec.md
 		 */
 		async claimInvitation(secret) {
-			const result = await answer('POST', '/identity/invitation/redeem', {
-				secret,
-			})
-			if (
-				result.ok
-				&& typeof result.data?.token === 'string'
-				&& result.data.token !== ''
-			) {
+			const result = await answer(
+				{ method: 'POST', path: '/identity/invitation/redeem' },
+				{ secret },
+			)
+			if (result.ok && isStorableToken(result.data?.token)) {
 				writeToken(result.data.token)
 			}
 			return result
@@ -1420,7 +1795,7 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/tasks.md#T07
 		 */
 		async removeOwnAccount() {
-			return answer('POST', '/identity/remove', {})
+			return answer({ method: 'POST', path: '/identity/remove' }, {})
 		},
 
 		/**
@@ -1438,15 +1813,16 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<Array<object>|null>} The collection's objects, or `[]` (null with `orNull`).
 		 */
 		async fetchCollection(collection, { orNull = false } = {}) {
+			if (isSourcedList(collection)) {
+				return readSourced(collection, orNull)
+			}
 			let body
 			try {
 				body = await get(
 					`${col(collection.register, collection.schema)}?collection=${encodeURIComponent(collection.id)}`,
 				)
 			} catch {
-				if (!orNull) {
-					throw new TypeError('The collection could not be read.')
-				}
+				refuseUnreadable(orNull)
 			}
 			return objectsIn(body, orNull)
 		},
@@ -1609,7 +1985,7 @@ export function createPortalApi(config, store = {}) {
 				if (res.ok) {
 					return await res.json()
 				}
-				const refusal = await res.json().catch(() => ({}))
+				const refusal = await jsonOf(res)
 				return {
 					saved: false,
 					status: res.status,
@@ -1685,10 +2061,16 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async createObject(action, data) {
 			const id = action && typeof action.id === 'string' ? action.id : ''
-			const query = `${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(/^&/, '?')
+			const query =
+				`${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(
+					/^&/,
+					'?',
+				)
 			return send(
-				'POST',
-				`${col(action.register, action.schema)}${query}`,
+				{
+					method: 'POST',
+					path: `${col(action.register, action.schema)}${query}`,
+				},
 				data,
 			)
 		},
@@ -1712,7 +2094,7 @@ export function createPortalApi(config, store = {}) {
 				`${base}${col(action.register, action.schema)}${query}`,
 				jsonInit('POST', data || {}),
 			)
-			const json = await res.json().catch(() => ({}))
+			const json = await jsonOf(res)
 			if (!res.ok) {
 				return {
 					...writeRefusal(res.status, json),
@@ -1734,11 +2116,8 @@ export function createPortalApi(config, store = {}) {
 		async updateObject(action, id, data) {
 			// Name the action (`?action=`) so the server applies THIS transition's
 			// `set`, not just the first update action declared for the schema.
-			return send(
-				'PATCH',
-				`${col(action.register, action.schema)}/${encodeURIComponent(id)}?action=${encodeURIComponent(action.id)}`,
-				data,
-			)
+			const path = `${col(action.register, action.schema)}/${encodeURIComponent(id)}?action=${encodeURIComponent(action.id)}`
+			return send({ method: 'PATCH', path }, data)
 		},
 
 		/**
@@ -1755,13 +2134,16 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status, object }` result envelope (`object` is the queued proposal).
 		 */
 		async proposeChange(action, id, changes, note) {
-			return send('POST', '/proposals', {
-				register: action.register,
-				schema: action.schema,
-				id,
-				changes,
-				note,
-			})
+			return send(
+				{ method: 'POST', path: '/proposals' },
+				{
+					register: action.register,
+					schema: action.schema,
+					id,
+					changes,
+					note,
+				},
+			)
 		},
 
 		/**
@@ -1771,7 +2153,13 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<object>} `{ ok, status, object }` result envelope.
 		 */
 		async withdrawProposal(id) {
-			return send('POST', `/proposals/${encodeURIComponent(id)}/withdraw`, {})
+			return send(
+				{
+					method: 'POST',
+					path: `/proposals/${encodeURIComponent(id)}/withdraw`,
+				},
+				{},
+			)
 		},
 
 		/**
@@ -1824,7 +2212,7 @@ export function createPortalApi(config, store = {}) {
 				citizenCaseUrl(collection, id),
 				jsonInit('PATCH', { fields }),
 			)
-			const json = await res.json().catch(() => ({}))
+			const json = await jsonOf(res)
 			if (!res.ok) {
 				return caseRefusal(res.status, json)
 			}
@@ -1927,16 +2315,11 @@ export function createPortalApi(config, store = {}) {
 				`${citizenCaseUrl(collection, id)}/withdraw`,
 				jsonInit('POST', { reason }),
 			)
-			const json = await res.json().catch(() => ({}))
+			const json = await jsonOf(res)
 			if (!res.ok) {
 				return caseRefusal(res.status, json)
 			}
-			return {
-				ok: true,
-				status: res.status,
-				case: json.case || null,
-				withdrawal: json.withdrawal || null,
-			}
+			return withdrawn(res.status, json)
 		},
 
 		/**
@@ -1957,7 +2340,7 @@ export function createPortalApi(config, store = {}) {
 				headers: { Accept: 'application/json', ...authHeaders() },
 				body: form,
 			})
-			const json = await res.json().catch(() => ({}))
+			const json = await jsonOf(res)
 			if (!res.ok) {
 				return caseRefusal(res.status, json)
 			}
@@ -1982,25 +2365,8 @@ export function createPortalApi(config, store = {}) {
 			// Files an endpoint form carries go multipart beside its fields
 			// (an-endpoint-form-may-carry-files); without them it stays JSON.
 			const form = rowActionFormData(body, options.upload || null)
-			try {
-				const res = await fetch(
-					`${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`,
-					{
-						method: 'POST',
-						headers: {
-							...(form ? {} : { 'Content-Type': 'application/json' }),
-							Accept: 'application/json',
-							...authHeaders(),
-							...submissionHeaders(options),
-						},
-						body: form || JSON.stringify(body || {}),
-					},
-				)
-				const json = await res.json().catch(() => ({}))
-				return { ok: res.ok, status: res.status, body: json }
-			} catch {
-				return { ok: false, status: 0, body: {} }
-			}
+			const url = `${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`
+			return relay({ url, form, json: body }, options)
 		},
 
 		/**
@@ -2032,27 +2398,8 @@ export function createPortalApi(config, store = {}) {
 			// Files the action lets the resident add go multipart; without
 			// them the body stays JSON (row-action-carries-files REQ-RAF-001).
 			const multipart = rowActionFormData(answers, upload)
-			try {
-				const res = await fetch(
-					rowActionUrl(collection, { rowId, actionId, actionApp }),
-					{
-						method: 'POST',
-						headers: {
-							...(multipart
-								? {}
-								: { 'Content-Type': 'application/json' }),
-							Accept: 'application/json',
-							...authHeaders(),
-							...submissionHeaders(options),
-						},
-						body: multipart || JSON.stringify(answers || {}),
-					},
-				)
-				const json = await res.json().catch(() => ({}))
-				return { ok: res.ok, status: res.status, body: json }
-			} catch {
-				return { ok: false, status: 0, body: {} }
-			}
+			const url = rowActionUrl(collection, { rowId, actionId, actionApp })
+			return relay({ url, form: multipart, json: answers }, options)
 		},
 
 		/**
@@ -2105,7 +2452,7 @@ export function createPortalApi(config, store = {}) {
 					headers: { Accept: 'application/json', ...authHeaders() },
 					body: form,
 				})
-				const json = await res.json().catch(() => ({}))
+				const json = await jsonOf(res)
 				if (!res.ok) {
 					return { ok: false, status: res.status, error: json.error || '' }
 				}
@@ -2247,7 +2594,7 @@ export function createPortalApi(config, store = {}) {
 			if (!res.ok) {
 				return null
 			}
-			const body = await res.json().catch(() => null)
+			const body = await jsonOf(res, null)
 			if (body && body.token) {
 				writeToken(body.token)
 				return body
@@ -2292,7 +2639,7 @@ export function createPortalApi(config, store = {}) {
 					method: 'DELETE',
 					headers: { Accept: 'application/json', ...authHeaders() },
 				})
-				answer = res.ok ? await res.json().catch(() => null) : null
+				answer = res.ok ? await jsonOf(res, null) : null
 			} catch {
 				/* best-effort — the token is dropped regardless */
 			}
@@ -2314,4 +2661,14 @@ export function createPortalApi(config, store = {}) {
 			return `${base}/session/oidc/start?org=${encodeURIComponent(org)}&provider=${encodeURIComponent(provider)}`
 		},
 	}
+}
+
+/**
+ * Whether a redeemed invitation handed back a token worth keeping.
+ *
+ * @param {unknown} token The token from the response.
+ * @return {boolean} True for a non-empty string.
+ */
+function isStorableToken(token) {
+	return typeof token === 'string' && token !== ''
 }

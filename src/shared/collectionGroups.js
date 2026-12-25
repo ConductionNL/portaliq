@@ -155,26 +155,58 @@ function valueOf(row, field) {
  * @spec openspec/changes/collection-group-order/tasks.md#T1
  */
 export function groupRows(rows, field, labelRows = [], order = 'heading') {
-	if (!field || !Array.isArray(rows) || rows.length === 0) {
+	if (!canGroup(field, rows)) {
 		return []
 	}
 	const groups = groupsOf(rows, { field, names: namesOf(labelRows) })
-	if (groups.size < 2) {
-		return []
-	}
+	return groups.size < 2 ? [] : namedThenRest(groups, order)
+}
+
+/**
+ * The named groups in order, then the group without a value.
+ *
+ * @param {Map<string, object>} groups The groups by value.
+ * @param {'rows'|'heading'} order How the named groups are ordered.
+ * @return {Array<object>} The groups.
+ */
+function namedThenRest(groups, order) {
 	// A Map keeps the order in which each value first occurred: with order
 	// 'rows' that is the order of the groups.
 	const named = [...groups.values()].filter((group) => group.value !== '')
 	if (order !== 'rows') {
-		named.sort((a, b) =>
-			a.label.localeCompare(b.label, undefined, {
-				numeric: true,
-				sensitivity: 'base',
-			}),
-		)
+		named.sort(byHeading)
 	}
 	const rest = groups.get('')
 	return rest ? [...named, rest] : named
+}
+
+/**
+ * @param {string} field The group field.
+ * @param {*} rows The collection's rows.
+ * @return {boolean} Whether there is a field and something to group.
+ */
+function canGroup(field, rows) {
+	return Boolean(field) && hasRows(rows)
+}
+
+/**
+ * @param {*} rows The collection's rows.
+ * @return {boolean} Whether it is a non-empty array.
+ */
+function hasRows(rows) {
+	return Array.isArray(rows) && rows.length > 0
+}
+
+/**
+ * @param {{label: string}} a A group.
+ * @param {{label: string}} b Another group.
+ * @return {number} The order of their headings.
+ */
+function byHeading(a, b) {
+	return a.label.localeCompare(b.label, undefined, {
+		numeric: true,
+		sensitivity: 'base',
+	})
 }
 
 /**

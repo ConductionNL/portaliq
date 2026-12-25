@@ -82,7 +82,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserNothingIsRead(): void {
-		$this->reader->expects($this->never())->method('find');
+		$this->reader->expects($this->never())->method('byId');
 
 		$response = $this->controller(uid: null)->registerAgain(id: 'sub-1');
 
@@ -96,7 +96,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStaffCallerIsRefusedBeforeAnyRead(): void {
-		$this->reader->expects($this->never())->method('find');
+		$this->reader->expects($this->never())->method('byId');
 		$this->receipts->expects($this->never())->method('registerAgain');
 
 		$response = $this->controller(uid: 'resident', admin: false, staff: false)->registerAgain(id: 'sub-1');
@@ -112,7 +112,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRecordIsNotFound(): void {
-		$this->reader->expects($this->once())->method('find')->with('sub-1')->willReturn(null);
+		$this->reader->expects($this->once())->method('byId')->with('sub-1')->willReturn(null);
 		$this->receipts->expects($this->never())->method('registerAgain');
 
 		$response = $this->controller(uid: 'pieter')->registerAgain(id: 'sub-1');
@@ -127,7 +127,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeliveredRowIsRefused(): void {
-		$this->reader->method('find')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'delivered']);
+		$this->reader->method('byId')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'delivered']);
 		$this->receipts->expects($this->never())->method('registerAgain');
 
 		$response = $this->controller(uid: 'pieter')->registerAgain(id: 'sub-1');
@@ -144,7 +144,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 */
 	public function testAFailedRowIsRegisteredAgain(): void {
 		$record = ['id' => 'sub-1', 'deliveryStatus' => 'failed', 'subjectRef' => 'bsn-1'];
-		$this->reader->method('find')->willReturn($record);
+		$this->reader->method('byId')->willReturn($record);
 		$this->receipts->expects($this->once())->method('registerAgain')->with($record)->willReturn(true);
 
 		$response = $this->controller(uid: 'pieter')->registerAgain(id: 'sub-1');
@@ -160,7 +160,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRetryAnswersBadGateway(): void {
-		$this->reader->method('find')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'pending']);
+		$this->reader->method('byId')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'pending']);
 		$this->receipts->method('registerAgain')->willReturn(false);
 
 		$response = $this->controller(uid: 'pieter')->registerAgain(id: 'sub-1');
@@ -177,7 +177,7 @@ class SubmissionAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorIsStaff(): void {
-		$this->reader->expects($this->once())->method('find')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'failed']);
+		$this->reader->expects($this->once())->method('byId')->willReturn(['id' => 'sub-1', 'deliveryStatus' => 'failed']);
 		$this->receipts->method('registerAgain')->willReturn(true);
 
 		$response = $this->controller(uid: 'admin', admin: true, staff: false)->registerAgain(id: 'sub-1');

@@ -78,41 +78,52 @@ export function fieldListFormFor(key, fields) {
 	})
 }
 
-let registered = null
+const registered = new Set()
 
 /**
- * Register every public portal widget once.
+ * Register one portal widget with the dashboard, over its library entry.
+ *
+ * @param {object} entry The gallery entry.
+ */
+function registerEntry(entry) {
+	const { type, fields, ...gallery } = entry
+	const library = getWidgetTypeEntry(type)
+	registerDashboardWidget(type, {
+		...(library || {}),
+		...gallery,
+		renderer:
+			library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
+		form: fieldListFormFor(type, fields),
+		defaultContent: library?.defaultContent || {},
+		public: true,
+		noChrome: library ? Boolean(library.noChrome) : true,
+		surfaces: library ? library.surfaces : [PORTAL_PAGE_SURFACE],
+	})
+}
+
+/**
+ * Register every public portal widget, each once. Called again once a key
+ * becomes public later (the assistant, when the designer has read that the
+ * portal offers it), it registers only the keys not registered yet.
  *
  * @return {Array<string>} The keys registered.
  */
 export function registerPortalWidgets() {
-	if (registered) {
-		return registered
+	const keys = publicWidgetKeys().filter((key) => !registered.has(key))
+	if (keys.length === 0) {
+		return [...registered]
 	}
 
-	const { entries } = portalWidgetEntries(publicWidgetKeys(), {
+	const { entries } = portalWidgetEntries(keys, {
 		metas,
 		fieldsFor,
 		defaultSizeFor,
 	})
 
-	for (const entry of entries) {
-		const { type, fields, ...gallery } = entry
-		const library = getWidgetTypeEntry(type)
-		registerDashboardWidget(type, {
-			...(library || {}),
-			...gallery,
-			renderer: library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
-			form: fieldListFormFor(type, fields),
-			defaultContent: library?.defaultContent || {},
-			public: true,
-			noChrome: library ? Boolean(library.noChrome) : true,
-			surfaces: library ? library.surfaces : [PORTAL_PAGE_SURFACE],
-		})
-	}
+	entries.forEach(registerEntry)
 
-	registered = entries.map((entry) => entry.type)
-	return registered
+	keys.forEach((key) => registered.add(key))
+	return [...registered]
 }
 
 registerPortalWidgets()

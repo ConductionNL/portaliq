@@ -270,6 +270,7 @@ test.describe('a subject has a public landing page', () => {
 	test.setTimeout(120_000)
 
 	// REQ-HTL-002, scenario "The Parkeren page"; REQ-HTL-001 (the locked filter it relies on).
+	// @e2e portal-federated-search::the-parkeren-page
 	test('REQ-HTL-002: /onderwerp/parkeren shows the image, "Parkeren", the description and only its own publications', async ({
 		page,
 	}) => {
