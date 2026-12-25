@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -75,6 +75,9 @@ export default {
 		'Loading…': 'Laden…',
 		'Mark as read': 'Markeren als gelezen',
 		'Mark as unread': 'Markeer als ongelezen',
+		Archive: 'Archiveer',
+		Archived: 'Gearchiveerd',
+		'Take out of the archive': 'Haal uit het archief',
 		'Read receipt requested': 'Leesbevestiging gevraagd',
 		'Maximum file size: {size} MB.': 'Maximale bestandsgrootte: {size} MB.',
 		Messages: 'Berichten',
@@ -278,6 +281,9 @@ export default {
 		'Loading…': 'Loading…',
 		'Mark as read': 'Mark as read',
 		'Mark as unread': 'Mark as unread',
+		Archive: 'Archive',
+		Archived: 'Archived',
+		'Take out of the archive': 'Take out of the archive',
 		'Read receipt requested': 'Read receipt requested',
 		'Maximum file size: {size} MB.': 'Maximum file size: {size} MB.',
 		Messages: 'Messages',

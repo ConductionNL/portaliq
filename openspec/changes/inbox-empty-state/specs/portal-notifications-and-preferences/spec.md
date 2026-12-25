@@ -21,3 +21,22 @@ path and a mark that is not an SVG path SHALL be left out.
 - GIVEN a portal without `inboxSplit.empty`
 - WHEN a resident with no messages opens the inbox
 - THEN the inbox shows its plain "No messages." line
+
+### Requirement: The empty inbox may place a live widget beside it
+
+A portal's `inboxSplit.empty` MAY carry `aside`, a public live site widget
+(`widgetKey` and its plain `props`) the empty inbox SHALL draw beside its card
+on a wide screen and under it on a narrow one, such as the people who read a
+client's message. A key that is not a public site widget SHALL draw nothing.
+
+#### Scenario: A client sees who reads their first message
+
+- GIVEN mijn-conduction places nlOwnPeople "Wie leest je bericht" beside its empty inbox
+- WHEN a signed-in client with no messages opens Berichten
+- THEN the people of their organisation's team stand beside the empty inbox card
+
+#### Scenario: A key that is no public widget
+
+- GIVEN a portal whose `inboxSplit.empty.aside` names a key that is not a public site widget
+- WHEN a resident with no messages opens the inbox
+- THEN the empty inbox card stands alone

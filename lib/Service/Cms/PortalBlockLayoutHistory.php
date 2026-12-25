@@ -75,7 +75,7 @@ final class PortalBlockLayoutHistory {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels and askForm, each only when kept.
+	 * @return array<string, mixed> The askOpen, oldestFirst, askLabel, askLabels, staffOrganisation(s) and askForm, each only when kept.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-list-a-records-conversation-oldest-first
 	 */
@@ -87,15 +87,12 @@ final class PortalBlockLayoutHistory {
 			}
 		}
 
-		$label = ($this->text)(($entry['askLabel'] ?? ''));
-		if ($label !== '') {
-			$out['askLabel'] = $label;
-		}
-
-		$labels = ($this->labels)(($entry['askLabels'] ?? null));
-		if ($labels !== []) {
-			$out['askLabels'] = $labels;
-		}
+		// The reply form's label, and the words beside a staff post's name when the app names no organisation.
+		$out = array_merge(
+			$out,
+			$this->worded(entry: $entry, one: 'askLabel'),
+			$this->worded(entry: $entry, one: 'staffOrganisation')
+		);
 
 		// The reply form in the portal's own words, the same shape as an action block's form.
 		$form = (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ($entry['askForm'] ?? null)]);
@@ -105,6 +102,30 @@ final class PortalBlockLayoutHistory {
 
 		return $out;
 	}//end conversation()
+
+	/**
+	 * One text key of an entry and its per-language twin (`<one>s`), each kept
+	 * only when it holds text: `askLabel`/`askLabels`, `staffOrganisation`/`staffOrganisations`.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $one   The single key; its per-language twin is `<one>s`.
+	 *
+	 * @return array<string, mixed> The kept keys.
+	 */
+	private function worded(array $entry, string $one): array {
+		$out  = [];
+		$text = ($this->text)(($entry[$one] ?? ''));
+		if ($text !== '') {
+			$out[$one] = $text;
+		}
+
+		$labels = ($this->labels)(($entry[$one.'s'] ?? null));
+		if ($labels !== []) {
+			$out[$one.'s'] = $labels;
+		}
+
+		return $out;
+	}//end worded()
 
 	/**
 	 * What a timeline block takes (board conduction/PtTicket 'Tijdlijn'): oldest

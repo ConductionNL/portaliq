@@ -69,6 +69,7 @@ class PortalShell {
 	 * @param PortalFooter          $footerContent   The footer's content.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
 	 * @param PortalOverviewShell   $overviewShell   The overview, greeting, details and block fields.
+	 * @param PortalSupport         $supportContent  The support hours and the outage line.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -78,6 +79,7 @@ class PortalShell {
 		private readonly PortalFooter $footerContent=new PortalFooter(),
 		private readonly PortalTexts $texts=new PortalTexts(),
 		private readonly PortalOverviewShell $overviewShell=new PortalOverviewShell(),
+		private readonly PortalSupport $supportContent=new PortalSupport(),
 	) {
 	}//end __construct()
 
@@ -168,7 +170,7 @@ class PortalShell {
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
-			'footer'         => $this->footerContent->project(portal: $portal),
+			...$this->footerBlocks(portal: $portal),
 			'regions'        => $this->publicRegions(portal: $portal),
 			// The portal's help for its forms and for each part of Mijn omgeving
 			// (help-texts-and-form-help).
@@ -178,6 +180,23 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * The footer and, beside it, when support answers and whom to call in an
+	 * outage, shown on every signed-in page (REQ-CSP-005).
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed> `footer` and `support`.
+	 *
+	 * @spec openspec/changes/client-support-contract/specs/client-support-contract/spec.md#requirement-the-client-knows-when-support-answers-and-how-to-report-an-outage-req-csp-005
+	 */
+	private function footerBlocks(array $portal): array {
+		return [
+			'footer'  => $this->footerContent->project(portal: $portal),
+			'support' => $this->supportContent->project(support: ($portal['support'] ?? null)),
+		];
+	}//end footerBlocks()
 
 	/**
 	 * Which line the greeting's date shows: the previous sign-in, or today.
@@ -677,25 +696,40 @@ class PortalShell {
 			$out['signIn'] = $tools['signIn'];
 		}
 
-		return array_merge($out, self::languagesInMenu(tools: $tools));
+		return array_merge($out, self::headerFlags(tools: $tools));
 	}//end headerMenuTools()
 
 	/**
-	 * The other languages in the account menu: only with the menu itself (board conduction/PtHeader).
+	 * The header's on/off switches, each passed only as true. The account-menu ones only hold with
+	 * the menu itself: the other languages in the menu (board conduction/PtHeader) and the own area
+	 * first and the organisation switch (board conduction/PtChrome). The globe language button
+	 * beside the bell holds on its own (board conduction/PtChrome).
 	 *
 	 * @param array<string, mixed> $tools The portal's `headerTools`.
 	 *
-	 * @return array<string, bool> `['languagesInMenu' => true]`, or nothing.
+	 * @return array<string, bool> Each switch that is on, as `name => true`.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-put-the-own-area-first-in-the-account-menu
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
 	 */
-	private static function languagesInMenu(array $tools): array {
-		if (($tools['accountMenu'] ?? false) !== true || ($tools['languagesInMenu'] ?? false) !== true) {
-			return [];
-		}
+	private static function headerFlags(array $tools): array {
+		$menu    = (($tools['accountMenu'] ?? false) === true);
+		$allowed = [
+			'languagesInMenu'    => $menu,
+			'accountEntryFirst'  => $menu,
+			'languageMenu'       => true,
+			'organisationSwitch' => $menu,
+		];
+		$on      = array_filter(
+			array: $allowed,
+			callback: static fn (bool $ok, string $flag): bool => $ok === true && ($tools[$flag] ?? false) === true,
+			mode: ARRAY_FILTER_USE_BOTH
+		);
 
-		return ['languagesInMenu' => true];
-	}//end languagesInMenu()
+		return array_fill_keys(keys: array_keys(array: $on), value: true);
+	}//end headerFlags()
 
 	/**
 	 * The own area's two switches: no breadcrumb trail in it (boards kvk/PtHome and the other

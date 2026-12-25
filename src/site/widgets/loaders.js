@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -92,6 +92,7 @@ export const loaders = {
 	nlOwnDomain: () => import('./nlOwnDomain/NlOwnDomain.vue'),
 	nlOwnRecordList: () => import('./nlOwnRecordList/NlOwnRecordList.vue'),
 	nlOwnNotices: () => import('./nlOwnNotices/NlOwnNotices.vue'),
+	nlOwnSecurity: () => import('./nlOwnSecurity/NlOwnSecurity.vue'),
 	nlOwnAccount: () => import('./nlOwnAccount/NlOwnAccount.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
@@ -128,5 +129,6 @@ export const SIGNED_IN_WIDGETS = [
 	'nlOwnDomain',
 	'nlOwnRecordList',
 	'nlOwnNotices',
+	'nlOwnSecurity',
 	'nlOwnAccount',
 ]

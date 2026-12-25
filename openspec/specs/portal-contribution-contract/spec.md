@@ -3416,6 +3416,7 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - `rows`: `dateField` (a date tile), `titleFields` (joined with " · "), `subtitleField`, `quoteField` (in quotes), `statusField` (a pill) with `statusTones` (value to `neutral`, `success`, `warning` or `error`) and `statusNoteField` (the line under the pill).
 - `bars`: `labelField`, `valueField` against `max` (default 10), the figure as text and the bar decorative; `captionField` and `noteField` with `noteLabel` read from the first row.
 - `chips`: `labelField`, `valuesField` (a list of marks), `averageField`, and `lowBelow`; a mark or average below it MUST be marked in words for assistive technology as well as in tint.
+- `availability`: rows of one day each (`date`, `uptimePercent`, `downMinutes`, `incidents`) drawn as the figure over the last `days` days (default 30, today included), one mark per day whose label names the day and its figure, and each incident in the period written out with its date and duration, so the tint of a mark is never the only signal.
 - `cards`: besides `titleFields` and `progress`, `subtitleFields`, `statusField` with `statusTones`, `noteField`, `soonField` with `soonLabel`, and `avatar`.
 
 #### Scenario: An absence list as dated rows
@@ -3428,6 +3429,12 @@ A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `
 - WHEN the manifest is normalised
 - THEN `subtitleField` is dropped and the rows draw without a sub line
 - @e2e exclude covered by CardStatusKeysEdgesTest::testAFieldTheCollectionDoesNotProjectDropsTheStatus (phpunit)
+
+#### Scenario: An environment's availability over 30 days
+- GIVEN a block with `display: availability` and `days: 30` over day rows of one environment, one of them 50 minutes down
+- WHEN the page renders
+- THEN it shows the figure over the 30 days, 30 marks and the line "50 min. storing op" with that day
+- @e2e exclude covered by DisplayKeysTest::testAnAvailabilityBlockKeepsItsPeriod (phpunit) and tests/site-school-displays.spec.mjs (node) — the marks are AvailabilityMarks, already covered by the nlOwnAvailability widget
 
 #### Scenario: A mark below the pass mark
 - GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7

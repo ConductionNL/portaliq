@@ -280,7 +280,8 @@ export function rowColumn(column, row) {
 /**
  * The fields of a detail card with their labels: the app's `detail.fields`,
  * else the row's own fields minus the envelope. A label comes from a column
- * that shows the same field, else the field as words.
+ * that shows the same field and names one, else the field's config, else the
+ * field as words.
  *
  * @param {object} collection The collection.
  * @param {object} row The record.
@@ -299,7 +300,7 @@ export function detailFields(collection, row) {
 		const column = rowColumn(own, row)
 		return {
 			field,
-			label: columnLabel(column),
+			label: columnLabel({ label: config.label, ...withLabel(column) }),
 			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,

@@ -631,6 +631,7 @@
 	"Approved at": "Goedgekeurd op",
 	"Unlisted": "Niet in lijsten",
 	"Language": "Taal",
+	"Organisation": "Organisatie",
 	"Legal links": "Juridische links",
 	"Plain summary level": "Taalniveau samenvatting",
 	"Public URL": "Openbaar webadres",
@@ -692,5 +693,7 @@
 	"Notifications": "Meldingen",
 	"Notifications, {count} new": "Meldingen, {count} nieuw",
 	"Help": "Hulp",
-	"Menu of {name}": "Menu van {name}"
+	"Menu of {name}": "Menu van {name}",
+	"Support hours": "Bereikbaarheid support",
+	"Support": "Support"
 }

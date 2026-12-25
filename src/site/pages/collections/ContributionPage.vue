@@ -70,7 +70,9 @@
 				data-testid="site-account-head-actions">
 				<button
 					v-for="button in listHeadButtons"
-					:key="(button.action || button.route) + button.label"
+					:key="
+						(button.action || button.route || button.href) + button.label
+					"
 					type="button"
 					class="utrecht-button"
 					:class="[
@@ -1245,7 +1247,18 @@
 							&& blockNoteOf(item)
 						"
 						:note="blockNoteOf(item)"
-						@navigate="$emit('navigate', $event)" />
+						@navigate="$emit('navigate', $event)">
+						<!-- The live widgets the note names, as beside or under the
+						     page (board conduction/PtEnvironment "Opslag",
+						     "Gebruikers" under the environment). -->
+						<GridFreeWidget
+							v-for="widget in blockNoteOf(item).widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')"
+							:mijn="mijnContext"
+							:locale="locale" />
+					</BlockNote>
 				</template>
 				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
@@ -1365,6 +1378,7 @@ import {
 	rowIdOf,
 } from '../../components/collections/cells.js'
 import { blockEmptyText } from '../../components/collections/emptyState.js'
+import { blockLead } from '../../components/collections/lead.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
 	actionNoteFor,
@@ -1375,7 +1389,11 @@ import {
 	notesAt,
 	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
-import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
+import {
+	askBlockForRow,
+	askBlockOf,
+	withRecordHelp,
+} from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
@@ -1552,6 +1570,7 @@ export default {
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
+		AvailabilityDays: defineAsyncComponent(mijnBlocks.availability),
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
@@ -2350,9 +2369,28 @@ export default {
 				.map((button) => button.action)
 		},
 
+		/**
+		 * The name of the list a record goes back to: the menu's name for the
+		 * list page (a portal's own name, residentMenu.labels: "Je omgeving"
+		 * for stackiq's "My environments"), else the collection's label.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+		 */
 		backLabel() {
+			const collection = this.recordPage?.collection
+			const app = String(this.entry?.key || '').split(':')[0]
+			const listEntry = (this.nav || []).find(
+				(item) => item && app !== '' && item.key === `${app}:${collection}`,
+			)
+			if (
+				typeof listEntry?.label === 'string'
+				&& listEntry.label.trim() !== ''
+			) {
+				return listEntry.label
+			}
 			const list = this.currentContribution?.collections?.find(
-				(c) => c && c.id === this.recordPage?.collection,
+				(c) => c && c.id === collection,
 			)
 			return list?.label || this.entry?.label || ''
 		},
@@ -2547,14 +2585,19 @@ export default {
 
 		/**
 		 * A head button this page draws: one with a call to action opens it,
-		 * one with only a route opens that page of the site, as the shell's
-		 * head buttons do.
+		 * one with only a route opens that page of the site, one with an
+		 * address from the visitor's own row opens it in a new tab, as the
+		 * shell's head buttons do.
 		 *
 		 * @param {{action?: string, route?: string}} button The head button.
 		 * @return {void}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		pressListHeadButton(button) {
+			if (button.href) {
+				window.open(button.href, '_blank', 'noopener,noreferrer')
+				return
+			}
 			if (button.action) {
 				this.openFromAction(button.action)
 				return
@@ -2704,8 +2747,12 @@ export default {
 		 */
 		displayComponent(display) {
 			return (
-				{ rows: 'DateRows', bars: 'GradeBars', chips: 'MarkChips' }[display]
-				|| null
+				{
+					rows: 'DateRows',
+					bars: 'GradeBars',
+					chips: 'MarkChips',
+					availability: 'AvailabilityDays',
+				}[display] || null
 			)
 		},
 
@@ -3336,7 +3383,11 @@ export default {
 			// the count is said once (board conduction/PtTickets).
 			// The foot line's total stands for the collection's own sums, so a
 			// total is said once (board commonground/PtInvoices).
-			const summed = withoutSumsTheFootSays(shown, item.block.foot)
+			const footed = withoutSumsTheFootSays(shown, item.block.foot)
+			// A block's own lead stands for the collection's (board
+			// conduction/PtHome "Open tickets").
+			const own = blockLead(item.block, this.locale)
+			const summed = own ? { ...footed, lead: own } : footed
 			if (item.block.tabs && this.tabsLineOf(item) !== '') {
 				const { lead, ...rest } = summed
 				return rest
@@ -4213,14 +4264,19 @@ export default {
 		 */
 		askBlock(item) {
 			if (this.recordPage) {
-				return this.withTitle(askBlockOf(item.block, this.tr))
+				return this.withTitle(
+					withRecordHelp(
+						askBlockOf(item.block, this.tr),
+						this.messagesRecord(item),
+					),
+				)
 			}
 			// A list page asks about the row picked in its table (board
 			// conduction/PtTicket); no row picked, no ask.
-			const ask = askBlockForRow(
-				item.block,
-				this.tr,
-				rowIdOf(this.detailRow(item)),
+			const row = this.detailRow(item)
+			const ask = withRecordHelp(
+				askBlockForRow(item.block, this.tr, rowIdOf(row)),
+				row,
 			)
 			return ask ? this.withTitle(ask) : null
 		},
