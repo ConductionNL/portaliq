@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\Cms\PortalInboxEmptyState
  * @uses   \OCA\Portaliq\Service\Cms\PortalGreetingActions
  * @uses   \OCA\Portaliq\Service\Cms\PortalInboxSplitLayout
+ * @uses   \OCA\Portaliq\Service\Cms\PortalNoteWidget
  */
 class PortalInboxEmptyStateTest extends TestCase
 {
@@ -55,10 +56,35 @@ class PortalInboxEmptyStateTest extends TestCase
 					['label' => 'Stuur je eerste bericht', 'route' => '/mijn/inbox/nieuw', 'labels' => ['en' => 'Send your first message']],
 					['label' => 'Naar je tickets', 'route' => '/mijn/pipelinq/organisationRequests'],
 				],
+				'aside'    => null,
 			],
 			actual: $empty
 		);
 	}//end testTheBoardsEmptyStateIsKept()
+
+	/**
+	 * A public live widget beside the empty inbox is kept with its props; an editor-only key draws nothing.
+	 *
+	 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+	 *
+	 * @return void
+	 */
+	public function testTheWidgetBesideItIsKept(): void {
+		$state = new PortalInboxEmptyState();
+		$empty = $state->project(
+			empty: [
+				'title' => 'Je hebt nog geen berichten',
+				'aside' => ['widgetKey' => 'nlOwnPeople', 'props' => ['label' => 'Wie leest je bericht', 'app' => 'pipelinq']],
+			]
+		);
+		$this->assertSame(
+			expected: ['widgetKey' => 'nlOwnPeople', 'props' => ['label' => 'Wie leest je bericht', 'app' => 'pipelinq']],
+			actual: $empty['aside']
+		);
+
+		$hidden = $state->project(empty: ['title' => 'Leeg', 'aside' => ['widgetKey' => 'notAWidget']]);
+		$this->assertNull(actual: $hidden['aside']);
+	}//end testTheWidgetBesideItIsKept()
 
 	/**
 	 * Without a sentence there is no empty state; a mark that is not a path and a route off the site are dropped.
