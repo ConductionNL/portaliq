@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.256.0"
+        "version": "0.258.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.256.0",
+                "version": "0.258.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.139.0",
+                "version": "0.141.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5194,6 +5194,22 @@
                                             "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
                                             "noteFrom": {"type": "string", "maxLength": 200, "title": "Note from the row", "description": "A note filled from the row the figure's value comes from, such as {title}, {startsAt:time} tot {endsAt:time}."},
                                             "noteFroms": {"type": "object", "title": "Notes from the row", "description": "The note from the row per language."},
+                                            "noteCounted": {"type": "string", "maxLength": 200, "title": "Note with counts", "description": "A note that names counts of the figure's own rows as {as}, such as open tickets, {waitingCount} wacht op jou. The plain note stands while a count it names is zero."},
+                                            "noteCounteds": {"type": "object", "title": "Notes with counts", "description": "The note with counts per language."},
+                                            "counts": {
+                                                "title": "Counts",
+                                                "type": "array",
+                                                "maxItems": 3,
+                                                "description": "How many of the figure's own rows hold one of values in field, set under the name as for noteCounted. Counted over all rows of the source, not only those its where lets through.",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "field": {"type": "string", "maxLength": 64, "title": "Field", "description": "The field of a row that is compared."},
+                                                        "values": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 64}, "title": "Values", "description": "The values that count."},
+                                                        "as": {"type": "string", "maxLength": 64, "title": "Name", "description": "The name noteCounted uses for the count, as {as}."}
+                                                    }
+                                                }
+                                            },
                                             "state": {"type": "string", "maxLength": 80, "title": "State", "description": "State for the figures of the portal."},
                                             "states": {"type": "object", "title": "States", "description": "States for the figures of the portal."},
                                             "stateRules": {

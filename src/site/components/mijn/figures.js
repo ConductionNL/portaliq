@@ -389,6 +389,8 @@ function figureIn(figure, at) {
 		empty: text('empty', 'empties') || DEFAULT_EMPTY,
 		note: text('note', 'notes'),
 		noteFrom: text('noteFrom', 'noteFroms'),
+		noteCounted: text('noteCounted', 'noteCounteds'),
+		counts: figureCountsOf(figure?.counts),
 		emptyNote: text('emptyNote', 'emptyNotes'),
 		state: text('state', 'states'),
 		stateRules: stateRulesIn(figure?.stateRules, locale),
@@ -467,6 +469,68 @@ export function againstOf(against) {
 
 /** The tones a value-driven state chip may take. */
 const STATE_TONES = ['ok', 'info', 'warn', 'bad']
+
+/**
+ * A figure's `counts`, each `{field, values, as}`: how many of its own rows
+ * hold one of `values` in `field`, set under the name `as`. A count that is
+ * not whole is left out; at most three.
+ *
+ * @param {unknown} counts The declared counts.
+ * @return {Array<{field: string, values: Array<string>, as: string}>} The counts.
+ * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ */
+export function figureCountsOf(counts) {
+	return (Array.isArray(counts) ? counts : [])
+		.filter(
+			(count) =>
+				typeof count?.field === 'string'
+				&& count.field !== ''
+				&& typeof count?.as === 'string'
+				&& count.as !== ''
+				&& Array.isArray(count?.values)
+				&& count.values.length > 0,
+		)
+		.map((count) => ({
+			field: count.field,
+			values: count.values.map(String),
+			as: count.as,
+		}))
+		.slice(0, 3)
+}
+
+/**
+ * A figure's `noteCounted` filled with its counts over all rows of its
+ * source ("open tickets, 1 wacht op jou", board commonground/PtStart). ''
+ * when it has no such note, the rows are unknown, or a count it names is
+ * zero or not declared: the figure's plain note stands instead.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {Array<object>|null} rows The rows of the figure's source.
+ * @return {string} The note, or ''.
+ * @spec openspec/changes/figure-subset-counts/specs/site-mijn-omgeving/spec.md#requirement-a-figure-s-note-may-name-counts-of-its-own-rows
+ */
+export function figureCountedNoteOf(figure, rows) {
+	const template =
+		typeof figure?.noteCounted === 'string' ? figure.noteCounted : ''
+	if (template === '' || !Array.isArray(rows)) {
+		return ''
+	}
+	const numbers = {}
+	for (const count of figure?.counts || []) {
+		numbers[count.as] = rows.filter((row) =>
+			count.values.includes(String(row?.[count.field] ?? '')),
+		).length
+	}
+	let missing = false
+	const note = template.replace(/\{([A-Za-z0-9._-]+)\}/g, (match, name) => {
+		if (!(numbers[name] > 0)) {
+			missing = true
+			return ''
+		}
+		return String(numbers[name])
+	})
+	return missing ? '' : note
+}
 
 /**
  * A figure's `stateRules` in the page language: each a state that holds
@@ -1042,7 +1106,8 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 		now,
 		measured,
 	})
-	const note = fromRow || figureNoteOf(figure, known)
+	const counted = known ? figureCountedNoteOf(figure, read) : ''
+	const note = fromRow || counted || figureNoteOf(figure, known)
 	const shown = { value, known, amount, share: measured.share, locale }
 	return { ...figure, known, note, ...shownWithState(figure, shown) }
 }
