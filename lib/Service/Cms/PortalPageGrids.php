@@ -237,38 +237,49 @@ class PortalPageGrids {
 			}
 		}
 
-		return ['type' => 'grid', 'widgets' => self::withAdded(widgets: $widgets, page: $page, used: $used, app: $app)];
+		return ['type' => 'grid', 'widgets' => self::withAdded(widgets: $widgets, where: ['page' => $page, 'app' => $app, 'used' => $used])];
 	}//end arranged()
 
 	/**
 	 * The kept widgets, then a full-width widget under them for each offered block no widget took.
 	 *
-	 * @param array<int, array<string, mixed>> $widgets The kept widgets.
-	 * @param array<string, mixed>             $page    The page the resident gets.
-	 * @param array<int, bool>                 $used    The block indexes already placed.
-	 * @param string                           $app     The contributing app.
+	 * @param array<int, array<string, mixed>>                                      $widgets The kept widgets.
+	 * @param array{page: array<string, mixed>, app: string, used: array<int, bool>} $where   The page the resident
+	 *        gets, the contributing app and the block indexes already placed.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function withAdded(array $widgets, array $page, array $used, string $app): array {
-		$bottom = 0;
-		foreach ($widgets as $widget) {
-			$bottom = max($bottom, (int)($widget['gridY'] ?? 0) + (int)($widget['gridHeight'] ?? 0));
-		}
-
-		$pageId = (string)($page['id'] ?? '');
-		foreach (self::blocksOf(page: $page) as $index => $block) {
-			if (isset($used[$index]) === true || (string)($block['type'] ?? '') === '') {
+	private static function withAdded(array $widgets, array $where): array {
+		$bottom = self::bottomOf(widgets: $widgets);
+		$pageId = (string)($where['page']['id'] ?? '');
+		foreach (self::blocksOf(page: $where['page']) as $index => $block) {
+			if (isset($where['used'][$index]) === true || (string)($block['type'] ?? '') === '') {
 				continue;
 			}
 
-			$reference = (new GridBlockReference())->reference(block: $block, app: $app, pageId: $pageId);
-			$widgets[] = self::addedWidget(index: $index, block: $block, reference: $reference, bottom: $bottom);
+			$reference = (new GridBlockReference())->reference(block: $block, app: $where['app'], pageId: $pageId);
+			$widgets[] = self::addedWidget(at: ['index' => $index, 'type' => (string)$block['type'], 'bottom' => $bottom], reference: $reference);
 			$bottom   += self::ADDED_HEIGHT;
 		}
 
 		return $widgets;
 	}//end withAdded()
+
+	/**
+	 * The first free row under the kept widgets.
+	 *
+	 * @param array<int, array<string, mixed>> $widgets The kept widgets.
+	 *
+	 * @return int
+	 */
+	private static function bottomOf(array $widgets): int {
+		$bottom = 0;
+		foreach ($widgets as $widget) {
+			$bottom = max($bottom, (int)($widget['gridY'] ?? 0) + (int)($widget['gridHeight'] ?? 0));
+		}
+
+		return $bottom;
+	}//end bottomOf()
 
 	/**
 	 * The blocks of a page that are objects.
@@ -284,19 +295,17 @@ class PortalPageGrids {
 	/**
 	 * A full-width widget for an offered block no stored widget took.
 	 *
-	 * @param int                  $index     The block's index.
-	 * @param array<string, mixed> $block     The block.
-	 * @param array<string, mixed> $reference The block's reference.
-	 * @param int                  $bottom    The row it starts on.
+	 * @param array{index: int, type: string, bottom: int} $at        The block's index and type, and the row it starts on.
+	 * @param array<string, mixed>                         $reference The block's reference.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function addedWidget(int $index, array $block, array $reference, int $bottom): array {
+	private static function addedWidget(array $at, array $reference): array {
 		return [
-			'id'         => 'added-'.($index + 1),
-			'widgetKey'  => 'mijn'.ucfirst((string)$block['type']),
+			'id'         => 'added-'.($at['index'] + 1),
+			'widgetKey'  => 'mijn'.ucfirst($at['type']),
 			'gridX'      => 0,
-			'gridY'      => $bottom,
+			'gridY'      => $at['bottom'],
 			'gridWidth'  => self::COLUMNS,
 			'gridHeight' => self::ADDED_HEIGHT,
 			'props'      => ['block' => $reference],
@@ -323,11 +332,7 @@ class PortalPageGrids {
 
 		$ref = ($widget['props']['block'] ?? null);
 		if (is_array($ref) === false) {
-			if (str_starts_with($widget['widgetKey'], 'mijn') === true) {
-				return null;
-			}
-
-			return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+			return self::unreferenced(widget: $widget);
 		}
 
 		$pageId = (string)($page['id'] ?? '');
@@ -340,4 +345,19 @@ class PortalPageGrids {
 
 		return null;
 	}//end kept()
+
+	/**
+	 * A widget that names no block, in its stored shape; a `mijn` widget never stands without one.
+	 *
+	 * @param array<string, mixed> $widget The stored widget, with a string `widgetKey`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function unreferenced(array $widget): ?array {
+		if (str_starts_with($widget['widgetKey'], 'mijn') === true) {
+			return null;
+		}
+
+		return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
+	}//end unreferenced()
 }//end class

@@ -105,36 +105,36 @@ class DestinationIntake implements DestinationIntakeInterface {
 		}
 
 		$schema   = $this->schemas->readSchema(slug: $destination['schema']);
-		$gathered = $this->gatheredFor(binding: $binding, render: $render, answers: $answers, schema: $schema);
-		$context = ['binding' => $binding, 'schema' => $schema, 'subjectRef' => $subjectRef, 'server' => $server];
+		$gathered = $this->gatheredFor(form: ['binding' => $binding, 'render' => $render, 'answers' => $answers], schema: $schema);
+		$context  = [
+			'binding' => $binding,
+			'schema' => $schema,
+			'subjectRef' => $subjectRef,
+			'server' => $server,
+			'destination' => $destination,
+			'idempotencyKey' => $idempotencyKey,
+		];
 
-		return $this->send(destination: $destination, gathered: $gathered, context: $context, idempotencyKey: $idempotencyKey);
+		return $this->send(gathered: $gathered, context: $context);
 	}//end submit()
 
 	/**
 	 * Map the gathered answers onto the destination and submit them.
 	 *
-	 * @param array<string, mixed> $destination    The destination the binding names.
-	 * @param array<string, mixed> $gathered       The fields and answers a submit carries.
-	 * @param array<string, mixed> $context        The `binding`, destination `schema`, `subjectRef` and `server` facts.
-	 * @param string               $idempotencyKey The request's idempotency key.
+	 * @param array<string, mixed> $gathered The fields and answers a submit carries.
+	 * @param array<string, mixed> $context  The `binding`, its `destination`, the destination `schema`, the
+	 *                                       `subjectRef` and `server` facts and the request's `idempotencyKey`.
 	 *
 	 * @return array<string, mixed> The submit's answer.
 	 */
-	private function send(array $destination, array $gathered, array $context, string $idempotencyKey): array {
-		$mapping  = $this->mapping->mappingFor(
-			binding: $context['binding'],
-			fields: $gathered['fields'],
-			schema: $context['schema'],
-			subjectRef: $context['subjectRef'],
-			server: $context['server']
-		);
+	private function send(array $gathered, array $context): array {
+		$mapping = $this->sendMapping(gathered: $gathered, context: $context);
 
 		$result = $this->submitter->submit(
-			destination: $destination,
+			destination: $context['destination'],
 			mapping: $mapping,
 			payload: $gathered['answers'],
-			idempotencyKey: $idempotencyKey,
+			idempotencyKey: $context['idempotencyKey'],
 			scope: (string)($context['binding']['portal'] ?? '') . '/' . (string)($context['binding']['route'] ?? '')
 		);
 
@@ -142,20 +142,38 @@ class DestinationIntake implements DestinationIntakeInterface {
 	}//end send()
 
 	/**
+	 * The mapping a submit sends the gathered fields through.
+	 *
+	 * @param array<string, mixed> $gathered The fields and answers a submit carries.
+	 * @param array<string, mixed> $context  The `binding`, destination `schema`, `subjectRef` and `server` facts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sendMapping(array $gathered, array $context): array {
+		return $this->mapping->mappingFor(
+			binding: $context['binding'],
+			fields: $gathered['fields'],
+			schema: $context['schema'],
+			subjectRef: $context['subjectRef'],
+			server: $context['server']
+		);
+	}//end sendMapping()
+
+	/**
 	 * The fields and answers a submit carries: answers the destination has no
 	 * place for become one summary (summaryAt), and a file bound for a file
 	 * property travels as its data address.
 	 *
-	 * @param array<string, mixed> $binding The binding.
-	 * @param array<string, mixed> $render  What the binding renders to (its `fields`).
-	 * @param array<string, mixed> $answers The answers the portal's own checks accepted.
-	 * @param array<string, mixed> $schema  The destination schema.
+	 * @param array{binding: array<string, mixed>, render: array<string, mixed>, answers: array<string, mixed>} $form The
+	 *        binding, what it renders to (its `fields`) and the answers the portal's own checks accepted.
+	 * @param array<string, mixed> $schema The destination schema.
 	 *
 	 * @return array{fields: array, answers: array}
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
-	private function gatheredFor(array $binding, array $render, array $answers, array $schema): array {
+	private function gatheredFor(array $form, array $schema): array {
+		['binding' => $binding, 'render' => $render, 'answers' => $answers] = $form;
 		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
 		return (new DestinationAnswerFit())->fitted(
 			binding: $binding,
@@ -303,7 +321,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 			return $this->single(code: self::NO_DESTINATION, message: 'This form does not say which register and schema its answers go to.');
 		}
 
-		$mapping = $this->checkMapping(binding: $binding, render: $render, destination: $destination);
+		$mapping = $this->checkMapping(form: ['binding' => $binding, 'render' => $render], destination: $destination);
 
 		// Every portal submit reaches OpenRegister as an anonymous, unowned
 		// write (DestinationSubmit), so the destination must take one, unless
@@ -326,22 +344,22 @@ class DestinationIntake implements DestinationIntakeInterface {
 	/**
 	 * The mapping a check runs the destination against: the form's fields fitted to the destination schema.
 	 *
-	 * @param array<string, mixed> $binding     The binding, with the destination to check.
-	 * @param array<string, mixed> $render      What the binding renders to.
+	 * @param array{binding: array<string, mixed>, render: array<string, mixed>} $form The binding, with the
+	 *        destination to check, and what it renders to.
 	 * @param array<string, mixed> $destination The destination the binding names.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function checkMapping(array $binding, array $render, array $destination): array {
+	private function checkMapping(array $form, array $destination): array {
 		$schema = $this->schemas->readSchema(slug: $destination['schema']);
 		$fitted = (new DestinationAnswerFit())->fitted(
-			binding: $binding,
-			fields: $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []))['fields'],
+			binding: $form['binding'],
+			fields: $this->mapping->gathered(binding: $form['binding'], fields: (array)($form['render']['fields'] ?? []))['fields'],
 			answers: [],
 			properties: (array)($schema['properties'] ?? [])
 		);
 		return $this->mapping->mappingFor(
-			binding: $binding,
+			binding: $form['binding'],
 			fields: $fitted['fields'],
 			schema: $schema,
 			subjectRef: DestinationMapping::SUBJECT_PLACEHOLDER

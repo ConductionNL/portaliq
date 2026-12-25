@@ -2468,7 +2468,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
 		$action = $match['action'];
-		$data   = $this->checkedBody(subject: $subject, match: $match, carried: $carried);
+		$data   = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
@@ -2546,15 +2546,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * The create body after its own checks: the required fields, the
 	 * cross-reference guard, the named resident and the field map.
 	 *
-	 * @param array<string, mixed>                             $subject The resolved subject.
-	 * @param array{action: array<string, mixed>, app: string} $match   The matched create action.
-	 * @param array<string, mixed>                             $carried Fields set on the server over the client's body.
+	 * @param array<string, mixed>                                                            $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string, carried: array<string, mixed>} $match   The matched create
+	 *        action, its app, and the fields set on the server over the client's body.
 	 *
 	 * @return array<string, mixed>|JSONResponse The body, or the refusal.
 	 */
-	private function checkedBody(array $subject, array $match, array $carried): array|JSONResponse {
+	private function checkedBody(array $subject, array $match): array|JSONResponse {
 		$action = $match['action'];
-		$data   = $this->createBodyOf(action: $action, carried: $carried);
+		$data   = $this->createBodyOf(action: $action, carried: $match['carried']);
 
 		// The body's own checks, before the stamp and any write. First the
 		// action's required fields (REQ-SMF-024): an empty one answers 400
