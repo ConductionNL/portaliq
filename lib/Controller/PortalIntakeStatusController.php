@@ -28,17 +28,14 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DestinationLookupInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalFamilyMembersInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
-use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\IntakeApplicant;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
@@ -68,41 +65,30 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 	private ?PortalIntakePaymentsInterface $paymentsMemo = null;
 
 	/**
-	 * The applicant-bound answers, here the family list; built on first use.
-	 *
-	 * @var IntakeApplicant|null
-	 */
-	private ?IntakeApplicant $applicantMemo = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
 	 * @param PortalResolverInterface $portals Resolves the portal being visited.
 	 * @param PortalSessionServiceInterface $session Resolves the subject from the bearer.
 	 * @param PortalFormBindingResolverInterface $bindings Resolves the binding a fee is published on.
-	 * @param PortalFamilyMembersInterface|null $family Lists and re-checks the resident's family from the BRP.
 	 * @param PortalFeeInterface|null $fees Checks a fee and the address a resident may be sent to pay at.
 	 * @param PortalContributionRegistryInterface|null $registry Finds the case app's pay action in the subject's own manifest.
 	 * @param PortalActionForwarderInterface|null $forwarder Forwards the pay action with a server-built body.
 	 * @param PortalDeepLinkBuilderInterface|null $deepLinks Builds the address the resident returns to.
 	 * @param DestinationLookupInterface|null $lookup Finds the object a reference belongs to.
-	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
-	 * @param PortalAccountServiceInterface|null $accounts Finds the resident's portal account.
+	 * @param IntakeApplicant|null $applicant The applicant-bound answers: the resident's family, own records and portal account.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalResolverInterface $portals,
 		private readonly PortalSessionServiceInterface $session,
 		private readonly PortalFormBindingResolverInterface $bindings,
-		private readonly ?PortalFamilyMembersInterface $family = null,
 		private readonly ?PortalFeeInterface $fees = null,
 		private readonly ?PortalContributionRegistryInterface $registry = null,
 		private readonly ?PortalActionForwarderInterface $forwarder = null,
 		private readonly ?PortalDeepLinkBuilderInterface $deepLinks = null,
 		private readonly ?DestinationLookupInterface $lookup = null,
-		private readonly ?AccountRecordChoices $accountRecords = null,
-		private readonly ?PortalAccountServiceInterface $accounts = null,
+		private readonly ?IntakeApplicant $applicant = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -142,7 +128,7 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 	 * @return IntakeApplicant
 	 */
 	private function applicant(): IntakeApplicant {
-		return ($this->applicantMemo ??= new IntakeApplicant(accountRecords: $this->accountRecords, accounts: $this->accounts, family: $this->family));
+		return ($this->applicant ?? new IntakeApplicant());
 	}//end applicant()
 
 	/**
