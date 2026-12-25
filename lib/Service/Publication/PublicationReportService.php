@@ -183,10 +183,7 @@ class PublicationReportService {
 			schema: self::SCHEMA,
 			data: $this->reportData(
 				portal: $portal,
-				submitted: [
-					'input'       => $input,
-					'publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))],
-				]
+				submitted: ['input' => $input, 'publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))]]
 			)
 		);
 		if ($report === null) {
