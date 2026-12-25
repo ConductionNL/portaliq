@@ -692,5 +692,7 @@
 	"Notifications": "Meldingen",
 	"Notifications, {count} new": "Meldingen, {count} nieuw",
 	"Help": "Hulp",
-	"Menu of {name}": "Menu van {name}"
+	"Menu of {name}": "Menu van {name}",
+	"Support hours": "Bereikbaarheid support",
+	"Support": "Support"
 }
