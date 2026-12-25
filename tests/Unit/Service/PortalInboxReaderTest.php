@@ -572,6 +572,66 @@ class PortalInboxReaderTest extends TestCase {
 	}//end testEachRowSaysWhetherTheResidentMayDeleteIt()
 
 	/**
+	 * A row of an inbox that names its archive field says it may be archived
+	 * and reads `archived` from that field; another inbox's row says neither.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testARowOfAnInboxWithAnArchiveFieldMayBeArchived(): void {
+		$aggregate = ['contributions' => [[
+			'app' => 'pipelinq',
+			'label' => 'Support',
+			'collections' => [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+				['id' => 'meldingen', 'kind' => 'inbox', 'register' => 'learniq', 'schema' => 'notice', 'scopeField' => 'guardianRef'],
+			],
+		]]];
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturnCallback(
+			fn (string $register, string $schema): array => [['id' => $register . '-1', 'subject' => $schema, 'archivedByRecipient' => true, 'receivedAt' => '2026-12-0' . strlen($register) . 'T09:00:00Z']]
+		);
+
+		$rows = [];
+		foreach ((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate) as $row) {
+			$rows[$row['id']] = $row;
+		}
+
+		$this->assertTrue($rows['pipelinq-1']['_source']['archivable']);
+		$this->assertTrue($rows['pipelinq-1']['archived']);
+		$this->assertArrayNotHasKey('archivable', $rows['learniq-1']['_source']);
+		$this->assertArrayNotHasKey('archived', $rows['learniq-1']);
+	}//end testARowOfAnInboxWithAnArchiveFieldMayBeArchived()
+
+	/**
+	 * An archived row is not counted as unread: it shows on the archived tab
+	 * only, so the header and menu badges leave it out (board conduction/PtMessages).
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+	 */
+	public function testAnArchivedUnreadRowIsNotCounted(): void {
+		$aggregate = ['contributions' => [[
+			'app' => 'pipelinq',
+			'label' => 'Support',
+			'collections' => [
+				['id' => 'myMessages', 'kind' => 'inbox', 'register' => 'pipelinq', 'schema' => 'portalMessage', 'scopeField' => 'recipientRef', 'messageFields' => ['archived' => 'archivedByRecipient']],
+			],
+		]]];
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		// Only the app's inbox holds rows; portaliq's own notices are empty here.
+		$reader->method('readCollection')->willReturnCallback(
+			fn (string $register): array => $register !== 'pipelinq' ? [] : [
+				['id' => 'm1', 'read' => false, 'archivedByRecipient' => true],
+				['id' => 'm2', 'read' => false, 'archivedByRecipient' => false],
+				['id' => 'm3', 'read' => false],
+			]
+		);
+
+		$this->assertSame(2, (new PortalInboxReader($reader))->unreadCount(self::SUBJECT, $aggregate));
+	}//end testAnArchivedUnreadRowIsNotCounted()
+
+	/**
 	 * Another subject's notice never appears: the read is scoped on the
 	 * bearer's own subjectRef, never a wider one, so a row the reader keeps for
 	 * someone else is never asked for.
