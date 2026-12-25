@@ -28,17 +28,14 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DestinationLookupInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalFamilyMembersInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
-use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\IntakeApplicant;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
@@ -61,18 +58,11 @@ use OCP\IRequest;
  */
 class PortalIntakeStatusController extends Controller implements PortalProtected {
 	/**
-	 * Takes the payment for a submission and reads its state.
+	 * Takes the payment for a submission and reads its state; built on first use.
 	 *
-	 * @var PortalIntakePaymentsInterface
+	 * @var PortalIntakePaymentsInterface|null
 	 */
-	private readonly PortalIntakePaymentsInterface $payments;
-
-	/**
-	 * The applicant-bound answers, here the family list.
-	 *
-	 * @var IntakeApplicant
-	 */
-	private readonly IntakeApplicant $applicant;
+	private ?PortalIntakePaymentsInterface $paymentsMemo = null;
 
 	/**
 	 * Constructor.
@@ -81,46 +71,65 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 	 * @param PortalResolverInterface $portals Resolves the portal being visited.
 	 * @param PortalSessionServiceInterface $session Resolves the subject from the bearer.
 	 * @param PortalFormBindingResolverInterface $bindings Resolves the binding a fee is published on.
-	 * @param PortalFamilyMembersInterface|null $family Lists and re-checks the resident's family from the BRP.
 	 * @param PortalFeeInterface|null $fees Checks a fee and the address a resident may be sent to pay at.
 	 * @param PortalContributionRegistryInterface|null $registry Finds the case app's pay action in the subject's own manifest.
 	 * @param PortalActionForwarderInterface|null $forwarder Forwards the pay action with a server-built body.
 	 * @param PortalDeepLinkBuilderInterface|null $deepLinks Builds the address the resident returns to.
 	 * @param DestinationLookupInterface|null $lookup Finds the object a reference belongs to.
-	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
-	 * @param PortalAccountServiceInterface|null $accounts Finds the resident's portal account.
+	 * @param IntakeApplicant|null $applicant The applicant-bound answers: the resident's family, own records and portal account.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalResolverInterface $portals,
 		private readonly PortalSessionServiceInterface $session,
-		PortalFormBindingResolverInterface $bindings,
-		?PortalFamilyMembersInterface $family = null,
-		?PortalFeeInterface $fees = null,
-		?PortalContributionRegistryInterface $registry = null,
-		?PortalActionForwarderInterface $forwarder = null,
-		?PortalDeepLinkBuilderInterface $deepLinks = null,
-		?DestinationLookupInterface $lookup = null,
-		?AccountRecordChoices $accountRecords = null,
-		?PortalAccountServiceInterface $accounts = null,
+		private readonly PortalFormBindingResolverInterface $bindings,
+		private readonly ?PortalFeeInterface $fees = null,
+		private readonly ?PortalContributionRegistryInterface $registry = null,
+		private readonly ?PortalActionForwarderInterface $forwarder = null,
+		private readonly ?PortalDeepLinkBuilderInterface $deepLinks = null,
+		private readonly ?DestinationLookupInterface $lookup = null,
+		private readonly ?IntakeApplicant $applicant = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$formFees = $fees;
-		if ($fees !== null) {
-			$formFees = new PublishedFormFee(fees: $fees, forms: $bindings);
+	}//end __construct()
+
+	/**
+	 * The payments of a submission. The pay route charges the published form's
+	 * own fee when it serves one, as the form page showed (intake-pay-on-submit T09).
+	 *
+	 * @return PortalIntakePaymentsInterface
+	 */
+	private function payments(): PortalIntakePaymentsInterface {
+		return ($this->paymentsMemo ??= new PortalIntakePayments(
+			lookup: $this->lookup,
+			fees: $this->formFees(),
+			registry: $this->registry,
+			forwarder: $this->forwarder,
+			deepLinks: $this->deepLinks
+		));
+	}//end payments()
+
+	/**
+	 * The fee reader that looks up the binding's published form, or null when no fee is read.
+	 *
+	 * @return PortalFeeInterface|null
+	 */
+	private function formFees(): ?PortalFeeInterface {
+		if ($this->fees === null) {
+			return null;
 		}
 
-		$this->payments  = new PortalIntakePayments(
-			lookup: $lookup,
-			// The pay route charges the published form's own fee when it
-			// serves one, as the form page showed (intake-pay-on-submit T09).
-			fees: $formFees,
-			registry: $registry,
-			forwarder: $forwarder,
-			deepLinks: $deepLinks
-		);
-		$this->applicant = new IntakeApplicant(accountRecords: $accountRecords, accounts: $accounts, family: $family);
-	}//end __construct()
+		return new PublishedFormFee(fees: $this->fees, forms: $this->bindings);
+	}//end formFees()
+
+	/**
+	 * The applicant-bound answers.
+	 *
+	 * @return IntakeApplicant
+	 */
+	private function applicant(): IntakeApplicant {
+		return ($this->applicant ?? new IntakeApplicant());
+	}//end applicant()
 
 	/**
 	 * The resident's partner and children to choose from, DigiD only.
@@ -146,7 +155,7 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$answer = $this->applicant->familyAnswer(
+		$answer = $this->applicant()->familyAnswer(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			sameAddressOnly: $this->sameAddressOnly()
 		);
@@ -195,7 +204,7 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 		// (pay-returns-to-the-form-page T04).
 		$slug    = (string)($site['slug'] ?? '');
 		$subject = $this->subject();
-		$status  = $this->payments->statusWithPayment(
+		$status  = $this->payments()->statusWithPayment(
 			reference: $reference,
 			portal: $slug,
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
@@ -236,7 +245,7 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->payments->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference, returnRoute: $returnRoute);
+		return $this->payments()->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference, returnRoute: $returnRoute);
 	}//end pay()
 
 	/**

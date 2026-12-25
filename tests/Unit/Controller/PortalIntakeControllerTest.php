@@ -505,14 +505,12 @@ class PortalIntakeControllerTest extends TestCase {
 			portals: $portals,
 			session: $session,
 			bindings: $bindings,
-			family: $family,
 			fees: $pay['fees'] ?? null,
 			registry: $pay['registry'] ?? null,
 			forwarder: $pay['forwarder'] ?? null,
 			deepLinks: null,
 			lookup: $this->doubles['lookup'],
-			accountRecords: $accountRecords,
-			accounts: $accounts
+			applicant: new \OCA\Portaliq\Service\Intake\IntakeApplicant(accountRecords: $accountRecords, accounts: $accounts, family: $family)
 		);
 
 		return new PortalIntakeController(
