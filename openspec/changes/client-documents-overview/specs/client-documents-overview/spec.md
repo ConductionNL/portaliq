@@ -103,7 +103,23 @@ MAY open Mijn zaken on mijn-conduction, which has no cases. Board: conduction/Pt
 - THEN she sees the page Facturen with her invoices only, and Facturen is marked in the card
 - AND she never sees the page 'Mijn zaken'
 
-### Requirement: Each document row names its file type (REQ-CDO-008)
+### Requirement: The invoices page states the client's payment agreement (REQ-CDO-008)
+
+The Facturen page MUST show, beside the invoices, a 'Betaalafspraken' card with the client's own
+payment term in days after the invoice date (shillinq `myBilling.paymentTermDays`), and the
+purchase-order number and contract number of the client's newest contract (pipelinq
+`clientContracts`). A value the client's rows do not hold MUST be left out, never written in the
+site. Under it a card MUST offer to ask a question about an invoice through a ticket. Board:
+conduction/PtInvoices.
+
+#### Scenario: Fatima sees her payment term beside her invoices
+@e2e exclude render check in the conduction demo first; tests/invoice-payment-terms.spec.mjs covers the placement
+- GIVEN Fatima's organisation pays 30 days after the invoice date under contract CON-2024-031
+- WHEN she opens Documenten > Facturen
+- THEN the card 'Betaalafspraken' reads 'Termijn 30 dagen na de factuurdatum' and 'Contract CON-2024-031'
+- AND the card 'Klopt er iets niet?' opens the tickets page to ask about an invoice
+
+### Requirement: Each document row names its file type (REQ-CDO-009)
 A source of the documents table MAY name the file type its documents download as (`kind`, at most
 six letters or digits, such as `PDF`). Every row of that source MUST show that type as a short badge
 in front of its name. A source without a valid `kind` MUST show no badge, so a row never claims a

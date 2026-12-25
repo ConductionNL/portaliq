@@ -7252,8 +7252,22 @@ button.pq-password-signin__lost {
 
 .pq-inbox-split__head {
 	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+/* The sender, title and from line stack on the left; the head's actions
+   (Archiveer) stand at the right of them (board conduction/PtMessages). */
+.pq-inbox-split__head-text {
+	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	gap: 10px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__archive {
+	flex: none;
 }
 
 .pq-inbox-split__from.utrecht-paragraph,

@@ -24,6 +24,10 @@
   on cloud while the contribution did not offer the page (REQ-CDO-006). Guarded by
   `tests/mijn-conduction-site-links.spec.mjs`: no link opens Mijn zaken, every in-site link names a
   page of the site, a shell section or a menu page.
-- [x] 11. A source may name `kind` (the file type, at most six letters or digits); each of its rows
+- [x] 11. The Facturen page (nl, en) gets a 'Betaalafspraken' card (`nlOwnFacts` over shillinq
+  `myBilling`: term in days after the invoice date; purchase order and contract number from the
+  newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
+  (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
+- [x] 12. A source may name `kind` (the file type, at most six letters or digits); each of its rows
   shows it as a badge in front of the name, and mijn-conduction's contracts and invoices say PDF
-  (REQ-CDO-008). Guarded by `tests/own-record-list.spec.mjs`.
+  (REQ-CDO-009). Guarded by `tests/own-record-list.spec.mjs`.
