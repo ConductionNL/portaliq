@@ -471,6 +471,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledEyebrow']['oneOf'][1]['maxItems']);
 		$this->assertSame(expected: 4, actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['filledLede']['oneOf'][1]['maxItems']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['sizes']['items']['properties']['asOne']['type']);
+		// 0.247.0 (portal 0.130.0): an overview collection block's own `lead` and `leads`, with an average sentence (overview-lead-average, board conduction/PtHome 'Reactietijd deze maand'). Additive; past main's 0.246.0.
+		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['overview']['items']['properties']['leads']['type']);
 		// 0.236.0 (portal 0.119.0): pageHeads rows `counts`, own rows counted per state into the head (board commonground/PtTickets "4 open, 1 wacht op jou"). Additive; past main's 0.235.0 (#4924).
 		$this->assertSame(expected: ['field', 'values', 'as'], actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['rows']['items']['properties']['counts']['items']['required']);
 		// 0.234.0 (portal 0.117.0): a messages block's `askForm`, its reply form in the portal's own words (board conduction/PtTicket). Additive; past 0.233.0, which #4916 and #4924 hold.
@@ -610,6 +612,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['pageHeads']['additionalProperties']['properties']['actions']['items']['properties']['icon']['pattern']);
 		// 0.223.0 (portal 0.106.0): `headerTools.languagesInMenu`, the other languages in the account menu instead of a switch in the header (board conduction/PtHeader). Additive; unset, the header keeps its switch.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['languagesInMenu']['default']);
+		// 0.247.0 (portal 0.130.0): `headerTools.accountEntryFirst`, the own area before the portal's own menu entries (board conduction/PtChrome: Account, Team, Uitloggen). Additive; unset, the entries come first.
+		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['headerTools']['properties']['accountEntryFirst']['default']);
 		// 0.224.0 (portal 0.107.0): a greeting action's `primary`, the main action when it is not the first button, and its `icon` (board conduction/PtHome: 'Nieuw ticket' second, filled, with a plus). Additive; unset, the first is the main action and no icon draws.
 		$this->assertFalse(condition: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['primary']['default']);
 		$this->assertSame(expected: '^[A-Z][A-Za-z0-9]{0,63}$', actual: self::$register['components']['schemas']['portal']['properties']['greetingActions']['items']['properties']['icon']['pattern']);

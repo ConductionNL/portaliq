@@ -1,0 +1,36 @@
+{
+  "change": "head-opens-behind-button",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5115,
+  "feature_branch": "feature/5115/head-opens-behind-button",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `headOpensBehindButton` in `src/site/lib/pageHead.js`; the contribution page marks such a block `headOpens`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `ActionBlock` draws no button for a behind-button block the head opens.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 node test in `tests/page-heads.spec.mjs`.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Render the Tickets page signed in at 1440 and 390 next to board conduction/PtTickets.",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "3.1 Archive this change.",
+      "status": "pending"
+    }
+  ]
+}
