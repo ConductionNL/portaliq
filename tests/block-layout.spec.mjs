@@ -742,6 +742,14 @@ for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-comm
 	})
 }
 
+test('a portal words the line beside a staff post on a messages block, per language', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'messages', collection: 'clientRequests' }] }
+	const layout = [{ type: 'messages', collection: 'clientRequests', staffOrganisation: 'Conduction support', staffOrganisations: { en: 'Conduction support team' } }]
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].staffOrganisation, 'Conduction support')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].staffOrganisation, 'Conduction support team')
+	assert.equal(withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests' }], 'pipelinq', 'nl').blocks[0].staffOrganisation, undefined)
+})
+
 test('a portal keeps a messages block reply form open, with its own label per language', () => {
 	const page = {
 		id: 'organisationRequests',
