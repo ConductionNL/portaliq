@@ -6,7 +6,7 @@ The board conduction/PtEnvironment puts "Onderhoudsvenster" at the top of the si
 ## What changes
 - A side note may say `display: widget`: the note draws its live widget alone, without its own ground, edge or padding. A note's `text` is no longer required in the schema; the server and site already leave out a note with neither text nor widget.
 - mijn-conduction's environment page gets that note above "Toegangsgegevens": `nlOwnMaintenance` from stackiq `clientMaintenance`, as a card with the hexagon, label "Maintenance window" (nl "Onderhoudsvenster", catalogued in the mijn strings for nl, en, fr, de), buttons "Lees het draaiboek" (the maintenance page, which holds the plan) and "Verzet" (`/onderhoud-verplaatsen`).
-- Register 0.247.0, portal schema 0.130.0 (above main at 0.246.0 / 0.129.0).
+- Register 0.253.0, portal schema 0.136.0 (above main at 0.252.0 / 0.135.0).
 
 ## Impact
 - `lib/Service/Cms/PortalBlockNotes.php`, `src/site/components/mijn/blockNotes.js`, `src/site/components/mijn/BlockNote.vue`, `src/site/components/mijn/strings.js`, `lib/Settings/portaliq_register.json`, `lib/Settings/sites/mijn-conduction.json`.

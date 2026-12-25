@@ -1,5 +1,5 @@
 {
-	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials, PtRequest and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, and Documenten (/documenten) lists both in one table through nlOwnRecordList (client-documents-overview; SLA, privacy and report folders have no source yet, Q1), messages the portal inbox. Een app of omgeving aanvragen (/aanvragen) writes the request as a pipelinq ticket through createRequest, category Sales; there is no platform order API. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials. Een bestand of map terugzetten (/terugzetten) asks for a restore from a back-up as a pipelinq ticket through createRequest, category Technisch (client-environment-status REQ-CES-008). Onderhoud verplaatsen (/onderhoud-verplaatsen) asks for planned maintenance to be moved as a pipelinq ticket through createRequest, category Technisch; the portal never changes the plan itself (client-environment-status REQ-CES-007).",
+	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials, PtRequest and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, and Documenten (/documenten) lists both in one table through nlOwnRecordList (client-documents-overview; SLA, privacy and report folders have no source yet, Q1), messages the portal inbox. Nieuw ticket (/tickets/nieuw, board PtTicketNew) writes a pipelinq ticket through createRequest, category Support; the request type picks the fields the form shows. Een app of omgeving aanvragen (/aanvragen) writes the request as a pipelinq ticket through createRequest, category Sales; there is no platform order API. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials. Een bestand of map terugzetten (/terugzetten) asks for a restore from a back-up as a pipelinq ticket through createRequest, category Technisch (client-environment-status REQ-CES-008). Onderhoud verplaatsen (/onderhoud-verplaatsen) asks for planned maintenance to be moved as a pipelinq ticket through createRequest, category Technisch; the portal never changes the plan itself (client-environment-status REQ-CES-007).",
 	"id": "mijn-conduction",
 	"name": "Mijn Conduction",
 	"description": "The client portal of Conduction: a client sees their tickets, documents, invoices and messages, in the conduction-new house style.",
@@ -154,6 +154,10 @@
 			}
 		},
 		"inboxSplit": {
+			"intro": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+			"intros": {
+				"en": "Conversations with your team at Conduction. Tickets have their own conversation."
+			},
 			"tabs": [
 				"all",
 				"unread",
@@ -202,6 +206,9 @@
 		},
 		"headerTools": {
 			"accountMenu": true,
+			"accountEntryFirst": true,
+			"languageMenu": true,
+			"organisationSwitch": true,
 			"notifications": "/mijn/inbox",
 			"menuItems": [
 				{
@@ -475,10 +482,26 @@
 				"Gebruikers": "Users",
 				"Actief": "Active",
 				"Opgeschort": "Suspended",
+				"Soort": "Kind",
+				"Gehost door": "Host",
+				"Locatie": "Location",
+				"Ondersteuning": "Support",
+				"Certificaat geldig tot": "Certificate valid until",
+				"Klant sinds": "Client since",
+				"Eigen omgeving": "Own environment",
+				"Zelf gehost": "Self-hosted",
+				"Gepland": "Planned",
+				"Opgeheven": "Closed down",
+				"Nederland": "Netherlands",
+				"Europese Unie": "European Union",
+				"Verenigde Staten": "United States",
+				"Elders": "Elsewhere",
 				"Wacht op uw reactie": "Waiting for your reply",
 				"Wacht op je reactie": "Waiting for your answer"
 			},
 			"nl": {
+				"Nextcloud-versie": "Nextcloud",
+				"Gehost door": "Host",
 				"Wacht op uw reactie": "Wacht op je reactie",
 				"Wacht op je reactie": "Wacht op jouw antwoord",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
@@ -859,6 +882,13 @@
 					"items": [
 						"pipelinq:organisationRequests",
 						{
+							"name": "Nieuw ticket",
+							"names": {
+								"en": "New ticket"
+							},
+							"link": "/tickets/nieuw"
+						},
+						{
 							"name": "App of omgeving aanvragen",
 							"names": {
 								"en": "Ask for an app or environment"
@@ -1079,7 +1109,7 @@
 			},
 			{
 				"label": "Nieuw ticket",
-				"route": "/mijn/pipelinq/organisationRequests",
+				"route": "/tickets/nieuw",
 				"labels": {
 					"en": "New ticket"
 				},
@@ -1418,6 +1448,9 @@
 					"agreement",
 					"handlerName"
 				],
+				"rows": {
+					"subtitleTemplate": "{reference} \u00b7 {category}"
+				},
 				"where": {
 					"field": "status",
 					"in": [
@@ -1430,6 +1463,80 @@
 				"headLink": {
 					"label": "Alle tickets",
 					"page": "organisationRequests"
+				},
+				"lead": [
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"new",
+								"open",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"one": "1 open.",
+						"many": "{count} open."
+					},
+					{
+						"where": {
+							"field": "status",
+							"values": [
+								"awaiting_customer"
+							]
+						},
+						"one": "1 wacht op jou.",
+						"many": "{count} wachten op jou."
+					},
+					{
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"text": "Reactietijd deze maand: {average}."
+					}
+				],
+				"leads": {
+					"en": [
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							},
+							"one": "1 open.",
+							"many": "{count} open."
+						},
+						{
+							"where": {
+								"field": "status",
+								"values": [
+									"awaiting_customer"
+								]
+							},
+							"one": "1 waits for you.",
+							"many": "{count} wait for you."
+						},
+						{
+							"average": {
+								"from": "occurredAt",
+								"to": "firstResponseAt"
+							},
+							"since": {
+								"field": "occurredAt",
+								"period": "month"
+							},
+							"text": "Reply time this month: {average}."
+						}
+					]
 				}
 			},
 			{
@@ -2818,6 +2925,288 @@
 								"sent": "Your request is a ticket now. Your consultant contacts you.",
 								"questions": "Go to your tickets"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/tickets/nieuw",
+			"title": "Nieuw ticket",
+			"summary": "Meld een bug of storing, stel een vraag of vraag een app aan. Je melding wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-ticket-new-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Nieuw ticket",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-ticket-new-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kies wat voor ticket het is. Het formulier vraagt daarna alleen wat we voor die soort nodig hebben.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-ticket-new-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 8,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je melden?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in om een ticket te maken.",
+								"missing": "Je kunt nu geen ticket maken vanuit het portaal. Mail info@conduction.nl, dan helpen we je verder.",
+								"sent": "Je ticket staat klaar. Je vindt het in je tickets.",
+								"questions": "Naar je tickets"
+							}
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Ligt je omgeving plat?",
+							"text": "Meld het als storing en bel ons ook: **085 303 6840**. Storingen pakken we dag en nacht op."
+						}
+					},
+					{
+						"id": "mc-ticket-new-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat we per soort vragen",
+							"level": 2
+						}
+					},
+					{
+						"id": "mc-ticket-new-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 4,
+						"props": {
+							"items": [
+								{
+									"term": "Bug melden",
+									"description": "De omgeving en de app die het niet goed doet"
+								},
+								{
+									"term": "Storing melden",
+									"description": "De omgeving en de app die het niet goed doet"
+								},
+								{
+									"term": "Vraag stellen",
+									"description": "De omgeving en het onderwerp van je vraag"
+								},
+								{
+									"term": "App of omgeving aanvragen",
+									"description": "De omgeving en de app die je wilt laten installeren",
+									"link": {
+										"label": "Meer over een aanvraag",
+										"href": "/aanvragen"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-07",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Wat gebeurt daarna",
+							"steps": [
+								{
+									"label": "Je ticket staat in je lijst",
+									"text": "Je ziet het meteen bij Tickets."
+								},
+								{
+									"label": "Een collega pakt het op",
+									"text": "In het ticket zie je wie het oppakt."
+								},
+								{
+									"label": "Je leest ons antwoord in het ticket",
+									"text": "Daar beantwoord je ook onze vragen."
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/tickets/nieuw",
+			"title": "New ticket",
+			"summary": "Report a bug or an incident, ask a question or ask for an app. What you report becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-ticket-new-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "New ticket",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-ticket-new-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Choose what kind of ticket it is. The form then asks only what we need for that kind.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-ticket-new-03",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 8,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to report?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Support"
+							},
+							"wording": {
+								"signIn": "Log in to create a ticket.",
+								"missing": "You cannot create a ticket from the portal right now. Mail info@conduction.nl and we help you further.",
+								"sent": "Your ticket is ready. You find it in your tickets.",
+								"questions": "Go to your tickets"
+							}
+						}
+					},
+					{
+						"id": "mc-ticket-new-04",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"kind": "warning",
+							"heading": "Is your environment down?",
+							"text": "Report it as an incident and call us too: **085 303 6840**. We handle incidents day and night."
+						}
+					},
+					{
+						"id": "mc-ticket-new-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "What we ask per kind",
+							"level": 2
+						}
+					},
+					{
+						"id": "mc-ticket-new-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 4,
+						"props": {
+							"items": [
+								{
+									"term": "Report a bug",
+									"description": "The environment and the app that does not work well"
+								},
+								{
+									"term": "Report an incident",
+									"description": "The environment and the app that does not work well"
+								},
+								{
+									"term": "Ask a question",
+									"description": "The environment and the subject of your question"
+								},
+								{
+									"term": "Ask for an app or environment",
+									"description": "The environment and the app you want installed",
+									"link": {
+										"label": "More about a request",
+										"href": "/aanvragen"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mc-ticket-new-07",
+						"widgetKey": "nlSteps",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"heading": "What happens next",
+							"steps": [
+								{
+									"label": "Your ticket is in your list",
+									"text": "You see it at once under Tickets."
+								},
+								{
+									"label": "A colleague picks it up",
+									"text": "The ticket shows who picks it up."
+								},
+								{
+									"label": "You read our answer in the ticket",
+									"text": "You also answer our questions there."
+								}
+							]
 						}
 					}
 				]

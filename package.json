@@ -64,6 +64,7 @@
     "check:organisation-card": "node --test tests/organisation-card.spec.mjs",
     "check:vendored-font-urls": "node --test tests/vendored-font-urls.spec.mjs",
     "check:record-head": "node --test tests/record-head.spec.mjs",
+    "check:environment-fact-words": "node --test tests/environment-fact-words.spec.mjs",
     "check:hero-centred": "node --test tests/hero-centred.spec.mjs",
     "check:link-list-facts": "node --test tests/link-list-facts.spec.mjs",
     "check:link-list-index": "node --test tests/link-list-index.spec.mjs",
@@ -442,6 +443,7 @@
     "check:table-filters": "node --test tests/table-filters.spec.mjs",
     "check:mijn-conduction-menu-stackiq": "node --test tests/mijn-conduction-menu-stackiq.spec.mjs",
     "check:mijn-conduction-site-links": "node --test tests/mijn-conduction-site-links.spec.mjs",
+    "check:mijn-conduction-ticket-new": "node --test tests/mijn-conduction-ticket-new.spec.mjs",
     "check:link-rows": "node --test tests/link-rows.spec.mjs",
     "check:meter-render": "node --test tests/meter-render.spec.mjs",
     "check:user-render": "node --test tests/user-render.spec.mjs",
@@ -521,7 +523,7 @@
     "@utrecht/textarea-css": "^4.1.0",
     "@utrecht/textbox-css": "^4.1.0",
     "@utrecht/tooltip-css": "3.0.1",
-    "@utrecht/unordered-list-css": "3.1.1",
+    "@utrecht/unordered-list-css": "4.0.0",
     "@vueuse/core": "^15.1.0",
     "axios": "^1.22.0",
     "babel-loader": "^10.1.1",
@@ -583,7 +585,7 @@
     "terser-webpack-plugin": "^5.3.14",
     "vue-eslint-parser": "^10.3.0",
     "vue-loader": "^17.4.2",
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.2",
     "webpack-cli": "^6.0.1"
   },
   "prettier": "@nextcloud/prettier-config"
