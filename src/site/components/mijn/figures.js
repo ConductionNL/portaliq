@@ -377,7 +377,7 @@ export function figuresIn(figures, locale) {
  *
  * @param {object} figure The figure as declared.
  * @param {{i: number, locale: string}} at Its place in the block and the page language.
- * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source}`.
+ * @return {object} `{key, label, empty, note, noteFrom, emptyNote, state, source, against?, shareAsValue?}`.
  */
 function figureIn(figure, at) {
 	const { i, locale } = at
@@ -394,7 +394,38 @@ function figureIn(figure, at) {
 		stateRules: stateRulesIn(figure?.stateRules, locale),
 		source: sourceOf(figure?.source),
 		against: againstOf(figure?.against),
+		...shareAsValueOf(figure),
 	}
+}
+
+/**
+ * `{shareAsValue: true}` when a figure measured against a second source
+ * shows its share of it as its value ("92%" in place of "1,84 TB", board
+ * commonground/PtStart), else nothing.
+ *
+ * @param {object|null} figure The declared figure.
+ * @return {{shareAsValue?: true}} The option.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+function shareAsValueOf(figure) {
+	return figure?.shareAsValue === true && againstOf(figure?.against)
+		? { shareAsValue: true }
+		: {}
+}
+
+/**
+ * A share as a whole percentage in the page language ("92%").
+ *
+ * @param {number} share The share, 0 to 100 or more.
+ * @param {string} locale The page language.
+ * @return {string} The percentage.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+export function shareText(share, locale) {
+	const number = new Intl.NumberFormat(locale || 'nl', {
+		maximumFractionDigits: 0,
+	}).format(share)
+	return `${number}%`
 }
 
 /**
@@ -989,6 +1020,15 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 	})
 	const note = fromRow || figureNoteOf(figure, known)
 	const { share } = measured
-	const { state, tone } = figureStateFor(figure, { known, amount, value, share })
-	return { ...figure, value, known, note, state, stateTone: tone }
+	const shown =
+		figure?.shareAsValue === true && share !== null
+			? shareText(share, locale)
+			: value
+	const { state, tone } = figureStateFor(figure, {
+		known,
+		amount,
+		value: shown,
+		share,
+	})
+	return { ...figure, value: shown, known, note, state, stateTone: tone }
 }

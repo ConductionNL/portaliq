@@ -4095,6 +4095,8 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} van {total} aanroep","{shown} van {total} aanroepen"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} pakket · {installed} geïnstalleerd","{count} pakketten · {installed} geïnstalleerd"],
         "__nextcloud-vue-l10n__": "1",
+        "Share as value": "Aandeel als waarde",
+        "When true, a figure with an against source shows its number as a whole percentage of it (92%) in place of its own value, such as storage in use of the contracted storage. Until the other value is known the figure keeps its own value.": "Als dit aan staat, toont een kengetal met een tegenbron zijn getal als heel percentage daarvan (92%) in plaats van zijn eigen waarde, zoals de opslag in gebruik van de afgesproken opslag. Zolang de andere waarde onbekend is, houdt het kengetal zijn eigen waarde.",
         "Placeholder for one item": "Plaatshouder voor één item",
         "Filled instead of as when the list holds exactly one item, so the sentence can read in the singular: met {appOne} app van Conduction.": "Wordt ingevuld in plaats van as wanneer de lijst precies één item bevat, zodat de zin in het enkelvoud kan staan: met {appOne} app van Conduction.",
         "Support hours and outage line": "Supporttijden en storingslijn",
