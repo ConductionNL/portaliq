@@ -304,6 +304,23 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	}//end testTheZipRefusesWithoutASessionAndAboveTheBounds()
 
 	/**
+	 * A request naming more rows than one zip holds answers 413 before any row is read,
+	 * so a row that is left out never turns it into a partial zip.
+	 *
+	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip
+	 */
+	public function testTheZipRefusesTooManyRowsBeforeReadingAny(): void {
+		$rows = array_fill(0, 140, ['id' => 'a1', 'title' => 'F-1']);
+		$rows[0] = ['id' => 'b2', 'title' => 'F-2'];
+		$zip  = $this->createMock(CollectionDocumentsZip::class);
+		$zip->expects($this->never())->method('pack');
+		$controller = $this->zipController(subject: ['subjectRef' => 'bsn-1', 'trust' => 'substantial'], zip: $zip, rows: $rows);
+		$this->reader->expects($this->never())->method('readObject');
+
+		$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $controller->zip('decidiq', 'agendaItem')->getStatus());
+	}//end testTheZipRefusesTooManyRowsBeforeReadingAny()
+
+	/**
 	 * No packer or no row list answers 404; a row that is not a map is skipped; nothing to pack answers 404.
 	 *
 	 * @spec openspec/changes/table-foot-documents-zip/specs/portal-contribution-contract/spec.md#requirement-a-table-foot-may-download-the-documents-of-its-rows-as-one-zip

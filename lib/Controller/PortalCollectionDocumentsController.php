@@ -277,8 +277,12 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		if (count($rows) > CollectionDocumentsZip::MAX_ROWS) {
+			return $this->zipAnswer(path: CollectionDocumentsZip::TOO_LARGE);
+		}
+
 		$target = ['register' => $register, 'schema' => $schema];
-		$packed = $this->packedRows(target: $target, rows: array_slice($rows, 0, (CollectionDocumentsZip::MAX_ROWS + 1)));
+		$packed = $this->packedRows(target: $target, rows: $rows);
 		if ($packed instanceof JSONResponse) {
 			return $packed;
 		}
