@@ -2335,6 +2335,40 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
+				"display": "widget",
+				"widget": [
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"label": "Maintenance window",
+							"app": "stackiq",
+							"collection": "clientMaintenance",
+							"display": "card",
+							"mark": "hex",
+							"actions": [
+								{
+									"label": "Lees het draaiboek",
+									"labels": {
+										"en": "Read the runbook"
+									},
+									"href": "/mijn/stackiq/clientMaintenance"
+								},
+								{
+									"label": "Verzet",
+									"labels": {
+										"en": "Move"
+									},
+									"href": "/onderhoud-verplaatsen"
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
 				"title": "Toegangsgegevens",
 				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
 				"link": {
@@ -4582,6 +4616,20 @@
 									"suffix": "dagen na de factuurdatum"
 								},
 								{
+									"field": "deliveryMethod",
+									"label": "Factuur",
+									"valueLabels": {
+										"email": "Pdf per e-mail",
+										"peppol": "E-factuur (UBL) via Peppol",
+										"post": "Per post",
+										"none": "Alleen in dit portaal"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Naar"
+								},
+								{
 									"field": "purchaseOrderNumber",
 									"label": "Inkoopnummer",
 									"from": {
@@ -4943,6 +4991,20 @@
 									"field": "paymentTermDays",
 									"label": "Term",
 									"suffix": "days after the invoice date"
+								},
+								{
+									"field": "deliveryMethod",
+									"label": "Invoice",
+									"valueLabels": {
+										"email": "PDF by e-mail",
+										"peppol": "E-invoice (UBL) through Peppol",
+										"post": "By post",
+										"none": "In this portal only"
+									}
+								},
+								{
+									"field": "invoiceEmail",
+									"label": "Sent to"
 								},
 								{
 									"field": "purchaseOrderNumber",

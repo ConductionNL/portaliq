@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * table reads and the list did not: a field's text now reads the field
  * config's value labels, else those of a column that shows the field.
  */
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fieldValueLabels } from '../src/site/components/collections/cells.js'
