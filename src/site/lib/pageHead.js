@@ -632,9 +632,11 @@ function hostTarget(one) {
 
 /**
  * The address a head button with a `hostField` opens (board
- * conduction/PtEnvironment "Open de omgeving"): `https://` and the host the
- * first own row of the head's collections holds in that field, an earlier
- * collection winning; '' when no row holds a bare host there.
+ * conduction/PtEnvironment "Open de omgeving"): the first own row of the
+ * head's collections that holds a value in that field, an earlier collection
+ * winning. A bare host opens over `https://`; an `https://` address opens as
+ * it is. Any other scheme, an `http://` address, a path without a scheme and
+ * an address with credentials give ''.
  *
  * @param {{hostField?: string}} button The button as headActions gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
@@ -643,11 +645,73 @@ function hostTarget(one) {
  */
 export function headHostHref(button, rowsPerCollection) {
 	const field = String(button.hostField || '')
-	if (!HEAD_FIELD.test(field)) {
+	return HEAD_FIELD.test(field)
+		? hostAddress(firstFilled(rowsPerCollection || [], field))
+		: ''
+}
+
+/**
+ * The address a row's host value opens: a bare host over https, an https
+ * address as it is, else ''.
+ *
+ * @param {string} given The row's value.
+ * @return {string} The address, or ''.
+ */
+function hostAddress(given) {
+	if (HEAD_HOST.test(given)) {
+		return `https://${given}`
+	}
+	return given.toLowerCase().startsWith('https://') ? safeHttpsAddress(given) : ''
+}
+
+/**
+ * An `https://` address as it stands when it names a host and carries no
+ * credentials; '' otherwise.
+ *
+ * @param {string} given The address.
+ * @return {string} The address, or ''.
+ */
+function safeHttpsAddress(given) {
+	try {
+		return isPlainHttps(new URL(given)) ? given : ''
+	} catch {
 		return ''
 	}
-	const host = firstFilled(rowsPerCollection || [], field)
-	return HEAD_HOST.test(host) ? `https://${host}` : ''
+}
+
+/**
+ * Whether a URL is https, names a bare host and carries no credentials.
+ *
+ * @param {URL} url The URL.
+ * @return {boolean}
+ */
+function isPlainHttps(url) {
+	return (
+		url.protocol === 'https:'
+		&& url.username === ''
+		&& url.password === ''
+		&& HEAD_HOST.test(url.host)
+	)
+}
+
+/**
+ * The head's buttons with the address each `hostField` button takes from the
+ * visitor's own rows. A host button whose rows hold no safe address is left
+ * out; every other button stays as it is.
+ *
+ * @param {Array<object>|null} actions The head's buttons, as headActions gives them.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
+ * @return {Array<object>} The buttons, host buttons with an `href`.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function hostHeadButtons(actions, rowsPerCollection) {
+	return (Array.isArray(actions) ? actions : [])
+		.map((button) =>
+			button.hostField
+				? { ...button, href: headHostHref(button, rowsPerCollection) }
+				: button,
+		)
+		.filter((button) => !button.hostField || button.href)
 }
 
 /**
@@ -804,12 +868,24 @@ export function drawableHeadButtons(listHead) {
 }
 
 /**
- * Whether a head button can be drawn: words, and an action or a route.
+ * Whether a head button can be drawn: words, and an action, a route or an address.
  *
  * @param {object} button The button.
  * @return {boolean}
  */
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
-	return words !== '' && Boolean(button.action || button.route)
+	return words !== '' && Boolean(button.action || button.route || button.href)
+}
+
+/**
+ * A page head with its host buttons resolved against the visitor's own rows.
+ *
+ * @param {{actions?: Array<object>}} head The page head.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows.
+ * @return {object} The head, its `actions` resolved.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function withHostButtons(head, rowsPerCollection) {
+	return { ...head, actions: hostHeadButtons(head.actions, rowsPerCollection) }
 }
