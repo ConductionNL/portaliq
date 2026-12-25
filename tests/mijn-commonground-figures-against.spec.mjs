@@ -49,7 +49,9 @@ test('Gebruikers names the licences still free on the active subscription', () =
 
 test('Opslag reads against the contracted storage and is almost full past 90%', () => {
 	const shown = shownOf('storage', rows)
-	assert.equal(shown.note, 'van 2 TB')
+	assert.equal(shown.value, '92%')
+	assert.equal(shown.note, 'van 2 TB opslag in gebruik')
+	assert.equal(shownOf('storage', rows, 'en').note, 'of 2 TB storage in use')
 	assert.equal(shown.state, 'Bijna vol')
 	assert.equal(shown.stateTone, 'warn')
 })
