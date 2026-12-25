@@ -126,10 +126,7 @@ class WaitingAccountClaim {
 
 		$context = new WaitingClaimContext(account: $account, waiting: $waiting, subject: $subject, moment: $moment, lookup: $lookup);
 
-		return $this->spendAndJoin(
-			join: $join,
-			claim: ['context' => $context, 'rules' => $rules, 'secret' => $secret, 'waitingId' => $waitingId, 'moving' => $moving]
-		);
+		return $this->spendAndJoin(join: $join, claim: compact('context', 'rules', 'secret', 'waitingId', 'moving'));
 	}//end claim()
 
 	/**
