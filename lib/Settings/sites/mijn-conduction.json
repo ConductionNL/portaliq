@@ -2489,7 +2489,6 @@
 				"collection": "clientEnvironments",
 				"place": "aside",
 				"title": "Laatste wijzigingen",
-				"text": "Updates en storingen, de nieuwste bovenaan.",
 				"widget": [
 					{
 						"widgetKey": "nlOwnChanges",
@@ -2502,8 +2501,7 @@
 				],
 				"translations": {
 					"en": {
-						"title": "Latest changes",
-						"text": "Updates and outages, newest first."
+						"title": "Latest changes"
 					}
 				}
 			}
