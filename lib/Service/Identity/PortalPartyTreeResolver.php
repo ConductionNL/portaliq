@@ -177,7 +177,7 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			return ['nodes' => [], 'refused' => true, 'bound' => $bound];
 		}
 
-		$out = $this->levelledNodes(nodes: $nodes, identity: $identity, root: $root);
+		$out = $this->levelledNodes(nodes: $nodes, of: ['identity' => $identity, 'root' => $root]);
 
 		return ['nodes' => $out, 'refused' => false, 'bound' => $bound];
 	}//end treeFor()
@@ -185,13 +185,13 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 	/**
 	 * The tree's nodes as identifier, name and level, each organisation once.
 	 *
-	 * @param array<int|string, mixed> $nodes    The nodes the source returned.
-	 * @param string                   $identity The identity field.
-	 * @param string                   $root     The entity the mandate names.
+	 * @param array<int|string, mixed>             $nodes The nodes the source returned.
+	 * @param array{identity: string, root: string} $of    The identity field and the entity the mandate names.
 	 *
 	 * @return array<int, array{identifier: string, name: string|null, level: int}>
 	 */
-	private function levelledNodes(array $nodes, string $identity, string $root): array {
+	private function levelledNodes(array $nodes, array $of): array {
+		['identity' => $identity, 'root' => $root] = $of;
 		$out = [];
 		$seen = [];
 		foreach ($nodes as $node) {

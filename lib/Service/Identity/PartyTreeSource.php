@@ -99,7 +99,7 @@ class PartyTreeSource {
 
 		try {
 			$read = ['scope' => [$register, $schema], 'root' => [$identityField, $identity], 'maxDepth' => $maxDepth];
-			return $this->descendants(objects: $objects, trees: $trees, read: $read);
+			return $this->descendants(services: ['objects' => $objects, 'trees' => $trees], read: $read);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: the party tree could not be read', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return ['nodes' => [], 'truncated' => true, 'truncatedBy' => 'unreadable'];
@@ -109,13 +109,13 @@ class PartyTreeSource {
 	/**
 	 * Find the root by its identity and read the organisations below it.
 	 *
-	 * @param object $objects OpenRegister's object service.
-	 * @param object $trees   OpenRegister's tree service.
+	 * @param array{objects: object, trees: object} $services OpenRegister's object service and tree service.
 	 * @param array{scope: array{0: string, 1: string}, root: array{0: string, 1: string}, maxDepth: int} $read What to read and how deep.
 	 *
 	 * @return array<mixed>|null OpenRegister's tree answer, or null when the root is not exactly one object or the answer is no array.
 	 */
-	private function descendants(object $objects, object $trees, array $read): ?array {
+	private function descendants(array $services, array $read): ?array {
+		['objects' => $objects, 'trees' => $trees] = $services;
 		$rootEntity = $this->findRoot(objects: $objects, lookup: ['scope' => $read['scope'], 'root' => $read['root']]);
 		if ($rootEntity === null) {
 			return null;
