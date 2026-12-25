@@ -211,23 +211,35 @@ class AccountRecordChoices {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function read(array $match, array $subject): array {
-		$collection = $match['collection'];
-
 		return $this->reader->readCollection(
-			register: (string)($collection['register'] ?? ''),
-			schema: (string)($collection['schema'] ?? ''),
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)$subject['subjectRef'],
-			organisation: (string)($subject['organisation'] ?? ''),
-			limit: self::LIMIT,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			filter: (array)($collection['filter'] ?? [])
+			...$this->readArguments(collection: $match['collection'], subject: $subject),
+			contributingApp: $match['app']
 		);
 	}//end read()
+
+	/**
+	 * The reader's arguments for one collection and the subject, bar the contributing app.
+	 *
+	 * @param array<string, mixed> $collection The matched collection.
+	 * @param array<string, mixed> $subject    The signed-in subject.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function readArguments(array $collection, array $subject): array {
+		return [
+			'register' => (string)($collection['register'] ?? ''),
+			'schema' => (string)($collection['schema'] ?? ''),
+			'scopeField' => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'subjectRef' => (string)$subject['subjectRef'],
+			'organisation' => (string)($subject['organisation'] ?? ''),
+			'limit' => self::LIMIT,
+			'scopeClaim' => (string)($collection['scopeClaim'] ?? ''),
+			'via' => ($collection['via'] ?? null),
+			'audience' => (string)($subject['audience'] ?? ''),
+			'fields' => ($collection['fields'] ?? null),
+			'filter' => (array)($collection['filter'] ?? []),
+		];
+	}//end readArguments()
 
 	/**
 	 * The subject's own collection with this id, from this app when one is named.
