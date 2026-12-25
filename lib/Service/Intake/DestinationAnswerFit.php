@@ -82,7 +82,7 @@ final class DestinationAnswerFit {
 			return ['fields' => $kept, 'answers' => $answers];
 		}
 
-		return $this->withSummary(kept: $kept, elsewhere: $elsewhere, answers: $answers, at: $at);
+		return $this->withSummary(split: ['kept' => $kept, 'elsewhere' => $elsewhere], answers: $answers, at: $at);
 	}//end fitted()
 
 	/**
@@ -103,14 +103,15 @@ final class DestinationAnswerFit {
 	/**
 	 * The kept fields plus one summary field, holding the answers the destination has no place for.
 	 *
-	 * @param array<int, mixed>    $kept      The fields the destination has a place for.
-	 * @param array<int, mixed>    $elsewhere The fields it has none for.
-	 * @param array<string, mixed> $answers   The answers.
-	 * @param string               $at        The property the summary is written to.
+	 * @param array{kept: array<int, mixed>, elsewhere: array<int, mixed>} $split   The fields the destination has a place for, and the rest.
+	 * @param array<string, mixed>                                         $answers The answers.
+	 * @param string                                                       $at      The property the summary is written to.
 	 *
 	 * @return array{fields: array<int, mixed>, answers: array<string, mixed>}
 	 */
-	private function withSummary(array $kept, array $elsewhere, array $answers, string $at): array {
+	private function withSummary(array $split, array $answers, string $at): array {
+		$kept      = $split['kept'];
+		$elsewhere = $split['elsewhere'];
 		$names   = array_flip(array_map(static fn (array $field): string => (string)$field['name'], $elsewhere));
 		$summary = $this->summary(fields: $elsewhere, answers: $answers);
 		$answers = array_diff_key($answers, $names);

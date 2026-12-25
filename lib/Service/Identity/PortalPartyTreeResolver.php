@@ -201,20 +201,28 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 			}
 
 			$seen[$identifier] = true;
-			$name = null;
-			if (isset($node['name']) === true) {
-				$name = (string)$node['name'];
-			}
-
-			$out[] = [
-				'identifier' => $identifier,
-				'name' => $name,
-				'level' => ((int)($node['level'] ?? 0) + 1),
-			];
+			$out[] = $this->nodeEntry(node: (array)$node, identifier: $identifier);
 		}
 
 		return $out;
 	}//end levelledNodes()
+
+	/**
+	 * One node as identifier, name and level.
+	 *
+	 * @param array<string, mixed> $node       The node.
+	 * @param string               $identifier The node's identifier.
+	 *
+	 * @return array{identifier: string, name: string|null, level: int}
+	 */
+	private function nodeEntry(array $node, string $identifier): array {
+		$name = null;
+		if (isset($node['name']) === true) {
+			$name = (string)$node['name'];
+		}
+
+		return ['identifier' => $identifier, 'name' => $name, 'level' => ((int)($node['level'] ?? 0) + 1)];
+	}//end nodeEntry()
 
 	/**
 	 * A held mandate with the organisations it reaches, when it reaches down.
