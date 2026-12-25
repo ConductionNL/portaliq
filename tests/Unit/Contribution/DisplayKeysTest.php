@@ -233,6 +233,20 @@ class DisplayKeysTest extends TestCase {
 	}//end testTheNumberKeysArePositiveAndBounded()
 
 	/**
+	 * An availability block keeps its period in days and none of the other
+	 * displays' keys (board conduction/PtEnvironment "Beschikbaarheid").
+	 *
+	 * @return void
+	 */
+	public function testAnAvailabilityBlockKeepsItsPeriod(): void {
+		$this->assertSame(
+			expected: ['display' => 'availability', 'days' => 30],
+			actual: $this->keys(block: ['display' => 'availability', 'days' => 30, 'max' => 10, 'statusField' => 'status', 'noteLabel' => 'Let op'])
+		);
+		$this->assertSame(expected: ['display' => 'availability'], actual: $this->keys(block: ['display' => 'availability', 'days' => 0]));
+	}//end testAnAvailabilityBlockKeepsItsPeriod()
+
+	/**
 	 * Status tones keep the known tones on rows and cards only.
 	 *
 	 * @return void
