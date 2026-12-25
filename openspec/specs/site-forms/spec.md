@@ -521,6 +521,15 @@ An action's field config MAY declare `widget: tick`: the field MUST render as on
 - WHEN Ahmed Benali opens quote OFF-2026-0141 in Mijn Zuidwaard and chooses "Akkoord geven"
 - THEN the form shows three checkboxes with their sentences and his name as a signature, as board zuidwaard/PtQuoteAccept
 
+### Requirement: An action field may ask for choice pills
+
+An action's field config MAY declare `widget: pills`: a field with options MUST render as a row of single-select chips, one radio per option inside a fieldset with the field's label as its legend, sending the same value the select would. The first radio MUST carry the field's own id so an error summary link lands on it. The normaliser MUST keep the widget only on a field with options (a declared options provider or `optionsFrom`); on any other field it MUST drop the widget, which then renders as its default input.
+
+#### Scenario: Fatima says where the outage happened
+- GIVEN pipelinq's `createRequest` declares `environment` and `affectedApp` with `widget: pills`, their lists ending with Anders and N.v.t.
+- WHEN Fatima opens Nieuw ticket on Mijn Conduction and chooses Storing melden
+- THEN "Waar gebeurde het" and "In welke app" show their options as chips, Anders and N.v.t. last, as board conduction/PtTicketNew
+
 ### Requirement: An unfinished form says how far it got (REQ-FSR-006)
 
 A live draft of a form in parts SHALL say how many of its parts ask something

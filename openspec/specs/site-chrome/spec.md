@@ -434,6 +434,20 @@ no language switch beside the bell and the person.
 - AND the sign-in page still draws the switch in the header
 - @e2e exclude needs a signed-in portal session; measured by compdiff (workspace-demo conduction-PtTickets), pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
 
+### Requirement: A portal may put the own area first in the account menu
+
+A portal whose `headerTools.accountEntryFirst` is true and whose `headerTools.accountMenu` is on
+MUST list the own-area entry (`accountLabel`) first in the account menu, before the portal's own
+`menuItems`; signing out stays last. Without it, or without the account menu, the order stays as
+before. Board conduction/PtChrome orders the menu Account, Team, Uitloggen.
+
+#### Scenario: Mijn Conduction lists Account before Team
+
+- GIVEN the portal mijn-conduction with the account menu, accountLabel "Account", menuItems Team and accountEntryFirst
+- WHEN Fatima, signed in, opens the account menu
+- THEN the menu reads Account, Team, Uitloggen in that order
+- @e2e exclude needs a signed-in portal session; pinned by tests/header-tools-actions.spec.mjs and PortalShellTest
+
 ### Requirement: A portal may add its own entries to the account menu
 
 A portal whose `headerTools.menuItems` lists entries `{route, label}` (label as text or per
