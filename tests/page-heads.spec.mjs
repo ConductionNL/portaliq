@@ -1002,6 +1002,58 @@ test('a head names how many items a list of the own row holds, spelled (board co
 	)
 })
 
+test('a list of one item fills asOne, so the lede reads in the singular (board conduction/PtEnvironment "met één app")', () => {
+	const heads = {
+		env: {
+			filledLede: [
+				'Nextcloud {nextcloudVersion} met {appCount} apps van Conduction. {hosted}.',
+				'Nextcloud {nextcloudVersion} met {appCount} apps van Conduction.',
+				'Nextcloud {nextcloudVersion} met {appOne} app van Conduction.',
+				'Nextcloud {nextcloudVersion} met de apps van Conduction.',
+			],
+			rows: [
+				{
+					app: 'stackiq',
+					collection: 'clientEnvironments',
+					sizes: [
+						{
+							field: 'apps',
+							as: 'appCount',
+							asOne: 'appOne',
+							spelled: true,
+						},
+					],
+				},
+			],
+		},
+	}
+	const nl = pageHeadFor(heads, { key: 'env' }, 'nl')
+	assert.equal(nl.filledLede.length, 4)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: ['a'] }]], 'nl').lede,
+		'Nextcloud 31.0.4 met één app van Conduction.',
+	)
+	assert.equal(
+		filledHead(nl, [[{ nextcloudVersion: '31.0.4', apps: ['a', 'b'] }]], 'nl')
+			.lede,
+		'Nextcloud 31.0.4 met twee apps van Conduction.',
+	)
+	const [row] = headRows([
+		{
+			app: 'stackiq',
+			collection: 'clientEnvironments',
+			sizes: [
+				{ field: 'apps', as: 'appCount', asOne: ' appOne ' },
+				{ field: 'apps', as: 'other', asOne: 'bad one' },
+			],
+		},
+	])
+	assert.deepEqual(row.sizes, [
+		{ field: 'apps', as: 'appCount', spelled: false, asOne: 'appOne' },
+		{ field: 'apps', as: 'other', spelled: false },
+	])
+})
+
 test('a size is a word up to twelve when spelled, else digits', () => {
 	assert.equal(sizeWord(1, { spelled: true, locale: 'nl' }), 'één')
 	assert.equal(sizeWord(12, { spelled: true, locale: 'en' }), 'twelve')
@@ -1044,11 +1096,17 @@ test('mijn-conduction counts the apps of the environment in its lede', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
 	const head = site.portal.pageHeads['stackiq:clientEnvironments']
 	assert.deepEqual(head.rows[0].sizes, [
-		{ field: 'apps', as: 'appCount', spelled: true },
+		{ field: 'apps', as: 'appCount', asOne: 'appOne', spelled: true },
 	])
 	assert.match(head.filledLede[0], /met \{appCount\} apps van Conduction/)
+	assert.match(head.filledLede[1], /met \{appOne\} app van Conduction/)
 	assert.match(
 		head.translations.en.filledLede[0],
 		/with \{appCount\} apps of Conduction/,
 	)
+	assert.match(
+		head.translations.en.filledLede[1],
+		/with \{appOne\} app of Conduction/,
+	)
+	assert.ok(head.filledLede.length <= 4)
 })
