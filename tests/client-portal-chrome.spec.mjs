@@ -166,6 +166,7 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 
 // Board conduction/PtHome: the greeting carries "Vraag een app aan" as the
 // main action and "Nieuw ticket" beside it, each with its English label.
+// Nieuw ticket opens the site's own new-ticket page (board PtTicketNew).
 test('mijn-conduction places the board PtHome buttons beside the greeting', async () => {
 	const { greetingActionsFor } = await import('../src/site/components/mijn/greeting.js')
 	const actions = read('lib/Settings/sites/mijn-conduction.json').portal.greetingActions
@@ -173,7 +174,7 @@ test('mijn-conduction places the board PtHome buttons beside the greeting', asyn
 		greetingActionsFor(actions, 'nl').map((action) => [action.label, action.route]),
 		[
 			['Vraag een app aan', '/aanvragen'],
-			['Nieuw ticket', '/mijn/pipelinq/organisationRequests'],
+			['Nieuw ticket', '/tickets/nieuw'],
 		],
 	)
 	assert.deepEqual(

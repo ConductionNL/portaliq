@@ -214,6 +214,11 @@ function runScenario(script, scenario) {
 		copyFileSync(join(ROOT, script), join(root, script))
 		// build-l10n-js.js takes the server keys from the scanner beside it.
 		copyFileSync(join(ROOT, 'scripts', 'backend-l10n-keys.js'), join(root, 'scripts', 'backend-l10n-keys.js'))
+		// It also merges the library's strings; an empty stand-in keeps this
+		// record independent of the installed library version.
+		const library = join(root, 'node_modules', '@conduction', 'nextcloud-vue', 'scripts')
+		mkdirSync(library, { recursive: true })
+		writeFileSync(join(library, 'library-l10n-entries.js'), 'module.exports = { libraryEntries: () => ({}) }\n')
 		const result = spawnSync(process.execPath, [join(root, script), ...scenario.args], {
 			encoding: 'utf8',
 			cwd: root,

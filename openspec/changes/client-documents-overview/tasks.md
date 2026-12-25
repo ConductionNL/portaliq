@@ -33,5 +33,6 @@
   `myBilling`: term in days after the invoice date; purchase order and contract number from the
   newest pipelinq `clientContracts` row) and a 'Klopt er iets niet?' card that opens the tickets page
   (REQ-CDO-008, board conduction/PtInvoices). Guarded by `tests/invoice-payment-terms.spec.mjs`.
-- [ ] 12. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
+- [x] 12. The Betaalafspraken card also reads how invoices arrive ('Factuur', site words per `deliveryMethod`) and where to ('Naar', `invoiceEmail`) from `myBilling` (shillinq#4207). REQ-CDO-008.
+- [ ] 13. Bookings under the strip cards (date, what for, who, hours, hours left after), once shillinq
   exposes the bookings collection (portal-client-strip-cards task 4).

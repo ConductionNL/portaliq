@@ -1,0 +1,86 @@
+{
+  "change": "portal-declared-overview",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5128,
+  "feature_branch": "feature/5128/portal-declared-overview",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Both client portals word the overview with \"je\" through `portal.texts` (the generic",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 `PortalOverview` projector in PHP (allowed block types, app, collection, labels per",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 `home.js`: `declaredOverviewOf(portal, contributions)` resolves each block to its",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.3 `MijnHome.vue` renders the declared overview when present.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 `figures.js`: the value of a figure from a collection count, a filtered count or a",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.2 `FiguresBlock.vue`, display `overEdge`, Den Haag CSS, tokens only.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "4.1 Time-of-day greeting with the portal's eyebrow, line and actions in the band.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "5.1 mijn-conduction: band, four figures (uptime, tickets, invoices, next update),",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "5.2 mijn-commonground: band, five figures (availability, users, storage, apps, tickets),",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "5.4 A `collection` block with `display: tiles` draws its rows as status tiles: `PortalOverview`",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "5.5 A `collection` block may keep only the rows it names (`where: {field, in}`); both client",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "5.6 mijn-commonground's Gebruikers and Apps figures read the environment (`usersActive30d`,",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "5.7 mijn-commonground's Opslag figure reads `storageUsedBytes`; a field figure with",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "5.8 A `widget` block mounts a public live site widget on the overview; mijn-commonground",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "5.3 Render both in the conduction demo and compare with the boards.",
+      "status": "pending"
+    }
+  ]
+}
