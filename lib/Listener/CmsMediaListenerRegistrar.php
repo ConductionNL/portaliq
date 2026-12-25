@@ -68,10 +68,9 @@ final class CmsMediaListenerRegistrar {
 		);
 
 		// A move out of the register takes the row away like a delete.
-		$bind->listen(
+		$bind->listenInOwnRegister(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class],
 			listener: MediaWriteGuardListener::class,
-			registers: ListenerBinding::OWN_REGISTER,
 		);
 	}//end register()
 }//end class
