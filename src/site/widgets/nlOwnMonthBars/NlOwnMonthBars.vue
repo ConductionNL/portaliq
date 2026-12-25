@@ -36,16 +36,10 @@
 			</ul>
 		</template>
 		<p
-			v-else-if="failed"
+			v-else-if="failed || !loading"
 			class="utrecht-paragraph"
-			data-testid="nl-own-month-bars-failed">
-			{{ tr('Not available right now.') }}
-		</p>
-		<p
-			v-else-if="!loading"
-			class="utrecht-paragraph"
-			data-testid="nl-own-month-bars-none">
-			{{ tr('There is nothing to show here yet.') }}
+			:data-testid="`nl-own-month-bars-${failed ? 'failed' : 'none'}`">
+			{{ emptyLine }}
 		</p>
 	</div>
 </template>
@@ -85,6 +79,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The page language.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		language() {
 			return textLanguage(this.mijn?.locale || this.locale, MIJN_LANGUAGES)
@@ -92,6 +87,7 @@ export default {
 
 		/**
 		 * @return {number} The year the bars cover.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		year() {
 			return barsYear(this.rows, this.dateField)
@@ -99,6 +95,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The twelve bars.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		bars() {
 			return monthBars(this.rows, {
@@ -111,6 +108,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether any month has a sum.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		hasValues() {
 			return this.bars.some((bar) => bar.value !== 0)
@@ -118,6 +116,7 @@ export default {
 
 		/**
 		 * @return {string} The year, then the caption in the page language when there is one.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		captionLine() {
 			const words = this.captions?.[this.language] || this.caption
@@ -125,7 +124,18 @@ export default {
 		},
 
 		/**
+		 * @return {string} What the block says without bars: a failed read or nothing yet.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
+		 */
+		emptyLine() {
+			return this.failed
+				? this.tr('Not available right now.')
+				: this.tr('There is nothing to show here yet.')
+		},
+
+		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
 		 */
 		tr() {
 			return mijnTranslator(

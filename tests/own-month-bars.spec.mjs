@@ -31,7 +31,7 @@ const invoices = [
 
 test('the bars cover the year of the newest dated row', () => {
 	assert.equal(barsYear(invoices, 'invoiceDate'), 2026)
-	assert.equal(barsYear([], 'invoiceDate', new Date('2030-05-05')), 2030)
+	assert.equal(barsYear([], 'invoiceDate'), new Date().getUTCFullYear())
 })
 
 test('twelve bars sum the field per month of that year only', () => {

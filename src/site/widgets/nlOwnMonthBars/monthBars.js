@@ -12,6 +12,7 @@
 /**
  * @param {unknown} value A date as text or a Date.
  * @return {Date|null} The date, or null when it is none.
+ * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
  */
 function dateOf(value) {
 	if (typeof value !== 'string' && !(value instanceof Date)) {
@@ -24,6 +25,7 @@ function dateOf(value) {
 /**
  * @param {unknown} value A number as number or text.
  * @return {number} The number, 0 when it is none.
+ * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
  */
 function numberOf(value) {
 	const number =
@@ -36,15 +38,34 @@ function numberOf(value) {
  *
  * @param {Array<object>} rows The rows.
  * @param {string} dateField The field with each row's date.
- * @param {Date} [today] Today.
  * @return {number} The year.
+ * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
  */
-export function barsYear(rows, dateField, today = new Date()) {
+export function barsYear(rows, dateField) {
 	const years = (Array.isArray(rows) ? rows : [])
 		.map((row) => dateOf(row?.[dateField]))
 		.filter(Boolean)
 		.map((date) => date.getUTCFullYear())
-	return years.length > 0 ? Math.max(...years) : today.getUTCFullYear()
+	return years.length > 0 ? Math.max(...years) : new Date().getUTCFullYear()
+}
+
+/**
+ * The sum of `sumField` per month of `year`, January first.
+ *
+ * @param {Array<object>} rows The visitor's own rows.
+ * @param {{dateField: string, sumField: string, year: number}} options Which fields and which year.
+ * @return {Array<number>} Twelve sums.
+ * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
+ */
+export function monthSums(rows, options) {
+	const sums = new Array(12).fill(0)
+	for (const row of Array.isArray(rows) ? rows : []) {
+		const date = dateOf(row?.[options.dateField])
+		if (date?.getUTCFullYear() === options.year) {
+			sums[date.getUTCMonth()] += numberOf(row?.[options.sumField])
+		}
+	}
+	return sums
 }
 
 /**
@@ -55,25 +76,19 @@ export function barsYear(rows, dateField, today = new Date()) {
  * @param {Array<object>} rows The visitor's own rows.
  * @param {{dateField: string, sumField: string, year?: number, locale?: string, currency?: string}} options Which fields, which year, the page language and the currency.
  * @return {Array<{key: string, month: string, value: number, amount: string, share: number}>} The bars.
+ * @spec openspec/changes/own-month-bars/specs/client-environment-status/spec.md#requirement-a-mijn-omgeving-block-may-draw-the-sum-of-a-field-per-month-as-bars
  */
 export function monthBars(rows, options) {
-	const { dateField, sumField, locale = 'nl', currency = 'EUR' } = options
-	const year = options.year || barsYear(rows, dateField)
-	const sums = new Array(12).fill(0)
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const date = dateOf(row?.[dateField])
-		if (date && date.getUTCFullYear() === year) {
-			sums[date.getUTCMonth()] += numberOf(row?.[sumField])
-		}
-	}
+	const year = options.year || barsYear(rows, options.dateField)
+	const sums = monthSums(rows, { ...options, year })
 	const highest = Math.max(...sums)
-	const months = new Intl.DateTimeFormat(locale, {
+	const months = new Intl.DateTimeFormat(options.locale || 'nl', {
 		month: 'short',
 		timeZone: 'UTC',
 	})
-	const money = new Intl.NumberFormat(locale, {
+	const money = new Intl.NumberFormat(options.locale || 'nl', {
 		style: 'currency',
-		currency,
+		currency: options.currency || 'EUR',
 		maximumFractionDigits: 0,
 	})
 	return sums.map((value, month) => ({
