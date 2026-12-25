@@ -17,6 +17,8 @@ export default {
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
+		'You sign in with DigiD.': 'Je logt in met DigiD.',
+		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
 		"You sign in through your organisation's account.":
 			'Je logt in via het account van je organisatie.',
 		'Second step': 'Tweede stap',
@@ -319,6 +321,8 @@ export default {
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
+		'You sign in with DigiD.': 'You sign in with DigiD.',
+		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
 		"You sign in through your organisation's account.":
 			"You sign in through your organisation's account.",
 		'Second step': 'Second step',
@@ -611,6 +615,8 @@ export default {
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
+		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
+		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
 		"You sign in through your organisation's account.":
 			'Vous vous connectez via le compte de votre organisation.',
 		'Second step': 'Deuxième étape',
@@ -910,6 +916,8 @@ export default {
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
+		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
+		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
 		"You sign in through your organisation's account.":
 			'Sie melden sich über das Konto Ihrer Organisation an.',
 		'Second step': 'Zweiter Schritt',

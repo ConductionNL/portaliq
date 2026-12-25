@@ -24,12 +24,11 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 const MANAGE = 'https://cloud.example/settings/user/security'
 
-test('a Nextcloud sign-in is named as such, any other as the organisation account', () => {
+test('Nextcloud, DigiD and eHerkenning are named, any other as the organisation account', () => {
 	assert.equal(wayInText('nextcloud'), 'You sign in with your Nextcloud account.')
-	assert.equal(
-		wayInText('digid'),
-		"You sign in through your organisation's account.",
-	)
+	assert.equal(wayInText('digid'), 'You sign in with DigiD.')
+	assert.equal(wayInText('eherkenning'), 'You sign in with eHerkenning.')
+	assert.equal(wayInText('oidc'), "You sign in through your organisation's account.")
 	assert.equal(
 		wayInText(undefined),
 		"You sign in through your organisation's account.",
@@ -109,6 +108,8 @@ test('the widget is registered, signed-in only, and reads the own sign-in', () =
 test('every word of the card is in all four languages', () => {
 	const words = [
 		'You sign in with your Nextcloud account.',
+		'You sign in with DigiD.',
+		'You sign in with eHerkenning.',
 		"You sign in through your organisation's account.",
 		'Second step',
 		'On',

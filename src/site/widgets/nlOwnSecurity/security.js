@@ -10,6 +10,13 @@
 /** The way in whose second step the portal can read. */
 export const NEXTCLOUD = 'nextcloud'
 
+/** The ways in the portal names by name; any other is the organisation's account. */
+const WAY_IN_TEXT = {
+	[NEXTCLOUD]: 'You sign in with your Nextcloud account.',
+	digid: 'You sign in with DigiD.',
+	eherkenning: 'You sign in with eHerkenning.',
+}
+
 /**
  * The sentence naming the way in.
  *
@@ -17,8 +24,8 @@ export const NEXTCLOUD = 'nextcloud'
  * @return {string} The English source sentence.
  */
 export function wayInText(wayIn) {
-	return wayIn === NEXTCLOUD
-		? 'You sign in with your Nextcloud account.'
+	return Object.hasOwn(WAY_IN_TEXT, wayIn)
+		? WAY_IN_TEXT[wayIn]
 		: "You sign in through your organisation's account."
 }
 
