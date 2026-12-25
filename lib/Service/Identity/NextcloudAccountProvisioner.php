@@ -124,28 +124,28 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		bool $verifiedEmail = false,
 	): array|string {
 		$organisation = $this->organisationAsked(portal: $portal, organisation: $organisation);
-		$refusal = $this->refusal(appId: $appId, uid: $uid, portal: $portal, audience: $audience, organisation: $organisation);
+		$ask = ['appId' => $appId, 'uid' => $uid, 'portal' => $portal, 'audience' => $audience, 'organisation' => $organisation];
+		$refusal = $this->refusal(ask: $ask);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		$contact = ['email' => $email, 'displayName' => $displayName, 'verifiedEmail' => $verifiedEmail];
 
-		return $this->placed(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
+		return $this->placed(ask: $ask, contact: $contact);
 	}//end provision()
 
 	/**
 	 * Answer for an account that exists, refuse one whose address is held, else write the new one.
 	 *
-	 * @param string $appId         The dispatching app, recorded as the provisioner.
-	 * @param string $uid           The Nextcloud user id.
-	 * @param string $audience      The audience.
-	 * @param string $organisation  The tenant.
+	 * @param array{appId: string, uid: string, portal: string, audience: string, organisation: string} $ask The dispatching
+	 *        app (recorded as the provisioner), the Nextcloud user id, the portal slug (or ''), the audience and the tenant.
 	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string
 	 */
-	private function placed(string $appId, string $uid, string $audience, string $organisation, array $contact): array|string {
+	private function placed(array $ask, array $contact): array|string {
+		['uid' => $uid, 'audience' => $audience, 'organisation' => $organisation] = $ask;
 		$lookup = new PortalAccountLookup(reader: $this->reader);
 		$existing = $lookup->bySubjectRef(subjectRef: $uid);
 		if ($existing !== null) {
@@ -161,31 +161,28 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 			return 'conflict';
 		}
 
-		return $this->create(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
+		return $this->create(ask: $ask, contact: $contact);
 	}//end placed()
 
 	/**
 	 * Why the request is refused before any account is looked up: no tenant, a missing field or an unusable portal.
 	 *
-	 * @param string $appId        The asking app.
-	 * @param string $uid          The Nextcloud user.
-	 * @param string $portal       The portal slug, or ''.
-	 * @param string $audience     The audience.
-	 * @param string $organisation The tenant, or a refusal word from the tenant lookup.
+	 * @param array{appId: string, uid: string, portal: string, audience: string, organisation: string} $ask The asking app, the
+	 *        Nextcloud user, the portal slug (or ''), the audience and the tenant (or a refusal word from the tenant lookup).
 	 *
 	 * @return string|null The refusal word, or null to go on.
 	 */
-	private function refusal(string $appId, string $uid, string $portal, string $audience, string $organisation): ?string {
-		if (in_array($organisation, ['unknown_portal', 'no_organisation'], true) === true) {
-			return $organisation;
+	private function refusal(array $ask): ?string {
+		if (in_array($ask['organisation'], ['unknown_portal', 'no_organisation'], true) === true) {
+			return $ask['organisation'];
 		}
 
-		$asked = $this->askRefusal(required: [$appId, $uid, $portal, $audience, $organisation], uid: $uid);
+		$asked = $this->askRefusal(required: array_values($ask), uid: $ask['uid']);
 		if ($asked !== null) {
 			return $asked;
 		}
 
-		return $this->portalRefusal(slug: $portal, organisation: $organisation);
+		return $this->portalRefusal(slug: $ask['portal'], organisation: $ask['organisation']);
 	}//end refusal()
 
 	/**
@@ -404,61 +401,67 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	/**
 	 * Write the new, active account.
 	 *
-	 * @param string $appId        The dispatching app, recorded as the provisioner.
-	 * @param string $uid          The Nextcloud user id.
-	 * @param string $audience     The audience.
-	 * @param string $organisation The tenant.
+	 * @param array{appId: string, uid: string, portal: string, audience: string, organisation: string} $ask The dispatching
+	 *        app (recorded as the provisioner), the Nextcloud user id, the portal slug (or ''), the audience and the tenant.
 	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string
 	 */
-	private function create(string $appId, string $uid, string $audience, string $organisation, array $contact): array|string {
-		$data = $this->rowData(appId: $appId, uid: $uid, audience: $audience, organisation: $organisation, contact: $contact);
+	private function create(array $ask, array $contact): array|string {
+		$data = $this->rowData(ask: $ask, contact: $contact);
 
 		$created = $this->writer->createObject(
 			register: self::REGISTER,
 			schema: self::SCHEMA,
 			scopeField: '',
 			subjectRef: '',
-			organisation: $organisation,
+			organisation: $ask['organisation'],
 			data: $data
 		);
 		if ($created === null) {
 			return 'unavailable';
 		}
 
-		return ['subjectRef' => $uid, 'status' => self::STATUS_ACTIVE, 'isNew' => true];
+		return ['subjectRef' => $ask['uid'], 'status' => self::STATUS_ACTIVE, 'isNew' => true];
 	}//end create()
 
 	/**
 	 * The account row: its identity, status and provenance, and the address when one was given.
 	 *
-	 * @param string $appId         The dispatching app, recorded as the provisioner.
-	 * @param string $uid           The Nextcloud user id.
-	 * @param string $audience      The audience.
-	 * @param string $organisation  The tenant.
+	 * @param array{appId: string, uid: string, portal: string, audience: string, organisation: string} $ask The dispatching
+	 *        app (recorded as the provisioner), the Nextcloud user id, the portal slug (or ''), the audience and the tenant.
 	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function rowData(string $appId, string $uid, string $audience, string $organisation, array $contact): array {
-		$data = [
-			'subjectRef'    => $uid,
-			'audience'      => $audience,
-			'organisation'  => $organisation,
+	private function rowData(array $ask, array $contact): array {
+		return [
+			'subjectRef'    => $ask['uid'],
+			'audience'      => $ask['audience'],
+			'organisation'  => $ask['organisation'],
 			'displayName'   => $contact['displayName'],
 			'status'        => self::STATUS_ACTIVE,
-			'provisionedBy' => $appId,
+			'provisionedBy' => $ask['appId'],
 			'provisionedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-		];
-		if ($contact['email'] !== '') {
-			// Not verified unless an operator vouches for it: an app says where
-			// to write, not that the person proved the address, and a Nextcloud
-			// user can change their own address, so that is no proof either.
-			$data['email'] = $contact['email'];
-			$data['verifiedEmail'] = $contact['verifiedEmail'];
+		] + $this->address(contact: $contact);
+	}//end rowData()
+
+	/**
+	 * The address fields of the account row, or none when no address was given.
+	 *
+	 * Not verified unless an operator vouches for it: an app says where to
+	 * write, not that the person proved the address, and a Nextcloud user can
+	 * change their own address, so that is no proof either.
+	 *
+	 * @param array{email: string, displayName: string, verifiedEmail: bool} $contact The address, name and whether an operator vouched for the address.
+	 *
+	 * @return array{email?: string, verifiedEmail?: bool}
+	 */
+	private function address(array $contact): array {
+		if ($contact['email'] === '') {
+			return [];
 		}
 
-		return $data;
-	}//end rowData()
+		return ['email' => $contact['email'], 'verifiedEmail' => $contact['verifiedEmail']];
+	}//end address()
 }//end class
