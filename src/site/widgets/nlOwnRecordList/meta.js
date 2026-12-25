@@ -55,7 +55,7 @@ export const metaOf = {
 		{
 			name: 'sources',
 			kind: 'json',
-			label: 'Bronnen (app, collection, folder, title, meta, amount, date, status, statuses, href, download)',
+			label: 'Bronnen (app, collection, folder, title, meta, amount, date, until, status, statuses, href, download)',
 		},
 		{ name: 'search', kind: 'boolean', label: 'Zoekveld boven de tabel' },
 		{ name: 'limit', kind: 'number', label: 'Aantal' },
