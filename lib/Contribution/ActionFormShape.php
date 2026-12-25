@@ -87,6 +87,21 @@ class ActionFormShape {
 	}//end optionsFrom()
 
 	/**
+	 * Keep what a field takes from elsewhere: when it shows (`visibleWhen`)
+	 * and where its options come from (`optionsFrom`).
+	 *
+	 * @param array<string, mixed> $entry  The entry built so far.
+	 * @param array<string, mixed> $config The declared field config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	public function dependsOnOthers(array $entry, array $config): array {
+		return $this->optionsFrom(entry: $this->visibleWhen(entry: $entry, config: $config), config: $config);
+	}//end dependsOnOthers()
+
+	/**
 	 * The widget hint and the profile prefill source on ONE field config,
 	 * copied from what the app declared.
 	 *
