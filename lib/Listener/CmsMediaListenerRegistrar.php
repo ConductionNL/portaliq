@@ -71,6 +71,7 @@ final class CmsMediaListenerRegistrar {
 		$bind->listen(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class],
 			listener: MediaWriteGuardListener::class,
+			registers: ListenerBinding::OWN_REGISTER,
 		);
 	}//end register()
 }//end class
