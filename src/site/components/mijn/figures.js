@@ -414,6 +414,30 @@ function shareAsValueOf(figure) {
 }
 
 /**
+ * The value a figure shows, with the state that goes with it: its share of
+ * what it is measured against once that is known and the figure asks for it
+ * (`shareAsValue`), else its own value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {{value: string, known: boolean, amount: number|null, share: number|null, locale: string}} read Its own value, whether it is real, its number, its share and the page language.
+ * @return {{value: string, state: string, stateTone: string}} The value, the state and its tone.
+ * @spec openspec/changes/figure-share-as-value/specs/site-mijn-omgeving/spec.md#requirement-a-figure-may-show-its-share-of-what-it-is-measured-against
+ */
+function shownWithState(figure, { value, known, amount, share, locale }) {
+	const shown =
+		figure?.shareAsValue === true && share !== null
+			? shareText(share, locale)
+			: value
+	const { state, tone } = figureStateFor(figure, {
+		known,
+		amount,
+		value: shown,
+		share,
+	})
+	return { value: shown, state, stateTone: tone }
+}
+
+/**
  * A share as a whole percentage in the page language ("92%").
  *
  * @param {number} share The share, 0 to 100 or more.
@@ -1019,16 +1043,6 @@ export function figureShownOf(figure, { rowsBySource, locale, now = new Date() }
 		measured,
 	})
 	const note = fromRow || figureNoteOf(figure, known)
-	const { share } = measured
-	const shown =
-		figure?.shareAsValue === true && share !== null
-			? shareText(share, locale)
-			: value
-	const { state, tone } = figureStateFor(figure, {
-		known,
-		amount,
-		value: shown,
-		share,
-	})
-	return { ...figure, value: shown, known, note, state, stateTone: tone }
+	const shown = { value, known, amount, share: measured.share, locale }
+	return { ...figure, known, note, ...shownWithState(figure, shown) }
 }
