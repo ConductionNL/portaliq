@@ -59,6 +59,13 @@ class PlainPublicRecords {
 	private readonly PlainRecordPager $pager;
 
 	/**
+	 * Shapes a record's figures and cells.
+	 *
+	 * @var PlainRecordCells
+	 */
+	private readonly PlainRecordCells $cells;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PublicRecordReaderInterface $reader The public records read.
@@ -69,6 +76,7 @@ class PlainPublicRecords {
 		private readonly IL10N $l10n,
 	) {
 		$this->pager = new PlainRecordPager(l10n: $l10n);
+		$this->cells = new PlainRecordCells();
 	}//end __construct()
 
 	/**
@@ -292,7 +300,7 @@ class PlainPublicRecords {
 			'heading' => $this->headingOf(props: $props, title: $title),
 			'title' => $title,
 			'subtitle' => (string)($record['subtitle'] ?? ''),
-			'figures' => $this->figures(summary: (array)($record['summary'] ?? [])),
+			'figures' => $this->cells->figures(summary: (array)($record['summary'] ?? [])),
 		];
 	}//end recordHeading()
 
@@ -310,7 +318,7 @@ class PlainPublicRecords {
 
 		return [
 			'columns' => array_map(static fn (array $column): string => (string)($column['label'] ?? ''), $columns),
-			'rows' => $this->cells(rows: $paged['rows'], columns: $columns, linkKey: $this->linkKey(props: $props), address: $context->address),
+			'rows' => $this->cells->cells(rows: $paged['rows'], columns: $columns, linkKey: $this->linkKey(props: $props), address: $context->address),
 			'countText' => $this->pager->countText(text: $this->string(value: $props['countText'] ?? null), paged: $paged),
 			'note' => (string)($record['note'] ?? ''),
 			'links' => $this->links(links: $props['links'] ?? null, address: $context->address),
@@ -389,62 +397,6 @@ class PlainPublicRecords {
 
 		return $kept;
 	}//end matching()
-
-	/**
-	 * The summary as label, value and detail; a card without a label is left out.
-	 *
-	 * @param array<int|string, mixed> $summary The record's summary.
-	 *
-	 * @return list<array{label: string, value: string, detail: string}>
-	 */
-	private function figures(array $summary): array {
-		$figures = [];
-		foreach ($summary as $card) {
-			if (is_array($card) === false || (string)($card['label'] ?? '') === '') {
-				continue;
-			}
-
-			$figures[] = [
-				'label' => (string)$card['label'],
-				'value' => (string)($card['value'] ?? ''),
-				'detail' => (string)($card['detail'] ?? ''),
-			];
-		}
-
-		return $figures;
-	}//end figures()
-
-	/**
-	 * The rows as cells in column order; the link column links to the row's
-	 * subject when it has one (a site path through the plain page, an http(s)
-	 * address as it is).
-	 *
-	 * @param list<array<string, mixed>>   $rows    The rows of this page.
-	 * @param list<array<string, mixed>>   $columns The record's columns.
-	 * @param string                       $linkKey The column that links.
-	 * @param PlainAddress                 $address The addresses.
-	 *
-	 * @return list<list<array{text: string, href: string}>>
-	 */
-	private function cells(array $rows, array $columns, string $linkKey, PlainAddress $address): array {
-		$table = [];
-		foreach ($rows as $row) {
-			$cells = [];
-			foreach ($columns as $column) {
-				$key = (string)($column['key'] ?? '');
-				$href = '';
-				if ($key === $linkKey) {
-					$href = $address->authored(link: (string)($row['subjectUrl'] ?? ''));
-				}
-
-				$cells[] = ['text' => (string)($row[$key] ?? ''), 'href' => $href];
-			}
-
-			$table[] = $cells;
-		}
-
-		return $table;
-	}//end cells()
 
 	/**
 	 * The page's links under the record: a label and a site route or an
