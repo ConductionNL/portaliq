@@ -31,6 +31,7 @@ use OCA\Portaliq\Service\Cms\PlainAddress;
 use OCA\Portaliq\Service\Cms\PlainContext;
 use OCA\Portaliq\Service\Cms\PlainPublicRecords;
 use OCA\Portaliq\Service\Cms\PlainQuery;
+use OCA\Portaliq\Service\Cms\PlainRecordCells;
 use OCA\Portaliq\Service\Cms\PlainRecordPager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PlainPublicRecords::class)]
 #[UsesClass(PlainAddress::class)]
 #[UsesClass(PlainContext::class)]
+#[UsesClass(PlainRecordCells::class)]
 #[UsesClass(PlainRecordPager::class)]
 #[UsesClass(PlainQuery::class)]
 class PlainPublicRecordsTest extends TestCase {
