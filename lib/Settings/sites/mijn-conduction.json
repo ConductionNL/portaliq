@@ -2878,7 +2878,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Vraag een app of omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Aanvraag · {organisationName}"
 						}
 					},
 					{
@@ -2951,7 +2952,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Ask for an app or environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Request · {organisationName}"
 						}
 					},
 					{
