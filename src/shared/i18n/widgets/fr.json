@@ -177,6 +177,8 @@
 	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "La personne connectée : initiales, nom, l'organisation pour laquelle elle agit et l'adresse e-mail de son compte.",
 	"Your notices": "Vos notifications",
 	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Un interrupteur par type de notification : la personne connectée reçoit-elle un e-mail.",
+	"Your sign-in": "Votre connexion",
+	"How the signed-in person signs in, whether a second step is on, and a link to manage it.": "Comment la personne connectée se connecte, si une deuxième étape est activée, et un lien pour la gérer.",
 	"Next planned maintenance": "Prochaine maintenance prévue",
 	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "La prochaine maintenance prévue de votre environnement en une ligne : quand, ce qui change et combien de temps il est indisponible.",
 	"People of your own record": "Personnes de votre propre dossier",
