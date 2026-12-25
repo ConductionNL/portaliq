@@ -14,7 +14,7 @@ fourth tab could not be drawn.
   `field`, a plain field name; it then reads that field in place of the tabs'
   field, for its rows, its count and the counted line.
 - `PortalBlockLayoutTabs` keeps a valid `field` and drops a bad one; the
-  register schema documents it (register 0.256.0, portal 0.139.0).
+  register schema documents it (register 0.258.0, portal 0.141.0).
 - mijn-commonground adds the tab Storingen en onderhoud (requestType
   `storing`).
 

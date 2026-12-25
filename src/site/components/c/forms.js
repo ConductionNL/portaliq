@@ -158,6 +158,107 @@ export function staticOptions(action) {
 }
 
 /**
+ * The options the server filled in from a collection the subject reads
+ * (`fieldConfigs.<field>.optionsFrom`): `options` as they are, or for a field
+ * that `dependsOn` another, the options of the row that field holds (none
+ * until one is chosen). An extra option reads in the page language.
+ *
+ * @param {object} action The action.
+ * @param {{values?: Record<string, unknown>, language?: string}} answers The current answers and the page language, such as 'nl' or 'en'.
+ * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+ *
+ * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+ */
+export function servedOptions(action, answers) {
+	const configs = (action && action.fieldConfigs) || {}
+	const out = {}
+	for (const field of formFields(action)) {
+		const list = servedField(configs[field], answers || {})
+		if (list !== null) {
+			out[field] = list
+		}
+	}
+	return out
+}
+
+/**
+ * One field's served options in the page language, or null when it has none.
+ *
+ * @param {object|undefined} config The field config.
+ * @param {{values?: Record<string, unknown>, language?: string}} answers The current answers and the page language.
+ * @return {Array<{value: string, label: string}>|null} The options.
+ */
+function servedField(config, answers) {
+	if (!config || !config.optionsFrom) {
+		return null
+	}
+	const list = servedList(config, answers.values || {})
+	if (list === null) {
+		return null
+	}
+	const declared = { optionsFrom: config.optionsFrom, language: answers.language }
+	return list.map((option) => inLanguage(option, declared))
+}
+
+/**
+ * A served field's options for the current answers, or null when it has none.
+ *
+ * @param {object} config The field config.
+ * @param {Record<string, unknown>} values The current answers.
+ * @return {Array<{value: string, label: string}>|null} The options.
+ */
+function servedList(config, values) {
+	if (Array.isArray(config.options)) {
+		return config.options
+	}
+	if (config.optionsByRow && typeof config.optionsByRow === 'object') {
+		return chosenRowOptions(config, values)
+	}
+	return null
+}
+
+/**
+ * The options of the row the `dependsOn` field holds; none until one is chosen.
+ *
+ * @param {object} config The field config with `optionsByRow`.
+ * @param {Record<string, unknown>} values The current answers.
+ * @return {Array<{value: string, label: string}>} The options.
+ */
+function chosenRowOptions(config, values) {
+	const chosen = String(values[config.optionsFrom.dependsOn] ?? '')
+	const options = config.optionsByRow[chosen]
+	return Array.isArray(options) ? options : []
+}
+
+/**
+ * An option with the label of its extra in the page language, when it is one.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {{optionsFrom: object, language?: string}} declared The field's declaration and the page language.
+ * @return {{value: string, label: string}} The option.
+ */
+function inLanguage(option, declared) {
+	const label = extraLabel(option, declared)
+	return label !== '' ? { ...option, label } : option
+}
+
+/**
+ * The page-language label of the extra an option is, or '' when it is none.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {{optionsFrom: object, language?: string}} declared The field's declaration and the page language.
+ * @return {string} The label.
+ */
+function extraLabel(option, declared) {
+	const extras = Array.isArray(declared.optionsFrom.extra)
+		? declared.optionsFrom.extra
+		: []
+	const extra = extras.find((entry) => entry && entry.value === option.value)
+	const label = ((extra && extra.labels) || {})[declared.language]
+	return typeof label === 'string' ? label : ''
+}
+
+/**
  * The `collection` providers a form fetches through the subject-scoped api.
  *
  * @param {object} action The action.
