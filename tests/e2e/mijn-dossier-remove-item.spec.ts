@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-must-be-able-to-remove-one-item-req-myd-003
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

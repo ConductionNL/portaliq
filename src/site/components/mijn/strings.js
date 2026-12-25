@@ -27,6 +27,8 @@ export default {
 		Manage: 'Beheer',
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Onderhoudsvenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} tot {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -331,6 +333,8 @@ export default {
 		Manage: 'Manage',
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Maintenance window',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} to {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -625,6 +629,8 @@ export default {
 		Manage: 'Gérer',
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Fenêtre de maintenance',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, de {from} à {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
@@ -926,6 +932,8 @@ export default {
 		Manage: 'Verwalten',
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
+		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
+		'Maintenance window': 'Wartungsfenster',
 		// maintenance-card-window-range: nlOwnMaintenance card title as the window's span (board conduction/PtEnvironment)
 		'{day}, {from} to {to}': '{day}, {from} bis {to}',
 		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)

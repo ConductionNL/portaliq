@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-shows-its-sets-logo-or-none-never-another-organisations-req-nfl-001
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo-req-pcms-logo-001
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1116,10 +1116,11 @@
 						"notes": {
 							"en": "storage in use"
 						},
-						"noteFrom": "van {against}",
+						"noteFrom": "van {against} opslag in gebruik",
 						"noteFroms": {
-							"en": "of {against}"
+							"en": "of {against} storage in use"
 						},
+						"shareAsValue": true,
 						"stateRules": [
 							{
 								"from": 90,
