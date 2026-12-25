@@ -1,0 +1,14 @@
+{
+  "change": "site-block-notes-limit",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5213,
+  "feature_branch": "feature/5213/site-block-notes-limit",
+  "created": "2026-12-25",
+  "tasks": [
+    {"id": 1, "title": "1.1 Raise PortalBlockNotes::MAX and blockNotes.maxItems to 24; register and portal schema bumped", "status": "done"},
+    {"id": 2, "title": "1.2 Unit tests for the new limit and the version pins", "status": "done"},
+    {"id": 3, "title": "1.3 check:site-schema-valid passes for mijn-conduction", "status": "done"}
+  ]
+}

@@ -397,7 +397,7 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAChipKeepsOnlyPlainNames()
 
 	/**
-	 * No notes, or something else than a list, gives none; at most twelve are kept.
+	 * No notes, or something else than a list, gives none; at most {@see PortalBlockNotes::MAX} are kept.
 	 *
 	 * @return void
 	 */
@@ -405,7 +405,7 @@ class PortalBlockNotesTest extends TestCase {
 		$notes = new PortalBlockNotes();
 		$this->assertSame(expected: [], actual: $notes->project(notes: null));
 		$this->assertSame(expected: [], actual: $notes->project(notes: ['a' => ['collection' => 'x', 'text' => 'y']]));
-		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'text' => 'y']);
+		$many = array_fill(start_index: 0, count: (PortalBlockNotes::MAX + 5), value: ['collection' => 'x', 'text' => 'y']);
 		$this->assertCount(expectedCount: PortalBlockNotes::MAX, haystack: $notes->project(notes: $many));
 	}//end testNoneOrTooMany()
 
