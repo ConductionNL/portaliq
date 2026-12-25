@@ -295,7 +295,7 @@ function myCasesAnswer(res, json) {
  * @param {string} suffix The action's path suffix.
  * @return {string|null} The path.
  */
-function inboxMessagePath(message, suffix) {
+export function inboxMessagePath(message, suffix) {
 	const source = message._source || {}
 	const id = inboxIdOf(message)
 	if (!id || !source.register || !source.schema) {

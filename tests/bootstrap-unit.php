@@ -230,9 +230,9 @@ unset($integriqStubEvent);
 
 foreach (['ClientContactsRequestedEvent', 'PortalHandoverNoticeEvent'] as $keepiqStubEvent) {
 	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
-		&& class_exists('\\OCA\\Keepiq\\Event\\' . $keepiqStubEvent) === false
+		&& class_exists('\\OCA\\Keepiq\\Event\\Handover\\' . $keepiqStubEvent) === false
 	) {
-		require_once __DIR__ . '/Stubs/Keepiq/Event/' . $keepiqStubEvent . '.php';
+		require_once __DIR__ . '/Stubs/Keepiq/Event/Handover/' . $keepiqStubEvent . '.php';
 	}
 }
 
