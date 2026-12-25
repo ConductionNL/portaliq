@@ -239,19 +239,9 @@ class PlanViews {
 	 * @return array{0: array{at: string, by: string}, 1: int|null} The stamp and its time, null when none carries a time.
 	 */
 	private function newestStamp(array $plan, array $actions): array {
-		$stamped = [];
-		$note    = $plan['note'] ?? [];
-		if (is_array($note) === true) {
-			$stamped[] = ['at' => (string)($note['editedAt'] ?? ''), 'by' => (string)($note['editedBy'] ?? '')];
-		}
-
-		foreach ($actions as $action) {
-			$stamped[] = ['at' => (string)($action['editedAt'] ?? ''), 'by' => (string)($action['editedBy'] ?? '')];
-		}
-
 		$last     = ['at' => '', 'by' => ''];
 		$lastTime = null;
-		foreach ($stamped as $change) {
+		foreach ($this->stamps(plan: $plan, actions: $actions) as $change) {
 			$time = strtotime($change['at']);
 			if ($time !== false && ($lastTime === null || $time > $lastTime)) {
 				$last     = $change;
@@ -261,6 +251,29 @@ class PlanViews {
 
 		return [$last, $lastTime];
 	}//end newestStamp()
+
+	/**
+	 * Every stamped write of a plan: its note first, then each action.
+	 *
+	 * @param array<string, mixed>             $plan    The plan row.
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 *
+	 * @return array<int, array{at: string, by: string}>
+	 */
+	private function stamps(array $plan, array $actions): array {
+		$note    = $plan['note'] ?? [];
+		$writes  = [];
+		if (is_array($note) === true) {
+			$writes[] = $note;
+		}
+
+		$stamped = [];
+		foreach (array_merge($writes, $actions) as $write) {
+			$stamped[] = ['at' => (string)($write['editedAt'] ?? ''), 'by' => (string)($write['editedBy'] ?? '')];
+		}
+
+		return $stamped;
+	}//end stamps()
 
 	/**
 	 * Each participant with how the viewer knows them (board Plan: "Mark
