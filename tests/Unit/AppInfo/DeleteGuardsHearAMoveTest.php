@@ -37,8 +37,25 @@ final class DeleteGuardsHearAMoveTest extends TestCase {
 			}
 		);
 
+		$subscriber = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+		if (class_exists($subscriber) === true) {
+			$subscriber::reset();
+		}
+
 		$app = (new ReflectionClass(Application::class))->newInstanceWithoutConstructor();
 		$app->register($context);
+
+		// A guard narrowed to portaliq's register goes through OpenRegister's
+		// filtered subscription instead of the context.
+		if (class_exists($subscriber) === true) {
+			foreach (['OCA\\OpenRegister\\Event\\ObjectDeletingEvent', 'OCA\\OpenRegister\\Event\\ObjectLeavingEvent'] as $event) {
+				foreach ($subscriber::subscriptionsFor($event) as $subscription) {
+					$recorded[$event][] = $subscription['listener'];
+				}
+			}
+
+			$subscriber::reset();
+		}
 
 		$deleting = array_unique($recorded['OCA\\OpenRegister\\Event\\ObjectDeletingEvent'] ?? []);
 		$this->assertContains(needle: MediaWriteGuardListener::class, haystack: $deleting);

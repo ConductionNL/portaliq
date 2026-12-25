@@ -379,7 +379,7 @@ class PortalOverviewTest extends TestCase {
 	}//end testADetailBlockKeepsTheFieldsItNamesAsItsOnlyOnes()
 
 	/**
-	 * A list or tiles block keeps how its rows read; a table or any other block does not.
+	 * A list or tiles block keeps how its rows read; a table keeps only its line, any other block nothing.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-draw-its-rows-as-tiles
 	 *
@@ -411,12 +411,45 @@ class PortalOverviewTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['type' => 'collection', ...$checks, 'display' => 'tiles', 'rows' => $kept],
-				['type' => 'collection', ...$checks, 'display' => 'table'],
+				['type' => 'collection', ...$checks, 'display' => 'table', 'rows' => ['subtitleTemplate' => '{text}']],
 				['type' => 'collection', ...$checks, 'display' => 'tiles'],
 			],
 			actual: $blocks
 		);
 	}//end testATilesBlockKeepsHowItsRowsRead()
+
+	/**
+	 * A table keeps only the line under its first cell; a table without one,
+	 * and a block without a display, keeps no rows.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-table-on-the-overview-may-draw-a-line-under-its-first-cell
+	 *
+	 * @return void
+	 */
+	public function testATableKeepsOnlyTheLineUnderItsFirstCell(): void {
+		$tickets = ['app' => 'pipelinq', 'collection' => 'clientRequests'];
+		$blocks  = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'collection',
+					...$tickets,
+					'display' => 'table',
+					'rows'    => ['subtitleTemplate' => '{reference} · {category}', 'statusField' => 'status'],
+				],
+				['type' => 'collection', ...$tickets, 'display' => 'table', 'rows' => ['titleTemplate' => '{title}']],
+				['type' => 'collection', ...$tickets, 'rows' => ['subtitleTemplate' => '{reference}']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'collection', ...$tickets, 'display' => 'table', 'rows' => ['subtitleTemplate' => '{reference} · {category}']],
+				['type' => 'collection', ...$tickets, 'display' => 'table'],
+				['type' => 'collection', ...$tickets],
+			],
+			actual: $blocks
+		);
+	}//end testATableKeepsOnlyTheLineUnderItsFirstCell()
 
 	/**
 	 * A collection block keeps the rows it names; a malformed condition, or one on another block type, is dropped.
