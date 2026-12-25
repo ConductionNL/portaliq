@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 // client-organisation-users REQ-COU-002: the own-area team page places the
-// nlOwnTeam block, in both languages, and the Team menu group links to it.
-test('the Conduction client portal has a team page placing nlOwnTeam, linked from the Team group', () => {
+// nlOwnTeam block, in both languages, and the account menu links to it.
+test('the Conduction client portal has a team page placing nlOwnTeam, linked from the account menu', () => {
 	const site = JSON.parse(readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'))
 	const pages = site.pages.filter((entry) => entry.route === '/team')
 	assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'])
@@ -19,6 +19,7 @@ test('the Conduction client portal has a team page placing nlOwnTeam, linked fro
 		assert.ok(page.body.widgets.some((widget) => widget.widgetKey === 'nlOwnTeam'), `${page.locale} places the team block`)
 		assert.doesNotMatch(JSON.stringify(page), /—/, 'no em-dash')
 	}
-	const group = site.portal.residentMenu.groups.find((entry) => entry.title === 'Team')
-	assert.ok(group.items.some((item) => item?.link === '/team'))
+	// Since board conduction/PtChrome the account menu links to it, not a Team group.
+	assert.ok((site.portal.headerTools.menuItems || []).some((item) => item?.route === '/team'))
+	assert.equal(site.portal.residentMenu.groups.some((entry) => entry.title === 'Team'), false)
 })

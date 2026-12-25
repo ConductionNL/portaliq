@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * A figures block keeps a list of figures that each carry a label, at most six.
  *
  * @covers \OCA\Portaliq\Service\Cms\PortalOverviewFigures
+ * @uses   \OCA\Portaliq\Service\Cms\PortalFigureAgainst
+ * @uses   \OCA\Portaliq\Service\Cms\PortalFigureStateRules
  *
  * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
  */
