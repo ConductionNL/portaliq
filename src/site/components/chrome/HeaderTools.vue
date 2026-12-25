@@ -56,10 +56,24 @@
 			</button>
 		</form>
 
+		<!-- Signed out the globe button stands before the way in. -->
+		<LanguageMenu
+			v-if="!session && languageMenu.length > 1"
+			:entries="languageMenu"
+			:current="languageCurrent"
+			:label="languageLabel" />
+
 		<!-- One box for the signed-in controls: on a wide screen it adds
 		     nothing (display: contents), on a phone it keeps the bell, the
 		     help and the person on the logo row (board conduction/PtHeader). -->
 		<div v-if="session" class="pq-header-tools__session">
+			<!-- The languages as one globe button beside the bell, when the
+			     portal asks for it (headerTools.languageMenu, board conduction/PtChrome). -->
+			<LanguageMenu
+				v-if="languageMenu.length > 1"
+				:entries="languageMenu"
+				:current="languageCurrent"
+				:label="languageLabel" />
 			<!-- The bell and help buttons the portal declares in headerTools
 			     (boards conduction/PtHeader, commonground/PtHeader). -->
 			<a
@@ -133,6 +147,59 @@
 					id="pq-account-menu"
 					class="pq-header-tools__menu-list"
 					role="menu">
+					<!-- The person's organisations, the one they read for checked,
+					     when they read for more than one (headerTools.organisationSwitch,
+					     board conduction/PtChrome). -->
+					<template v-if="organisations.length > 1">
+						<li
+							role="none"
+							data-testid="site-account-menu-organisations">
+							<ul
+								class="pq-header-tools__organisations"
+								role="group"
+								:aria-label="organisationLabel">
+								<li
+									v-for="organisation in organisations"
+									:key="organisation.clientId"
+									role="none"
+									data-testid="site-account-menu-organisation">
+									<button
+										type="button"
+										role="menuitemradio"
+										class="pq-header-tools__organisation"
+										:aria-checked="
+											String(organisation.active === true)
+										"
+										@click="chooseOrganisation(organisation)">
+										<span
+											class="pq-header-tools__organisation-initials"
+											aria-hidden="true"
+											>{{
+												initialsOf(
+													organisation.organisationName,
+												)
+											}}</span
+										>
+										<span
+											class="pq-header-tools__organisation-name"
+											>{{
+												organisation.organisationName
+											}}</span
+										>
+										<svg
+											v-if="organisation.active === true"
+											class="pq-header-tools__organisation-check"
+											viewBox="0 0 24 24"
+											aria-hidden="true"
+											focusable="false">
+											<path :d="CHECK" fill="currentColor" />
+										</svg>
+									</button>
+								</li>
+							</ul>
+						</li>
+						<li role="separator" class="pq-header-tools__separator" />
+					</template>
 					<!-- The portal's own entries (headerTools.menuItems), such
 					     as "Je gegevens" (board commonground/PtHeader), with the
 					     own area before them when the portal asks for it
@@ -296,6 +363,7 @@
 <script>
 import PathGlyph from '../PathGlyph.vue'
 import SearchSuggestions from '../SearchSuggestions.vue'
+import LanguageMenu from './LanguageMenu.vue'
 import { suggestionRoute } from '../../lib/searchSuggestions.js'
 import { personOf } from './person.js'
 
@@ -311,7 +379,7 @@ import '@utrecht/button-link-css/dist/index.css'
 export default {
 	name: 'HeaderTools',
 
-	components: { PathGlyph, SearchSuggestions },
+	components: { LanguageMenu, PathGlyph, SearchSuggestions },
 
 	props: {
 		/** `{enabled, placeholder}` from headerSearchOf(). */
@@ -348,13 +416,23 @@ export default {
 		menuItems: { type: Array, default: () => [] },
 		/** The other languages as menu links (`{locale, label, href}`), when the account menu lists them. */
 		languageLinks: { type: Array, default: () => [] },
+		/** The portal's languages (`{locale, label, href}`) for the globe button beside the bell; fewer than two draws none. */
+		languageMenu: { type: Array, default: () => [] },
+		/** The page's language, which the globe button names and checks. */
+		languageCurrent: { type: String, default: '' },
+		/** The globe button's accessible name. */
+		languageLabel: { type: String, default: 'Taal' },
+		/** The person's organisations (`{clientId, organisationName, active}`); fewer than two draws no switch. */
+		organisations: { type: Array, default: () => [] },
+		/** The organisation switch's accessible name. */
+		organisationLabel: { type: String, default: 'Organisatie' },
 		/** The chip's accessible name when it opens the menu; {name} is the person. */
 		accountMenuLabel: { type: String, default: 'Menu of {name}' },
 		/** A route's address, for the action links. */
 		hrefFor: { type: Function, default: (route) => '#' + route },
 	},
 
-	emits: ['search', 'navigate', 'signout', 'toggleMenu'],
+	emits: ['search', 'navigate', 'signout', 'toggleMenu', 'chooseOrganisation'],
 
 	data() {
 		return {
@@ -366,6 +444,7 @@ export default {
 			BELL: 'M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z',
 			HELP: 'M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z',
 			CHEVRON: 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
+			CHECK: 'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z',
 			// Outlined, as the Zuiddrecht Kop and MobileHome boards draw them: a
 			// magnifier, a person and three bars, stroked in the text colour.
 			SEARCH: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
@@ -457,6 +536,39 @@ export default {
 		openMenuItem(route) {
 			this.accountMenuOpen = false
 			this.$emit('navigate', route)
+		},
+
+		/**
+		 * Close the account menu and read for another organisation; the
+		 * active one needs nothing.
+		 *
+		 * @param {{clientId: string, active: boolean}} organisation The chosen organisation.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		chooseOrganisation(organisation) {
+			this.accountMenuOpen = false
+			if (organisation.active !== true) {
+				this.$emit('chooseOrganisation', organisation.clientId)
+			}
+		},
+
+		/**
+		 * The first letters of an organisation's first two words (CO, NW).
+		 *
+		 * @param {string} name The organisation's name.
+		 * @return {string} Its initials.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		initialsOf(name) {
+			return String(name || '')
+				.trim()
+				.split(/\s+/)
+				.slice(0, 2)
+				.map((word) => word.charAt(0).toUpperCase())
+				.join('')
 		},
 
 		/**

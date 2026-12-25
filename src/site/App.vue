@@ -99,9 +99,12 @@
 				:menuLabel="t('Menu')"
 				:languages="languages"
 				:languageLabel="t('Language')"
+				:organisations="organisations"
+				:organisationLabel="t('Organisation')"
 				@navigate="go"
 				@search="goSearch"
-				@signout="signOut">
+				@signout="signOut"
+				@chooseOrganisation="chooseOrganisation">
 				<!-- For whom the resident acts, beside the name when the portal
 				     puts the chooser there (residentMenu.actingForInHeader,
 				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
@@ -785,6 +788,12 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import {
+	chooseOrganisation as chooseOrganisationAt,
+	forgetOrganisations,
+	loadOrganisations as loadOrganisationList,
+	organisations as organisationList,
+} from './lib/organisationSwitch.js'
 import { tabRowMenuRoute } from './lib/pageHead.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
@@ -2091,7 +2100,18 @@ export default {
 			if (!lib) {
 				return null
 			}
-			return lib.createPortalApi(
+			return lib.createPortalApi(...this.portalApiArgs)
+		},
+
+		/**
+		 * What binds the portal API to this portal and this tab's bearer.
+		 *
+		 * @return {Array<object>} `[config, store]` for createPortalApi().
+		 *
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 */
+		portalApiArgs() {
+			return [
 				{
 					apiBase: authBaseFrom(resolveApiBase()),
 					organisationSlug: this.site.slug || this.portalSlug || '',
@@ -2102,7 +2122,30 @@ export default {
 					getToken: () => adoptSessionToken() || null,
 					setToken: storeSessionToken,
 				},
-			)
+			]
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		organisations() {
+			return organisationList.value
+		},
+
+		/**
+		 * The organisation switch's calls, bound like the portal API; null
+		 * until its module is in.
+		 *
+		 * @return {object|null} From createOrganisationApi().
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		organisationApi() {
+			const lib = portalApiLib.value
+			return lib ? lib.createOrganisationApi(...this.portalApiArgs) : null
 		},
 
 		/**
@@ -3168,6 +3211,7 @@ export default {
 				return
 			}
 			this.account = { ...this.account, loading: true }
+			this.loadOrganisations().catch(() => {})
 			const [contributions, threads, news, contactPrompt] = await Promise.all([
 				this.api.getContributions(),
 				this.api.fetchThreads(),
@@ -3296,6 +3340,7 @@ export default {
 		 */
 		forgetAccount() {
 			this.overviewTasksRead = null
+			forgetOrganisations()
 			this.account = {
 				loading: false,
 				contributions: null,
@@ -3612,6 +3657,32 @@ export default {
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 		 */
+		/**
+		 * The person's organisations for the account menu's switch, only when
+		 * the portal asks for it (headerTools.organisationSwitch, board
+		 * conduction/PtChrome).
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		loadOrganisations() {
+			const on = this.headerTools.organisationSwitch === true
+			return loadOrganisationList(on ? this.organisationApi : null)
+		},
+
+		/**
+		 * Read for another organisation (lib/organisationSwitch.js).
+		 *
+		 * @param {string} clientId The chosen organisation's client id.
+		 * @return {Promise<void>} Resolves when chosen.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		chooseOrganisation(clientId) {
+			return chooseOrganisationAt(this.organisationApi, clientId)
+		},
+
 		async signOut() {
 			const token = adoptSessionToken()
 			let answer = null

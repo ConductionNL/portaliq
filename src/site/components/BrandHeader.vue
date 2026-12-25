@@ -513,6 +513,10 @@ export default {
 		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
 		/** The language switch's accessible name. */
 		languageLabel: { type: String, default: 'Taal' },
+		/** The person's organisations (`{clientId, organisationName, active}`) for the account menu's switch; fewer than two draws none. */
+		organisations: { type: Array, default: () => [] },
+		/** The organisation switch's accessible name. */
+		organisationLabel: { type: String, default: 'Organisatie' },
 		/**
 		 * The utility bar's line, as text or per language (`{nl, en}`); empty
 		 * draws no utility bar (header-utility-bar).
@@ -578,7 +582,7 @@ export default {
 		hrefFor: { type: Function, default: (route) => route },
 	},
 
-	emits: ['navigate', 'signout', 'search'],
+	emits: ['navigate', 'signout', 'search', 'chooseOrganisation'],
 
 	data() {
 		return { menuOpen: false }
@@ -607,6 +611,7 @@ export default {
 				search: (term) => this.$emit('search', term),
 				navigate: (target) => this.$emit('navigate', target),
 				signout: () => this.$emit('signout'),
+				chooseOrganisation: (organisation) => this.$emit('chooseOrganisation', organisation),
 				toggleMenu: () => {
 					this.menuOpen = !this.menuOpen
 				},
@@ -804,6 +809,11 @@ export default {
 				accountMenu: this.headerTools.accountMenu,
 				accountEntryFirst: this.headerTools.accountEntryFirst === true,
 				languageLinks: this.menuLanguageLinks,
+				languageMenu: this.languageMenuEntries,
+				languageCurrent: this.languages.current || '',
+				languageLabel: this.languageLabel,
+				organisations: this.switchOrganisations,
+				organisationLabel: this.organisationLabel,
 				menuItems: this.headerTools.menuItems || [],
 				accountMenuLabel: this.accountMenuLabel,
 				hrefFor: this.hrefFor,
@@ -815,13 +825,42 @@ export default {
 
 		/**
 		 * Whether the header draws the language switch: two or more languages,
-		 * unless the account menu lists them.
+		 * unless the account menu or the globe button beside the bell lists them.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
 		 */
 		headerShowsLanguages() {
-			return this.languageEntries.length > 1 && !this.languagesInMenu
+			return (
+				this.languageEntries.length > 1
+				&& !this.languagesInMenu
+				&& this.headerTools.languageMenu !== true
+			)
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch, when the
+		 * portal asks for it (headerTools.organisationSwitch); none otherwise.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		switchOrganisations() {
+			return this.headerTools.organisationSwitch === true
+				? this.organisations
+				: []
+		},
+
+		/**
+		 * The portal's languages for the globe button beside the bell, when
+		 * the portal asks for it (headerTools.languageMenu, board
+		 * conduction/PtChrome); none otherwise.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+		 */
+		languageMenuEntries() {
+			return this.headerTools.languageMenu === true ? this.languageEntries : []
 		},
 
 		/**

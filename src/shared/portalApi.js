@@ -893,6 +893,74 @@ function portalTransport(config, store) {
 }
 
 /**
+ * A request to the organisation endpoints, bound to the portal and bearer;
+ * null on a network error.
+ *
+ * @param {{base: string, portalHeader: object, authHeaders: () => object}} conn The bound transport.
+ * @return {(path: string, init?: object) => Promise<Response|null>} The request.
+ *
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+ */
+function organisationCall({ base, portalHeader, authHeaders }) {
+	return (path, init = {}) =>
+		fetch(`${base}/organisations${path}`, {
+			...init,
+			headers: {
+				Accept: 'application/json',
+				'Content-Type': 'application/json',
+				...portalHeader,
+				...authHeaders(),
+			},
+		}).catch(() => null)
+}
+
+/**
+ * The organisation switch's two calls, bound like createPortalApi() to a
+ * portal and a bearer (client-organisation-switch REQ-CSW-002). Kept apart
+ * from createPortalApi so that adapter does not grow.
+ *
+ * @param {object} config The portal config (`apiBase`, `organisationSlug`, `language`).
+ * @param {object} [store] `{getToken, setToken}` for the bearer.
+ * @return {{listOrganisations: () => Promise<Array<object>>, chooseOrganisation: (clientId: string) => Promise<boolean>}} The calls.
+ *
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+ */
+export function createOrganisationApi(config, store = {}) {
+	const call = organisationCall(portalTransport(config, store))
+	return {
+		/**
+		 * The organisations the signed-in person reads for, the active one
+		 * marked; an empty list when there is none or it cannot be read, so
+		 * no switch is drawn.
+		 *
+		 * @return {Promise<Array<{clientId: string, organisationName: string, active: boolean}>>}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async listOrganisations() {
+			const res = await call('')
+			const body = res?.ok ? await jsonOf(res, null) : null
+			return Array.isArray(body?.organisations) ? body.organisations : []
+		},
+
+		/**
+		 * Read for another of the person's organisations; the server checks
+		 * it is one of theirs.
+		 *
+		 * @param {string} clientId The organisation's client id.
+		 * @return {Promise<boolean>} True when the server took the choice.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		async chooseOrganisation(clientId) {
+			const body = JSON.stringify({ clientId: String(clientId) })
+			const res = await call('/active', { method: 'PUT', body })
+			return res?.ok === true
+		},
+	}
+}
+
+/**
  *
  * @param config
  * @param store
