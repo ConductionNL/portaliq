@@ -186,7 +186,7 @@ class AccountRecordChoices {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $source, ?array $subject): array {
-		if (self::hasSubjectRef(subject: $subject) === false) {
+		if ((new AccountRecordShape())->hasSubjectRef(subject: $subject) === false) {
 			return [];
 		}
 
@@ -201,19 +201,6 @@ class AccountRecordChoices {
 			return [];
 		}
 	}//end rows()
-
-	/**
-	 * Whether there is a signed-in subject that names a subject reference.
-	 *
-	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
-	 *
-	 * @return bool
-	 *
-	 * @psalm-assert-if-true array<string, mixed> $subject
-	 */
-	private static function hasSubjectRef(?array $subject): bool {
-		return $subject !== null && trim((string)($subject['subjectRef'] ?? '')) !== '';
-	}//end hasSubjectRef()
 
 	/**
 	 * Read the matched collection's rows for the subject.
@@ -298,27 +285,13 @@ class AccountRecordChoices {
 	 */
 	private function offered(array $contribution, string $id): ?array {
 		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (self::isOffered(collection: $collection, id: $id) === true) {
+			if ((new AccountRecordShape())->isOffered(collection: $collection, id: $id) === true) {
 				return $collection;
 			}
 		}
 
 		return null;
 	}//end offered()
-
-	/**
-	 * Whether a declared collection is the non-anonymous one with this id.
-	 *
-	 * @param mixed  $collection The declared collection.
-	 * @param string $id         The collection id.
-	 *
-	 * @return bool
-	 *
-	 * @psalm-assert-if-true array<string, mixed> $collection
-	 */
-	private static function isOffered(mixed $collection, string $id): bool {
-		return is_array($collection) === true && ($collection['id'] ?? '') === $id && ($collection['anonymous'] ?? false) !== true;
-	}//end isOffered()
 
 	/**
 	 * One row as an option, or null when it has no id.
@@ -329,7 +302,7 @@ class AccountRecordChoices {
 	 * @return array{value: string, label: string, description: string, badge?: string, badgeTone?: string}|null
 	 */
 	private function option(array $row, array $source): ?array {
-		$id = self::idOf(row: $row);
+		$id = (new AccountRecordShape())->idOf(row: $row);
 		if ($id === '') {
 			return null;
 		}
@@ -347,17 +320,6 @@ class AccountRecordChoices {
 	}//end option()
 
 	/**
-	 * A row's id, from `id`, `uuid` or `@self.id`, or '' when it has none.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string
-	 */
-	private static function idOf(array $row): string {
-		return (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
-	}//end idOf()
-
-	/**
 	 * A row's option label: the field's label template filled in, else the row's id.
 	 *
 	 * @param array<string, mixed> $row    The row.
@@ -368,7 +330,7 @@ class AccountRecordChoices {
 	private function labelOf(array $row, array $source): string {
 		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
 		if ($label === '') {
-			return self::idOf(row: $row);
+			return (new AccountRecordShape())->idOf(row: $row);
 		}
 
 		return $label;
