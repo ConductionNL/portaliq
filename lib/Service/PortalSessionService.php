@@ -314,7 +314,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 			schema: self::SESSION_SCHEMA,
 			id: $login['jti'],
 			jti: $login['jti'],
-			detail: ($login['provider'] !== '') ? ['method' => $login['provider']] : []
+			detail: array_filter(['method' => $login['provider']], static fn (string $way): bool => $way !== '')
 		);
 	}//end recordLogin()
 
