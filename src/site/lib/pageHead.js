@@ -632,9 +632,11 @@ function hostTarget(one) {
 
 /**
  * The address a head button with a `hostField` opens (board
- * conduction/PtEnvironment "Open de omgeving"): `https://` and the host the
- * first own row of the head's collections holds in that field, an earlier
- * collection winning; '' when no row holds a bare host there.
+ * conduction/PtEnvironment "Open de omgeving"): the first own row of the
+ * head's collections that holds a value in that field, an earlier collection
+ * winning. A bare host opens over `https://`; an `https://` address opens as
+ * it is. Any other scheme, an `http://` address, a path without a scheme and
+ * an address with credentials give ''.
  *
  * @param {{hostField?: string}} button The button as headActions gives it.
  * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
@@ -646,8 +648,52 @@ export function headHostHref(button, rowsPerCollection) {
 	if (!HEAD_FIELD.test(field)) {
 		return ''
 	}
-	const host = firstFilled(rowsPerCollection || [], field)
-	return HEAD_HOST.test(host) ? `https://${host}` : ''
+	const given = firstFilled(rowsPerCollection || [], field)
+	if (HEAD_HOST.test(given)) {
+		return `https://${given}`
+	}
+	return /^https:\/\//i.test(given) ? safeHttpsAddress(given) : ''
+}
+
+/**
+ * An `https://` address as it stands when it names a host and carries no
+ * credentials; '' otherwise.
+ *
+ * @param {string} given The address.
+ * @return {string} The address, or ''.
+ */
+function safeHttpsAddress(given) {
+	try {
+		const url = new URL(given)
+		return url.protocol === 'https:'
+			&& url.username === ''
+			&& url.password === ''
+			&& HEAD_HOST.test(url.host)
+			? given
+			: ''
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * The head's buttons with the address each `hostField` button takes from the
+ * visitor's own rows. A host button whose rows hold no safe address is left
+ * out; every other button stays as it is.
+ *
+ * @param {Array<object>|null} actions The head's buttons, as headActions gives them.
+ * @param {Array<Array<object>|null>} rowsPerCollection The rows read per collection of the head's rows, in order.
+ * @return {Array<object>} The buttons, host buttons with an `href`.
+ * @spec openspec/changes/page-head-eyebrow-from-rows/specs/portal-contribution-contract/spec.md#requirement-a-page-head-button-may-open-the-host-the-visitors-own-row-holds
+ */
+export function hostHeadButtons(actions, rowsPerCollection) {
+	return (Array.isArray(actions) ? actions : [])
+		.map((button) =>
+			button.hostField
+				? { ...button, href: headHostHref(button, rowsPerCollection) }
+				: button,
+		)
+		.filter((button) => !button.hostField || button.href)
 }
 
 /**
@@ -804,12 +850,12 @@ export function drawableHeadButtons(listHead) {
 }
 
 /**
- * Whether a head button can be drawn: words, and an action or a route.
+ * Whether a head button can be drawn: words, and an action, a route or an address.
  *
  * @param {object} button The button.
  * @return {boolean}
  */
 function drawableHeadButton(button) {
 	const words = typeof button?.label === 'string' ? button.label : ''
-	return words !== '' && Boolean(button.action || button.route)
+	return words !== '' && Boolean(button.action || button.route || button.href)
 }
