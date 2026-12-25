@@ -90,16 +90,28 @@ class AccountRecordChoices {
 
 		$this->speakThePortalsLanguage(subject: (array)$subject);
 
+		$render['fields'] = $this->withFieldOptions(fields: $fields, subject: $subject);
+
+		return $render;
+	}//end filled()
+
+	/**
+	 * The fields with every account-record field's options filled.
+	 *
+	 * @param array<int|string, mixed>  $fields  The rendered form's fields.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function withFieldOptions(array $fields, ?array $subject): array {
 		foreach ($fields as $index => $field) {
 			if (is_array($field) === true && self::sourceOf(field: $field) !== null) {
 				$fields[$index] = $this->withOptions(field: $field, subject: $subject);
 			}
 		}
 
-		$render['fields'] = $fields;
-
-		return $render;
-	}//end filled()
+		return $fields;
+	}//end withFieldOptions()
 
 	/**
 	 * Write dates in the language the portal speaks to this visitor (the
@@ -174,7 +186,7 @@ class AccountRecordChoices {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $source, ?array $subject): array {
-		if ($subject === null || trim((string)($subject['subjectRef'] ?? '')) === '') {
+		if ((new AccountRecordShape())->hasSubjectRef(subject: $subject) === false) {
 			return [];
 		}
 
@@ -273,11 +285,9 @@ class AccountRecordChoices {
 	 */
 	private function offered(array $contribution, string $id): ?array {
 		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (is_array($collection) === false || ($collection['id'] ?? '') !== $id || ($collection['anonymous'] ?? false) === true) {
-				continue;
+			if ((new AccountRecordShape())->isOffered(collection: $collection, id: $id) === true) {
+				return $collection;
 			}
-
-			return $collection;
 		}
 
 		return null;
@@ -292,7 +302,7 @@ class AccountRecordChoices {
 	 * @return array{value: string, label: string, description: string, badge?: string, badgeTone?: string}|null
 	 */
 	private function option(array $row, array $source): ?array {
-		$id = (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
+		$id = (new AccountRecordShape())->idOf(row: $row);
 		if ($id === '') {
 			return null;
 		}
@@ -300,19 +310,31 @@ class AccountRecordChoices {
 		$badges = new RecordChoiceBadge();
 		$state  = $badges->state(row: $row, source: $source);
 
-		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
-		if ($label === '') {
-			$label = $id;
-		}
-
 		$option = [
 			'value' => $id,
-			'label' => $label,
+			'label' => $this->labelOf(row: $row, source: $source),
 			'description' => $this->filledIn(template: $badges->descriptionTemplate(source: $source, state: $state), row: $row),
 		];
 
 		return $badges->withBadge(option: $option, source: $source, state: $state);
 	}//end option()
+
+	/**
+	 * A row's option label: the field's label template filled in, else the row's id.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $source The field's options declaration.
+	 *
+	 * @return string
+	 */
+	private function labelOf(array $row, array $source): string {
+		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
+		if ($label === '') {
+			return (new AccountRecordShape())->idOf(row: $row);
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * A template with each `{field}` replaced by the row's value; a date is
@@ -330,26 +352,36 @@ class AccountRecordChoices {
 	public function filledIn(string $template, array $row): string {
 		$parts = [];
 		foreach (explode(' · ', $template) as $part) {
-			$empty  = false;
-			$filled = (string)preg_replace_callback(
-				'/\{([A-Za-z0-9_]+)\}/',
-				function (array $found) use ($row, &$empty): string {
-					$value = $this->valueText(value: ($row[$found[1]] ?? null));
-					if ($value === '') {
-						$empty = true;
-					}
-
-					return $value;
-				},
-				$part
-			);
-			if ($empty === false && trim($filled) !== '') {
-				$parts[] = trim($filled);
+			$filled = $this->filledPart(part: $part, row: $row);
+			if ($filled !== '') {
+				$parts[] = $filled;
 			}
 		}
 
 		return implode(' · ', $parts);
 	}//end filledIn()
+
+	/**
+	 * One part of a template filled in, or '' when one of its fields is empty.
+	 *
+	 * @param string               $part The part between ` · ` separators.
+	 * @param array<string, mixed> $row  The row.
+	 *
+	 * @return string
+	 */
+	private function filledPart(string $part, array $row): string {
+		preg_match_all('/\{([A-Za-z0-9_]+)\}/', $part, $found);
+		$values = [];
+		foreach ($found[1] as $field) {
+			$values['{'.$field.'}'] = $this->valueText(value: ($row[$field] ?? null));
+		}
+
+		if (in_array('', $values, true) === true) {
+			return '';
+		}
+
+		return trim(strtr($part, $values));
+	}//end filledPart()
 
 	/**
 	 * A row value as text: a date in the visitor's language, any other scalar as is.
