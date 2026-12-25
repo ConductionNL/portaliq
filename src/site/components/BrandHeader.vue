@@ -797,6 +797,23 @@ export default {
 		},
 
 		/**
+		 * The switches in the account menu: its language links and its organisations.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerToolsSwitches() {
+			return {
+				languageLinks: this.menuLanguageLinks,
+				languageMenu: this.languageMenuEntries,
+				languageCurrent: this.languages.current || '',
+				languageLabel: this.languageLabel,
+				organisations: this.switchOrganisations,
+				organisationLabel: this.organisationLabel,
+			}
+		},
+
+		/**
 		 * What HeaderTools gets about its menus: the account menu, its
 		 * language links and the site menu button.
 		 *
@@ -808,12 +825,7 @@ export default {
 				actions: this.headerTools.actions,
 				accountMenu: this.headerTools.accountMenu,
 				accountEntryFirst: this.headerTools.accountEntryFirst === true,
-				languageLinks: this.menuLanguageLinks,
-				languageMenu: this.languageMenuEntries,
-				languageCurrent: this.languages.current || '',
-				languageLabel: this.languageLabel,
-				organisations: this.switchOrganisations,
-				organisationLabel: this.organisationLabel,
+				...this.headerToolsSwitches,
 				menuItems: this.headerTools.menuItems || [],
 				accountMenuLabel: this.accountMenuLabel,
 				hrefFor: this.hrefFor,
