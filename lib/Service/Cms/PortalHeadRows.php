@@ -92,7 +92,7 @@ class PortalHeadRows {
 		foreach (['filledEyebrow', 'filledTitle', 'filledLede'] as $key) {
 			$given = ($head[$key] ?? null);
 			if (is_array($given) === true) {
-				$list = array_slice($this->texts(given: $given), 0, 3);
+				$list = array_slice($this->texts(given: $given), 0, 4);
 				if ($list !== []) {
 					$out[$key] = $list;
 				}
@@ -201,13 +201,15 @@ class PortalHeadRows {
 	/**
 	 * One `sizes` rule: the number of items in the list `field` of the first
 	 * own row, which the site sets under the field `as`, as a word when
-	 * `spelled` is true (board conduction/PtEnvironment "met zeven apps").
+	 * `spelled` is true (board conduction/PtEnvironment "met zeven apps"), and
+	 * under `asOne` instead when the list holds one item and the rule names it.
 	 *
 	 * @param array<mixed> $rule The rule as given.
 	 *
 	 * @return array<string, mixed>|null The whole rule, or null.
 	 *
 	 * @spec openspec/changes/page-head-list-sizes/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-how-many-items-a-list-of-the-visitors-own-row-holds
+	 * @spec openspec/changes/page-head-list-size-one/specs/portal-contribution-contract/spec.md#requirement-a-page-head-may-name-a-list-of-one-item-in-the-singular
 	 */
 	private function sizeRule(array $rule): ?array {
 		$field = $this->trimmed(value: ($rule['field'] ?? ''));
@@ -216,7 +218,13 @@ class PortalHeadRows {
 			return null;
 		}
 
-		return ['field' => $field, 'as' => $as, 'spelled' => (($rule['spelled'] ?? false) === true)];
+		$out   = ['field' => $field, 'as' => $as, 'spelled' => (($rule['spelled'] ?? false) === true)];
+		$asOne = $this->trimmed(value: ($rule['asOne'] ?? ''));
+		if (preg_match(self::FIELD, $asOne) === 1) {
+			$out['asOne'] = $asOne;
+		}
+
+		return $out;
 	}//end sizeRule()
 
 	/**
