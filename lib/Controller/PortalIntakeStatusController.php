@@ -116,12 +116,25 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 	private function payments(): PortalIntakePaymentsInterface {
 		return ($this->paymentsMemo ??= new PortalIntakePayments(
 			lookup: $this->lookup,
-			fees: ($this->fees === null ? null : new PublishedFormFee(fees: $this->fees, forms: $this->bindings)),
+			fees: $this->formFees(),
 			registry: $this->registry,
 			forwarder: $this->forwarder,
 			deepLinks: $this->deepLinks
 		));
 	}//end payments()
+
+	/**
+	 * The fee reader that looks up the binding's published form, or null when no fee is read.
+	 *
+	 * @return PortalFeeInterface|null
+	 */
+	private function formFees(): ?PortalFeeInterface {
+		if ($this->fees === null) {
+			return null;
+		}
+
+		return new PublishedFormFee(fees: $this->fees, forms: $this->bindings);
+	}//end formFees()
 
 	/**
 	 * The applicant-bound answers.
