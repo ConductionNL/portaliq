@@ -103,10 +103,9 @@ final class DestinationAnswerFit {
 	/**
 	 * The kept fields plus one summary field, holding the answers the destination has no place for.
 	 *
-	 * @param array{kept: array<int, mixed>, elsewhere: array<int, mixed>} $split
-	 *     The fields the destination has a place for, and the fields it has none for.
-	 * @param array<string, mixed> $answers The answers.
-	 * @param string               $at      The property the summary is written to.
+	 * @param array{kept: array<int, mixed>, elsewhere: array<int, mixed>} $split   The fields the destination has a place for, and the rest.
+	 * @param array<string, mixed>                                         $answers The answers.
+	 * @param string                                                       $at      The property the summary is written to.
 	 *
 	 * @return array{fields: array<int, mixed>, answers: array<string, mixed>}
 	 */
