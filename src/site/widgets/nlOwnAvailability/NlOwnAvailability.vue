@@ -50,9 +50,9 @@ import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
 import {
 	dayMarks,
+	incidentLines,
 	percentFormat,
 	periodDays,
-	periodIncidents,
 	periodUptime,
 	rowsByDay,
 } from './availability.js'
@@ -138,21 +138,10 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
 		 */
 		incidentItems() {
-			return periodIncidents(this.period, this.byDay).map((incident) => {
-				const date = longDate(incident.day, this.pageLocale)
-				const line =
-					incident.minutes === null
-						? this.tr('Outage on {date}', { date })
-						: this.tr('{minutes} min. down on {date}', {
-								minutes: incident.minutes,
-								date,
-							})
-				return {
-					key: incident.key,
-					day: incident.day,
-					text: incident.text !== '' ? `${line}: ${incident.text}` : line,
-				}
-			})
+			return incidentLines(
+				{ days: this.period, byDay: this.byDay },
+				{ dayText: (day) => longDate(day, this.pageLocale), tr: this.tr },
+			)
 		},
 
 		/**
