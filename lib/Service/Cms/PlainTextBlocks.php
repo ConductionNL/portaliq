@@ -183,17 +183,29 @@ class PlainTextBlocks {
 			return null;
 		}
 
-		$label = $this->text(value: $link['label'] ?? null);
-		if ($label === '') {
-			$label = $raw;
-		}
-
 		return [
-			'label'       => $label,
+			'label'       => $this->linkLabel(link: $link, fallback: $raw),
 			'href'        => $href,
 			'description' => $this->text(value: $link['description'] ?? null),
 		];
 	}//end linkRow()
+
+	/**
+	 * The label of an authored link: its own, else the fallback.
+	 *
+	 * @param array<string, mixed> $link     The authored link.
+	 * @param string               $fallback What to show when the link has no label.
+	 *
+	 * @return string
+	 */
+	private function linkLabel(array $link, string $fallback): string {
+		$label = $this->text(value: $link['label'] ?? null);
+		if ($label === '') {
+			return $fallback;
+		}
+
+		return $label;
+	}//end linkLabel()
 
 	/**
 	 * The authored links of a link list: its own links, then the links of

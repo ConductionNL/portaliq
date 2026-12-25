@@ -36,6 +36,11 @@ use OCA\Portaliq\Controller\TrafficReportController;
 class PortaliqToolCatalogue {
 
 	/**
+	 * The input schema of a plain text argument.
+	 */
+	private const TEXT = ['type' => 'string'];
+
+	/**
 	 * The tool catalogue, without the approval flag getTools() adds.
 	 *
 	 * @return list<array<string, mixed>> Descriptors.
@@ -60,19 +65,11 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function trafficSummary(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.trafficSummary',
 			'name' => 'Traffic summary',
 			'description' => 'Page views, sessions, visitors and engaged sessions of one portal over the last 7, 30, 90 or 365 days. Administrators only.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'portal' => $text,
-					'days' => ['type' => 'string', 'enum' => TrafficReportController::SUMMARY_DAYS],
-				],
-				'required' => ['portal'],
-			],
+			'inputSchema' => $this->trafficSummaryInput(),
 			'scope' => 'read',
 			'reach' => 'instance',
 			'readOnlyHint' => true,
@@ -86,21 +83,12 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function updatePortalContent(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.updatePortalContent',
 			'name' => 'Update portal content',
 			'description' => "Change a page's unpublished draft, a menu or a glossary term. A page draft is not visible on the "
 				. "portal until it is published. Content editors only.",
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'schema' => ['type' => 'string', 'enum' => array_keys(PortaliqToolProvider::CONTENT_FIELDS)],
-					'id' => $text,
-					'fields' => ['type' => 'object'],
-				],
-				'required' => ['schema', 'id', 'fields'],
-			],
+			'inputSchema' => $this->updatePortalContentInput(),
 			'scope' => 'update',
 			'reach' => 'instance',
 			'idempotentHint' => true,
@@ -114,20 +102,12 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function updatePageRegions(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.updatePageRegions',
 			'name' => 'Update page regions',
 			'description' => "Set which widgets a portal shows in each region (header, footer and the others). Unknown regions are"
 				. " dropped. Content editors only.",
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'portal' => $text,
-					'regions' => ['type' => 'object'],
-				],
-				'required' => ['portal', 'regions'],
-			],
+			'inputSchema' => $this->updatePageRegionsInput(),
 			'scope' => 'update',
 			'reach' => 'instance',
 			'idempotentHint' => true,
@@ -141,20 +121,11 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function applyTheme(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.applyTheme',
 			'name' => 'Apply theme',
 			'description' => 'Choose the theme of a portal. A theme with contrast findings is refused unless acceptFindings is true. Administrators only.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'portal' => $text,
-					'theme' => $text,
-					'acceptFindings' => ['type' => 'boolean'],
-				],
-				'required' => ['portal', 'theme'],
-			],
+			'inputSchema' => $this->applyThemeInput(),
 			'scope' => 'update',
 			'reach' => 'instance',
 			'idempotentHint' => true,
@@ -168,13 +139,12 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function publishPortalPage(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.publishPortalPage',
 			'name' => 'Publish portal page',
 			'description' => 'Publish a page: its draft becomes the live content and the page is served on the portal. Content '
 				. 'editors only, after a person approves.',
-			'inputSchema' => ['type' => 'object', 'properties' => ['id' => $text], 'required' => ['id']],
+			'inputSchema' => ['type' => 'object', 'properties' => ['id' => self::TEXT], 'required' => ['id']],
 			'scope' => 'update',
 			'reach' => 'instance',
 			'codePath' => 'page editor publish (draftBody to body, status published)',
@@ -187,21 +157,11 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function sendPortalMessage(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.sendPortalMessage',
 			'name' => 'Send portal message',
 			'description' => "Put a message in one resident's or supplier's portal inbox. Administrators only, after a person approves.",
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'subjectRef' => $text,
-					'organisation' => $text,
-					'subject' => $text,
-					'body' => $text,
-				],
-				'required' => ['subjectRef', 'organisation', 'subject', 'body'],
-			],
+			'inputSchema' => $this->sendPortalMessageInput(),
 			'scope' => 'create',
 			'reach' => 'external',
 			'codePath' => 'portalMessage create through the OpenRegister objects API',
@@ -214,17 +174,101 @@ class PortaliqToolCatalogue {
 	 * @return array<string, mixed> The descriptor.
 	 */
 	private function revokeOrganisationSessions(): array {
-		$text = ['type' => 'string'];
 		return [
 			'id' => 'portaliq.revokeOrganisationSessions',
 			'name' => 'Revoke organisation sessions',
 			'description' => "Sign out every portal user of one organisation, for example after a stolen device. Answers how many "
 				. "sessions were revoked. Administrators only, after a person approves.",
-			'inputSchema' => ['type' => 'object', 'properties' => ['organisation' => $text], 'required' => ['organisation']],
+			'inputSchema' => ['type' => 'object', 'properties' => ['organisation' => self::TEXT], 'required' => ['organisation']],
 			'scope' => 'delete',
 			'reach' => 'instance',
 			'destructiveHint' => true,
 			'codePath' => 'SessionAdminController::revokeOrganisation',
 		];
 	}//end revokeOrganisationSessions()
+
+	/**
+	 * The input schema of the `portaliq.trafficSummary` tool.
+	 *
+	 * @return array<string, mixed> The schema.
+	 */
+	private function trafficSummaryInput(): array {
+		return [
+			'type' => 'object',
+			'properties' => [
+				'portal' => self::TEXT,
+				'days' => ['type' => 'string', 'enum' => TrafficReportController::SUMMARY_DAYS],
+			],
+			'required' => ['portal'],
+		];
+	}//end trafficSummaryInput()
+
+	/**
+	 * The input schema of the `portaliq.updatePortalContent` tool.
+	 *
+	 * @return array<string, mixed> The schema.
+	 */
+	private function updatePortalContentInput(): array {
+		return [
+			'type' => 'object',
+			'properties' => [
+				'schema' => ['type' => 'string', 'enum' => array_keys(PortaliqToolProvider::CONTENT_FIELDS)],
+				'id' => self::TEXT,
+				'fields' => ['type' => 'object'],
+			],
+			'required' => ['schema', 'id', 'fields'],
+		];
+	}//end updatePortalContentInput()
+
+	/**
+	 * The input schema of the `portaliq.updatePageRegions` tool.
+	 *
+	 * @return array<string, mixed> The schema.
+	 */
+	private function updatePageRegionsInput(): array {
+		return [
+			'type' => 'object',
+			'properties' => [
+				'portal' => self::TEXT,
+				'regions' => ['type' => 'object'],
+			],
+			'required' => ['portal', 'regions'],
+		];
+	}//end updatePageRegionsInput()
+
+	/**
+	 * The input schema of the `portaliq.applyTheme` tool.
+	 *
+	 * @return array<string, mixed> The schema.
+	 */
+	private function applyThemeInput(): array {
+		return [
+			'type' => 'object',
+			'properties' => [
+				'portal' => self::TEXT,
+				'theme' => self::TEXT,
+				'acceptFindings' => ['type' => 'boolean'],
+			],
+			'required' => ['portal', 'theme'],
+		];
+	}//end applyThemeInput()
+
+	/**
+	 * The input schema of the `portaliq.sendPortalMessage` tool.
+	 *
+	 * @return array<string, mixed> The schema.
+	 */
+	private function sendPortalMessageInput(): array {
+		return [
+			'type' => 'object',
+			'properties' => [
+				'subjectRef' => self::TEXT,
+				'organisation' => self::TEXT,
+				'subject' => self::TEXT,
+				'body' => self::TEXT,
+			],
+			'required' => ['subjectRef', 'organisation', 'subject', 'body'],
+		];
+	}//end sendPortalMessageInput()
+
 }//end class
