@@ -1,0 +1,31 @@
+{
+  "change": "client-password-reset-in-the-portal",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 5100,
+  "feature_branch": "feature/5100/client-password-reset-in-the-portal",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "T01 `ObjectAccountInvitations::resetFor` and `ObjectAccountService::reset`: mail the set-password link to an invited or active holder of the portal, nothing to anyone else.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "T02 `PasswordResetRequestJob` and `PasswordResetController::request` with route `passwordReset#request`: same answer for every well-formed address, 404 without the account way in, 400 for a malformed address, rate limite",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "T03 The in-page sign-in form's \"Vergeten?\" opens the portal's own reset form, never Nextcloud's lost-password page.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "T04 Render the signed-out reset path on both conduction and commonground portals.",
+      "status": "pending"
+    }
+  ]
+}
