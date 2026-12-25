@@ -547,9 +547,10 @@ test('the side column hands the note its widget', () => {
 // "Log in om dit te zien." there (board commonground/PtStart "Storingen en onderhoud").
 test('a side note hands its live widgets the signed-in data', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	// Three live-widget placements, the two side-column notes themselves for a
-	// chip read from the visitor's own row (aside-note-chip), and one more.
-	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 6)
+	// Four live-widget placements (side column above and under, the foot row,
+	// a note under a block), the two side-column notes themselves for a chip
+	// read from the visitor's own row (aside-note-chip), and one more.
+	assert.equal((page.match(/:mijn="mijnContext"/g) || []).length, 7)
 	assert.match(page, /mijnContext\(\) \{\n\t\t\tif \(!this\.session \|\| !this\.api\) \{\n\t\t\t\treturn null/)
 	const free = read('src/site/pages/collections/GridFreeWidget.vue')
 	assert.match(free, /SIGNED_IN_WIDGETS\.includes\(this\.widget\.widgetKey\)\n\t+\? \{ \.\.\.props, mijn: this\.mijn/)

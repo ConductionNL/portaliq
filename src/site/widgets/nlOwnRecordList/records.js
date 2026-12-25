@@ -62,7 +62,7 @@ function textInLanguage(entry, key, plural, language) {
  *
  * @param {unknown} sources The placement's `sources` prop.
  * @param {string} [locale] The page language.
- * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, status: string, statuses: object, href: string, route: string}>} The sources.
+ * @return {Array<{app: string, collection: string, folder: string, title: string, prefix: string, meta: string, amount: string, date: string, until: string, status: string, statuses: object, href: string, route: string}>} The sources.
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function authoredSources(sources, locale = '') {
@@ -74,12 +74,8 @@ export function authoredSources(sources, locale = '') {
 		app: textIn(entry.app),
 		collection: textIn(entry.collection),
 		folder: textInLanguage(entry, 'folder', 'folders', language),
-		title: fieldIn(entry.title),
 		prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-		meta: fieldIn(entry.meta),
-		amount: fieldIn(entry.amount),
-		date: fieldIn(entry.date),
-		status: fieldIn(entry.status),
+		...sourceFields(entry),
 		statuses: statusLabels(entry.statuses, language),
 		...linkOf(entry.href),
 		...papersOf(entry),
@@ -113,6 +109,20 @@ function papersOf(entry) {
 		title: fieldIn(entry.title) || 'title',
 		date: fieldIn(entry.date) || 'date',
 	}
+}
+
+/**
+ * The row fields an authored source names, each '' when it names none.
+ *
+ * @param {object} entry One authored source.
+ * @return {{title: string, meta: string, amount: string, date: string, until: string, status: string}} The field names.
+ */
+function sourceFields(entry) {
+	const fields = {}
+	for (const name of ['title', 'meta', 'amount', 'date', 'until', 'status']) {
+		fields[name] = fieldIn(entry[name])
+	}
+	return fields
 }
 
 /**
@@ -304,7 +314,6 @@ function recordEntry(source, key, row, index, locale) {
 		key: `${key}:${rowId(row) || index}`,
 		title: titleOf(source, name),
 		...rowLines(source, row, locale),
-		date: dateText(dateValue, locale),
 		time: timeOf(dateValue),
 		...rowTarget(source, row),
 	}
@@ -329,20 +338,40 @@ function rowTarget(source, row) {
 }
 
 /**
- * The row's lines beside its title: note, folder, amount and status.
+ * The row's lines beside its title: note, folder, amount, date or term, and status.
  *
  * @param {object} source The source the row came from.
  * @param {object} row The stored row.
  * @param {string} locale The page language, for the amount.
- * @return {{meta: string, folder: string, amount: string, status: string}} The lines.
+ * @return {{meta: string, folder: string, amount: string, date: string, status: string}} The lines.
  */
 function rowLines(source, row, locale) {
+	const end = dateText(untilValueOf(source, row), locale)
 	return {
 		meta: metaOf(source, row),
 		folder: (source.papers && textIn(row.group)) || source.folder,
 		amount: amountOf(source, row, locale),
-		status: source.statuses[statusOf(source, row)] || '',
+		date: termText(dateText(dateValueOf(source, row), locale), end),
+		status: statusWithEnd(source.statuses[statusOf(source, row)] || '', end),
 	}
+}
+
+/**
+ * A status label may name the row's end date as `{until}` ('Eindigt
+ * {until}'), as board conduction/PtContracts words an ending contract.
+ *
+ * @param {string} label The status label in the page language.
+ * @param {string} end The row's end date in words, '' when it has none.
+ * @return {string} The label with the end date, or without the placeholder when there is no end.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function statusWithEnd(label, end) {
+	if (!label.includes('{until}')) {
+		return label
+	}
+	return end === ''
+		? label.replace(/\s*\{until\}/g, '').trim()
+		: label.replace(/\{until\}/g, end)
 }
 
 /**
@@ -380,6 +409,31 @@ function dateText(dateValue, locale) {
 	return typeof dateValue === 'string' && dateValue.trim() !== ''
 		? renderedFact(dateValue, 'date', locale)
 		: ''
+}
+
+/**
+ * The date cell of a row whose source names an end field: its term, start to
+ * end, as the board's contract list shows it ('1 jan 2026 – 31 dec 2026').
+ *
+ * @param {string} start The start date in words, '' when there is none.
+ * @param {string} end The end date in words, '' when there is none.
+ * @return {string} The start alone, the term, or '' when neither has words.
+ * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
+ */
+export function termText(start, end) {
+	if (end === '') {
+		return start
+	}
+	return start === '' ? `– ${end}` : `${start} – ${end}`
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {unknown} The row's end field, '' when the source has none.
+ */
+function untilValueOf(source, row) {
+	return source.until ? row[source.until] : ''
 }
 
 /**

@@ -18,7 +18,7 @@
  *
  * Protocol: the event offers `getKind(): string` (`waiting`, `reminder`,
  * `confirmed`, `rotation_progress`), `getClientOrganisationId(): string` and
- * `getRecipientSubjectRefs(): array`.
+ * `getRecipientRefs(): array`.
  *
  * @category Listener
  * @package  OCA\Portaliq\Listener
@@ -56,7 +56,7 @@ class HandoverNoticeListener implements IEventListener {
 	/**
 	 * The event keepiq dispatches.
 	 */
-	public const EVENT = 'OCA\\Keepiq\\Event\\PortalHandoverNoticeEvent';
+	public const EVENT = 'OCA\\Keepiq\\Event\\Handover\\PortalHandoverNoticeEvent';
 
 	/**
 	 * The kinds of notice.
@@ -89,7 +89,7 @@ class HandoverNoticeListener implements IEventListener {
 			return;
 		}
 
-		foreach (['getKind', 'getClientOrganisationId', 'getRecipientSubjectRefs'] as $method) {
+		foreach (['getKind', 'getClientOrganisationId', 'getRecipientRefs'] as $method) {
 			if (method_exists($event, $method) === false) {
 				return;
 			}
@@ -101,7 +101,7 @@ class HandoverNoticeListener implements IEventListener {
 			return;
 		}
 
-		foreach (array_unique(array_filter((array)call_user_func([$event, 'getRecipientSubjectRefs']), 'is_string')) as $subjectRef) {
+		foreach (array_unique(array_filter((array)call_user_func([$event, 'getRecipientRefs']), 'is_string')) as $subjectRef) {
 			$this->notify(subjectRef: $subjectRef, client: $client, kind: $kind);
 		}
 	}//end handle()
