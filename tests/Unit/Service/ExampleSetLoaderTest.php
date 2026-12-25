@@ -166,37 +166,33 @@ class ExampleSetLoaderTest extends TestCase {
 	}
 
 	/**
-	 * A loader whose container answers the catalogue and the installer with the given report.
+	 * A loader whose container answers OpenRegister's example-set service with the given run.
 	 *
-	 * @param array<string, mixed>|\Throwable $report What the installer answers, or throws.
+	 * @param array<string, mixed>|\Throwable $report The finished run the service reports, or what its run throws.
 	 * @param object|null                      $locking The locking provider, a mock by default.
 	 */
 	private function loaderOver(array|\Throwable $report, ?ILockingProvider $locking = null): ExampleSetLoader {
-		if (class_exists('OCA\\OpenRegister\\Kernel\\Contracts\\ExampleSetInstallInput') === false) {
-			$this->markTestSkipped('Needs OpenRegister with example-set support: set PORTALIQ_OPENREGISTER_LIB.');
-		}
-
-		$catalogue = new class {
-			public function gather(string $set): array {
-				return ['set' => $set];
-			}
-		};
-		$installer = new class($report) {
+		$service = new class($report) {
 			public function __construct(private array|\Throwable $report) {
 			}
 
-			public function install(object $input): array {
+			public function start(string $action, string $set): array {
+				return ['outcome' => 'queued'];
+			}
+
+			public function runQueued(string $set): void {
 				if ($this->report instanceof \Throwable) {
 					throw $this->report;
 				}
+			}
 
-				return $this->report;
+			public function status(string $set): array {
+				return (['state' => 'done'] + $this->report);
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => (str_contains($id, 'Catalogue') ? $catalogue : $installer)
-		);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($service);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn($this->appDir);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
@@ -214,7 +210,7 @@ class ExampleSetLoaderTest extends TestCase {
 	}
 
 	public function testARefusedSetWritesNothingAndSaysWhy(): void {
-		$result = $this->loaderOver(['refusals' => ['bad value', 5]])->load('kvk');
+		$result = $this->loaderOver(['result' => ['refusals' => ['bad value', 5]]])->load('kvk');
 
 		$this->assertFalse($result['success']);
 		$this->assertSame('The example set was refused, so nothing was written: bad value; 5', $result['message']);
