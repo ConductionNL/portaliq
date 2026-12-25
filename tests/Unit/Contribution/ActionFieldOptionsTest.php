@@ -51,7 +51,7 @@ class ActionFieldOptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFillsOptionsAndOptionsByRow(): void {
-		$aggregate = (new ActionFieldOptions())->fill(aggregate: $this->aggregate(), rowsOf: $this->reader(rows: self::ROWS));
+		$aggregate = (new ActionFieldOptions(rowsOf: $this->reader(rows: self::ROWS)))->fill(aggregate: $this->aggregate());
 		$fields    = $aggregate['contributions'][0]['actions'][0]['fieldConfigs'];
 
 		$this->assertSame(
@@ -70,7 +70,7 @@ class ActionFieldOptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnofferedCollectionLeavesText(): void {
-		$aggregate = (new ActionFieldOptions())->fill(aggregate: $this->aggregate(), rowsOf: $this->reader(rows: null));
+		$aggregate = (new ActionFieldOptions(rowsOf: $this->reader(rows: null)))->fill(aggregate: $this->aggregate());
 		$field     = $aggregate['contributions'][0]['actions'][0]['fieldConfigs']['environment'];
 
 		$this->assertArrayNotHasKey(key: 'optionsFrom', array: $field);
@@ -84,16 +84,15 @@ class ActionFieldOptionsTest extends TestCase {
 	 */
 	public function testRefusesAValueOutsideTheOptions(): void {
 		$action  = $this->aggregate()['contributions'][0]['actions'][0];
-		$options = new ActionFieldOptions();
-		$rows    = $this->reader(rows: self::ROWS);
+		$options = new ActionFieldOptions(rowsOf: $this->reader(rows: self::ROWS));
 
-		$this->assertNull(actual: $options->refusedField(action: $action, body: ['environment' => 'env-1', 'affectedApp' => 'dossiq'], rowsOf: $rows));
-		$this->assertNull(actual: $options->refusedField(action: $action, body: ['environment' => 'anders'], rowsOf: $rows));
-		$this->assertNull(actual: $options->refusedField(action: $action, body: ['topic' => 'anything'], rowsOf: $rows));
-		$this->assertSame(expected: 'environment', actual: $options->refusedField(action: $action, body: ['environment' => 'env-9'], rowsOf: $rows));
+		$this->assertNull(actual: $options->refusedField(action: $action, body: ['environment' => 'env-1', 'affectedApp' => 'dossiq']));
+		$this->assertNull(actual: $options->refusedField(action: $action, body: ['environment' => 'anders']));
+		$this->assertNull(actual: $options->refusedField(action: $action, body: ['topic' => 'anything']));
+		$this->assertSame(expected: 'environment', actual: $options->refusedField(action: $action, body: ['environment' => 'env-9']));
 		$this->assertSame(
 			expected: 'affectedApp',
-			actual: $options->refusedField(action: $action, body: ['environment' => 'env-2', 'affectedApp' => 'dossiq'], rowsOf: $rows)
+			actual: $options->refusedField(action: $action, body: ['environment' => 'env-2', 'affectedApp' => 'dossiq'])
 		);
 	}//end testRefusesAValueOutsideTheOptions()
 
@@ -105,7 +104,7 @@ class ActionFieldOptionsTest extends TestCase {
 	public function testUnofferedCollectionRefusesNothing(): void {
 		$action = $this->aggregate()['contributions'][0]['actions'][0];
 
-		$refused = (new ActionFieldOptions())->refusedField(action: $action, body: ['environment' => 'env-9'], rowsOf: $this->reader(rows: null));
+		$refused = (new ActionFieldOptions(rowsOf: $this->reader(rows: null)))->refusedField(action: $action, body: ['environment' => 'env-9']);
 		$this->assertNull(actual: $refused);
 	}//end testUnofferedCollectionRefusesNothing()
 
@@ -119,7 +118,7 @@ class ActionFieldOptionsTest extends TestCase {
 		$aggregate['contributions'][0]['actions'][] = 'not an action';
 		$aggregate['contributions'][] = 'not a contribution';
 
-		$filled = (new ActionFieldOptions())->fill(aggregate: $aggregate, rowsOf: $this->reader(rows: self::ROWS));
+		$filled = (new ActionFieldOptions(rowsOf: $this->reader(rows: self::ROWS)))->fill(aggregate: $aggregate);
 
 		self::assertSame(expected: 'not an action', actual: $filled['contributions'][0]['actions'][1]);
 		self::assertSame(expected: 'not a contribution', actual: $filled['contributions'][1]);

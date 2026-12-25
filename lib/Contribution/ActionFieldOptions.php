@@ -47,9 +47,11 @@ class ActionFieldOptions {
 	/**
 	 * Constructor.
 	 *
-	 * @param OptionsFromResolver $resolver Turns rows into options.
+	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf   The subject's rows of (app, collection).
+	 * @param OptionsFromResolver                                        $resolver Turns rows into options.
 	 */
 	public function __construct(
+		private readonly Closure $rowsOf,
 		private readonly OptionsFromResolver $resolver=new OptionsFromResolver(),
 	) {
 	}//end __construct()
@@ -58,25 +60,16 @@ class ActionFieldOptions {
 	 * The aggregate with every `optionsFrom` field's options filled in:
 	 * `options` for a plain field, `optionsByRow` for a dependent one.
 	 *
-	 * @param array<string, mixed>                                       $aggregate The subject's aggregate.
-	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf    The subject's rows of (app, collection).
+	 * @param array<string, mixed> $aggregate The subject's aggregate.
 	 *
 	 * @return array<string, mixed> The aggregate.
 	 *
 	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function fill(array $aggregate, Closure $rowsOf): array {
+	public function fill(array $aggregate): array {
 		foreach ((array) ($aggregate['contributions'] ?? []) as $index => $contribution) {
-			if (is_array(value: $contribution) === false || is_array(value: ($contribution['actions'] ?? null)) === false) {
-				continue;
-			}
-
-			foreach ($contribution['actions'] as $actionIndex => $action) {
-				if (is_array(value: $action) === false) {
-					continue;
-				}
-
-				$aggregate['contributions'][$index]['actions'][$actionIndex] = $this->fillAction(action: $action, rowsOf: $rowsOf);
+			if (is_array(value: $contribution) === true) {
+				$aggregate['contributions'][$index] = $this->filledContribution(contribution: $contribution);
 			}
 		}
 
@@ -86,89 +79,131 @@ class ActionFieldOptions {
 	/**
 	 * One action with its `optionsFrom` fields filled in.
 	 *
-	 * @param array<string, mixed>                                       $action The action.
-	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf The subject's rows of (app, collection).
+	 * @param array<string, mixed> $action The action.
 	 *
 	 * @return array<string, mixed> The action.
 	 *
 	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function fillAction(array $action, Closure $rowsOf): array {
+	public function fillAction(array $action): array {
 		foreach ((array) ($action['fieldConfigs'] ?? []) as $field => $config) {
-			if (is_array(value: $config) === false || is_array(value: ($config['optionsFrom'] ?? null)) === false) {
-				continue;
+			if ($this->optionsFromOf(config: $config) !== null) {
+				$action['fieldConfigs'][$field] = $this->filledField(config: $config);
 			}
-
-			$action['fieldConfigs'][$field] = $this->filledField(config: $config, rowsOf: $rowsOf);
 		}
 
 		return $action;
 	}//end fillAction()
 
 	/**
-	 * One field config with its options, or without `optionsFrom` when the
-	 * collection is not offered.
-	 *
-	 * @param array<string, mixed>                                       $config The field config with `optionsFrom`.
-	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf The subject's rows of (app, collection).
-	 *
-	 * @return array<string, mixed> The field config.
-	 */
-	private function filledField(array $config, Closure $rowsOf): array {
-		$optionsFrom = $config['optionsFrom'];
-		$rows        = $this->rows(optionsFrom: $optionsFrom, rowsOf: $rowsOf);
-		if ($rows === null) {
-			unset($config['optionsFrom']);
-			return $config;
-		}
-
-		if ((string) ($optionsFrom['list'] ?? '') !== '') {
-			$config['optionsByRow'] = $this->resolver->optionsByRow(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows), language: '');
-			return $config;
-		}
-
-		$config['options'] = $this->resolver->options(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows), language: '');
-		return $config;
-	}//end filledField()
-
-	/**
 	 * The first submitted field whose value the field does not offer, or
 	 * null when every `optionsFrom` field is empty or offered. A field whose
 	 * collection is not offered is free text and not checked.
 	 *
-	 * @param array<string, mixed>                                       $action The authorised action.
-	 * @param array<string, mixed>                                       $body   The submitted body.
-	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf The subject's rows of (app, collection).
+	 * @param array<string, mixed> $action The authorised action.
+	 * @param array<string, mixed> $body   The submitted body.
 	 *
 	 * @return string|null The refused field.
 	 *
 	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
-	public function refusedField(array $action, array $body, Closure $rowsOf): ?string {
-		foreach ((array) ($action['fieldConfigs'] ?? []) as $field => $config) {
-			if (is_array(value: $config) === false || is_array(value: ($config['optionsFrom'] ?? null)) === false) {
-				continue;
-			}
-
-			$optionsFrom = $config['optionsFrom'];
-			$value       = ($body[$field] ?? null);
-			if ($value === null || $value === '') {
-				continue;
-			}
-
-			$rows = $this->rows(optionsFrom: $optionsFrom, rowsOf: $rowsOf);
+	public function refusedField(array $action, array $body): ?string {
+		foreach ($this->submittedFields(action: $action, body: $body) as $field => $optionsFrom) {
+			$rows = $this->rows(optionsFrom: $optionsFrom);
 			if ($rows === null) {
 				continue;
 			}
 
-			$chosen = $this->chosenRow(optionsFrom: $optionsFrom, body: $body);
-			if ($this->resolver->offers(source: new OptionSource(optionsFrom: $optionsFrom, rows: $rows, chosen: $chosen), value: $value) === false) {
+			$source = new OptionSource(optionsFrom: $optionsFrom, rows: $rows, chosen: $this->chosenRow(optionsFrom: $optionsFrom, body: $body));
+			if ($this->resolver->offers(source: $source, value: $body[$field]) === false) {
 				return (string) $field;
 			}
 		}
 
 		return null;
 	}//end refusedField()
+
+	/**
+	 * One contribution with the `optionsFrom` fields of its actions filled in.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 *
+	 * @return array<string, mixed> The contribution.
+	 */
+	private function filledContribution(array $contribution): array {
+		if (is_array(value: ($contribution['actions'] ?? null)) === false) {
+			return $contribution;
+		}
+
+		foreach ($contribution['actions'] as $actionIndex => $action) {
+			if (is_array(value: $action) === true) {
+				$contribution['actions'][$actionIndex] = $this->fillAction(action: $action);
+			}
+		}
+
+		return $contribution;
+	}//end filledContribution()
+
+	/**
+	 * The `optionsFrom` of the action's fields that the body fills, by field.
+	 *
+	 * @param array<string, mixed> $action The authorised action.
+	 * @param array<string, mixed> $body   The submitted body.
+	 *
+	 * @return array<int|string, array<string, mixed>> The declarations by field.
+	 */
+	private function submittedFields(array $action, array $body): array {
+		$fields = [];
+		foreach ((array) ($action['fieldConfigs'] ?? []) as $field => $config) {
+			$optionsFrom = $this->optionsFromOf(config: $config);
+			if ($optionsFrom !== null && in_array(needle: ($body[$field] ?? null), haystack: [null, ''], strict: true) === false) {
+				$fields[$field] = $optionsFrom;
+			}
+		}
+
+		return $fields;
+	}//end submittedFields()
+
+	/**
+	 * A field config's `optionsFrom`, or null when it has none.
+	 *
+	 * @param mixed $config The field config.
+	 *
+	 * @return array<string, mixed>|null The declaration.
+	 */
+	private function optionsFromOf(mixed $config): ?array {
+		if (is_array(value: $config) === false || is_array(value: ($config['optionsFrom'] ?? null)) === false) {
+			return null;
+		}
+
+		return $config['optionsFrom'];
+	}//end optionsFromOf()
+
+	/**
+	 * One field config with its options, or without `optionsFrom` when the
+	 * collection is not offered.
+	 *
+	 * @param array<string, mixed> $config The field config with `optionsFrom`.
+	 *
+	 * @return array<string, mixed> The field config.
+	 */
+	private function filledField(array $config): array {
+		$optionsFrom = $config['optionsFrom'];
+		$rows        = $this->rows(optionsFrom: $optionsFrom);
+		if ($rows === null) {
+			unset($config['optionsFrom']);
+			return $config;
+		}
+
+		$source = new OptionSource(optionsFrom: $optionsFrom, rows: $rows);
+		if ($source->listField() !== '') {
+			$config['optionsByRow'] = $this->resolver->optionsByRow(source: $source, language: '');
+			return $config;
+		}
+
+		$config['options'] = $this->resolver->options(source: $source, language: '');
+		return $config;
+	}//end filledField()
 
 	/**
 	 * The row id the `dependsOn` field holds in the body, if any.
@@ -190,17 +225,16 @@ class ActionFieldOptions {
 	/**
 	 * The subject's rows of the declared collection, read once.
 	 *
-	 * @param array<string, mixed>                                       $optionsFrom The declaration.
-	 * @param Closure(string, string): (array<int|string, mixed>|null) $rowsOf      The reader.
+	 * @param array<string, mixed> $optionsFrom The declaration.
 	 *
 	 * @return array<int|string, mixed>|null The rows, or null when not offered.
 	 */
-	private function rows(array $optionsFrom, Closure $rowsOf): ?array {
+	private function rows(array $optionsFrom): ?array {
 		$app        = (string) ($optionsFrom['app'] ?? '');
 		$collection = (string) ($optionsFrom['collection'] ?? '');
 		$key        = $app.'/'.$collection;
 		if (array_key_exists(key: $key, array: $this->read) === false) {
-			$this->read[$key] = $rowsOf($app, $collection);
+			$this->read[$key] = ($this->rowsOf)($app, $collection);
 		}
 
 		return $this->read[$key];

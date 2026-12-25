@@ -443,7 +443,7 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
 		// Action fields that take their options from a collection the subject reads
 		// (action-field-options-from-collection).
-		$aggregate = (new ActionFieldOptions())->fill(aggregate: $aggregate, rowsOf: $this->optionRows(subject: $subject, aggregate: $aggregate));
+		$aggregate = (new ActionFieldOptions(rowsOf: $this->optionRows(subject: $subject, aggregate: $aggregate)))->fill(aggregate: $aggregate);
 		$aggregate = $this->withPageGrids(aggregate: $aggregate);
 		$aggregate = $this->hiddenFields()->aggregate(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
@@ -477,11 +477,8 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
 	 */
 	private function optionRefusal(array $subject, array $action): ?JSONResponse {
-		$field = (new ActionFieldOptions())->refusedField(
-			action: $action,
-			body: (array)$this->request->getParams(),
-			rowsOf: $this->optionRows(subject: $subject, aggregate: $this->registry->aggregateFor($subject))
-		);
+		$options = new ActionFieldOptions(rowsOf: $this->optionRows(subject: $subject, aggregate: $this->registry->aggregateFor($subject)));
+		$field   = $options->refusedField(action: $action, body: (array)$this->request->getParams());
 		if ($field === null) {
 			return null;
 		}
