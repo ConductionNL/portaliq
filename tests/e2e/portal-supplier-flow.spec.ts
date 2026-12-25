@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -114,6 +114,7 @@ async function titlesOf(
 
 test.describe('portal-supplier-flow', () => {
 	// Task 4.1 — Scenario: End-to-end supplier flow is automated (dev-login, session, contributions)
+	// @e2e supplier-portal::end-to-end-supplier-flow-is-automated
 	test('dev-login yields an authenticated session, and the aggregate lists the demo contribution', async ({
 		request,
 	}) => {
@@ -160,6 +161,8 @@ test.describe('portal-supplier-flow', () => {
 
 	// Task 4.2 — an entitled collection answers 200 and its rows render in the DOM.
 	// Also the spec's "Ownership stamping is regression-tested": a smuggled subjectRef is ignored.
+	// @e2e supplier-portal::ownership-stamping-is-regression-tested
+	// @e2e supplier-portal::end-to-end-supplier-flow-is-automated
 	test('an entitled collection answers 200, its row renders, and a smuggled subjectRef is not honoured', async ({
 		page,
 		request,
@@ -192,6 +195,8 @@ test.describe('portal-supplier-flow', () => {
 	})
 
 	// Task 4.3 — Scenario: IDOR guard is regression-tested (a non-entitled combination is refused).
+	// @e2e supplier-portal::idor-guard-is-regression-tested
+	// @e2e supplier-portal::end-to-end-supplier-flow-is-automated
 	test("a (register, schema) outside the subject's contributions is refused with 403, read or write", async ({
 		request,
 	}) => {
@@ -243,6 +248,7 @@ test.describe('portal-supplier-flow', () => {
 	})
 
 	// Task 4.4 — a `type: create` action adds a row that appears after the collection reload.
+	// @e2e supplier-portal::end-to-end-supplier-flow-is-automated
 	test('the demo create action adds a row that appears in the collection after the reload', async ({
 		page,
 		request,

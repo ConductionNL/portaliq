@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,15 +36,18 @@ export function menuCurrent(link, route) {
 		return undefined
 	}
 
-	const item = pathOf(link)
-	const here = pathOf(route)
+	return currentFor(pathOf(link), pathOf(route))
+}
+
+/**
+ * @param {string} item The item's path.
+ * @param {string} here The path on screen.
+ * @return {'page'|'true'|undefined} `page` for the page itself, `true` for its section.
+ */
+function currentFor(item, here) {
 	if (item === here) {
 		return 'page'
 	}
 
-	if (item !== '/' && here.startsWith(`${item}/`)) {
-		return 'true'
-	}
-
-	return undefined
+	return item !== '/' && here.startsWith(`${item}/`) ? 'true' : undefined
 }

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-field-must-read-under-its-schema-title-when-the-app-gave-no-label
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -62,41 +63,54 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
 
-test.describe('table headers from the schema\'s titles', () => {
+test.describe("table headers from the schema's titles", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('a table without columns reads the schema titles, and an app label stays', async ({ page, request }) => {
+	test('a table without columns reads the schema titles, and an app label stays', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-table-without-declared-columns
 		// @e2e portal-contribution-contract::the-app-labelled-the-field
 		await seed(request, 'portalPage', {
 			label: `Titels ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `zaken-${STAMP}`,
-				kind: 'cases',
-				label: 'Zaken',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'plannedDecisionDate', 'againstCaseId'],
-				fieldConfigs: { reference: { label: 'Onderwerp' } },
-			}],
-			pages: [{
-				id: `overzicht-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{ type: 'collection', collection: `zaken-${STAMP}` }],
-			}],
+			collections: [
+				{
+					id: `zaken-${STAMP}`,
+					kind: 'cases',
+					label: 'Zaken',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'plannedDecisionDate', 'againstCaseId'],
+					fieldConfigs: { reference: { label: 'Onderwerp' } },
+				},
+			],
+			pages: [
+				{
+					id: `overzicht-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [{ type: 'collection', collection: `zaken-${STAMP}` }],
+				},
+			],
 		})
 		await seed(request, 'portalCase', {
 			subjectRef: SUBJECT,
@@ -109,13 +123,18 @@ test.describe('table headers from the schema\'s titles', () => {
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
 		const table = page.locator('main table')
 		await expect(table).toContainText(`Dakkapel ${STAMP}`, { timeout: 30_000 })
-		const headers = (await table.locator('thead th').allInnerTexts()).map((text) => text.trim()).filter(Boolean)
+		const headers = (await table.locator('thead th').allInnerTexts())
+			.map((text) => text.trim())
+			.filter(Boolean)
 		expect(headers).toEqual(['Onderwerp', 'Expected decision', 'Against case'])
 	})
 })

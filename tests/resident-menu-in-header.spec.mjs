@@ -15,7 +15,11 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { residentBarMenu } from '../src/site/lib/residentMenu.js'
+import {
+	badgeRows,
+	residentBarMenu,
+	withPortalBadges,
+} from '../src/site/lib/residentMenu.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8')
@@ -78,11 +82,106 @@ test('a one-item group keeps its count, beside Berichtenbox', () => {
 test('a larger group leads to its first item and opens the rest', () => {
 	const cases = residentBarMenu(GROUPS, 'x').items[2]
 	assert.equal(cases.link, '/mijn/zaken')
-	assert.equal(cases.badge, undefined)
 	assert.deepEqual(
 		cases.items.map((child) => child.name),
 		['Mijn zaken', 'Mijn taken'],
 	)
+	// Each item keeps its own count in the dropdown.
+	assert.equal(cases.items[0].badge, undefined)
+	assert.equal(cases.items[1].badge, '1')
+})
+
+test('a larger group title carries the sum of its items counts (board conduction/PtHeader)', () => {
+	const one = residentBarMenu(GROUPS, 'x').items[2]
+	assert.equal(one.badge, '1')
+	assert.equal(one.badgeLabel, '1', 'one counted item reads its own label, here none')
+	const [tickets] = residentBarMenu(
+		[
+			{
+				key: 't',
+				title: 'Tickets',
+				items: [
+					item('a', 'Tickets', '/mijn/a', { badge: '3', badgeLabel: '3 open' }),
+					item('b', 'Aanvragen', '/mijn/b', { badge: '2', badgeLabel: '2 open' }),
+					item('c', 'Nieuw', '/aanvragen'),
+				],
+			},
+		],
+		'x',
+	).items
+	assert.equal(tickets.badge, '5')
+	assert.equal(tickets.badgeLabel, '5')
+	const [quiet] = residentBarMenu(
+		[{ key: 'q', title: 'Documenten', items: [item('a', 'A', '/a'), item('b', 'B', '/b')] }],
+		'x',
+	).items
+	assert.equal(quiet.badge, undefined, 'no counted item, no count on the title')
+})
+
+test('a portal counts a contributed page its app gives no count (residentMenu.badges)', () => {
+	const contributions = [
+		{
+			app: 'pipelinq',
+			pages: [
+				{ id: 'organisationRequests', route: '/tickets' },
+				{ id: 'contracts', route: '/contracten' },
+				{ id: 'owned', badge: { collection: 'own' } },
+			],
+			collections: [{ id: 'clientRequests' }, { id: 'own' }],
+		},
+		{ app: 'shillinq', pages: [{ id: 'organisationRequests' }] },
+	]
+	const badges = {
+		'pipelinq:organisationRequests': {
+			collection: 'clientRequests',
+			where: { status: ['open', 'awaiting_customer'] },
+		},
+		'pipelinq:owned': { collection: 'clientRequests' },
+		'pipelinq:contracts': { where: { status: ['open'] } },
+	}
+	const out = withPortalBadges(contributions, badges)
+	assert.deepEqual(out[0].pages[0].badge, badges['pipelinq:organisationRequests'])
+	assert.notEqual(out[0].pages[0].badge, badges['pipelinq:organisationRequests'], 'a copy')
+	assert.equal(out[0].pages[1].badge, undefined, 'no collection, no count')
+	assert.deepEqual(out[0].pages[2].badge, { collection: 'own' }, 'the app badge wins')
+	assert.equal(out[1], contributions[1], 'another app with the same page id is untouched')
+	assert.equal(contributions[0].pages[0].badge, undefined, 'the input is not changed')
+	assert.equal(withPortalBadges(contributions, null), contributions)
+	assert.equal(withPortalBadges(null, badges), null)
+
+	// The counted rows, as the menu reads them.
+	const entry = { contribution: { app: 'pipelinq' }, page: out[0].pages[0] }
+	const rows = {
+		'pipelinq:clientRequests': [
+			{ status: 'open' },
+			{ status: 'awaiting_customer' },
+			{ status: 'resolved' },
+		],
+	}
+	assert.equal(badgeRows(entry, rows).length, 2)
+})
+
+test('both client portals count the open tickets beside Tickets', () => {
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		const config = JSON.parse(read('lib/Settings/sites', `${site}.json`))
+		const badge = config.portal.residentMenu.badges['pipelinq:organisationRequests']
+		assert.equal(badge.collection, 'clientRequests', site)
+		assert.deepEqual(
+			badge.where.status,
+			['new', 'open', 'in_progress', 'awaiting_customer'],
+			site,
+		)
+	}
+})
+
+test('the shell applies the portal counts to the menu and to the rows it loads', () => {
+	const app = read('src/site/App.vue')
+	assert.equal(
+		app.match(/withPortalBadges\(\n\t+(this\.account\.contributions\.contributions|contributions\?\.contributions),\n\t+this\.site\?\.residentMenu\?\.badges,/g)?.length,
+		2,
+	)
+	const menu = read('src/site/components/SiteMenu.vue')
+	assert.match(menu, /v-if="child\.badge"/)
 })
 
 test('no groups, no bar menu', () => {
@@ -138,4 +237,14 @@ test('the overview marks only its own page, not the pages below it', () => {
 		read('src/site/components/SiteMenu.vue'),
 		/exact && current !== 'page' \? undefined : current/,
 	)
+})
+
+test('a counted bar item draws its count beside its name, on one row', () => {
+	const menu = readFileSync(join(ROOT, 'src', 'site', 'components', 'SiteMenu.vue'), 'utf8')
+	// Both the bar item and a dropdown child mark themselves when they carry a count.
+	assert.equal((menu.match(/'pq-menu__link--counted': (item|child)\.badge/g) || []).length, 2)
+	const rule = menu.match(/\.pq-menu__link--counted \{([^}]*)\}/)
+	assert.ok(rule, 'the counted link has its own rule')
+	assert.match(rule[1], /display: flex;/)
+	assert.match(rule[1], /align-items: center;/)
 })

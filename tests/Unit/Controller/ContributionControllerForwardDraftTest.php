@@ -154,7 +154,7 @@ class ContributionControllerForwardDraftTest extends TestCase {
 		$forwarder->method('decodeBody')->willReturn(['ok' => $status < 300]);
 
 		$drafts = $this->createMock(originalClassName: ActionDraft::class);
-		$drafts->method('find')->willReturn($found);
+		$drafts->method('existing')->willReturn($found);
 		$drafts->method('destinationOf')->willReturn(['register' => 'learniq', 'schema' => 'werkproces-assessment-draft']);
 
 		return new ContributionController(

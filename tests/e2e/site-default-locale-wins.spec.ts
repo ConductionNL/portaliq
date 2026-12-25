@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -31,7 +31,10 @@ const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 
 const STAMP = Date.now()
-const TITLE = { nl: `Welkom in Zuiddrecht ${STAMP}`, en: `Welcome to Zuiddrecht ${STAMP}` }
+const TITLE = {
+	nl: `Welkom in Zuiddrecht ${STAMP}`,
+	en: `Welcome to Zuiddrecht ${STAMP}`,
+}
 const PORTAL = `e2e-demo-taal-${STAMP}`
 
 /** What this run created, as `schema/id`, deleted afterwards in reverse. */
@@ -68,7 +71,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -96,7 +102,13 @@ test.beforeAll(async () => {
 			portal: PORTAL,
 			status: 'published',
 			locale,
-			body: { type: 'markdown', markdown: locale === 'nl' ? 'Dit is de gemeente.' : 'This is the municipality.' },
+			body: {
+				type: 'markdown',
+				markdown:
+					locale === 'nl'
+						? 'Dit is de gemeente.'
+						: 'This is the municipality.',
+			},
 		})
 	}
 	await api.dispose()

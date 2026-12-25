@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -200,6 +200,7 @@ test.describe('portal-identity-and-the-organisations-cases', () => {
 		}
 	})
 
+	// @e2e portal-identity-and-the-organisations-cases::two-employees-one-company-both-cases
 	test('two employees of one company both see both cases, and a colleague with no mandate sees neither', async ({
 		request,
 	}) => {

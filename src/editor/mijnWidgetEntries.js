@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,7 +10,7 @@
  * `blockLayout` entry may carry for that type. The form offers that
  * presentation only; `block` is never one of its fields.
  *
- * `registerMijnWidgets.js` adds the renderer and the form. This module
+ * `mijnWidgetRegistration.js` adds the renderer and the form. This module
  * imports no component, so a plain node test reads every entry.
  */
 
@@ -94,7 +94,11 @@ const BLOCKS = {
 		displayName: 'Gegevens',
 		description: 'De gegevens van één rij, als paren van label en waarde.',
 		synonyms: ['gegevens', 'details', 'kaart'],
-		sample: ['Naam: Sanne de Vries', 'Adres: Dorpsstraat 12', 'Sinds: 3 maart 2024'],
+		sample: [
+			'Naam: Sanne de Vries',
+			'Adres: Dorpsstraat 12',
+			'Sinds: 3 maart 2024',
+		],
 		size: { gridWidth: 6, gridHeight: 3 },
 	},
 	richText: {
@@ -106,7 +110,8 @@ const BLOCKS = {
 	},
 	cta: {
 		displayName: 'Oproep',
-		description: 'Een opvallende knop die de inwoner naar de volgende stap brengt.',
+		description:
+			'Een opvallende knop die de inwoner naar de volgende stap brengt.',
 		synonyms: ['oproep', 'knop', 'volgende stap'],
 		sample: ['Rond je aanvraag af'],
 		size: { gridWidth: 4, gridHeight: 2 },
@@ -146,7 +151,11 @@ const BLOCKS = {
 		sample: ['Stuur je loonstrook op', 'Teken het besluit'],
 		size: { gridWidth: 4, gridHeight: 3 },
 		fields: [
-			{ name: 'drafts', kind: 'boolean', label: 'Ook onafgemaakte formulieren' },
+			{
+				name: 'drafts',
+				kind: 'boolean',
+				label: 'Ook onafgemaakte formulieren',
+			},
 		],
 	},
 	inbox: {
@@ -162,9 +171,7 @@ const BLOCKS = {
 		synonyms: ['zaken', 'lopende zaken', 'aanvragen'],
 		sample: ['Parkeervergunning', 'Bijzondere bijstand'],
 		size: { gridWidth: 8, gridHeight: 3 },
-		fields: [
-			{ name: 'open', kind: 'boolean', label: 'Alleen lopende zaken' },
-		],
+		fields: [{ name: 'open', kind: 'boolean', label: 'Alleen lopende zaken' }],
 	},
 	steps: {
 		displayName: 'Stappen',
@@ -173,8 +180,16 @@ const BLOCKS = {
 		sample: ['Ontvangen', 'In behandeling', 'Besluit'],
 		size: { gridWidth: 8, gridHeight: 2 },
 		fields: [
-			{ name: 'reached', kind: 'boolean', label: 'Alleen de bereikte stappen' },
-			{ name: 'count', kind: 'string', label: 'Telling naast de kop, met {done} en {total}' },
+			{
+				name: 'reached',
+				kind: 'boolean',
+				label: 'Alleen de bereikte stappen',
+			},
+			{
+				name: 'count',
+				kind: 'string',
+				label: 'Telling naast de kop, met {done} en {total}',
+			},
 		],
 	},
 	documents: {
@@ -193,14 +208,16 @@ const BLOCKS = {
 	},
 	messages: {
 		displayName: 'Berichten bij een zaak',
-		description: 'Het gesprek tussen de inwoner en de behandelaar over een zaak.',
+		description:
+			'Het gesprek tussen de inwoner en de behandelaar over een zaak.',
 		synonyms: ['berichten', 'gesprek', 'vraag'],
 		sample: ['Behandelaar: we missen nog één document.'],
 		size: { gridWidth: 6, gridHeight: 3 },
 	},
 	greeting: {
 		displayName: 'Begroeting',
-		description: 'Een welkom met de naam van de inwoner en wat er voor de inwoner klaarstaat.',
+		description:
+			'Een welkom met de naam van de inwoner en wat er voor de inwoner klaarstaat.',
 		synonyms: ['begroeting', 'welkom', 'hallo'],
 		sample: ['Goedemiddag Sanne', 'Je hebt 1 taak en 2 nieuwe berichten.'],
 		size: { gridWidth: 12, gridHeight: 2 },
@@ -234,7 +251,10 @@ export function presentationFields(type) {
 			name: 'display',
 			kind: 'choice',
 			label: 'Weergave',
-			options: displays.map((value) => ({ value, label: DISPLAY_LABELS[value] || value })),
+			options: displays.map((value) => ({
+				value,
+				label: DISPLAY_LABELS[value] || value,
+			})),
 		})
 	}
 	fields.push({ name: 'label', kind: 'string', label: 'Kop' })

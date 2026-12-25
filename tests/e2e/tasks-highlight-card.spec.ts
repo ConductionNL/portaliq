@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
+
 import type { Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -51,7 +52,12 @@ test('the task to do first is a card with its label and the button that opens it
 	request,
 }) => {
 	// @e2e portal-contribution-contract::the-task-to-do-first
-	const token = await devLogin(request, `subject-highlight-${Date.now()}`, 'citizen', 'dev-org')
+	const token = await devLogin(
+		request,
+		`subject-highlight-${Date.now()}`,
+		'citizen',
+		'dev-org',
+	)
 	await seedSiteSession(page, token)
 	await page.route('**/portal/api/contributions', (route: Route) =>
 		route.fulfill({
@@ -80,7 +86,10 @@ test('the task to do first is a card with its label and the button that opens it
 							{
 								id: 'gesprek',
 								label: 'Gesprek',
-								record: { collection: 'gesprekken', heading: 'record' },
+								record: {
+									collection: 'gesprekken',
+									heading: 'record',
+								},
 								blocks: [],
 							},
 						],
@@ -89,14 +98,19 @@ test('the task to do first is a card with its label and the button that opens it
 			},
 		}),
 	)
-	await page.route('**/portal/api/collections/learniq/conference-invite?*', (route: Route) =>
-		route.fulfill({ json: { objects: [INVITE] } }),
+	await page.route(
+		'**/portal/api/collections/learniq/conference-invite?*',
+		(route: Route) => route.fulfill({ json: { objects: [INVITE] } }),
 	)
-	await page.route('**/portal/api/collections/learniq/conference-invite/inv-1*', (route: Route) =>
-		route.fulfill({ json: INVITE }),
+	await page.route(
+		'**/portal/api/collections/learniq/conference-invite/inv-1*',
+		(route: Route) => route.fulfill({ json: INVITE }),
 	)
 
-	const params = new URLSearchParams({ portal: PORTAL, route: '/mijn/learniq/school' })
+	const params = new URLSearchParams({
+		portal: PORTAL,
+		route: '/mijn/learniq/school',
+	})
 	await page.goto(`${SITE_PATH}?${params.toString()}`)
 
 	const card = page.getByTestId('mijn-task-highlight')
@@ -106,11 +120,13 @@ test('the task to do first is a card with its label and the button that opens it
 	await expect(eyebrow).toHaveCSS('text-transform', 'uppercase')
 	await expect(card).toContainText('Oudergesprek groep 6 van Vera')
 	// A card on the accent-light ground, never a coloured edge alone.
-	const ground = await card.evaluate((node) => getComputedStyle(node).backgroundColor)
-	expect(ground).not.toBe('rgba(0, 0, 0, 0)')
-	expect(await card.evaluate((node) => getComputedStyle(node).borderLeftWidth)).toBe(
-		await card.evaluate((node) => getComputedStyle(node).borderRightWidth),
+	const ground = await card.evaluate(
+		(node) => getComputedStyle(node).backgroundColor,
 	)
+	expect(ground).not.toBe('rgba(0, 0, 0, 0)')
+	expect(
+		await card.evaluate((node) => getComputedStyle(node).borderLeftWidth),
+	).toBe(await card.evaluate((node) => getComputedStyle(node).borderRightWidth))
 
 	const button = card.getByRole('link', { name: 'Tijd kiezen' })
 	await expect(button).toHaveCount(1)

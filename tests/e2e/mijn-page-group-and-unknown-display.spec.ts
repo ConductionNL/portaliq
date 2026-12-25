@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -45,7 +46,11 @@ const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'client'
 
 const STAMP = Date.now()
 const GROUP = `Vragen en contact ${STAMP}`
-const LONG_GROUP = `Een groep met een naam die veel te lang is voor het menu ${STAMP} `.padEnd(81, 'x')
+const LONG_GROUP =
+	`Een groep met een naam die veel te lang is voor het menu ${STAMP} `.padEnd(
+		81,
+		'x',
+	)
 const LABELS = {
 	grouped: `Vragen ${STAMP}`,
 	blank: `Zonder groep ${STAMP}`,
@@ -68,8 +73,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -93,7 +104,14 @@ function casesPage(
 		id: `${id}-${STAMP}`,
 		label,
 		...extra,
-		blocks: [{ type: 'cases', collection: `zaken-${STAMP}`, label: `Zaken op ${label}`, ...block }],
+		blocks: [
+			{
+				type: 'cases',
+				collection: `zaken-${STAMP}`,
+				label: `Zaken op ${label}`,
+				...block,
+			},
+		],
 	}
 }
 
@@ -120,19 +138,24 @@ async function openMijn(page: Page, request: APIRequestContext): Promise<void> {
  * @param request The request fixture.
  * @param subjectRef The resident.
  */
-async function seedContribution(request: APIRequestContext, subjectRef: string): Promise<void> {
+async function seedContribution(
+	request: APIRequestContext,
+	subjectRef: string,
+): Promise<void> {
 	await seed(request, 'portalPage', {
 		label: `Groepen ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [{
-			id: `zaken-${STAMP}`,
-			kind: 'cases',
-			label: 'Zaken',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-		}],
+		collections: [
+			{
+				id: `zaken-${STAMP}`,
+				kind: 'cases',
+				label: 'Zaken',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+			},
+		],
 		pages: [
 			casesPage('vragen', LABELS.grouped, { group: GROUP }),
 			casesPage('leeg', LABELS.blank, { group: '   ' }),
@@ -155,7 +178,10 @@ async function seedContribution(request: APIRequestContext, subjectRef: string):
  * @return The link.
  */
 function menuLink(page: Page, label: string): Locator {
-	return page.getByTestId('site-resident-menu-link').filter({ hasText: label }).first()
+	return page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: label })
+		.first()
 }
 
 /**
@@ -166,17 +192,22 @@ function menuLink(page: Page, label: string): Locator {
  * @return The group.
  */
 function groupOf(page: Page, label: string): Locator {
-	return page.getByTestId('site-resident-menu-group').filter({ has: menuLink(page, label) })
+	return page
+		.getByTestId('site-resident-menu-group')
+		.filter({ has: menuLink(page, label) })
 }
 
-test.describe('a page\'s menu group and a cases block\'s display, normalised', () => {
+test.describe("a page's menu group and a cases block's display, normalised", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('a named group heads its page; a blank or overlong one is dropped', async ({ page, request }) => {
+	test('a named group heads its page; a blank or overlong one is dropped', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-page-keeps-its-group
 		// @e2e portal-contribution-contract::a-malformed-group-is-dropped
 		await openMijn(page, request)
@@ -192,27 +223,41 @@ test.describe('a page\'s menu group and a cases block\'s display, normalised', (
 		const long = groupOf(page, LABELS.long)
 		await expect(blank).toHaveCount(1)
 		await expect(long).toHaveCount(1)
-		const blankTitle = (await blank.locator('.pq-resident-menu__title').textContent())?.trim() ?? ''
+		const blankTitle =
+			(await blank.locator('.pq-resident-menu__title').textContent())?.trim()
+			?? ''
 		await expect(long.locator('.pq-resident-menu__title')).toHaveText(blankTitle)
 		expect(blankTitle).not.toBe('')
 		expect(blankTitle).not.toBe(GROUP)
-		await expect(page.locator('.pq-resident-menu__title', { hasText: LONG_GROUP.trim() })).toHaveCount(0)
+		await expect(
+			page.locator('.pq-resident-menu__title', { hasText: LONG_GROUP.trim() }),
+		).toHaveCount(0)
 
 		// The page that lost its group keeps its label and its blocks.
 		await menuLink(page, LABELS.long).click()
 		const block = page.getByTestId('mijn-cases-block')
-		await expect(block.getByRole('heading', { name: `Zaken op ${LABELS.long}` })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			block.getByRole('heading', { name: `Zaken op ${LABELS.long}` }),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(block).toContainText(`Kapvergunning ${STAMP}`)
 	})
 
-	test('a cases block with display "cards" draws its own case card', async ({ page, request }) => {
+	test('a cases block with display "cards" draws its own case card', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::an-unknown-display
 		await openMijn(page, request)
 		await menuLink(page, LABELS.cards).click()
 
 		const block = page.getByTestId('mijn-cases-block')
-		await expect(block).toContainText(`Kapvergunning ${STAMP}`, { timeout: 30_000 })
-		await expect(block.locator('ul.pq-cases-block__list')).toHaveAttribute('class', 'pq-cases-block__list')
+		await expect(block).toContainText(`Kapvergunning ${STAMP}`, {
+			timeout: 30_000,
+		})
+		await expect(block.locator('ul.pq-cases-block__list')).toHaveAttribute(
+			'class',
+			'pq-cases-block__list',
+		)
 		const item = block.locator('.pq-case-card-item')
 		await expect(item).toHaveCount(1)
 		await expect(item).toHaveAttribute('class', 'pq-case-card-item')
@@ -220,6 +265,10 @@ test.describe('a page\'s menu group and a cases block\'s display, normalised', (
 		// case card, not a tile, a compact or a row card.
 		await expect(item.locator('.denhaag-case-card')).toBeVisible()
 		await expect(item.locator('[data-display]')).toHaveCount(0)
-		await expect(item.locator('.pq-case-card--tile, .pq-case-card--row, .pq-case-card--compact')).toHaveCount(0)
+		await expect(
+			item.locator(
+				'.pq-case-card--tile, .pq-case-card--row, .pq-case-card--compact',
+			),
+		).toHaveCount(0)
 	})
 })

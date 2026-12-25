@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { encodeQr } from '@conduction/nextcloud-vue/src/utils/qr.js'
@@ -38,7 +39,8 @@ test.use({
 
 const PORTAL = process.env.PORTALIQ_E2E_CONTACT_PORTAL || 'zuiddrecht'
 
-const OFFER = 'openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42'
+const OFFER =
+	'openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F42'
 
 const CERTIFICATES = {
 	id: 'participantCertificates',
@@ -50,7 +52,12 @@ const CERTIFICATES = {
 	fields: ['title', 'walletOfferUri'],
 	columns: [
 		{ field: 'title', label: 'Certificaat' },
-		{ field: 'walletOfferUri', label: 'Wallet', render: 'qr', linkLabel: 'Add to wallet' },
+		{
+			field: 'walletOfferUri',
+			label: 'Wallet',
+			render: 'qr',
+			linkLabel: 'Add to wallet',
+		},
 	],
 }
 
@@ -88,27 +95,56 @@ function expectedPath(value: string): string {
  * @param rows The certificate rows.
  * @param detail Whether the page carries a detail card (else a table only).
  */
-async function openCertificates(page: Page, request: APIRequestContext, rows: object[], detail: boolean): Promise<void> {
-	const token = await devLogin(request, `subject-participant-${Date.now()}`, 'client', 'dev-org')
+async function openCertificates(
+	page: Page,
+	request: APIRequestContext,
+	rows: object[],
+	detail: boolean,
+): Promise<void> {
+	const token = await devLogin(
+		request,
+		`subject-participant-${Date.now()}`,
+		'client',
+		'dev-org',
+	)
 	await seedSiteSession(page, token)
-	const blocks: object[] = [{ type: 'collection', collection: 'participantCertificates' }]
+	const blocks: object[] = [
+		{ type: 'collection', collection: 'participantCertificates' },
+	]
 	if (detail) {
-		blocks.push({ type: 'detail', collection: 'participantCertificates', fields: ['title', 'walletOfferUri'] })
+		blocks.push({
+			type: 'detail',
+			collection: 'participantCertificates',
+			fields: ['title', 'walletOfferUri'],
+		})
 	}
 	await page.route('**/portal/api/contributions', (route: Route) =>
 		route.fulfill({
 			json: {
-				contributions: [{
-					app: 'learniq',
-					collections: [CERTIFICATES],
-					actions: [],
-					pages: [{ id: 'certificaten', label: 'Mijn certificaten', blocks }],
-				}],
+				contributions: [
+					{
+						app: 'learniq',
+						collections: [CERTIFICATES],
+						actions: [],
+						pages: [
+							{
+								id: 'certificaten',
+								label: 'Mijn certificaten',
+								blocks,
+							},
+						],
+					},
+				],
 			},
-		}))
-	await page.route(/\/portal\/api\/collections\/learniq\/credential(\?.*)?$/, (route: Route) =>
-		route.fulfill({ json: { objects: rows } }))
-	await page.goto(`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn/learniq/certificaten')}`)
+		}),
+	)
+	await page.route(
+		/\/portal\/api\/collections\/learniq\/credential(\?.*)?$/,
+		(route: Route) => route.fulfill({ json: { objects: rows } }),
+	)
+	await page.goto(
+		`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn/learniq/certificaten')}`,
+	)
 }
 
 /**
@@ -119,32 +155,63 @@ async function openCertificates(page: Page, request: APIRequestContext, rows: ob
  */
 async function choose(page: Page, title: string) {
 	const table = page.getByTestId('contribution-page-collection').locator('table')
-	await table.locator('tbody tr').filter({ hasText: title }).locator('td').first().click()
+	await table
+		.locator('tbody tr')
+		.filter({ hasText: title })
+		.locator('td')
+		.first()
+		.click()
 	const card = page.getByTestId('detail-card')
 	await expect(card).toContainText(title)
 	return card
 }
 
 test.describe('certificate QR codes', () => {
-	test('a wallet offer is drawn on the detail card as a code of exactly that address, with the link "Add to wallet", named for a screen reader', async ({ page, request }) => {
+	test('a wallet offer is drawn on the detail card as a code of exactly that address, with the link "Add to wallet", named for a screen reader', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-wallet-offer-is-drawn
 		// @e2e portal-contribution-contract::a-screen-reader-hears-what-the-code-opens
-		await openCertificates(page, request, [{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER }], true)
+		await openCertificates(
+			page,
+			request,
+			[{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER }],
+			true,
+		)
 		const card = await choose(page, 'BHV 2026')
 
 		const code = card.getByTestId('qr-code')
 		await expect(code).toBeVisible()
 		await expect(code.locator('path')).toHaveAttribute('d', expectedPath(OFFER))
-		await expect(card.getByRole('img', { name: /^(QR code for|QR-code voor): Add to wallet$/ })).toBeVisible()
+		await expect(
+			card.getByRole('img', {
+				name: /^(QR code for|QR-code voor): Add to wallet$/,
+			}),
+		).toBeVisible()
 		const link = card.getByTestId('qr-link')
 		await expect(link).toHaveText('Add to wallet')
 		await expect(link).toHaveAttribute('href', OFFER)
 		await expect(card.getByTestId('qr-address')).toHaveText(OFFER)
 	})
 
-	test('a script address is drawn as text: no code and no link', async ({ page, request }) => {
+	test('a script address is drawn as text: no code and no link', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-script-address-is-never-drawn
-		await openCertificates(page, request, [{ id: 'c1', title: 'Kwaadaardig', walletOfferUri: 'javascript:alert(1)' }], true)
+		await openCertificates(
+			page,
+			request,
+			[
+				{
+					id: 'c1',
+					title: 'Kwaadaardig',
+					walletOfferUri: 'javascript:alert(1)',
+				},
+			],
+			true,
+		)
 		const card = await choose(page, 'Kwaadaardig')
 
 		await expect(card.getByTestId('qr-text')).toHaveText('javascript:alert(1)')
@@ -153,24 +220,46 @@ test.describe('certificate QR codes', () => {
 		await expect(card.locator('a[href^="javascript:"]')).toHaveCount(0)
 	})
 
-	test('a site path is encoded as the full address on the site\'s own origin', async ({ page, request, baseURL }) => {
+	test("a site path is encoded as the full address on the site's own origin", async ({
+		page,
+		request,
+		baseURL,
+	}) => {
 		// @e2e portal-contribution-contract::a-path-becomes-a-full-address
-		await openCertificates(page, request, [{ id: 'c1', title: 'Zaak 123', walletOfferUri: '/zaken/123' }], true)
+		await openCertificates(
+			page,
+			request,
+			[{ id: 'c1', title: 'Zaak 123', walletOfferUri: '/zaken/123' }],
+			true,
+		)
 		const card = await choose(page, 'Zaak 123')
 
 		const full = `${new URL(baseURL as string).origin}/zaken/123`
 		await expect(card.getByTestId('qr-address')).toHaveText(full)
-		await expect(card.getByTestId('qr-code').locator('path')).toHaveAttribute('d', expectedPath(full))
+		await expect(card.getByTestId('qr-code').locator('path')).toHaveAttribute(
+			'd',
+			expectedPath(full),
+		)
 	})
 
-	test('a certificate without an offer has an empty wallet cell without a button', async ({ page, request }) => {
+	test('a certificate without an offer has an empty wallet cell without a button', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::no-offer-no-code
-		await openCertificates(page, request, [
-			{ id: 'c1', title: 'VCA 2025', walletOfferUri: '' },
-			{ id: 'c2', title: 'BHV 2026', walletOfferUri: OFFER },
-		], false)
+		await openCertificates(
+			page,
+			request,
+			[
+				{ id: 'c1', title: 'VCA 2025', walletOfferUri: '' },
+				{ id: 'c2', title: 'BHV 2026', walletOfferUri: OFFER },
+			],
+			false,
+		)
 
-		const rows = page.getByTestId('contribution-page-collection').locator('tbody tr')
+		const rows = page
+			.getByTestId('contribution-page-collection')
+			.locator('tbody tr')
 		const empty = rows.filter({ hasText: 'VCA 2025' })
 		await expect(empty).toBeVisible()
 		await expect(empty.getByTestId('qr-toggle')).toHaveCount(0)
@@ -179,18 +268,31 @@ test.describe('certificate QR codes', () => {
 		const cell = empty.locator('td').nth(1)
 		await expect(cell).toHaveText('')
 		await expect(cell.locator('button, a, svg')).toHaveCount(0)
-		await expect(rows.filter({ hasText: 'BHV 2026' }).getByTestId('qr-toggle')).toHaveCount(1)
+		await expect(
+			rows.filter({ hasText: 'BHV 2026' }).getByTestId('qr-toggle'),
+		).toHaveCount(1)
 	})
 
-	test('"Show QR code" opens one row\'s code, address and caption, then reads "Hide QR code"', async ({ page, request }) => {
+	test('"Show QR code" opens one row\'s code, address and caption, then reads "Hide QR code"', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-participant-opens-the-code-from-the-table
-		const second = 'openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F43'
-		await openCertificates(page, request, [
-			{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER },
-			{ id: 'c2', title: 'EHBO 2026', walletOfferUri: second },
-		], false)
+		const second =
+			'openid-credential-offer://?credential_offer_uri=https%3A%2F%2Fexample.org%2Foffers%2F43'
+		await openCertificates(
+			page,
+			request,
+			[
+				{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER },
+				{ id: 'c2', title: 'EHBO 2026', walletOfferUri: second },
+			],
+			false,
+		)
 
-		const rows = page.getByTestId('contribution-page-collection').locator('tbody tr')
+		const rows = page
+			.getByTestId('contribution-page-collection')
+			.locator('tbody tr')
 		const first = rows.filter({ hasText: 'BHV 2026' })
 		const other = rows.filter({ hasText: 'EHBO 2026' })
 		const toggle = first.getByTestId('qr-toggle')
@@ -209,17 +311,31 @@ test.describe('certificate QR codes', () => {
 	test.describe('in dark mode', () => {
 		test.use({ colorScheme: 'dark' })
 
-		test('the code keeps a white field and black modules, and the value leaves the page in no request', async ({ page, request }) => {
+		test('the code keeps a white field and black modules, and the value leaves the page in no request', async ({
+			page,
+			request,
+		}) => {
 			// @e2e portal-contribution-contract::dark-mode-does-not-invert-the-code
 			// @e2e portal-contribution-contract::nothing-leaves-the-page
 			const sent: string[] = []
-			page.on('request', (outgoing) => sent.push(`${outgoing.url()} ${outgoing.postData() ?? ''}`))
-			await openCertificates(page, request, [{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER }], true)
+			page.on('request', (outgoing) =>
+				sent.push(`${outgoing.url()} ${outgoing.postData() ?? ''}`),
+			)
+			await openCertificates(
+				page,
+				request,
+				[{ id: 'c1', title: 'BHV 2026', walletOfferUri: OFFER }],
+				true,
+			)
 			const card = await choose(page, 'BHV 2026')
 
 			const code = card.getByTestId('qr-code')
 			await expect(code).toBeVisible()
-			expect(await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true)
+			expect(
+				await page.evaluate(
+					() => matchMedia('(prefers-color-scheme: dark)').matches,
+				),
+			).toBe(true)
 			const paint = await code.evaluate((svg) => ({
 				field: getComputedStyle(svg.querySelector('rect') as Element).fill,
 				modules: getComputedStyle(svg.querySelector('path') as Element).fill,
@@ -231,7 +347,12 @@ test.describe('certificate QR codes', () => {
 
 			const encoded = encodeURIComponent(OFFER)
 			for (const line of sent) {
-				expect(line.includes(OFFER) || line.includes(encoded) || line.includes('offers%2F42'), line).toBe(false)
+				expect(
+					line.includes(OFFER)
+						|| line.includes(encoded)
+						|| line.includes('offers%2F42'),
+					line,
+				).toBe(false)
 			}
 		})
 	})

@@ -10,7 +10,8 @@
 export const EXPORT_LINES = {
 	asking: 'Asking for your data…',
 	sent: 'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.',
-	too_soon: 'You asked for your data less than an hour ago. The link is in your e-mail.',
+	too_soon:
+		'You asked for your data less than an hour ago. The link is in your e-mail.',
 	no_address: 'We have no e-mail address to send the link to. Add one first.',
 	failed: 'Your data could not be requested. Try again later.',
 	saving: 'Your data is being downloaded…',

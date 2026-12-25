@@ -296,7 +296,7 @@
 				:disabled="submitting"
 				data-testid="schema-form-save-draft"
 				@click="askingToSave = true">
-				{{ translate('Save and continue later') }}
+				{{ draftLabel }}
 			</button>
 			<button
 				v-if="pending !== null"
@@ -380,7 +380,7 @@ import {
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
-import { mijnTranslator } from '../mijn/rows.js'
+import { mijnTranslator } from '../mijn/translator.js'
 import {
 	collectionProviders,
 	endpointFileSlot,
@@ -393,6 +393,7 @@ import {
 	formFields,
 	invalidFieldErrors,
 	refusalKey,
+	servedOptions,
 	serverFieldErrors,
 	staticOptions,
 	translatorOr,
@@ -400,6 +401,18 @@ import {
 } from './forms.js'
 
 import '@utrecht/alert-css/dist/index.css'
+
+/**
+ * The page language, for the words of an extra option.
+ *
+ * @return {string} Such as 'nl' or 'en'.
+ */
+function pageLanguage() {
+	return (
+		(typeof document !== 'undefined' && document.documentElement?.lang)
+		|| 'nl'
+	).slice(0, 2)
+}
 
 /**
  * A manifest-driven form (the Vue port of SchemaForm.jsx, which also replaces
@@ -475,10 +488,13 @@ export default {
 	emits: ['submitted', 'cancel'],
 
 	data() {
-		const options = staticOptions(this.action)
+		const options = this.startOptions()
 		return {
 			values: withSingleOptions(this.action, this.emptyValues(), options),
 			options,
+			// nextcloud-vue's local condition check, loaded only when a field
+			// declares a `visibleWhen`; until then such a field stays hidden.
+			visibleWhenCheck: null,
 			files: {},
 			fileKey: 0,
 			errors: {},
@@ -829,6 +845,22 @@ export default {
 			return this.followUp !== null && (!this.hasSteps || this.onReview)
 		},
 
+		/**
+		 * The "save for later" button's words: the action's own `draftLabel`
+		 * (already in the reader's language), else portaliq's.
+		 *
+		 * @return {string} The words.
+		 *
+		 * @spec openspec/changes/action-draft-label/tasks.md#T2
+		 */
+		draftLabel() {
+			const own =
+				typeof this.action.draftLabel === 'string'
+					? this.action.draftLabel.trim()
+					: ''
+			return own || this.translate('Save and continue later')
+		},
+
 		submitLabel() {
 			const chosen = this.chosenTime
 			if (chosen !== '' && typeof this.action.choiceSubmitLabel === 'string') {
@@ -863,8 +895,28 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A field that takes its options from the row another field chose
+		 * follows that choice; an answer the new row does not offer is cleared.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		values: {
+			deep: true,
+			/**
+			 * Re-read the dependent fields' options after any answer changes.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+			 */
+			handler() {
+				this.followChosenRows()
+			},
+		},
+
 		'action.id': function () {
-			this.options = staticOptions(this.action)
+			this.options = this.startOptions()
 			this.values = this.startValues()
 			this.loadOptions()
 			this.prefillFromProfile()
@@ -877,6 +929,7 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 	 */
 	mounted() {
+		this.loadVisibleWhenCheck()
 		this.loadOptions()
 		// After the draft, so a saved answer is never replaced.
 		this.resumeDraft().then(() => this.prefillFromProfile())
@@ -895,6 +948,21 @@ export default {
 			return (
 				Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 			)
+		},
+
+		/**
+		 * The options a form starts with: the action's own, then those the
+		 * server filled in from a collection the subject reads.
+		 *
+		 * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		startOptions() {
+			return {
+				...staticOptions(this.action),
+				...servedOptions(this.action, { language: pageLanguage() }),
+			}
 		},
 
 		/**
@@ -997,10 +1065,77 @@ export default {
 		 */
 		isShownField(field) {
 			// A range's last day is asked in its first day's question (REQ-SDR-001).
+			// A field with a `visibleWhen` shows once the other answers meet it.
+			const config = this.configOf(field)
 			return (
-				this.configOf(field).visible !== false
+				config.visible !== false
 				&& !isRangeEnd(this.action, field)
+				&& (!config.visibleWhen
+					|| (this.visibleWhenCheck !== null
+						&& this.visibleWhenCheck(config.visibleWhen, this.values)))
 			)
+		},
+
+		/**
+		 * Give each field that `dependsOn` another the options of the chosen
+		 * row, and clear its answer when that row does not offer it.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+		 */
+		followChosenRows() {
+			const served = servedOptions(this.action, { values: this.values, language: pageLanguage() })
+			for (const [field, list] of Object.entries(served)) {
+				if (!this.configOf(field).optionsByRow) {
+					continue
+				}
+				if (JSON.stringify(this.options[field]) !== JSON.stringify(list)) {
+					this.options = { ...this.options, [field]: list }
+				}
+				const answer = this.values[field]
+				if (answer && !list.some((option) => option.value === answer)) {
+					this.values = { ...this.values, [field]: '' }
+				}
+			}
+		},
+
+		/**
+		 * Load the condition check when a field of the action declares a
+		 * `visibleWhen`, so a form without one never pulls it in.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 */
+		async loadVisibleWhenCheck() {
+			const configs = Object.values(
+				(this.action && this.action.fieldConfigs) || {},
+			)
+			if (!configs.some((config) => config && config.visibleWhen)) {
+				return
+			}
+			const { evaluateVisibleWhenLocal } =
+				await import('@conduction/nextcloud-vue/src/utils/visibleWhen.js')
+			this.visibleWhenCheck = evaluateVisibleWhenLocal
+		},
+
+		/**
+		 * The answers without those of fields a `visibleWhen` hides, so a
+		 * question the resident no longer sees is not sent.
+		 *
+		 * @return {object} The answers to send.
+		 *
+		 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+		 */
+		shownValues() {
+			const values = { ...this.values }
+			for (const field of Object.keys(values)) {
+				if (this.configOf(field).visibleWhen && !this.isShownField(field)) {
+					delete values[field]
+				}
+			}
+			return values
 		},
 
 		/**
@@ -1392,7 +1527,7 @@ export default {
 			}
 
 			this.submitting = true
-			const body = formBody(this.action, this.values, this.options)
+			const body = formBody(this.action, this.shownValues(), this.options)
 			const result = this.send
 				? await this.sendBody(body)
 				: await submitWithFiles(this.api, this.action, body, this.files)
@@ -1435,9 +1570,10 @@ export default {
 			this.reportFailed(result.id, result.failed)
 			// The submit button runs the create's follow-up on the new record;
 			// the second button left it out (create-action-follow-up).
-			const followed = followUp && this.followUp !== null && result.failed.length === 0
-				? await this.followUpOn(result.id)
-				: true
+			const followed =
+				followUp && this.followUp !== null && result.failed.length === 0
+					? await this.followUpOn(result.id)
+					: true
 			this.$emit('submitted', result.object, this.action)
 			if (!followed) {
 				return

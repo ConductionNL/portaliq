@@ -35,11 +35,6 @@ namespace OCA\Portaliq\Service\Identity;
 final class ClientLinkConfig {
 
 	/**
-	 * An app id, register, schema or field name.
-	 */
-	private const NAME = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string $app           The claim namespace.
@@ -49,6 +44,7 @@ final class ClientLinkConfig {
 	 * @param string $clientField   The contact's client field.
 	 * @param string $clientSchema  The schema of a client, or '' to leave the name out.
 	 * @param string $nameField     The client's name field.
+	 * @param string $sinceField    The client's "client since" field, or '' to leave it out.
 	 */
 	public function __construct(
 		public readonly string $app,
@@ -58,6 +54,7 @@ final class ClientLinkConfig {
 		public readonly string $clientField,
 		public readonly string $clientSchema,
 		public readonly string $nameField,
+		public readonly string $sinceField = '',
 	) {
 	}//end __construct()
 
@@ -69,44 +66,6 @@ final class ClientLinkConfig {
 	 * @return self|null
 	 */
 	public static function fromPortal(array $portal): ?self {
-		$link = ($portal['clientLink'] ?? null);
-		if (is_array($link) === false) {
-			return null;
-		}
-
-		$required = [];
-		foreach (['app', 'register', 'contactSchema', 'emailField', 'clientField'] as $key) {
-			$value = self::name(value: ($link[$key] ?? null));
-			if ($value === null) {
-				return null;
-			}
-
-			$required[$key] = $value;
-		}
-
-		return new self(
-			app: $required['app'],
-			register: $required['register'],
-			contactSchema: $required['contactSchema'],
-			emailField: $required['emailField'],
-			clientField: $required['clientField'],
-			clientSchema: (self::name(value: ($link['clientSchema'] ?? null)) ?? ''),
-			nameField: (self::name(value: ($link['nameField'] ?? null)) ?? 'name')
-		);
+		return (new ClientLinkConfigReader())->read(portal: $portal);
 	}//end fromPortal()
-
-	/**
-	 * A well-formed name, or null.
-	 *
-	 * @param mixed $value The declared value.
-	 *
-	 * @return string|null
-	 */
-	private static function name(mixed $value): ?string {
-		if (is_string($value) === false || preg_match(self::NAME, $value) !== 1) {
-			return null;
-		}
-
-		return $value;
-	}//end name()
 }//end class

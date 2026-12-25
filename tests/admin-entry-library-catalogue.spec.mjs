@@ -3,7 +3,8 @@
 //
 // Every webpack entry that renders library components registers the library
 // catalogue itself. The admin page (src/settings.js) is its own entry:
-// without the call the admin shell chrome reads in English.
+// without the call the admin shell chrome reads in English. It passes the
+// app id and mounts after a returned promise (nextcloud-vue#3647).
 //
 // Usage:
 //   node --test tests/admin-entry-library-catalogue.spec.mjs
@@ -22,6 +23,11 @@ for (const entry of ['main.js', 'settings.js']) {
 			source,
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		assert.match(source, /^\s*registerTranslations\(\)/m)
+		assert.match(
+			source,
+			/^\s*(?:\w+ = |const \w+ = )?registerTranslations\(\{ appId: 'portaliq' \}\)/m,
+		)
+		// The page mounts once a returned promise settles: t() is not reactive.
+		assert.match(source, /whenLibraryTranslated\(libraryTranslationsReady,/)
 	})
 }

@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/portaliq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/portaliq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/portaliq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/portaliq/actions/workflows/code-quality.yml"><img src="https://github.com/ConductionNL/portaliq/actions/workflows/code-quality.yml/badge.svg" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/portaliq/actions/workflows/ci.yml"><img src="https://github.com/ConductionNL/portaliq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 ---
@@ -662,8 +662,10 @@ npm run build            # Production build
 npm run check:manifest   # Validate src/manifest.json against the nc-vue manifest schema
 npm run check:register   # Validate lib/Settings/*_register.json (schema shape, slugs, lifecycle requires → PHP class exists)
 npm run check:json-strict # Strict JSON parse of the config files — fails on duplicate keys (the silent-data-loss class of bug a bad git merge produces)
-npm run check:specs      # All three of the above — run this before committing any register/manifest change
+npm run check:specs      # Every check:* script (minus scripts/spec-checks-exclude.txt) — run this before committing any register/manifest change
 ```
+
+> **Adding a check:** add only its own `check:<name>` script to `package.json`. `check:specs` runs `scripts/run-spec-checks.mjs`, which picks up every `check:*` script by itself, sorted by name, and stops at the first failure. Never edit the `check:specs` line. It used to be one long `&&` list that every PR appended to, so every merge made every other open PR conflict on it. To keep a check out of `check:specs` (because CI runs it as its own job, say), list it in `scripts/spec-checks-exclude.txt` with the reason. A test that proves its check runs with the specs asserts `specChecks(ROOT).includes('check:<name>')` (exported by `scripts/run-spec-checks.mjs`), not a match on the `check:specs` string.
 
 > **Why `check:specs`?** `git` merges JSON files line-by-line — two branches that both add an object at the same key but at different file positions produce **no textual conflict**, just a document with a duplicate key, and `json_decode()` keeps the *last* one (so the earlier, fuller definition is silently dropped). `check:json-strict` fails CI on that. `check:register` also catches a lifecycle `requires:` pointing at a PHP class that doesn't exist, and `appendOnly` nested in `x-openregister` (which OpenRegister silently ignores). The `Spec Validation` GitHub workflow runs `check:specs` on every push/PR; add it to your branch-protection ruleset's required checks to make it block merges.
 

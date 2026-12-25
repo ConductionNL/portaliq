@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * kvk/PtMessages): the tabs and their counts, which message opens, the counts
  * in the line under the heading, the text as paragraphs.
  */
+
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -107,7 +108,7 @@ test('a message read and then marked unread again is new on the tabs again (inbo
 
 test('the split inbox offers mark unread only when the portal opts in, and readOnOpen watches the open id', () => {
 	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
-	assert.match(vue, /v-if="splitConfig\.markUnread === true && chosen\.read === true"/)
+	assert.match(vue, /v-if="\s*splitConfig\.markUnread\s*===\s*true\s*&&\s*chosen\.read\s*===\s*true\s*"/)
 	assert.match(vue, /readOnOpenId\(\) \{\s*return this\.splitConfig\?\.readOnOpen === true \? this\.openId : ''/)
 	assert.match(vue, /readOnOpenId\(id\) \{\s*if \(id !== '' && this\.chosen\?\.read !== true\)/)
 })
@@ -140,8 +141,8 @@ test('a message lists its own facts after the sender and attachment rows (inbox-
 test('the file mark, download icons, download at the end and compact file buttons are opt-in (inbox-message-details)', () => {
 	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
 	assert.match(vue, /v-if="splitConfig\.fileIconPath"/)
-	assert.match(vue, /v-if="splitConfig\.downloadAtEnd === true && attachments\(chosen\)\.length > 0"/)
-	assert.match(vue, /'pq-inbox-split__file-actions--compact': splitConfig\.compactFileButtons === true/)
+	assert.match(vue, /v-if="\s*splitConfig\.downloadAtEnd\s*===\s*true\s*&&\s*attachments\(\s*chosen,?\s*\)\.length\s*>\s*0\s*"/)
+	assert.match(vue, /'pq-inbox-split__file-actions--compact':\s*splitConfig\.compactFileButtons\s*===\s*true/)
 	assert.equal((vue.match(/v-if="splitConfig\.downloadIconPath"/g) || []).length, 2)
 	const settings = readFileSync(new URL('../src/site/components/inbox/NotificationSettings.vue', import.meta.url), 'utf8')
 	assert.match(settings, /v-if="iconPath"/)
@@ -201,4 +202,26 @@ test('a message the split inbox reads by itself stays open, so the next unread o
 		{ id: 'b', read: false },
 	]
 	assert.equal(openBeside(inbox, 'a').id, 'a')
+})
+
+test('mijn-conduction words the line under its Berichten heading as board conduction/PtMessages does, in nl and en', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const split = site.portal.inboxSplit
+	assert.equal(
+		split.intro,
+		'Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.',
+	)
+	assert.equal(
+		split.intros.en,
+		'Conversations with your team at Conduction. Tickets have their own conversation.',
+	)
+	// The board's segmented control holds Alles and Ongelezen only.
+	assert.deepEqual(split.tabs, ['all', 'unread'])
+	// No count placeholder is left unfilled.
+	assert.doesNotMatch(withCounts(split.intro, { count: 3, unread: 2 }), /[{}]/)
 })

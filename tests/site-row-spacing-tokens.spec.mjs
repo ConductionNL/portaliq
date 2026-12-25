@@ -18,9 +18,11 @@ const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf
  * @return {string} The rule's body.
  */
 function rule(selector) {
-	const at = css.indexOf(selector + ' {')
+	// Prettier wraps long selectors and values over lines; compare on single spaces.
+	const flat = css.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')
+	const at = flat.indexOf(selector + ' {')
 	assert.ok(at > 0, selector)
-	return css.slice(at, css.indexOf('}', at))
+	return flat.slice(at, flat.indexOf('}', at))
 }
 
 test('rows of widgets keep 24px between them unless the set names a row gap', () => {

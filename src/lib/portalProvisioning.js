@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -125,6 +125,7 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
 		 *
 		 * @param {object} fields The dialog's fields.
 		 * @return {Promise<{ok: boolean, message: string, dns?: {name: string, value: string}}>}
+		 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
 		 */
 		async provision(fields) {
 			const body = provisionBody(fields)
@@ -137,42 +138,48 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
 					generateUrl('/apps/portaliq/api/portals/provision'),
 					body,
 				)
-				const dns = response?.data?.dns
 				return {
 					ok: true,
 					message: translate(
 						'The draft portal {title} is created. It is not published.',
 						{ title: body.title },
 					),
-					dns:
-						dns && typeof dns === 'object'
-							? {
-									name: String(dns.name ?? ''),
-									value: String(dns.value ?? ''),
-								}
-							: undefined,
+					dns: dnsOf(response?.data?.dns),
 				}
 			} catch (error) {
-				const status = error?.response?.status ?? 0
-				if (status === 403) {
-					return {
-						ok: false,
-						message: translate(
-							'Only an instance administrator can add a portal.',
-						),
-					}
-				}
-				const code = String(error?.response?.data?.error || '')
-				return {
-					ok: false,
-					message: translate(
-						REFUSALS[code]
-							|| 'The portal could not be written. Nothing else was created.',
-					),
-				}
+				return { ok: false, message: translate(refusalOf(error)) }
 			}
 		},
 	}
+}
+
+/**
+ * The DNS record a provisioned portal asks for, or undefined without one.
+ *
+ * @param {*} dns The `dns` of the answer.
+ * @return {{name: string, value: string}|undefined} The record.
+ */
+function dnsOf(dns) {
+	return dns && typeof dns === 'object'
+		? { name: String(dns.name ?? ''), value: String(dns.value ?? '') }
+		: undefined
+}
+
+/**
+ * The sentence (untranslated) that says why provisioning failed.
+ *
+ * @param {object} error The request error.
+ * @return {string} The sentence.
+ */
+function refusalOf(error) {
+	if ((error?.response?.status ?? 0) === 403) {
+		return 'Only an instance administrator can add a portal.'
+	}
+	const code = String(error?.response?.data?.error || '')
+	return (
+		REFUSALS[code]
+		|| 'The portal could not be written. Nothing else was created.'
+	)
 }
 
 /**

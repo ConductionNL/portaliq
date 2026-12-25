@@ -278,7 +278,7 @@ test('the menu shows signed in on a /mijn page only; a public page and a signed-
 	const app = read('src', 'site', 'App.vue')
 	// The menu module loads once a resident is signed in (public-bundle-budget).
 	assert.match(app, /if \(!lib \|\| !lib\.showsResidentMenu\(this\.session, this\.route, this\.nav\)\)/)
-	assert.match(app, /import\(\/\* webpackChunkName: "resident-menu" \*\/ '\.\/lib\/residentMenu\.js'\)/)
+	assert.match(app, /import\(\s*\/\*\s*webpackChunkName:\s*"resident-menu\s*"\s*\*\/\s*'\.\/lib\/residentMenu\.js',?\s*\)/)
 	assert.doesNotMatch(app, /from '\.\/lib\/residentMenu\.js'/, 'the menu stays out of the site entry')
 })
 
@@ -395,7 +395,8 @@ test('on a case opened from "Mijn zaken" the menu marks "Mijn zaken"; a route of
 test('the signed-in area hands the menu the item a deeper page belongs to', () => {
 	const area = read('src', 'site', 'components', 'AccountArea.vue')
 	assert.match(area, /:currentRoute="menuRoute"/)
-	assert.match(area, /menuCurrentRoute\(this\.currentRoute, \{\s*groups: this\.menuGroups,\s*nav: this\.nav,\s*contributions: this\.contributions,?\s*\}\)/)
+	// A tab of a page head's row hands the menu the row's own item first (page-head-tabs).
+	assert.match(area, /menuCurrentRoute\(\s*tabRowMenuRoute\(this\.currentRoute, this\.portal\?\.pageHeads\),\s*\{\s*groups: this\.menuGroups,\s*nav: this\.nav,\s*contributions: this\.contributions,?\s*\},?\s*\)/)
 })
 
 test('on the board look the menu links are square, as the boards draw them', () => {

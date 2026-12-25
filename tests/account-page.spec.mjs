@@ -219,7 +219,7 @@ test('site: the shell offers "My account", consumes the link and shows the promp
 	assert.match(app, /this\.confirmMessage = await confirmEmailFromLink\(/)
 	assert.match(
 		app,
-		/this\.contactPrompt = await contactPromptWanted\(this\.session\)/,
+		/contactPromptWanted\(this\.session\),[\s\S]*?this\.contactPrompt = contactPrompt/,
 	)
 	// On a `/mijn` page the prompt stands in the signed-in area's content
 	// column, above the page heading; it used to sit above `main`, over the
@@ -238,8 +238,37 @@ test('site: the shell offers "My account", consumes the link and shows the promp
 	)
 	assert.match(
 		area,
-		/<div class="pq-account__content">[\s\S]*?<slot name="prompt" \/>[\s\S]*?<h1/,
+		/<div class="pq-account__content">[\s\S]*?<slot v-if="!promptInHome" name="prompt" \/>[\s\S]*?<h1/,
 	)
+})
+
+test('site: on the overview the e-mail prompt stands under the greeting band, not above it', () => {
+	// Board conduction/PtHome draws nothing above the band: the overview
+	// (MijnHome) takes AccountArea's prompt and opens its main column with it.
+	const area = readFileSync(
+		join(ROOT, 'src', 'site', 'components', 'AccountArea.vue'),
+		'utf8',
+	)
+	assert.match(
+		area,
+		/:is="homeComponent"[\s\S]*?<template #prompt>\s*<slot name="prompt" \/>\s*<\/template>\s*<\/component>/,
+	)
+	assert.match(
+		area,
+		/promptInHome\(\) \{\s*return this\.isHome && this\.homeComponent !== PlaceholderPage/,
+	)
+	const home = readFileSync(
+		join(ROOT, 'src', 'site', 'components', 'mijn', 'MijnHome.vue'),
+		'utf8',
+	)
+	// In the declared overview: first in the main column (after the top row
+	// with the band and figures), or first in a single flow.
+	assert.match(
+		home,
+		/<slot\s+v-if="column\.key === 'main' \|\| column\.key === 'flow-items'"\s+name="prompt" \/>\s*<template v-for="item in column\.items"/,
+	)
+	// Without a declared overview it stays above the heading.
+	assert.match(home, /<template v-else>[\s\S]*?<slot name="prompt" \/>\s*<h1/)
 })
 
 // The Vue port on the site (site-reaches-portal-parity T18, REQ-SRP-037).

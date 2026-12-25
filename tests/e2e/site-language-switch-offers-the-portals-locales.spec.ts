@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -133,14 +133,31 @@ function pageRecord(
 test.beforeAll(async () => {
 	const api = await adminApi()
 	const records = [
-		pageRecord(ROUTE, 'nl', TITLES.nl.first, `Lees verder bij [de vergunning](${NEXT}).`),
-		pageRecord(ROUTE, 'en', TITLES.en.first, `Read on at [the permit](${NEXT}).`),
-		pageRecord(NEXT, 'nl', TITLES.nl.next, 'Een vergunning vraagt u online aan.'),
+		pageRecord(
+			ROUTE,
+			'nl',
+			TITLES.nl.first,
+			`Lees verder bij [de vergunning](${NEXT}).`,
+		),
+		pageRecord(
+			ROUTE,
+			'en',
+			TITLES.en.first,
+			`Read on at [the permit](${NEXT}).`,
+		),
+		pageRecord(
+			NEXT,
+			'nl',
+			TITLES.nl.next,
+			'Een vergunning vraagt u online aan.',
+		),
 		pageRecord(NEXT, 'en', TITLES.en.next, 'You apply for a permit online.'),
 	]
 	for (const record of records) {
 		const created = await api.post(OBJECTS, { data: record })
-		expect(created.ok(), `creating a page failed: ${created.status()}`).toBe(true)
+		expect(created.ok(), `creating a page failed: ${created.status()}`).toBe(
+			true,
+		)
 		const row = await created.json()
 		const id = row['@self']?.id ?? row.id
 		expect(id, 'a created page must report an id').toBeTruthy()
@@ -183,7 +200,7 @@ async function visitor(
 	return page
 }
 
-test('a portal with nl and en draws both, marks the one in effect and drops the placement\'s Deutsch', async ({
+test("a portal with nl and en draws both, marks the one in effect and drops the placement's Deutsch", async ({
 	browser,
 }) => {
 	// @e2e portaliq-cms::a-portal-with-two-locales-shows-the-switch
@@ -201,8 +218,14 @@ test('a portal with nl and en draws both, marks the one in effect and drops the 
 	await expect(nav).not.toContainText('Deutsch')
 
 	// Dutch is in effect, so Dutch is current and English is not.
-	await expect(page.getByTestId('nl-language-nav-nl')).toHaveAttribute('aria-current', 'true')
-	await expect(page.getByTestId('nl-language-nav-en')).not.toHaveAttribute('aria-current', /.*/)
+	await expect(page.getByTestId('nl-language-nav-nl')).toHaveAttribute(
+		'aria-current',
+		'true',
+	)
+	await expect(page.getByTestId('nl-language-nav-en')).not.toHaveAttribute(
+		'aria-current',
+		/.*/,
+	)
 
 	await page.context().close()
 })
@@ -232,14 +255,22 @@ test('with lang=en every content read carries locale=en and a link keeps lang=en
 
 	await page.goto(`${SITE}?portal=${SITE_PORTAL}&route=${ROUTE}&lang=en`)
 	await expect(page.getByTestId('page-title')).toHaveText(TITLES.en.first)
-	await expect(page.getByTestId('nl-language-nav-en')).toHaveAttribute('aria-current', 'true')
+	await expect(page.getByTestId('nl-language-nav-en')).toHaveAttribute(
+		'aria-current',
+		'true',
+	)
 
 	// The portal, its menus, its glossary and the page: each one asked in English.
 	for (const kind of ['site', 'menus', 'glossary', 'page']) {
-		const of = reads.filter((r) => new URL(r.url()).pathname.endsWith(`/api/content/${kind}`))
+		const of = reads.filter((r) =>
+			new URL(r.url()).pathname.endsWith(`/api/content/${kind}`),
+		)
 		expect(of.length, `the ${kind} read must happen`).toBeGreaterThan(0)
 		for (const r of of) {
-			expect(new URL(r.url()).searchParams.get('locale'), `${kind}: ${r.url()}`).toBe('en')
+			expect(
+				new URL(r.url()).searchParams.get('locale'),
+				`${kind}: ${r.url()}`,
+			).toBe('en')
 		}
 	}
 

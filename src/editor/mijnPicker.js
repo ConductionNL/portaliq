@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -68,6 +68,37 @@ function isPlaced(placements, block) {
 }
 
 /**
+ * @param {object} widget A hidden block's widget.
+ * @return {number} The height its type declares by default, 4 without one.
+ */
+function hiddenHeight(widget) {
+	const size = mijnWidgetEntry(widget.props?.block?.type)?.defaultSize
+	return size?.gridHeight || 4
+}
+
+/**
+ * One picker card for a block widget.
+ *
+ * @param {object} widget The block widget.
+ * @param {{number: number, section: string, size: object, title: string, line: string}} card The card's place, size and words.
+ * @return {object} The card.
+ */
+function blockCard(widget, { number, section, size, title, line }) {
+	return {
+		type: `${widget.widgetKey}~${number}`,
+		widgetKey: widget.widgetKey,
+		props: structuredClone(widget.props),
+		title,
+		line,
+		kind: 'mijn',
+		size,
+		miniature: widget.widgetKey,
+		section,
+		testid: `mijn-block-card-${number}`,
+	}
+}
+
+/**
  * The picker's cards for the page's unplaced and hidden blocks.
  *
  * @param {object} options The page.
@@ -84,25 +115,21 @@ export function mijnBlockCards({ first, placements, titleOf, hiddenLine }) {
 		if (!block || isPlaced(placements, block)) {
 			return
 		}
-		cards.push({
-			type: `${widget.widgetKey}~${cards.length + 1}`,
-			widgetKey: widget.widgetKey,
-			props: structuredClone(widget.props),
-			title: titleOf(block),
-			line: section === HIDDEN_SECTION ? hiddenLine : '',
-			kind: 'mijn',
-			size,
-			miniature: widget.widgetKey,
-			section,
-			testid: `mijn-block-card-${cards.length + 1}`,
-		})
+		cards.push(
+			blockCard(widget, {
+				number: cards.length + 1,
+				section,
+				size,
+				title: titleOf(block),
+				line: section === HIDDEN_SECTION ? hiddenLine : '',
+			}),
+		)
 	}
 	for (const widget of first?.body?.widgets || []) {
 		add(widget, BLOCKS_SECTION, { w: widget.gridWidth, h: widget.gridHeight })
 	}
 	for (const widget of first?.hidden || []) {
-		const size = mijnWidgetEntry(widget.props?.block?.type)?.defaultSize
-		add(widget, HIDDEN_SECTION, { w: 12, h: size?.gridHeight || 4 })
+		add(widget, HIDDEN_SECTION, { w: 12, h: hiddenHeight(widget) })
 	}
 	return cards
 }

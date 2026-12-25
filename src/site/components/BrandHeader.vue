@@ -34,7 +34,9 @@
 					<strong
 						v-if="utilityLabelText"
 						class="pq-site__utility-label"
-						data-testid="site-header-utility-label">{{ utilityLabelText }}</strong>
+						data-testid="site-header-utility-label"
+						>{{ utilityLabelText }}</strong
+					>
 					{{ utilityText }}
 				</p>
 				<div v-if="designed && !emblem" class="pq-site__utility-tools">
@@ -44,8 +46,15 @@
 						data-testid="site-signin-failed">
 						{{ signinFailedMessage }}
 					</p>
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:otherOnly="otherLanguagesOnly"
@@ -65,12 +74,26 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountEntryFirst="headerTools.accountEntryFirst === true"
+						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
+						:organisations="switchOrganisations"
+						:organisationLabel="organisationLabel"
+						:menuItems="headerTools.menuItems || []"
+						:signIn="headerTools.signIn || ''"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
@@ -95,18 +118,31 @@
 					:href="homeHref"
 					data-testid="site-header-emblem-home"
 					@click.prevent="$emit('navigate', homeRoute)">
-					<span class="pq-site__emblem-band pq-site__emblem-band--small" aria-hidden="true">
+					<span
+						class="pq-site__emblem-band pq-site__emblem-band--small"
+						aria-hidden="true">
 						<span class="con-logo-container header" />
 					</span>
 					<!-- With a subtitle the masthead name stands over it on two
 					     lines, "MijnOverheid" over "voorbeeld" (board rijkshuisstijl/PtHeader). -->
 					<span v-if="subtitleText" class="pq-site__emblem-stack">
-						<span class="pq-site__emblem-name" data-testid="site-title">{{ mastheadText }}</span>
-						<span class="pq-site__emblem-subtitle" data-testid="site-header-subtitle">{{
-							subtitleText
-						}}</span>
+						<span
+							class="pq-site__emblem-name"
+							data-testid="site-title"
+							>{{ mastheadText }}</span
+						>
+						<span
+							class="pq-site__emblem-subtitle"
+							data-testid="site-header-subtitle"
+							>{{ subtitleText }}</span
+						>
 					</span>
-					<span v-else class="pq-site__emblem-name" data-testid="site-title">{{ title || '…' }}</span>
+					<span
+						v-else
+						class="pq-site__emblem-name"
+						data-testid="site-title"
+						>{{ title || '…' }}</span
+					>
 				</a>
 			</div>
 			<div class="pq-site__emblem-middle">
@@ -118,7 +154,9 @@
 					data-testid="site-header-emblem-home"
 					@click.prevent="$emit('navigate', homeRoute)">
 					<span class="con-logo-container header" aria-hidden="true" />
-					<span class="sr-only" data-testid="site-title">{{ title || '…' }}</span>
+					<span class="sr-only" data-testid="site-title">{{
+						title || '…'
+					}}</span>
 				</a>
 			</div>
 			<div class="pq-site__emblem-end">
@@ -140,8 +178,12 @@
 				</p>
 				<template v-if="session">
 					<slot name="account" />
-					<span class="pq-site__emblem-person" data-testid="site-auth-subject">
-						<span class="pq-site__emblem-initials" aria-hidden="true">{{ initials }}</span>
+					<span
+						class="pq-site__emblem-person"
+						data-testid="site-auth-subject">
+						<span class="pq-site__emblem-initials" aria-hidden="true">{{
+							initials
+						}}</span>
 						<NoTranslate :value="personName" />
 					</span>
 					<button
@@ -164,19 +206,35 @@
 					<!-- A product lockup (board kvk/PtHeader): a thin rule between
 					     the logo and the portal's name, the name set as a label. -->
 					<span
-						v-if="lockup"
+						v-if="lockup && !lockupWithoutRule"
 						class="pq-site__lockup-rule"
 						aria-hidden="true"
 						data-testid="site-header-lockup-rule" />
 					<!-- With a subtitle the name stands over it, such as the
 					     ministry under the portal's name (board frankendesk/PtHeader). -->
-					<span v-if="subtitleText" class="pq-site__title-stack">
+					<!-- A small label over the name, such as the organisation over
+					     "Mijn Conduction" (board conduction/PtHeader). -->
+					<span
+						v-if="subtitleText || eyebrowText"
+						class="pq-site__title-stack"
+						:class="{
+							'pq-site__title-stack--eyebrow': Boolean(eyebrowText),
+						}">
+						<span
+							v-if="eyebrowText"
+							class="pq-site__eyebrow"
+							data-testid="site-header-eyebrow"
+							>{{ eyebrowText }}</span
+						>
 						<span class="logo-text" data-testid="site-title">
-							{{ title || '…' }}
+							{{ mastheadText }}
 						</span>
-						<span class="pq-site__subtitle" data-testid="site-header-subtitle">{{
-							subtitleText
-						}}</span>
+						<span
+							v-if="subtitleText"
+							class="pq-site__subtitle"
+							data-testid="site-header-subtitle"
+							>{{ subtitleText }}</span
+						>
 					</span>
 					<span
 						v-else
@@ -212,19 +270,34 @@
 				     one way to the own area, the person chip, loaded on demand. -->
 				<!-- The block's one action, outlined, at the end of the masthead
 				     (header-utility-bar), such as a company's "Offerte aanvragen". -->
+				<!-- An action to another site (`href`) is a plain link; one in
+				     the site navigates in place. `appearance: primary` fills it
+				     (board commonground/PtHeader: "Omgeving aanvragen"). -->
 				<a
 					v-if="actionLink"
-					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-site__header-action"
+					class="utrecht-button-link utrecht-button-link--html-a pq-site__header-action"
+					:class="
+						actionLink.primary
+							? 'utrecht-button-link--primary-action'
+							: 'utrecht-button-link--secondary-action'
+					"
 					:href="actionLink.href"
 					data-testid="site-header-action"
-					@click.prevent="$emit('navigate', actionLink.route)">
+					@click="onAction">
 					{{ actionLink.label }}
 				</a>
 				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
+					<!-- The signed-in organisation, left of the languages (board
+					     commonground/PtHeader). -->
+					<OrganisationChip
+						v-if="session && headerTools.organisation"
+						:organisation="headerTools.organisation"
+						:hrefFor="hrefFor"
+						@navigate="$emit('navigate', $event)" />
 					<NlLanguageNav
-						v-if="languageEntries.length > 1"
+						v-if="headerShowsLanguages"
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:current="languages.current || ''"
@@ -248,16 +321,33 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountEntryFirst="headerTools.accountEntryFirst === true"
+						:languageLinks="menuLanguageLinks"
+						:languageMenu="languageMenuEntries"
+						:languageCurrent="languages.current || ''"
+						:languageLabel="languageLabel"
+						:organisations="switchOrganisations"
+						:organisationLabel="organisationLabel"
+						:menuItems="headerTools.menuItems || []"
+						:signIn="headerTools.signIn || ''"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
 						@search="$emit('search', $event)"
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
+						@chooseOrganisation="$emit('chooseOrganisation', $event)"
 						@toggleMenu="menuOpen = !menuOpen" />
 				</template>
 				<div
-					v-else-if="!designed && (session || signInRoutes.length || signinFailedMessage)"
+					v-else-if="
+						!designed
+						&& (session || signInRoutes.length || signinFailedMessage)
+					"
 					class="ac-navigation pq-site__auth"
 					data-testid="site-auth">
 					<template v-if="session">
@@ -310,7 +400,7 @@
 								v-for="entry in signInRoutes"
 								:key="entry.key || entry.mode">
 								<a
-									:href="entry.href"
+									:href="entryHref(entry)"
 									:data-mode="entry.mode"
 									data-testid="site-signin">
 									{{ entry.label }}
@@ -388,6 +478,8 @@ import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
 import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
+import { wayLinkHref } from '../lib/wayLink.js'
+import { brandActionLink } from './chrome/brandAction.js'
 
 // The action's button-link classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -415,6 +507,10 @@ export default {
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).
 		HeaderTools: defineAsyncComponent(() => import('./chrome/HeaderTools.vue')),
+		// Only a portal that names headerTools.organisation draws it.
+		OrganisationChip: defineAsyncComponent(
+			() => import('./chrome/OrganisationChip.vue'),
+		),
 	},
 
 	props: {
@@ -450,6 +546,14 @@ export default {
 		registerLabel: { type: String, default: 'Registreren' },
 		/** The sign-out control's label. */
 		signOutLabel: { type: String, default: 'Uitloggen' },
+		/** `{accountMenu, actions}` from headerToolsOf(): the bell, help and account menu. */
+		headerTools: {
+			type: Object,
+			default: () => ({ accountMenu: false, actions: [] }),
+		},
+
+		/** The account menu button's accessible name; {name} is the person. */
+		accountMenuLabel: { type: String, default: 'Menu van {name}' },
 		/** The account navigation's accessible name. */
 		userMenuLabel: { type: String, default: 'Gebruikersmenu' },
 		/** The breadcrumb landmark's accessible name. */
@@ -470,14 +574,21 @@ export default {
 		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
 		/** The language switch's accessible name. */
 		languageLabel: { type: String, default: 'Taal' },
+		/** The person's organisations (`{clientId, organisationName, active}`) for the account menu's switch; fewer than two draws none. */
+		organisations: { type: Array, default: () => [] },
+		/** The organisation switch's accessible name. */
+		organisationLabel: { type: String, default: 'Organisatie' },
 		/**
 		 * The utility bar's line, as text or per language (`{nl, en}`); empty
 		 * draws no utility bar (header-utility-bar).
 		 */
 		utilityLine: { type: [String, Object], default: '' },
 		/**
-		 * The masthead's one outlined action: `{label, route}`, the label as
-		 * text or per language; without both, none (header-utility-bar).
+		 * The masthead's one action: `{label, route}` in this site or
+		 * `{label, href}` to another site over https, the label as text or per
+		 * language, `appearance: 'primary'` to fill it, `signedOutOnly` to draw
+		 * it for visitors only; without a label and a place, none
+		 * (header-utility-bar).
 		 */
 		action: { type: Object, default: null },
 		/**
@@ -496,7 +607,9 @@ export default {
 		 * from the portal's name, as text or per language ({nl, en}): the
 		 * wordmark "MijnOverheid" over "voorbeeld" for the portal
 		 * "MijnOverheid (voorbeeld)". Empty shows the portal's name. Board
-		 * rijkshuisstijl/PtHeader.
+		 * rijkshuisstijl/PtHeader. The lockup's name over its subtitle uses
+		 * it too: "commonground.nu" over "DAWO, zelf gehost" for the portal
+		 * "Mijn commonground.nu" (board commonground/PtHeader).
 		 */
 		mastheadName: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
@@ -514,6 +627,14 @@ export default {
 		stripePlacement: { type: String, default: '' },
 		/** The logo, a thin rule and the portal's name as a label (board kvk/PtHeader). */
 		lockup: { type: Boolean, default: false },
+		/** The lockup without its rule: the name right beside the logo (board conduction/PtHeader). */
+		lockupWithoutRule: { type: Boolean, default: false },
+		/**
+		 * A small label over the portal's name, per language ({nl, en}) or one
+		 * text, such as the organisation over "Mijn Conduction" (board
+		 * conduction/PtHeader). None with a wordmark logo (logoOnly).
+		 */
+		eyebrow: { type: [String, Object], default: '' },
 		/** The utility bar names only the languages the page is not in ("English" on a Dutch page). */
 		otherLanguagesOnly: { type: Boolean, default: false },
 		/** A small globe before each language in the utility bar (board kvk/PtHeader). */
@@ -522,7 +643,7 @@ export default {
 		hrefFor: { type: Function, default: (route) => route },
 	},
 
-	emits: ['navigate', 'signout', 'search'],
+	emits: ['navigate', 'signout', 'search', 'chooseOrganisation'],
 
 	data() {
 		return { menuOpen: false }
@@ -572,7 +693,9 @@ export default {
 		 * @return {string} The route.
 		 */
 		homeRoute() {
-			return this.session && this.accountLink?.route ? this.accountLink.route : '/'
+			return this.session && this.accountLink?.route
+				? this.accountLink.route
+				: '/'
 		},
 
 		/**
@@ -597,7 +720,10 @@ export default {
 				.toLowerCase()
 				.split(/[-_]/)[0]
 			return this.languageEntries.filter(
-				(entry) => String(entry.locale || '').toLowerCase().split(/[-_]/)[0] !== current,
+				(entry) =>
+					String(entry.locale || '')
+						.toLowerCase()
+						.split(/[-_]/)[0] !== current,
 			)
 		},
 
@@ -607,7 +733,9 @@ export default {
 		 * @return {string}
 		 */
 		personName() {
-			return String(this.session?.displayName || this.session?.name || '').trim()
+			return String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
 		},
 
 		/**
@@ -661,13 +789,82 @@ export default {
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
+		/**
+		 * Whether the account menu lists the other languages instead of the
+		 * header (headerTools.languagesInMenu, board conduction/PtHeader: no
+		 * language switch beside the bell). Only for a signed-in person with the
+		 * account menu; signed out the header keeps the switch.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		languagesInMenu() {
+			return Boolean(
+				this.session
+				&& this.headerTools.accountMenu
+				&& this.headerTools.languagesInMenu === true,
+			)
+		},
+
+		/**
+		 * Whether the header draws the language switch: two or more languages,
+		 * unless the account menu or the globe button beside the bell lists them.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		headerShowsLanguages() {
+			return (
+				this.languageEntries.length > 1
+				&& !this.languagesInMenu
+				&& this.headerTools.languageMenu !== true
+			)
+		},
+
+		/**
+		 * The person's organisations for the account menu's switch, when the
+		 * portal asks for it (headerTools.organisationSwitch); none otherwise.
+		 *
+		 * @return {Array<object>} `{clientId, organisationName, active}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-person-at-several-clients-switches-the-organisation-from-the-account-menu
+		 */
+		switchOrganisations() {
+			return this.headerTools.organisationSwitch === true
+				? this.organisations
+				: []
+		},
+
+		/**
+		 * The portal's languages for the globe button beside the bell, when
+		 * the portal asks for it (headerTools.languageMenu, board
+		 * conduction/PtChrome); none otherwise.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-offer-its-languages-as-one-button-beside-the-bell
+		 */
+		languageMenuEntries() {
+			return this.headerTools.languageMenu === true ? this.languageEntries : []
+		},
+
+		/**
+		 * The other languages as account menu links, when the menu lists them.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-list-its-languages-in-the-account-menu
+		 */
+		menuLanguageLinks() {
+			return this.languagesInMenu ? this.otherLanguages : []
+		},
+
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {
 				return this.languageEntries
 			}
 			return this.languageEntries.map((entry) => ({
 				...entry,
-				label: String(entry.locale || '').split(/[-_]/)[0].toUpperCase(),
+				label: String(entry.locale || '')
+					.split(/[-_]/)[0]
+					.toUpperCase(),
 				name: entry.label,
 			}))
 		},
@@ -700,7 +897,20 @@ export default {
 		},
 
 		/**
-		 * The emblem masthead's name in the page's language: the authored
+		 * The label over the portal's name in the current language, none with
+		 * a wordmark logo.
+		 *
+		 * @return {string}
+		 */
+		eyebrowText() {
+			return this.logoOnly
+				? ''
+				: inLanguage(this.eyebrow, this.languages?.current)
+		},
+
+		/**
+		 * The masthead's name in the page's language (emblem, or a name over
+		 * a subtitle or eyebrow): the authored
 		 * `mastheadName`, else the portal's name.
 		 *
 		 * @return {string}
@@ -708,7 +918,11 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-hang-its-logo-on-a-band-in-the-primary-colour
 		 */
 		mastheadText() {
-			return inLanguage(this.mastheadName, this.languages?.current) || this.title || '…'
+			return (
+				inLanguage(this.mastheadName, this.languages?.current)
+				|| this.title
+				|| '…'
+			)
 		},
 
 		/**
@@ -732,7 +946,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
 		 */
 		utilityBar() {
-			return this.utilityText !== '' || (this.utilityTools && this.designed && !this.emblem)
+			return (
+				this.utilityText !== ''
+				|| (this.utilityTools && this.designed && !this.emblem)
+			)
 		},
 
 		/**
@@ -744,12 +961,41 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		actionLink() {
-			const route = typeof this.action?.route === 'string' ? this.action.route.trim() : ''
-			const label = inLanguage(this.action?.label, this.languages?.current)
-			if (!route.startsWith('/') || route.startsWith('//') || label === '') {
-				return null
+			return brandActionLink(this.action, {
+				locale: this.languages?.current,
+				session: this.session,
+				hrefFor: (route) => this.hrefFor(route),
+			})
+		},
+	},
+
+	methods: {
+		/**
+		 * A way in's link: a way whose fields sit in the portal's sign-in
+		 * page leads to that page, never to the platform's staff login.
+		 *
+		 * @param {object} entry The way in.
+		 * @return {string} The address.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+		 */
+		entryHref(entry) {
+			return wayLinkHref(entry, this.accountHref)
+		},
+
+		/**
+		 * Opens the action: in place for a route of this site, as an ordinary
+		 * link for another site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		onAction(event) {
+			if (this.actionLink?.route) {
+				event.preventDefault()
+				this.$emit('navigate', this.actionLink.route)
 			}
-			return { route, href: this.hrefFor(route), label }
 		},
 	},
 }
@@ -758,9 +1004,13 @@ export default {
 <style scoped>
 /* The utility bar (header-utility-bar): a quiet band above the masthead. */
 .pq-site__utility {
-	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-95, #f4f5f7));
+	background: var(
+		--nldesign-color-background-subtle,
+		var(--utrecht-color-grey-95, #f4f5f7)
+	);
 	font-size: 0.875rem;
 }
+
 .pq-site__utility-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -769,15 +1019,18 @@ export default {
 	gap: 4px 16px;
 	min-block-size: 36px;
 }
+
 .pq-site__utility-line {
 	margin: 0;
 }
+
 .pq-site__utility-tools {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
+
 .pq-site__header-action {
 	white-space: nowrap;
 }
@@ -792,9 +1045,12 @@ export default {
 	font-size: inherit;
 	font-weight: 700;
 }
-.pq-site__utility-tools :deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
+
+.pq-site__utility-tools
+	:deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
 	min-block-size: 36px;
 }
+
 .pq-site__utility-tools :deep(.pq-header-tools__menu) {
 	border: 0;
 	background: transparent;
@@ -893,7 +1149,9 @@ export default {
 		flex-basis: 100%;
 		order: 3;
 	}
-	.pq-site__header--designed .pq-site__header-nav.pq-site__nav--open :deep(.ac-c-navigation__ul) {
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open
+		:deep(.ac-c-navigation__ul) {
 		flex-direction: column;
 		align-items: stretch;
 	}

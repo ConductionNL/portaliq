@@ -37,16 +37,12 @@ export function fileFields(action) {
  */
 export function oversizedFiles(action, filesByField) {
 	const configs = action.fieldConfigs || {}
-	const tooLarge = []
-	for (const field of fileFields(action)) {
+	return fileFields(action).flatMap((field) => {
 		const limit = (configs[field].maxSizeMb || DEFAULT_MAX_SIZE_MB) * 1024 * 1024
-		for (const file of filesByField[field] || []) {
-			if (file.size > limit) {
-				tooLarge.push(file.name)
-			}
-		}
-	}
-	return tooLarge
+		return (filesByField[field] || [])
+			.filter((file) => file.size > limit)
+			.map((file) => file.name)
+	})
 }
 
 /**
@@ -74,14 +70,34 @@ export function objectIdOf(object) {
 export async function uploadFiles(api, action, id, filesByField) {
 	const failed = []
 	for (const field of fileFields(action)) {
-		for (const file of filesByField[field] || []) {
-			const result = await api.uploadFieldFile(action, id, field, file)
-			if (!result || !result.ok) {
-				failed.push({ field, file })
-			}
-		}
+		failed.push(
+			...(await uploadField(api, action, id, {
+				field,
+				files: filesByField[field],
+			})),
+		)
 	}
 	return { failed }
+}
+
+/**
+ * Upload the files of one field, one at a time.
+ *
+ * @param {object} api The portal api adapter.
+ * @param {object} action The normalised manifest action.
+ * @param {string} id The record the files go into.
+ * @param {{field: string, files: File[]|undefined}} picked The field and its picked files.
+ * @return {Promise<Array<{field: string, file: File}>>} The files that did not attach.
+ */
+async function uploadField(api, action, id, { field, files }) {
+	const failed = []
+	for (const file of files || []) {
+		const result = await api.uploadFieldFile(action, id, field, file)
+		if (!result || !result.ok) {
+			failed.push({ field, file })
+		}
+	}
+	return failed
 }
 
 /**

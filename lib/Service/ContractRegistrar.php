@@ -62,6 +62,7 @@ use OCA\Portaliq\Kernel\Contracts\ContactAddressValuesInterface;
 use OCA\Portaliq\Kernel\Contracts\ContactConfirmationMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\ContributionCensusInterface;
 use OCA\Portaliq\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Portaliq\Kernel\Contracts\DestinationDraftInterface;
 use OCA\Portaliq\Kernel\Contracts\BindingJourneyAuthorInterface;
 use OCA\Portaliq\Kernel\Contracts\FormRunDraftsInterface;
@@ -613,6 +614,7 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(ContactConfirmationMailerInterface::class, ContactConfirmationMailer::class);
 		$context->registerServiceAlias(ContributionCensusInterface::class, ContributionCensus::class);
 		$context->registerServiceAlias(DemoDataServiceInterface::class, DemoDataService::class);
+		$context->registerServiceAlias(ExampleSetLoaderInterface::class, ExampleSetLoader::class);
 		$context->registerServiceAlias(DestinationDraftInterface::class, DestinationDraft::class);
 		$context->registerServiceAlias(FormRunDraftsInterface::class, FormRunDrafts::class);
 		$context->registerServiceAlias(PortalJourneyRunsInterface::class, PortalJourneyRuns::class);

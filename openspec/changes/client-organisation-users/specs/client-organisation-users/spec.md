@@ -65,16 +65,17 @@ NOT be able to remove their own role or access.
 
 ### Requirement: Each person keeps their own details and second step (REQ-COU-005)
 
-A signed-in person MUST see their own name, job, e-mail and phone for outages, and MUST be told which
-of these come from their organisation's account and cannot be changed here. They MUST be able to
-change the phone for outages and manage their second step. Board: conduction/PtTeam (own card,
-"Bewaar", "Beheer je tweede factor", "Telefoon voor storingen").
+A signed-in person MUST see their own name, job, e-mail and phone for outages, read-only, with where
+each comes from: name and e-mail from their organisation's account, job and outage phone from the
+operator's contact person for the client (Q4). They MUST be able to manage their second step. Board:
+conduction/PtTeam (own card, "Beheer je tweede factor", "Telefoon voor storingen").
 
 #### Scenario: A field from the organisation's account is read-only
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Fatima's name and e-mail come from the account of her organisation
 - WHEN she opens her own card
-- THEN name and e-mail are shown read-only with that reason, and the outage phone can be saved
+- THEN name and e-mail are shown read-only with that reason, and job and the outage phone are shown
+  read-only as kept by her contact at the operator
 
 ### Requirement: The team page shows how the organisation signs in (REQ-COU-006)
 
@@ -145,3 +146,16 @@ an older list as current or accept a change it cannot carry out.
 - GIVEN Noorderwaard's environment does not answer
 - WHEN Sanne opens the users page
 - THEN it says the users cannot be read right now, and the invite and licence actions are not offered
+
+### Requirement: The client link names the year the client became a client (REQ-COU-011)
+
+When the portal's `clientLink` names a `sinceField`, the link MUST write the year that client field
+holds (a year, or a date starting with one) as the `clientSince` claim next to `organisationName`,
+so a portal can word "{organisationName} · klant sinds {clientSince}". A field without a year, or
+no `sinceField`, MUST leave the claim out.
+
+#### Scenario: The overview names the client and since when
+@e2e exclude claim only: covered by tests/Unit/Service/Identity/ClientContactLinkTest.php; the overview wording is portal configuration
+- GIVEN mijn-conduction's client link names `sinceField` customerSince and Gemeente Zuiddrecht's record holds 2024-03-01
+- WHEN Fatima signs in
+- THEN her account carries `clientSince` 2024 in the pipelinq claims

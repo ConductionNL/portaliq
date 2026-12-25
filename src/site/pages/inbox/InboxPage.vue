@@ -48,7 +48,16 @@
 				:api="api"
 				:t="tr"
 				:contributions="contributions" />
-			<p v-if="messages.length === 0" class="utrecht-paragraph pq-empty">
+			<!-- Board conduction/PtMessagesEmpty: what the portal words for an
+			     empty inbox (inbox-empty-state), else the plain line. -->
+			<InboxEmptyState
+				v-if="messages.length === 0 && emptyState"
+				:state="emptyState"
+				:portalSlug="String((portal && portal.slug) || '')"
+				:mijn="emptyAsideContext"
+				:locale="lang"
+				@navigate="go" />
+			<p v-else-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
 			</p>
 			<div v-if="deletableIds.length > 0 && !split" class="pq-inbox__bulk">
@@ -134,24 +143,53 @@
 				v-if="split && messages.length > 0"
 				class="pq-inbox-split"
 				data-testid="inbox-split">
-				<section class="pq-inbox-split__list" aria-labelledby="pq-inbox-split-list">
+				<section
+					class="pq-inbox-split__list"
+					aria-labelledby="pq-inbox-split-list">
 					<div
 						v-if="splitListTitle"
 						class="pq-inbox-split__list-head"
 						data-testid="inbox-list-head">
-						<h2 id="pq-inbox-split-list" class="pq-inbox-split__list-title">
+						<h2
+							id="pq-inbox-split-list"
+							class="pq-inbox-split__list-title">
 							{{ splitListTitle }}
 						</h2>
-						<span v-if="splitListUnread" class="pq-inbox-split__list-unread">{{
-							splitListUnread
-						}}</span>
+						<span
+							v-if="splitListUnread"
+							class="pq-inbox-split__list-unread"
+							>{{ splitListUnread }}</span
+						>
 					</div>
 					<h2 v-else id="pq-inbox-split-list" class="sr-only">
 						{{ tr('All messages') }}
 					</h2>
+					<label
+						v-if="splitConfig.search === true"
+						class="pq-inbox-split__search"
+						data-testid="inbox-split-search">
+						<span class="sr-only">{{ tr('Search messages') }}</span>
+						<svg
+							class="pq-inbox-split__search-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+								fill="currentColor" />
+						</svg>
+						<input
+							v-model="searchQuery"
+							type="search"
+							class="pq-inbox-split__search-field"
+							:placeholder="tr('Search messages')" />
+					</label>
 					<div
 						class="pq-inbox-split__tabs"
-						:class="{ 'pq-inbox-split__tabs--pills': splitConfig.tabStyle === 'pills' }"
+						:class="{
+							'pq-inbox-split__tabs--pills':
+								splitConfig.tabStyle === 'pills',
+						}"
 						role="tablist"
 						:aria-label="tr('Filter messages')"
 						@keydown="onSplitTabKey">
@@ -170,7 +208,9 @@
 							{{ splitTabLabel(tab) }}
 							<span
 								v-if="splitConfig.tabCounts !== false"
-								class="pq-inbox-split__count">{{ tab.count }}</span>
+								class="pq-inbox-split__count"
+								>{{ tab.count }}</span
+							>
 						</button>
 					</div>
 					<div
@@ -180,22 +220,65 @@
 						<p
 							v-if="shownMessages.length === 0"
 							class="utrecht-paragraph pq-inbox-split__empty">
-							{{ tr('No messages.') }}
+							{{
+								searchQuery.trim() !== ''
+									? tr('No messages match your search.')
+									: tr('No messages.')
+							}}
 						</p>
 						<ul v-else class="pq-inbox-split__items">
-							<li v-for="(message, i) in shownMessages" :key="idOf(message, i)">
+							<li
+								v-for="(message, i) in shownMessages"
+								:key="idOf(message, i)">
 								<button
 									type="button"
 									class="pq-inbox-split__item"
-									:class="{ 'pq-inbox-split__item--unread': message.read !== true }"
-									:aria-current="chosen === message ? 'true' : 'false'"
+									:class="{
+										'pq-inbox-split__item--unread':
+											message.read !== true,
+										'pq-inbox-split__item--avatar':
+											avatarOf(message) !== '',
+									}"
+									:aria-current="
+										chosen === message ? 'true' : 'false'
+									"
 									data-testid="inbox-split-item"
 									@click="choose(message)">
-									<span class="pq-inbox-split__dot" aria-hidden="true" />
+									<span
+										class="pq-inbox-split__dot"
+										aria-hidden="true" />
+									<!-- The sender's initials (inboxSplit.itemAvatar,
+									     board conduction/PtMessages): decorative,
+									     the row's words name the sender. -->
+									<span
+										v-if="avatarOf(message) !== ''"
+										class="pq-inbox-split__avatar"
+										:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+										aria-hidden="true"
+										data-testid="inbox-split-avatar"
+										>{{ avatarOf(message) }}</span
+									>
 									<span class="pq-inbox-split__item-text">
+										<!-- Sender left, moment right, the subject under it
+										     (inboxSplit.itemHead, board conduction/PtMessages). -->
+										<span
+											v-if="headOf(message)"
+											class="pq-inbox-split__item-head"
+											data-testid="inbox-split-item-head">
+											<span
+												class="pq-inbox-split__item-sender"
+												>{{ headOf(message).sender }}</span
+											>
+											<span
+												class="pq-inbox-split__item-moment"
+												>{{ headOf(message).moment }}</span
+											>
+										</span>
 										<span class="pq-inbox-split__item-title">
 											{{ message.subject || ''
-											}}<span v-if="message.read !== true" class="sr-only">
+											}}<span
+												v-if="message.read !== true"
+												class="sr-only">
 												({{ tr('New') }})</span
 											>
 										</span>
@@ -204,9 +287,13 @@
 											<span
 												v-if="message.waitsForYou === true"
 												class="pq-inbox-split__badge"
-												data-testid="inbox-split-waits">{{ tr('Waiting for you') }}</span>
+												data-testid="inbox-split-waits"
+												>{{ tr('Waiting for you') }}</span
+											>
 											<svg
-												v-if="attachments(message).length > 0"
+												v-if="
+													attachments(message).length > 0
+												"
 												class="pq-inbox-split__clip"
 												viewBox="0 0 24 24"
 												role="img"
@@ -236,44 +323,74 @@
 					aria-labelledby="pq-inbox-split-title"
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
-						<p
-							v-if="!splitFromLine && (chosen.senderRole || chosen._source?.label)"
-							class="utrecht-paragraph pq-inbox-split__from">
-							<span
-								v-if="splitConfig.senderMark"
-								class="pq-inbox-split__mark"
-								aria-hidden="true"
-								>{{ splitConfig.senderMark }}</span
-							>{{ chosen.senderRole || chosen._source.label }}
-						</p>
-						<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
-							{{ chosen.subject || '' }}
-						</h2>
-						<p
-							v-if="splitFromLine"
-							class="utrecht-paragraph pq-inbox-split__from-line"
-							data-testid="inbox-split-from-line">
-							<span>{{ fromLineText(chosen) }}</span
-							><template v-if="aboutOf(chosen)">
-								· {{ tr('belongs to') }}
-								<a
-									v-if="openRouteOf(chosen)"
-									class="utrecht-link"
-									:href="hrefOf(openRouteOf(chosen))"
-									data-testid="inbox-split-about-link"
-									@click="onOpenClick($event, chosen.recordLink)"
-									>{{ aboutLine(chosen) }}</a
-								><span v-else>{{ aboutLine(chosen) }}</span>
-							</template>
-						</p>
-						<p
-							v-else-if="chosen.receivedAt"
-							class="utrecht-paragraph pq-inbox-split__received">
-							{{ tr('Received {moment}', { moment: moment(chosen.receivedAt) }) }}
-						</p>
+						<div class="pq-inbox-split__head-text">
+							<p
+								v-if="
+									!splitFromLine
+									&& (chosen.senderRole || chosen._source?.label)
+								"
+								class="utrecht-paragraph pq-inbox-split__from">
+								<span
+									v-if="splitConfig.senderMark"
+									class="pq-inbox-split__mark"
+									aria-hidden="true"
+									>{{ splitConfig.senderMark }}</span
+								>{{ chosen.senderRole || chosen._source.label }}
+							</p>
+							<h2
+								id="pq-inbox-split-title"
+								class="pq-inbox-split__title">
+								{{ chosen.subject || '' }}
+							</h2>
+							<p
+								v-if="splitFromLine"
+								class="utrecht-paragraph pq-inbox-split__from-line"
+								data-testid="inbox-split-from-line">
+								<span>{{ fromLineText(chosen) }}</span
+								><template v-if="aboutOf(chosen)">
+									· {{ tr('belongs to') }}
+									<a
+										v-if="openRouteOf(chosen)"
+										class="utrecht-link"
+										:href="hrefOf(openRouteOf(chosen))"
+										data-testid="inbox-split-about-link"
+										@click="
+											onOpenClick($event, chosen.recordLink)
+										"
+										>{{ aboutLine(chosen) }}</a
+									><span v-else>{{ aboutLine(chosen) }}</span>
+								</template>
+							</p>
+							<p
+								v-else-if="chosen.receivedAt"
+								class="utrecht-paragraph pq-inbox-split__received">
+								{{
+									tr('Received {moment}', {
+										moment: moment(chosen.receivedAt),
+									})
+								}}
+							</p>
+						</div>
+						<button
+							v-if="chosen._source?.archivable === true"
+							type="button"
+							class="utrecht-button utrecht-button--subtle pq-inbox-split__archive"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-archive"
+							@click="setArchived(chosen, chosen.archived !== true)">
+							{{
+								chosen.archived === true
+									? tr('Take out of the archive')
+									: tr('Archive')
+							}}
+						</button>
 					</div>
 					<div
-						v-if="!splitFromLine && (attachments(chosen).length > 0 || openRouteOf(chosen))"
+						v-if="
+							!splitFromLine
+							&& (attachments(chosen).length > 0
+								|| openRouteOf(chosen))
+						"
 						class="pq-inbox-split__actions">
 						<button
 							v-if="attachments(chosen).length > 0"
@@ -288,8 +405,10 @@
 								viewBox="0 0 24 24"
 								aria-hidden="true"
 								focusable="false">
-								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
-							</svg>{{ tr('Download the attachment') }}
+								<path
+									:d="splitConfig.downloadIconPath"
+									fill="currentColor" /></svg
+							>{{ tr('Download the attachment') }}
 						</button>
 						<a
 							v-if="openRouteOf(chosen)"
@@ -300,49 +419,83 @@
 							{{ tr('Go to your case') }}
 						</a>
 					</div>
-					<dl v-if="!splitFromLine && aboutRows.length > 0" class="pq-inbox-split__meta">
+					<dl
+						v-if="!splitFromLine && aboutRows.length > 0"
+						class="pq-inbox-split__meta">
 						<template v-for="row in aboutRows" :key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
 						</template>
 					</dl>
 					<div
-						class="pq-inbox-split__body"
-						:class="{ 'pq-inbox-split__body--bubble': splitConfig.bodyBubble === true }">
-						<p
-							v-for="(paragraph, p) in paragraphs(chosen)"
-							:key="p"
-							class="utrecht-paragraph pq-inbox-split__paragraph">
-							{{ paragraph }}
-						</p>
+						class="pq-inbox-split__said"
+						:class="{
+							'pq-inbox-split__said--avatar': avatarOf(chosen) !== '',
+						}">
+						<!-- The sender's initials beside the text (board
+						     conduction/PtMessages: a hex avatar per bubble). -->
+						<span
+							v-if="avatarOf(chosen) !== ''"
+							class="pq-inbox-split__avatar"
+							:class="`pq-inbox-split__avatar--${splitConfig.itemAvatar}`"
+							aria-hidden="true"
+							data-testid="inbox-split-open-avatar"
+							>{{ avatarOf(chosen) }}</span
+						>
+						<div
+							class="pq-inbox-split__body"
+							:class="{
+								'pq-inbox-split__body--bubble':
+									splitConfig.bodyBubble === true,
+							}">
+							<p
+								v-for="(paragraph, p) in paragraphs(chosen)"
+								:key="p"
+								class="utrecht-paragraph pq-inbox-split__paragraph">
+								{{ paragraph }}
+							</p>
+						</div>
 					</div>
 					<div
 						v-if="attachments(chosen).length > 0"
 						class="pq-inbox-split__files">
-						<h3 class="pq-inbox-split__files-title">{{ tr('Attachment') }}</h3>
+						<h3 class="pq-inbox-split__files-title">
+							{{ tr('Attachment') }}
+						</h3>
 						<div
 							v-for="file in attachments(chosen)"
 							:key="file.id"
 							class="pq-inbox-split__file">
-							<span class="pq-inbox-split__file-mark" aria-hidden="true">
+							<span
+								class="pq-inbox-split__file-mark"
+								aria-hidden="true">
 								<svg
 									v-if="splitConfig.fileIconPath"
 									viewBox="0 0 24 24"
 									focusable="false"
 									data-testid="inbox-split-file-icon">
-									<path :d="splitConfig.fileIconPath" fill="currentColor" />
+									<path
+										:d="splitConfig.fileIconPath"
+										fill="currentColor" />
 								</svg>
 							</span>
 							<span class="pq-inbox-split__file-text">
-								<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
+								<span class="pq-inbox-split__file-name">{{
+									file.name || file.id
+								}}</span>
 								<span
 									v-if="chosen.fileNote"
 									class="pq-inbox-split__file-note"
-									data-testid="inbox-split-file-note">{{ chosen.fileNote }}</span>
+									data-testid="inbox-split-file-note"
+									>{{ chosen.fileNote }}</span
+								>
 							</span>
 							<span
 								class="pq-inbox-split__file-actions"
-								:class="{ 'pq-inbox-split__file-actions--compact': splitConfig.compactFileButtons === true }">
+								:class="{
+									'pq-inbox-split__file-actions--compact':
+										splitConfig.compactFileButtons === true,
+								}">
 								<button
 									v-if="splitConfig.openFiles === true"
 									type="button"
@@ -371,7 +524,9 @@
 					<p
 						v-if="splitDetailNote"
 						class="utrecht-paragraph pq-inbox-split__detail-note"
-						:class="{ 'pq-inbox-split__detail-note--icon': splitDetailNoteIcon }"
+						:class="{
+							'pq-inbox-split__detail-note--icon': splitDetailNoteIcon,
+						}"
 						data-testid="inbox-detail-note">
 						<svg
 							v-if="splitDetailNoteIcon"
@@ -400,7 +555,10 @@
 						v-if="splitConfig.endActions !== false"
 						class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
-							v-if="splitConfig.downloadAtEnd === true && attachments(chosen).length > 0"
+							v-if="
+								splitConfig.downloadAtEnd === true
+								&& attachments(chosen).length > 0
+							"
 							type="button"
 							class="utrecht-button utrecht-button--primary-action"
 							:disabled="downloadingId === attachments(chosen)[0].id"
@@ -412,11 +570,16 @@
 								viewBox="0 0 24 24"
 								aria-hidden="true"
 								focusable="false">
-								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
-							</svg>{{ tr('Download the attachment') }}
+								<path
+									:d="splitConfig.downloadIconPath"
+									fill="currentColor" /></svg
+							>{{ tr('Download the attachment') }}
 						</button>
 						<button
-							v-if="splitConfig.markUnread === true && chosen.read === true"
+							v-if="
+								splitConfig.markUnread === true
+								&& chosen.read === true
+							"
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
 							:disabled="busyId === idOf(chosen)"
@@ -428,10 +591,16 @@
 							v-else
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
-							:disabled="chosen.read === true || busyId === idOf(chosen)"
+							:disabled="
+								chosen.read === true || busyId === idOf(chosen)
+							"
 							data-testid="inbox-split-read"
 							@click="markRead(chosen)">
-							{{ chosen.read === true ? tr('Read') : tr('Mark as read') }}
+							{{
+								chosen.read === true
+									? tr('Read')
+									: tr('Mark as read')
+							}}
 						</button>
 					</div>
 				</article>
@@ -689,14 +858,17 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import InboxEmptyState from '../../components/inbox/InboxEmptyState.vue'
 import NotificationSettings from '../../components/inbox/NotificationSettings.vue'
 import TranslatedText from '../../components/inbox/TranslatedText.vue'
 import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
-import { siteHref } from '../../components/mijn/rows.js'
+import { inboxEmptyStateFor } from '../../components/inbox/emptyState.js'
+import { siteHref } from '../../components/mijn/siteHref.js'
 import {
 	aboutOf,
 	actionOf,
+	archiveCall,
 	attachmentsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
@@ -712,18 +884,22 @@ import {
 	inboxTabs,
 	keepRecordToOpen,
 	keepTaskToOpen,
+	listHead,
 	markedRead,
 	markedUnread,
+	messagesMatching,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
+	senderInitials,
 	senderRecordLine,
 	sessionStore,
 	splitTabs,
 	TASKS_ROUTE,
+	withArchived,
 	withCounts,
 	withoutMessages,
 } from './inbox.js'
@@ -751,11 +927,32 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+/**
+ * The contributions as a list, whether the aggregate or the list is given.
+ *
+ * @param {object|Array<object>|null} all The contributions aggregate or list.
+ * @return {Array<object>} The contributions.
+ */
+function contributionList(all) {
+	if (Array.isArray(all)) {
+		return all
+	}
+	return all?.contributions || []
+}
+
+// The word a fixed split-inbox tab carries when the portal names none.
+const SPLIT_TAB_WORDS = {
+	unread: 'New',
+	files: 'With attachment',
+	archived: 'Archived',
+}
+
 export default {
 	name: 'InboxPage',
 
 	components: {
 		BusyStatus,
+		InboxEmptyState,
 		MessagePage: defineAsyncComponent(() => import('./MessagePage.vue')),
 		// On demand: only a message that can be answered needs the form.
 		InboxReply: defineAsyncComponent(
@@ -782,6 +979,7 @@ export default {
 	data() {
 		return {
 			loading: true,
+			searchQuery: '',
 			messages: [],
 			busyId: null,
 			downloadingId: null,
@@ -791,7 +989,6 @@ export default {
 			deleting: false,
 			notice: '',
 			failed: false,
-			origin: pageOrigin(),
 			activeTab: 'all',
 			markingAll: false,
 			lastUnread: null,
@@ -800,6 +997,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} This page's origin, to tell links into the site from others.
+		 * @spec openspec/changes/inbox-split-search/tasks.md#t2
+		 */
+		origin() {
+			return pageOrigin()
+		},
+
 		/**
 		 * The message the route opens, or null on the list.
 		 *
@@ -853,7 +1058,11 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
 		 */
 		tabsOn() {
-			return Boolean(this.entry?.tabs) || this.portal?.inboxTabs === true || this.split
+			return (
+				Boolean(this.entry?.tabs)
+				|| this.portal?.inboxTabs === true
+				|| this.split
+			)
 		},
 
 		/**
@@ -866,11 +1075,39 @@ export default {
 		},
 
 		/**
+		 * @return {object|null} What the inbox shows while empty, in the page language (board conduction/PtMessagesEmpty).
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-word-what-an-empty-inbox-shows
+		 */
+		emptyState() {
+			return inboxEmptyStateFor(this.splitConfig?.empty, this.lang)
+		},
+
+		/**
 		 * @return {boolean} Whether the inbox is a list beside the open message (board kvk/PtMessages).
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		split() {
 			return this.splitConfig !== null
+		},
+
+		/**
+		 * The signed-in context the empty inbox's side widget reads through, or
+		 * null without a session.
+		 *
+		 * @return {object|null} `{api, contributions, nav, t, locale}`.
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 */
+		emptyAsideContext() {
+			if (!this.session || !this.emptyState?.aside) {
+				return null
+			}
+			return {
+				api: this.api,
+				contributions: contributionList(this.contributions),
+				nav: this.nav,
+				t: this.t,
+				locale: this.lang,
+			}
 		},
 
 		/**
@@ -910,7 +1147,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
 		 */
 		splitCounts() {
-			return { count: this.conversations.length, unread: unreadIn(this.conversations) }
+			return {
+				count: this.conversations.length,
+				unread: unreadIn(this.conversations),
+			}
 		},
 
 		/**
@@ -993,10 +1233,18 @@ export default {
 			}
 			const rows = []
 			if (message.about) {
-				rows.push({ key: 'about', label: this.tr('About'), value: message.about })
+				rows.push({
+					key: 'about',
+					label: this.tr('About'),
+					value: message.about,
+				})
 			}
 			if (message.senderRole) {
-				rows.push({ key: 'sender', label: this.tr('Sender'), value: message.senderRole })
+				rows.push({
+					key: 'sender',
+					label: this.tr('Sender'),
+					value: message.senderRole,
+				})
 			}
 			const files = attachmentsOf(message)
 			if (files.length > 0) {
@@ -1031,9 +1279,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		shownMessages() {
-			return this.tabsOn
+			const onTab = this.tabsOn
 				? messagesOnTab(this.conversations, this.activeTab)
 				: this.conversations
+			return this.split && this.splitConfig?.search === true
+				? messagesMatching(onTab, this.searchQuery)
+				: onTab
 		},
 
 		/**
@@ -1168,7 +1419,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
 		 */
 		aboutLine(message) {
-			const title = typeof message.aboutTitle === 'string' ? message.aboutTitle.trim() : ''
+			const title =
+				typeof message.aboutTitle === 'string'
+					? message.aboutTitle.trim()
+					: ''
 			return [aboutOf(message), title].filter((part) => part !== '').join(', ')
 		},
 
@@ -1184,7 +1438,9 @@ export default {
 		splitText(key) {
 			const config = this.splitConfig || {}
 			const own = config[`${key}s`]?.[this.lang]
-			return typeof own === 'string' && own !== '' ? own : String(config[key] || '')
+			return typeof own === 'string' && own !== ''
+				? own
+				: String(config[key] || '')
 		},
 
 		/**
@@ -1214,21 +1470,52 @@ export default {
 			if (named !== '') {
 				return named
 			}
-			if (tab.kind === 'unread') {
-				return this.tr('New')
-			}
-			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+			return this.tr(SPLIT_TAB_WORDS[tab.kind] || 'All')
+		},
+
+		/**
+		 * The initials before a listed message when the portal draws them
+		 * (inboxSplit.itemAvatar round or hex), else ''.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The sender's initials, or ''.
+		 * @spec openspec/changes/inbox-split-avatars/tasks.md#t2
+		 */
+		avatarOf(message) {
+			return ['round', 'hex'].includes(this.splitConfig?.itemAvatar)
+				? senderInitials(message?.senderRole || message?._source?.label)
+				: ''
+		},
+
+		/**
+		 * The head line of a listed message when the portal draws one
+		 * (inboxSplit.itemHead "sender"): its sender and when it came in.
+		 *
+		 * @param {object} message The message.
+		 * @return {{sender: string, moment: string}|null} The head, or null.
+		 * @spec openspec/changes/inbox-split-item-head/tasks.md#t2
+		 */
+		headOf(message) {
+			return this.splitConfig?.itemHead === 'sender'
+				? listHead(message, this.listMoment(message?.receivedAt))
+				: null
 		},
 
 		/**
 		 * The grey line under a listed message: its record and when it came in.
+		 * With a head line (inboxSplit.itemHead) the sender and moment stand
+		 * there, so this line keeps only the record.
 		 *
 		 * @param {object} message The message.
 		 * @return {string} The line.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
-			const sender = this.splitConfig?.itemSender === true ? message.senderRole : ''
+			if (this.headOf(message) !== null) {
+				return typeof message.about === 'string' ? message.about : ''
+			}
+			const sender =
+				this.splitConfig?.itemSender === true ? message.senderRole : ''
 			return [sender, message.about, this.listMoment(message.receivedAt)]
 				.filter((part) => typeof part === 'string' && part !== '')
 				.join(' · ')
@@ -1265,7 +1552,8 @@ export default {
 		async onFormSent(message) {
 			const action = this.formOf(message)?.action
 			this.notice =
-				typeof action?.successMessage === 'string' && action.successMessage !== ''
+				typeof action?.successMessage === 'string'
+				&& action.successMessage !== ''
 					? action.successMessage
 					: this.tr('Your answer has been sent.')
 			const messages = await this.api.fetchInbox()
@@ -1535,7 +1823,8 @@ export default {
 			if (!id || !collection) {
 				return
 			}
-			const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+			const tab =
+				typeof window !== 'undefined' ? window.open('', '_blank') : null
 			this.downloadingId = file.id
 			this.downloadFailedFor = null
 			const result = await this.api.openFile(collection, id, file, tab)
@@ -1615,6 +1904,29 @@ export default {
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
 				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Archive the open message, or take it out of the archive again
+		 * (board conduction/PtMessages "Archiveer"). A refused write keeps it where it was.
+		 *
+		 * @param {object} message The message.
+		 * @param {boolean} archived True to archive, false to take it back.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-archive-a-message
+		 */
+		async setArchived(message, archived) {
+			const id = rowId(message)
+			const call = archiveCall(message, archived)
+			if (!id || call === null || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.request(call.method, call.path)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = withArchived(this.messages, { id, archived })
 			}
 		},
 
@@ -2003,7 +2315,10 @@ export default {
 
 .pq-inbox-row__from {
 	margin-block: 0.25rem;
-	color: var(--utrecht-paragraph-small-color, var(--color-text-maxcontrast, currentcolor));
+	color: var(
+		--utrecht-paragraph-small-color,
+		var(--color-text-maxcontrast, currentcolor)
+	);
 	font-size: var(--utrecht-paragraph-small-font-size, 0.9375rem);
 }
 

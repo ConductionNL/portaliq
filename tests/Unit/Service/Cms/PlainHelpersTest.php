@@ -179,6 +179,14 @@ class PlainHelpersTest extends TestCase {
 		$this->assertSame('Berichten', $labels->label('nlInbox'));
 		$this->assertSame('Kies voor wie', $labels->label('nlRecordSwitcher'));
 		$this->assertSame('Feiten van je eigen gegevens', $labels->label('nlOwnFacts'));
+		$this->assertSame('Gezondheid van je omgeving', $labels->label('nlOwnHealth'));
+		$this->assertSame('Beschikbaarheid van je omgeving', $labels->label('nlOwnAvailability'));
+		$this->assertSame('Laatste wijzigingen in je omgeving', $labels->label('nlOwnChanges'));
+		$this->assertSame('Gepland onderhoud van je omgeving', $labels->label('nlOwnMaintenance'));
+		$this->assertSame('Apps in je omgeving', $labels->label('nlOwnApps'));
+		$this->assertSame('Back-ups van je omgeving', $labels->label('nlOwnBackups'));
+		$this->assertSame('Opslag en gebruikers van je omgeving', $labels->label('nlOwnUsage'));
+		$this->assertSame('Team van je organisatie', $labels->label('nlOwnTeam'));
 		$this->assertSame('Some New Block', $labels->label('someNewBlock'));
 		$this->assertSame('My block', $labels->label('my_block'));
 		$this->assertSame('Blok', $labels->label(''));

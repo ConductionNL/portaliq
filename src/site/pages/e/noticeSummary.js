@@ -7,8 +7,14 @@
 
 /** Each kind's sentence, on and off, as English source keys. */
 const SENTENCES = {
-	'message.created': ['E-mail about a new message is on.', 'E-mail about a new message is off.'],
-	'case.updated': ['E-mail about a change on a case is on.', 'E-mail about a change on a case is off.'],
+	'message.created': [
+		'E-mail about a new message is on.',
+		'E-mail about a new message is off.',
+	],
+	'case.updated': [
+		'E-mail about a change on a case is on.',
+		'E-mail about a change on a case is off.',
+	],
 	news: ['News is on.', 'News is off.'],
 }
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -68,14 +68,14 @@ export const PAYMENT_STEP_WORDS = Object.freeze({
  */
 export function paymentStepTarget(step, subject) {
 	const target = {
-		register: String(subject?.register ?? ''),
-		schema: String(subject?.schema ?? ''),
-		id: String(subject?.id ?? ''),
-		action: String(step?.action || DEFAULT_PAYMENT_ACTION),
-		collection: String(step?.collection || ''),
+		register: plain(subject?.register),
+		schema: plain(subject?.schema),
+		id: plain(subject?.id),
+		action: textOr(step?.action, DEFAULT_PAYMENT_ACTION),
+		collection: textOr(step?.collection, ''),
 		// The provider attaches the action to the subject's collection, so the
 		// forward finds it as an attached action of that app (REQ-WJE-004).
-		actionApp: String(step?.provider || ''),
+		actionApp: textOr(step?.provider, ''),
 	}
 	const segments = [
 		target.register,
@@ -91,6 +91,23 @@ export function paymentStepTarget(step, subject) {
 		return null
 	}
 	return target
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} It as text, '' when null or undefined.
+ */
+function plain(value) {
+	return String(value ?? '')
+}
+
+/**
+ * @param {*} value Any value.
+ * @param {string} fallback Used when the value is falsy.
+ * @return {string} The value as text, or the fallback.
+ */
+function textOr(value, fallback) {
+	return String(value || fallback)
 }
 
 /**
@@ -172,7 +189,11 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
 	if (input.token) {
 		headers.Authorization = `Bearer ${input.token}`
 	}
-	return fetchAnswer(url, { method: 'POST', headers, body: JSON.stringify(body) }, fetchImpl)
+	return fetchAnswer(
+		url,
+		{ method: 'POST', headers, body: JSON.stringify(body) },
+		fetchImpl,
+	)
 }
 
 /**
@@ -188,8 +209,13 @@ function requestAmount(request, locale) {
 	if (!request) {
 		return ''
 	}
-	return feeAmount({ amount: String(request.amount ?? ''), currency: request.currency }, locale)
+	return feeAmount(
+		{ amount: String(request.amount ?? ''), currency: request.currency },
+		locale,
+	)
 }
+
+const SILENT_OUTCOMES = ['noFee', 'unpriced']
 
 /**
  * What the step shows for an answered outcome: which sentence, the amount,
@@ -203,16 +229,36 @@ function requestAmount(request, locale) {
  */
 export function paymentStepView(body, locale = 'nl') {
 	const request = body?.request || null
-	const amount = requestAmount(request, locale)
-	const description = request?.description ? String(request.description) : ''
-	if (body?.outcome === 'noFee' || body?.outcome === 'unpriced') {
+	if (SILENT_OUTCOMES.includes(body?.outcome)) {
 		return { key: body.outcome, amount: '', description: '', again: false }
 	}
+	const { key, again } = stateOf(body?.outcome, request)
+	return {
+		key,
+		amount: requestAmount(request, locale),
+		description: descriptionOf(request),
+		again,
+	}
+}
+
+/**
+ * @param {string} outcome The forward's outcome.
+ * @param {object|null} request The recorded request.
+ * @return {{key: string, again: boolean}} Which sentence, and whether to offer a re-check.
+ */
+function stateOf(outcome, request) {
 	if (request && PAID_STATES.includes(request.state)) {
-		return { key: 'paid', amount, description, again: false }
+		return { key: 'paid', again: false }
 	}
-	if (body?.outcome === 'blocked') {
-		return { key: 'blocked', amount, description, again: true }
-	}
-	return { key: 'later', amount, description, again: false }
+	return outcome === 'blocked'
+		? { key: 'blocked', again: true }
+		: { key: 'later', again: false }
+}
+
+/**
+ * @param {object|null} request The recorded request.
+ * @return {string} Its description, or ''.
+ */
+function descriptionOf(request) {
+	return request?.description ? String(request.description) : ''
 }

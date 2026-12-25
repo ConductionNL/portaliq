@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,7 +24,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test mijnoverheid-overview-and-case-page
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-contributed-blocks
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
@@ -33,6 +33,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -122,7 +123,12 @@ const BRP = {
 	person: {
 		name: 'Esther van Dam',
 		bsnMasked: '****3021',
-		address: { street: 'Populierenlaan', number: '22', postcode: '2595 AB', city: 'Den Haag' },
+		address: {
+			street: 'Populierenlaan',
+			number: '22',
+			postcode: '2595 AB',
+			city: 'Den Haag',
+		},
 	},
 }
 
@@ -162,13 +168,18 @@ interface Opened {
  * @return Nothing.
  */
 async function ensureSite(request: APIRequestContext): Promise<void> {
-	const site = await request.get(`/apps/portaliq/api/content/site?portal=${PORTAL}`)
+	const site = await request.get(
+		`/apps/portaliq/api/content/site?portal=${PORTAL}`,
+	)
 	if (site.ok() && (await site.json()).slug === PORTAL) {
 		return
 	}
-	const res = await request.post(`/apps/portaliq/api/example-sites/${PORTAL}/install`, {
-		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
-	})
+	const res = await request.post(
+		`/apps/portaliq/api/example-sites/${PORTAL}/install`,
+		{
+			headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(res.ok(), `example site ${PORTAL} must install`).toBeTruthy()
 }
 
@@ -188,7 +199,12 @@ async function open(
 	setup: Setup = {},
 ): Promise<Opened> {
 	await ensureSite(request)
-	const token = await devLogin(request, `subject-mvz-${Date.now()}`, 'citizen', 'dev-org')
+	const token = await devLogin(
+		request,
+		`subject-mvz-${Date.now()}`,
+		'citizen',
+		'dev-org',
+	)
 	await seedSiteSession(page, token)
 	await page.clock.install({ time: new Date(2026, 11, 2, 10, 0, 0) })
 
@@ -209,14 +225,23 @@ async function open(
 		}
 		const response = await route.fetch()
 		const json = response.ok() ? await response.json() : {}
-		await route.fulfill({ response, json: { ...json, displayName: 'Esther van Dam', ...(setup.session || {}) } })
+		await route.fulfill({
+			response,
+			json: {
+				...json,
+				displayName: 'Esther van Dam',
+				...(setup.session || {}),
+			},
+		})
 	})
 	// dossiq's own contribution, with the unread count the inbox reader gives.
 	await page.route('**/portal/api/contributions', async (route) => {
 		const response = await route.fetch()
 		const json = await response.json()
 		expect(
-			(json.contributions || []).some((c: { app: string }) => c.app === 'dossiq'),
+			(json.contributions || []).some(
+				(c: { app: string }) => c.app === 'dossiq',
+			),
 			'dossiq must be enabled on the instance (ci-seed.sh enables it)',
 		).toBeTruthy()
 		if (setup.greetingDate) {
@@ -230,10 +255,15 @@ async function open(
 				}
 			}
 		}
-		await route.fulfill({ response, json: { ...json, unreadCount: setup.unread ?? 0 } })
+		await route.fulfill({
+			response,
+			json: { ...json, unreadCount: setup.unread ?? 0 },
+		})
 	})
 	await page.route('**/portal/api/inbox', (route) =>
-		route.fulfill({ json: { messages: setup.messages || [EXTENSION, RECEIPT] } }),
+		route.fulfill({
+			json: { messages: setup.messages || [EXTENSION, RECEIPT] },
+		}),
 	)
 	const cases = setup.cases || [WOO, SUBSIDY]
 	await page.route('**/portal/api/collections/dossiq/case?*', (route) =>
@@ -246,27 +276,46 @@ async function open(
 		route.fulfill({ json: { entries: [] } }),
 	)
 	await page.route('**/portal/api/citizen/cases/dossiq/case/*', (route) => {
-		const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() || '')
+		const id = decodeURIComponent(
+			new URL(route.request().url()).pathname.split('/').pop() || '',
+		)
 		const row = cases.find((c) => c.id === id) || cases[0]
 		return route.fulfill({
 			json: {
 				case: row,
 				writableSet: { fields: [], documents: { open: false } },
-				withdrawal: setup.withdrawal || { declared: true, open: true, confirmText: 'Weet u het zeker?' },
+				withdrawal: setup.withdrawal || {
+					declared: true,
+					open: true,
+					confirmText: 'Weet u het zeker?',
+				},
 				documents: [
-					{ id: 'd-1', title: 'Woo-verzoek.pdf', mimeType: 'application/pdf', size: 84000, createdAt: '2026-11-04' },
+					{
+						id: 'd-1',
+						title: 'Woo-verzoek.pdf',
+						mimeType: 'application/pdf',
+						size: 84000,
+						createdAt: '2026-11-04',
+					},
 				],
 			},
 		})
 	})
-	await page.route('**/portal/api/collections/dossiq/aanvullingsverzoek?*', (route) =>
-		route.fulfill({ json: { objects: setup.requests || [DOCUMENT_TO_SEND] } }),
+	await page.route(
+		'**/portal/api/collections/dossiq/aanvullingsverzoek?*',
+		(route) =>
+			route.fulfill({
+				json: { objects: setup.requests || [DOCUMENT_TO_SEND] },
+			}),
 	)
 	await page.route('**/portal/api/my-cases*', (route) =>
 		route.fulfill({
 			json: {
 				cases: [],
-				mandates: (setup.mandates ?? ['J. van Dam']).map((label, i) => ({ id: `md-${i}`, label })),
+				mandates: (setup.mandates ?? ['J. van Dam']).map((label, i) => ({
+					id: `md-${i}`,
+					label,
+				})),
 			},
 		}),
 	)
@@ -287,7 +336,9 @@ async function open(
 	})
 
 	const lang = setup.lang ? `&lang=${setup.lang}` : ''
-	await page.goto(`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent(route)}${lang}`)
+	await page.goto(
+		`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent(route)}${lang}`,
+	)
 	return { detailsReads: () => detailsReads, writes }
 }
 
@@ -299,7 +350,11 @@ async function open(
  * @param setup What the scenario varies.
  * @return What the page asked and wrote.
  */
-async function openOverview(page: Page, request: APIRequestContext, setup: Setup = {}): Promise<Opened> {
+async function openOverview(
+	page: Page,
+	request: APIRequestContext,
+	setup: Setup = {},
+): Promise<Opened> {
 	const opened = await open(page, request, '/mijn', setup)
 	await expect(page.getByTestId('mijn-greeting')).toBeVisible()
 	await expect(page.getByTestId('mijn-cases-block')).toBeVisible()
@@ -315,7 +370,12 @@ async function openOverview(page: Page, request: APIRequestContext, setup: Setup
  * @param id The case id.
  * @return What the page asked and wrote.
  */
-async function openCase(page: Page, request: APIRequestContext, setup: Setup = {}, id = 'c-1187'): Promise<Opened> {
+async function openCase(
+	page: Page,
+	request: APIRequestContext,
+	setup: Setup = {},
+	id = 'c-1187',
+): Promise<Opened> {
 	const opened = await open(page, request, `/mijn/dossiq/mijnZaken/${id}`, setup)
 	await expect(page.getByTestId('record-head')).toBeVisible()
 	await expect(page.getByTestId('mijn-steps-block')).toBeVisible()
@@ -329,7 +389,9 @@ async function openCase(page: Page, request: APIRequestContext, setup: Setup = {
  * @return The part's place.
  */
 async function placeOf(locator: Locator): Promise<string | null> {
-	return locator.evaluate((node) => node.closest('[data-place]')?.getAttribute('data-place') ?? null)
+	return locator.evaluate(
+		(node) => node.closest('[data-place]')?.getAttribute('data-place') ?? null,
+	)
 }
 
 /**
@@ -354,7 +416,9 @@ function note(page: Page, title: string): Locator {
 async function metaWithoutBadge(head: Locator): Promise<string> {
 	return head.getByTestId('record-head-meta').evaluate((node) => {
 		const copy = node.cloneNode(true) as HTMLElement
-		copy.querySelectorAll('[data-testid="record-head-badge"]').forEach((badge) => badge.remove())
+		copy.querySelectorAll('[data-testid="record-head-badge"]').forEach((badge) =>
+			badge.remove(),
+		)
 		return (copy.textContent || '').replace(/\s+/g, ' ').trim()
 	})
 }
@@ -385,8 +449,12 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 		expect(await placeOf(tasks)).toBe('top')
 		expect(await placeOf(inbox)).toBe('main')
 		expect(await placeOf(cases)).toBe('main')
-		await expect(inbox.getByRole('heading', { name: 'Berichtenbox' })).toBeVisible()
-		await expect(cases.getByRole('heading', { name: 'Lopende zaken' })).toBeVisible()
+		await expect(
+			inbox.getByRole('heading', { name: 'Berichtenbox' }),
+		).toBeVisible()
+		await expect(
+			cases.getByRole('heading', { name: 'Lopende zaken' }),
+		).toBeVisible()
 		// Messages first, then the cases.
 		const inboxBox = await inbox.boundingBox()
 		const casesBox = await cases.boundingBox()
@@ -404,17 +472,23 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 			await expect(n).toBeVisible()
 			expect(await placeOf(n)).toBe('aside')
 			await expect(n.getByTestId('mijn-block-note-link')).toHaveText(link)
-			expect((await n.boundingBox())!.x).toBeGreaterThan(casesBox!.x + casesBox!.width - 1)
+			expect((await n.boundingBox())!.x).toBeGreaterThan(
+				casesBox!.x + casesBox!.width - 1,
+			)
 		}
 		// The case page's notes stay on the case page.
 		for (const title of ['Uw rechten', 'Termijn', 'Wie ziet deze zaak']) {
 			await expect(note(page, title)).toHaveCount(0)
 		}
 		// The top runs across the width: the greeting is wider than the main column.
-		expect((await greeting.boundingBox())!.width).toBeGreaterThan(casesBox!.width)
+		expect((await greeting.boundingBox())!.width).toBeGreaterThan(
+			casesBox!.width,
+		)
 
 		// No start tiles and no "Recent" list.
-		await expect(page.getByText('Informatie opvragen (Woo-verzoek)')).toHaveCount(0)
+		await expect(
+			page.getByText('Informatie opvragen (Woo-verzoek)'),
+		).toHaveCount(0)
 		await expect(page.getByRole('heading', { name: 'Recent' })).toHaveCount(0)
 		await expect(page.getByTestId('mijn-inbox-recent-row')).toHaveCount(0)
 	})
@@ -427,30 +501,53 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 		// The scenario's line names no organisation; a case without one leaves that part out.
 		const { organisationPublicName: _org, ...woo } = WOO
 		await openOverview(page, request, { cases: [woo, SUBSIDY] })
-		const woorow = page.getByTestId('mijn-case-card').filter({ hasText: WOO.title })
-		await expect(woorow.getByTestId('mijn-case-card-line')).toHaveText('MVZ-2026-1187 · ingediend 4 november 2026')
-		await expect(woorow.getByTestId('mijn-data-badge')).toHaveText('In behandeling')
-		await expect(woorow.getByTestId('mijn-case-card-step-line')).toHaveText('Stap 2 van 4 · klaar uiterlijk 30 december')
+		const woorow = page
+			.getByTestId('mijn-case-card')
+			.filter({ hasText: WOO.title })
+		await expect(woorow.getByTestId('mijn-case-card-line')).toHaveText(
+			'MVZ-2026-1187 · ingediend 4 november 2026',
+		)
+		await expect(woorow.getByTestId('mijn-data-badge')).toHaveText(
+			'In behandeling',
+		)
+		await expect(woorow.getByTestId('mijn-case-card-step-line')).toHaveText(
+			'Stap 2 van 4 · klaar uiterlijk 30 december',
+		)
 		// The tag and the step line stand to the right of the title.
 		const title = await woorow.getByText(WOO.title).boundingBox()
 		const badge = await woorow.getByTestId('mijn-data-badge').boundingBox()
 		expect(badge!.x).toBeGreaterThan(title!.x + title!.width)
 
-		const subsidy = page.getByTestId('mijn-case-card').filter({ hasText: SUBSIDY.title })
-		await expect(subsidy.getByTestId('mijn-case-card-line')).toHaveText('MVZ-2026-1201')
+		const subsidy = page
+			.getByTestId('mijn-case-card')
+			.filter({ hasText: SUBSIDY.title })
+		await expect(subsidy.getByTestId('mijn-case-card-line')).toHaveText(
+			'MVZ-2026-1201',
+		)
 	})
 
-	test('a message carries its sender and its day, with a square while unread', async ({ page, request }) => {
+	test('a message carries its sender and its day, with a square while unread', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-message-carries-its-sender-and-its-day
 		await openOverview(page, request)
 		const rows = page.getByTestId('mijn-inbox-plain-row')
 		const extension = rows.filter({ hasText: EXTENSION.subject })
-		await expect(extension.getByTestId('mijn-inbox-line')).toHaveText('Ministerie van Voorbeeldzaken · vandaag')
-		await expect(extension.locator('.pq-inbox-block__dot')).toHaveClass(/pq-inbox-block__dot--unread/)
+		await expect(extension.getByTestId('mijn-inbox-line')).toHaveText(
+			'Ministerie van Voorbeeldzaken · vandaag',
+		)
+		await expect(extension.locator('.pq-inbox-block__dot')).toHaveClass(
+			/pq-inbox-block__dot--unread/,
+		)
 		await expect(extension.locator('.sr-only')).toHaveText('Nieuw:')
 		const receipt = rows.filter({ hasText: RECEIPT.subject })
-		await expect(receipt.getByTestId('mijn-inbox-line')).toHaveText('Ministerie van Voorbeeldzaken · 4 november')
-		await expect(receipt.locator('.pq-inbox-block__dot')).not.toHaveClass(/pq-inbox-block__dot--unread/)
+		await expect(receipt.getByTestId('mijn-inbox-line')).toHaveText(
+			'Ministerie van Voorbeeldzaken · 4 november',
+		)
+		await expect(receipt.locator('.pq-inbox-block__dot')).not.toHaveClass(
+			/pq-inbox-block__dot--unread/,
+		)
 	})
 
 	test('the to-do card stands under the greeting without a heading, with the secondary button', async ({
@@ -461,22 +558,33 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 		await openOverview(page, request)
 		const tasks = page.getByTestId('mijn-tasks-block')
 		await expect(tasks.getByText(DOCUMENT_TO_SEND.summary)).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Wat u nog moet doen' })).toHaveCount(0)
+		await expect(
+			page.getByRole('heading', { name: 'Wat u nog moet doen' }),
+		).toHaveCount(0)
 		const greetingBox = await page.getByTestId('mijn-greeting').boundingBox()
-		expect((await tasks.boundingBox())!.y).toBeGreaterThanOrEqual(greetingBox!.y + greetingBox!.height - 1)
-		const button = tasks.getByRole('link', { name: 'Document toevoegen' }).or(
-			tasks.getByRole('button', { name: 'Document toevoegen' }),
+		expect((await tasks.boundingBox())!.y).toBeGreaterThanOrEqual(
+			greetingBox!.y + greetingBox!.height - 1,
 		)
+		const button = tasks
+			.getByRole('link', { name: 'Document toevoegen' })
+			.or(tasks.getByRole('button', { name: 'Document toevoegen' }))
 		await expect(button.first()).toHaveClass(/utrecht-button--secondary-action/)
-		await expect(button.first()).not.toHaveClass(/utrecht-button--primary-action/)
+		await expect(button.first()).not.toHaveClass(
+			/utrecht-button--primary-action/,
+		)
 	})
 
-	test('a portal that says neither keeps the heading and the primary button', async ({ page, request }) => {
+	test('a portal that says neither keeps the heading and the primary button', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-portal-that-says-neither
 		await openOverview(page, request, {
 			portalPatch: (portal) => ({
 				...portal,
-				blockLayout: (portal.blockLayout as Array<Record<string, unknown>>).map((entry) => {
+				blockLayout: (
+					portal.blockLayout as Array<Record<string, unknown>>
+				).map((entry) => {
 					if (entry.type !== 'tasks' || entry.page !== 'overzicht') {
 						return entry
 					}
@@ -486,14 +594,19 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 			}),
 		})
 		const tasks = page.getByTestId('mijn-tasks-block')
-		await expect(tasks.getByRole('heading', { name: 'Wat u nog moet doen' })).toBeVisible()
-		const button = tasks.getByRole('link', { name: 'Document toevoegen' }).or(
-			tasks.getByRole('button', { name: 'Document toevoegen' }),
-		)
+		await expect(
+			tasks.getByRole('heading', { name: 'Wat u nog moet doen' }),
+		).toBeVisible()
+		const button = tasks
+			.getByRole('link', { name: 'Document toevoegen' })
+			.or(tasks.getByRole('button', { name: 'Document toevoegen' }))
 		await expect(button.first()).toHaveClass(/utrecht-button--primary-action/)
 	})
 
-	test('a portal without a layout draws the overview as before, in one part', async ({ page, request }) => {
+	test('a portal without a layout draws the overview as before, in one part', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-portal-without-a-layout
 		await openOverview(page, request, {
 			portalPatch: (portal) => {
@@ -502,9 +615,17 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 			},
 		})
 		// dossiq's own overview: its heading on the to-do card, its start tiles, its Recent list.
-		await expect(page.getByRole('heading', { name: 'Wat u nog moet doen' })).toBeVisible()
-		await expect(page.getByText('Informatie opvragen (Woo-verzoek)')).toBeVisible()
-		await expect(page.getByTestId('contribution-page-part').and(page.locator('[data-place="aside"]'))).toHaveCount(0)
+		await expect(
+			page.getByRole('heading', { name: 'Wat u nog moet doen' }),
+		).toBeVisible()
+		await expect(
+			page.getByText('Informatie opvragen (Woo-verzoek)'),
+		).toBeVisible()
+		await expect(
+			page
+				.getByTestId('contribution-page-part')
+				.and(page.locator('[data-place="aside"]')),
+		).toHaveCount(0)
 		await expect(page.getByTestId('mijn-block-note')).toHaveCount(0)
 	})
 })
@@ -528,7 +649,10 @@ test.describe('the counted greeting', () => {
 		)
 	})
 
-	test('with no unread message that clause is left out', async ({ page, request }) => {
+	test('with no unread message that clause is left out', async ({
+		page,
+		request,
+	}) => {
 		await openOverview(page, request, { unread: 0 })
 		const line = page.getByTestId('mijn-greeting-line')
 		await expect(line).toContainText('1 zaak die op u wacht.')
@@ -537,46 +661,73 @@ test.describe('the counted greeting', () => {
 })
 
 test.describe('the side-column notes on the overview', () => {
-	test('Uw gegevens names Esther and her registered address', async ({ page, request }) => {
+	test('Uw gegevens names Esther and her registered address', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::uw-gegevens-on-the-overview
 		// @e2e portal-contribution-contract::uw-gegevens-names-the-registered-address-as-board-rijkshuisstijlptoverview
 		const opened = await openOverview(page, request)
 		const details = note(page, 'Uw gegevens')
 		const terms = details.getByTestId('mijn-block-note-terms')
 		await expect(terms.locator('dt')).toContainText(['Naam', 'BSN', 'Adres'])
-		await expect(terms.locator('dt', { hasText: 'Naam' }).locator('xpath=following-sibling::dd[1]')).toHaveText('Esther van Dam')
-		await expect(terms.locator('dt', { hasText: 'Adres' }).locator('xpath=following-sibling::dd[1]')).toHaveText(
-			'Populierenlaan 22, 2595 AB Den Haag',
-		)
+		await expect(
+			terms
+				.locator('dt', { hasText: 'Naam' })
+				.locator('xpath=following-sibling::dd[1]'),
+		).toHaveText('Esther van Dam')
+		await expect(
+			terms
+				.locator('dt', { hasText: 'Adres' })
+				.locator('xpath=following-sibling::dd[1]'),
+		).toHaveText('Populierenlaan 22, 2595 AB Den Haag')
 		// The BSN reaches the page masked only.
-		await expect(terms.locator('dt', { hasText: 'BSN' }).locator('xpath=following-sibling::dd[1]')).toHaveText('****3021')
+		await expect(
+			terms
+				.locator('dt', { hasText: 'BSN' })
+				.locator('xpath=following-sibling::dd[1]'),
+		).toHaveText('****3021')
 		// Then the sentence, then the link.
 		await expect(details.locator('.pq-block-note__text')).toHaveText(
 			'Uit de Basisregistratie Personen. Klopt er iets niet? Meld het bij uw gemeente.',
 		)
-		await expect(details.getByTestId('mijn-block-note-link')).toHaveText('Alle gegevens')
+		await expect(details.getByTestId('mijn-block-note-link')).toHaveText(
+			'Alle gegevens',
+		)
 		expect(opened.detailsReads()).toBeGreaterThan(0)
 	})
 
-	test('when the registration answers nothing, Adres is left out and Naam stays', async ({ page, request }) => {
-		await openOverview(page, request, { details: { available: false, reason: 'source_unavailable' } })
+	test('when the registration answers nothing, Adres is left out and Naam stays', async ({
+		page,
+		request,
+	}) => {
+		await openOverview(page, request, {
+			details: { available: false, reason: 'source_unavailable' },
+		})
 		const terms = note(page, 'Uw gegevens').getByTestId('mijn-block-note-terms')
 		await expect(terms.locator('dt', { hasText: 'Naam' })).toBeVisible()
 		await expect(terms.locator('dt', { hasText: 'Adres' })).toHaveCount(0)
 	})
 
-	test('the site asks the registered details only while a note names the address', async ({ page, request }) => {
+	test('the site asks the registered details only while a note names the address', async ({
+		page,
+		request,
+	}) => {
 		const opened = await openOverview(page, request, {
 			portalPatch: (portal) => ({
 				...portal,
-				blockNotes: (portal.blockNotes as Array<Record<string, unknown>>).map((entry) =>
+				blockNotes: (
+					portal.blockNotes as Array<Record<string, unknown>>
+				).map((entry) =>
 					entry.title === 'Uw gegevens'
 						? { ...entry, text: 'Naam | {viewer}', translations: {} }
 						: entry,
 				),
 			}),
 		})
-		await expect(note(page, 'Uw gegevens').getByTestId('mijn-block-note-terms')).toContainText('Esther van Dam')
+		await expect(
+			note(page, 'Uw gegevens').getByTestId('mijn-block-note-terms'),
+		).toContainText('Esther van Dam')
 		expect(opened.detailsReads()).toBe(0)
 	})
 
@@ -587,11 +738,18 @@ test.describe('the side-column notes on the overview', () => {
 		await expect(mandates.locator('.pq-block-note__text')).toHaveText(
 			'U handelt ook namens J. van Dam. Kies boven in het menu voor wie u kijkt.',
 		)
-		await expect(mandates.getByTestId('mijn-block-note-strong')).toHaveText('J. van Dam')
-		await expect(mandates.getByTestId('mijn-block-note-link')).toHaveText('Machtigingen beheren')
+		await expect(mandates.getByTestId('mijn-block-note-strong')).toHaveText(
+			'J. van Dam',
+		)
+		await expect(mandates.getByTestId('mijn-block-note-link')).toHaveText(
+			'Machtigingen beheren',
+		)
 	})
 
-	test('nobody to act for: the empty text and the link', async ({ page, request }) => {
+	test('nobody to act for: the empty text and the link', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::nobody-to-act-for
 		await openOverview(page, request, { mandates: [] })
 		const mandates = note(page, 'Machtigingen')
@@ -599,20 +757,29 @@ test.describe('the side-column notes on the overview', () => {
 			'Bepaal wie uw zaken mag inzien of namens u mag regelen.',
 		)
 		await expect(mandates.getByTestId('mijn-block-note-strong')).toHaveCount(0)
-		await expect(mandates.getByTestId('mijn-block-note-link')).toHaveText('Machtigingen beheren')
+		await expect(mandates.getByTestId('mijn-block-note-link')).toHaveText(
+			'Machtigingen beheren',
+		)
 	})
 })
 
 test.describe('the case page as board rijkshuisstijl/PtCase', () => {
-	test('the head: badge, meta line and intro over and under the title', async ({ page, request }) => {
+	test('the head: badge, meta line and intro over and under the title', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-ministrys-case-head-as-board-rijkshuisstijlptcase
 		// @e2e portal-contribution-contract::a-case-without-a-case-type-name
 		// WOO names no caseTypeName, so the meta line ends at the case number.
 		await openCase(page, request)
 		const head = page.getByTestId('record-head')
-		await expect(head.getByTestId('record-head-badge')).toHaveText('In behandeling')
+		await expect(head.getByTestId('record-head-badge')).toHaveText(
+			'In behandeling',
+		)
 		// The badge stands beside the meta line, inside its row.
-		expect(await metaWithoutBadge(head)).toBe('Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187')
+		expect(await metaWithoutBadge(head)).toBe(
+			'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187',
+		)
 		await expect(head.getByRole('heading', { level: 1 })).toHaveText(WOO.title)
 		await expect(head.getByTestId('record-head-intro')).toHaveText(
 			'Ingediend op 4 november 2026. U krijgt uiterlijk 30 december 2026 een besluit.',
@@ -627,7 +794,9 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 	test('the head in English', async ({ page, request }) => {
 		await openCase(page, request, { lang: 'en' })
 		const head = page.getByTestId('record-head')
-		expect(await metaWithoutBadge(head)).toBe('Ministerie van Voorbeeldzaken · case number MVZ-2026-1187')
+		expect(await metaWithoutBadge(head)).toBe(
+			'Ministerie van Voorbeeldzaken · case number MVZ-2026-1187',
+		)
 		await expect(head.getByTestId('record-head-intro')).toHaveText(
 			'Submitted on 4 November 2026. You will get a decision by 30 December 2026.',
 		)
@@ -649,8 +818,15 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 		const last = await bars.nth(3).boundingBox()
 		expect(Math.abs(first!.y - last!.y)).toBeLessThan(2)
 		const colour = (i: number) =>
-			bars.nth(i).locator('.pq-step-bars__bar').evaluate((node) => getComputedStyle(node).backgroundColor)
-		const [done, current, todo] = [rgb(await colour(0)), rgb(await colour(1)), rgb(await colour(2))]
+			bars
+				.nth(i)
+				.locator('.pq-step-bars__bar')
+				.evaluate((node) => getComputedStyle(node).backgroundColor)
+		const [done, current, todo] = [
+			rgb(await colour(0)),
+			rgb(await colour(1)),
+			rgb(await colour(2)),
+		]
 		// Done green, current blue, to do grey.
 		expect(done[1]).toBeGreaterThan(done[0])
 		expect(done[1]).toBeGreaterThan(done[2])
@@ -676,20 +852,33 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 		// @e2e portal-contribution-contract::the-ministrys-case-page-as-board-rijkshuisstijlptcase-names-the-trail
 		await openCase(page, request)
 		const trail = page.getByTestId('record-trail')
-		await expect(trail).toHaveText(/Overzicht\s*>?\s*Lopende zaken\s*>?\s*MVZ-2026-1187/)
+		await expect(trail).toHaveText(
+			/Overzicht\s*>?\s*Lopende zaken\s*>?\s*MVZ-2026-1187/,
+		)
 		await expect(trail.getByRole('link', { name: 'Overzicht' })).toBeVisible()
-		await expect(trail.getByRole('link', { name: 'Lopende zaken' })).toBeVisible()
+		await expect(
+			trail.getByRole('link', { name: 'Lopende zaken' }),
+		).toBeVisible()
 		await expect(page.getByText('Terug naar Mijn zaken')).toHaveCount(0)
 		await expect(page.getByTestId('case-withdraw')).toHaveCount(0)
-		await expect(page.getByRole('button', { name: 'Aanvraag intrekken' })).toHaveCount(0)
-		await expect(note(page, 'Uw rechten')).toContainText('U kunt uw verzoek op elk moment intrekken.')
+		await expect(
+			page.getByRole('button', { name: 'Aanvraag intrekken' }),
+		).toHaveCount(0)
+		await expect(note(page, 'Uw rechten')).toContainText(
+			'U kunt uw verzoek op elk moment intrekken.',
+		)
 	})
 
-	test('a portal that says neither draws the withdraw button', async ({ page, request }) => {
+	test('a portal that says neither draws the withdraw button', async ({
+		page,
+		request,
+	}) => {
 		await openCase(page, request, {
 			portalPatch: (portal) => ({
 				...portal,
-				blockLayout: (portal.blockLayout as Array<Record<string, unknown>>).map((entry) => {
+				blockLayout: (
+					portal.blockLayout as Array<Record<string, unknown>>
+				).map((entry) => {
 					if (entry.type !== 'citizenCase') {
 						return entry
 					}
@@ -705,13 +894,20 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 test.describe('the term and who sees the case', () => {
 	const RUNNING = { ...WOO, termStartsAt: '2026-11-05', deadline: '2026-12-17' }
 
-	test('Termijn counts day 28 of 42; Wie ziet deze zaak names Esther and the team', async ({ page, request }) => {
+	test('Termijn counts day 28 of 42; Wie ziet deze zaak names Esther and the team', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-term-and-who-sees-the-case-as-board-rijkshuisstijlptcase
 		await openCase(page, request, { cases: [RUNNING] })
 		const term = note(page, 'Termijn')
 		expect(await placeOf(term)).toBe('aside')
-		await expect(term.getByTestId('mijn-block-note-figure')).toContainText('Dag 28 van 42')
-		await expect(term.getByTestId('mijn-block-note-figure')).toContainText('uiterlijk 17 december')
+		await expect(term.getByTestId('mijn-block-note-figure')).toContainText(
+			'Dag 28 van 42',
+		)
+		await expect(term.getByTestId('mijn-block-note-figure')).toContainText(
+			'uiterlijk 17 december',
+		)
 		const who = note(page, 'Wie ziet deze zaak')
 		const rows = who.getByTestId('mijn-block-note-rows').locator('li')
 		await expect(rows).toHaveCount(2)
@@ -721,10 +917,15 @@ test.describe('the term and who sees the case', () => {
 		await expect(rows.nth(1)).toContainText('behandelaar')
 	})
 
-	test("a case without a public team name shows Esther's row only", async ({ page, request }) => {
+	test("a case without a public team name shows Esther's row only", async ({
+		page,
+		request,
+	}) => {
 		const { assignedGroupPublicName: _g, ...noTeam } = RUNNING
 		await openCase(page, request, { cases: [noTeam] })
-		const rows = note(page, 'Wie ziet deze zaak').getByTestId('mijn-block-note-rows').locator('li')
+		const rows = note(page, 'Wie ziet deze zaak')
+			.getByTestId('mijn-block-note-rows')
+			.locator('li')
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first()).toContainText('Esther van Dam')
 	})
@@ -732,7 +933,9 @@ test.describe('the term and who sees the case', () => {
 	test('a case that has ended shows no day count', async ({ page, request }) => {
 		// @e2e portal-contribution-contract::a-case-that-has-ended
 		await openCase(page, request, {
-			cases: [{ ...RUNNING, isFinalStatus: true, statusPublicLabel: 'Afgerond' }],
+			cases: [
+				{ ...RUNNING, isFinalStatus: true, statusPublicLabel: 'Afgerond' },
+			],
 		})
 		await expect(note(page, 'Wie ziet deze zaak')).toBeVisible()
 		await expect(page.getByText(/Dag \d+ van \d+/)).toHaveCount(0)
@@ -740,9 +943,15 @@ test.describe('the term and who sees the case', () => {
 
 	test('the notes in English', async ({ page, request }) => {
 		await openCase(page, request, { cases: [RUNNING], lang: 'en' })
-		await expect(note(page, 'Term').getByTestId('mijn-block-note-figure')).toContainText('Day 28 of 42')
-		await expect(note(page, 'Term').getByTestId('mijn-block-note-figure')).toContainText('by 17 December')
-		await expect(note(page, 'Who sees this case')).toContainText('requester (you)')
+		await expect(
+			note(page, 'Term').getByTestId('mijn-block-note-figure'),
+		).toContainText('Day 28 of 42')
+		await expect(
+			note(page, 'Term').getByTestId('mijn-block-note-figure'),
+		).toContainText('by 17 December')
+		await expect(note(page, 'Who sees this case')).toContainText(
+			'requester (you)',
+		)
 	})
 })
 
@@ -759,22 +968,33 @@ test.describe("the case head's buttons", () => {
 		await expect(buttons.nth(0)).toHaveClass(/utrecht-button--primary-action/)
 		await expect(buttons.nth(1)).toHaveClass(/utrecht-button--secondary-action/)
 		// Beside the title.
-		const title = await page.getByTestId('record-head').getByRole('heading', { level: 1 }).boundingBox()
+		const title = await page
+			.getByTestId('record-head')
+			.getByRole('heading', { level: 1 })
+			.boundingBox()
 		const first = await buttons.nth(0).boundingBox()
 		expect(first!.x).toBeGreaterThan(title!.x)
 		expect(first!.y).toBeLessThan(title!.y + title!.height + 80)
 		// No separate "Bericht sturen" button of the page's own.
-		await expect(page.getByRole('button', { name: 'Bericht sturen' })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Bericht sturen' }),
+		).toHaveCount(0)
 
 		// Closing the form gives the focus back to the head button.
 		await buttons.nth(1).click()
-		await expect(page.getByRole('heading', { name: 'Verzoek aanvullen' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Verzoek aanvullen' }),
+		).toBeVisible()
 		await page.getByRole('button', { name: 'Annuleren' }).click()
-		await expect(page.getByRole('heading', { name: 'Verzoek aanvullen' })).toHaveCount(0)
+		await expect(
+			page.getByRole('heading', { name: 'Verzoek aanvullen' }),
+		).toHaveCount(0)
 		await expect(buttons.nth(1)).toBeFocused()
 
 		await buttons.nth(1).click()
-		await expect(page.getByRole('heading', { name: 'Verzoek aanvullen' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Verzoek aanvullen' }),
+		).toBeVisible()
 		const message = page.getByLabel('Uw bericht')
 		await expect(message).toBeVisible()
 		await expect(page.getByRole('button', { name: /^Bijlagen/ })).toHaveCount(1)
@@ -791,10 +1011,9 @@ test.describe("the case head's buttons", () => {
 
 	test('the buttons in English', async ({ page, request }) => {
 		await openCase(page, request, { lang: 'en' })
-		await expect(page.getByTestId('record-head-actions').getByRole('button')).toHaveText([
-			'Ask a question',
-			'Add to your request',
-		])
+		await expect(
+			page.getByTestId('record-head-actions').getByRole('button'),
+		).toHaveText(['Ask a question', 'Add to your request'])
 	})
 })
 
@@ -807,20 +1026,23 @@ test.describe('links inside a note line', () => {
 	 */
 	const withRightsLine = (line: string) => (portal: Record<string, unknown>) => ({
 		...portal,
-		blockNotes: (portal.blockNotes as Array<Record<string, unknown>>).map((entry) =>
-			entry.title === 'Uw rechten'
-				? { ...entry, text: `${entry.text}\n${line}`, translations: {} }
-				: entry,
+		blockNotes: (portal.blockNotes as Array<Record<string, unknown>>).map(
+			(entry) =>
+				entry.title === 'Uw rechten'
+					? { ...entry, text: `${entry.text}\n${line}`, translations: {} }
+					: entry,
 		),
 	})
 
-	test('an in-site route is a link, withdraw opens the case screen\'s confirmation, an outside link reads as its words', async ({
+	test("an in-site route is a link, withdraw opens the case screen's confirmation, an outside link reads as its words", async ({
 		page,
 		request,
 	}) => {
 		// @e2e portal-contribution-contract::a-line-links-inside-its-sentence
 		await openCase(page, request, {
-			portalPatch: withRightsLine('Lees ook [elders](https://example.com/rechten) over uw rechten.'),
+			portalPatch: withRightsLine(
+				'Lees ook [elders](https://example.com/rechten) over uw rechten.',
+			),
 		})
 		const rights = note(page, 'Uw rechten')
 
@@ -848,20 +1070,36 @@ test.describe('links inside a note line', () => {
 		await expect(page.getByTestId('record-head')).toHaveCount(0)
 	})
 
-	test('an action the page cannot open now reads as its words', async ({ page, request }) => {
+	test('an action the page cannot open now reads as its words', async ({
+		page,
+		request,
+	}) => {
 		await openCase(page, request, {
-			withdrawal: { declared: true, open: false, reason: 'Er is al een besluit genomen.' },
+			withdrawal: {
+				declared: true,
+				open: false,
+				reason: 'Er is al een besluit genomen.',
+			},
 		})
 		const rights = note(page, 'Uw rechten')
-		await expect(rights).toContainText('U kunt uw verzoek op elk moment intrekken.')
-		await expect(rights.getByTestId('mijn-block-note-inline-action')).toHaveCount(0)
+		await expect(rights).toContainText(
+			'U kunt uw verzoek op elk moment intrekken.',
+		)
+		await expect(
+			rights.getByTestId('mijn-block-note-inline-action'),
+		).toHaveCount(0)
 		// The in-site link stays a link.
-		await expect(rights.getByTestId('mijn-block-note-inline-link')).toHaveText('in gebreke stellen')
+		await expect(rights.getByTestId('mijn-block-note-inline-link')).toHaveText(
+			'in gebreke stellen',
+		)
 	})
 })
 
 test.describe('a portal without notes', () => {
-	test('every block draws as before: no side column, no note', async ({ page, request }) => {
+	test('every block draws as before: no side column, no note', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-portal-without-notes
 		await openCase(page, request, {
 			portalPatch: (portal) => {
@@ -872,9 +1110,13 @@ test.describe('a portal without notes', () => {
 		await expect(page.getByTestId('mijn-block-note')).toHaveCount(0)
 		// The blocks the layout places are all still there.
 		for (const heading of ['Stappen', 'Uw verzoek', 'Documenten', 'Verloop']) {
-			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+			await expect(
+				page.getByRole('heading', { name: heading, exact: true }),
+			).toBeVisible()
 		}
-		await expect(page.getByTestId('record-head-actions').getByRole('button')).toHaveCount(2)
+		await expect(
+			page.getByTestId('record-head-actions').getByRole('button'),
+		).toHaveCount(2)
 	})
 })
 
@@ -915,20 +1157,32 @@ function caseNo(i: number): Record<string, unknown> {
 }
 
 test.describe('the counted links to all messages and all cases', () => {
-	test('Esther has 14 messages and 5 cases: Alle berichten (14) and Alle zaken (5)', async ({ page, request }) => {
+	test('Esther has 14 messages and 5 cases: Alle berichten (14) and Alle zaken (5)', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-ministrys-overview-counts-its-messages-and-its-cases-as-board-rijkshuisstijlptoverview
 		const messages = Array.from({ length: 14 }, (_, i) => messageNo(i + 1))
 		const cases = Array.from({ length: 5 }, (_, i) => caseNo(i + 1))
 		await openOverview(page, request, { messages, cases })
 		const inbox = page.getByTestId('mijn-inbox-block')
 		const casesBlock = page.getByTestId('mijn-cases-block')
-		await expect(inbox.getByRole('link', { name: /^Alle berichten/ })).toHaveText('Alle berichten (14)')
-		await expect(casesBlock.getByRole('link', { name: /^Alle zaken/ })).toHaveText('Alle zaken (5)')
+		await expect(
+			inbox.getByRole('link', { name: /^Alle berichten/ }),
+		).toHaveText('Alle berichten (14)')
+		await expect(
+			casesBlock.getByRole('link', { name: /^Alle zaken/ }),
+		).toHaveText('Alle zaken (5)')
 		// The count is of them all, not of the rows on screen.
-		expect(await inbox.getByText(/^Bericht nummer \d+$/).count()).toBeLessThan(14)
+		expect(await inbox.getByText(/^Bericht nummer \d+$/).count()).toBeLessThan(
+			14,
+		)
 	})
 
-	test('a portal that does not ask for the count reads the link alone', async ({ page, request }) => {
+	test('a portal that does not ask for the count reads the link alone', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-portal-that-does-not-ask-for-the-count
 		const messages = Array.from({ length: 14 }, (_, i) => messageNo(i + 1))
 		const cases = Array.from({ length: 5 }, (_, i) => caseNo(i + 1))
@@ -937,18 +1191,24 @@ test.describe('the counted links to all messages and all cases', () => {
 			cases,
 			portalPatch: (portal) => ({
 				...portal,
-				blockLayout: ((portal.blockLayout as Array<Record<string, unknown>>) || []).map((entry) => {
+				blockLayout: (
+					(portal.blockLayout as Array<Record<string, unknown>>) || []
+				).map((entry) => {
 					const { allCount: _drop, ...rest } = entry
 					return rest
 				}),
 			}),
 		})
-		await expect(page.getByTestId('mijn-inbox-block').getByRole('link', { name: /^Alle berichten/ })).toHaveText(
-			'Alle berichten',
-		)
-		await expect(page.getByTestId('mijn-cases-block').getByRole('link', { name: /^Alle zaken/ })).toHaveText(
-			'Alle zaken',
-		)
+		await expect(
+			page
+				.getByTestId('mijn-inbox-block')
+				.getByRole('link', { name: /^Alle berichten/ }),
+		).toHaveText('Alle berichten')
+		await expect(
+			page
+				.getByTestId('mijn-cases-block')
+				.getByRole('link', { name: /^Alle zaken/ }),
+		).toHaveText('Alle zaken')
 	})
 })
 
@@ -966,21 +1226,38 @@ test.describe('the greeting by salutation and the previous sign-in', () => {
 		// @e2e portal-contribution-contract::the-ministrys-overview-welcomes-esther-as-board-rijkshuisstijlptoverview
 		await openOverview(page, request, { session: ESTHER })
 		const greeting = page.getByTestId('mijn-greeting')
-		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Welkom, mevrouw Van Dam')
-		await expect(greeting).toContainText('Laatst ingelogd op 28 november 2026 om 19:12')
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText(
+			'Welkom, mevrouw Van Dam',
+		)
+		await expect(greeting).toContainText(
+			'Laatst ingelogd op 28 november 2026 om 19:12',
+		)
 		// Not today's date.
 		await expect(greeting).not.toContainText('2 december 2026')
 
-		await page.goto(`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn')}&lang=en`)
-		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Welcome, Ms Van Dam')
-		await expect(greeting).toContainText('Last signed in on 28 November 2026 at 19:12')
+		await page.goto(
+			`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn')}&lang=en`,
+		)
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText(
+			'Welcome, Ms Van Dam',
+		)
+		await expect(greeting).toContainText(
+			'Last signed in on 28 November 2026 at 19:12',
+		)
 	})
 
-	test('no salutation and no earlier sign-in: the hour and the first name under today', async ({ page, request }) => {
+	test('no salutation and no earlier sign-in: the hour and the first name under today', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::no-salutation-and-no-earlier-sign-in
 		// dossiq's own greeting leaves today's date out, so it draws no line at all.
-		await openOverview(page, request, { session: { salutation: '', salutations: null, previousLoginAt: null } })
-		await expect(page.getByTestId('mijn-greeting').getByRole('heading', { level: 1 })).toHaveText('Goedemorgen, Esther')
+		await openOverview(page, request, {
+			session: { salutation: '', salutations: null, previousLoginAt: null },
+		})
+		await expect(
+			page.getByTestId('mijn-greeting').getByRole('heading', { level: 1 }),
+		).toHaveText('Goedemorgen, Esther')
 		await expect(page.getByTestId('mijn-greeting-date')).toHaveCount(0)
 		// A greeting that carries the date reads today's date over it.
 		await openOverview(page, request, {
@@ -989,8 +1266,12 @@ test.describe('the greeting by salutation and the previous sign-in', () => {
 		})
 		const greeting = page.getByTestId('mijn-greeting')
 		// 10:00 on the fixed clock.
-		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Goedemorgen, Esther')
-		await expect(page.getByTestId('mijn-greeting-date')).toHaveText('Woensdag 2 december 2026')
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText(
+			'Goedemorgen, Esther',
+		)
+		await expect(page.getByTestId('mijn-greeting-date')).toHaveText(
+			'Woensdag 2 december 2026',
+		)
 		await expect(greeting).not.toContainText('Laatst ingelogd')
 	})
 })
@@ -999,13 +1280,21 @@ test.describe('a case read under a mandate', () => {
 	test('the head draws no buttons', async ({ page, request }) => {
 		// @e2e portal-contribution-contract::under-a-mandate
 		const mandated = { ...WOO, _mandate: { id: 'md-0', label: 'J. van Dam' } }
-		await open(page, request, `/mijn/dossiq/mijnZaken/${WOO.id}`, { cases: [mandated, SUBSIDY] })
+		await open(page, request, `/mijn/dossiq/mijnZaken/${WOO.id}`, {
+			cases: [mandated, SUBSIDY],
+		})
 		const head = page.getByTestId('record-head')
 		await expect(head).toBeVisible()
 		await expect(head.getByRole('heading', { level: 1 })).toHaveText(WOO.title)
 		await expect(page.getByTestId('record-head-actions')).toHaveCount(0)
-		await expect(page.getByRole('button', { name: 'Vraag stellen' })).toHaveCount(0)
-		await expect(page.getByRole('button', { name: 'Verzoek aanvullen' })).toHaveCount(0)
-		await expect(page.getByRole('button', { name: 'Bericht sturen' })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Vraag stellen' }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Verzoek aanvullen' }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Bericht sturen' }),
+		).toHaveCount(0)
 	})
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -63,20 +64,29 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
 
-test.describe('a collection\'s field configs on the detail card', () => {
+test.describe("a collection's field configs on the detail card", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('value labels, a template and malformed labels, as the resident reads them', async ({ page, request }) => {
+	test('value labels, a template and malformed labels, as the resident reads them', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-complaints-category-reads-in-words-on-the-detail-card
 		// @e2e portal-contribution-contract::a-payment-term-reads-in-its-own-words-on-the-detail-card
 		// @e2e portal-contribution-contract::malformed-field-configs-are-dropped
@@ -85,32 +95,42 @@ test.describe('a collection\'s field configs on the detail card', () => {
 			label: `Velden ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `klachten-${STAMP}`,
-				kind: 'cases',
-				label: 'Klachten',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'caseType', 'omschrijving', 'toelichting'],
-				// The category is a detail field and no column.
-				columns: [{ field: 'reference' }],
-				fieldConfigs: {
-					caseType: { label: 'Soort klacht', valueLabels: { service: 'Dienstverlening' } },
-					omschrijving: { label: 'Betaaltermijn', template: '{value} dagen · iDEAL of overmaken' },
-					// Malformed: a label that is no string, twice.
-					reference: { label: 42 },
-					toelichting: { label: { nl: 'Uitleg' } },
+			collections: [
+				{
+					id: `klachten-${STAMP}`,
+					kind: 'cases',
+					label: 'Klachten',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'caseType', 'omschrijving', 'toelichting'],
+					// The category is a detail field and no column.
+					columns: [{ field: 'reference' }],
+					fieldConfigs: {
+						caseType: {
+							label: 'Soort klacht',
+							valueLabels: { service: 'Dienstverlening' },
+						},
+						omschrijving: {
+							label: 'Betaaltermijn',
+							template: '{value} dagen · iDEAL of overmaken',
+						},
+						// Malformed: a label that is no string, twice.
+						reference: { label: 42 },
+						toelichting: { label: { nl: 'Uitleg' } },
+					},
 				},
-			}],
-			pages: [{
-				id: `klachten-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [
-					{ type: 'collection', collection: `klachten-${STAMP}` },
-					{ type: 'detail', collection: `klachten-${STAMP}` },
-				],
-			}],
+			],
+			pages: [
+				{
+					id: `klachten-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
+						{ type: 'collection', collection: `klachten-${STAMP}` },
+						{ type: 'detail', collection: `klachten-${STAMP}` },
+					],
+				},
+			],
 		})
 		await seed(request, 'portalCase', {
 			subjectRef,
@@ -124,7 +144,10 @@ test.describe('a collection\'s field configs on the detail card', () => {
 		const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
@@ -133,18 +156,26 @@ test.describe('a collection\'s field configs on the detail card', () => {
 		await expect(table).toContainText(REFERENCE, { timeout: 30_000 })
 		await expect(table.locator('thead')).not.toContainText('Soort klacht')
 
-		await table.locator('tbody tr').filter({ hasText: REFERENCE }).first().click()
+		await table
+			.locator('tbody tr')
+			.filter({ hasText: REFERENCE })
+			.first()
+			.click()
 		const card = page.getByTestId('detail-card')
 		await expect(card).toBeVisible({ timeout: 30_000 })
 
 		// The category in words, the payment term in its own words.
 		await expect(card).toContainText(/Soort klacht\s*Dienstverlening/)
 		await expect(card).not.toContainText('service')
-		await expect(card).toContainText(/Betaaltermijn\s*14 dagen · iDEAL of overmaken/)
+		await expect(card).toContainText(
+			/Betaaltermijn\s*14 dagen · iDEAL of overmaken/,
+		)
 
 		// The malformed labels are gone: the schema's titles stand instead.
 		await expect(card).toContainText(new RegExp(`Reference\\s*${REFERENCE}`))
-		await expect(card).toContainText(new RegExp(`Toelichting\\s*Te lang gewacht ${STAMP}`))
+		await expect(card).toContainText(
+			new RegExp(`Toelichting\\s*Te lang gewacht ${STAMP}`),
+		)
 		await expect(card).not.toContainText('42')
 		await expect(card).not.toContainText('Uitleg')
 	})

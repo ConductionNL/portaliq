@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-name-its-required-fields-req-smf-023
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -70,8 +71,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -88,73 +95,89 @@ async function seedContribution(request: APIRequestContext): Promise<void> {
 		label: `Stappen ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		actions: [{
-			id: `aanvragen-${STAMP}`,
-			type: 'create',
-			label: `Aanvraag doen ${STAMP}`,
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'omschrijving', 'caseType', 'toelichting'],
-			fieldConfigs: {
-				reference: { label: LABELS.reference },
-				omschrijving: { label: LABELS.omschrijving, size: 'large' },
-				caseType: { label: LABELS.caseType },
-				toelichting: { label: LABELS.toelichting, size: 'large' },
+		actions: [
+			{
+				id: `aanvragen-${STAMP}`,
+				type: 'create',
+				label: `Aanvraag doen ${STAMP}`,
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['reference', 'omschrijving', 'caseType', 'toelichting'],
+				fieldConfigs: {
+					reference: { label: LABELS.reference },
+					omschrijving: { label: LABELS.omschrijving, size: 'large' },
+					caseType: { label: LABELS.caseType },
+					toelichting: { label: LABELS.toelichting, size: 'large' },
+				},
+				steps: [
+					{
+						id: 'vraag',
+						title: 'Uw vraag',
+						fields: ['reference', 'omschrijving'],
+					},
+					{
+						id: 'betalen',
+						title: 'Betaalgegevens',
+						fields: ['caseType', 'iban'],
+					},
+				],
+				submitLabel: 'Aanvraag versturen',
 			},
-			steps: [
-				{ id: 'vraag', title: 'Uw vraag', fields: ['reference', 'omschrijving'] },
-				{ id: 'betalen', title: 'Betaalgegevens', fields: ['caseType', 'iban'] },
-			],
-			submitLabel: 'Aanvraag versturen',
-		}, {
-			// `status` is a default and `subjectRef` the subject field: the
-			// server fills both, so neither may be required of the resident.
-			id: `melden-${STAMP}`,
-			type: 'create',
-			label: `Melding doen ${STAMP}`,
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'status', 'subjectRef'],
-			defaults: { status: 'nieuw' },
-			subjectField: 'subjectRef',
-			requiredFields: ['status', 'subjectRef', 'reference'],
-			fieldConfigs: {
-				reference: { label: LABELS.reference },
-				status: { label: 'Status' },
-				subjectRef: { label: 'Uw kenmerk' },
+			{
+				// `status` is a default and `subjectRef` the subject field: the
+				// server fills both, so neither may be required of the resident.
+				id: `melden-${STAMP}`,
+				type: 'create',
+				label: `Melding doen ${STAMP}`,
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['reference', 'status', 'subjectRef'],
+				defaults: { status: 'nieuw' },
+				subjectField: 'subjectRef',
+				requiredFields: ['status', 'subjectRef', 'reference'],
+				fieldConfigs: {
+					reference: { label: LABELS.reference },
+					status: { label: 'Status' },
+					subjectRef: { label: 'Uw kenmerk' },
+				},
+				submitLabel: 'Melding versturen',
 			},
-			submitLabel: 'Melding versturen',
-		}, {
-			// `requiredFields` as text, not a list: dropped whole.
-			id: `vragen-${STAMP}`,
-			type: 'create',
-			label: `Vraag stellen ${STAMP}`,
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'toelichting'],
-			requiredFields: 'reference',
-			fieldConfigs: {
-				reference: { label: LABELS.reference },
-				toelichting: { label: LABELS.toelichting, size: 'large' },
+			{
+				// `requiredFields` as text, not a list: dropped whole.
+				id: `vragen-${STAMP}`,
+				type: 'create',
+				label: `Vraag stellen ${STAMP}`,
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['reference', 'toelichting'],
+				requiredFields: 'reference',
+				fieldConfigs: {
+					reference: { label: LABELS.reference },
+					toelichting: { label: LABELS.toelichting, size: 'large' },
+				},
+				submitLabel: 'Vraag versturen',
 			},
-			submitLabel: 'Vraag versturen',
-		}],
-		pages: [{
-			id: `aanvraag-${STAMP}`,
-			label: PAGE_LABEL,
-			blocks: [{ type: 'action', action: `aanvragen-${STAMP}` }],
-		}, {
-			id: `melding-${STAMP}`,
-			label: REQUIRED_PAGE_LABEL,
-			blocks: [{ type: 'action', action: `melden-${STAMP}` }],
-		}, {
-			id: `vraag-${STAMP}`,
-			label: MALFORMED_PAGE_LABEL,
-			blocks: [{ type: 'action', action: `vragen-${STAMP}` }],
-		}],
+		],
+		pages: [
+			{
+				id: `aanvraag-${STAMP}`,
+				label: PAGE_LABEL,
+				blocks: [{ type: 'action', action: `aanvragen-${STAMP}` }],
+			},
+			{
+				id: `melding-${STAMP}`,
+				label: REQUIRED_PAGE_LABEL,
+				blocks: [{ type: 'action', action: `melden-${STAMP}` }],
+			},
+			{
+				id: `vraag-${STAMP}`,
+				label: MALFORMED_PAGE_LABEL,
+				blocks: [{ type: 'action', action: `vragen-${STAMP}` }],
+			},
+		],
 	})
 }
 
@@ -167,14 +190,26 @@ async function seedContribution(request: APIRequestContext): Promise<void> {
  * @param label The page's menu label.
  * @return The form.
  */
-async function openForm(page: Page, request: APIRequestContext, label: string = PAGE_LABEL): Promise<Locator> {
+async function openForm(
+	page: Page,
+	request: APIRequestContext,
+	label: string = PAGE_LABEL,
+): Promise<Locator> {
 	if (created.length === 0) {
 		await seedContribution(request)
 	}
-	const token = await devLogin(request, `subject-steps-${STAMP}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		request,
+		`subject-steps-${STAMP}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: label }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: label })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 	const form = page.getByTestId('schema-form')
@@ -182,7 +217,7 @@ async function openForm(page: Page, request: APIRequestContext, label: string = 
 	return form
 }
 
-test.describe('the steps of a stored contribution\'s form, normalised', () => {
+test.describe("the steps of a stored contribution's form, normalised", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
@@ -206,7 +241,9 @@ test.describe('the steps of a stored contribution\'s form, normalised', () => {
 		await expect(steps.nth(0)).toContainText('Uw vraag')
 		await expect(steps.nth(1)).toContainText('Overige vragen')
 		await expect(steps.nth(2)).toContainText('Controleren en versturen')
-		await expect(form.getByTestId('form-progress-list')).not.toContainText('Betaalgegevens')
+		await expect(form.getByTestId('form-progress-list')).not.toContainText(
+			'Betaalgegevens',
+		)
 
 		// Step 1 asks only its own two questions.
 		await expect(form.getByLabel(LABELS.reference)).toBeVisible()
@@ -225,26 +262,42 @@ test.describe('the steps of a stored contribution\'s form, normalised', () => {
 		await expect(form.getByLabel(/iban/i)).toHaveCount(0)
 		await form.getByTestId('schema-form-next').click()
 		await expect(heading).toHaveText(/^Stap 3 van 3/)
-		await expect(form.getByTestId('schema-form-submit')).toHaveText('Aanvraag versturen')
+		await expect(form.getByTestId('schema-form-submit')).toHaveText(
+			'Aanvraag versturen',
+		)
 	})
 
-	test('a field the server fills is not required, even when requiredFields names it', async ({ page, request }) => {
+	test('a field the server fills is not required, even when requiredFields names it', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-field-the-server-fills-cannot-be-required
 		const form = await openForm(page, request, REQUIRED_PAGE_LABEL)
 
 		// The resident's own question stays required.
-		await expect(form.getByLabel(LABELS.reference)).toHaveAttribute('aria-required', 'true')
-		await expect(form.getByTestId('schema-field-reference')).not.toContainText('niet verplicht')
+		await expect(form.getByLabel(LABELS.reference)).toHaveAttribute(
+			'aria-required',
+			'true',
+		)
+		await expect(form.getByTestId('schema-field-reference')).not.toContainText(
+			'niet verplicht',
+		)
 
 		// The default and the subject field are not.
 		for (const field of ['status', 'subjectRef']) {
 			const shell = form.getByTestId(`schema-field-${field}`)
 			await expect(shell).toContainText('(niet verplicht)')
-			await expect(shell.locator('input')).not.toHaveAttribute('aria-required', 'true')
+			await expect(shell.locator('input')).not.toHaveAttribute(
+				'aria-required',
+				'true',
+			)
 		}
 	})
 
-	test('a requiredFields that is no list is dropped whole', async ({ page, request }) => {
+	test('a requiredFields that is no list is dropped whole', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-malformed-list-is-dropped-whole
 		const form = await openForm(page, request, MALFORMED_PAGE_LABEL)
 
@@ -252,7 +305,10 @@ test.describe('the steps of a stored contribution\'s form, normalised', () => {
 		for (const field of ['reference', 'toelichting']) {
 			const shell = form.getByTestId(`schema-field-${field}`)
 			await expect(shell).toContainText('(niet verplicht)')
-			await expect(shell.locator('input, textarea')).not.toHaveAttribute('aria-required', 'true')
+			await expect(shell.locator('input, textarea')).not.toHaveAttribute(
+				'aria-required',
+				'true',
+			)
 		}
 	})
 })

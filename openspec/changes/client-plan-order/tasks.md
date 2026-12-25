@@ -4,7 +4,7 @@
 - [ ] 1. Calculator block reading the catalogue, monthly or yearly, with honest absence (REQ-CPO-001).
 - [ ] 2. Three-step environment request as a portal form with a summary aside and drafts (REQ-CPO-002). Interim on feat/client-portal-pages: mijn-commonground /bestellen and mijn-conduction /aanvragen write the request as a pipelinq ticket through `createRequest` (category Sales, no price), with the question block's new `wording`, `preset` and `initial` props. There is no platform order API.
 - [ ] 3. Order page on the current shillinq subscription, writing a shillinq sales order and a ticket (REQ-CPO-003), after Q4.
-- [ ] 4. Approval limit per organisation as configuration, waiting orders, approval by a second administrator (REQ-CPO-004).
+- [ ] 4. Approval limit per organisation as configuration, waiting orders, approval by a second administrator (REQ-CPO-004). Started: `OrderApprovalRule` (decide over cents, approvers, mayApprove; no limit set places alone) is built and unit tested; configuration, waiting-order storage and the page are open.
 - [ ] 5. Agreeing in a ticket places the waiting order (REQ-CPO-005).
 - [ ] 6. Quote request from the three places (REQ-CPO-006).
 - [ ] 7. App request form with installed apps disabled (REQ-CPO-007).

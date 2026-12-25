@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -71,7 +71,9 @@ async function login(page: Page): Promise<void> {
  */
 async function spaBase(page: Page): Promise<string> {
 	await page.goto(`${BASE}/index.php/apps/portaliq/`)
-	await expect(page.locator('#content > *').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content > *').first()).toBeVisible({
+		timeout: 60_000,
+	})
 	const settled = new URL(page.url()).pathname
 	expect(settled).toContain('/apps/portaliq')
 
@@ -162,7 +164,9 @@ test.beforeAll(async () => {
 			},
 		},
 	})
-	expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(true)
+	expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(
+		true,
+	)
 	const row = await created.json()
 	pageId = row['@self']?.id ?? row.id
 	expect(pageId).toBeTruthy()
@@ -180,23 +184,34 @@ test.afterAll(async () => {
 
 test.describe('the layout designer: entry points, way back, discard', () => {
 	// @e2e portal-page-designer::the-page-detail-offers-the-designer
-	test('the page detail offers an action that opens the designer for that page', async ({ page }) => {
+	test('the page detail offers an action that opens the designer for that page', async ({
+		page,
+	}) => {
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages/${pageId}`)
 
-		await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.getByRole('heading', { level: 1, name: TITLE }),
+		).toBeVisible({ timeout: 60_000 })
 		// The header shows its quick action (View) inline and folds the rest,
 		// Edit layout among them, into More.
-		await page.getByRole('main').getByRole('button', { name: 'More', exact: true }).click()
+		await page
+			.getByRole('main')
+			.getByRole('button', { name: 'More', exact: true })
+			.click()
 		await page.getByRole('menuitem', { name: 'Edit layout' }).click()
 
 		await expect(page).toHaveURL(new RegExp(`/pages/${pageId}/layout$`))
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e portal-page-designer::the-pages-overview-offers-the-designer-per-row
-	test('a row of the pages overview opens the designer for that row\'s page', async ({ page }) => {
+	test("a row of the pages overview opens the designer for that row's page", async ({
+		page,
+	}) => {
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages`)
@@ -211,15 +226,21 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		await page.getByRole('menuitem', { name: 'Layout' }).click()
 
 		await expect(page).toHaveURL(new RegExp(`/pages/${pageId}/layout$`))
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e portal-page-designer::the-designer-links-to-the-page-on-the-public-site
-	test('the designer\'s way back carries the page\'s route and its portal\'s slug', async ({ page }) => {
+	test("the designer's way back carries the page's route and its portal's slug", async ({
+		page,
+	}) => {
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 
 		const link = page.getByTestId('designer-view-on-site')
 		await expect(link).toBeVisible()
@@ -230,11 +251,15 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		expect(url.searchParams.get('route')).toBe(ROUTE)
 		expect(url.searchParams.get('portal')).toBe(PORTAL)
 		// The link resolves: the site serves this page, not a not-found.
-		await expect(page.getByText('Een testpagina.').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Een testpagina.').first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e portal-page-designer::discarding-leaves-the-published-page-intact
-	test('discarding a draft keeps the published body and leaves no draft', async ({ page }) => {
+	test('discarding a draft keeps the published body and leaves no draft', async ({
+		page,
+	}) => {
 		const api = await adminApi()
 		const before = await publishedWidgets(api)
 		expect(before[0].gridX).toBe(0)
@@ -242,7 +267,9 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 
 		const item = page.locator('.grid-stack-item', {
 			has: page.getByTestId('designer-widget-entry-intro'),
@@ -252,10 +279,15 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		await expect(item).toHaveAttribute('gs-x', '1')
 		await page.getByTestId('designer-save-draft').click()
 		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
-		expect(hasDraft(await storedPage(api)), 'the draft must be stored before it is discarded').toBe(true)
+		expect(
+			hasDraft(await storedPage(api)),
+			'the draft must be stored before it is discarded',
+		).toBe(true)
 
 		await page.getByTestId('designer-discard-draft').click()
-		await expect(page.getByTestId('designer-notice')).toContainText('Draft discarded.')
+		await expect(page.getByTestId('designer-notice')).toContainText(
+			'Draft discarded.',
+		)
 		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
 		await expect(page.getByTestId('designer-discard-draft')).toHaveCount(0)
 		// The designer shows the published layout again.
@@ -271,14 +303,18 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 
 		// A reload reads the same from the server, not from the editor's memory.
 		await page.reload()
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
 		await expect(item).toHaveAttribute('gs-x', '0')
 
 		await api.dispose()
 	})
 	// @e2e portal-page-designer::a-widget-added-from-the-palette-lands-below-the-page
-	test('a widget added from the palette lands at the first free spot below the page, selected', async ({ page }) => {
+	test('a widget added from the palette lands at the first free spot below the page, selected', async ({
+		page,
+	}) => {
 		const api = await adminApi()
 		const wideRoute = '/e2e-designer-entry-wide'
 		const created = await api.post(OBJECTS, {
@@ -291,16 +327,18 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 				summary: 'One full-width widget on rows 0 to 3.',
 				body: {
 					type: 'grid',
-					widgets: [{
-						id: 'wide-intro',
-						widgetKey: 'markdown',
-						slot: 'body',
-						gridX: 0,
-						gridY: 0,
-						gridWidth: 12,
-						gridHeight: 4,
-						props: { markdown: '## Breed' },
-					}],
+					widgets: [
+						{
+							id: 'wide-intro',
+							widgetKey: 'markdown',
+							slot: 'body',
+							gridX: 0,
+							gridY: 0,
+							gridWidth: 12,
+							gridHeight: 4,
+							props: { markdown: '## Breed' },
+						},
+					],
 				},
 			},
 		})
@@ -312,7 +350,10 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 			await login(page)
 			const app = await spaBase(page)
 			await page.goto(`${BASE}${app}/pages/${wideId}/layout`)
-			await expect(page.getByTestId('designer-title')).toHaveText('E2E designer wide fixture', { timeout: 30_000 })
+			await expect(page.getByTestId('designer-title')).toHaveText(
+				'E2E designer wide fixture',
+				{ timeout: 30_000 },
+			)
 
 			await page.getByTestId('designer-add-widget').click()
 			const picker = page.getByTestId('cn-widget-picker')
@@ -332,7 +373,9 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 			await expect(item).toHaveAttribute('gs-h', '4')
 			await expect(added).toHaveAttribute('aria-pressed', 'true')
 			// The existing widget did not move.
-			const intro = page.locator('.grid-stack-item', { has: page.getByTestId('designer-widget-wide-intro') })
+			const intro = page.locator('.grid-stack-item', {
+				has: page.getByTestId('designer-widget-wide-intro'),
+			})
 			await expect(intro).toHaveAttribute('gs-y', '0')
 			await expect(intro).toHaveAttribute('gs-w', '12')
 		} finally {
@@ -342,12 +385,16 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 	})
 
 	// @e2e portal-page-designer::remove-asks-first
-	test('Remove in the designer asks in the shared dialog before the widget leaves the draft', async ({ page }) => {
+	test('Remove in the designer asks in the shared dialog before the widget leaves the draft', async ({
+		page,
+	}) => {
 		const api = await adminApi()
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 		const widget = page.getByTestId('designer-widget-entry-intro')
 		await expect(widget).toBeVisible()
 
@@ -366,7 +413,7 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 
 		// Close the menu the first Remove left open before opening it again.
 		const openMenu = page.locator('.v-popper__popper--shown')
-		if (await openMenu.count() > 0) {
+		if ((await openMenu.count()) > 0) {
 			await page.keyboard.press('Escape')
 			await expect(openMenu).toHaveCount(0)
 		}
@@ -378,10 +425,16 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
 		// The store drops an empty list, so a grid draft with no widgets reads
 		// back as `{type: 'grid'}`.
-		const stored = await storedPage(api) as { draftBody: { type: string, widgets?: Array<{ id: string }> } }
+		const stored = (await storedPage(api)) as {
+			draftBody: { type: string; widgets?: Array<{ id: string }> }
+		}
 		expect(stored.draftBody.type).toBe('grid')
-		expect((stored.draftBody.widgets ?? []).some((w) => w.id === 'entry-intro')).toBe(false)
-		expect((await publishedWidgets(api)).map((w) => w.id)).toEqual(['entry-intro'])
+		expect(
+			(stored.draftBody.widgets ?? []).some((w) => w.id === 'entry-intro'),
+		).toBe(false)
+		expect((await publishedWidgets(api)).map((w) => w.id)).toEqual([
+			'entry-intro',
+		])
 
 		// Leave the fixture as it was for the next test.
 		await page.getByTestId('designer-discard-draft').click()
@@ -390,14 +443,20 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 	})
 
 	// @e2e portal-page-designer::moving-a-widget-changes-only-its-place
-	test('moving a widget changes only its place in the draft, and Undo puts it back', async ({ page }) => {
+	test('moving a widget changes only its place in the draft, and Undo puts it back', async ({
+		page,
+	}) => {
 		const api = await adminApi()
 		await login(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+			timeout: 30_000,
+		})
 
-		const item = page.locator('.grid-stack-item', { has: page.getByTestId('designer-widget-entry-intro') })
+		const item = page.locator('.grid-stack-item', {
+			has: page.getByTestId('designer-widget-entry-intro'),
+		})
 		await item.focus()
 		for (let i = 0; i < 6; i++) {
 			await page.keyboard.press('ArrowRight')
@@ -421,7 +480,9 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 
 		await page.getByTestId('designer-save-draft').click()
 		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
-		const stored = await storedPage(api) as { draftBody: { widgets: Array<Record<string, unknown>> } }
+		const stored = (await storedPage(api)) as {
+			draftBody: { widgets: Array<Record<string, unknown>> }
+		}
 		expect(stored.draftBody.widgets).toHaveLength(1)
 		const moved = stored.draftBody.widgets[0]
 		expect(moved.id).toBe('entry-intro')

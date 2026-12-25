@@ -16,7 +16,10 @@
 		<component
 			:is="tag"
 			class="denhaag-action denhaag-action--single pq-action-row__control"
-			:class="{ 'pq-action-row--unread': unread, 'pq-action-row--link-title': linkTitle }"
+			:class="{
+				'pq-action-row--unread': unread,
+				'pq-action-row--link-title': linkTitle,
+			}"
 			:href="tag === 'a' ? href : undefined"
 			:type="tag === 'button' ? 'button' : undefined"
 			:aria-current="current ? 'true' : undefined"
@@ -57,7 +60,7 @@
 
 <script>
 import DataBadge from './DataBadge.vue'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004

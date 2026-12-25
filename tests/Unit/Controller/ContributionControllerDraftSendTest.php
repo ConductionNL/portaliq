@@ -68,6 +68,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Contribution\EndpointDraftSchema
  * @uses   \OCA\Portaliq\Contribution\FieldMap
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses \OCA\Portaliq\Contribution\ActionFieldOptions
  */
 class ContributionControllerDraftSendTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'sanne', 'audience' => 'resident', 'organisation' => '', 'trust' => 'low', 'jti' => 'jti-1'];
@@ -129,7 +130,7 @@ class ContributionControllerDraftSendTest extends TestCase {
 		$writer = $this->writer();
 		$writer->expects($this->once())->method('createObject')->willReturn(['id' => 'new-1']);
 		$drafts = $this->createMock(ActionDraft::class);
-		$drafts->method('find')->willThrowException(new \RuntimeException('lookup failed'));
+		$drafts->method('existing')->willThrowException(new \RuntimeException('lookup failed'));
 		$controller = $this->controller(writer: $writer, outcome: [], found: null, drafts: $drafts);
 
 		$this->assertSame(['object' => ['id' => 'new-1']], $controller->create('dossiq', 'case')->getData());

@@ -66,3 +66,4 @@ The case screen MUST list only the fields the writable set names, each with its 
 - AND the case row also carries `status` and `identifier`
 - WHEN the case screen renders
 - THEN it lists `naam` only
+- @e2e exclude covered by tests/case-withdraw-screen.spec.mjs 'the case screen lists only the answers the writable set names' (node)

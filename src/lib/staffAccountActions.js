@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -30,10 +30,32 @@ const REFUSALS = {
 		'This invitation was already accepted, so it cannot be withdrawn.',
 	not_found: 'This invitation was not found in its organisation.',
 	not_pending: 'Only an account that was never used can be withdrawn.',
+	not_active: 'Only an active account can be closed.',
 	reason_required: 'Give a reason.',
 	mail_not_sent:
 		'The invitation mail could not be sent, so nobody was invited. Try again.',
 	withdrawn: 'This invitation was withdrawn. Invite the address again instead.',
+}
+
+/**
+ * The sentence for a refusal of the provision-user route, by the
+ * provisioner's word (NextcloudAccountProvisionerInterface).
+ */
+const PROVISION_USER_REFUSALS = {
+	refused: 'Give the portal and the user.',
+	unknown_user: 'There is no Nextcloud user with this id.',
+	unknown_portal: 'There is no published portal with this name.',
+	no_organisation:
+		'This portal belongs to no organisation, so it has no accounts.',
+	portal_mismatch: 'This portal belongs to another organisation.',
+	mode_not_offered:
+		'This portal does not offer sign-in with a Nextcloud account. Turn it on in the portal settings first.',
+	conflict:
+		'Another account already holds this user or this address. Nothing was changed.',
+	not_active:
+		'This user has an account that is not active. A clerk closed it, so nothing was changed.',
+	unavailable: 'OpenRegister is not available, so nothing was saved.',
+	verified_needs_email: 'Give the address you checked.',
 }
 
 /**
@@ -69,6 +91,17 @@ export function failureKey(error) {
  */
 export function canWithdrawAccount(account) {
 	return account?.status === 'pending'
+}
+
+/**
+ * Whether an account can be closed: only one that is active, in use.
+ *
+ * @param {object|null} account The account row.
+ * @return {boolean}
+ * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+ */
+export function canCloseAccount(account) {
+	return account?.status === 'active'
 }
 
 /**
@@ -111,6 +144,57 @@ function provisionBody(fields) {
 }
 
 /**
+ * What the provision-user route is sent for the dialog's fields.
+ *
+ * @param {object|null} fields The dialog's fields.
+ * @return {object} The body.
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function provisionUserBody(fields) {
+	return {
+		portal: text(fields?.portal),
+		uid: text(fields?.uid),
+		email: text(fields?.email),
+		verifiedEmail: fields?.verifiedEmail === true,
+		audience: text(fields?.audience) || 'client',
+	}
+}
+
+/**
+ * What the ask still lacks: the portal and user, and an address for the tick.
+ *
+ * @param {object} body The provision-user body.
+ * @return {string} The English source sentence, or ''.
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function missingForProvisionUser(body) {
+	if (body.portal === '' || body.uid === '') {
+		return PROVISION_USER_REFUSALS.refused
+	}
+	return body.verifiedEmail && body.email === ''
+		? PROVISION_USER_REFUSALS.verified_needs_email
+		: ''
+}
+
+/**
+ * What the admin is told after the route answered.
+ *
+ * @param {object} body The sent body.
+ * @param {object} data The route's answer.
+ * @param {(text: string, vars?: object) => string} translate Translator.
+ * @return {{ok: boolean, message: string}}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function provisionedOutcome(body, data, translate) {
+	const vars = { uid: body.uid, portal: body.portal }
+	const key =
+		data.isNew === false
+			? '{uid} already has an active account on {portal}. Nothing was changed.'
+			: '{uid} can now sign in to {portal} with their Nextcloud account.'
+	return { ok: true, message: translate(key, vars) }
+}
+
+/**
  * What the invitation route is sent for the dialog's fields: trimmed, the
  * audience a client unless the dialog says otherwise.
  *
@@ -143,6 +227,16 @@ function missingForIssue(body) {
 }
 
 /**
+ * @param {object} error The refused call's error.
+ * @param {Record<string, string>} refusals The sentences of the refusals the caller knows, by code.
+ * @return {string} The caller's own sentence for the refusal, else the general one.
+ */
+function refusalKey(error, refusals) {
+	const own = refusals[String(error?.response?.data?.error || '')]
+	return own || failureKey(error)
+}
+
+/**
  * The calls behind the dialogs and row actions.
  *
  * @param {object} deps Collaborators.
@@ -150,7 +244,7 @@ function missingForIssue(body) {
  * @param {(path: string, params?: object) => string} deps.generateUrl Nextcloud's URL generator.
  * @param {(text: string, vars?: object) => string} deps.translate Translator.
  * @param {(iso: string) => string} deps.formatDate Formats a date for the clerk.
- * @return {object} `issue`, `invite`, `withdrawInvitation`, `voidAccount`, each answering `{ok, message}`.
+ * @return {object} `issue`, `invite`, `withdrawInvitation`, `voidAccount`, `closeAccount`, each answering `{ok, message}`.
  * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
  */
 export function createStaffAccountActions({
@@ -165,6 +259,7 @@ export function createStaffAccountActions({
 	 * @param {string} path The app path.
 	 * @param {object} params URL parameters.
 	 * @param {object} body The JSON body.
+	 * @param refusals
 	 * @return {Promise<{ok: boolean, data?: object, message?: string}>}
 	 */
 	async function send(path, params, body, refusals = {}) {
@@ -172,8 +267,7 @@ export function createStaffAccountActions({
 			const response = await post(generateUrl(path, params), body)
 			return { ok: true, data: response?.data || {} }
 		} catch (error) {
-			const own = refusals[String(error?.response?.data?.error || '')]
-			return { ok: false, message: translate(own || failureKey(error)) }
+			return { ok: false, message: translate(refusalKey(error, refusals)) }
 		}
 	}
 
@@ -223,6 +317,30 @@ export function createStaffAccountActions({
 	}
 
 	return {
+		/**
+		 * Give an existing Nextcloud user an active account on a portal that
+		 * offers sign-in with a Nextcloud account (the twin of
+		 * `occ portaliq:account:provision`).
+		 *
+		 * @param {object} fields `portal`, `uid`, `email`, `verifiedEmail`.
+		 * @return {Promise<{ok: boolean, message: string}>}
+		 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+		 */
+		async provisionUser(fields) {
+			const body = provisionUserBody(fields)
+			const missing = missingForProvisionUser(body)
+			if (missing !== '') {
+				return { ok: false, message: translate(missing) }
+			}
+			const sent = await send(
+				'/apps/portaliq/api/accounts/provision-user',
+				{},
+				body,
+				PROVISION_USER_REFUSALS,
+			)
+			return sent.ok ? provisionedOutcome(body, sent.data, translate) : sent
+		},
+
 		/**
 		 * Issue an account at the desk, through the provision route.
 		 *
@@ -355,6 +473,37 @@ export function createStaffAccountActions({
 				? { ok: true, message: translate('The account is withdrawn.') }
 				: sent
 		},
+
+		/**
+		 * Close an active account, with the reason on it; its sessions are
+		 * revoked by the route.
+		 *
+		 * @param {object} account The account row.
+		 * @param {string} reason Why it is closed.
+		 * @return {Promise<{ok: boolean, message: string}>}
+		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
+		 */
+		async closeAccount(account, reason) {
+			if (text(reason) === '') {
+				return { ok: false, message: translate('Give a reason.') }
+			}
+			const sent = await send(
+				'/apps/portaliq/api/accounts/close',
+				{},
+				{
+					subjectRef: text(account?.subjectRef),
+					reason: text(reason),
+				},
+			)
+			return sent.ok
+				? {
+						ok: true,
+						message: translate(
+							'The account is closed and signed out everywhere.',
+						),
+					}
+				: sent
+		},
 	}
 }
 
@@ -377,6 +526,7 @@ export const ACCOUNT_LIST = 'portaliq-portalAccount'
  * @param {object} deps.actions What `createStaffAccountActions` returns.
  * @param {(submit: Function) => Promise<string|null>} deps.openIssue Opens IssueAccountDialog.
  * @param {(submit: Function) => Promise<string|null>} deps.openInvite Opens InviteDialog.
+ * @param {(submit: Function) => Promise<string|null>} [deps.openProvisionUser] Opens ProvisionUserDialog.
  * @param {(row: object) => Promise<boolean>} deps.confirmWithdrawInvitation Asks before withdrawing.
  * @param {(text: string) => void} deps.notify Success toast.
  * @param {(text: string) => void} deps.notifyError Error toast.
@@ -388,6 +538,7 @@ export function createStaffAccountHandlers({
 	actions,
 	openIssue,
 	openInvite,
+	openProvisionUser,
 	confirmWithdrawInvitation,
 	notify,
 	notifyError,
@@ -420,6 +571,22 @@ export function createStaffAccountHandlers({
 		async issueAccount() {
 			return closed(
 				await openIssue((fields) => actions.issue(fields)),
+				ACCOUNT_LIST,
+			)
+		},
+
+		/**
+		 * `Give a Nextcloud user access` on the Accounts page.
+		 *
+		 * @return {Promise<boolean>}
+		 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+		 */
+		async provisionNextcloudUser() {
+			if (typeof openProvisionUser !== 'function') {
+				return false
+			}
+			return closed(
+				await openProvisionUser((fields) => actions.provisionUser(fields)),
 				ACCOUNT_LIST,
 			)
 		},

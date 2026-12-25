@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -23,16 +23,31 @@ import { hrefForLocale } from './languageNav.js'
 export const HEADER_VARIANTS = ['double', 'single', 'emblem']
 
 /**
- * The header variant to render: the portal's choice, or `double`.
+ * The header variant to render: the portal's choice, or `double`. While someone
+ * is signed in, the portal's `signedInHeaderVariant` wins when it names one
+ * (board commonground/PtTickets: the own-area menu in a bar under the name).
  *
  * @param {object} site The public site record.
+ * @param {boolean} signedIn Whether a client or resident is signed in.
  * @return {string} `double`, `single` or `emblem`.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
-export function headerVariantOf(site) {
-	const chosen = String((site && site.headerVariant) || '')
-	return HEADER_VARIANTS.includes(chosen) ? chosen : HEADER_VARIANTS[0]
+export function headerVariantOf(site, signedIn = false) {
+	const own = signedIn ? knownVariant(site?.signedInHeaderVariant) : ''
+	return own || knownVariant(site?.headerVariant) || HEADER_VARIANTS[0]
+}
+
+/**
+ * The value when it names a header shape, else ''.
+ *
+ * @param {string|undefined} value The stored value.
+ * @return {string} The shape, or ''.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-may-give-its-header-another-shape-while-signed-in
+ */
+function knownVariant(value) {
+	return HEADER_VARIANTS.includes(value) ? value : ''
 }
 
 /**
@@ -76,10 +91,31 @@ export function isSiteRoute(link) {
  */
 export function linkAddress(link, addressOf, here = globalThis.location?.href) {
 	const language = languageOfLink(link)
-	if (language !== '' && typeof here === 'string' && here !== '') {
+	if (language !== '' && isAddress(here)) {
 		return hrefForLocale(here, language)
 	}
 
+	return siteHref(link, addressOf)
+}
+
+/**
+ * Whether a value is a non-empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isAddress(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * The link in the site's own addressing when it is a site route, else as it is.
+ *
+ * @param {string} link The authored link.
+ * @param {function(string): string|null} addressOf A route to the address that opens it.
+ * @return {string} The href.
+ */
+function siteHref(link, addressOf) {
 	return typeof addressOf === 'function' && isSiteRoute(link)
 		? addressOf(link)
 		: link
@@ -98,7 +134,9 @@ export function linkAddress(link, addressOf, here = globalThis.location?.href) {
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
  */
 export function languageOfLink(link) {
-	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(String(link || ''))
+	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(
+		String(link || ''),
+	)
 	return match ? match[1].toLowerCase() : ''
 }
 
@@ -184,9 +222,9 @@ export function footerMenusOf(menus) {
  * renders without a guard per list.
  *
  * @param {object} site The public site record.
- * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?}`;
- *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'` and
- *   `brandColumn: false` only when the portal set them.
+ * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, layout?}`;
+ *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'`,
+ *   `brandColumn: false` and `layout: 'bar'` only when the portal set them.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
@@ -207,6 +245,7 @@ export function footerContentOf(site) {
 		// other footer stays as it was.
 		...(footer.ground === 'light' ? { ground: 'light' } : {}),
 		...(footer.brandColumn === false ? { brandColumn: false } : {}),
+		...(footer.layout === 'bar' ? { layout: 'bar' } : {}),
 	}
 }
 
@@ -344,16 +383,23 @@ export function menuLabelFor(menus, route) {
  */
 function menuItemLabel(items, wanted) {
 	for (const item of items || []) {
-		const label = ownLabel(item, wanted)
+		const label =
+			ownLabel(item, wanted) || menuItemLabel(childrenOf(item), wanted)
 		if (label !== '') {
 			return label
 		}
-		const below = menuItemLabel(item?.children || item?.items, wanted)
-		if (below !== '') {
-			return below
-		}
 	}
 	return ''
+}
+
+/**
+ * The items below a menu item.
+ *
+ * @param {object|null} item The menu item.
+ * @return {Array<object>|undefined} The children, if any.
+ */
+function childrenOf(item) {
+	return item?.children || item?.items
 }
 
 /**
@@ -380,22 +426,92 @@ function ownLabel(item, wanted) {
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
  */
 export function footerIn(footer, locale) {
-	const own = footer && typeof footer === 'object' ? footer : {}
-	const all =
-		own.translations && typeof own.translations === 'object'
-			? own.translations
-			: {}
+	const own = objectOr(footer)
+	const all = objectOr(own.translations)
 	const lang = String(locale || '')
 	const block = all[lang] || all[lang.split('-')[0]]
 	if (!block || typeof block !== 'object') {
 		return own
 	}
-	// How the footer stands on the page is the same in every language.
+	return { ...footerLook(own), ...block }
+}
+
+/**
+ * The value when it is a non-null object, else an empty object.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+function objectOr(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
+ * How the footer stands on the page, the same in every language.
+ *
+ * @param {object} own The site's own footer.
+ * @return {object} The look keys it carries.
+ */
+function footerLook(own) {
 	const look = {}
-	for (const key of ['ground', 'brandColumn']) {
+	for (const key of ['ground', 'brandColumn', 'layout']) {
 		if (key in own) {
 			look[key] = own[key]
 		}
 	}
-	return { ...look, ...block }
+	return look
+}
+
+/**
+ * The links of a footer drawn as one row: every menu's items in order, then
+ * each legal link whose address no menu already carries.
+ *
+ * @param {Array<object>} menus      The footer menus, `{title, items: [{name, link}]}`.
+ * @param {Array<object>} legalLinks `{label, href}` legal links.
+ * @return {Array<{label: string, href: string}>} The links, without one that names nothing or leads nowhere.
+ *
+ * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+ */
+export function footerBarLinks(menus, legalLinks) {
+	const links = []
+	const seen = new Set()
+	const add = (label, href) => {
+		const link = footerLink(label, href)
+		if (link && !seen.has(link.href)) {
+			seen.add(link.href)
+			links.push(link)
+		}
+	}
+	for (const menu of arrayOr(menus)) {
+		for (const item of arrayOr(menu?.items)) {
+			add(item?.name, item?.link)
+		}
+	}
+	for (const link of arrayOr(legalLinks)) {
+		add(link?.label, link?.href)
+	}
+	return links
+}
+
+/**
+ * The value when it is an array, else an empty array.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The array.
+ */
+function arrayOr(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * A footer link with trimmed words, or null when it names nothing or leads nowhere.
+ *
+ * @param {unknown} label The link's name.
+ * @param {unknown} href The link's address.
+ * @return {{label: string, href: string}|null} The link.
+ */
+function footerLink(label, href) {
+	const text = String(label || '').trim()
+	const address = String(href || '').trim()
+	return text === '' || address === '' ? null : { label: text, href: address }
 }

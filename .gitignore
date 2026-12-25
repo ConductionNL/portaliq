@@ -161,3 +161,7 @@ css/fonts/licensed/*
 /.e2e-state/
 # nextcloud-vue stylesheet, copied by webpack.config.js (LibraryStylesheetCopy)
 /css/nextcloud-vue.css
+
+# Sandbox composer route (pool WORKER.md): never committed
+/composer-local.json
+/composer-local.lock

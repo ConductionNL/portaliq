@@ -46,6 +46,9 @@
 
 'use strict'
 
+const {
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -150,7 +153,9 @@ function localeNames() {
 		.map((f) => f.slice(0, -5))
 		.sort()
 	if (locales.length === 0) {
-		console.error('l10n/source/ holds no <locale>.json catalogue to generate from')
+		console.error(
+			'l10n/source/ holds no <locale>.json catalogue to generate from',
+		)
 		process.exit(1)
 	}
 	return locales
@@ -240,12 +245,19 @@ function backendEntries(translations, backendKeys) {
 function buildBackend(run, locale) {
 	const backendFile = path.join(L10N_DIR, `${locale}.json`)
 	const doc = readCatalogue(locale)
-	const keys = new Set(run.backendKeys(Object.keys(doc.translations), run.literals))
+	const keys = new Set(
+		run.backendKeys(Object.keys(doc.translations), run.literals),
+	)
 	const entries = backendEntries(doc.translations, keys)
-	const rendered = JSON.stringify({ ...doc, translations: entries }, null, 4) + '\n'
-	const current = fs.existsSync(backendFile) ? fs.readFileSync(backendFile, 'utf8') : null
+	const rendered =
+		JSON.stringify({ ...doc, translations: entries }, null, 4) + '\n'
+	const current = fs.existsSync(backendFile)
+		? fs.readFileSync(backendFile, 'utf8')
+		: null
 	if (current === rendered) {
-		console.log(`  ✓ l10n/${locale}.json up to date (${Object.keys(entries).length} keys)`)
+		console.log(
+			`  ✓ l10n/${locale}.json up to date (${Object.keys(entries).length} keys)`,
+		)
 		return
 	}
 	if (run.check) {
@@ -253,7 +265,28 @@ function buildBackend(run, locale) {
 		return
 	}
 	fs.writeFileSync(backendFile, rendered)
-	console.log(`  ✎ l10n/${locale}.json written (${Object.keys(entries).length} keys)`)
+	console.log(
+		`  ✎ l10n/${locale}.json written (${Object.keys(entries).length} keys)`,
+	)
+}
+
+/**
+ * The browser entries of a locale: the library's strings plus the app's own.
+ * The library's strings ride in the app's own catalogue, so Nextcloud serves
+ * only the reader's language and nothing is bundled. The app wins on a shared
+ * key, also where its entry is an identity one that browserEntries drops: in
+ * English the app's key is its own text.
+ *
+ * @param {string} locale - the locale name
+ * @param {Object<string, string|string[]>} translations - the app's translations
+ * @return {Object<string, string|string[]>} the entries to render
+ */
+function catalogueEntries(locale, translations) {
+	const library = libraryEntries(locale)
+	for (const key of Object.keys(translations)) {
+		delete library[key]
+	}
+	return { ...library, ...browserEntries(locale, translations) }
 }
 
 /**
@@ -269,7 +302,7 @@ function buildBackend(run, locale) {
 function buildLocale(run, locale) {
 	const jsFile = path.join(L10N_DIR, `${locale}.js`)
 	const doc = readCatalogue(locale)
-	const entries = browserEntries(locale, doc.translations)
+	const entries = catalogueEntries(locale, doc.translations)
 	const rendered = renderJs(run.id, { ...doc, translations: entries })
 	const current = fs.existsSync(jsFile) ? fs.readFileSync(jsFile, 'utf8') : null
 
@@ -310,7 +343,9 @@ function main() {
 	if (run.stale.length > 0) {
 		console.error('')
 		console.error(`Stale generated catalogue: ${run.stale.join(', ')}`)
-		console.error('Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.')
+		console.error(
+			'Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.',
+		)
 		process.exit(1)
 	}
 }
@@ -319,4 +354,10 @@ if (require.main === module) {
 	main()
 }
 
-module.exports = { backendEntries, browserEntries, isIdentity, renderJs, SOURCE_LOCALE }
+module.exports = {
+	backendEntries,
+	browserEntries,
+	isIdentity,
+	renderJs,
+	SOURCE_LOCALE,
+}

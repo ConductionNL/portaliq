@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,7 +24,10 @@ let loading = null
  * @return {Promise<object>} The module namespace.
  * @spec openspec/specs/build-guards/spec.md#requirement-the-admin-entry-loads-what-one-page-draws-when-that-page-draws-it
  */
-export function loadDialogs(importer = () => import(/* webpackChunkName: "nextcloud-dialogs" */ './nextcloudDialogs.js')) {
+export function loadDialogs(
+	importer = () =>
+		import(/* webpackChunkName: "nextcloud-dialogs" */ './nextcloudDialogs.js'),
+) {
 	if (!loading) {
 		loading = importer().catch((error) => {
 			loading = null

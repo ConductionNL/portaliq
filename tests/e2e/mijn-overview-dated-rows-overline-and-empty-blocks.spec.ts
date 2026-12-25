@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -67,7 +68,9 @@ const HOMEWORK = `Lees hoofdstuk 3 ${STAMP}`
  */
 function dayFromToday(days: number): string {
 	const day = new Date(Date.now() + days * 86_400_000)
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(day)
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+		day,
+	)
 }
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
@@ -85,8 +88,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -99,7 +108,11 @@ async function seed(
  * @param fields The projected fields.
  * @return The collection.
  */
-function collection(id: string, scopeField: string, fields: string[]): Record<string, unknown> {
+function collection(
+	id: string,
+	scopeField: string,
+	fields: string[],
+): Record<string, unknown> {
 	return {
 		id: `${id}-${STAMP}`,
 		kind: 'cases',
@@ -118,7 +131,10 @@ test.describe('dated rows, a line above the title and blocks that leave while em
 		}
 	})
 
-	test('on the overview, as the normaliser leaves the blocks', async ({ page, request }) => {
+	test('on the overview, as the normaliser leaves the blocks', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::keys-that-do-not-fit-are-dropped
 		// @e2e portal-contribution-contract::homework-due-today
 		// @e2e portal-contribution-contract::nothing-waits-for-the-school
@@ -134,43 +150,50 @@ test.describe('dated rows, a line above the title and blocks that leave while em
 				collection('wachten', 'againstCaseId', fields),
 				collection('leeg', 'againstCaseId', fields),
 			],
-			pages: [{
-				id: `overzicht-${STAMP}`,
-				label: `Overzicht ${STAMP}`,
-				home: true,
-				menu: false,
-				blocks: [{
-					type: 'tasks',
-					collection: `taken-${STAMP}`,
-					label: LABELS.tasks,
-					display: 'rows',
-					titleFields: ['reference'],
-					dueField: 'legalDecisionDate',
-					badgeSoon: 'Wacht op jou',
-					badgeLater: 'Geen haast',
-					subtitleFields: ['caseType'],
-					// None of these fit: a year and more, and a format without {value}.
-					soonDays: 400,
-					subtitleFormats: { caseType: 'Vestiging' },
-				}, {
-					type: 'collection',
-					collection: `huiswerk-${STAMP}`,
-					label: LABELS.homework,
-					display: 'rows',
-					titleFields: ['reference'],
-					overlineDateField: 'legalDecisionDate',
-					overlineFields: ['caseType'],
-				}, {
-					type: 'collection',
-					collection: `wachten-${STAMP}`,
-					label: LABELS.waiting,
-					hideWhenEmpty: true,
-				}, {
-					type: 'collection',
-					collection: `leeg-${STAMP}`,
-					label: LABELS.empty,
-				}],
-			}],
+			pages: [
+				{
+					id: `overzicht-${STAMP}`,
+					label: `Overzicht ${STAMP}`,
+					home: true,
+					menu: false,
+					blocks: [
+						{
+							type: 'tasks',
+							collection: `taken-${STAMP}`,
+							label: LABELS.tasks,
+							display: 'rows',
+							titleFields: ['reference'],
+							dueField: 'legalDecisionDate',
+							badgeSoon: 'Wacht op jou',
+							badgeLater: 'Geen haast',
+							subtitleFields: ['caseType'],
+							// None of these fit: a year and more, and a format without {value}.
+							soonDays: 400,
+							subtitleFormats: { caseType: 'Vestiging' },
+						},
+						{
+							type: 'collection',
+							collection: `huiswerk-${STAMP}`,
+							label: LABELS.homework,
+							display: 'rows',
+							titleFields: ['reference'],
+							overlineDateField: 'legalDecisionDate',
+							overlineFields: ['caseType'],
+						},
+						{
+							type: 'collection',
+							collection: `wachten-${STAMP}`,
+							label: LABELS.waiting,
+							hideWhenEmpty: true,
+						},
+						{
+							type: 'collection',
+							collection: `leeg-${STAMP}`,
+							label: LABELS.empty,
+						},
+					],
+				},
+			],
 		})
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
 		await seed(request, 'portalCase', {
@@ -202,15 +225,27 @@ test.describe('dated rows, a line above the title and blocks that leave while em
 		await expect(task).not.toContainText(/^Vestiging$/m)
 
 		// Homework due today: the line above its title.
-		const homework = page.getByRole('region', { name: LABELS.homework }).getByRole('listitem').filter({ hasText: HOMEWORK })
+		const homework = page
+			.getByRole('region', { name: LABELS.homework })
+			.getByRole('listitem')
+			.filter({ hasText: HOMEWORK })
 		await expect(homework).toBeVisible({ timeout: 30_000 })
-		const lines = (await homework.innerText()).split('\n').map((line) => line.trim()).filter(Boolean)
+		const lines = (await homework.innerText())
+			.split('\n')
+			.map((line) => line.trim())
+			.filter(Boolean)
 		expect(lines.indexOf('Vandaag · Nederlands')).toBeGreaterThanOrEqual(0)
-		expect(lines.indexOf('Vandaag · Nederlands')).toBeLessThan(lines.indexOf(HOMEWORK))
+		expect(lines.indexOf('Vandaag · Nederlands')).toBeLessThan(
+			lines.indexOf(HOMEWORK),
+		)
 
 		// The empty block without the key still shows; "Wacht op de school" left.
-		await expect(page.getByRole('heading', { name: LABELS.empty })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('heading', { name: LABELS.waiting })).toHaveCount(0)
+		await expect(page.getByRole('heading', { name: LABELS.empty })).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByRole('heading', { name: LABELS.waiting }),
+		).toHaveCount(0)
 		await expect(page.locator('main')).not.toContainText(LABELS.waiting)
 	})
 })

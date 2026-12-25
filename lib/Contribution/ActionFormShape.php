@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Contribution;
 
+use OCA\Portaliq\Service\Intake\VisibleWhenLocal;
+
 /**
  * The form-shape pass of an action: required fields, field widgets, steps.
  *
@@ -41,6 +43,63 @@ class ActionFormShape {
 	 * The input hints an action may declare on a field itself.
 	 */
 	private const FIELD_INPUTS = ['date', 'datetime', 'number', 'email'];
+
+	/**
+	 * Keep a field's `visibleWhen` when it is a local condition over the other
+	 * answers, so a form shows the field only once that condition holds (a
+	 * request type's own fields). A condition that asks a server, the clock or
+	 * the installed apps is dropped and the field always shows.
+	 *
+	 * @param array<string, mixed> $entry  The entry built so far.
+	 * @param array<string, mixed> $config The declared field config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-field-visible-when/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-show-only-when-another-answer-holds
+	 */
+	public function visibleWhen(array $entry, array $config): array {
+		$condition = ($config['visibleWhen'] ?? null);
+		if (is_array($condition) === false || $condition === []) {
+			return $entry;
+		}
+
+		if ((new VisibleWhenLocal())->isDecidable(condition: $condition) === false) {
+			return $entry;
+		}
+
+		$entry['visibleWhen'] = $condition;
+		return $entry;
+	}//end visibleWhen()
+
+	/**
+	 * Keep a field's `optionsFrom` when it is well formed: its options are a
+	 * collection the subject reads (action-field-options-from-collection).
+	 *
+	 * @param array<string, mixed> $entry  The entry built so far.
+	 * @param array<string, mixed> $config The declared field config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	public function optionsFrom(array $entry, array $config): array {
+		return (new OptionsFromDeclaration())->apply(entry: $entry, config: $config);
+	}//end optionsFrom()
+
+	/**
+	 * Keep what a field takes from elsewhere: when it shows (`visibleWhen`)
+	 * and where its options come from (`optionsFrom`).
+	 *
+	 * @param array<string, mixed> $entry  The entry built so far.
+	 * @param array<string, mixed> $config The declared field config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+	 */
+	public function dependsOnOthers(array $entry, array $config): array {
+		return $this->optionsFrom(entry: $this->visibleWhen(entry: $entry, config: $config), config: $config);
+	}//end dependsOnOthers()
 
 	/**
 	 * The widget hint and the profile prefill source on ONE field config,

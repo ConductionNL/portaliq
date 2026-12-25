@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -72,7 +72,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -136,18 +139,26 @@ test.use({
 	serviceWorkers: 'block',
 })
 
-test('on a dark hero band the title and lead take the hero tokens, not inherited black', async ({ page }) => {
+test('on a dark hero band the title and lead take the hero tokens, not inherited black', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-band-names-its-own-foreground
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	// The band paints itself dark.
 	const band = page.locator('.ac-hero').filter({ hasText: HERO_TITLE })
 	await expect(band).toHaveCount(1)
-	const ground = await band.evaluate((node) => getComputedStyle(node).backgroundColor)
+	const ground = await band.evaluate(
+		(node) => getComputedStyle(node).backgroundColor,
+	)
 	const [r, g, b, a = 1] = (ground.match(/[\d.]+/g) ?? []).map(Number)
 	expect(a, `the band paints a ground (${ground})`).toBe(1)
 	// Relative luminance well under mid-grey: a dark band.
-	const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)
-	expect(0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b), `the band is dark (${ground})`).toBeLessThan(0.18)
+	const lin = (c: number) =>
+		c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4
+	expect(
+		0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b),
+		`the band is dark (${ground})`,
+	).toBeLessThan(0.18)
 
 	const title = band.getByRole('heading', { name: HERO_TITLE })
 	await expect(title).toHaveCSS('color', TITLE.rgb)
@@ -156,6 +167,8 @@ test('on a dark hero band the title and lead take the hero tokens, not inherited
 
 	// Neither inherits the browser's black.
 	for (const el of [title, lead]) {
-		expect(await el.evaluate((node) => getComputedStyle(node).color)).not.toBe('rgb(0, 0, 0)')
+		expect(await el.evaluate((node) => getComputedStyle(node).color)).not.toBe(
+			'rgb(0, 0, 0)',
+		)
 	}
 })

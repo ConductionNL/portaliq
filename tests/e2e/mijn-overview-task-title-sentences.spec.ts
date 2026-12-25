@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-lookup-may-be-keyed-on-a-field-of-the-row
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -50,7 +51,11 @@ const STAMP = Date.now()
 const SUBJECT = `subject-sentences-${STAMP}`
 const SENTENCE = 'Je uren van vandaag zijn nog niet geschreven'
 const SAMI = `sami-${STAMP}`
-const BLOCKS = { plain: `Uren ${STAMP}`, conference: `Oudergesprek ${STAMP}`, reports: `Meldingen ${STAMP}` }
+const BLOCKS = {
+	plain: `Uren ${STAMP}`,
+	conference: `Oudergesprek ${STAMP}`,
+	reports: `Meldingen ${STAMP}`,
+}
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -67,8 +72,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -91,60 +102,74 @@ test.describe('task titles from a sentence on the overview', () => {
 			label: `Overzicht ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `taken-${STAMP}`,
-				kind: 'cases',
-				label: 'Taken',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'caseType'],
-			}, {
-				id: `kinderen-${STAMP}`,
-				kind: 'cases',
-				label: 'Kinderen',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'omschrijving'],
-			}],
-			pages: [{
-				id: `overzicht-${STAMP}`,
-				label: `Overzicht ${STAMP}`,
-				home: true,
-				menu: false,
-				blocks: [{
-					type: 'tasks',
-					collection: `taken-${STAMP}`,
-					label: BLOCKS.plain,
-					titleTemplate: SENTENCE,
-				}, {
-					type: 'tasks',
-					collection: `taken-${STAMP}`,
-					label: BLOCKS.conference,
-					titleTemplate: 'Kies een tijd voor het oudergesprek van {childName}',
-					lookups: [{
-						collection: `kinderen-${STAMP}`,
-						as: 'childName',
-						rowField: 'caseType',
-						matchField: 'reference',
-						valueField: 'omschrijving',
-					}],
-				}, {
-					type: 'collection',
-					collection: `taken-${STAMP}`,
-					label: BLOCKS.reports,
-					display: 'rows',
-					titleFields: ['childName'],
-					lookups: [{
-						collection: `kinderen-${STAMP}`,
-						as: 'childName',
-						rowField: 'caseType',
-						matchField: 'reference',
-						valueField: 'omschrijving',
-					}],
-				}],
-			}],
+			collections: [
+				{
+					id: `taken-${STAMP}`,
+					kind: 'cases',
+					label: 'Taken',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'caseType'],
+				},
+				{
+					id: `kinderen-${STAMP}`,
+					kind: 'cases',
+					label: 'Kinderen',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'omschrijving'],
+				},
+			],
+			pages: [
+				{
+					id: `overzicht-${STAMP}`,
+					label: `Overzicht ${STAMP}`,
+					home: true,
+					menu: false,
+					blocks: [
+						{
+							type: 'tasks',
+							collection: `taken-${STAMP}`,
+							label: BLOCKS.plain,
+							titleTemplate: SENTENCE,
+						},
+						{
+							type: 'tasks',
+							collection: `taken-${STAMP}`,
+							label: BLOCKS.conference,
+							titleTemplate:
+								'Kies een tijd voor het oudergesprek van {childName}',
+							lookups: [
+								{
+									collection: `kinderen-${STAMP}`,
+									as: 'childName',
+									rowField: 'caseType',
+									matchField: 'reference',
+									valueField: 'omschrijving',
+								},
+							],
+						},
+						{
+							type: 'collection',
+							collection: `taken-${STAMP}`,
+							label: BLOCKS.reports,
+							display: 'rows',
+							titleFields: ['childName'],
+							lookups: [
+								{
+									collection: `kinderen-${STAMP}`,
+									as: 'childName',
+									rowField: 'caseType',
+									matchField: 'reference',
+									valueField: 'omschrijving',
+								},
+							],
+						},
+					],
+				},
+			],
 		})
 		// Two tasks; the first concerns Sami.
 		await seed(request, 'portalCase', {
@@ -177,12 +202,16 @@ test.describe('task titles from a sentence on the overview', () => {
 		}
 
 		// The lookup keyed on the row's caseType names Sami.
-		await expect(conference.getByTestId('mijn-action-row').filter({
-			hasText: 'Kies een tijd voor het oudergesprek van Sami',
-		})).toHaveCount(1)
+		await expect(
+			conference.getByTestId('mijn-action-row').filter({
+				hasText: 'Kies een tijd voor het oudergesprek van Sami',
+			}),
+		).toHaveCount(1)
 
 		// The reports block, titled by the same lookup: the report reads "Sami".
 		const reports = page.getByRole('region', { name: BLOCKS.reports })
-		await expect(reports.getByRole('listitem').filter({ hasText: /^\s*Sami\s*$/ })).toHaveCount(1)
+		await expect(
+			reports.getByRole('listitem').filter({ hasText: /^\s*Sami\s*$/ }),
+		).toHaveCount(1)
 	})
 })

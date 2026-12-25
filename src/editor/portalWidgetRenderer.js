@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,14 +36,21 @@ export function sampleBodyNodes(body) {
 	if (!body || typeof body !== 'object') {
 		return null
 	}
-	const nodes = []
-	if (body.heading) {
-		nodes.push(h('h2', { class: 'utrecht-heading-2' }, String(body.heading)))
-	}
-	if (body.text) {
-		nodes.push(h('p', { class: 'utrecht-paragraph' }, String(body.text)))
-	}
+	const nodes = headingAndText(body)
 	return nodes.length > 0 ? nodes : null
+}
+
+/**
+ * @param {object} body A sample body.
+ * @return {Array<object>} The nodes of its heading and text, those it has.
+ */
+function headingAndText(body) {
+	return [
+		body.heading
+			? h('h2', { class: 'utrecht-heading-2' }, String(body.heading))
+			: null,
+		body.text ? h('p', { class: 'utrecht-paragraph' }, String(body.text)) : null,
+	].filter(Boolean)
 }
 
 /**

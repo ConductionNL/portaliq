@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -45,9 +45,7 @@ function initialsOf(name) {
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
  */
 export function personOf(session) {
-	const name = String(
-		(session && (session.displayName || session.name)) || '',
-	).trim()
+	const name = String(session?.displayName || session?.name || '').trim()
 	if (!isShownName(name, session)) {
 		return null
 	}

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -125,7 +126,9 @@ async function open(
 			sent.push({ path, body })
 			if (path === '/threads') {
 				const contact = (setup.contacts || []).find(
-					(c) => c.staffRef === body.staffRef && c.recordRef === body.recordRef,
+					(c) =>
+						c.staffRef === body.staffRef
+						&& c.recordRef === body.recordRef,
 				)
 				threads.unshift({
 					id: 't-new',
@@ -158,7 +161,9 @@ async function open(
 		}
 		const opened = /^\/threads\/([^/]+)\/messages$/.exec(path)
 		if (opened) {
-			const thread = threads.find((t) => t.id === decodeURIComponent(opened[1]))
+			const thread = threads.find(
+				(t) => t.id === decodeURIComponent(opened[1]),
+			)
 			const summary = (thread?.summary || {}) as Row
 			return route.fulfill({
 				json: [
@@ -212,9 +217,13 @@ test.describe('the messages page per child', () => {
 		request,
 	}) => {
 		// @e2e portal-contribution-contract::a-reply-in-an-open-conversation
-		const { sent } = await open(page, request, { threads: [ABOUT_VERA, ABOUT_SAMI] })
+		const { sent } = await open(page, request, {
+			threads: [ABOUT_VERA, ABOUT_SAMI],
+		})
 
-		const esra = page.getByTestId('messages-thread').filter({ hasText: 'Juf Esra' })
+		const esra = page
+			.getByTestId('messages-thread')
+			.filter({ hasText: 'Juf Esra' })
 		await esra.getByTestId('messages-open').click()
 		await expect(esra).toContainText('Wilt u het toestemmingsformulier tekenen?')
 		const form = esra.getByTestId('messages-reply')
@@ -242,10 +251,14 @@ test.describe('the messages page per child', () => {
 		})
 
 		const compose = page.getByTestId('messages-compose')
-		await expect(compose.getByRole('heading')).toHaveText('Een bericht aan school')
+		await expect(compose.getByRole('heading')).toHaveText(
+			'Een bericht aan school',
+		)
 		const to = compose.getByTestId('messages-compose-to')
 		await to.selectOption({ label: 'Meester Daan, over Vera (Groep 7)' })
-		await compose.getByTestId('messages-compose-body').fill('Vera is morgen bij de tandarts.')
+		await compose
+			.getByTestId('messages-compose-body')
+			.fill('Vera is morgen bij de tandarts.')
 		await compose.getByRole('button').click()
 
 		await expect.poll(() => sent.length).toBe(1)
@@ -259,7 +272,9 @@ test.describe('the messages page per child', () => {
 			'Uw bericht is verstuurd.',
 		)
 		// The new conversation is listed, about Vera, with Meester Daan.
-		const daan = page.getByTestId('messages-thread').filter({ hasText: 'Meester Daan' })
+		const daan = page
+			.getByTestId('messages-thread')
+			.filter({ hasText: 'Meester Daan' })
 		await expect(daan).toHaveCount(1)
 		await expect(daan).toContainText('over Vera')
 		await expect(daan).toContainText('Vera is morgen bij de tandarts.')

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -65,8 +66,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -78,7 +85,10 @@ test.describe('a collection without anonymous', () => {
 		}
 	})
 
-	test('lists only the rows the resident\'s scope field names', async ({ page, request }) => {
+	test("lists only the rows the resident's scope field names", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-residents-own-records-stay-theirs
 		await openPage(page, request, PAGE_LABEL)
 
@@ -88,14 +98,21 @@ test.describe('a collection without anonymous', () => {
 		await expect(main).not.toContainText(`buurman ${STAMP}`)
 	})
 
-	test('a record page of an unknown collection is an ordinary page with its blocks', async ({ page, request }) => {
+	test('a record page of an unknown collection is an ordinary page with its blocks', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-record-page-whose-collection-is-unknown-keeps-its-blocks-but-loses-record
 		await openPage(page, request, RECORD_PAGE_LABEL)
 
 		const main = page.locator('main')
 		await expect(main).toContainText(OWN, { timeout: 30_000 })
-		await expect(page.getByTestId('contribution-page-record-not-found')).toHaveCount(0)
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(RECORD_PAGE_LABEL)
+		await expect(
+			page.getByTestId('contribution-page-record-not-found'),
+		).toHaveCount(0)
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			RECORD_PAGE_LABEL,
+		)
 	})
 })
 
@@ -107,7 +124,11 @@ test.describe('a collection without anonymous', () => {
  * @param request The request fixture.
  * @param label The page's menu label.
  */
-async function openPage(page: Page, request: APIRequestContext, label: string): Promise<void> {
+async function openPage(
+	page: Page,
+	request: APIRequestContext,
+	label: string,
+): Promise<void> {
 	const own = `subject-own-${STAMP}`
 	const other = `subject-other-${STAMP}`
 	if (created.length === 0) {
@@ -115,33 +136,49 @@ async function openPage(page: Page, request: APIRequestContext, label: string): 
 			label: `Eigen zaken ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `zaken-${STAMP}`,
-				kind: 'cases',
-				label: 'Zaken',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-			}],
-			pages: [{
-				id: `lopend-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{ type: 'cases', collection: `zaken-${STAMP}` }],
-			}, {
-				id: `dossier-${STAMP}`,
-				label: RECORD_PAGE_LABEL,
-				record: { collection: 'unknown' },
-				blocks: [{ type: 'cases', collection: `zaken-${STAMP}` }],
-			}],
+			collections: [
+				{
+					id: `zaken-${STAMP}`,
+					kind: 'cases',
+					label: 'Zaken',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+				},
+			],
+			pages: [
+				{
+					id: `lopend-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [{ type: 'cases', collection: `zaken-${STAMP}` }],
+				},
+				{
+					id: `dossier-${STAMP}`,
+					label: RECORD_PAGE_LABEL,
+					record: { collection: 'unknown' },
+					blocks: [{ type: 'cases', collection: `zaken-${STAMP}` }],
+				},
+			],
 		})
-		await seed(request, 'portalCase', { subjectRef: own, organisation: ORGANISATION, reference: OWN })
-		await seed(request, 'portalCase', { subjectRef: other, organisation: ORGANISATION, reference: OTHER })
+		await seed(request, 'portalCase', {
+			subjectRef: own,
+			organisation: ORGANISATION,
+			reference: OWN,
+		})
+		await seed(request, 'portalCase', {
+			subjectRef: other,
+			organisation: ORGANISATION,
+			reference: OTHER,
+		})
 	}
 
 	const token = await devLogin(request, own, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: label }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: label })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 }

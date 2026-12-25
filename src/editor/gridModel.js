@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -165,21 +165,34 @@ function withPlacement(widgets, placed) {
  * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
  */
 export function addCopiedWidget(widgets, entry) {
-	const width = Math.min(Math.max(Number(entry?.gridWidth) || 6, 1), GRID_COLUMNS)
 	const result = withPlacement(widgets, {
 		key: entry.widgetKey,
-		geometry: {
-			gridX: Math.min(Math.max(Math.round(Number(entry?.gridX) || 0), 0), GRID_COLUMNS - width),
-			gridY: Math.max(Math.round(Number(entry?.gridY) || 0), 0),
-			gridWidth: width,
-			gridHeight: Math.max(Number(entry?.gridHeight) || 4, 1),
-		},
+		geometry: copiedGeometry(entry),
 		props: entry?.props && typeof entry.props === 'object' ? entry.props : null,
 	})
 	if (typeof entry?.slot === 'string' && entry.slot !== '') {
 		result.widgets[result.widgets.length - 1].slot = entry.slot
 	}
 	return result
+}
+
+/**
+ * The geometry of a copied widget, clamped into the grid.
+ *
+ * @param {object} entry The copied entry.
+ * @return {{gridX: number, gridY: number, gridWidth: number, gridHeight: number}} The geometry.
+ */
+function copiedGeometry(entry) {
+	const width = Math.min(Math.max(Number(entry?.gridWidth) || 6, 1), GRID_COLUMNS)
+	return {
+		gridX: Math.min(
+			Math.max(Math.round(Number(entry?.gridX) || 0), 0),
+			GRID_COLUMNS - width,
+		),
+		gridY: Math.max(Math.round(Number(entry?.gridY) || 0), 0),
+		gridWidth: width,
+		gridHeight: Math.max(Number(entry?.gridHeight) || 4, 1),
+	}
 }
 
 /**
@@ -194,9 +207,16 @@ export function addCopiedWidget(widgets, entry) {
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
 export function moveRows(widgets, moves) {
-	const rows = new Map((moves || []).map((move) => [String(move.id), Math.max(0, Math.round(Number(move.gridY) || 0))]))
+	const rows = new Map(
+		(moves || []).map((move) => [
+			String(move.id),
+			Math.max(0, Math.round(Number(move.gridY) || 0)),
+		]),
+	)
 	return cloneWidgets(widgets).map((widget) =>
-		rows.has(String(widget.id)) ? { ...widget, gridY: rows.get(String(widget.id)) } : widget,
+		rows.has(String(widget.id))
+			? { ...widget, gridY: rows.get(String(widget.id)) }
+			: widget,
 	)
 }
 
@@ -223,12 +243,18 @@ export function addWidgetAt(widgets, key, size, cell, props = null) {
 	if (Number.isFinite(x) === false || Number.isFinite(y) === false) {
 		const added = addWidget(widgets, key, size)
 		if (props) {
-			added.widgets[added.widgets.length - 1].props = JSON.parse(JSON.stringify(props))
+			added.widgets[added.widgets.length - 1].props = JSON.parse(
+				JSON.stringify(props),
+			)
 		}
 		return added
 	}
 
-	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }), props })
+	return withPlacement(widgets, {
+		key,
+		geometry: droppedGeometry(size, { x, y }),
+		props,
+	})
 }
 
 /**

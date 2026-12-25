@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/site-look/spec.md#requirement-a-melding-must-be-a-card-with-the-tint-of-its-kind
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -61,9 +62,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -75,8 +83,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -113,29 +132,59 @@ test.beforeAll(async () => {
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
 	})
-	await seed(api, 'page', gridPage('/', 'Home', [
-		placed('tekst', 'markdown', 0, { markdown: 'Welkom.' }),
-	]))
-	await seed(api, 'page', gridPage('/melden', 'Melden', [
-		half('online', 'nlAlert', 0, {
-			kind: 'info',
-			heading: 'Online melden',
-			text: 'Ziet u iets kapot in de straat, zoals een lantaarnpaal, een stoeptegel of een bankje? Meld het online, dan pakken wij het op en houden wij u op de hoogte van wat er gebeurt.',
-		}),
-		half('bellen', 'nlAlert', 6, { kind: 'info', heading: 'Liever bellen?', text: 'Bel 14 0000.' }),
-	]))
-	await seed(api, 'page', gridPage('/bellen', 'Bellen', [
-		placed('plain', 'nlAlert', 0, { kind: 'plain', heading: 'Liever bellen?', text: 'Bel **[telefoonnummer]**' }),
-	]))
-	await seed(api, 'page', gridPage('/kolommen', 'Kolommen', [
-		placed('kolommen', 'nlLinkColumns', 0, {
-			heading: 'Zo werkt het',
-			columns: [
-				{ title: 'Alleen een titel', more: { label: 'Meer', href: 'javascript:alert(1)' } },
-				{ title: 'Afval', links: [{ label: 'Afvalkalender', href: '/afval' }] },
-			],
-		}),
-	]))
+	await seed(
+		api,
+		'page',
+		gridPage('/', 'Home', [
+			placed('tekst', 'markdown', 0, { markdown: 'Welkom.' }),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/melden', 'Melden', [
+			half('online', 'nlAlert', 0, {
+				kind: 'info',
+				heading: 'Online melden',
+				text: 'Ziet u iets kapot in de straat, zoals een lantaarnpaal, een stoeptegel of een bankje? Meld het online, dan pakken wij het op en houden wij u op de hoogte van wat er gebeurt.',
+			}),
+			half('bellen', 'nlAlert', 6, {
+				kind: 'info',
+				heading: 'Liever bellen?',
+				text: 'Bel 14 0000.',
+			}),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/bellen', 'Bellen', [
+			placed('plain', 'nlAlert', 0, {
+				kind: 'plain',
+				heading: 'Liever bellen?',
+				text: 'Bel **[telefoonnummer]**',
+			}),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/kolommen', 'Kolommen', [
+			placed('kolommen', 'nlLinkColumns', 0, {
+				heading: 'Zo werkt het',
+				columns: [
+					{
+						title: 'Alleen een titel',
+						more: { label: 'Meer', href: 'javascript:alert(1)' },
+					},
+					{
+						title: 'Afval',
+						links: [{ label: 'Afvalkalender', href: '/afval' }],
+					},
+				],
+			}),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -160,25 +209,37 @@ test.use({
  * @param route the route
  */
 async function open(page: Page, route: string): Promise<void> {
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
 /** No paint at all: the computed colour of a transparent background. */
 const CLEAR = /^(transparent|rgba\(0, 0, 0, 0\))$/
 
-test('two meldingen in one row are tinted cards of one height with room around the words', async ({ page }) => {
+test('two meldingen in one row are tinted cards of one height with room around the words', async ({
+	page,
+}) => {
 	// @e2e site-look::two-cards-side-by-side
 	await open(page, '/melden')
 	const cards = page.getByTestId('nl-alert')
 	await expect(cards).toHaveCount(2)
 	await expect(cards.first()).toContainText('Online melden')
 	await expect(cards.last()).toContainText('Liever bellen?')
-	const looks = await cards.evaluateAll((els) => els.map((el) => {
-		const style = getComputedStyle(el)
-		const box = el.getBoundingClientRect()
-		return { background: style.backgroundColor, padding: parseFloat(style.paddingTop), left: parseFloat(style.paddingLeft), top: box.top, height: box.height }
-	}))
+	const looks = await cards.evaluateAll((els) =>
+		els.map((el) => {
+			const style = getComputedStyle(el)
+			const box = el.getBoundingClientRect()
+			return {
+				background: style.backgroundColor,
+				padding: parseFloat(style.paddingTop),
+				left: parseFloat(style.paddingLeft),
+				top: box.top,
+				height: box.height,
+			}
+		}),
+	)
 	for (const look of looks) {
 		expect(look.background).not.toMatch(CLEAR)
 		expect(look.padding).toBeGreaterThanOrEqual(16)
@@ -189,7 +250,9 @@ test('two meldingen in one row are tinted cards of one height with room around t
 	expect(Math.abs(looks[0].height - looks[1].height)).toBeLessThan(2)
 })
 
-test('a plain melding is a white card with a line and bold words between the stars', async ({ page }) => {
+test('a plain melding is a white card with a line and bold words between the stars', async ({
+	page,
+}) => {
 	// @e2e site-look::liever-bellen
 	await open(page, '/bellen')
 	const card = page.getByTestId('nl-alert')
@@ -198,14 +261,20 @@ test('a plain melding is a white card with a line and bold words between the sta
 	await expect(card).not.toContainText('**')
 	const look = await card.evaluate((el) => {
 		const style = getComputedStyle(el)
-		return { background: style.backgroundColor, border: parseFloat(style.borderTopWidth), line: style.borderTopStyle }
+		return {
+			background: style.backgroundColor,
+			border: parseFloat(style.borderTopWidth),
+			line: style.borderTopStyle,
+		}
 	})
 	expect(look.background).toBe('rgb(255, 255, 255)')
 	expect(look.border).toBeGreaterThanOrEqual(1)
 	expect(look.line).toBe('solid')
 })
 
-test('a link column with only a title and an unfollowable more-link is left out', async ({ page }) => {
+test('a link column with only a title and an unfollowable more-link is left out', async ({
+	page,
+}) => {
 	// @e2e site-look::a-column-with-an-unfollowable-more-link
 	await open(page, '/kolommen')
 	const band = page.getByRole('region', { name: 'Zo werkt het' })

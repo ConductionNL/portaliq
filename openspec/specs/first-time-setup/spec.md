@@ -51,6 +51,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
 - @e2e tests/e2e/demo-data-setup-step.spec.ts
+- @e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit)
 
 ### Requirement: An administrator walks through the setup wizard (REQ-RSP-012)
 
@@ -66,3 +67,23 @@ After installing the app, an administrator SHALL be offered a setup wizard that 
 - **WHEN** an administrator closes the wizard after the demo data choice and opens the app again
 - **THEN** the wizard opens at the step after that choice
 @e2e tests/e2e/demo-data-setup-step.spec.ts (unit: tests/Unit/Controller/SetupControllerTest.php)
+
+### Requirement: The wizard offers the example sets and example sites the app ships
+
+The setup status SHALL list every example set and example site the app ships as
+dataset choices, after the app's own answers, a site's id prefixed `site:`.
+Loading one SHALL install it, sets one at a time, and record the pick only after
+it loaded. A fresh install SHALL load nothing.
+
+#### Scenario: An admin installs the Zuiddrecht example site
+@e2e exclude covered by tests/Unit/Controller/SetupControllerExampleDataTest.php::testInstallsAnExampleSite (phpunit)
+
+- **GIVEN** OpenRegister is installed
+- **WHEN** the admin loads the choice `site:zuiddrecht`
+- **THEN** the site is installed and the step reports done
+
+#### Scenario: OpenRegister is missing
+
+- **GIVEN** OpenRegister is not installed
+- **WHEN** the admin loads an example site
+- **THEN** nothing is written and the pick is not recorded

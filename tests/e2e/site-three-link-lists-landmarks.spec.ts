@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-must-be-a-named-landmark-with-targets-of-at-least-24px
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -62,9 +63,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -76,8 +84,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -101,13 +120,26 @@ test.beforeAll(async () => {
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
 	})
-	await seed(api, 'page', gridPage('/', 'Home', LISTS.map((heading, index) => placed(`lijst-${index}`, 'nlLinkList', index, {
-		heading,
-		links: [
-			{ label: `${heading}: eerste`, href: `/lijst-${index}/een` },
-			{ label: `${heading}: tweede`, href: `/lijst-${index}/twee` },
-		],
-	}))))
+	await seed(
+		api,
+		'page',
+		gridPage(
+			'/',
+			'Home',
+			LISTS.map((heading, index) =>
+				placed(`lijst-${index}`, 'nlLinkList', index, {
+					heading,
+					links: [
+						{ label: `${heading}: eerste`, href: `/lijst-${index}/een` },
+						{
+							label: `${heading}: tweede`,
+							href: `/lijst-${index}/twee`,
+						},
+					],
+				}),
+			),
+		),
+	)
 	await api.dispose()
 })
 
@@ -125,19 +157,29 @@ test.use({
 	locale: 'nl-NL',
 })
 
-test('three link lists are three uniquely named landmarks with big enough targets', async ({ page }) => {
+test('three link lists are three uniquely named landmarks with big enough targets', async ({
+	page,
+}) => {
 	// @e2e site-look::three-link-lists-on-one-page
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent('/')}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent('/')}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 	for (const heading of LISTS) {
 		const list = page.getByRole('navigation', { name: heading, exact: true })
 		await expect(list).toHaveCount(1)
-		await expect(list.getByRole('link', { name: `${heading}: eerste` })).toBeVisible()
+		await expect(
+			list.getByRole('link', { name: `${heading}: eerste` }),
+		).toBeVisible()
 	}
 
 	await page.addScriptTag({ content: AXE_SOURCE })
-	const results = await page.evaluate<{ violations: { id: string, help: string, nodes: unknown[] }[] }>(`
+	const results = await page.evaluate<{
+		violations: { id: string; help: string; nodes: unknown[] }[]
+	}>(`
 		window.axe.run(document, { runOnly: { type: 'rule', values: ['landmark-unique', 'target-size'] } })
 	`)
-	expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([])
+	expect(
+		results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`),
+	).toEqual([])
 })

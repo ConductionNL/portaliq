@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -38,17 +38,25 @@ export async function askAssistant(apiBase, ask, fetcher) {
 		// Never the visitor's session: no bearer, no cookies.
 		credentials: 'omit',
 		headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-		body: JSON.stringify({
-			portal: ask.portal || '',
-			question: ask.question,
-			locale: ask.locale || 'nl',
-			conversationId: ask.conversationId || '',
-		}),
+		body: JSON.stringify(askBody(ask)),
 	})
 	if (!response.ok) {
 		throw new Error(`assistant ${response.status}`)
 	}
 	return assistantReply(await response.json())
+}
+
+/**
+ * @param {{portal: string, question: string, locale: string, conversationId: string}} ask What to ask.
+ * @return {object} The request body, each missing field defaulted.
+ */
+function askBody(ask) {
+	return {
+		portal: ask.portal || '',
+		question: ask.question,
+		locale: ask.locale || 'nl',
+		conversationId: ask.conversationId || '',
+	}
 }
 
 /**
@@ -81,7 +89,14 @@ function assistantReply(body) {
 		answer: answered ? body.answer : null,
 		sources: answered ? sources : [],
 		removed: body.removed === true,
-		conversationId:
-			typeof body.conversationId === 'string' ? body.conversationId : '',
+		conversationId: stringOf(body.conversationId),
 	}
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} The value when it is a string, else ''.
+ */
+function stringOf(value) {
+	return typeof value === 'string' ? value : ''
 }

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -221,7 +221,9 @@ async function openDesigner(page: Page, request: APIRequestContext): Promise<voi
 async function openPicker(page: Page): Promise<Locator> {
 	await page.getByTestId('designer-add-widget').click()
 	const picker = page.getByTestId('cn-widget-picker')
-	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: A_WHILE })
+	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({
+		timeout: A_WHILE,
+	})
 	return picker
 }
 
@@ -259,7 +261,9 @@ test.describe('site-widget-palette', () => {
 
 		// An author types the word for the thing, not the component's name.
 		await picker.getByTestId('cn-widget-picker-search').fill('kop')
-		await expect(picker.getByTestId('cn-widget-picker-card-nlHeading')).toBeVisible({
+		await expect(
+			picker.getByTestId('cn-widget-picker-card-nlHeading'),
+		).toBeVisible({
 			timeout: BRIEFLY,
 		})
 		// THE PLURAL IS PART OF THE ASSERTION: "2 widget found" is the defect
@@ -311,15 +315,24 @@ test.describe('site-widget-palette', () => {
 		await picker.getByTestId('cn-widget-picker-card-nlHeading').hover()
 		await page.mouse.down()
 		await page.mouse.move(x, y, { steps: 12 })
-		await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible({ timeout: BRIEFLY })
-		const covering = await page.evaluate(([px, py]) => {
-			const at = document.elementFromPoint(px, py)
-			const canvasEl = document.querySelector('[data-testid="designer-canvas"]')
-			if (at && canvasEl && canvasEl.contains(at)) {
-				return ''
-			}
-			return at ? `${at.tagName.toLowerCase()}[data-testid=${at.getAttribute('data-testid') || ''}]` : 'nothing'
-		}, [x, y])
+		await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible({
+			timeout: BRIEFLY,
+		})
+		const covering = await page.evaluate(
+			([px, py]) => {
+				const at = document.elementFromPoint(px, py)
+				const canvasEl = document.querySelector(
+					'[data-testid="designer-canvas"]',
+				)
+				if (at && canvasEl && canvasEl.contains(at)) {
+					return ''
+				}
+				return at
+					? `${at.tagName.toLowerCase()}[data-testid=${at.getAttribute('data-testid') || ''}]`
+					: 'nothing'
+			},
+			[x, y],
+		)
 		expect(
 			covering,
 			'the canvas must take the pointer where this test drops; something else is on top of it',
@@ -365,7 +378,9 @@ test.describe('site-widget-palette', () => {
 		await picker.getByTestId('cn-widget-picker-add').click()
 
 		const canvas = page.getByTestId('designer-canvas')
-		await expect(canvas.locator('[data-widget-key="form"]')).toHaveCount(1, { timeout: BRIEFLY })
+		await expect(canvas.locator('[data-widget-key="form"]')).toHaveCount(1, {
+			timeout: BRIEFLY,
+		})
 		const dialog = page.getByTestId('designer-configure-dialog')
 		await expect(
 			dialog,
@@ -434,7 +449,10 @@ test.describe('site-widget-palette', () => {
 		// The dialog places its own first focus once open; keys sent before
 		// that land on whatever it then moves focus away from.
 		await expect
-			.poll(() => dialog.evaluate((el) => el.contains(document.activeElement)), { timeout: BRIEFLY })
+			.poll(
+				() => dialog.evaluate((el) => el.contains(document.activeElement)),
+				{ timeout: BRIEFLY },
+			)
 			.toBe(true)
 		await dialog.getByTestId('field-list-form-text').fill('Kop met toetsen')
 		await dialog.getByTestId('cn-widget-style-save').press('Enter')

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -67,11 +67,9 @@ async function offersWilma(request: APIRequestContext): Promise<boolean> {
  */
 async function openStartCard(page: Page): Promise<Locator> {
 	await page.goto(`${SITE_PATH}?portal=${PORTAL}`)
-	const card = page
-		.getByTestId('nl-sign-in')
-		.filter({
-			has: page.getByRole('heading', { name: 'Inloggen', exact: true }),
-		})
+	const card = page.getByTestId('nl-sign-in').filter({
+		has: page.getByRole('heading', { name: 'Inloggen', exact: true }),
+	})
 	await expect(card).toBeVisible({ timeout: 30_000 })
 	return card
 }

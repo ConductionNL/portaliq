@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tasks-and-inbox-blocks-may-narrow-to-the-open-record-and-leave-rows-out-by-a-lookup-req-smo-025
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-record-switcher-may-take-its-subtitle-from-a-related-record-req-smo-026
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -171,7 +172,12 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 					label: 'Afwezigheid',
 					record: CHILD_RECORDS,
 					perRecord: 'parentChildren',
-					blocks: [{ type: 'richText', markdown: 'De afwezigheid van dit kind.' }],
+					blocks: [
+						{
+							type: 'richText',
+							markdown: 'De afwezigheid van dit kind.',
+						},
+					],
 				},
 			],
 			rows: { learner: [VERA, SAMI] },
@@ -181,8 +187,14 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 		const menu = page.getByTestId('site-resident-menu')
 		const links = menu.getByRole('link', { name: 'Afwezigheid' })
 		await expect(links).toHaveCount(2)
-		await expect(links.nth(0)).toHaveAttribute('href', /absence(\/|%2F)child-vera/)
-		await expect(links.nth(1)).toHaveAttribute('href', /absence(\/|%2F)child-sami/)
+		await expect(links.nth(0)).toHaveAttribute(
+			'href',
+			/absence(\/|%2F)child-vera/,
+		)
+		await expect(links.nth(1)).toHaveAttribute(
+			'href',
+			/absence(\/|%2F)child-sami/,
+		)
 		// Each under its child's own heading.
 		const groups = menu.locator('[data-testid="site-resident-menu-group"]')
 		const vera = groups.filter({ hasText: 'Vera' })
@@ -194,9 +206,15 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 		await sami.getByRole('link', { name: 'Afwezigheid' }).click()
 		const shown = page.getByTestId('contribution-page')
 		await expect(shown).toHaveAttribute('data-page', 'absence')
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Afwezigheid')
-		await expect(page.getByRole('heading', { level: 2, name: 'Sami' })).toBeVisible()
-		await expect(page.getByRole('heading', { level: 2, name: 'Vera' })).toHaveCount(0)
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			'Afwezigheid',
+		)
+		await expect(
+			page.getByRole('heading', { level: 2, name: 'Sami' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('heading', { level: 2, name: 'Vera' }),
+		).toHaveCount(0)
 		await expect(shown).toContainText('De afwezigheid van dit kind.')
 	})
 
@@ -264,13 +282,15 @@ test.describe('the record switcher and what carries its choice', () => {
 		const options = switcher.locator('label')
 		await expect(options).toHaveCount(2)
 		const vera = options.filter({ hasText: 'Vera' })
-		await expect(vera.locator('.pq-record-switcher__subtitle')).toHaveText('Groep 6')
+		await expect(vera.locator('.pq-record-switcher__subtitle')).toHaveText(
+			'Groep 6',
+		)
 		// Sami has no membership: no line under the name.
 		const sami = options.filter({ hasText: 'Sami' })
 		await expect(sami.locator('.pq-record-switcher__subtitle')).toHaveCount(0)
 	})
 
-	test("a tile to a page opens that page with the open child chosen", async ({
+	test('a tile to a page opens that page with the open child chosen', async ({
 		page,
 		request,
 	}) => {
@@ -295,7 +315,9 @@ test.describe('the record switcher and what carries its choice', () => {
 		const shown = page.getByTestId('contribution-page')
 		await expect(shown).toHaveAttribute('data-page', 'family')
 		await expect(
-			page.getByTestId('mijn-record-switcher').getByRole('radio', { name: /Sami/ }),
+			page
+				.getByTestId('mijn-record-switcher')
+				.getByRole('radio', { name: /Sami/ }),
 		).toBeChecked()
 		await page.getByRole('link', { name: 'Cijfers van Sami' }).click()
 
@@ -340,14 +362,23 @@ test.describe('the record switcher and what carries its choice', () => {
 			route: '/mijn/learniq/family/child-vera',
 		})
 
-		const button = page.getByRole('button', { name: 'Vera ziek of afwezig melden' })
+		const button = page.getByRole('button', {
+			name: 'Vera ziek of afwezig melden',
+		})
 		await expect(button).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Sami ziek of afwezig melden' })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Sami ziek of afwezig melden' }),
+		).toHaveCount(0)
 		await button.click()
 		const form = page.getByTestId('schema-form')
 		await expect(form).toBeVisible()
 		await form.getByLabel(/Reden/).fill('Koorts')
-		await form.getByRole('button', { name: /versturen|verzenden|Opslaan|Indienen|melden/i }).last().click()
+		await form
+			.getByRole('button', {
+				name: /versturen|verzenden|Opslaan|Indienen|melden/i,
+			})
+			.last()
+			.click()
 
 		await expect.poll(() => sent.length).toBeGreaterThan(0)
 		expect(sent[0].learnerRef).toBe('child-vera')
@@ -362,7 +393,9 @@ test.describe('the record switcher and what carries its choice', () => {
 		await open(page, request, {
 			collections: [CHILDREN],
 			pages: [
-				overview([{ type: 'inbox', label: 'Berichten', recordField: 'learnerRef' }]),
+				overview([
+					{ type: 'inbox', label: 'Berichten', recordField: 'learnerRef' },
+				]),
 			],
 			rows: { learner: [VERA, SAMI] },
 			messages: [

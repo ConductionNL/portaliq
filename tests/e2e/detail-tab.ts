@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,7 +22,10 @@ import { expect } from '@playwright/test'
  * @param name The tab's name, as text or pattern.
  * @return nothing
  */
-export async function openDetailTab(page: Page, name: string | RegExp): Promise<void> {
+export async function openDetailTab(
+	page: Page,
+	name: string | RegExp,
+): Promise<void> {
 	const tab = page.getByRole('tab', { name })
 	const more = page.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ })
 	await expect
@@ -43,7 +46,10 @@ export async function openDetailTab(page: Page, name: string | RegExp): Promise<
 				}
 				return false
 			},
-			{ message: `the detail page lists ${String(name)} as a tab or under More`, timeout: 30_000 },
+			{
+				message: `the detail page lists ${String(name)} as a tab or under More`,
+				timeout: 30_000,
+			},
 		)
 		.toBe(true)
 }

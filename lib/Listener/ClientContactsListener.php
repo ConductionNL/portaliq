@@ -14,9 +14,9 @@
  * client, as ClientContactLink stamps it from the contact person. The role
  * is the account's `clientRole`; anything but `administrator` is a member.
  *
- * Protocol: the event offers `getClientId(): string`, optionally
+ * Protocol: the event offers `getClientOrganisationId(): string`, optionally
  * `getSubjectRefs(): array` to narrow to those accounts, and takes the answer
- * through `setContacts(array $rows)`, each row `{subjectRef, name, role,
+ * through `answer(array $rows)`, each row `{subjectRef, name, role,
  * isAdministrator, lastActive}`.
  *
  * @category Listener
@@ -56,7 +56,7 @@ class ClientContactsListener implements IEventListener {
 	/**
 	 * The event keepiq dispatches.
 	 */
-	public const EVENT = 'OCA\\Keepiq\\Event\\ClientContactsRequestedEvent';
+	public const EVENT = 'OCA\\Keepiq\\Event\\Handover\\ClientContactsRequestedEvent';
 
 	/**
 	 * The role that may receive and reveal.
@@ -86,13 +86,13 @@ class ClientContactsListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false
-			|| method_exists($event, 'getClientId') === false
-			|| method_exists($event, 'setContacts') === false
+			|| method_exists($event, 'getClientOrganisationId') === false
+			|| method_exists($event, 'answer') === false
 		) {
 			return;
 		}
 
-		$clientId = $event->getClientId();
+		$clientId = call_user_func([$event, 'getClientOrganisationId']);
 		if (is_string($clientId) === false || $clientId === '') {
 			return;
 		}
@@ -101,14 +101,14 @@ class ClientContactsListener implements IEventListener {
 		if (method_exists($event, 'getSubjectRefs') === true) {
 			$only = array_values(
 				array_filter(
-					(array)$event->getSubjectRefs(),
+					(array)call_user_func([$event, 'getSubjectRefs']),
 					static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''
 				)
 			);
 		}
 
 		try {
-			$event->setContacts($this->contacts(clientId: $clientId, only: $only));
+			call_user_func([$event, 'answer'], $this->contacts(clientId: $clientId, only: $only));
 		} catch (Throwable $failure) {
 			$this->logger->warning('Portaliq could not answer the client contacts', ['exception' => $failure]);
 		}

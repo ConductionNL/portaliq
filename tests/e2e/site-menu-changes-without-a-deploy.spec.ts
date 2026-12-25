@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -68,7 +68,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<string> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -84,7 +87,9 @@ let menuId = ''
  * @param items the menu items
  * @return the row
  */
-function menuRow(items: Array<{ order: number, name: string, link: string }>): Record<string, unknown> {
+function menuRow(
+	items: Array<{ order: number; name: string; link: string }>,
+): Record<string, unknown> {
 	return { title: 'Hoofdmenu', position: 0, portal: PORTAL, items }
 }
 
@@ -106,7 +111,11 @@ test.beforeAll(async () => {
 		locale: 'nl',
 		body: { type: 'markdown', markdown: '# Welkom\n\nDe site van de gemeente.' },
 	})
-	menuId = await seed(api, 'menu', menuRow([{ order: 0, name: BEFORE, link: '/afval' }]))
+	menuId = await seed(
+		api,
+		'menu',
+		menuRow([{ order: 0, name: BEFORE, link: '/afval' }]),
+	)
 	await api.dispose()
 })
 
@@ -132,7 +141,9 @@ test('an editor renames a menu item and adds one, and the next visit shows the n
 	// @e2e portaliq-cms::an-editor-changes-the-navigation-without-a-deploy
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	const header = page.getByTestId('site-header')
-	await expect(header.getByRole('link', { name: BEFORE, exact: true })).toBeVisible()
+	await expect(
+		header.getByRole('link', { name: BEFORE, exact: true }),
+	).toBeVisible()
 	await expect(header.getByRole('link', { name: ADDED })).toHaveCount(0)
 
 	// The editor changes the menu row, nothing else.
@@ -143,7 +154,10 @@ test('an editor renames a menu item and adds one, and the next visit shows the n
 			{ order: 1, name: ADDED, link: '/parkeren' },
 		]),
 	})
-	expect(res.ok(), `updating the menu failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`updating the menu failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	await api.dispose()
 
 	// The next visitor (a browser without the first one's cached answers,
@@ -158,7 +172,12 @@ test('an editor renames a menu item and adds one, and the next visit shows the n
 	await next.goto(`${SITE}?portal=${PORTAL}`)
 	const nextHeader = next.getByTestId('site-header')
 	await expect(nextHeader.getByRole('link', { name: AFTER })).toBeVisible()
-	await expect(nextHeader.getByRole('link', { name: ADDED })).toHaveAttribute('href', /parkeren/)
-	await expect(nextHeader.getByRole('link', { name: BEFORE, exact: true })).toHaveCount(0)
+	await expect(nextHeader.getByRole('link', { name: ADDED })).toHaveAttribute(
+		'href',
+		/parkeren/,
+	)
+	await expect(
+		nextHeader.getByRole('link', { name: BEFORE, exact: true }),
+	).toHaveCount(0)
 	await context.close()
 })

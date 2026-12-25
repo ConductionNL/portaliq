@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 
 const SITE = '/index.php/apps/portaliq/site?portal=mijn-kvk'
@@ -27,14 +28,21 @@ test.use({
 	locale: 'nl-NL',
 })
 
-test('Mijn KVK\'s footer column titles take the set\'s face and size, the columns its room under the stripe', async ({ page }) => {
+test("Mijn KVK's footer column titles take the set's face and size, the columns its room under the stripe", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::column-titles-in-the-body-face
 	const answer = await page.request.get(SITE)
-	test.skip(!(await answer.text()).includes('tokens/kvk.css'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await answer.text()).includes('tokens/kvk.css'),
+		'The mijn-kvk example site is not installed.',
+	)
 	await page.goto(SITE)
 	await expect(page.locator('.pq-site__header--lockup')).toHaveCount(1)
 
-	const band = page.locator('section.pq-footer__band--designed.pq-footer__band--content')
+	const band = page.locator(
+		'section.pq-footer__band--designed.pq-footer__band--content',
+	)
 	await expect(band).toBeVisible()
 	const titles = band.locator('h3.ac-footer__menu-title')
 	await expect(titles.filter({ hasText: 'Contact' })).toHaveCount(1)
@@ -57,18 +65,26 @@ test('Mijn KVK\'s footer column titles take the set\'s face and size, the column
 
 	const measured = await band.evaluate((element) => {
 		const top = element.getBoundingClientRect().top
-		return [...element.querySelectorAll('h3.ac-footer__menu-title')].map((title) => ({
-			text: (title.textContent || '').trim(),
-			face: getComputedStyle(title).fontFamily,
-			size: getComputedStyle(title).fontSize,
-			offset: title.getBoundingClientRect().top - top,
-		}))
+		return [...element.querySelectorAll('h3.ac-footer__menu-title')].map(
+			(title) => ({
+				text: (title.textContent || '').trim(),
+				face: getComputedStyle(title).fontFamily,
+				size: getComputedStyle(title).fontSize,
+				offset: title.getBoundingClientRect().top - top,
+			}),
+		)
 	})
-	const expectedOffset = Number.parseFloat(set.room) + Number.parseFloat(set.stripe)
-	for (const title of measured.filter((t) => ['Contact', 'Snel naar'].includes(t.text))) {
+	const expectedOffset =
+		Number.parseFloat(set.room) + Number.parseFloat(set.stripe)
+	for (const title of measured.filter((t) =>
+		['Contact', 'Snel naar'].includes(t.text),
+	)) {
 		expect(title.face, `${title.text} is set in the set's face`).toBe(set.face)
 		expect(title.size, `${title.text} is set in the set's size`).toBe(set.size)
-		expect(Math.round(title.offset), `${title.text} starts the set's room under the stripe`).toBe(Math.round(expectedOffset))
+		expect(
+			Math.round(title.offset),
+			`${title.text} starts the set's room under the stripe`,
+		).toBe(Math.round(expectedOffset))
 	}
 	// The face is the body's, not the heading face of the rest of the page.
 	expect(set.face.split(',')[0].trim()).toBe(set.body.split(',')[0].trim())

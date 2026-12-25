@@ -95,7 +95,10 @@ export default {
 
 	data() {
 		return {
-			reference: this.sampleStatus ? String(this.sampleStatus.reference || '') : '',
+			reference: this.sampleStatus
+				? String(this.sampleStatus.reference || '')
+				: '',
+
 			view: this.sampleStatus ? statusView(this.sampleStatus) : null,
 			busy: false,
 			inputId: 'pq-intake-status-reference',
@@ -107,7 +110,7 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 	 */
 	mounted() {
@@ -127,7 +130,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 *
-		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 		 */
 		async lookUp() {
 			if (this.sampleStatus) {

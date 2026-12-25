@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,7 +22,7 @@
  * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
 export function subjectOf(told) {
-	const title = String(told?.title ?? '').trim()
+	const title = textOf(told?.title)
 	if (title === '') {
 		return null
 	}
@@ -30,9 +30,17 @@ export function subjectOf(told) {
 	return {
 		title,
 		section: /^\/(?!\/)/.test(route)
-			? { route, label: String(told.section.label ?? '').trim() }
+			? { route, label: textOf(told.section.label) }
 			: null,
 	}
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} It as trimmed text, '' when null or undefined.
+ */
+function textOf(value) {
+	return String(value ?? '').trim()
 }
 
 /**
@@ -56,12 +64,22 @@ export function subjectCrumbs(crumbs, subject, { labelFor, hrefFor }) {
 		return [...crumbs.slice(0, -1), last]
 	}
 	const route = subject.section.route
-	const words = route.replace(/\/+$/, '').split('/').pop() || ''
-	const label =
-		subject.section.label
-		|| labelFor(route)
-		|| words.charAt(0).toUpperCase() + words.slice(1)
+	const label = sectionLabel(subject.section, labelFor)
 	return [crumbs[0], { route, label, href: hrefFor(route) }, last]
+}
+
+/**
+ * @param {{route: string, label: string}} section The subject's section.
+ * @param {function(string): string} labelFor The menu's words for a route, or ''.
+ * @return {string} Its told label, the menu's words, or the humanised slug.
+ */
+function sectionLabel(section, labelFor) {
+	const words = section.route.replace(/\/+$/, '').split('/').pop() || ''
+	return (
+		section.label
+		|| labelFor(section.route)
+		|| words.charAt(0).toUpperCase() + words.slice(1)
+	)
 }
 
 /**

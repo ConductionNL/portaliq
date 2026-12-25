@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,17 +23,37 @@
  * @return {string}
  * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
  */
-export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice, fromPage = '' }) {
-	if (isLast && choice === 'page' && String(pageTitle || '').trim() !== '') {
-		return String(pageTitle).trim()
-	}
-	if (fromMenu) {
-		return fromMenu
+export function crumbLabel({
+	fromRoute,
+	fromMenu,
+	isLast,
+	pageTitle,
+	choice,
+	fromPage,
+}) {
+	const own = ownTitle({ isLast, choice, pageTitle })
+	if (own !== '') {
+		return own
 	}
 	// A crumb above the page no menu names reads its own page's title
 	// ("Home › Verhuizing doorgeven › Aanvragen"), never the bare slug.
-	const titled = String(fromPage || '').trim()
-	return titled !== '' ? titled : fromRoute
+	return fromMenu || trimmed(fromPage) || fromRoute
+}
+
+/**
+ * @param {{isLast: boolean, choice: string, pageTitle: string}} crumb Whether this is the page on screen, the portal's `breadcrumb` and the page's own title.
+ * @return {string} The title the last crumb takes, or ''.
+ */
+function ownTitle(crumb) {
+	return crumb.isLast && crumb.choice === 'page' ? trimmed(crumb.pageTitle) : ''
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} It as trimmed text, '' when falsy.
+ */
+function trimmed(value) {
+	return String(value || '').trim()
 }
 
 /**
@@ -45,7 +65,9 @@ export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice, fro
  * @return {Array<string>} The routes, outermost first.
  */
 export function unnamedParentRoutes(route, labelFor) {
-	const segments = String(route || '/').split('/').filter(Boolean)
+	const segments = String(route || '/')
+		.split('/')
+		.filter(Boolean)
 	const routes = []
 	for (let index = 1; index < segments.length; index++) {
 		const parent = `/${segments.slice(0, index).join('/')}`
@@ -64,14 +86,22 @@ export function unnamedParentRoutes(route, labelFor) {
  */
 export function pageTitlesByRoute(pages) {
 	const titles = {}
-	for (const page of Array.isArray(pages) ? pages : []) {
+	for (const page of listOf(pages)) {
 		const route = String(page?.route || '')
-		const title = String(page?.title || '').trim()
+		const title = trimmed(page?.title)
 		if (route !== '' && title !== '') {
 			titles[route] = title
 		}
 	}
 	return titles
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {Array} The value when it is an array, else [].
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**
@@ -112,18 +142,47 @@ export const MAX_TRAIL = 5
  * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
  */
 export function authoredTrail(body, here, hrefFor) {
-	const trail = body && typeof body === 'object' && Array.isArray(body.trail) ? body.trail : []
-	const crumbs = trail
+	const crumbs = rawTrail(body)
 		.map((crumb) => ({
-			route: String(crumb?.route ?? '').trim(),
-			label: String(crumb?.label ?? '').trim(),
+			route: textOf(crumb?.route),
+			label: textOf(crumb?.label),
 		}))
-		.filter((crumb) => crumb.label !== '' && crumb.route.startsWith('/') && !crumb.route.startsWith('//'))
+		.filter(isInSiteCrumb)
 		.slice(0, MAX_TRAIL)
 		.map((crumb) => ({ ...crumb, href: hrefFor(crumb.route) }))
-	const label = String(here?.label ?? '').trim()
+	const label = textOf(here?.label)
 	if (crumbs.length === 0 || label === '') {
 		return null
 	}
 	return [...crumbs, { route: here.route, label, href: hrefFor(here.route) }]
+}
+
+/**
+ * @param {object|null} body The page body.
+ * @return {Array} The trail it names, or [].
+ */
+function rawTrail(body) {
+	return body && typeof body === 'object' && Array.isArray(body.trail)
+		? body.trail
+		: []
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} It as trimmed text, '' when null or undefined.
+ */
+function textOf(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * @param {{route: string, label: string}} crumb A crumb.
+ * @return {boolean} Whether it has words and an in-site route.
+ */
+function isInSiteCrumb(crumb) {
+	return (
+		crumb.label !== ''
+		&& crumb.route.startsWith('/')
+		&& !crumb.route.startsWith('//')
+	)
 }

@@ -62,21 +62,39 @@ class ObjectAccountControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * A new account answers the login and the password in the clerk's sentence.
+	 * A new account says the holder gets the set-password mail; no password.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
-	public function testANewAccountAnswersTheInitialPassword(): void {
+	public function testANewAccountSaysTheInvitationLeft(): void {
 		$this->service->expects($this->once())->method('provision')->willReturn(
-			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => 'secret-1', 'organisationName' => 'Bakkerij De Gouden Korst', 'isNew' => true, 'status' => 'active']
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'organisationName' => 'Bakkerij De Gouden Korst', 'isNew' => true, 'status' => 'active', 'state' => 'invited']
 		);
 
 		$response = $this->controller()->create(register: 'dossiq', schema: 'kvkCompany', objectId: 'o-1', email: 'fenna@example.org');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertStringContainsString('secret-1', $response->getData()['message']);
-		$this->assertStringContainsString('Bakkerij De Gouden Korst', $response->getData()['message']);
-	}//end testANewAccountAnswersTheInitialPassword()
+		$this->assertArrayNotHasKey('initialPassword', $response->getData());
+		$this->assertSame('Bakkerij De Gouden Korst gets an e-mail at fenna@example.org to set a password and sign in to the portal.', $response->getData()['message']);
+	}//end testANewAccountSaysTheInvitationLeft()
+
+	/**
+	 * A mail that did not leave answers 503 mail_not_sent.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 *
+	 * @return void
+	 */
+	public function testAMailNotSentAnswers503(): void {
+		$this->service->method('provision')->willReturn('mail_not_sent');
+
+		$response = $this->controller()->create(email: 'fenna@example.org');
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('mail_not_sent', $response->getData()['error']);
+	}//end testAMailNotSentAnswers503()
 
 	/**
 	 * A clerk without the right reaches nothing.
@@ -114,13 +132,27 @@ class ObjectAccountControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAvailabilityNeedsAPortalAndTheRight(): void {
-		$this->service->method('configuredPortal')->willReturnOnConsecutiveCalls('', 'mijn-kvk', 'mijn-kvk');
+		$this->service->method('availablePortal')->willReturnOnConsecutiveCalls('', 'mijn-kvk', 'mijn-kvk');
 		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, false);
 
 		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
 		$this->assertSame(['available' => true, 'portal' => 'mijn-kvk'], $this->controller()->availability()->getData());
 		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
 	}//end testAvailabilityNeedsAPortalAndTheRight()
+
+	/**
+	 * The client's portal is passed on to the service, not the setting.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityAsksForTheClientsPortal(): void {
+		$this->service->expects($this->once())->method('availablePortal')->with('mijn-commonground')->willReturn('mijn-commonground');
+		$this->actionAuth->method('can')->willReturn(true);
+
+		$this->assertSame(['available' => true, 'portal' => 'mijn-commonground'], $this->controller()->availability(portal: 'mijn-commonground')->getData());
+	}//end testAvailabilityAsksForTheClientsPortal()
 
 
 	/**
@@ -130,7 +162,7 @@ class ObjectAccountControllerTest extends TestCase {
 	 */
 	public function testAnExistingAccountNamesNoPassword(): void {
 		$this->service->method('provision')->willReturn(
-			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => '', 'organisationName' => 'Bakkerij', 'isNew' => false, 'status' => 'active']
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'organisationName' => 'Bakkerij', 'isNew' => false, 'status' => 'active', 'state' => 'active']
 		);
 
 		$message = $this->controller()->create(email: 'fenna@example.org')->getData()['message'];
@@ -150,4 +182,64 @@ class ObjectAccountControllerTest extends TestCase {
 
 		$this->assertSame('Another portal account already uses this e-mail address.', $response->getData()['message']);
 	}//end testAConflictNamesTheOtherAccount()
+
+	/**
+	 * With an address, the availability answer carries the account's state.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityWithAnAddressCarriesTheState(): void {
+		$this->service->method('availablePortal')->willReturn('mijn-conduction');
+		$this->actionAuth->method('can')->willReturn(true);
+		$this->service->expects($this->once())->method('state')->with('mijn-conduction', 'j.bos@example.org')->willReturn('invited');
+
+		$this->assertSame(
+			['available' => true, 'portal' => 'mijn-conduction', 'state' => 'invited'],
+			$this->controller()->availability(portal: 'mijn-conduction', email: 'j.bos@example.org')->getData()
+		);
+	}//end testAvailabilityWithAnAddressCarriesTheState()
+
+	/**
+	 * Re-send: sent, each refusal with its status and sentence, and the right is required.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testResendAnswersSentOrItsRefusal(): void {
+		$this->service->method('availablePortal')->willReturn('mijn-conduction');
+		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, true, true, false);
+		$this->service->method('resend')->willReturnOnConsecutiveCalls('sent', 'already_active', 'unknown_account');
+
+		$sent = $this->controller()->resend(portal: 'mijn-conduction', email: 'J.Bos@example.org');
+		$this->assertSame(200, $sent->getStatus());
+		$this->assertSame('invited', $sent->getData()['state']);
+		$this->assertSame('A new invitation went to j.bos@example.org.', $sent->getData()['message']);
+
+		$active = $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org');
+		$this->assertSame(400, $active->getStatus());
+		$this->assertSame('already_active', $active->getData()['error']);
+
+		$unknown = $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org');
+		$this->assertSame(404, $unknown->getStatus());
+		$this->assertSame('There is no account for this address on this portal yet.', $unknown->getData()['message']);
+
+		$this->assertSame(403, $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org')->getStatus());
+		$this->assertSame(403, $this->controller(signedIn: false)->resend()->getStatus());
+	}//end testResendAnswersSentOrItsRefusal()
+
+	/**
+	 * Nextcloud's rate limiter holds the re-send to ten an hour per clerk.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testResendIsRateLimited(): void {
+		$attributes = (new \ReflectionMethod(ObjectAccountController::class, 'resend'))->getAttributes(\OCP\AppFramework\Http\Attribute\UserRateLimit::class);
+		$this->assertCount(1, $attributes);
+		$this->assertSame(['limit' => 10, 'period' => 3600], $attributes[0]->getArguments());
+	}//end testResendIsRateLimited()
 }//end class

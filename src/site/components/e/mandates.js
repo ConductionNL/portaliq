@@ -134,14 +134,22 @@ export function endActionText(item) {
 }
 
 /**
+ * @param {unknown} value Anything.
+ * @return {string} Its text without surrounding space, '' for nothing.
+ */
+function trimmed(value) {
+	return String(value || '').trim()
+}
+
+/**
  * Who an item names: the account's name, else the address, else the holder.
  *
  * @param {object} item The mandate or invitation.
  * @return {{name: string, email: string}}
  */
 export function whoOf(item) {
-	const name = String(item?.name || '').trim()
-	const email = String(item?.email || '').trim()
+	const name = trimmed(item?.name)
+	const email = trimmed(item?.email)
 	if (name !== '') {
 		return { name, email }
 	}

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,18 @@ export const metaOf = {
 		{ name: 'buttons', kind: 'json', label: 'Knoppen (label, href)' },
 		{ name: 'items', kind: 'json', label: 'Regels (tekst, of label en href)' },
 		{ name: 'ordered', kind: 'boolean', label: 'Genummerd' },
+		{
+			name: 'headingLevel',
+			kind: 'number',
+			label: 'Kopniveau: 1 als de notitie de paginakop draagt, anders 2',
+		},
+		{ name: 'badge', kind: 'string', label: 'Badge onder de notitie' },
+		{ name: 'logo', kind: 'boolean', label: 'Logo boven de kop' },
+		{
+			name: 'itemMark',
+			kind: 'string',
+			label: 'Teken voor de regels: leeg (bolletje) of emblem',
+		},
 		{
 			name: 'display',
 			kind: 'string',

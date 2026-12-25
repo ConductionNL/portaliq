@@ -61,6 +61,9 @@ class DisplayKeys {
 		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
+		// Day rows (`date`, `uptimePercent`, `downMinutes`, `incidents`) as
+		// availability over the last `days` days.
+		'availability' => [],
 	];
 
 	/**
@@ -71,17 +74,8 @@ class DisplayKeys {
 		'rows'  => [],
 		'bars'  => ['noteLabel'],
 		'chips' => [],
+		'availability' => [],
 	];
-
-	/**
-	 * The tones a status pill may take.
-	 */
-	private const TONES = ['neutral', 'success', 'warning', 'error'];
-
-	/**
-	 * The most status values one block may give a tone.
-	 */
-	private const MAX_TONES = 20;
 
 	/**
 	 * The longest text a display key may carry.
@@ -106,9 +100,8 @@ class DisplayKeys {
 
 		$out = ['display' => $display] + $this->fieldKeys(block: $block, collection: $collection) + $this->textKeys(block: $block);
 		return $out + $this->lists(display: $display, block: $block, collection: $collection)
-			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
-			+ $this->statusLabels(display: $display, block: $block)
-			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
+			+ $this->numbers(display: $display, block: $block)
+			+ (new RowStatusKeys(projects: $this->projects(...)))->keys(display: $display, block: $block, collection: $collection)
 			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
 			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection)
 			+ (new RowSwitchValues())->keys(display: $display, block: $block)
@@ -128,30 +121,12 @@ class DisplayKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
 	 */
 	private function headLink(string $display, array $block): array {
-		$link = ($block['headLink'] ?? null);
-		if ($display !== 'rows' || is_array($link) === false) {
+		if ($display !== 'rows') {
 			return [];
 		}
 
-		$label = trim((string) ($link['label'] ?? ''));
-		$page  = ($link['page'] ?? null);
-		$app   = ($link['app'] ?? null);
-		$id    = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
-		if ($label === '' || mb_strlen($label) > self::MAX_TEXT
-			|| is_string($page) === false || preg_match($id, $page) !== 1
-			|| ($app !== null && (is_string($app) === false || preg_match($id, $app) !== 1))
-		) {
-			return [];
-		}
-
-		$out = ['label' => $label, 'page' => $page];
-		if ($app !== null) {
-			$out['app'] = $app;
-		}
-
-		return ['headLink' => $out];
+		return (new HeadLink())->keys(block: $block);
 	}//end headLink()
-
 
 	/**
 	 * The single-field keys of the block's display that name a field the
@@ -194,69 +169,6 @@ class DisplayKeys {
 	}//end textKeys()
 
 	/**
-	 * The tone of each status value on rows and cards: `statusTones`, a map
-	 * from a stored value to `neutral`, `success`, `warning` or `error`. The
-	 * pill always says the status in words; the tone only adds weight.
-	 *
-	 * @param string               $display The display.
-	 * @param array<string, mixed> $block   The declared block.
-	 *
-	 * @return array<string, array<string, string>>
-	 */
-	private function tones(string $display, array $block): array {
-		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusTones'] ?? null) === false) {
-			return [];
-		}
-
-		$tones = [];
-		foreach ($block['statusTones'] as $value => $tone) {
-			if (is_string($value) === true && $value !== '' && in_array($tone, self::TONES, true) === true) {
-				$tones[$value] = $tone;
-			}
-		}
-
-		if ($tones === []) {
-			return [];
-		}
-
-		return ['statusTones' => array_slice($tones, 0, self::MAX_TONES, true)];
-	}//end tones()
-
-	/**
-	 * The words of each status value on rows and cards: `statusLabels`, a map
-	 * from a stored value to its words, for a status the collection gives no
-	 * words for (a looked-up one). The contributing app translates them; the
-	 * tone stays keyed on the stored value.
-	 *
-	 * @param string               $display The display.
-	 * @param array<string, mixed> $block   The declared block.
-	 *
-	 * @return array<string, array<string, string>>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
-	 */
-	private function statusLabels(string $display, array $block): array {
-		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusLabels'] ?? null) === false) {
-			return [];
-		}
-
-		$labels = [];
-		foreach ($block['statusLabels'] as $value => $label) {
-			if (is_string($value) === true && $value !== '' && is_string($label) === true && trim($label) !== ''
-				&& mb_strlen($label) <= self::MAX_TEXT
-			) {
-				$labels[$value] = trim($label);
-			}
-		}
-
-		if ($labels === []) {
-			return [];
-		}
-
-		return ['statusLabels' => array_slice($labels, 0, self::MAX_TONES, true)];
-	}//end statusLabels()
-
-	/**
 	 * The field lists a display keeps: `titleFields` and `overlineFields` on
 	 * rows, `subtitleFields` on cards, and `avatar` on cards.
 	 *
@@ -290,7 +202,8 @@ class DisplayKeys {
 	}//end lists()
 
 	/**
-	 * The numbers a display keeps: the bars' `max`, the chips' `lowBelow`.
+	 * The numbers a display keeps: the bars' `max`, the chips' `lowBelow`,
+	 * the availability's period in `days`.
 	 *
 	 * @param string               $display The display.
 	 * @param array<string, mixed> $block   The declared block.
@@ -298,7 +211,7 @@ class DisplayKeys {
 	 * @return array<string, int|float>
 	 */
 	private function numbers(string $display, array $block): array {
-		$keys = ['bars' => 'max', 'chips' => 'lowBelow'];
+		$keys = ['bars' => 'max', 'chips' => 'lowBelow', 'availability' => 'days'];
 		if (isset($keys[$display]) === false) {
 			return [];
 		}
@@ -310,71 +223,6 @@ class DisplayKeys {
 
 		return [];
 	}//end numbers()
-
-	/**
-	 * The line under the status pill per status value on rows: `statusNotes`,
-	 * a map from a stored value to `{field, atField, template}`. A status with
-	 * an entry reads its own name and moment ("Gezien door juf Esra om 8:12
-	 * uur" while submitted); any other status keeps `statusNoteField` and
-	 * `statusNoteAtField`. The template is the contributing app's own,
-	 * translated by it; portaliq fills `{name}`, `{date}` and `{time}`.
-	 *
-	 * @param string                    $display    The display.
-	 * @param array<string, mixed>      $block      The declared block.
-	 * @param array<string, mixed>|null $collection The collection it reads, or null when unknown.
-	 *
-	 * @return array<string, array<string, array<string, string>>>
-	 *
-	 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
-	 */
-	private function statusNotes(string $display, array $block, ?array $collection): array {
-		if ($display !== 'rows' || is_array($block['statusNotes'] ?? null) === false) {
-			return [];
-		}
-
-		$notes = [];
-		foreach ($block['statusNotes'] as $value => $note) {
-			$kept = $this->statusNote(note: $note, collection: $collection);
-			if (is_string($value) === true && $value !== '' && $kept !== null) {
-				$notes[$value] = $kept;
-			}
-		}
-
-		if ($notes === []) {
-			return [];
-		}
-
-		return ['statusNotes' => array_slice($notes, 0, self::MAX_TONES, true)];
-	}//end statusNotes()
-
-	/**
-	 * One status value's note: its name field (required, projected), its
-	 * moment field and its template (each kept only when valid).
-	 *
-	 * @param mixed                     $note       The declared note.
-	 * @param array<string, mixed>|null $collection The collection it reads.
-	 *
-	 * @return array<string, string>|null The note, or null when it names no projected field.
-	 *
-	 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
-	 */
-	private function statusNote(mixed $note, ?array $collection): ?array {
-		if (is_array($note) === false || $this->projects(collection: $collection, field: ($note['field'] ?? null)) === false) {
-			return null;
-		}
-
-		$kept = ['field' => $note['field']];
-		if ($this->projects(collection: $collection, field: ($note['atField'] ?? null)) === true) {
-			$kept['atField'] = $note['atField'];
-		}
-
-		$template = ($note['template'] ?? null);
-		if (is_string($template) === true && trim($template) !== '' && mb_strlen($template) <= self::MAX_TEXT) {
-			$kept['template'] = trim($template);
-		}
-
-		return $kept;
-	}//end statusNote()
 
 	/**
 	 * Whether a field is one the collection projects. A collection without a

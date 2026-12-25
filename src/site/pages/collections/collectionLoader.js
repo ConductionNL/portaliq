@@ -236,14 +236,10 @@ export function createCollectionLoader({ api, store }) {
 	 * @return {Promise<number|null>} The fresh unread count, or null.
 	 */
 	async function afterWrite(contributions, written) {
-		const loads = []
-		for (const contribution of contributions || []) {
-			for (const collection of contribution?.collections || []) {
-				if (isWrittenTo(collection, written)) {
-					loads.push(load(collection))
-				}
-			}
-		}
+		const loads = (contributions || [])
+			.flatMap((contribution) => contribution?.collections || [])
+			.filter((collection) => isWrittenTo(collection, written))
+			.map((collection) => load(collection))
 		await Promise.all(loads)
 		return refreshUnread()
 	}
@@ -254,14 +250,12 @@ export function createCollectionLoader({ api, store }) {
 	 * @return {Promise<number|null>}
 	 */
 	async function refreshUnread() {
-		if (!api || typeof api.getContributions !== 'function') {
+		if (typeof api?.getContributions !== 'function') {
 			return null
 		}
 		try {
 			const fresh = await api.getContributions()
-			return fresh && typeof fresh.unreadCount === 'number'
-				? fresh.unreadCount
-				: null
+			return typeof fresh?.unreadCount === 'number' ? fresh.unreadCount : null
 		} catch {
 			return null
 		}
@@ -279,7 +273,7 @@ export function createCollectionLoader({ api, store }) {
 	 */
 	async function transition(action, row, collection) {
 		const id = row && (row.id || row['@self']?.id)
-		if (!id || !api || typeof api.updateObject !== 'function') {
+		if (!id || typeof api?.updateObject !== 'function') {
 			return false
 		}
 		try {
@@ -294,6 +288,17 @@ export function createCollectionLoader({ api, store }) {
 }
 
 /**
+ * Whether a target and the collection it lives in are both ready.
+ *
+ * @param {object|null} loaded The store entry of the target's collection.
+ * @param {object|null} target The record link.
+ * @return {boolean} True when the collection has finished loading.
+ */
+function isLoaded(loaded, target) {
+	return Boolean(target && loaded && !loaded.loading)
+}
+
+/**
  * Where a record link stands on a page whose collection has loaded: the row
  * to select, or that it is not in the resident's own list. A case opened from
  * "My cases" under a mandate is not in the person's own rows, so the row the
@@ -304,7 +309,7 @@ export function createCollectionLoader({ api, store }) {
  * @return {{state: 'waiting'}|{state: 'found', row: object}|{state: 'missing'}}
  */
 export function openRecordState(loaded, target) {
-	if (!target || !loaded || loaded.loading) {
+	if (!isLoaded(loaded, target)) {
 		return { state: 'waiting' }
 	}
 	const row = rowFor(loaded.objects, target.id) || target.row || null
@@ -326,6 +331,16 @@ export function readUnderMandate(record) {
 }
 
 /**
+ * The id of a picked row.
+ *
+ * @param {object|null} picked The row.
+ * @return {string|undefined} Its id, uuid or `@self` id.
+ */
+function pickedId(picked) {
+	return picked?.id || picked?.uuid || picked?.['@self']?.id
+}
+
+/**
  * The record a record page opens: the picked row when it is in the resident's
  * own list, or the picked row a mandate opened. A case opened from "My cases"
  * under a mandate is the represented party's, so it is never in the person's
@@ -339,14 +354,9 @@ export function readUnderMandate(record) {
  * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
  */
 export function pickedRecord(rows, picked) {
-	const id = picked?.id || picked?.uuid || picked?.['@self']?.id
+	const id = pickedId(picked)
 	if (!id) {
 		return null
 	}
-	return (
-		rowFor(rows, id)
-		|| (typeof picked._mandate?.id === 'string' && picked._mandate.id !== ''
-			? picked
-			: null)
-	)
+	return rowFor(rows, id) || (readUnderMandate(picked) ? picked : null)
 }

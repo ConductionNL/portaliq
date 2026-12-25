@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -127,7 +127,9 @@ test('a draft at the root is reported as a draft, named, and opens to be publish
 	await expect(report).toBeVisible()
 	// A draft, not absent: the missing state never shows for this portal.
 	await expect(page.getByTestId('portal-home-page-missing')).toHaveCount(0)
-	await expect(report).toContainText(`${PORTAL_TITLE} has a home page, but it is still a draft.`)
+	await expect(report).toContainText(
+		`${PORTAL_TITLE} has a home page, but it is still a draft.`,
+	)
 	await expect(report).toContainText(`Publish ${DRAFT_TITLE} to put it live.`)
 
 	// It names the draft page and opens exactly that page.

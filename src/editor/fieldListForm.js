@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -77,26 +77,44 @@ export function fromControlValue(field, raw) {
 		return { value: Boolean(raw) }
 	}
 
-	if (typeof raw !== 'string' || raw.trim() === '') {
+	if (isBlankInput(raw)) {
 		return { value: undefined }
 	}
 
 	if (field.kind === 'number') {
-		const number = Number(raw)
-		return Number.isFinite(number)
-			? { value: number }
-			: { error: 'not-a-number' }
+		return numberValue(raw)
 	}
 
-	if (field.kind === 'json') {
-		try {
-			return { value: JSON.parse(raw) }
-		} catch {
-			return { error: 'not-json' }
-		}
-	}
+	return field.kind === 'json' ? jsonValue(raw) : { value: raw }
+}
 
-	return { value: raw }
+/**
+ * @param {*} raw A control's value.
+ * @return {boolean} Whether it is no text, or only blanks.
+ */
+function isBlankInput(raw) {
+	return typeof raw !== 'string' || raw.trim() === ''
+}
+
+/**
+ * @param {string} raw The typed text.
+ * @return {{value: number}|{error: string}} The number, or the refusal.
+ */
+function numberValue(raw) {
+	const number = Number(raw)
+	return Number.isFinite(number) ? { value: number } : { error: 'not-a-number' }
+}
+
+/**
+ * @param {string} raw The typed text.
+ * @return {{value: *}|{error: string}} The parsed value, or the refusal.
+ */
+function jsonValue(raw) {
+	try {
+		return { value: JSON.parse(raw) }
+	} catch {
+		return { error: 'not-json' }
+	}
 }
 
 /**
@@ -181,35 +199,65 @@ export function storedContent(content) {
  */
 export function selectOptions(field, choices) {
 	const all = choices || {}
-	if (field.kind === 'choice') {
-		return (Array.isArray(field.options) ? field.options : []).map((option) => ({
-			value: String(option.value),
-			label: String(option.label || option.value),
-		}))
+	const builders = {
+		choice: () => choiceOptions(field),
+		block: () => blockOptions(all),
+		recordList: () => recordListOptions(all),
+		reportCaseType: () => caseTypeOptions(all),
 	}
+	return (builders[field.kind] || (() => []))()
+}
 
-	if (field.kind === 'block') {
-		return (all.blocks || []).map((block) => ({
-			value: String(block.id),
-			label: String(block.title || block.id),
-		}))
-	}
+/**
+ * @param {{app?: string, list?: string}} values The block's content.
+ * @return {string} The chosen record list as `app/list`, '' for none.
+ */
+function recordListValue(values) {
+	return values.app && values.list ? `${values.app}/${values.list}` : ''
+}
 
-	if (field.kind === 'recordList') {
-		return (all.recordLists || []).map((recordList) => ({
-			value: `${recordList.app}/${recordList.id}`,
-			label: `${recordList.label} (${recordList.app})`,
-		}))
-	}
+/**
+ * @param {object} field A `choice` field.
+ * @return {Array<{value: string, label: string}>} Its declared options.
+ */
+function choiceOptions(field) {
+	return (Array.isArray(field.options) ? field.options : []).map((option) => ({
+		value: String(option.value),
+		label: String(option.label || option.value),
+	}))
+}
 
-	if (field.kind === 'reportCaseType') {
-		return (all.reportCaseTypes || []).map((caseType) => ({
-			value: String(caseType.id),
-			label: `${caseType.label} (${caseType.app})`,
-		}))
-	}
+/**
+ * @param {object} all The choices.
+ * @return {Array<{value: string, label: string}>} The blocks.
+ */
+function blockOptions(all) {
+	return (all.blocks || []).map((block) => ({
+		value: String(block.id),
+		label: String(block.title || block.id),
+	}))
+}
 
-	return []
+/**
+ * @param {object} all The choices.
+ * @return {Array<{value: string, label: string}>} The record lists.
+ */
+function recordListOptions(all) {
+	return (all.recordLists || []).map((recordList) => ({
+		value: `${recordList.app}/${recordList.id}`,
+		label: `${recordList.label} (${recordList.app})`,
+	}))
+}
+
+/**
+ * @param {object} all The choices.
+ * @return {Array<{value: string, label: string}>} The report case types.
+ */
+function caseTypeOptions(all) {
+	return (all.reportCaseTypes || []).map((caseType) => ({
+		value: String(caseType.id),
+		label: `${caseType.label} (${caseType.app})`,
+	}))
 }
 
 /**
@@ -222,15 +270,22 @@ export function selectOptions(field, choices) {
 export function selectValue(field, content) {
 	const values = content || {}
 	if (field.kind === 'recordList') {
-		return values.app && values.list ? `${values.app}/${values.list}` : ''
+		return recordListValue(values)
 	}
 
 	if (field.kind === 'reportCaseType') {
-		return values.caseType ? String(values.caseType) : ''
+		return String(values.caseType || '')
 	}
 
-	const value = values[field.name]
-	return value === undefined || value === null ? '' : String(value)
+	return textOf(values[field.name])
+}
+
+/**
+ * @param {*} value A stored value.
+ * @return {string} The value as text, '' for none.
+ */
+function textOf(value) {
+	return [undefined, null].includes(value) ? '' : String(value)
 }
 
 /**

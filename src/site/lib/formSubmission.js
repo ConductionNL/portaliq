@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -108,13 +108,28 @@ export async function submitLandingPageForm(values, tracking = {}, formId = '') 
 	})
 
 	if (!response.ok) {
-		const error = new Error(`landing page form submission ${response.status}`)
-		error.status = response.status
-		error.body = await response.json().catch(() => null)
-		throw error
+		throw await submissionError(response)
 	}
 
-	const parsed = await response.json()
+	return createdFrom(await response.json())
+}
+
+/**
+ * @param {Response} response The refused answer.
+ * @return {Promise<Error>} An Error carrying `.status` and the parsed `.body`.
+ */
+async function submissionError(response) {
+	const error = new Error(`landing page form submission ${response.status}`)
+	error.status = response.status
+	error.body = await response.json().catch(() => null)
+	return error
+}
+
+/**
+ * @param {object} parsed The destination's answer.
+ * @return {object} The created object, with the upload token when the answer carried one.
+ */
+function createdFrom(parsed) {
 	const created = parsed.object || parsed
 	if (typeof parsed.uploadToken === 'string' && parsed.uploadToken !== '') {
 		// The one-time token the form's files are sent with afterwards
@@ -185,7 +200,7 @@ export function refusalOf(failure, fieldIds) {
 		return null
 	}
 
-	const errors = body.errors && typeof body.errors === 'object' ? body.errors : {}
+	const errors = isObject(body.errors) ? body.errors : {}
 	const fields = fieldMessages(errors, fieldIds)
 	const message = formMessage(errors, body)
 	if (message === '' && Object.keys(fields).length === 0) {
@@ -208,6 +223,14 @@ function refusalBody(failure) {
 	return failure.body !== null && typeof failure.body === 'object'
 		? failure.body
 		: null
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {boolean} Whether it is a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }
 
 /**

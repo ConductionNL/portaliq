@@ -109,17 +109,34 @@ export function optionNamed(options, labelOf, text) {
 export function choiceErrors(fields, values) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		if (field?.type !== 'select') {
-			continue
-		}
-		const answer = (values || {})[field.id]
-		if (typeof answer !== 'string' || answer === '') {
-			continue
-		}
-		const options = Array.isArray(field.options) ? field.options : []
-		if (!options.includes(answer)) {
-			errors[field.id] = `Kies bij ${field.label} een keuze uit de lijst.`
+		const message = choiceMessage(field, values || {})
+		if (message !== '') {
+			errors[field.id] = message
 		}
 	}
 	return errors
+}
+
+/**
+ * @param {unknown} answer A field's answer.
+ * @return {boolean} True for a text with something in it.
+ */
+function isAnswered(answer) {
+	return typeof answer === 'string' && answer !== ''
+}
+
+/**
+ * @param {object} field A declared field.
+ * @param {object} values The values per field id.
+ * @return {string} The message for a select answered with a non-option, else ''.
+ */
+function choiceMessage(field, values) {
+	const answer = field?.type === 'select' ? values[field.id] : ''
+	if (!isAnswered(answer)) {
+		return ''
+	}
+	const options = Array.isArray(field.options) ? field.options : []
+	return options.includes(answer)
+		? ''
+		: `Kies bij ${field.label} een keuze uit de lijst.`
 }

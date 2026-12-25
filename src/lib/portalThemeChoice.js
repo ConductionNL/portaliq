@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,14 +25,20 @@
  * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 export function verdictState(verdict) {
-	if (
-		!verdict
-		|| verdict.evaluated !== true
-		|| Number(verdict.measured || 0) === 0
-	) {
+	if (!isMeasured(verdict)) {
 		return 'unchecked'
 	}
 	return verdict.passes === true ? 'passes' : 'fails'
+}
+
+/**
+ * @param {object|null} verdict The verdict the theme app answered.
+ * @return {boolean} Whether it evaluated something.
+ */
+function isMeasured(verdict) {
+	return Boolean(
+		verdict && verdict.evaluated === true && Number(verdict.measured || 0) !== 0,
+	)
 }
 
 /**

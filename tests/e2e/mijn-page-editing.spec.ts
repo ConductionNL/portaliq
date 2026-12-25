@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -307,7 +307,9 @@ test.describe('mijn page editing', () => {
 		await configure.getByTestId('designer-field-markdown').fill(PARAGRAPH)
 		await configure.getByTestId('cn-widget-style-save').click()
 		await expect(configure).toHaveCount(0)
-		await expect(canvas.getByTestId('designer-widget-markdown-1')).toContainText(PARAGRAPH)
+		await expect(canvas.getByTestId('designer-widget-markdown-1')).toContainText(
+			PARAGRAPH,
+		)
 
 		await page.getByTestId('site-edit-publish').click()
 		await page.getByTestId('cn-publish-page-confirm').click()

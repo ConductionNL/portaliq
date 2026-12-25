@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -74,7 +74,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -149,19 +152,32 @@ test('a signed-out visitor reads the intro', async ({ page }) => {
 	await expect(card.getByText(SIGNED_IN_INTRO)).toHaveCount(0)
 })
 
-test('a signed-in visitor reads the text the page wrote for them instead of the intro', async ({ page, request }) => {
+test('a signed-in visitor reads the text the page wrote for them instead of the intro', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::the-page-wrote-a-text-for-a-signed-in-visitor
-	const token = await devLogin(request, `aanmelden-${STAMP}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		request,
+		`aanmelden-${STAMP}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 	await page.goto(`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(ROUTE)}`)
-	await expect(page.getByTestId('site-header').getByTestId('site-signout')).toBeVisible()
+	await expect(
+		page.getByTestId('site-header').getByTestId('site-signout'),
+	).toBeVisible()
 
 	const card = page.getByTestId('widget-inloggen')
 	await expect(card.getByText(SIGNED_IN_INTRO)).toBeVisible()
 	await expect(card.getByText(INTRO)).toHaveCount(0)
 })
 
-test('a signed-in visitor sees no intro on a card that wrote none for them, and its button leads to their own area', async ({ page, request }) => {
+test('a signed-in visitor sees no intro on a card that wrote none for them, and its button leads to their own area', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-resident-opens-a-publication
 	const route = `${SITE}?portal=${PORTAL}&route=${encodeURIComponent(ROUTE)}`
 
@@ -173,7 +189,9 @@ test('a signed-in visitor sees no intro on a card that wrote none for them, and 
 	const token = await devLogin(request, `bewaren-${STAMP}`, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(route)
-	await expect(page.getByTestId('site-header').getByTestId('site-signout')).toBeVisible()
+	await expect(
+		page.getByTestId('site-header').getByTestId('site-signout'),
+	).toBeVisible()
 
 	// No intro at all: the invitation to sign in is not repeated.
 	await expect(card.getByTestId('nl-sign-in')).toBeVisible()

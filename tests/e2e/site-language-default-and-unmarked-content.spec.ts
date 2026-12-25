@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -157,12 +157,34 @@ test.beforeAll(async () => {
 
 	// The English page goes into the store FIRST, so a reader that took the
 	// first row at the route would serve English to a French browser.
-	await seed(api, 'page', pageRecord(FALLBACK_ROUTE, TEXT.fallbackEn, 'Bins are emptied weekly.', 'en'))
-	await seed(api, 'page', pageRecord(FALLBACK_ROUTE, TEXT.fallbackNl, 'De bakken worden elke week geleegd.', 'nl'))
+	await seed(
+		api,
+		'page',
+		pageRecord(
+			FALLBACK_ROUTE,
+			TEXT.fallbackEn,
+			'Bins are emptied weekly.',
+			'en',
+		),
+	)
+	await seed(
+		api,
+		'page',
+		pageRecord(
+			FALLBACK_ROUTE,
+			TEXT.fallbackNl,
+			'De bakken worden elke week geleegd.',
+			'nl',
+		),
+	)
 
 	// Content from before the second language: no locale on the page, the
 	// menu or the term. Then the English translation of the page alone.
-	await seed(api, 'page', pageRecord(UNMARKED_ROUTE, TEXT.unmarked, 'Welkom bij de gemeente.'))
+	await seed(
+		api,
+		'page',
+		pageRecord(UNMARKED_ROUTE, TEXT.unmarked, 'Welkom bij de gemeente.'),
+	)
 	await seed(api, 'menu', {
 		title: 'Hoofdmenu',
 		position: 0,
@@ -174,7 +196,16 @@ test.beforeAll(async () => {
 		definition: TEXT.definition,
 		portal: PORTAL,
 	})
-	await seed(api, 'page', pageRecord(UNMARKED_ROUTE, TEXT.translated, 'Welcome to the municipality.', 'en'))
+	await seed(
+		api,
+		'page',
+		pageRecord(
+			UNMARKED_ROUTE,
+			TEXT.translated,
+			'Welcome to the municipality.',
+			'en',
+		),
+	)
 
 	await api.dispose()
 })
@@ -233,7 +264,9 @@ test('content without a locale keeps serving Dutch, the translation serves Engli
 	const dutch = await visitor(browser, 'nl-NL', UNMARKED_ROUTE)
 	await expect(dutch.getByTestId('page-title')).toHaveText(TEXT.unmarked)
 	await expect(dutch.getByText('Welkom bij de gemeente.')).toBeVisible()
-	await expect(dutch.getByTestId('site-header').getByRole('link', { name: TEXT.menuItem })).toBeVisible()
+	await expect(
+		dutch.getByTestId('site-header').getByRole('link', { name: TEXT.menuItem }),
+	).toBeVisible()
 	await expect(dutch.getByTestId('widget-begrippen')).toContainText(TEXT.term)
 	await dutch.context().close()
 
@@ -241,7 +274,11 @@ test('content without a locale keeps serving Dutch, the translation serves Engli
 	await expect(english.getByTestId('page-title')).toHaveText(TEXT.translated)
 	await expect(english.getByText('Welcome to the municipality.')).toBeVisible()
 	await expect(english.getByText(TEXT.unmarked)).toHaveCount(0)
-	await expect(english.getByTestId('site-header').getByRole('link', { name: TEXT.menuItem })).toBeVisible()
+	await expect(
+		english
+			.getByTestId('site-header')
+			.getByRole('link', { name: TEXT.menuItem }),
+	).toBeVisible()
 	await expect(english.getByTestId('widget-begrippen')).toContainText(TEXT.term)
 	await english.context().close()
 })

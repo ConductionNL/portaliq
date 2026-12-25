@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+#
+# check:* scripts that `npm run check:specs` does NOT run
+# (scripts/run-spec-checks.mjs). One name per line; `#` starts a comment.
+#
+# Everything else named check:* runs. To add a check, add only its own
+# `check:<name>` script to package.json; never edit check:specs.
+#
+# Each name below runs as its own CI job (`frontend-checks` in
+# .github/workflows/ci.yml), so running it here too would only run it twice.
+check:backend-l10n
+check:l10n-js
+check:manifest   # separate job, see the comment in .github/workflow-sync.yml
+check:reuse
+check:schema-l10n   # a ratchet, not a gate

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-row-action-must-be-shown-only-on-the-rows-its-rowwhen-names-req-urc-001
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -60,8 +61,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -83,38 +90,47 @@ test.describe('an update row action and its rowWhen', () => {
 		}
 	})
 
-	test('the cancel shows only on a booked and an acknowledged time', async ({ page, request }) => {
+	test('the cancel shows only on a booked and an acknowledged time', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-guardian-sees-the-cancel-only-on-a-time-that-can-still-be-cancelled
 		await seed(request, 'portalPage', {
 			label: `Tijden ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `tijden-${STAMP}`,
-				kind: 'cases',
-				label: 'Gesprekstijden',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'status'],
-				rowActions: [`annuleren-${STAMP}`],
-			}],
-			actions: [{
-				id: `annuleren-${STAMP}`,
-				type: 'update',
-				label: CANCEL,
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: [],
-				set: { status: 'cancelled' },
-				rowWhen: { field: 'status', in: ['booked', 'acknowledged'] },
-			}],
-			pages: [{
-				id: `tijden-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{ type: 'collection', collection: `tijden-${STAMP}` }],
-			}],
+			collections: [
+				{
+					id: `tijden-${STAMP}`,
+					kind: 'cases',
+					label: 'Gesprekstijden',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'status'],
+					rowActions: [`annuleren-${STAMP}`],
+				},
+			],
+			actions: [
+				{
+					id: `annuleren-${STAMP}`,
+					type: 'update',
+					label: CANCEL,
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: [],
+					set: { status: 'cancelled' },
+					rowWhen: { field: 'status', in: ['booked', 'acknowledged'] },
+				},
+			],
+			pages: [
+				{
+					id: `tijden-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [{ type: 'collection', collection: `tijden-${STAMP}` }],
+				},
+			],
 		})
 		for (const lifecycle of LIFECYCLES) {
 			await seed(request, 'portalCase', {
@@ -128,7 +144,10 @@ test.describe('an update row action and its rowWhen', () => {
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
@@ -137,8 +156,10 @@ test.describe('an update row action and its rowWhen', () => {
 		for (const lifecycle of LIFECYCLES) {
 			const row = rows.filter({ hasText: timeOf(lifecycle) })
 			const shows = lifecycle === 'booked' || lifecycle === 'acknowledged'
-			await expect(row.getByRole('button', { name: CANCEL }), `${lifecycle}: the cancel ${shows ? 'shows' : 'is gone'}`)
-				.toHaveCount(shows ? 1 : 0)
+			await expect(
+				row.getByRole('button', { name: CANCEL }),
+				`${lifecycle}: the cancel ${shows ? 'shows' : 'is gone'}`,
+			).toHaveCount(shows ? 1 : 0)
 		}
 	})
 })

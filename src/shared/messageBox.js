@@ -38,14 +38,19 @@ export function deliveryLine(message, words) {
  */
 function messageBoxDelivery(message) {
 	const deliveries = Array.isArray(message?._deliveries) ? message._deliveries : []
-	return (
-		deliveries.find(
-			(d) =>
-				d
-				&& d.channel === 'messageBox'
-				&& typeof d.label === 'string'
-				&& d.label !== '',
-		) || null
+	return deliveries.find(isLabelledMessageBox) || null
+}
+
+/**
+ * @param {object|null} delivery A delivery of the message.
+ * @return {boolean} Whether it went to the message box and names it.
+ */
+function isLabelledMessageBox(delivery) {
+	return Boolean(
+		delivery
+		&& delivery.channel === 'messageBox'
+		&& typeof delivery.label === 'string'
+		&& delivery.label !== '',
 	)
 }
 

@@ -216,7 +216,7 @@ class ActionConfigNormaliser {
 		// surface rather than opening it.
 		$action = ($this->citizenWrite ?? new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
 		// A value shown once, never anonymous (keepiq portal-handover).
-		return (new SensitiveActionKeys())->apply(action: $action);
+		return (new ActionKeyRules())->sensitive(action: $action);
 	}//end shapeOffer()
 
 	/**
@@ -232,22 +232,27 @@ class ActionConfigNormaliser {
 	}//end guarded()
 
 	/**
-	 * Drop a non-string `submitLabel` / `successMessage`, and a
+	 * Drop a non-string `submitLabel` / `successMessage` / `draftLabel`, and a
 	 * `choiceSubmitLabel` without its `{choice}` place.
+	 *
+	 * `draftLabel` names the form's "save for later" button in the app's own
+	 * words, as its board draws it (action-draft-label).
 	 *
 	 * @param array<string, mixed> $action The action.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/action-draft-label/tasks.md#T1
 	 */
 	private function normaliseTextKeys(array $action): array {
-		foreach (['submitLabel', 'successMessage'] as $textKey) {
+		foreach (['submitLabel', 'successMessage', 'draftLabel'] as $textKey) {
 			if (isset($action[$textKey]) === true && is_string($action[$textKey]) === false) {
 				unset($action[$textKey]);
 			}
 		}
 
 		// The button's words once a time is chosen (the-chosen-time-names-the-button).
-		return (new ChoiceSubmitLabelKey())->apply(action: $action);
+		return (new ActionKeyRules())->choiceSubmitLabel(action: $action);
 	}//end normaliseTextKeys()
 
 	/**
@@ -374,6 +379,7 @@ class ActionConfigNormaliser {
 		$entry = $this->form->declaredInput(entry: $entry, config: $config);
 		$entry = (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 		$entry = $this->form->fieldWidget(entry: $entry, config: $config);
+		$entry = $this->form->dependsOnOthers(entry: $entry, config: $config);
 
 		return (new FileFieldConfigNormaliser())->apply(entry: $entry, config: $config, actionType: $actionType);
 	}//end fieldConfigEntry()

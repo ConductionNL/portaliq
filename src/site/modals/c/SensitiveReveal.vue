@@ -6,23 +6,37 @@
 <template>
 	<div class="pq-reveal" data-testid="sensitive-reveal">
 		<template v-if="shown.length > 0">
-			<p class="utrecht-paragraph pq-reveal__warning" role="status" aria-live="polite">
+			<p
+				class="utrecht-paragraph pq-reveal__warning"
+				role="status"
+				aria-live="polite">
 				<strong>{{ translate('Shown once') }}.</strong>
 				{{ translate('Hides in {time}', { time: left }) }}
 			</p>
 			<dl class="pq-reveal__values">
-				<div v-for="(field, index) in shown" :key="index" class="pq-reveal__row">
+				<div
+					v-for="(field, index) in shown"
+					:key="index"
+					class="pq-reveal__row">
 					<dt class="pq-reveal__label">
 						{{ field.label }}
 					</dt>
 					<dd class="pq-reveal__value">
-						<code data-testid="sensitive-reveal-value">{{ field.value }}</code>
+						<code data-testid="sensitive-reveal-value">{{
+							field.value
+						}}</code>
 						<button
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
-							:aria-label="translate('Copy {label}', { label: field.label })"
+							:aria-label="
+								translate('Copy {label}', { label: field.label })
+							"
 							@click="copy(index)">
-							{{ copied === index ? translate('Copied') : translate('Copy') }}
+							{{
+								copied === index
+									? translate('Copied')
+									: translate('Copy')
+							}}
 						</button>
 					</dd>
 				</div>
@@ -35,7 +49,11 @@
 				{{ translate('Hide now') }}
 			</button>
 		</template>
-		<p v-else class="utrecht-paragraph" role="status" data-testid="sensitive-reveal-hidden">
+		<p
+			v-else
+			class="utrecht-paragraph"
+			role="status"
+			data-testid="sensitive-reveal-hidden">
 			{{ translate('Hidden. It is not shown again here.') }}
 		</p>
 	</div>
@@ -71,7 +89,11 @@ export default {
 
 	data() {
 		return {
-			shown: this.fields.map((field) => ({ label: field.label, value: field.value })),
+			shown: this.fields.map((field) => ({
+				label: field.label,
+				value: field.value,
+			})),
+
 			remaining: this.seconds,
 			copied: -1,
 			timer: null,
@@ -135,9 +157,14 @@ export default {
 
 <style scoped>
 .pq-reveal__warning {
-	padding: var(--utrecht-space-block-sm, 0.5rem) var(--utrecht-space-inline-md, 0.75rem);
-	border-inline-start: 4px solid var(--utrecht-alert-warning-border-color, var(--color-warning, #a36a00));
-	background: var(--utrecht-alert-warning-background-color, var(--color-background-hover, transparent));
+	padding: var(--utrecht-space-block-sm, 0.5rem)
+		var(--utrecht-space-inline-md, 0.75rem);
+	border-inline-start: 4px solid
+		var(--utrecht-alert-warning-border-color, var(--color-warning, #a36a00));
+	background: var(
+		--utrecht-alert-warning-background-color,
+		var(--color-background-hover, transparent)
+	);
 }
 
 .pq-reveal__values {

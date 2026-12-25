@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -30,11 +30,36 @@ import { primeRequestToken } from './requestToken.js'
  * @param {{pageId: string, portal: string, onLeave: () => void, onSaved: () => void, panel?: string, mijn?: object, blockLayout?: Array<object>}} options The page, its portal, what to do on leaving, what to do after a publish, a panel to open at once (`pages` or `menu`), and on a Mijn page the context's `mijn` and the portal's blockLayout.
  * @return {(() => void) & {command: (key: string) => void}} Unmounts the editor; `command` runs a square choice.
  */
-function mount(element, { pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = [] }) {
+function mount(
+	element,
+	{
+		pageId = '',
+		portal,
+		onLeave,
+		onSaved,
+		panel = '',
+		mijn = null,
+		blockLayout = [],
+	},
+) {
 	const mode = shallowRef(null)
-	primeRequestToken({ fetch: window.fetch.bind(window), url: instanceUrl('/csrftoken'), set: setRequestToken })
+	primeRequestToken({
+		fetch: window.fetch.bind(window),
+		url: instanceUrl('/csrftoken'),
+		set: setRequestToken,
+	})
 	const app = createApp({
-		render: () => h(SiteEditMode, { ref: mode, pageId: pageId || '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout }),
+		render: () =>
+			h(SiteEditMode, {
+				ref: mode,
+				pageId: pageId || '',
+				portal,
+				onLeave,
+				onSaved,
+				initialPanel: panel,
+				mijn,
+				blockLayout,
+			}),
 	})
 	app.mount(element)
 	const unmount = () => app.unmount()

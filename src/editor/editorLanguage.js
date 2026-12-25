@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,7 +18,10 @@
  * @return {string} The lower-case base language, or '' for no tag.
  */
 export function baseLanguage(tag) {
-	return String(tag || '').trim().toLowerCase().split(/[-_]/)[0]
+	return String(tag || '')
+		.trim()
+		.toLowerCase()
+		.split(/[-_]/)[0]
 }
 
 /**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,7 +6,7 @@
  * REQ-PGW-004, board portaliq/PtSitePage). A plain module, so the menu per
  * edit state is tested without mounting anything.
  *
- * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
  */
 
 /**
@@ -30,26 +30,48 @@ export function buildiqSquareActions(context, editing, t = (key) => key) {
 	if (!context) {
 		return []
 	}
-	if (editing) {
-		return [
-			{ key: 'save', label: t('Save draft') },
-			{ key: 'add', label: t('Add widget…') },
-			{ key: 'pages', label: t('Pages…') },
-			{ key: 'menu', label: t('Menu…') },
-			{ key: 'cancel', label: t('Cancel') },
-		]
-	}
-	// A Mijn page is edited in place too (mijn-pages-on-grid REQ-MPG-006).
+	return editing ? editingActions(t) : viewingActions(context, t)
+}
+
+/**
+ * The actions while the page is in edit mode.
+ *
+ * @param {(key: string) => string} t The translator.
+ * @return {Array<{key: string, label: string}>} The actions.
+ */
+function editingActions(t) {
+	return [
+		{ key: 'save', label: t('Save draft') },
+		{ key: 'add', label: t('Add widget…') },
+		{ key: 'pages', label: t('Pages…') },
+		{ key: 'menu', label: t('Menu…') },
+		{ key: 'cancel', label: t('Cancel') },
+	]
+}
+
+/**
+ * The actions while the page is shown. A Mijn page is edited in place too
+ * (mijn-pages-on-grid REQ-MPG-006).
+ *
+ * @param {object} context The page context.
+ * @param {(key: string) => string} t The translator.
+ * @return {Array<object>} The actions.
+ */
+function viewingActions(context, t) {
 	const onPage = Boolean(context.pageId || context.mijn)
-	const actions = []
-	if (onPage) {
-		actions.push({ key: 'edit', label: t('Edit page') })
-	}
-	actions.push({ key: 'add', label: t('Add widget… (while editing)'), disabled: true })
-	actions.push(onPage ? { key: 'pages', label: t('Pages…') } : linkOrNothing('pages', t('Pages…'), context.pagesUrl))
-	actions.push(onPage ? { key: 'menu', label: t('Menu…') } : linkOrNothing('menu', t('Menu…'), context.pagesUrl))
-	actions.push(linkOrNothing('designer', t('Open in the admin environment'), context.designerUrl))
-	return actions.filter(Boolean)
+	const place = (key, label) =>
+		onPage ? { key, label } : linkOrNothing(key, label, context.pagesUrl)
+	return [
+		onPage ? { key: 'edit', label: t('Edit page') } : null,
+		{ key: 'add', label: t('Add widget… (while editing)'), disabled: true },
+		place('pages', t('Pages…')),
+		place('menu', t('Menu…')),
+		linkOrNothing(
+			'designer',
+			t('Open in the admin environment'),
+			context.designerUrl,
+		),
+	].filter(Boolean)
 }
 
 /**

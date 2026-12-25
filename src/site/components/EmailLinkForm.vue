@@ -45,11 +45,7 @@
 
 <script>
 import { announceLinkSent } from '../lib/linkSent.js'
-import {
-	emailLinkSentText,
-	wayInRefusalText,
-	waysInApi,
-} from '../lib/waysIn.js'
+import { emailLinkSentText, wayInRefusalText, waysInApi } from '../lib/waysIn.js'
 import { waysInTranslator } from '../lib/waysInTranslator.js'
 import { pageLocale } from '../pages/inbox/translate.js'
 

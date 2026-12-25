@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
  */
+
 import { expect, test } from '@playwright/test'
 
 const ADMIN = process.env.NC_ADMIN_USER || 'admin'
@@ -44,16 +45,24 @@ function visitorOrigin(baseURL: string | undefined): string {
 }
 
 const adminHeaders = {
-	Authorization: 'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
+	Authorization:
+		'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
 	'OCS-APIRequest': 'true',
 	Accept: 'application/json',
 }
 
-test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async ({ browser, request, baseURL }) => {
+test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async ({
+	browser,
+	request,
+	baseURL,
+}) => {
 	// @e2e portaliq-cms::fenna-signs-in-on-mijn-kvk
 	// @e2e portaliq-cms::a-visitor-without-a-session-signs-in
 	const start = await request.get(SITE)
-	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await start.text()).includes('Mijn KVK'),
+		'The mijn-kvk example site is not installed.',
+	)
 
 	// Her Mijn KVK account, made the way a KVK clerk makes one: on the
 	// organisation record, so the platform account and the portal account
@@ -66,18 +75,21 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	const organisation = ((await organisations.json()).results || [])[0]
 	test.skip(!organisation, 'No organisation record to make the account on.')
 	const email = `fenna.roelofs.${Date.now()}@example.test`
-	const created = await request.post('/index.php/apps/portaliq/api/accounts/for-object', {
-		headers: { ...adminHeaders, 'Content-Type': 'application/json' },
-		data: {
-			register: 'directory',
-			schema: 'nc-organisation',
-			objectId: organisation.id ?? organisation['@self']?.id,
-			portal: 'mijn-kvk',
-			email,
-			displayName: 'Fenna Roelofs',
-			audience: 'business',
+	const created = await request.post(
+		'/index.php/apps/portaliq/api/accounts/for-object',
+		{
+			headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+			data: {
+				register: 'directory',
+				schema: 'nc-organisation',
+				objectId: organisation.id ?? organisation['@self']?.id,
+				portal: 'mijn-kvk',
+				email,
+				displayName: 'Fenna Roelofs',
+				audience: 'business',
+			},
 		},
-	})
+	)
 	expect(created.ok(), await created.text()).toBe(true)
 	const account = await created.json()
 	const password = account.initialPassword
@@ -88,13 +100,17 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	const pageErrors: string[] = []
 	page.on('pageerror', (error) => pageErrors.push(error.message))
 
-	await page.goto(`${visitorOrigin(baseURL)}${SITE}&route=${encodeURIComponent('/mijn')}`)
+	await page.goto(
+		`${visitorOrigin(baseURL)}${SITE}&route=${encodeURIComponent('/mijn')}`,
+	)
 	const form = page.getByTestId('site-signin-password-form')
 	await expect(form).toBeVisible()
 	await page.getByTestId('site-signin-password-user').fill(email)
 	await page.getByTestId('site-signin-password-password').fill(password)
 
-	const posted = page.waitForRequest((sent) => sent.method() === 'POST' && /\/login(\?|$)/.test(sent.url()))
+	const posted = page.waitForRequest(
+		(sent) => sent.method() === 'POST' && /\/login(\?|$)/.test(sent.url()),
+	)
 	await form.getByRole('button', { name: 'Inloggen' }).click()
 	const request0 = await posted
 	const post = request0.postData() || ''
@@ -111,7 +127,11 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	expect(location).toContain('/apps/portaliq/portal/api/session/nextcloud')
 
 	// Back in Mijn KVK through the account route, signed in.
-	await page.waitForURL((url) => url.pathname.endsWith('/apps/portaliq/site') && url.searchParams.get('portal') === 'mijn-kvk')
+	await page.waitForURL(
+		(url) =>
+			url.pathname.endsWith('/apps/portaliq/site')
+			&& url.searchParams.get('portal') === 'mijn-kvk',
+	)
 	await expect(page.locator('input[type=password]')).toHaveCount(0)
 	await expect(page.getByTestId('site-signin-password-form')).toHaveCount(0)
 	await expect(page.getByTestId('site-account-signin')).toHaveCount(0)
@@ -119,13 +139,22 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	expect(pageErrors).toEqual([])
 
 	await context.close()
-	await request.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(account.loginName)}`, { headers: adminHeaders })
+	await request.delete(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(account.loginName)}`,
+		{ headers: adminHeaders },
+	)
 })
 
-test('a wrong password lands on the instance\'s own sign-in page, which says so', async ({ browser, request }) => {
+test("a wrong password lands on the instance's own sign-in page, which says so", async ({
+	browser,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-wrong-password
 	const start = await request.get(SITE)
-	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await start.text()).includes('Mijn KVK'),
+		'The mijn-kvk example site is not installed.',
+	)
 
 	const context = await browser.newContext({ locale: 'nl-NL' })
 	const page = await context.newPage()
@@ -133,13 +162,23 @@ test('a wrong password lands on the instance\'s own sign-in page, which says so'
 	const form = page.getByTestId('site-signin-password-form')
 	await expect(form).toBeVisible()
 	await page.getByTestId('site-signin-password-user').fill(ADMIN)
-	await page.getByTestId('site-signin-password-password').fill(`${ADMIN_PASS}-not-this-one`)
+	await page
+		.getByTestId('site-signin-password-password')
+		.fill(`${ADMIN_PASS}-not-this-one`)
 	await form.getByRole('button', { name: 'Inloggen' }).click()
 
 	// The platform's own sign-in page, with its own message, as before.
 	await page.waitForURL((url) => url.pathname.endsWith('/login'))
-	await expect(page.locator('.login-form, form[name="login"], #login form').first()).toBeVisible()
-	await expect(page.getByText(/Verkeerde gebruikersnaam of wachtwoord|Wrong login or password/i).first()).toBeVisible()
+	await expect(
+		page.locator('.login-form, form[name="login"], #login form').first(),
+	).toBeVisible()
+	await expect(
+		page
+			.getByText(
+				/Verkeerde gebruikersnaam of wachtwoord|Wrong login or password/i,
+			)
+			.first(),
+	).toBeVisible()
 	await expect(page.getByTestId('site-signin-password-form')).toHaveCount(0)
 
 	await context.close()

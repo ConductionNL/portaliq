@@ -21,7 +21,7 @@
         }
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "maxmind-db/reader": "^1.13"
     },
     "require-dev": {
@@ -92,7 +92,7 @@
         "prepend-autoloader": false,
         "sort-packages": true,
         "platform": {
-            "php": "8.3.16",
+            "php": "8.4.29",
             "ext-xsl": "1"
         }
     }

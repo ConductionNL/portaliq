@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -47,27 +47,55 @@ export function tablesWithViews(publication) {
 			id: String(table.id || ''),
 			title: String(table.title || ''),
 			rowsUrl: typeof table.rowsUrl === 'string' ? table.rowsUrl : '',
-			views: (Array.isArray(table.views) ? table.views : [])
-				.filter(
-					(view) =>
-						view
-						&& typeof view === 'object'
-						&& String(view.id || '') !== ''
-						&& typeof view.dataUrl === 'string'
-						&& view.dataUrl !== '',
-				)
-				.map((view, index) => ({
-					...view,
-					id: String(view.id),
-					kind: VIEW_KINDS.includes(view.kind) ? view.kind : 'table',
-					title: String(view.title || ''),
-					order: Number.isFinite(Number(view.position))
-						? Number(view.position)
-						: index,
-				}))
-				.sort((a, b) => a.order - b.order),
+			views: viewsOf(table),
 		}))
 		.filter((table) => table.views.length > 0)
+}
+
+/**
+ * Whether a view is an object with an id and a data URL.
+ *
+ * @param {unknown} view The view.
+ * @return {boolean}
+ */
+function isListedView(view) {
+	return (
+		Boolean(view)
+		&& typeof view === 'object'
+		&& String(view.id || '') !== ''
+		&& hasDataUrl(view)
+	)
+}
+
+/**
+ * Whether a view names a data URL.
+ *
+ * @param {{dataUrl?: unknown}} view The view.
+ * @return {boolean}
+ */
+function hasDataUrl(view) {
+	return typeof view.dataUrl === 'string' && view.dataUrl !== ''
+}
+
+/**
+ * The listed views of a table in their saved order, each with a known kind.
+ *
+ * @param {object} table The table.
+ * @return {Array<object>} The views.
+ */
+function viewsOf(table) {
+	return (Array.isArray(table.views) ? table.views : [])
+		.filter(isListedView)
+		.map((view, index) => ({
+			...view,
+			id: String(view.id),
+			kind: VIEW_KINDS.includes(view.kind) ? view.kind : 'table',
+			title: String(view.title || ''),
+			order: Number.isFinite(Number(view.position))
+				? Number(view.position)
+				: index,
+		}))
+		.sort((a, b) => a.order - b.order)
 }
 
 /**
@@ -78,20 +106,27 @@ export function tablesWithViews(publication) {
  * @return {string} The text.
  */
 export function cellText(value, locale = 'nl') {
-	if (value === null || value === undefined) {
+	if ([null, undefined].includes(value)) {
 		return ''
 	}
-	if (typeof value === 'number' && Number.isFinite(value)) {
-		return value.toLocaleString(formatTag(locale), {
-			useGrouping: false,
-			maximumFractionDigits: 6,
-		})
+	if (Number.isFinite(value)) {
+		return numberText(value, locale)
 	}
-	if (typeof value === 'object') {
-		return JSON.stringify(value)
-	}
+	return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
 
-	return String(value)
+/**
+ * A number as text in the page's locale, without grouping.
+ *
+ * @param {number} value The number.
+ * @param {string} locale The page's language.
+ * @return {string} The text.
+ */
+function numberText(value, locale) {
+	return value.toLocaleString(formatTag(locale), {
+		useGrouping: false,
+		maximumFractionDigits: 6,
+	})
 }
 
 /**
@@ -129,40 +164,82 @@ export function chartPoints(data) {
 export function viewTable(view, data, { t, locale = 'nl' }) {
 	const kind = view?.kind
 	if (kind === 'bar' || kind === 'line') {
-		const label =
-			data?.aggregate === 'count' || !data?.y ? t('Number') : String(data.y)
-		return {
-			columns: [String(data?.x || view.x || ''), label],
-			rows: chartPoints(data).map((point) => [
-				point.x,
-				cellText(point.value, locale),
-			]),
-		}
+		return chartTable(view, data, { t, locale })
 	}
-
 	if (kind === 'map') {
-		const features = Array.isArray(data?.features) ? data.features : []
-		return {
-			columns: [t('Label'), t('Latitude'), t('Longitude')],
-			rows: features
-				.filter((feature) => Array.isArray(feature?.geometry?.coordinates))
-				.map((feature) => {
-					const [lon, lat] = feature.geometry.coordinates
-					return [
-						cellText(feature.properties?.label, locale),
-						cellText(lat, locale),
-						cellText(lon, locale),
-					]
-				}),
-		}
+		return mapTable(data, { t, locale })
 	}
+	return rowsTable(view, data, locale)
+}
 
-	const columns =
-		Array.isArray(data?.columns) && data.columns.length > 0
-			? data.columns.map(String)
-			: Array.isArray(view?.columns)
-				? view.columns.map(String)
-				: []
+/**
+ * A bar or line view as a table: one row per group, with its value.
+ *
+ * @param {object} view The view.
+ * @param {object|null} data The data answer.
+ * @param {{t: Function, locale: string}} options The translator and language.
+ * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
+ */
+function chartTable(view, data, { t, locale }) {
+	const label =
+		data?.aggregate === 'count' || !data?.y ? t('Number') : String(data.y)
+	return {
+		columns: [String(data?.x || view.x || ''), label],
+		rows: chartPoints(data).map((point) => [
+			point.x,
+			cellText(point.value, locale),
+		]),
+	}
+}
+
+/**
+ * A map view as a table: one row per point, with its label and coordinates.
+ *
+ * @param {object|null} data The data answer.
+ * @param {{t: Function, locale: string}} options The translator and language.
+ * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
+ */
+function mapTable(data, { t, locale }) {
+	const features = Array.isArray(data?.features) ? data.features : []
+	return {
+		columns: [t('Label'), t('Latitude'), t('Longitude')],
+		rows: features
+			.filter((feature) => Array.isArray(feature?.geometry?.coordinates))
+			.map((feature) => {
+				const [lon, lat] = feature.geometry.coordinates
+				return [
+					cellText(feature.properties?.label, locale),
+					cellText(lat, locale),
+					cellText(lon, locale),
+				]
+			}),
+	}
+}
+
+/**
+ * The columns of a table view: the answer's, else the view's own.
+ *
+ * @param {object|undefined} view The view.
+ * @param {object|null} data The data answer.
+ * @return {Array<string>} The column names.
+ */
+function columnsOf(view, data) {
+	if (Array.isArray(data?.columns) && data.columns.length > 0) {
+		return data.columns.map(String)
+	}
+	return Array.isArray(view?.columns) ? view.columns.map(String) : []
+}
+
+/**
+ * A table view as a table: its columns and the rows of the page.
+ *
+ * @param {object|undefined} view The view.
+ * @param {object|null} data The data answer.
+ * @param {string} locale The page's language.
+ * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
+ */
+function rowsTable(view, data, locale) {
+	const columns = columnsOf(view, data)
 	const results = Array.isArray(data?.results) ? data.results : []
 
 	return {

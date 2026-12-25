@@ -25,6 +25,8 @@ export default {
 		'Loading…': 'Laden…',
 		Other: 'Overig',
 		'No items.': 'Geen items.',
+		'Nothing here right now.': 'Hier staat nu niets.',
+		'You have no messages yet.': 'Je hebt nog geen berichten.',
 		'No messages.': 'Geen berichten.',
 		Actions: 'Acties',
 		Open: 'Openen',
@@ -67,6 +69,11 @@ export default {
 		Breadcrumb: 'Kruimelpad',
 		'Open a name to see everything about it.':
 			'Open een naam om alles daarover te zien.',
+		Pages: "Pagina's",
+		'Page {page}': 'Pagina {page}',
+		'Go to page {page}': 'Ga naar pagina {page}',
+		'Previous page': 'Vorige pagina',
+		'Next page': 'Volgende pagina',
 	},
 	en: {
 		'We still need documents from you. Send them before {due}, and we will decide by {legal}.':
@@ -82,6 +89,8 @@ export default {
 		'Loading…': 'Loading…',
 		Other: 'Other',
 		'No items.': 'No items.',
+		'Nothing here right now.': 'Nothing here right now.',
+		'You have no messages yet.': 'You have no messages yet.',
 		'No messages.': 'No messages.',
 		Actions: 'Actions',
 		Open: 'Open',
@@ -124,5 +133,10 @@ export default {
 		Breadcrumb: 'Breadcrumb',
 		'Open a name to see everything about it.':
 			'Open a name to see everything about it.',
+		Pages: 'Pages',
+		'Page {page}': 'Page {page}',
+		'Go to page {page}': 'Go to page {page}',
+		'Previous page': 'Previous page',
+		'Next page': 'Next page',
 	},
 }

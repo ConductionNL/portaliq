@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -561,6 +561,7 @@ test.describe('operate-portals-per-organisation', () => {
 	})
 
 	// e2e: portal-tenancy::a-resident-of-one-municipality-sees-only-their-own
+	// @e2e portal-tenancy::a-resident-of-one-municipality-sees-only-their-own
 	test('A resident of one municipality sees only their own', async () => {
 		const headers = { Authorization: `Bearer ${token}` }
 		const inbox = await resident.get(`${PORTAL_API}/inbox?portal=${A.slug}`, {
@@ -729,6 +730,7 @@ test.describe('operate-portals-per-organisation', () => {
 	})
 
 	// e2e: portal-tenancy::a-municipality-changes-its-own-theme
+	// @e2e portal-tenancy::a-municipality-changes-its-own-theme
 	test('A municipality changes its own theme, and only its own', async ({
 		playwright,
 	}) => {

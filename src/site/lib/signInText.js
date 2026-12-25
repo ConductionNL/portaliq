@@ -14,23 +14,53 @@
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-may-speak-each-language-of-the-site
  */
 export function authenticationIn(auth, locale) {
-	const own = auth && typeof auth === 'object' ? auth : {}
-	const all =
-		own.translations && typeof own.translations === 'object'
-			? own.translations
-			: {}
-	const lang = String(locale || '')
-	const block = all[lang] || all[lang.split('-')[0]]
-	if (!block || typeof block !== 'object') {
+	const own = isObject(auth) ? auth : {}
+	const block = blockOf(own, locale)
+	if (!isObject(block)) {
 		return own
 	}
+	return withBlockKeys(own, block)
+}
+
+/**
+ * The translated block of the page language, else of its base language.
+ *
+ * @param {object} own The site's own block.
+ * @param {string} [locale] The page language.
+ * @return {unknown} The block, or undefined.
+ */
+function blockOf(own, locale) {
+	const all = isObject(own.translations) ? own.translations : {}
+	const lang = String(locale || '')
+	return all[lang] || all[lang.split('-')[0]]
+}
+
+/**
+ * The block with the language's `modeLabels` and `signInPage` over it; a key
+ * the language lacks is dropped.
+ *
+ * @param {object} own The site's own block.
+ * @param {object} block The language's block.
+ * @return {object} A copy.
+ */
+function withBlockKeys(own, block) {
 	const out = { ...own }
 	for (const key of ['modeLabels', 'signInPage']) {
-		if (block[key] && typeof block[key] === 'object') {
+		if (isObject(block[key])) {
 			out[key] = block[key]
 		} else {
 			delete out[key]
 		}
 	}
 	return out
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }

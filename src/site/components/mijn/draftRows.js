@@ -25,20 +25,65 @@ export function draftRows(drafts, tr, locale = 'nl') {
 	}
 	return drafts
 		.filter((draft) => draft && draft.app && draft.action)
-		.sort((a, b) => String(a.updatedAt || '').localeCompare(String(b.updatedAt || '')))
-		.map((draft) => {
-			const day = fullDay(draft.updatedAt, locale).replace(/ \d{4}$/, '')
-			const meta = [day ? tr('Draft, saved on {date}', { date: day }) : tr('Draft')]
-			if (Number.isInteger(draft.parts) && draft.parts > 0 && Number.isInteger(draft.partsDone)) {
-				meta.push(tr('{done} of {total} parts filled in', { done: draft.partsDone, total: draft.parts }))
-			}
-			return {
-				id: `draft:${draft.app}:${draft.action}`,
-				title: tr('Finish your application {name}', { name: draft.label || draft.action }),
-				meta: meta.join(' · '),
-				route: formRoute(draft),
-				badge: { text: tr('Draft'), state: 'info' },
-				buttonLabel: tr('Continue'),
-			}
-		})
+		.sort((a, b) =>
+			String(a.updatedAt || '').localeCompare(String(b.updatedAt || '')),
+		)
+		.map((draft) => draftRow(draft, tr, locale))
+}
+
+/**
+ * Whether a draft knows how many of its parts are filled in.
+ *
+ * @param {object} draft The draft.
+ * @return {boolean} True with a positive part count and a done count.
+ */
+function knowsParts(draft) {
+	return (
+		Number.isInteger(draft.parts)
+		&& draft.parts > 0
+		&& Number.isInteger(draft.partsDone)
+	)
+}
+
+/**
+ * The meta line of one draft: when it was saved, and how far it got.
+ *
+ * @param {object} draft The draft.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @return {string} The meta text.
+ */
+function draftMeta(draft, tr, locale) {
+	const day = fullDay(draft.updatedAt, locale).replace(/ \d{4}$/, '')
+	const meta = [day ? tr('Draft, saved on {date}', { date: day }) : tr('Draft')]
+	if (knowsParts(draft)) {
+		meta.push(
+			tr('{done} of {total} parts filled in', {
+				done: draft.partsDone,
+				total: draft.parts,
+			}),
+		)
+	}
+	return meta.join(' · ')
+}
+
+/**
+ * The row of one draft.
+ *
+ * @param {object} draft The draft.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @return {object} The row.
+ */
+function draftRow(draft, tr, locale) {
+	return {
+		id: `draft:${draft.app}:${draft.action}`,
+		title: tr('Finish your application {name}', {
+			name: draft.label || draft.action,
+		}),
+		meta: draftMeta(draft, tr, locale),
+		route: formRoute(draft),
+		badge: { text: tr('Draft'), state: 'info' },
+		buttonLabel: tr('Continue'),
+	}
 }

@@ -35,7 +35,8 @@ import {
 } from '../src/site/components/mijn/displays.js'
 import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
-import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { decidedInWords, statusNoteInWords } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 
 const COLLECTION = {
@@ -489,11 +490,14 @@ test('a rows block may name the words of its status; the tone stays on the store
 		statusLabels: { open: 'Open', submitted: 'Ingeleverd', late: 'Te laat ingeleverd' },
 		statusTones: { open: 'warning', submitted: 'success', late: 'error' },
 	}
-	const [open, late, other] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }], block)
+	const [open, late, other, submitted] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }, { handIn: 'submitted' }], block)
 	assert.equal(open.status, 'Open')
 	assert.equal(open.tone, 'warning')
 	assert.equal(late.status, 'Te laat ingeleverd')
 	assert.equal(late.tone, 'error')
+	// A looked-up hand-in value: its own words in the success tone.
+	assert.equal(submitted.status, 'Ingeleverd')
+	assert.equal(submitted.tone, 'success')
 	// A value without words reads as stored, as before.
 	assert.equal(other.status, 'returned')
 	assert.equal(other.tone, 'neutral')
@@ -518,6 +522,11 @@ test('a portal places at most two buttons beside the greeting, in the page langu
 	assert.deepEqual(greetingActionsFor([{ label: 'Weg', route: 'https://example.com' }, { label: '', route: '/x' }, { label: 'Twee', route: '//x' }], 'nl'), [])
 	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
 	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
+	// Board conduction/PtHome: the main action is the second button.
+	assert.deepEqual(greetingActionsFor([{ label: 'Vraag een app aan', route: '/aanvragen' }, { label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' }], 'nl'), [
+		{ label: 'Vraag een app aan', route: '/aanvragen', primary: false },
+		{ label: 'Nieuw ticket', route: '/tickets', primary: true, icon: 'Plus' },
+	])
 })
 
 test('a dated row shows its amount in euros when the block names an amount field', () => {
@@ -592,9 +601,9 @@ test('the greeting line and the menu card read the page language, else the porta
 		'You are logged in for Bakkerij De Gouden Korst.',
 	)
 	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
-	assert.match(page, /portalTextIn\(this\.portal\?\.greetingLine, this\.portal\?\.greetingLines, this\.lang\)/)
+	assert.match(page, /portalTextIn\(\s*this\.portal\?\.greetingLine,\s*this\.portal\?\.greetingLines,\s*this\.lang,?\s*\)/)
 	const area = readFileSync(new URL('../src/site/components/AccountArea.vue', import.meta.url), 'utf8')
-	assert.match(area, /portalTextIn\(menu\?\.cardLabel, menu\?\.cardLabels, this\.locale\)/)
+	assert.match(area, /portalTextIn\(\s*menu\?\.cardLabel,\s*menu\?\.cardLabels,\s*this\.locale,?\s*\)/)
 })
 
 test('a dated row\'s sentence may name a path into a field', () => {
@@ -719,7 +728,19 @@ test('a consent row draws its status as a switch, a signed mandate keeps its pil
 	// The template draws a real switch that runs the row's one offered action.
 	const source = readFileSync(new URL('../src/site/components/mijn/DateRows.vue', import.meta.url), 'utf8')
 	assert.match(source, /role="switch"/)
-	assert.match(source, /:aria-checked="switchOf\(entry\.row\) === 'on'/)
+	assert.match(source, /:aria-checked="\s*switchOf\(\s*entry\.row,?\s*\)\s*===\s*'on'/)
 	assert.match(source, /\$emit\('rowAction', actionsFor\(entry\.row\)\[0\], entry\.row\)/)
-	assert.match(source, /v-if="!switchOf\(entry\.row\) && actionsFor\(entry\.row\)\.length > 0"/)
+	assert.match(source, /v-if="\s*!switchOf\(\s*entry\.row,?\s*\)\s*&&\s*actionsFor\(\s*entry\.row,?\s*\)\.length\s*>\s*0\s*"/)
+})
+
+test('an availability block draws its day rows with the availability marks (board conduction/PtEnvironment)', () => {
+	const index = readFileSync(new URL('../src/site/components/mijn/index.js', import.meta.url), 'utf8')
+	assert.match(index, /availability: \(\) => import\('\.\/AvailabilityDays\.vue'\)/)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /availability: 'AvailabilityDays'/)
+	assert.match(page, /AvailabilityDays: defineAsyncComponent\(mijnBlocks\.availability\)/)
+	const days = readFileSync(new URL('../src/site/components/mijn/AvailabilityDays.vue', import.meta.url), 'utf8')
+	// The rows are the block's own (recordField), so no route id narrows them again.
+	assert.match(days, /rowsByDay\(this\.rows, ''\)/)
+	assert.match(days, /<AvailabilityMarks/)
 })

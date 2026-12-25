@@ -39,6 +39,30 @@ export function serviceWorkerAddress(authBase) {
 }
 
 /**
+ * The page's navigator, or null outside a browser.
+ *
+ * @return {object|null} The navigator.
+ */
+function pageNavigator() {
+	return typeof navigator === 'undefined' ? null : navigator
+}
+
+/**
+ * Whether a worker can be registered at an address on a container.
+ *
+ * @param {object|null} address The worker's address and scope.
+ * @param {object|undefined} container The navigator's service worker container.
+ * @return {boolean}
+ */
+function canRegister(address, container) {
+	return (
+		address !== null
+		&& Boolean(container)
+		&& typeof container.register === 'function'
+	)
+}
+
+/**
  * Register the shell-caching worker for the site.
  *
  * Call it once at boot, after the app has mounted:
@@ -53,16 +77,12 @@ export function serviceWorkerAddress(authBase) {
  */
 export async function registerSiteServiceWorker(
 	authBase,
-	{ nav = typeof navigator === 'undefined' ? null : navigator } = {},
+	{ nav = pageNavigator() } = {},
 ) {
 	try {
 		const address = serviceWorkerAddress(authBase)
 		const container = nav?.serviceWorker
-		if (
-			address === null
-			|| !container
-			|| typeof container.register !== 'function'
-		) {
+		if (!canRegister(address, container)) {
 			return null
 		}
 

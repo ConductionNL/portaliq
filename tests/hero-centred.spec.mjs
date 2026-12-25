@@ -82,7 +82,7 @@ test('the grid hands a hero block the props it gives the same block on a page', 
 	assert.match(grid, /Array\.isArray\(props\.blocks\)/)
 	assert.match(
 		grid,
-		/HOST_PROPS\[block\.widgetKey\]\(vm, withoutStyling\(block\.props\)\)/,
+		/HOST_PROPS\[\s*block\.widgetKey,?\s*\]\(\s*vm,\s*withoutStyling\(\s*block\.props,?\s*\),?\s*\)/,
 	)
 })
 

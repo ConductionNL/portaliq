@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -79,6 +79,20 @@ export const loaders = {
 	nlCalendar: () => import('./nlCalendar/NlCalendar.vue'),
 	nlRecordSwitcher: () => import('./nlRecordSwitcher/NlRecordSwitcher.vue'),
 	nlOwnFacts: () => import('./nlOwnFacts/NlOwnFacts.vue'),
+	nlOwnHealth: () => import('./nlOwnHealth/NlOwnHealth.vue'),
+	nlOwnAvailability: () => import('./nlOwnAvailability/NlOwnAvailability.vue'),
+	nlOwnChanges: () => import('./nlOwnChanges/NlOwnChanges.vue'),
+	nlOwnMaintenance: () => import('./nlOwnMaintenance/NlOwnMaintenance.vue'),
+	nlOwnApps: () => import('./nlOwnApps/NlOwnApps.vue'),
+	nlOwnBackups: () => import('./nlOwnBackups/NlOwnBackups.vue'),
+	nlOwnUsage: () => import('./nlOwnUsage/NlOwnUsage.vue'),
+	nlOwnTiles: () => import('./nlOwnTiles/NlOwnTiles.vue'),
+	nlOwnTeam: () => import('./nlOwnTeam/NlOwnTeam.vue'),
+	nlOwnPeople: () => import('./nlOwnPeople/NlOwnPeople.vue'),
+	nlOwnDomain: () => import('./nlOwnDomain/NlOwnDomain.vue'),
+	nlOwnRecordList: () => import('./nlOwnRecordList/NlOwnRecordList.vue'),
+	nlOwnNotices: () => import('./nlOwnNotices/NlOwnNotices.vue'),
+	nlOwnAccount: () => import('./nlOwnAccount/NlOwnAccount.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
 }
@@ -101,4 +115,18 @@ export const SIGNED_IN_WIDGETS = [
 	'nlCalendar',
 	'nlRecordSwitcher',
 	'nlOwnFacts',
+	'nlOwnHealth',
+	'nlOwnAvailability',
+	'nlOwnChanges',
+	'nlOwnMaintenance',
+	'nlOwnApps',
+	'nlOwnBackups',
+	'nlOwnUsage',
+	'nlOwnTiles',
+	'nlOwnTeam',
+	'nlOwnPeople',
+	'nlOwnDomain',
+	'nlOwnRecordList',
+	'nlOwnNotices',
+	'nlOwnAccount',
 ]

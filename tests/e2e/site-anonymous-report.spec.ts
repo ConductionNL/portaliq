@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
  */
+
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -65,9 +66,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the schema slug
  * @param data the row
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -80,7 +88,9 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  */
 async function reportsTitled(title: string): Promise<Array<Record<string, any>>> {
 	const api = await adminApi()
-	const res = await api.get(`${OBJECTS}/exampleDocument`, { params: { title, _limit: 20 } })
+	const res = await api.get(`${OBJECTS}/exampleDocument`, {
+		params: { title, _limit: 20 },
+	})
 	expect(res.ok(), `reading the reports failed: ${res.status()}`).toBe(true)
 	const body = await res.json()
 	await api.dispose()
@@ -99,7 +109,9 @@ async function reportsTitled(title: string): Promise<Array<Record<string, any>>>
  * @param slug the contributed page's id under /diensten/portaliq/
  */
 async function openContributed(page: Page, slug: string): Promise<void> {
-	await page.goto(`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(`/diensten/portaliq/${slug}`)}`)
+	await page.goto(
+		`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(`/diensten/portaliq/${slug}`)}`,
+	)
 	await expect(page.getByTestId('contribution-page')).toBeVisible()
 }
 
@@ -121,10 +133,17 @@ async function sendReport(page: Page, title: string): Promise<Request[]> {
 	await expect(form).toBeVisible()
 	await form.getByLabel('title').fill(title)
 	await form.getByLabel('status').fill('nieuw')
-	const answer = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/portal/api/collections/'))
+	const answer = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'POST'
+			&& res.url().includes('/portal/api/collections/'),
+	)
 	await form.getByRole('button').click()
 	expect((await answer).ok(), 'the collection route takes the report').toBe(true)
-	await expect(page.getByTestId(`action-result-${SEEDED.action}`)).toHaveAttribute('role', 'status')
+	await expect(page.getByTestId(`action-result-${SEEDED.action}`)).toHaveAttribute(
+		'role',
+		'status',
+	)
 	return posts
 }
 
@@ -185,7 +204,9 @@ test.describe('signed out', () => {
 		serviceWorkers: 'block',
 	})
 
-	test('an anonymous report goes as one request to the collection route without a bearer, and is stored', async ({ page }) => {
+	test('an anonymous report goes as one request to the collection route without a bearer, and is stored', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::an-anonymous-report-is-sent-without-a-session
 		await openContributed(page, SEEDED.page)
 		await expect(page.getByTestId('action-anonymous-note')).toBeVisible()
@@ -194,22 +215,33 @@ test.describe('signed out', () => {
 		const posts = await sendReport(page, title)
 
 		expect(posts, 'exactly one request leaves the form').toHaveLength(1)
-		expect(posts[0].url()).toMatch(/\/portal\/api\/collections\/portaliq\/exampleDocument(\?|$)/)
-		expect(await posts[0].headerValue('authorization'), 'no Authorization header').toBeNull()
-		await expect(page.getByTestId(`action-result-${SEEDED.action}`)).toContainText(
-			/Anoniem verstuurd|Sent anonymously/,
+		expect(posts[0].url()).toMatch(
+			/\/portal\/api\/collections\/portaliq\/exampleDocument(\?|$)/,
 		)
+		expect(
+			await posts[0].headerValue('authorization'),
+			'no Authorization header',
+		).toBeNull()
+		await expect(
+			page.getByTestId(`action-result-${SEEDED.action}`),
+		).toContainText(/Anoniem verstuurd|Sent anonymously/)
 
 		const stored = await reportsTitled(title)
 		expect(stored, 'the report is stored once').toHaveLength(1)
 		expect(stored[0].status).toBe('nieuw')
 	})
 
-	test('an update action marked anonymous raises no form, only that sign-in is needed', async ({ page }) => {
+	test('an update action marked anonymous raises no form, only that sign-in is needed', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::the-flag-on-another-type-raises-no-form
 		await openContributed(page, OTHER.page)
-		const action = page.locator(`section.pq-action[data-action="${OTHER.action}"]`)
-		await expect(action.getByRole('heading', { name: 'Gegevens wijzigen' })).toBeVisible()
+		const action = page.locator(
+			`section.pq-action[data-action="${OTHER.action}"]`,
+		)
+		await expect(
+			action.getByRole('heading', { name: 'Gegevens wijzigen' }),
+		).toBeVisible()
 		await expect(action.getByTestId('action-signin-required')).toBeVisible()
 		await expect(action.locator('form')).toHaveCount(0)
 		await expect(page.getByTestId(`action-form-${OTHER.action}`)).toHaveCount(0)
@@ -231,7 +263,13 @@ test.describe('with a Nextcloud session as admin', () => {
 		await page.locator('#password').press('Enter')
 		await page.waitForURL((url) => !url.pathname.endsWith('/login'))
 		const cookies = await page.context().cookies()
-		expect(cookies.some((cookie) => cookie.name === 'nc_username' || cookie.name.startsWith('oc')), 'the browser holds a Nextcloud session').toBe(true)
+		expect(
+			cookies.some(
+				(cookie) =>
+					cookie.name === 'nc_username' || cookie.name.startsWith('oc'),
+			),
+			'the browser holds a Nextcloud session',
+		).toBe(true)
 
 		await openContributed(page, SEEDED.page)
 		const title = `Kapotte lantaarnpaal ${STAMP}`

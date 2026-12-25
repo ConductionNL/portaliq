@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  *
  * @spec openspec/specs/site-look/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -67,9 +68,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -81,8 +89,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -134,22 +153,39 @@ test.beforeAll(async () => {
 	})
 	await seed(api, 'page', textPage('/', 'Home'))
 	await seed(api, 'page', textPage('/praktisch', 'Praktisch'))
-	await seed(api, 'page', gridPage('/praktisch/afwezig-melden', ABSENT, [
-		placed('kop', 'nlHeading', 0, { text: ABSENT, level: 1 }),
-		placed('tekst', 'markdown', 1, { markdown: 'Meld uw kind voor half negen af.' }),
-	]))
-	await seed(api, 'page', textPage('/verhuizing-doorgeven', 'Verhuizing doorgeven'))
+	await seed(
+		api,
+		'page',
+		gridPage('/praktisch/afwezig-melden', ABSENT, [
+			placed('kop', 'nlHeading', 0, { text: ABSENT, level: 1 }),
+			placed('tekst', 'markdown', 1, {
+				markdown: 'Meld uw kind voor half negen af.',
+			}),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		textPage('/verhuizing-doorgeven', 'Verhuizing doorgeven'),
+	)
 	await seed(api, 'page', textPage('/verhuizing-doorgeven/aanvragen', 'Aanvragen'))
-	await seed(api, 'page', gridPage('/held', 'Held met blokken', [
-		placed('held', 'hero', 0, {
-			title: 'Wat wilt u regelen?',
-			blocks: [
-				{ widgetKey: 'hero', props: { title: 'Een held in de held' } },
-				{ widgetKey: 'nlCases', props: { collection: 'cases' } },
-				{ widgetKey: 'nlParagraph', props: { text: 'Deze tekst mag wel in de held.' } },
-			],
-		}),
-	]))
+	await seed(
+		api,
+		'page',
+		gridPage('/held', 'Held met blokken', [
+			placed('held', 'hero', 0, {
+				title: 'Wat wilt u regelen?',
+				blocks: [
+					{ widgetKey: 'hero', props: { title: 'Een held in de held' } },
+					{ widgetKey: 'nlCases', props: { collection: 'cases' } },
+					{
+						widgetKey: 'nlParagraph',
+						props: { text: 'Deze tekst mag wel in de held.' },
+					},
+				],
+			}),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -174,11 +210,15 @@ test.use({
  * @param route the route
  */
 async function open(page: Page, route: string): Promise<void> {
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
-test('a page inside a section marks the section in the menu, and Home not', async ({ page }) => {
+test('a page inside a section marks the section in the menu, and Home not', async ({
+	page,
+}) => {
 	// @e2e site-look::a-page-inside-a-section
 	await open(page, '/praktisch/afwezig-melden')
 	const nav = page.getByRole('navigation', { name: 'Hoofdmenu' })
@@ -187,9 +227,14 @@ test('a page inside a section marks the section in the menu, and Home not', asyn
 	await expect(section).toHaveAttribute('aria-current', 'true')
 	await expect(home).not.toHaveAttribute('aria-current', /.+/)
 	// Bold words, and the accent bar under the item (its ::after).
-	const look = async (link: typeof home): Promise<{ weight: number, bar: string }> =>
+	const look = async (
+		link: typeof home,
+	): Promise<{ weight: number; bar: string }> =>
 		await link.evaluate((el) => ({
-			weight: Number(getComputedStyle(el.querySelector('.ac-c-navigation__label') ?? el).fontWeight),
+			weight: Number(
+				getComputedStyle(el.querySelector('.ac-c-navigation__label') ?? el)
+					.fontWeight,
+			),
 			bar: getComputedStyle(el, '::after').content,
 		}))
 	const marked = await look(section)
@@ -200,25 +245,38 @@ test('a page inside a section marks the section in the menu, and Home not', asyn
 	expect(plain.bar).toBe('none')
 })
 
-test('a crumb above the page that no menu names reads that page\'s title', async ({ page }) => {
+test("a crumb above the page that no menu names reads that page's title", async ({
+	page,
+}) => {
 	// @e2e site-look::a-service-page-that-no-menu-names
 	await open(page, '/verhuizing-doorgeven/aanvragen')
-	const crumbs = page.locator('nav.utrecht-breadcrumb-nav, [data-testid="site-breadcrumb"]').first()
+	const crumbs = page
+		.locator('nav.utrecht-breadcrumb-nav, [data-testid="site-breadcrumb"]')
+		.first()
 	await expect(crumbs).toBeVisible()
 	// The parent's title arrives after the page itself: wait for it.
 	await expect
-		.poll(async () => (await crumbs.innerText()).split(/[\n›>/]+/).map((word) => word.trim()).filter(Boolean))
+		.poll(async () =>
+			(await crumbs.innerText())
+				.split(/[\n›>/]+/)
+				.map((word) => word.trim())
+				.filter(Boolean),
+		)
 		.toEqual(['Home', 'Verhuizing doorgeven', 'Aanvragen'])
 })
 
-test('a page that opens with an nlHeading at level 1 has that heading as its only h1', async ({ page }) => {
+test('a page that opens with an nlHeading at level 1 has that heading as its only h1', async ({
+	page,
+}) => {
 	// @e2e site-look::a-content-page-that-opens-with-its-own-heading
 	await open(page, '/praktisch/afwezig-melden')
 	await expect(page.getByText('Meld uw kind voor half negen af.')).toBeVisible()
 	const h1 = page.locator('h1')
 	await expect(h1).toHaveCount(1)
 	await expect(h1).toHaveText(ABSENT)
-	await expect(page.locator('#pq-main').getByText(ABSENT, { exact: true })).toHaveCount(1)
+	await expect(
+		page.locator('#pq-main').getByText(ABSENT, { exact: true }),
+	).toHaveCount(1)
 })
 
 test('a hero leaves out a hero and nlCases among its blocks', async ({ page }) => {

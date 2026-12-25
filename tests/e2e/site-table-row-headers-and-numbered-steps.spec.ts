@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * @spec openspec/specs/site-look/spec.md#requirement-a-table-may-name-each-row
  * @spec openspec/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -62,9 +63,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -76,8 +84,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -102,27 +121,50 @@ test.beforeAll(async () => {
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
 	})
-	await seed(api, 'page', gridPage('/', 'Home', [placed('tekst', 'markdown', 0, { markdown: 'Welkom.' })]))
-	await seed(api, 'page', gridPage('/melden', 'Afwezig melden', [
-		placed('tabel', 'nlTable', 0, {
-			caption: 'Wat meldt u hoe?',
-			captionVisible: true,
-			rowHeaders: true,
-			columns: ['Wat', 'Hoe'],
-			rows: ROWS.map((row) => [row, `Meld ${row.toLowerCase()} voor half negen.`]),
-		}),
-		placed('stappen', 'nlList', 1, {
-			display: 'numbered',
-			items: ['Weer beter? Meld je beter in Mijn Esdoornveen.', 'Nog ziek, bel dan de school.'],
-		}),
-	]))
-	await seed(api, 'page', gridPage('/zonder', 'Zonder rijkoppen', [
-		placed('tabel', 'nlTable', 0, {
-			caption: 'Wat meldt u hoe?',
-			columns: ['Wat', 'Hoe'],
-			rows: ROWS.map((row) => [row, `Meld ${row.toLowerCase()} voor half negen.`]),
-		}),
-	]))
+	await seed(
+		api,
+		'page',
+		gridPage('/', 'Home', [
+			placed('tekst', 'markdown', 0, { markdown: 'Welkom.' }),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/melden', 'Afwezig melden', [
+			placed('tabel', 'nlTable', 0, {
+				caption: 'Wat meldt u hoe?',
+				captionVisible: true,
+				rowHeaders: true,
+				columns: ['Wat', 'Hoe'],
+				rows: ROWS.map((row) => [
+					row,
+					`Meld ${row.toLowerCase()} voor half negen.`,
+				]),
+			}),
+			placed('stappen', 'nlList', 1, {
+				display: 'numbered',
+				items: [
+					'Weer beter? Meld je beter in Mijn Esdoornveen.',
+					'Nog ziek, bel dan de school.',
+				],
+			}),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/zonder', 'Zonder rijkoppen', [
+			placed('tabel', 'nlTable', 0, {
+				caption: 'Wat meldt u hoe?',
+				columns: ['Wat', 'Hoe'],
+				rows: ROWS.map((row) => [
+					row,
+					`Meld ${row.toLowerCase()} voor half negen.`,
+				]),
+			}),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -147,11 +189,15 @@ test.use({
  * @param route the route
  */
 async function open(page: Page, route: string): Promise<void> {
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
-test('a table with rowHeaders names each row with a bold row header', async ({ page }) => {
+test('a table with rowHeaders names each row with a bold row header', async ({
+	page,
+}) => {
 	// @e2e site-look::wat-meldt-u-hoe
 	await open(page, '/melden')
 	const table = page.getByRole('table', { name: 'Wat meldt u hoe?' })
@@ -159,8 +205,14 @@ test('a table with rowHeaders names each row with a bold row header', async ({ p
 	for (const row of ROWS) {
 		const header = table.getByRole('rowheader', { name: row, exact: true })
 		await expect(header).toHaveAttribute('scope', 'row')
-		expect(Number(await header.evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(600)
-		await expect(table.getByRole('cell', { name: `Meld ${row.toLowerCase()} voor half negen.` })).toBeVisible()
+		expect(
+			Number(await header.evaluate((el) => getComputedStyle(el).fontWeight)),
+		).toBeGreaterThanOrEqual(600)
+		await expect(
+			table.getByRole('cell', {
+				name: `Meld ${row.toLowerCase()} voor half negen.`,
+			}),
+		).toBeVisible()
 	}
 	await expect(table.locator('tbody th')).toHaveCount(ROWS.length)
 })
@@ -168,11 +220,15 @@ test('a table with rowHeaders names each row with a bold row header', async ({ p
 test('without rowHeaders every body cell stays a data cell', async ({ page }) => {
 	await open(page, '/zonder')
 	const table = page.getByRole('table', { name: 'Wat meldt u hoe?' })
-	await expect(table.getByRole('cell', { name: 'Ziek', exact: true })).toBeVisible()
+	await expect(
+		table.getByRole('cell', { name: 'Ziek', exact: true }),
+	).toBeVisible()
 	await expect(table.locator('tbody th')).toHaveCount(0)
 })
 
-test('compact numbered steps put the number in a filled circle and bold only the lead', async ({ page }) => {
+test('compact numbered steps put the number in a filled circle and bold only the lead', async ({
+	page,
+}) => {
 	// @e2e site-look::esdoornveens-zo-werkt-het
 	await open(page, '/melden')
 	const first = page.locator('.nl-list-numbered__item').first()
@@ -183,11 +239,18 @@ test('compact numbered steps put the number in a filled circle and bold only the
 	const circle = await number.evaluate((el) => {
 		const style = getComputedStyle(el)
 		const box = el.getBoundingClientRect()
-		return { background: style.backgroundColor, radius: parseFloat(style.borderTopLeftRadius), width: box.width, height: box.height }
+		return {
+			background: style.backgroundColor,
+			radius: parseFloat(style.borderTopLeftRadius),
+			width: box.width,
+			height: box.height,
+		}
 	})
 	expect(circle.background).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/)
 	expect(Math.abs(circle.width - circle.height)).toBeLessThan(2)
 	expect(circle.radius).toBeGreaterThanOrEqual(circle.width / 2 - 1)
 	// The second line's lead ends at its comma.
-	await expect(page.locator('.nl-list-numbered__item').nth(1).locator('strong')).toHaveText('Nog ziek,')
+	await expect(
+		page.locator('.nl-list-numbered__item').nth(1).locator('strong'),
+	).toHaveText('Nog ziek,')
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-and-a-form-field-may-declare-how-their-values-read
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -64,71 +65,114 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
 
-test.describe('how a table\'s columns read their values', () => {
+test.describe("how a table's columns read their values", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('a status in Dutch, a status as stored, a user and no user', async ({ page, request }) => {
+	test('a status in Dutch, a status as stored, a user and no user', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-guardian-reads-the-status-of-an-absence-report-in-dutch
 		// @e2e portal-contribution-contract::a-value-that-names-no-user
 		await seed(request, 'portalPage', {
 			label: `Kolommen ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `meldingen-${STAMP}`,
-				kind: 'cases',
-				label: 'Afwezigheidsmeldingen',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'status', 'termNote'],
-				columns: [
-					{ field: 'reference', label: 'Melding' },
-					{
-						field: 'status',
-						label: 'Status',
-						valueLabels: { approved: 'Goedgekeurd', submitted: 'Ingediend' },
-					},
-					{ field: 'termNote', label: 'Behandelaar', render: 'user' },
-				],
-			}],
-			pages: [{
-				id: `meldingen-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{ type: 'collection', collection: `meldingen-${STAMP}` }],
-			}],
+			collections: [
+				{
+					id: `meldingen-${STAMP}`,
+					kind: 'cases',
+					label: 'Afwezigheidsmeldingen',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'status', 'termNote'],
+					columns: [
+						{ field: 'reference', label: 'Melding' },
+						{
+							field: 'status',
+							label: 'Status',
+							valueLabels: {
+								approved: 'Goedgekeurd',
+								submitted: 'Ingediend',
+							},
+						},
+						{ field: 'termNote', label: 'Behandelaar', render: 'user' },
+					],
+				},
+			],
+			pages: [
+				{
+					id: `meldingen-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
+						{ type: 'collection', collection: `meldingen-${STAMP}` },
+					],
+				},
+			],
 		})
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-		await seed(request, 'portalCase', { ...base, reference: REPORTS.approved, status: 'approved', termNote: 'admin' })
-		await seed(request, 'portalCase', { ...base, reference: REPORTS.unlabelled, status: 'received', termNote: NOBODY })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: REPORTS.approved,
+			status: 'approved',
+			termNote: 'admin',
+		})
+		await seed(request, 'portalCase', {
+			...base,
+			reference: REPORTS.unlabelled,
+			status: 'received',
+			termNote: NOBODY,
+		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
 		const cells = async (title: string): Promise<string[]> => {
-			const row = page.locator('main table tbody tr').filter({ hasText: title })
+			const row = page
+				.locator('main table tbody tr')
+				.filter({ hasText: title })
 			await expect(row).toBeVisible({ timeout: 30_000 })
-			return (await row.locator('td, th').allInnerTexts()).map((text) => text.trim())
+			return (await row.locator('td, th').allInnerTexts()).map((text) =>
+				text.trim(),
+			)
 		}
 
 		// The approved report reads its label; its handler, a user, reads by name.
-		expect(await cells(REPORTS.approved)).toEqual([REPORTS.approved, 'Goedgekeurd', 'admin'])
+		expect(await cells(REPORTS.approved)).toEqual([
+			REPORTS.approved,
+			'Goedgekeurd',
+			'admin',
+		])
 		// A status without a label reads as stored; a value naming no user reads empty.
-		expect(await cells(REPORTS.unlabelled)).toEqual([REPORTS.unlabelled, 'received', ''])
+		expect(await cells(REPORTS.unlabelled)).toEqual([
+			REPORTS.unlabelled,
+			'received',
+			'',
+		])
 		await expect(page.locator('main table')).not.toContainText(NOBODY)
 	})
 })

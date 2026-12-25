@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -90,7 +90,10 @@ test.beforeAll(async () => {
 		status: 'published',
 		locale: 'nl',
 		helpText: HELP,
-		body: { type: 'markdown', markdown: 'De uitslagen van de laatste raadsvergadering.' },
+		body: {
+			type: 'markdown',
+			markdown: 'De uitslagen van de laatste raadsvergadering.',
+		},
 	})
 	await seed(api, 'page', {
 		title: 'Vergaderingen',
@@ -118,10 +121,14 @@ test.use({
 	serviceWorkers: 'block',
 })
 
-test('a page with a help text shows Hulp bij deze pagina, closed until opened', async ({ page }) => {
+test('a page with a help text shows Hulp bij deze pagina, closed until opened', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::ptvotingrecord
 	await page.goto(`${SITE}?portal=${PORTAL}&route=/stemmingen`)
-	await expect(page.getByTestId('page-title')).toHaveText('Hoe stemden de raadsleden')
+	await expect(page.getByTestId('page-title')).toHaveText(
+		'Hoe stemden de raadsleden',
+	)
 
 	const help = page.getByTestId('page-help')
 	await expect(help).toBeVisible()

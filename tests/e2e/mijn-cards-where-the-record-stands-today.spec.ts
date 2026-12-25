@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -78,7 +79,9 @@ const SATURDAY = (() => {
  */
 function dayFrom(days: number, from: Date = new Date()): string {
 	const day = new Date(from.getTime() + days * 86_400_000)
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(day)
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(
+		day,
+	)
 }
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
@@ -97,8 +100,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	created.push(`${schema}/${id}`)
@@ -135,22 +144,32 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		return
 	}
 	const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-	const child = (name: string) => seed(request, 'portalCase', { ...base, reference: name, caseType: 'kind' })
+	const child = (name: string) =>
+		seed(request, 'portalCase', { ...base, reference: name, caseType: 'kind' })
 	const sam = await child(CHILDREN.sam)
 	const noor = await child(CHILDREN.noor)
 	const vera = await child(CHILDREN.vera)
 	await child(CHILDREN.lisa)
-	const report = (forChild: string, data: Record<string, unknown>) => seed(request, 'portalCase', {
-		...base,
-		reference: `Melding ${STAMP}`,
-		caseType: 'melding',
-		againstCaseId: forChild,
-		...data,
-	})
+	const report = (forChild: string, data: Record<string, unknown>) =>
+		seed(request, 'portalCase', {
+			...base,
+			reference: `Melding ${STAMP}`,
+			caseType: 'melding',
+			againstCaseId: forChild,
+			...data,
+		})
 	// Sam: today only. Noor: since two days ago, no end day. Vera: rejected.
-	await report(sam, { status: 'submitted', plannedDecisionDate: dayFrom(0), legalDecisionDate: dayFrom(0) })
+	await report(sam, {
+		status: 'submitted',
+		plannedDecisionDate: dayFrom(0),
+		legalDecisionDate: dayFrom(0),
+	})
 	await report(noor, { status: 'submitted', plannedDecisionDate: dayFrom(-2) })
-	await report(vera, { status: 'rejected', plannedDecisionDate: dayFrom(0), legalDecisionDate: dayFrom(0) })
+	await report(vera, {
+		status: 'rejected',
+		plannedDecisionDate: dayFrom(0),
+		legalDecisionDate: dayFrom(0),
+	})
 
 	const cards = (label: string, extra: Record<string, unknown>) => ({
 		type: 'collection',
@@ -164,36 +183,47 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		label: `Gezin ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [{
-			id: `kinderen-${STAMP}`,
-			kind: 'cases',
-			label: 'Kinderen',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'caseType'],
-			filter: { caseType: 'kind' },
-		}, {
-			id: `meldingen-${STAMP}`,
-			kind: 'cases',
-			label: 'Meldingen',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'againstCaseId', 'status', 'plannedDecisionDate', 'legalDecisionDate'],
-		}],
-		pages: [{
-			id: `gezin-${STAMP}`,
-			label: `Gezin ${STAMP}`,
-			home: true,
-			menu: false,
-			blocks: [
-				cards(BLOCKS.every, {}),
-				// `withdrawnAt` is not a field the reports project: half a declaration.
-				cards(BLOCKS.half, { fromField: 'withdrawnAt' }),
-				cards(BLOCKS.school, { schoolDaysOnly: true }),
-			],
-		}],
+		collections: [
+			{
+				id: `kinderen-${STAMP}`,
+				kind: 'cases',
+				label: 'Kinderen',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['reference', 'caseType'],
+				filter: { caseType: 'kind' },
+			},
+			{
+				id: `meldingen-${STAMP}`,
+				kind: 'cases',
+				label: 'Meldingen',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: [
+					'reference',
+					'againstCaseId',
+					'status',
+					'plannedDecisionDate',
+					'legalDecisionDate',
+				],
+			},
+		],
+		pages: [
+			{
+				id: `gezin-${STAMP}`,
+				label: `Gezin ${STAMP}`,
+				home: true,
+				menu: false,
+				blocks: [
+					cards(BLOCKS.every, {}),
+					// `withdrawnAt` is not a field the reports project: half a declaration.
+					cards(BLOCKS.half, { fromField: 'withdrawnAt' }),
+					cards(BLOCKS.school, { schoolDaysOnly: true }),
+				],
+			},
+		],
 	})
 }
 
@@ -208,7 +238,9 @@ async function openOverview(page: Page, request: APIRequestContext): Promise<voi
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toBeVisible({ timeout: 30_000 })
+	await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -220,10 +252,13 @@ async function openOverview(page: Page, request: APIRequestContext): Promise<voi
  * @return The card.
  */
 function cardOf(page: Page, block: string, child: string): Locator {
-	return page.getByRole('region', { name: block }).getByRole('listitem').filter({ hasText: child })
+	return page
+		.getByRole('region', { name: block })
+		.getByRole('listitem')
+		.filter({ hasText: child })
 }
 
-test.describe('where a child\'s card stands today', () => {
+test.describe("where a child's card stands today", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.afterAll(async ({ request }) => {
@@ -232,18 +267,32 @@ test.describe('where a child\'s card stands today', () => {
 		}
 	})
 
-	test('reported sick today, an open report, another day, and half a declaration', async ({ page, request }) => {
+	test('reported sick today, an open report, another day, and half a declaration', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::reported-sick-today
 		// @e2e portal-contribution-contract::a-report-without-an-end-day-stays-open
 		// @e2e portal-contribution-contract::another-school-day
 		// @e2e portal-contribution-contract::a-half-declaration
 		await openOverview(page, request)
 
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.sam)).toContainText('Ziek gemeld', { timeout: 30_000 })
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.noor)).toContainText('Ziek gemeld')
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.vera)).toContainText('Op school')
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.vera)).not.toContainText('Ziek gemeld')
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toContainText('Op school')
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.sam)).toContainText(
+			'Ziek gemeld',
+			{ timeout: 30_000 },
+		)
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.noor)).toContainText(
+			'Ziek gemeld',
+		)
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.vera)).toContainText(
+			'Op school',
+		)
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.vera)).not.toContainText(
+			'Ziek gemeld',
+		)
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toContainText(
+			'Op school',
+		)
 
 		// Half a declaration: the block keeps no status, so no card has a chip.
 		const half = page.getByRole('region', { name: BLOCKS.half })
@@ -252,14 +301,22 @@ test.describe('where a child\'s card stands today', () => {
 		await expect(half.getByRole('list')).not.toContainText('Op school')
 	})
 
-	test('with schoolDaysOnly no card shows a chip on a Saturday', async ({ page, request }) => {
+	test('with schoolDaysOnly no card shows a chip on a Saturday', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::weekend
 		await page.clock.setFixedTime(SATURDAY)
 		await openOverview(page, request)
 
 		// Noor's open report covers Saturday: the block without the key says so.
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.noor)).toContainText('Ziek gemeld', { timeout: 30_000 })
-		await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toContainText('Op school')
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.noor)).toContainText(
+			'Ziek gemeld',
+			{ timeout: 30_000 },
+		)
+		await expect(cardOf(page, BLOCKS.every, CHILDREN.lisa)).toContainText(
+			'Op school',
+		)
 
 		// The school-days block says nothing on any card.
 		const school = page.getByRole('region', { name: BLOCKS.school })

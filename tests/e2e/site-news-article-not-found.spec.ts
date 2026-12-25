@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -59,9 +60,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -73,8 +81,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -107,8 +126,22 @@ test.beforeAll(async () => {
 			{ order: 2, name: 'Nieuws', link: '/nieuws' },
 		],
 	})
-	await seed(api, 'page', gridPage('/', 'Home', [placed('tekst', 'markdown', 0, { markdown: 'Welkom.' })]))
-	await seed(api, 'page', gridPage('/nieuws', 'Nieuws', [placed('artikel', 'nlNewsArticle', 0, { backLabel: 'Terug naar het nieuws' })]))
+	await seed(
+		api,
+		'page',
+		gridPage('/', 'Home', [
+			placed('tekst', 'markdown', 0, { markdown: 'Welkom.' }),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/nieuws', 'Nieuws', [
+			placed('artikel', 'nlNewsArticle', 0, {
+				backLabel: 'Terug naar het nieuws',
+			}),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -126,9 +159,13 @@ test.use({
 	locale: 'nl-NL',
 })
 
-test('an unknown article names no subject and the trail keeps the route\'s words', async ({ page }) => {
+test("an unknown article names no subject and the trail keeps the route's words", async ({
+	page,
+}) => {
 	// @e2e site-look::an-article-that-is-not-found
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(`/nieuws/${UNKNOWN}`)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(`/nieuws/${UNKNOWN}`)}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 	await expect(page.getByTestId('nl-news-article-missing')).toBeVisible()
 	const article = page.getByTestId('nl-news-article')
@@ -138,7 +175,12 @@ test('an unknown article names no subject and the trail keeps the route\'s words
 	// The menu's word for the section, the page's own title for the route
 	// on screen: no subject's title, and not the unknown id dressed up.
 	await expect
-		.poll(async () => (await crumbs.innerText()).split(/[\n›>]+/).map((word) => word.trim()).filter(Boolean))
+		.poll(async () =>
+			(await crumbs.innerText())
+				.split(/[\n›>]+/)
+				.map((word) => word.trim())
+				.filter(Boolean),
+		)
 		.toEqual(['Home', 'Nieuws', 'Nieuws'])
 	await expect(crumbs).not.toContainText(UNKNOWN)
 })

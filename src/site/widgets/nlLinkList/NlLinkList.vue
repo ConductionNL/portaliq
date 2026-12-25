@@ -20,9 +20,9 @@
 			safeDisplay === 'plain'
 				? null
 				: [
-					`nl-link-list nl-link-list--${safeDisplay}`,
-					{ 'nl-link-list--tile': isTile },
-				]
+						`nl-link-list nl-link-list--${safeDisplay}`,
+						{ 'nl-link-list--tile': isTile },
+					]
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
@@ -50,7 +50,7 @@
 					v-model="query"
 					class="utrecht-textbox nl-link-list__input"
 					type="search"
-					:placeholder="searchPlaceholder">
+					:placeholder="searchPlaceholder" />
 			</form>
 			<div
 				v-if="safeTopics.length > 0"
@@ -81,7 +81,9 @@
 				v-for="(group, groupIndex) in groupsShown"
 				:key="group.key"
 				class="nl-link-list__group"
-				:aria-labelledby="group.heading ? `${headingId}-g${groupIndex}` : undefined"
+				:aria-labelledby="
+					group.heading ? `${headingId}-g${groupIndex}` : undefined
+				"
 				data-testid="nl-link-list-group">
 				<h2
 					v-if="group.heading"
@@ -98,17 +100,23 @@
 							:href="link.href"
 							data-testid="nl-link-list-card"
 							@click="open($event, link)">
-							<strong class="nl-link-list__card-title">{{ link.label }}</strong>
+							<strong class="nl-link-list__card-title">{{
+								link.label
+							}}</strong>
 							<span
 								v-if="link.description"
-								class="nl-link-list__card-text">{{ link.description }}</span>
+								class="nl-link-list__card-text"
+								>{{ link.description }}</span
+							>
 							<span
 								v-if="link.facts.length > 0"
 								class="nl-link-list__card-facts"
 								data-testid="nl-link-list-card-facts">
 								<span
 									v-for="(fact, factIndex) in link.facts"
-									:key="factIndex">{{ fact }}</span>
+									:key="factIndex"
+									>{{ fact }}</span
+								>
 							</span>
 						</a>
 					</li>
@@ -116,50 +124,54 @@
 			</section>
 		</template>
 		<template v-else>
-		<ul
-			v-if="safeItems.length > 0"
-			class="nl-link-list__items"
-			data-testid="nl-link-list-items">
-			<li
-				v-for="(item, index) in safeItems"
-				:key="index"
-				class="nl-link-list__line">
-				{{ item.title }}
-			</li>
-		</ul>
-		<ul class="utrecht-link-list">
-			<li
-				v-for="(link, index) in safeLinks"
-				:key="index"
-				class="utrecht-link-list__item">
-				<a
-					class="utrecht-link utrecht-link-list__link"
-					:href="link.href"
-					@click="open($event, link)"
-					>{{ link.label
-					}}<svg
-						v-if="isTile"
-						class="nl-link-list__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
-				></a>
-				<span v-if="link.description" class="utrecht-link-list__description">
-					{{ link.description }}
-				</span>
-				<!-- The link's facts, such as a service's cost, time to fill in
+			<ul
+				v-if="safeItems.length > 0"
+				class="nl-link-list__items"
+				data-testid="nl-link-list-items">
+				<li
+					v-for="(item, index) in safeItems"
+					:key="index"
+					class="nl-link-list__line">
+					{{ item.title }}
+				</li>
+			</ul>
+			<ul class="utrecht-link-list">
+				<li
+					v-for="(link, index) in safeLinks"
+					:key="index"
+					class="utrecht-link-list__item">
+					<a
+						class="utrecht-link utrecht-link-list__link"
+						:href="link.href"
+						:aria-current="link.current ? 'page' : undefined"
+						@click="open($event, link)"
+						>{{ link.label
+						}}<svg
+							v-if="isTile"
+							class="nl-link-list__chevron"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
+					></a>
+					<span
+						v-if="link.description"
+						class="utrecht-link-list__description">
+						{{ link.description }}
+					</span>
+					<!-- The link's facts, such as a service's cost, time to fill in
 				     and how long the answer takes (board frankendesk/PtStart). -->
-				<ul
-					v-if="link.facts.length > 0"
-					class="nl-link-list__facts"
-					data-testid="nl-link-list-facts">
-					<li v-for="(fact, factIndex) in link.facts" :key="factIndex">
-						{{ fact }}
-					</li>
-				</ul>
-			</li>
-		</ul>
+					<ul
+						v-if="link.facts.length > 0"
+						class="nl-link-list__facts"
+						data-testid="nl-link-list-facts">
+						<li v-for="(fact, factIndex) in link.facts" :key="factIndex">
+							{{ fact }}
+						</li>
+					</ul>
+				</li>
+			</ul>
 		</template>
 	</component>
 </template>
@@ -169,12 +181,8 @@ import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
-import {
-	gridColumns,
-	groupsInView,
-	linkTopics,
-	topicList,
-} from './linkIndex.js'
+import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
+import { currentLinkIndex, linkLabel, linkListDisplay } from './sideMenu.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -194,12 +202,15 @@ export default {
 		/**
 		 * The links: `{label, href, description, facts}`. `facts` are short
 		 * lines under the description, such as a service's cost and duration.
+		 * `labels` holds the text per page language (`{en: 'Invoices'}`).
 		 */
 		links: { type: Array, default: () => [] },
 		/**
 		 * `plain`, `card` (a bordered card), `tinted` (a light ground of the
 		 * primary colour), `inverse` (a card on the primary colour, light text)
-		 * or `accent` (a thick line in the accent above).
+		 * `accent` (a thick line in the accent above), `grid` (an index of
+		 * cards) or `side` (a side menu in a card, boards conduction/PtTeam
+		 * and PtEnvironment; the link marked `current: true` is the page).
 		 */
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
@@ -264,16 +275,12 @@ export default {
 		},
 
 		/**
-		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
+		 * @return {string} `plain`, `card`, `tinted`, `inverse`, `accent`, `grid` or `side`.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {
-			return ['plain', 'card', 'tinted', 'inverse', 'accent', 'grid'].includes(
-				this.display,
-			)
-				? this.display
-				: 'plain'
+			return linkListDisplay(this.display)
 		},
 
 		/**
@@ -329,9 +336,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
 		 */
 		safeGroups() {
-			const groups = Array.isArray(this.groups) && this.groups.length > 0
-				? this.groups
-				: [{ heading: '', links: this.links }]
+			const groups =
+				Array.isArray(this.groups) && this.groups.length > 0
+					? this.groups
+					: [{ heading: '', links: this.links }]
 			return groups
 				.filter((group) => group && typeof group === 'object')
 				.map((group, index) => ({
@@ -390,17 +398,22 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		linksOf(links) {
-			return (Array.isArray(links) ? links : [])
-				.filter((link) => link && String(link.href || '').trim() !== '')
-				.map((link) => ({
+			const list = Array.isArray(links) ? links : []
+			const current = currentLinkIndex(list)
+			return list
+				.map((link, index) => ({ link, current: index === current }))
+				.filter(({ link }) => link && String(link.href || '').trim() !== '')
+				.map(({ link, current: isCurrent }) => ({
+					current: isCurrent,
 					authored: authoredLink(link.href),
-					label: String(link.label || link.href).trim(),
+					label: linkLabel(link, pageLocale()),
 					description: String(link.description || '').trim(),
 					facts: linkFacts(link.facts),
 					topics: linkTopics(link.topics),
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
+					current: link.current,
 					href: link.authored.href,
 					route: link.authored.route,
 					label: link.label,
@@ -546,6 +559,97 @@ export default {
 
 .nl-link-list__facts li::before {
 	content: none;
+}
+
+/* A side menu (boards conduction/PtTeam and PtEnvironment, "Instellingen"):
+   a card of full-width rows, the current page on a tinted ground with a bar
+   in the primary colour at its start. No list markers. */
+.nl-link-list--side {
+	padding: 0.5rem;
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
+		);
+	border-radius: var(
+		--nldesign-website-border-radius-large,
+		var(--utrecht-border-radius-md, 0.625rem)
+	);
+	--utrecht-link-list-marker-color: transparent;
+}
+
+.nl-link-list--side .utrecht-link-list {
+	display: grid;
+	gap: 0.125rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list--side .utrecht-link-list__item {
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list--side .utrecht-link-list__item::before {
+	content: none;
+}
+
+.nl-link-list--side .utrecht-link-list__link {
+	display: flex;
+	align-items: center;
+	min-block-size: 2.5rem;
+	padding: 0 0.75rem;
+	border-radius: 0.375rem;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.nl-link-list--side .utrecht-link-list__link:hover {
+	background: var(--nldesign-color-primary-light, transparent);
+}
+
+.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+	border-radius: 0 0.375rem 0.375rem 0;
+	background: var(--nldesign-color-primary-light, transparent);
+	box-shadow: inset 3px 0 0 var(--nldesign-color-primary, currentcolor);
+	font-weight: 700;
+}
+
+/* On a phone the side menu is a row of tabs that scrolls sideways (boards
+   conduction/PtTeamPhone, PtDocumentsPhone and PtAccountPhone): one line,
+   no wrapping, and the bar of the current page moves under it. 48rem is
+   where the widget grid puts the menu above the content. */
+@media (max-width: 48rem) {
+	.nl-link-list--side {
+		padding: 0.375rem;
+	}
+
+	.nl-link-list--side .utrecht-link-list {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__item {
+		flex: none;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link {
+		min-block-size: 2.25rem;
+		font-size: 0.875rem;
+		white-space: nowrap;
+	}
+
+	.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+		border-radius: 0.375rem;
+		box-shadow: inset 0 -3px 0 var(--nldesign-color-primary, currentcolor);
+	}
 }
 
 .nl-link-list--inverse .utrecht-link-list__description {

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -260,6 +260,7 @@ test.describe('mail-templates-admin-screen', () => {
 		).toHaveCount(0)
 	})
 
+	// @e2e portal-mail-templates::resending-a-failed-mail
 	test('Resending a failed mail queues a new row linked to the failed one', async ({
 		page,
 	}) => {

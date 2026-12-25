@@ -121,7 +121,16 @@ export function fieldInput(action, field, options) {
 	if (Array.isArray(options) || providers[field]) {
 		return 'select'
 	}
-	const config = fieldConfig(action, field)
+	return textInputOf(fieldConfig(action, field))
+}
+
+/**
+ * The input of a field that is no file and has no options.
+ *
+ * @param {{size?: string, input?: string}} config The field config.
+ * @return {string} 'textarea' for a large field, else the hinted input or 'text'.
+ */
+function textInputOf(config) {
 	if (config.size === 'large' || config.size === 'full') {
 		return 'textarea'
 	}
@@ -146,6 +155,107 @@ export function staticOptions(action) {
 		}
 	}
 	return out
+}
+
+/**
+ * The options the server filled in from a collection the subject reads
+ * (`fieldConfigs.<field>.optionsFrom`): `options` as they are, or for a field
+ * that `dependsOn` another, the options of the row that field holds (none
+ * until one is chosen). An extra option reads in the page language.
+ *
+ * @param {object} action The action.
+ * @param {{values?: Record<string, unknown>, language?: string}} answers The current answers and the page language, such as 'nl' or 'en'.
+ * @return {Record<string, Array<{value: string, label: string}>>} Options per field.
+ *
+ * @spec openspec/changes/action-field-options-from-collection/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-take-its-options-from-a-collection-the-subject-reads
+ */
+export function servedOptions(action, answers) {
+	const configs = (action && action.fieldConfigs) || {}
+	const out = {}
+	for (const field of formFields(action)) {
+		const list = servedField(configs[field], answers || {})
+		if (list !== null) {
+			out[field] = list
+		}
+	}
+	return out
+}
+
+/**
+ * One field's served options in the page language, or null when it has none.
+ *
+ * @param {object|undefined} config The field config.
+ * @param {{values?: Record<string, unknown>, language?: string}} answers The current answers and the page language.
+ * @return {Array<{value: string, label: string}>|null} The options.
+ */
+function servedField(config, answers) {
+	if (!config || !config.optionsFrom) {
+		return null
+	}
+	const list = servedList(config, answers.values || {})
+	if (list === null) {
+		return null
+	}
+	const declared = { optionsFrom: config.optionsFrom, language: answers.language }
+	return list.map((option) => inLanguage(option, declared))
+}
+
+/**
+ * A served field's options for the current answers, or null when it has none.
+ *
+ * @param {object} config The field config.
+ * @param {Record<string, unknown>} values The current answers.
+ * @return {Array<{value: string, label: string}>|null} The options.
+ */
+function servedList(config, values) {
+	if (Array.isArray(config.options)) {
+		return config.options
+	}
+	if (config.optionsByRow && typeof config.optionsByRow === 'object') {
+		return chosenRowOptions(config, values)
+	}
+	return null
+}
+
+/**
+ * The options of the row the `dependsOn` field holds; none until one is chosen.
+ *
+ * @param {object} config The field config with `optionsByRow`.
+ * @param {Record<string, unknown>} values The current answers.
+ * @return {Array<{value: string, label: string}>} The options.
+ */
+function chosenRowOptions(config, values) {
+	const chosen = String(values[config.optionsFrom.dependsOn] ?? '')
+	const options = config.optionsByRow[chosen]
+	return Array.isArray(options) ? options : []
+}
+
+/**
+ * An option with the label of its extra in the page language, when it is one.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {{optionsFrom: object, language?: string}} declared The field's declaration and the page language.
+ * @return {{value: string, label: string}} The option.
+ */
+function inLanguage(option, declared) {
+	const label = extraLabel(option, declared)
+	return label !== '' ? { ...option, label } : option
+}
+
+/**
+ * The page-language label of the extra an option is, or '' when it is none.
+ *
+ * @param {{value: string, label: string}} option The option.
+ * @param {{optionsFrom: object, language?: string}} declared The field's declaration and the page language.
+ * @return {string} The label.
+ */
+function extraLabel(option, declared) {
+	const extras = Array.isArray(declared.optionsFrom.extra)
+		? declared.optionsFrom.extra
+		: []
+	const extra = extras.find((entry) => entry && entry.value === option.value)
+	const label = ((extra && extra.labels) || {})[declared.language]
+	return typeof label === 'string' ? label : ''
 }
 
 /**
@@ -180,17 +290,21 @@ export function withSingleOptions(action, values, options) {
 	const out = { ...(values || {}) }
 	for (const field of formFields(action)) {
 		const only = singleOption(action, { field, options })
-		const current = out[field]
-		if (
-			(current === undefined || current === null || String(current) === '')
-			&& only !== undefined
-			&& only !== null
-			&& String(only) !== ''
-		) {
+		if (isUnset(out[field]) && !isUnset(only)) {
 			out[field] = String(only)
 		}
 	}
 	return out
+}
+
+/**
+ * Whether a value is missing: undefined, null or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it is.
+ */
+function isUnset(value) {
+	return value === undefined || value === null || String(value) === ''
 }
 
 /**
@@ -359,15 +473,9 @@ export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
 	const body = {}
 	for (const field of formFields(action)) {
-		if (files.includes(field)) {
-			continue
-		}
-		const input = fieldInput(action, field, options[field])
-		const value = sentAnswer(
-			valueTypeOf(action, field),
-			input,
-			sentValue(input, (values || {})[field]),
-		)
+		const value = files.includes(field)
+			? undefined
+			: sentField(field, { action, values, options })
 		if (value !== undefined) {
 			body[field] = value
 		}
@@ -377,26 +485,51 @@ export function formBody(action, values, options = {}) {
 }
 
 /**
+ * One field's value as the body carries it, or undefined when it is left out.
+ *
+ * @param {string} field The field.
+ * @param {{action: object, values: Record<string, string>|null, options: Record<string, Array>}} ask The action, the typed values and the resolved options.
+ * @return {string|number|boolean|Array<string>|undefined} The value.
+ */
+function sentField(field, { action, values, options }) {
+	const input = fieldInput(action, field, options[field])
+	return sentAnswer(
+		{ type: valueTypeOf(action, field), input },
+		sentValue(input, (values || {})[field]),
+	)
+}
+
+/**
  * One answer as the body carries it, or undefined when it is left out: text
  * as typed, a list as a list of one, any other type typed; an unanswered
  * date, choice, list, number or yes/no is left out.
  *
- * @param {string} type The value type.
- * @param {string} input The input kind.
+ * @param {{type: string, input: string}} kind The value type and the input kind.
  * @param {string} text The answer as typed.
  * @return {string|number|boolean|Array<string>|undefined} The value.
  *
  * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
-function sentAnswer(type, input, text) {
-	const empty = text.trim() === ''
-	if (empty && (UNANSWERED_LEFT_OUT.includes(input) || type !== 'string')) {
+function sentAnswer(kind, text) {
+	const { type, input } = kind
+	if (text.trim() === '' && isLeftOutWhenEmpty(type, input)) {
 		return undefined
 	}
 	if (type === 'array') {
 		return [text]
 	}
 	return type === 'string' ? text : typedValue(type, text)
+}
+
+/**
+ * Whether an unanswered field of a type and input is left out of the body.
+ *
+ * @param {string} type The value type.
+ * @param {string} input The input kind.
+ * @return {boolean} True when it is.
+ */
+function isLeftOutWhenEmpty(type, input) {
+	return UNANSWERED_LEFT_OUT.includes(input) || type !== 'string'
 }
 
 /**
@@ -414,6 +547,28 @@ export function isEndpointAction(action) {
 		&& typeof action.endpoint === 'string'
 		&& action.endpoint !== ''
 	)
+}
+
+/**
+ * The field of an action that carries the open record on a record page: a
+ * create action's `recordField`, an endpoint action's `rowField`; '' for any
+ * other action or one that names none.
+ *
+ * @param {object|null|undefined} action The resolved action.
+ * @return {string} The field name, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-form-may-send-to-an-endpoint-action
+ */
+export function recordFieldOf(action) {
+	if (!action) {
+		return ''
+	}
+	const field =
+		action.type === 'create'
+			? action.recordField
+			: isEndpointAction(action)
+				? action.rowField
+				: ''
+	return typeof field === 'string' ? field : ''
 }
 
 /**
@@ -464,19 +619,46 @@ function fieldError(field, { action, values, files, translate, fileNames }) {
 	const config = fieldConfig(action, field)
 	const label = fieldLabel(action, field)
 	const own = ownRequiredMessage(config)
+	const required = config.required === true
 	if (fileNames.includes(field)) {
-		const missing = config.required === true && (files[field] || []).length === 0
-		return missing
-			? own || translate('Please choose a file for {field}.', { field: label })
-			: null
+		return fileError(
+			{ required, own, label, translate },
+			(files[field] || []).length,
+		)
 	}
 	const value = values[field]
 	if (isBlank(value)) {
-		return config.required === true
-			? own || translate('{field} is required.', { field: label })
-			: null
+		return requiredError({ required, own, label }, translate)
 	}
-	return answerError(action, field, value, translate, label)
+	return answerError(value, { action, field, translate, label })
+}
+
+/**
+ * The error of a file field: a required one with no file picked.
+ *
+ * @param {{required: boolean, own: string, label: string, translate: (key: string, vars?: object) => string}} field Whether it is required, the app's own words, its label and the translator.
+ * @param {number} picked How many files are picked.
+ * @return {string|null} The message, or null.
+ */
+function fileError({ required, own, label, translate }, picked) {
+	if (!required || picked > 0) {
+		return null
+	}
+	return own || translate('Please choose a file for {field}.', { field: label })
+}
+
+/**
+ * The error of an empty field: a required one.
+ *
+ * @param {{required: boolean, own: string, label: string}} field Whether it is required, the app's own words and its label.
+ * @param {(key: string, vars?: object) => string} translate The translator.
+ * @return {string|null} The message, or null.
+ */
+function requiredError({ required, own, label }, translate) {
+	if (!required) {
+		return null
+	}
+	return own || translate('{field} is required.', { field: label })
 }
 
 /**
@@ -505,14 +687,12 @@ function isBlank(value) {
 /**
  * The error of an answer that was given: not a real date, or not its type.
  *
- * @param {object} action The action.
- * @param {string} field The field.
  * @param {unknown} value The answer.
- * @param {(key: string, vars?: object) => string} translate The translator.
- * @param {string} label The field's label.
+ * @param {{action: object, field: string, translate: (key: string, vars?: object) => string, label: string}} of The action, the field, the translator and the field's label.
  * @return {string|null} The message, or null.
  */
-function answerError(action, field, value, translate, label) {
+function answerError(value, of) {
+	const { action, field, translate, label } = of
 	if (fieldInput(action, field) === 'date' && dateProblem(value)) {
 		return translate('{field}: enter a real date, for example 1 3 2026.', {
 			field: label,
@@ -750,16 +930,33 @@ export function proposalStateKey(state) {
  */
 export function endpointFileSlot(action) {
 	const files = action && action.files
-	if (
-		!action
-		|| action.type !== 'endpoint-forward'
-		|| !files
-		|| typeof files.field !== 'string'
-		|| files.field === ''
-	) {
+	if (action?.type !== 'endpoint-forward' || !hasFileField(files)) {
 		return null
 	}
 	return files
+}
+
+/**
+ * Whether a `files` declaration names its field.
+ *
+ * @param {object|undefined} files The declaration.
+ * @return {boolean} True when `field` is a non-empty string.
+ */
+function hasFileField(files) {
+	return Boolean(files) && typeof files.field === 'string' && files.field !== ''
+}
+
+/**
+ * Whether a picked file is larger than the slot's limit.
+ *
+ * @param {File|null} file The file.
+ * @param {{maxBytes: number}} slot The slot.
+ * @return {boolean} True when it is.
+ */
+function isTooLarge(file, slot) {
+	return (
+		Number.isInteger(slot.maxBytes) && Boolean(file) && file.size > slot.maxBytes
+	)
 }
 
 /**
@@ -777,10 +974,7 @@ export function fileSlotRefusal(slot, files) {
 	if (Number.isInteger(slot.max) && picked.length > slot.max) {
 		return { key: 'Add up to {max} files.', vars: { max: slot.max } }
 	}
-	const large = picked.filter(
-		(file) =>
-			Number.isInteger(slot.maxBytes) && file && file.size > slot.maxBytes,
-	)
+	const large = picked.filter((file) => isTooLarge(file, slot))
 	if (large.length > 0) {
 		return {
 			key: 'These files are too large: {files}',

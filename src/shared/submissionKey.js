@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -30,15 +30,27 @@ export function newSubmissionKey(cryptoImpl = globalThis.crypto) {
 	if (cryptoImpl && typeof cryptoImpl.randomUUID === 'function') {
 		return cryptoImpl.randomUUID()
 	}
+	return Array.from(randomBytes(cryptoImpl), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	).join('')
+}
+
+/**
+ * Sixteen random bytes: from Web Crypto where it can, else from Math.random.
+ *
+ * @param {Crypto|undefined} cryptoImpl The Web Crypto object.
+ * @return {Uint8Array} The bytes.
+ */
+function randomBytes(cryptoImpl) {
 	const bytes = new Uint8Array(16)
 	if (cryptoImpl && typeof cryptoImpl.getRandomValues === 'function') {
 		cryptoImpl.getRandomValues(bytes)
-	} else {
-		for (let i = 0; i < bytes.length; i++) {
-			bytes[i] = Math.floor(Math.random() * 256)
-		}
+		return bytes
 	}
-	return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+	for (let i = 0; i < bytes.length; i++) {
+		bytes[i] = Math.floor(Math.random() * 256)
+	}
+	return bytes
 }
 
 /**

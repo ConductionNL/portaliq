@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -161,16 +161,77 @@ export function inputValue(value) {
 export function changedFields(fields, values) {
 	const changes = []
 	for (const field of Array.isArray(fields) ? fields : []) {
-		const property = String(field?.property || '')
-		if (property === '' || !Object.hasOwn(values || {}, property)) {
-			continue
-		}
-		const proposed = String(values[property] ?? '')
-		if (proposed !== inputValue(field.value)) {
-			changes.push({ property, proposedValue: proposed })
+		const change = changeOf(field, values)
+		if (change !== null) {
+			changes.push(change)
 		}
 	}
 	return changes
+}
+
+/**
+ * @param {object} field A proposable property with its value now.
+ * @param {object|undefined} values The inputs, by property.
+ * @return {{property: string, proposedValue: string}|null} The change, null when the input is absent or equal to the value now.
+ */
+function changeOf(field, values) {
+	const property = String(field?.property || '')
+	const proposed = String((values || {})[property] ?? '')
+	return isChange(field, { property, proposed, values })
+		? { property, proposedValue: proposed }
+		: null
+}
+
+/**
+ * @param {object} field A proposable property with its value now.
+ * @param {{property: string, proposed: string, values: object|undefined}} input The input.
+ * @return {boolean} Whether the input names the property and differs from its value now.
+ */
+function isChange(field, { property, proposed, values }) {
+	return (
+		property !== ''
+		&& Object.hasOwn(values || {}, property)
+		&& proposed !== inputValue(field.value)
+	)
+}
+
+/**
+ * @param {object} error The rejected request.
+ * @param {object} data Its answer's body.
+ * @return {boolean} Whether the record drifted since the proposal.
+ */
+function isDrift(error, data) {
+	return statusOf(error) === 409 && data.error === 'drifted'
+}
+
+/**
+ * @param {object|undefined} response A proposals answer.
+ * @return {Array} Its proposals, none when it has no list.
+ */
+function proposalsOf(response) {
+	return Array.isArray(response?.data?.proposals) ? response.data.proposals : []
+}
+
+/**
+ * @param {object} data The context answer's body.
+ * @return {{view: string, fields: Array}} The view and the proposable fields.
+ */
+function contextView(data) {
+	const fields = Array.isArray(data.proposable)
+		? data.proposable.filter(isProposableField)
+		: []
+	return { view: data.mayReview === true ? 'review' : 'propose', fields }
+}
+
+/**
+ * @param {object} error The rejected request.
+ * @return {{outcome: string, error: string}} The refusal with the server's error.
+ */
+function refusal(error) {
+	return {
+		outcome: 'refused',
+		error: String(error?.response?.data?.error || ''),
+	}
 }
 
 /**
@@ -182,7 +243,7 @@ export function changedFields(fields, values) {
  */
 function refusedDecision(error) {
 	const data = error?.response?.data || {}
-	if (statusOf(error) === 409 && data.error === 'drifted') {
+	if (isDrift(error, data)) {
 		return {
 			outcome: 'drifted',
 			drift: Array.isArray(data.drift) ? data.drift : [],
@@ -228,16 +289,14 @@ export function createProposalQueue({ get, post, url }) {
 		 * @return {Promise<{state: string, proposals: Array}>}
 		 */
 		async load({ register, schema, objectId }) {
-			if (!register || !schema || !objectId) {
+			if (![register, schema, objectId].every(Boolean)) {
 				return { state: 'empty', proposals: [] }
 			}
 			try {
 				const response = await get(url('/api/proposals', {}), {
 					params: { register, schema, id: objectId },
 				})
-				const proposals = Array.isArray(response?.data?.proposals)
-					? response.data.proposals
-					: []
+				const proposals = proposalsOf(response)
 				return { state: proposals.length > 0 ? 'ready' : 'empty', proposals }
 			} catch (error) {
 				return {
@@ -309,25 +368,17 @@ export function createProposalQueue({ get, post, url }) {
 		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async loadContext({ register, schema, objectId }) {
-			if (!register || !schema || !objectId) {
+			if (![register, schema, objectId].every(Boolean)) {
 				return { view: 'hidden', fields: [] }
 			}
 			try {
 				const response = await get(url('/api/proposals/context', {}), {
 					params: { register, schema, id: objectId },
 				})
-				const data = response?.data || {}
-				const fields = Array.isArray(data.proposable)
-					? data.proposable.filter(isProposableField)
-					: []
-				return {
-					view: data.mayReview === true ? 'review' : 'propose',
-					fields,
-				}
+				return contextView(response?.data || {})
 			} catch (error) {
-				const status = statusOf(error)
 				return {
-					view: status === 403 || status === 401 ? 'hidden' : 'error',
+					view: [401, 403].includes(statusOf(error)) ? 'hidden' : 'error',
 					fields: [],
 				}
 			}
@@ -348,10 +399,7 @@ export function createProposalQueue({ get, post, url }) {
 				const response = await get(url('/api/proposals/mine', {}), {
 					params: { register, schema, id: objectId },
 				})
-				const proposals = Array.isArray(response?.data?.proposals)
-					? response.data.proposals
-					: []
-				return { state: 'ready', proposals }
+				return { state: 'ready', proposals: proposalsOf(response) }
 			} catch {
 				return { state: 'error', proposals: [] }
 			}
@@ -389,10 +437,7 @@ export function createProposalQueue({ get, post, url }) {
 					proposal: response?.data?.proposal || null,
 				}
 			} catch (error) {
-				return {
-					outcome: 'refused',
-					error: String(error?.response?.data?.error || ''),
-				}
+				return refusal(error)
 			}
 		},
 

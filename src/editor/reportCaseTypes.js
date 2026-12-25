@@ -1,10 +1,37 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The page editor's case type picker for a report block (REQ-RWA-008). Free
  * of Vue so the node tests drive it directly.
  */
+
+/**
+ * A list, or an empty one for anything else.
+ *
+ * @param {unknown} value The value.
+ * @return {Array<object>} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * One case type as the editor offers it.
+ *
+ * @param {object} entry The contributed entry.
+ * @param {{app: string, id: string}} owner The contributing app and the case type id.
+ * @return {object} The case type.
+ */
+function caseTypeOf(entry, { app, id }) {
+	return {
+		app,
+		id,
+		label: text(entry?.label) || id,
+		register: text(entry?.register),
+		schema: text(entry?.schema),
+	}
+}
 
 /**
  * The report case types an author can place a report block on, from the
@@ -20,27 +47,15 @@ export function reportCaseTypesFrom(answer) {
 	// An app contributes once per audience it serves, so the same case type
 	// can arrive more than once; it is offered once.
 	const seen = new Set()
-	const contributions = Array.isArray(answer?.contributions)
-		? answer.contributions
-		: []
-	for (const contribution of contributions) {
-		const entries = Array.isArray(contribution?.reportCaseTypes)
-			? contribution.reportCaseTypes
-			: []
-		for (const entry of entries) {
+	for (const contribution of listOf(answer?.contributions)) {
+		const app = text(contribution?.app)
+		for (const entry of listOf(contribution?.reportCaseTypes)) {
 			const id = text(entry?.id)
-			const app = text(contribution?.app)
 			if (id === '' || seen.has(`${app}/${id}`)) {
 				continue
 			}
 			seen.add(`${app}/${id}`)
-			caseTypes.push({
-				app,
-				id,
-				label: text(entry?.label) || id,
-				register: text(entry?.register),
-				schema: text(entry?.schema),
-			})
+			caseTypes.push(caseTypeOf(entry, { app, id }))
 		}
 	}
 

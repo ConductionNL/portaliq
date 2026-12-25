@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -482,6 +482,7 @@ test.describe('embedded-intake-form', () => {
 		expect(csp).not.toContain(ALLOWED_ORIGIN)
 	})
 
+	// @e2e embedded-intake-form::a-visitor-submits-without-an-account
 	test('a visitor submits without an account and gets a reference and a follow link', async ({
 		request,
 	}) => {
@@ -514,6 +515,7 @@ test.describe('embedded-intake-form', () => {
 		expect(fromElsewhere.status()).toBe(403)
 	})
 
+	// @e2e embedded-intake-form::a-signed-in-visitor-is-anonymous-in-the-frame
 	test('a visitor signed in to the portal elsewhere is anonymous inside the frame', async ({
 		request,
 	}) => {

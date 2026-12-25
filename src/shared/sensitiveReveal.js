@@ -16,20 +16,43 @@
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
  */
 export function revealedFields(body) {
-	if (!body || typeof body !== 'object') {
-		return []
-	}
-	const pairs = Array.isArray(body.fields)
-		? body.fields.map((field) => [field?.label, field?.value])
-		: Object.entries(isPlainObject(body.values) ? body.values : {})
 	const out = []
-	for (const [label, value] of pairs) {
+	for (const [label, value] of revealPairs(body)) {
 		const text = typeof value === 'number' ? String(value) : value
-		if (typeof label === 'string' && label.trim() !== '' && typeof text === 'string' && text !== '') {
+		if (isRevealPair(label, text)) {
 			out.push({ label: label.trim(), value: text })
 		}
 	}
 	return out.slice(0, 20)
+}
+
+/**
+ * The label and value pairs of a sensitive answer.
+ *
+ * @param {object} body The relayed answer.
+ * @return {Array<Array<unknown>>} The pairs.
+ */
+function revealPairs(body) {
+	if (!body || typeof body !== 'object') {
+		return []
+	}
+	return Array.isArray(body.fields)
+		? body.fields.map((field) => [field?.label, field?.value])
+		: Object.entries(isPlainObject(body.values) ? body.values : {})
+}
+
+/**
+ * @param {unknown} label The label.
+ * @param {unknown} text The value as text.
+ * @return {boolean} Whether both are non-empty text.
+ */
+function isRevealPair(label, text) {
+	return (
+		typeof label === 'string'
+		&& label.trim() !== ''
+		&& typeof text === 'string'
+		&& text !== ''
+	)
 }
 
 /**
@@ -48,7 +71,9 @@ function isPlainObject(value) {
  */
 export function revealSeconds(action) {
 	const seconds = Number(action?.hideAfterSeconds)
-	return Number.isInteger(seconds) && seconds >= 10 && seconds <= 600 ? seconds : 60
+	return Number.isInteger(seconds) && seconds >= 10 && seconds <= 600
+		? seconds
+		: 60
 }
 
 /**

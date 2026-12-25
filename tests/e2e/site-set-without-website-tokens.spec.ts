@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -31,7 +32,11 @@ const OR_OBJECTS = '/index.php/apps/openregister/api/objects/portaliq'
 const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
 const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
-const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+const HEADERS = {
+	Authorization: `Basic ${ADMIN}`,
+	'OCS-APIRequest': 'true',
+	Accept: 'application/json',
+}
 
 const STAMP = Date.now()
 const PORTAL = `e2e-maten-${STAMP}`
@@ -55,9 +60,19 @@ test.describe.configure({ mode: 'serial' })
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
-	expect(res.ok(), `creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
+	expect(
+		res.ok(),
+		`creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -72,7 +87,13 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
  * @param text its text
  * @return the placement
  */
-function text(id: string, x: number, y: number, width: number, text: string): Record<string, unknown> {
+function text(
+	id: string,
+	x: number,
+	y: number,
+	width: number,
+	text: string,
+): Record<string, unknown> {
 	return {
 		id,
 		widgetKey: 'nlParagraph',
@@ -89,10 +110,12 @@ function text(id: string, x: number, y: number, width: number, text: string): Re
  *
  * @param locator the element
  */
-async function box(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+async function box(
+	locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
 	const found = await locator.boundingBox()
 	expect(found, 'the element is laid out').not.toBeNull()
-	return found as { x: number, y: number, width: number, height: number }
+	return found as { x: number; y: number; width: number; height: number }
 }
 
 /**
@@ -154,8 +177,16 @@ test.beforeAll(async ({ request }) => {
 					columns: 3,
 					look: 'tiles',
 					items: [
-						{ label: 'Iets aanvragen', href: '/', text: 'Een aanvraag in een paar stappen.' },
-						{ label: 'Iets melden', href: '/', text: 'Een melding over de buurt.' },
+						{
+							label: 'Iets aanvragen',
+							href: '/',
+							text: 'Een aanvraag in een paar stappen.',
+						},
+						{
+							label: 'Iets melden',
+							href: '/',
+							text: 'Een melding over de buurt.',
+						},
 					],
 				},
 			},
@@ -166,11 +197,17 @@ test.beforeAll(async ({ request }) => {
 				gridY: 12,
 				gridWidth: 8,
 				gridHeight: 1,
-				props: { display: 'checks', items: ['Eerste vinkje', 'Tweede vinkje'] },
+				props: {
+					display: 'checks',
+					items: ['Eerste vinkje', 'Tweede vinkje'],
+				},
 			},
 		],
 	}
-	for (const [slug, designed] of [[PORTAL, true], [PLAIN, false]] as const) {
+	for (const [slug, designed] of [
+		[PORTAL, true],
+		[PLAIN, false],
+	] as const) {
 		await seed(request, 'portal', {
 			title: `Maten ${STAMP}`,
 			slug,
@@ -182,7 +219,14 @@ test.beforeAll(async ({ request }) => {
 			// A label for the own area gives the site its designed header.
 			...(designed ? { accountLabel: 'Mijn omgeving' } : {}),
 		})
-		await seed(request, 'page', { title: 'Welkom', route: '/', portal: slug, status: 'published', locale: 'nl', body })
+		await seed(request, 'page', {
+			title: 'Welkom',
+			route: '/',
+			portal: slug,
+			status: 'published',
+			locale: 'nl',
+			body,
+		})
 	}
 })
 
@@ -192,17 +236,22 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
-test('without the band and grid tokens a band keeps 40px above and under its rows and cells keep 8px between them', async ({ page }) => {
+test('without the band and grid tokens a band keeps 40px above and under its rows and cells keep 8px between them', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-set-without-the-band-and-grid-tokens
 	await page.goto(`${SITE}?portal=${PLAIN}`)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 	await expect(page.locator('.pq-site__header--designed')).toHaveCount(0)
 
-	expect(await tokens(page, [
-		'--nldesign-website-band-padding-block-start',
-		'--nldesign-website-band-padding-block-end',
-		'--nldesign-website-grid-gap',
-	]), 'the set names none of the tokens').toEqual(['', '', ''])
+	expect(
+		await tokens(page, [
+			'--nldesign-website-band-padding-block-start',
+			'--nldesign-website-band-padding-block-end',
+			'--nldesign-website-grid-gap',
+		]),
+		'the set names none of the tokens',
+	).toEqual(['', '', ''])
 
 	const band = page.locator('[data-row-band="primary-light"]')
 	await expect(band).toHaveCount(1)
@@ -232,21 +281,29 @@ test('without the band and grid tokens a band keeps 40px above and under its row
 	expect(Math.round(second.x - (first.x + first.width))).toBe(8)
 })
 
-test('without the sign-in button weight the outline card\'s button is set in 600', async ({ page }) => {
+test("without the sign-in button weight the outline card's button is set in 600", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-set-without-the-sign-in-button-weight
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	await expect(page.locator('.pq-site__header--designed')).toHaveCount(1)
 
-	expect(await tokens(page, ['--nldesign-website-signin-button-font-weight'])).toEqual([''])
+	expect(
+		await tokens(page, ['--nldesign-website-signin-button-font-weight']),
+	).toEqual([''])
 
 	const card = page.locator('.nl-signin-card--outline')
 	await expect(card).toHaveCount(1)
 	const button = card.locator('.utrecht-button.nl-signin-card__button')
 	await expect(button).toHaveText('Inloggen')
-	expect(await button.evaluate((element) => getComputedStyle(element).fontWeight)).toBe('600')
+	expect(
+		await button.evaluate((element) => getComputedStyle(element).fontWeight),
+	).toBe('600')
 })
 
-test('a set without the full-bleed option keeps the band on the page column, its ground reaching the edge by its shadow', async ({ page }) => {
+test('a set without the full-bleed option keeps the band on the page column, its ground reaching the edge by its shadow', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::another-set
 	await page.goto(`${SITE}?portal=${PLAIN}`)
 	await expect(page.getByTestId('site-header')).toBeVisible()
@@ -257,12 +314,18 @@ test('a set without the full-bleed option keeps the band on the page column, its
 	await expect(band).toHaveCount(1)
 	const width = await page.evaluate(() => document.documentElement.clientWidth)
 	const column = await box(band)
-	expect(column.width, 'the band is the page column, not the page').toBeLessThan(width - 40)
+	expect(column.width, 'the band is the page column, not the page').toBeLessThan(
+		width - 40,
+	)
 	expect(column.x).toBeGreaterThan(20)
 
 	const paint = await band.evaluate((element) => {
 		const style = getComputedStyle(element)
-		return { ground: style.backgroundColor, shadow: style.boxShadow, clip: style.clipPath }
+		return {
+			ground: style.backgroundColor,
+			shadow: style.boxShadow,
+			clip: style.clipPath,
+		}
 	})
 	expect(paint.ground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
 	// The shadow is a spread in the band's own ground, clipped to its height.
@@ -271,24 +334,34 @@ test('a set without the full-bleed option keeps the band on the page column, its
 	expect(paint.clip).toMatch(/^inset\(0(px)? -/)
 
 	// What the shadow paints at the viewport's left edge, beside the band.
-	const edge = await page.evaluate(({ y }) => {
-		const probe = document.elementFromPoint(2, y)
-		return probe ? getComputedStyle(probe).backgroundColor : ''
-	}, { y: column.y + column.height / 2 })
-	expect(edge, 'no element of its own paints the edge').toMatch(/^(rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\))$/)
+	const edge = await page.evaluate(
+		({ y }) => {
+			const probe = document.elementFromPoint(2, y)
+			return probe ? getComputedStyle(probe).backgroundColor : ''
+		},
+		{ y: column.y + column.height / 2 },
+	)
+	expect(edge, 'no element of its own paints the edge').toMatch(
+		/^(rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\))$/,
+	)
 })
 
-test('without the start page tokens the headings, the list of checks and the sign-in button look as before', async ({ page }) => {
+test('without the start page tokens the headings, the list of checks and the sign-in button look as before', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-set-without-the-start-page-tokens
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	await expect(page.locator('.pq-site__header--designed')).toHaveCount(1)
 
-	expect(await tokens(page, [
-		'--nldesign-website-heading-1-font-size',
-		'--nldesign-website-heading-2-font-size',
-		'--nldesign-website-color-text',
-		'--nldesign-website-signin-button-color',
-	]), 'the set names none of the tokens').toEqual(['', '', '', ''])
+	expect(
+		await tokens(page, [
+			'--nldesign-website-heading-1-font-size',
+			'--nldesign-website-heading-2-font-size',
+			'--nldesign-website-color-text',
+			'--nldesign-website-signin-button-color',
+		]),
+		'the set names none of the tokens',
+	).toEqual(['', '', '', ''])
 
 	/** What the set's own (Utrecht) tokens resolve to inside the site. */
 	const before = await page.evaluate(() => {
@@ -299,21 +372,35 @@ test('without the start page tokens the headings, the list of checks and the sig
 		probe.style.borderStyle = 'solid'
 		document.querySelector('.pq-site')?.appendChild(probe)
 		const style = getComputedStyle(probe)
-		const values = { heading: style.fontSize, ground: style.color, edge: style.borderTopColor }
+		const values = {
+			heading: style.fontSize,
+			ground: style.color,
+			edge: style.borderTopColor,
+		}
 		probe.remove()
 		return values
 	})
 
 	// The level-1 heading keeps the Utrecht heading size.
-	const heading = page.locator('[data-testid="nl-heading"].utrecht-heading-1', { hasText: 'Welkom op de maten' })
+	const heading = page.locator('[data-testid="nl-heading"].utrecht-heading-1', {
+		hasText: 'Welkom op de maten',
+	})
 	await expect(heading).toHaveCount(1)
-	expect(await heading.evaluate((element) => getComputedStyle(element).fontSize)).toBe(before.heading)
+	expect(
+		await heading.evaluate((element) => getComputedStyle(element).fontSize),
+	).toBe(before.heading)
 
 	// The tiles heading keeps 26px.
 	const tiles = page.locator('.nl-quick-tasks--tiles')
 	await expect(tiles).toHaveCount(1)
-	await expect(tiles.locator('.nl-quick-tasks__heading')).toHaveText('Direct regelen')
-	expect(await tiles.locator('.nl-quick-tasks__heading').evaluate((element) => getComputedStyle(element).fontSize)).toBe('26px')
+	await expect(tiles.locator('.nl-quick-tasks__heading')).toHaveText(
+		'Direct regelen',
+	)
+	expect(
+		await tiles
+			.locator('.nl-quick-tasks__heading')
+			.evaluate((element) => getComputedStyle(element).fontSize),
+	).toBe('26px')
 
 	// The list of checks writes in the colour of what holds it.
 	const checks = page.locator('.nl-list-checks')
@@ -326,35 +413,46 @@ test('without the start page tokens the headings, the list of checks and the sig
 	expect(colours[0]).toBe(colours[1])
 
 	// The outline card's primary button keeps the primary action colour.
-	const button = page.locator('.nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action')
+	const button = page.locator(
+		'.nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action',
+	)
 	await expect(button).toHaveText('Inloggen')
 	const paint = await button.evaluate((element) => {
 		const style = getComputedStyle(element)
 		return { ground: style.backgroundColor, edge: style.borderTopColor }
 	})
-	expect(before.ground, 'the set gives the primary action a colour').not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
+	expect(before.ground, 'the set gives the primary action a colour').not.toMatch(
+		/^(rgba\(0, 0, 0, 0\)|transparent)$/,
+	)
 	expect(paint.ground).toBe(before.ground)
 	expect(paint.edge).toBe(before.edge)
 })
 
-test('without the sign-in room tokens the sign-in page keeps the signed-in content\'s room', async ({ page }) => {
+test("without the sign-in room tokens the sign-in page keeps the signed-in content's room", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-set-without-the-sign-in-room-tokens
 	await page.goto(`${SITE}?portal=${PORTAL}&route=/mijn`)
 	const signin = page.getByTestId('site-account-signin')
 	await expect(signin).toBeVisible()
 
-	expect(await tokens(page, [
-		'--nldesign-website-account-signin-inset',
-		'--nldesign-website-account-signin-padding-block-start',
-	]), 'the set names neither token').toEqual(['', ''])
+	expect(
+		await tokens(page, [
+			'--nldesign-website-account-signin-inset',
+			'--nldesign-website-account-signin-padding-block-start',
+		]),
+		'the set names neither token',
+	).toEqual(['', ''])
 
 	const content = page.locator('.pq-account__content').filter({ has: signin })
 	await expect(content).toHaveCount(1)
 	const room = await content.evaluate((element) => {
 		// What the signed-in content's own tokens give, 0 where the set names none.
 		const probe = document.createElement('div')
-		probe.style.paddingInline = 'var(--nldesign-website-account-content-inset, 0)'
-		probe.style.paddingBlockStart = 'var(--nldesign-website-account-content-padding-block-start, 0)'
+		probe.style.paddingInline =
+			'var(--nldesign-website-account-content-inset, 0)'
+		probe.style.paddingBlockStart =
+			'var(--nldesign-website-account-content-padding-block-start, 0)'
 		element.parentElement?.appendChild(probe)
 		const want = getComputedStyle(probe)
 		const have = getComputedStyle(element)
@@ -368,9 +466,16 @@ test('without the sign-in room tokens the sign-in page keeps the signed-in conte
 	expect(room.have).toEqual(room.want)
 
 	// And when the signed-in content does have room, the sign-in page takes it.
-	await page.addStyleTag({ content: ':root { --nldesign-website-account-content-inset: 17px; --nldesign-website-account-content-padding-block-start: 9px; }' })
-	await expect.poll(() => content.evaluate((element) => {
-		const style = getComputedStyle(element)
-		return [style.paddingLeft, style.paddingRight, style.paddingTop]
-	})).toEqual(['17px', '17px', '9px'])
+	await page.addStyleTag({
+		content:
+			':root { --nldesign-website-account-content-inset: 17px; --nldesign-website-account-content-padding-block-start: 9px; }',
+	})
+	await expect
+		.poll(() =>
+			content.evaluate((element) => {
+				const style = getComputedStyle(element)
+				return [style.paddingLeft, style.paddingRight, style.paddingTop]
+			}),
+		)
+		.toEqual(['17px', '17px', '9px'])
 })

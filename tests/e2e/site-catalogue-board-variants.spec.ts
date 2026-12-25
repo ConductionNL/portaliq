@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -61,9 +61,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -77,7 +84,11 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param audienceLabel who it is for
  * @param publishedAt when it was published
  */
-function news(title: string, audienceLabel: string, publishedAt: string): Record<string, unknown> {
+function news(
+	title: string,
+	audienceLabel: string,
+	publishedAt: string,
+): Record<string, unknown> {
 	return {
 		title,
 		intro: `${title}: de eerste alinea.`,
@@ -98,7 +109,10 @@ function news(title: string, audienceLabel: string, publishedAt: string): Record
  * @param route the page's route
  * @param props the block's props
  */
-function cataloguePage(route: string, props: Record<string, unknown>): Record<string, unknown> {
+function cataloguePage(
+	route: string,
+	props: Record<string, unknown>,
+): Record<string, unknown> {
 	return {
 		title: `Zoeken ${route}`,
 		route,
@@ -107,7 +121,18 @@ function cataloguePage(route: string, props: Record<string, unknown>): Record<st
 		locale: 'nl',
 		body: {
 			type: 'grid',
-			widgets: [{ id: 'catalogus', widgetKey: 'nlCatalogue', slot: 'body', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 6, props }],
+			widgets: [
+				{
+					id: 'catalogus',
+					widgetKey: 'nlCatalogue',
+					slot: 'body',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 6,
+					props,
+				},
+			],
 		},
 	}
 }
@@ -130,24 +155,48 @@ test.beforeAll(async () => {
 		locale: 'nl',
 		body: { type: 'markdown', markdown: '# Welkom\n\nDe site van de school.' },
 	})
-	await seed(api, 'page', cataloguePage('/nieuws-en-documenten', {
-		heading: 'Nieuws en documenten',
-		showSearch: true,
-		kindFacet: 'Soort',
-		audienceFacet: 'Voor wie',
-		facetDisplay: { 'Voor wie': 'radio' },
-		labelHidden: true,
-	}))
-	await seed(api, 'page', cataloguePage('/cursusaanbod', {
-		heading: 'Cursusaanbod',
-		showSearch: true,
-		searchPlacement: 'rail',
-		display: 'dated',
-		audienceFacet: 'Voor wie',
-	}))
-	await seed(api, 'newsItem', news('Ouderavond groep 8', 'Ouders', '2026-10-01T09:00:00+02:00'))
-	await seed(api, 'newsItem', news('Ouderavond voor de onderbouw', 'Ouders en leerlingen', '2026-10-02T09:00:00+02:00'))
-	await seed(api, 'newsItem', news('Nieuwe gymzaal', 'Iedereen', '2026-10-03T09:00:00+02:00'))
+	await seed(
+		api,
+		'page',
+		cataloguePage('/nieuws-en-documenten', {
+			heading: 'Nieuws en documenten',
+			showSearch: true,
+			kindFacet: 'Soort',
+			audienceFacet: 'Voor wie',
+			facetDisplay: { 'Voor wie': 'radio' },
+			labelHidden: true,
+		}),
+	)
+	await seed(
+		api,
+		'page',
+		cataloguePage('/cursusaanbod', {
+			heading: 'Cursusaanbod',
+			showSearch: true,
+			searchPlacement: 'rail',
+			display: 'dated',
+			audienceFacet: 'Voor wie',
+		}),
+	)
+	await seed(
+		api,
+		'newsItem',
+		news('Ouderavond groep 8', 'Ouders', '2026-10-01T09:00:00+02:00'),
+	)
+	await seed(
+		api,
+		'newsItem',
+		news(
+			'Ouderavond voor de onderbouw',
+			'Ouders en leerlingen',
+			'2026-10-02T09:00:00+02:00',
+		),
+	)
+	await seed(
+		api,
+		'newsItem',
+		news('Nieuwe gymzaal', 'Iedereen', '2026-10-03T09:00:00+02:00'),
+	)
 	await api.dispose()
 })
 
@@ -177,7 +226,9 @@ async function openCatalogue(page: Page, route: string): Promise<void> {
 	await expect(page.getByTestId('nl-catalogue-item').first()).toBeVisible()
 }
 
-test('"Nieuws en documenten": the kind as checkboxes, "Voor wie" as radios, no visible field label, a chevron after each linked result', async ({ page }) => {
+test('"Nieuws en documenten": the kind as checkboxes, "Voor wie" as radios, no visible field label, a chevron after each linked result', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::nieuws-en-documenten-on-de-wilgenboom
 	await openCatalogue(page, '/nieuws-en-documenten')
 
@@ -190,8 +241,12 @@ test('"Nieuws en documenten": the kind as checkboxes, "Voor wie" as radios, no v
 
 	// "Filters" over the facets, the kind as checkboxes and "Voor wie" as radios.
 	await expect(page.locator('.nl-catalogue__filters')).toBeVisible()
-	const kind = page.getByTestId('nl-catalogue-facet').filter({ has: page.locator('legend', { hasText: 'Soort' }) })
-	const audience = page.getByTestId('nl-catalogue-facet').filter({ has: page.locator('legend', { hasText: 'Voor wie' }) })
+	const kind = page
+		.getByTestId('nl-catalogue-facet')
+		.filter({ has: page.locator('legend', { hasText: 'Soort' }) })
+	const audience = page
+		.getByTestId('nl-catalogue-facet')
+		.filter({ has: page.locator('legend', { hasText: 'Voor wie' }) })
 	await expect(kind.locator('input[type="checkbox"]').first()).toBeVisible()
 	await expect(kind.locator('input[type="radio"]')).toHaveCount(0)
 	await expect(audience.locator('input[type="radio"]')).toHaveCount(2)
@@ -203,24 +258,34 @@ test('"Nieuws en documenten": the kind as checkboxes, "Voor wie" as radios, no v
 	const label = search.locator('label')
 	await expect(label).toHaveClass(/nl-catalogue__hidden/)
 	const labelBox = await label.boundingBox()
-	expect(labelBox === null || labelBox.width <= 1 || labelBox.height <= 1, 'the label is not visible').toBe(true)
+	expect(
+		labelBox === null || labelBox.width <= 1 || labelBox.height <= 1,
+		'the label is not visible',
+	).toBe(true)
 
 	// Each linked result ends in a chevron, after its text.
 	for (const item of await items.all()) {
 		await expect(item.locator('a.nl-catalogue__title')).toBeVisible()
 		const chevron = item.locator('svg.nl-catalogue__chevron')
 		await expect(chevron).toBeVisible()
-		const isLast = await chevron.evaluate((svg) => svg.parentElement?.lastElementChild === svg)
+		const isLast = await chevron.evaluate(
+			(svg) => svg.parentElement?.lastElementChild === svg,
+		)
 		expect(isLast, 'the chevron closes the card').toBe(true)
 	}
 
 	// A radio picks one audience at a time.
-	await audience.locator('label', { hasText: /^\s*Ouders \(1\)\s*$/ }).locator('input').check()
+	await audience
+		.locator('label', { hasText: /^\s*Ouders \(1\)\s*$/ })
+		.locator('input')
+		.check()
 	await expect(items).toHaveCount(1)
 	await expect(items.first()).toContainText('Ouderavond groep 8')
 })
 
-test('"Cursusaanbod": the field and a magnifier button above the facets, no fact repeated above a dated title', async ({ page }) => {
+test('"Cursusaanbod": the field and a magnifier button above the facets, no fact repeated above a dated title', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::cursusaanbod-on-the-warmtepompacademie
 	await openCatalogue(page, '/cursusaanbod')
 
@@ -234,20 +299,31 @@ test('"Cursusaanbod": the field and a magnifier button above the facets, no fact
 	const button = search.getByRole('button')
 	await expect(button.locator('svg')).toBeVisible()
 	await expect(button).toHaveAccessibleName(/.+/)
-	expect((await button.innerText()).trim() === '' || await button.locator('.nl-catalogue__hidden').count() === 1).toBe(true)
+	expect(
+		(await button.innerText()).trim() === ''
+			|| (await button.locator('.nl-catalogue__hidden').count()) === 1,
+	).toBe(true)
 
 	// The field stands above the first facet.
 	const facet = rail.getByTestId('nl-catalogue-facet').first()
 	await expect(facet).toBeVisible()
 	const field = await search.getByRole('searchbox').boundingBox()
 	const facetBox = await facet.boundingBox()
-	expect(field && facetBox && field.y + field.height <= facetBox.y, 'the field stands above the facets').toBe(true)
+	expect(
+		field && facetBox && field.y + field.height <= facetBox.y,
+		'the field stands above the facets',
+	).toBe(true)
 
 	// Dated cards: a date tile, the title first in the text, no fact line above it.
 	const items = page.getByTestId('nl-catalogue-item')
 	await expect(items).toHaveCount(3)
 	for (const item of await items.all()) {
-		const first = await item.locator('.nl-catalogue__text > *').first().evaluate((el) => el.className)
-		expect(first, 'nothing stands above the title').toContain('nl-catalogue__title')
+		const first = await item
+			.locator('.nl-catalogue__text > *')
+			.first()
+			.evaluate((el) => el.className)
+		expect(first, 'nothing stands above the title').toContain(
+			'nl-catalogue__title',
+		)
 	}
 })

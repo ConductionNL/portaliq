@@ -9,7 +9,8 @@
  * value sent and its validation stay the same.
  *
  * Fail-closed: an unknown widget is dropped and the field renders as its
- * default input. `choiceOptions` and `otherLabel` survive only with
+ * default input. `widget: pills` draws a field with options as a row of
+ * chips. `choiceOptions` and `otherLabel` survive only with
  * `choices`, `dateChoices` (a count, 1 to 5, default 2) only with
  * `dateChoices`. Once the options and the input hint are known,
  * `reconcile()` drops a widget that does not fit its field and the
@@ -68,24 +69,15 @@ class FieldWidgetNormaliser {
 	public const TICK = 'tick';
 
 	/**
+	 * A single choice drawn as a row of chips, for a field with options
+	 * (board conduction/PtTicketNew: environment and app).
+	 */
+	public const PILLS = 'pills';
+
+	/**
 	 * The highest count a stepper may offer.
 	 */
 	private const MAX_COUNT = 999;
-
-	/**
-	 * The most cards a `choiceOptions` subset may name.
-	 */
-	private const MAX_CHOICE_OPTIONS = 20;
-
-	/**
-	 * The longest value a `choiceOptions` entry may have.
-	 */
-	private const MAX_VALUE_LENGTH = 100;
-
-	/**
-	 * The longest `otherLabel`.
-	 */
-	private const MAX_LABEL_LENGTH = 200;
 
 	/**
 	 * Copy a known widget and its companions from a declared config.
@@ -101,7 +93,7 @@ class FieldWidgetNormaliser {
 	public function apply(array $entry, array $source): array {
 		$widget = ($source['widget'] ?? null);
 		if ($widget === self::CHOICES) {
-			return $this->withChoices(entry: $entry, source: $source);
+			return (new ChoiceCardKeys())->apply(entry: $entry, source: $source);
 		}
 
 		if ($widget === self::DATE_CHOICES) {
@@ -115,7 +107,7 @@ class FieldWidgetNormaliser {
 			return (new CountWidgetKeys())->apply(entry: $entry, source: $source, maxCount: self::MAX_COUNT);
 		}
 
-		if ($widget === self::TIME_CHOICES || $widget === self::TICK) {
+		if (in_array($widget, [self::TIME_CHOICES, self::TICK, self::PILLS], true) === true) {
 			$entry['widget'] = $widget;
 		}
 
@@ -182,16 +174,15 @@ class FieldWidgetNormaliser {
 		}
 
 		if ($config['widget'] === self::CHOICES) {
-			return $this->fitChoices(config: $config, provider: $provider);
+			return (new ChoiceCardKeys())->fit(config: $config, provider: $provider);
 		}
 
 		if ($config['widget'] === self::TIME_CHOICES) {
 			return $this->fitTimeChoices(config: $config, provider: $provider);
 		}
 
-		// A tick fits any field: it answers true or nothing.
-		if ($config['widget'] === self::TICK) {
-			return $config;
+		if (in_array($config['widget'], [self::TICK, self::PILLS], true) === true) {
+			return $this->fitTickOrPills(config: $config, provider: $provider);
 		}
 
 		if (($config['input'] ?? null) !== 'date') {
@@ -200,6 +191,26 @@ class FieldWidgetNormaliser {
 
 		return $config;
 	}//end fitWidget()
+
+	/**
+	 * A tick fits any field: it answers true or nothing. Keep `pills` only on
+	 * a field with options: a declared options provider, or options a
+	 * collection fills when the form is served (`optionsFrom`).
+	 *
+	 * @param array<string, mixed> $config   The field config.
+	 * @param mixed                $provider The field's options provider, if any.
+	 *
+	 * @return array<string, mixed> The config.
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-pills
+	 */
+	private function fitTickOrPills(array $config, mixed $provider): array {
+		if ($config['widget'] === self::PILLS && is_array($provider) === false && isset($config['optionsFrom']) === false) {
+			unset($config['widget']);
+		}
+
+		return $config;
+	}//end fitTickOrPills()
 
 	/**
 	 * Keep `timeChoices` only on a field whose options come from a collection
@@ -219,122 +230,6 @@ class FieldWidgetNormaliser {
 
 		return $config;
 	}//end fitTimeChoices()
-
-	/**
-	 * The `choices` widget with its subset and its "other" card label.
-	 *
-	 * @param array<string, mixed> $entry The entry built so far.
-	 * @param array<string, mixed> $source The declared field config.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function withChoices(array $entry, array $source): array {
-		$entry['widget'] = self::CHOICES;
-		$subset          = $this->choiceOptions(value: ($source['choiceOptions'] ?? null));
-		if ($subset === []) {
-			return $entry;
-		}
-
-		$entry['choiceOptions'] = $subset;
-		$label = ($source['otherLabel'] ?? null);
-		if (is_string($label) === true && trim($label) !== '' && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
-			$entry['otherLabel'] = $label;
-		}
-
-		return $entry;
-	}//end withChoices()
-
-	/**
-	 * Keep `choices` only on a field with options, and its subset only within
-	 * the field's static options.
-	 *
-	 * @param array<string, mixed> $config The field config.
-	 * @param mixed $provider The field's options provider, if any.
-	 *
-	 * @return array<string, mixed> The config.
-	 */
-	private function fitChoices(array $config, mixed $provider): array {
-		if (is_array($provider) === false) {
-			unset($config['widget'], $config['choiceOptions'], $config['otherLabel']);
-			return $config;
-		}
-
-		if (isset($config['choiceOptions']) === false || ($provider['type'] ?? null) !== 'static') {
-			return $config;
-		}
-
-		return $this->withStaticSubset(config: $config, known: $this->staticValues(provider: $provider));
-	}//end fitChoices()
-
-	/**
-	 * The values of a static options provider.
-	 *
-	 * @param array<string, mixed> $provider The field's static options provider.
-	 *
-	 * @return array<int, string>
-	 */
-	private function staticValues(array $provider): array {
-		$known = [];
-		foreach (($provider['options'] ?? []) as $option) {
-			if (is_array($option) === true && isset($option['value']) === true) {
-				$known[] = (string)$option['value'];
-			}
-		}
-
-		return $known;
-	}//end staticValues()
-
-	/**
-	 * The config with its `choiceOptions` narrowed to the known values, or
-	 * without its choices when none is left.
-	 *
-	 * @param array<string, mixed> $config The field config.
-	 * @param array<int, string>   $known  The static option values.
-	 *
-	 * @return array<string, mixed> The config.
-	 */
-	private function withStaticSubset(array $config, array $known): array {
-		$subset = array_values(array_filter($config['choiceOptions'], static fn (string $value): bool => in_array($value, $known, true)));
-		if ($subset === []) {
-			unset($config['choiceOptions'], $config['otherLabel']);
-			return $config;
-		}
-
-		$config['choiceOptions'] = $subset;
-		return $config;
-	}//end withStaticSubset()
-
-	/**
-	 * A list of distinct option values, strings, capped.
-	 *
-	 * @param mixed $value The declared `choiceOptions`.
-	 *
-	 * @return array<int, string> The values, in declared order.
-	 */
-	private function choiceOptions(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($value as $entry) {
-			if (is_string($entry) === false && is_int($entry) === false) {
-				continue;
-			}
-
-			$text = (string)$entry;
-			if ($text === '' || mb_strlen($text) > self::MAX_VALUE_LENGTH || in_array($text, $out, true) === true) {
-				continue;
-			}
-
-			$out[] = $text;
-			if (count($out) === self::MAX_CHOICE_OPTIONS) {
-				break;
-			}
-		}
-
-		return $out;
-	}//end choiceOptions()
 
 	/**
 	 * How many named days to offer: an integer 1 to 5, else 2.

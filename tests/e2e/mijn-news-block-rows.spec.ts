@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -33,35 +34,58 @@ test.use({
 const PORTAL = process.env.PORTALIQ_E2E_CONTACT_PORTAL || 'zuiddrecht'
 
 const TITLE = 'De Kinderboekenweek is begonnen'
-const BODY = 'Deze week lezen alle **groepen** samen voor. Neem uw [favoriete boek](https://example.org) mee.'
+const BODY =
+	'Deze week lezen alle **groepen** samen voor. Neem uw [favoriete boek](https://example.org) mee.'
 
 test.describe('a news block on the guardian overview', () => {
-	test('each item is a row of audience, date and title, without its body', async ({ page, request }) => {
+	test('each item is a row of audience, date and title, without its body', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-guardian-overview
-		const token = await devLogin(request, `subject-guardian-${Date.now()}`, 'client', 'dev-org')
+		const token = await devLogin(
+			request,
+			`subject-guardian-${Date.now()}`,
+			'client',
+			'dev-org',
+		)
 		await seedSiteSession(page, token)
 		await page.route('**/portal/api/contributions', (route: Route) =>
 			route.fulfill({
 				json: {
-					contributions: [{
-						app: 'learniq',
-						collections: [],
-						actions: [],
-						pages: [{ id: 'overzicht', label: 'Overzicht', blocks: [{ type: 'news', label: 'Nieuws' }] }],
-					}],
+					contributions: [
+						{
+							app: 'learniq',
+							collections: [],
+							actions: [],
+							pages: [
+								{
+									id: 'overzicht',
+									label: 'Overzicht',
+									blocks: [{ type: 'news', label: 'Nieuws' }],
+								},
+							],
+						},
+					],
 				},
-			}))
+			}),
+		)
 		await page.route(/\/api\/news\/feed(\?.*)?$/, (route: Route) =>
 			route.fulfill({
-				json: [{
-					id: 'news-1',
-					title: TITLE,
-					body: BODY,
-					audienceLabel: 'hele school',
-					publishedAt: '2026-10-02T08:00:00Z',
-				}],
-			}))
-		await page.goto(`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn/learniq/overzicht')}`)
+				json: [
+					{
+						id: 'news-1',
+						title: TITLE,
+						body: BODY,
+						audienceLabel: 'hele school',
+						publishedAt: '2026-10-02T08:00:00Z',
+					},
+				],
+			}),
+		)
+		await page.goto(
+			`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn/learniq/overzicht')}`,
+		)
 
 		const block = page.getByTestId('news-block')
 		const rows = block.getByTestId('news-block-row')
@@ -70,7 +94,12 @@ test.describe('a news block on the guardian overview', () => {
 		await expect(row).toContainText('hele school')
 		await expect(row).toContainText('2 oktober 2026')
 		await expect(row.getByRole('button', { name: TITLE })).toBeVisible()
-		for (const fragment of ['Deze week lezen', 'groepen', 'favoriete boek', '**']) {
+		for (const fragment of [
+			'Deze week lezen',
+			'groepen',
+			'favoriete boek',
+			'**',
+		]) {
 			await expect(block).not.toContainText(fragment)
 		}
 	})

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,7 +35,11 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Regels (term, uitleg, noot, link)',
 		},
-		{ name: 'display', kind: 'string', label: 'Weergave: list, columns of facts' },
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Weergave: list, columns of facts',
+		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },
 	scope: 'public',

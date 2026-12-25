@@ -212,15 +212,12 @@ export function keptUntilWords(value, locale) {
 	const day = new Date(
 		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
 	)
-	return day.toLocaleDateString(
-		formatTag(locale),
-		{
-			day: 'numeric',
-			month: 'long',
-			year: 'numeric',
-			timeZone: 'UTC',
-		},
-	)
+	return day.toLocaleDateString(formatTag(locale), {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
 }
 </script>
 

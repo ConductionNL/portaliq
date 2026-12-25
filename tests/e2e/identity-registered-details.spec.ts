@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -82,7 +82,9 @@ const SOURCES = '/index.php/apps/openregister/api/objects/integriq/source'
 async function brpSourceDown(
 	request: APIRequestContext,
 ): Promise<(() => Promise<void>) | null> {
-	const list = await request.get(`${SOURCES}?_limit=500`, { headers: STAFF_HEADERS })
+	const list = await request.get(`${SOURCES}?_limit=500`, {
+		headers: STAFF_HEADERS,
+	})
 	if (list.ok() === false) {
 		return null
 	}
@@ -97,9 +99,15 @@ async function brpSourceDown(
 		headers: STAFF_HEADERS,
 		data: { configuration: { ...configuration, mock: false } },
 	})
-	expect(down.ok(), 'the brp-haalcentraal source must take a configuration change').toBeTruthy()
+	expect(
+		down.ok(),
+		'the brp-haalcentraal source must take a configuration change',
+	).toBeTruthy()
 	return async () => {
-		const back = await request.patch(url, { headers: STAFF_HEADERS, data: { configuration } })
+		const back = await request.patch(url, {
+			headers: STAFF_HEADERS,
+			data: { configuration },
+		})
 		expect(back.ok(), 'the brp-haalcentraal mock must be put back').toBeTruthy()
 	}
 }

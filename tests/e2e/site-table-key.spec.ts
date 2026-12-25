@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-new-widgets-must-stay-out-of-the-site-entry-and-off-the-dashboard-keys-req-snw-011
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -38,7 +39,11 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}`, 'Content-Type': 'application/json' },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			'Content-Type': 'application/json',
+		},
 	})
 }
 
@@ -49,9 +54,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the schema slug
  * @param data the row
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -85,7 +97,10 @@ test.beforeAll(async () => {
 						caption: 'Ophaaldagen',
 						captionVisible: true,
 						columns: ['Container', 'Ophalen'],
-						rows: [['Groen', 'Om de week'], ['Blauw', 'Elke vier weken']],
+						rows: [
+							['Groen', 'Om de week'],
+							['Blauw', 'Elke vier weken'],
+						],
 					},
 				},
 				{
@@ -111,21 +126,34 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.use({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL', viewport: { width: 1280, height: 1000 } })
+test.use({
+	storageState: { cookies: [], origins: [] },
+	locale: 'nl-NL',
+	viewport: { width: 1280, height: 1000 },
+})
 
-test('nlTable draws its table and the dashboard `table` stays a placeholder on the same public page', async ({ page }) => {
+test('nlTable draws its table and the dashboard `table` stays a placeholder on the same public page', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-table-key-does-not-reach-the-dashboard-table
 	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}`)
 
 	const table = page.getByTestId('nl-table')
 	await expect(table).toBeVisible()
-	await expect(table.getByRole('columnheader')).toHaveText(['Container', 'Ophalen'])
-	await expect(table.getByRole('row').filter({ hasText: 'Groen' })).toContainText('Om de week')
+	await expect(table.getByRole('columnheader')).toHaveText([
+		'Container',
+		'Ophalen',
+	])
+	await expect(table.getByRole('row').filter({ hasText: 'Groen' })).toContainText(
+		'Om de week',
+	)
 
 	// One placeholder, and nothing of the dashboard widget's own drawing.
 	const placeholder = page.getByTestId('widget-placeholder')
 	await expect(placeholder).toHaveCount(1)
-	await expect(placeholder).toContainText('Widget "table" is niet beschikbaar op een openbare pagina.')
+	await expect(placeholder).toContainText(
+		'Widget "table" is niet beschikbaar op een openbare pagina.',
+	)
 	await expect(page.getByText('Interne cijfers')).toHaveCount(0)
 	await expect(page.locator('table')).toHaveCount(1)
 })

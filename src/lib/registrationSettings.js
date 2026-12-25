@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -88,6 +88,22 @@ export function portalWithRegistration(portal, choice) {
 		},
 	}
 	return body
+}
+
+/**
+ * The rows of an answer that belong to an organisation.
+ *
+ * @param {Array<object>|{results?: Array<object>}|null} data The objects answer.
+ * @param {string} organisation The portal's organisation.
+ * @return {Array<object>} The organisation's rows, none when the answer has no list.
+ */
+function rowsOfOrganisation(data, organisation) {
+	const rows = Array.isArray(data) ? data : data?.results
+	return Array.isArray(rows)
+		? rows.filter(
+				(row) => String(row?.organisation ?? '') === String(organisation),
+			)
+		: []
 }
 
 /**
@@ -205,13 +221,7 @@ export function createRegistrationSettings({ get, put, post, url, translate }) {
 					+ '?'
 					+ query.toString(),
 			)
-			const rows = Array.isArray(data) ? data : data?.results
-			return Array.isArray(rows)
-				? rows.filter(
-						(row) =>
-							String(row?.organisation ?? '') === String(organisation),
-					)
-				: []
+			return rowsOfOrganisation(data, organisation)
 		},
 
 		/**

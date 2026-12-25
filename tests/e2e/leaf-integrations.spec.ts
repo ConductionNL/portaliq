@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -156,7 +156,9 @@ test.describe('leaf-integrations', () => {
 		const next = page
 			.getByRole('navigation', { name: 'Pagination' })
 			.getByRole('button', { name: 'Next' })
-		await expect(page.getByRole('heading', { name: 'Submissions', level: 1 })).toBeVisible({
+		await expect(
+			page.getByRole('heading', { name: 'Submissions', level: 1 }),
+		).toBeVisible({
 			timeout: 20000,
 		})
 		await expect
@@ -170,7 +172,10 @@ test.describe('leaf-integrations', () => {
 					}
 					return false
 				},
-				{ message: 'the seeded submission is listed on one of the pages', timeout: 60_000 },
+				{
+					message: 'the seeded submission is listed on one of the pages',
+					timeout: 60_000,
+				},
 			)
 			.toBe(true)
 

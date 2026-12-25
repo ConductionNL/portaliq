@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,6 +32,7 @@
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
+
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -61,7 +62,11 @@ const WOO_STEPS = [
 		title: 'Periode en documenten',
 		fields: ['periodeVan', 'periodeTot', 'documentSoorten'],
 	},
-	{ id: 'gegevens', title: 'Uw gegevens', fields: ['verzoekerNaam', 'verzoekerEmail'] },
+	{
+		id: 'gegevens',
+		title: 'Uw gegevens',
+		fields: ['verzoekerNaam', 'verzoekerEmail'],
+	},
 	{ id: 'controleren', title: 'Controleren en versturen', review: true },
 ]
 
@@ -190,7 +195,10 @@ const REPORT_ABSENT = {
 	answerSummary: {
 		label: 'U meldt',
 		template: '{learner} is {when} {reason}.',
-		phrases: { when: { today: 'vandaag de hele dag' }, reason: { sick: 'ziek' } },
+		phrases: {
+			when: { today: 'vandaag de hele dag' },
+			reason: { sick: 'ziek' },
+		},
 	},
 	confirmation: { title: 'Uw ziekmelding is verstuurd' },
 	submitLabel: 'Ziekmelding versturen',
@@ -255,7 +263,12 @@ async function openForm(
 	action: Record<string, unknown>,
 	answer: Answer = { status: 201, body: { object: { id: 'o-1' } } },
 ): Promise<Opened> {
-	const token = await devLogin(request, `subject-steps-${Date.now()}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		request,
+		`subject-steps-${Date.now()}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 
 	await page.route('**/portal/api/contributions', (route: Route) =>
@@ -292,18 +305,26 @@ async function openForm(
 	await page.route('**/portal/api/forward/**', answerIt)
 	await page.route('**/portal/api/actions/**', answerIt)
 
-	const params = new URLSearchParams({ portal: PORTAL, route: `/mijn/${APP}/${PAGE_ID}` })
+	const params = new URLSearchParams({
+		portal: PORTAL,
+		route: `/mijn/${APP}/${PAGE_ID}`,
+	})
 	await page.goto(`${SITE_PATH}?${params.toString()}`)
 	await expect(page.getByTestId('schema-form')).toBeVisible()
 	return { sent }
 }
 
 test.describe('the Woo request in steps', () => {
-	test('the form shows step 1 of 4 and a progress list of four steps', async ({ page, request }) => {
+	test('the form shows step 1 of 4 and a progress list of four steps', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-woo-request-in-four-steps
 		await openForm(page, request, WOO_CREATE)
 		const form = page.getByTestId('schema-form')
-		await expect(form.getByTestId('schema-form-step-heading')).toHaveText('Stap 1 van 4: uw vraag')
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+			'Stap 1 van 4: uw vraag',
+		)
 		const steps = form.getByTestId('form-progress-list').locator('li')
 		await expect(steps).toHaveCount(4)
 		await expect(steps.nth(0)).toContainText('Uw vraag')
@@ -311,10 +332,15 @@ test.describe('the Woo request in steps', () => {
 		await expect(steps.nth(2)).toContainText('Uw gegevens')
 		await expect(steps.nth(3)).toContainText('Controleren en versturen')
 		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toBeVisible()
-		await expect(form.getByLabel('Vanaf welke datum zoekt u informatie?')).toHaveCount(0)
+		await expect(
+			form.getByLabel('Vanaf welke datum zoekt u informatie?'),
+		).toHaveCount(0)
 	})
 
-	test('the review step carries no fields and reads the answers back', async ({ page, request }) => {
+	test('the review step carries no fields and reads the answers back', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-review-step-carries-no-fields
 		await openForm(page, request, WOO_CREATE)
 		const form = page.getByTestId('schema-form')
@@ -332,23 +358,34 @@ test.describe('the Woo request in steps', () => {
 		)
 		await expect(form.getByTestId('review-list')).toBeVisible()
 		await expect(form.locator('input, textarea, select')).toHaveCount(0)
-		await expect(form.getByTestId('review-answer-onderwerp')).toContainText('Windparken')
-		await expect(form.getByTestId('review-answer-verzoekerNaam')).toContainText('Sanne de Vries')
-		await expect(form.getByTestId('schema-form-submit')).toHaveText('Verzoek versturen')
+		await expect(form.getByTestId('review-answer-onderwerp')).toContainText(
+			'Windparken',
+		)
+		await expect(form.getByTestId('review-answer-verzoekerNaam')).toContainText(
+			'Sanne de Vries',
+		)
+		await expect(form.getByTestId('schema-form-submit')).toHaveText(
+			'Verzoek versturen',
+		)
 	})
 })
 
 test.describe('a field the app requires', () => {
-	test('the site marks it and refuses it empty in the app\'s own words', async ({ page, request }) => {
+	test("the site marks it and refuses it empty in the app's own words", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-site-marks-a-required-field
 		const { sent } = await openForm(page, request, BOOK_SLOT)
 		const form = page.getByTestId('schema-form')
 		const slot = form.getByLabel('Tijd', { exact: true })
 		await expect(slot).toHaveAttribute('aria-required', 'true')
-		await expect(form.locator('label', { hasText: 'Tijd' })).not.toContainText('niet verplicht')
-		await expect(form.locator('label', { hasText: 'Wilt u nog iets kwijt?' })).toContainText(
-			'(niet verplicht)',
+		await expect(form.locator('label', { hasText: 'Tijd' })).not.toContainText(
+			'niet verplicht',
 		)
+		await expect(
+			form.locator('label', { hasText: 'Wilt u nog iets kwijt?' }),
+		).toContainText('(niet verplicht)')
 
 		await form.getByLabel('Kind', { exact: true }).selectOption('sami')
 		await form.getByTestId('schema-form-submit').click()
@@ -372,7 +409,9 @@ test.describe('a field the app requires', () => {
 			body: { error: 'required_missing', errors: { onderwerp: '' } },
 		})
 		const form = page.getByTestId('schema-form')
-		await form.getByLabel('Uw vraag').fill('Wanneer wordt het grofvuil opgehaald?')
+		await form
+			.getByLabel('Uw vraag')
+			.fill('Wanneer wordt het grofvuil opgehaald?')
 		await form.getByTestId('schema-form-submit').click()
 
 		expect(sent).toHaveLength(1)
@@ -380,8 +419,11 @@ test.describe('a field the app requires', () => {
 		await expect(summary.getByTestId('error-summary-link-onderwerp')).toHaveText(
 			/Onderwerp is verplicht\./,
 		)
-		await expect(form.locator('.utrecht-form-field', { has: page.getByLabel('Onderwerp') }))
-			.toContainText('Onderwerp is verplicht.')
+		await expect(
+			form.locator('.utrecht-form-field', {
+				has: page.getByLabel('Onderwerp'),
+			}),
+		).toContainText('Onderwerp is verplicht.')
 		await expect(page.getByTestId('schema-form-confirmation')).toHaveCount(0)
 	})
 })
@@ -400,28 +442,36 @@ test.describe('the answers in one sentence', () => {
 
 		const summary = form.getByTestId('schema-form-summary')
 		await expect(summary).toHaveAttribute('aria-live', 'polite')
-		await expect(summary.locator('.pq-schema-form__summary-label')).toHaveText('U meldt')
+		await expect(summary.locator('.pq-schema-form__summary-label')).toHaveText(
+			'U meldt',
+		)
 		await expect(summary.locator('.pq-schema-form__summary-label')).toHaveCSS(
 			'text-transform',
 			'uppercase',
 		)
 		await expect(summary).toContainText('Sami is vandaag de hele dag ziek.')
 		const above = await summary.evaluate((node) => {
-			const button = document.querySelector('[data-testid="schema-form-submit"]')
+			const button = document.querySelector(
+				'[data-testid="schema-form-submit"]',
+			)
 			return Boolean(
 				button
-				&& node.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+				&& node.compareDocumentPosition(button)
+					& Node.DOCUMENT_POSITION_FOLLOWING,
 			)
 		})
 		expect(above).toBe(true)
 
 		await form.getByTestId('schema-form-submit').click()
-		await expect(page.getByTestId('schema-form-confirmation-summary')).toContainText(
-			'Sami is vandaag de hele dag ziek.',
-		)
+		await expect(
+			page.getByTestId('schema-form-confirmation-summary'),
+		).toContainText('Sami is vandaag de hele dag ziek.')
 	})
 
-	test('with an answer still missing no sentence shows', async ({ page, request }) => {
+	test('with an answer still missing no sentence shows', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::an-answer-is-still-missing
 		await openForm(page, request, REPORT_ABSENT)
 		const form = page.getByTestId('schema-form')
@@ -445,28 +495,45 @@ test.describe('the answers in one sentence', () => {
 		await form.getByLabel('Reden').selectOption('sick')
 
 		const today = new Date()
-		const nextWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7)
+		const nextWeek = new Date(
+			today.getFullYear(),
+			today.getMonth(),
+			today.getDate() + 7,
+		)
 		const words = new Intl.DateTimeFormat('nl', {
 			weekday: 'long',
 			day: 'numeric',
 			month: 'long',
-			...(nextWeek.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}),
+			...(nextWeek.getFullYear() !== today.getFullYear()
+				? { year: 'numeric' }
+				: {}),
 		}).format(nextWeek)
 
 		const pickDay = async (day: Date) => {
 			await form.getByLabel('Dag', { exact: true }).fill(String(day.getDate()))
-			await form.getByLabel('Maand', { exact: true }).fill(String(day.getMonth() + 1))
-			await form.getByLabel('Jaar', { exact: true }).fill(String(day.getFullYear()))
+			await form
+				.getByLabel('Maand', { exact: true })
+				.fill(String(day.getMonth() + 1))
+			await form
+				.getByLabel('Jaar', { exact: true })
+				.fill(String(day.getFullYear()))
 		}
 		await pickDay(nextWeek)
-		await expect(form.getByTestId('schema-form-summary')).toContainText(`Sami is ${words} ziek.`)
+		await expect(form.getByTestId('schema-form-summary')).toContainText(
+			`Sami is ${words} ziek.`,
+		)
 		await pickDay(today)
-		await expect(form.getByTestId('schema-form-summary')).toContainText('Sami is vandaag ziek.')
+		await expect(form.getByTestId('schema-form-summary')).toContainText(
+			'Sami is vandaag ziek.',
+		)
 	})
 })
 
 test.describe('the confirmation', () => {
-	test('without a deadline the sentence about it is left out', async ({ page, request }) => {
+	test('without a deadline the sentence about it is left out', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::no-deadline-yet
 		const { sent } = await openForm(page, request, WOO_CREATE, {
 			status: 201,
@@ -480,9 +547,9 @@ test.describe('the confirmation', () => {
 		await form.getByTestId('schema-form-submit').click()
 
 		const done = page.getByTestId('schema-form-confirmation')
-		await expect(done.getByTestId('schema-form-confirmation-heading')).toHaveText(
-			'Wij hebben uw Woo-verzoek ontvangen',
-		)
+		await expect(
+			done.getByTestId('schema-form-confirmation-heading'),
+		).toHaveText('Wij hebben uw Woo-verzoek ontvangen')
 		await expect(done.getByTestId('schema-form-confirmation-body')).toHaveText(
 			'Uw zaaknummer is 2026-0003.',
 		)
@@ -496,16 +563,26 @@ test.describe('the confirmation', () => {
 })
 
 test.describe('save and continue later', () => {
-	test('a signed-in resident on a create action with a draft is offered it', async ({ page, request }) => {
+	test('a signed-in resident on a create action with a draft is offered it', async ({
+		page,
+		request,
+	}) => {
 		await openForm(page, request, WOO_CREATE)
-		await expect(page.getByTestId('schema-form-save-draft')).toHaveText('Opslaan en later verdergaan')
+		await expect(page.getByTestId('schema-form-save-draft')).toHaveText(
+			'Opslaan en later verdergaan',
+		)
 	})
 
-	test('an endpoint action with the same steps and draft offers no draft', async ({ page, request }) => {
+	test('an endpoint action with the same steps and draft offers no draft', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::no-draft-for-a-signed-out-visitor-or-an-endpoint-action
 		await openForm(page, request, WOO_ENDPOINT)
 		const form = page.getByTestId('schema-form')
-		await expect(form.getByTestId('schema-form-step-heading')).toHaveText('Stap 1 van 4: uw vraag')
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+			'Stap 1 van 4: uw vraag',
+		)
 		await expect(form.getByTestId('schema-form-next')).toBeVisible()
 		await expect(page.getByTestId('schema-form-save-draft')).toHaveCount(0)
 		await expect(page.getByText('Opslaan en later verdergaan')).toHaveCount(0)
@@ -560,10 +637,19 @@ async function signInWithDrafts(
 	draft: Record<string, unknown> | null,
 	saveAnswer: Answer = {
 		status: 200,
-		body: { saved: true, id: 'c-draft-2', expiresAt: '2026-11-10T10:00:00+01:00' },
+		body: {
+			saved: true,
+			id: 'c-draft-2',
+			expiresAt: '2026-11-10T10:00:00+01:00',
+		},
 	},
 ): Promise<Drafts> {
-	const token = await devLogin(request, `subject-drafts-${Date.now()}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		request,
+		`subject-drafts-${Date.now()}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 	await page.route('**/portal/api/contributions', (route: Route) =>
 		route.fulfill({
@@ -590,19 +676,30 @@ async function signInWithDrafts(
 		route.fulfill({ json: { drafts: draft ? [draft] : [] } }),
 	)
 	const saved: Array<Record<string, unknown>> = []
-	await page.route(`**/portal/api/drafts/${APP}/${WOO_CREATE.id}`, async (route: Route) => {
-		const method = route.request().method()
-		if (method === 'PUT') {
-			saved.push((route.request().postDataJSON() ?? {}) as Record<string, unknown>)
-			await route.fulfill({ status: saveAnswer.status, json: saveAnswer.body })
-			return
-		}
-		if (method === 'DELETE') {
-			await route.fulfill({ json: { deleted: true } })
-			return
-		}
-		await route.fulfill({ json: draft ?? { found: false } })
-	})
+	await page.route(
+		`**/portal/api/drafts/${APP}/${WOO_CREATE.id}`,
+		async (route: Route) => {
+			const method = route.request().method()
+			if (method === 'PUT') {
+				saved.push(
+					(route.request().postDataJSON() ?? {}) as Record<
+						string,
+						unknown
+					>,
+				)
+				await route.fulfill({
+					status: saveAnswer.status,
+					json: saveAnswer.body,
+				})
+				return
+			}
+			if (method === 'DELETE') {
+				await route.fulfill({ json: { deleted: true } })
+				return
+			}
+			await route.fulfill({ json: draft ?? { found: false } })
+		},
+	)
 	return { saved }
 }
 
@@ -640,9 +737,13 @@ test.describe('a draft of the Woo request', () => {
 		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
 			'Stap 2 van 4: periode en documenten',
 		)
-		await expect(form.getByTestId('schema-form-draft-status')).toContainText('Voorlopig')
+		await expect(form.getByTestId('schema-form-draft-status')).toContainText(
+			'Voorlopig',
+		)
 		await form.getByTestId('schema-form-previous').click()
-		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toHaveValue('Windparken')
+		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toHaveValue(
+			'Windparken',
+		)
 		await expect(form.getByLabel('Welke informatie wilt u hebben?')).toHaveValue(
 			'Alle vergunningen voor windparken sinds 2024',
 		)
@@ -687,7 +788,10 @@ test.describe('a draft of the Woo request', () => {
 		await expect(form).toBeVisible()
 	})
 
-	test('a draft without the refusal is kept and the form closes', async ({ page, request }) => {
+	test('a draft without the refusal is kept and the form closes', async ({
+		page,
+		request,
+	}) => {
 		const { saved } = await signInWithDrafts(page, request, null)
 		await openRoute(page, `/mijn/${APP}/${PAGE_ID}`)
 		const form = page.getByTestId('schema-form')

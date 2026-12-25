@@ -197,7 +197,9 @@ export default {
 		 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
 		 */
 		badgeClass(option) {
-			const tone = ['success', 'warning'].includes(option.badgeTone) ? option.badgeTone : 'neutral'
+			const tone = ['success', 'warning'].includes(option.badgeTone)
+				? option.badgeTone
+				: 'neutral'
 			return `pq-choice-card__badge--${tone}`
 		},
 
@@ -275,17 +277,26 @@ export default {
 }
 
 .pq-choice-card__badge--success {
-	background: var(--nldesign-component-status-badge-success-background-color, #e7f3ea);
+	background: var(
+		--nldesign-component-status-badge-success-background-color,
+		#e7f3ea
+	);
 	color: var(--nldesign-component-status-badge-success-color, #1e6b2a);
 }
 
 .pq-choice-card__badge--warning {
-	background: var(--nldesign-component-status-badge-warning-background-color, #fff4de);
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		#fff4de
+	);
 	color: var(--nldesign-component-status-badge-warning-color, #7a4f00);
 }
 
 .pq-choice-card__badge--neutral {
-	background: var(--nldesign-component-status-badge-neutral-background-color, #eef0f3);
+	background: var(
+		--nldesign-component-status-badge-neutral-background-color,
+		#eef0f3
+	);
 	color: var(--nldesign-component-status-badge-neutral-color, #3d4451);
 }
 

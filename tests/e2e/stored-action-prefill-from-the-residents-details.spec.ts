@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-start-from-the-signed-in-residents-name-or-e-mail-address
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -71,8 +72,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -98,7 +105,10 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 			displayName: NAME,
 		},
 	})
-	expect(provisioned.ok(), `provisioning must succeed: ${await provisioned.text()}`).toBeTruthy()
+	expect(
+		provisioned.ok(),
+		`provisioning must succeed: ${await provisioned.text()}`,
+	).toBeTruthy()
 	subjectRef = (await provisioned.json()).subjectRef as string
 
 	await seed(request, 'portalPage', {
@@ -106,40 +116,50 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		audience: AUDIENCE,
 		status: 'active',
 		// Mijn zaken, where the unfinished form is listed.
-		collections: [{
-			id: `zaken-${STAMP}`,
-			kind: 'cases',
-			label: 'Zaken',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-		}],
-		actions: [{
-			id: `woo-${STAMP}`,
-			type: 'create',
-			label: ACTION_LABEL,
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			subjectField: 'subjectRef',
-			fields: ['reference', 'omschrijving', 'toelichting'],
-			fieldConfigs: {
-				reference: { label: LABELS.reference },
-				omschrijving: { label: LABELS.name, prefill: 'name' },
-				toelichting: { label: LABELS.email, prefill: 'email' },
+		collections: [
+			{
+				id: `zaken-${STAMP}`,
+				kind: 'cases',
+				label: 'Zaken',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
 			},
-			steps: [
-				{ id: 'vraag', title: 'Uw vraag', fields: ['reference'] },
-				{ id: 'gegevens', title: 'Uw gegevens', fields: ['omschrijving', 'toelichting'] },
-			],
-			draft: { retentionDays: 30 },
-			submitLabel: 'Verzoek versturen',
-		}],
-		pages: [{
-			id: `woo-${STAMP}`,
-			label: PAGE_LABEL,
-			blocks: [{ type: 'action', action: `woo-${STAMP}` }],
-		}],
+		],
+		actions: [
+			{
+				id: `woo-${STAMP}`,
+				type: 'create',
+				label: ACTION_LABEL,
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				subjectField: 'subjectRef',
+				fields: ['reference', 'omschrijving', 'toelichting'],
+				fieldConfigs: {
+					reference: { label: LABELS.reference },
+					omschrijving: { label: LABELS.name, prefill: 'name' },
+					toelichting: { label: LABELS.email, prefill: 'email' },
+				},
+				steps: [
+					{ id: 'vraag', title: 'Uw vraag', fields: ['reference'] },
+					{
+						id: 'gegevens',
+						title: 'Uw gegevens',
+						fields: ['omschrijving', 'toelichting'],
+					},
+				],
+				draft: { retentionDays: 30 },
+				submitLabel: 'Verzoek versturen',
+			},
+		],
+		pages: [
+			{
+				id: `woo-${STAMP}`,
+				label: PAGE_LABEL,
+				blocks: [{ type: 'action', action: `woo-${STAMP}` }],
+			},
+		],
 	})
 }
 
@@ -155,7 +175,10 @@ async function openForm(page: Page, request: APIRequestContext): Promise<Locator
 	const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: PAGE_LABEL })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 	const form = page.getByTestId('schema-form')
@@ -171,10 +194,12 @@ async function openForm(page: Page, request: APIRequestContext): Promise<Locator
 async function toDetails(form: Locator): Promise<void> {
 	await form.getByLabel(LABELS.reference).fill(`Windparken ${STAMP}`)
 	await form.getByTestId('schema-form-next').click()
-	await expect(form.getByTestId('schema-form-step-heading')).toHaveText(/^Stap 2 van 3: uw gegevens$/)
+	await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+		/^Stap 2 van 3: uw gegevens$/,
+	)
 }
 
-test.describe('fields that start from the resident\'s details', () => {
+test.describe("fields that start from the resident's details", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.afterAll(async ({ request }) => {
@@ -183,31 +208,45 @@ test.describe('fields that start from the resident\'s details', () => {
 		}
 	})
 
-	test('the name and e-mail fields show the resident\'s own, and can be changed', async ({ page, request }) => {
+	test("the name and e-mail fields show the resident's own, and can be changed", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-woo-request-knows-who-is-asking
 		const form = await openForm(page, request)
 		await toDetails(form)
 
-		await expect(form.getByLabel(LABELS.name)).toHaveValue(NAME, { timeout: 30_000 })
+		await expect(form.getByLabel(LABELS.name)).toHaveValue(NAME, {
+			timeout: 30_000,
+		})
 		await expect(form.getByLabel(LABELS.email)).toHaveValue(EMAIL)
 
 		await form.getByLabel(LABELS.name).fill('H. Bakker')
 		await expect(form.getByLabel(LABELS.name)).toHaveValue('H. Bakker')
 	})
 
-	test('a saved draft with another e-mail address wins over the details', async ({ page, request }) => {
+	test('a saved draft with another e-mail address wins over the details', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-saved-draft-wins
 		let form = await openForm(page, request)
 		await toDetails(form)
-		await expect(form.getByLabel(LABELS.email)).toHaveValue(EMAIL, { timeout: 30_000 })
+		await expect(form.getByLabel(LABELS.email)).toHaveValue(EMAIL, {
+			timeout: 30_000,
+		})
 		await form.getByLabel(LABELS.email).fill(OTHER_EMAIL)
 		await form.getByTestId('schema-form-save-draft').click()
 		await page.getByTestId('form-save-draft-save').click()
-		await expect(page.getByTestId('schema-form')).toHaveCount(0, { timeout: 30_000 })
+		await expect(page.getByTestId('schema-form')).toHaveCount(0, {
+			timeout: 30_000,
+		})
 
 		// Opened again from Mijn zaken and continued.
 		await page.goto(siteAddress('/mijn/zaken'))
-		const unfinished = page.getByTestId('unfinished-form').filter({ hasText: ACTION_LABEL })
+		const unfinished = page
+			.getByTestId('unfinished-form')
+			.filter({ hasText: ACTION_LABEL })
 		await expect(unfinished).toBeVisible({ timeout: 30_000 })
 		await unfinished.getByTestId('unfinished-form-open').click()
 		await page.getByTestId('form-resume-draft-resume').click({ timeout: 30_000 })
@@ -216,13 +255,24 @@ test.describe('fields that start from the resident\'s details', () => {
 		// Every answer is there, so the form reopens on its review: the e-mail
 		// address it reads back is the draft's, not the details'.
 		const heading = form.getByTestId('schema-form-step-heading')
-		await expect(heading).toHaveText('Stap 3 van 3: controleren en versturen', { timeout: 30_000 })
-		await expect(form.getByTestId('review-answer-toelichting')).toContainText(OTHER_EMAIL)
-		await expect(form.getByTestId('review-answer-toelichting')).not.toContainText(EMAIL)
-		await expect(form.getByTestId('review-answer-omschrijving')).toContainText(NAME)
+		await expect(heading).toHaveText('Stap 3 van 3: controleren en versturen', {
+			timeout: 30_000,
+		})
+		await expect(form.getByTestId('review-answer-toelichting')).toContainText(
+			OTHER_EMAIL,
+		)
+		await expect(
+			form.getByTestId('review-answer-toelichting'),
+		).not.toContainText(EMAIL)
+		await expect(form.getByTestId('review-answer-omschrijving')).toContainText(
+			NAME,
+		)
 
 		// One step back, the field itself holds it too.
-		await form.getByRole('button', { name: /vorige|terug/i }).first().click()
+		await form
+			.getByRole('button', { name: /vorige|terug/i })
+			.first()
+			.click()
 		await expect(heading).toHaveText(/uw gegevens$/)
 		await expect(form.getByLabel(LABELS.email)).toHaveValue(OTHER_EMAIL)
 	})

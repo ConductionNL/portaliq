@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,7 +22,8 @@ import { resolveBaseURL } from './base-url.ts'
 const SITE = `${resolveBaseURL()}/index.php/apps/portaliq/site?portal=mijn-lindenmark`
 
 /** Words that only a Dutch line carries; none may show on a fr or de page. */
-const DUTCH = /\b(het|een|uw|voor|naar|niet|wordt|zijn|ook|inhoud|Zoeken|Inloggen|aanvragen|doorgeven|Veel gezocht|werkdagen?)\b/i
+const DUTCH =
+	/\b(het|een|uw|voor|naar|niet|wordt|zijn|ook|inhoud|Zoeken|Inloggen|aanvragen|doorgeven|Veel gezocht|werkdagen?)\b/i
 
 /** What the start page asks, per language. */
 const QUESTIONS = {
@@ -42,7 +43,9 @@ for (const width of [1440, 390]) {
 			const response = await page.goto(`${SITE}&lang=${lang}`)
 			test.skip(response?.status() !== 200, 'mijn-lindenmark is not installed')
 
-			await expect(page.locator('h1').first()).toHaveText(question, { timeout: 60000 })
+			await expect(page.locator('h1').first()).toHaveText(question, {
+				timeout: 60000,
+			})
 			await expect(page.locator('html')).toHaveAttribute('lang', lang)
 
 			const header = page.locator('header [data-testid="nl-language-nav"] a')
@@ -56,7 +59,9 @@ for (const width of [1440, 390]) {
 			if (lang === 'fr' || lang === 'de') {
 				const lines = (await page.locator('body').innerText()).split('\n')
 				const dutch = lines.filter(
-					(line) => DUTCH.test(line) && !/^(Nederlands|Mijn Lindenmark)$/i.test(line.trim()),
+					(line) =>
+						DUTCH.test(line)
+						&& !/^(Nederlands|Mijn Lindenmark)$/i.test(line.trim()),
 				)
 				expect(dutch, 'Dutch on a French or German page').toEqual([])
 			}

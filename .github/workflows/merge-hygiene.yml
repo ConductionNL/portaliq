@@ -17,8 +17,10 @@ name: Merge Hygiene
 # not the fire brigade. Code Quality remains the real gate on PRs.
 on:
   push:
-    branches: ['**']
+    branches: [main, 'stable*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 concurrency:
@@ -30,10 +32,11 @@ permissions:
 
 jobs:
   hygiene:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Conflict markers and PHP syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Conflict markers, anywhere in the tree we author. A marker means a merge
       # was committed half-finished; every downstream signal from that commit is
@@ -79,7 +82,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           coverage: none
 
       # Every PHP file parses. A conflict marker is caught above, but so is any

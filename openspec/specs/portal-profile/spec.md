@@ -39,6 +39,7 @@ the link's fragment and SHALL NOT be logged.
 - **GIVEN** a resident whose confirmed address is old@example.nl
 - **WHEN** they enter new@example.nl on "My account"
 - **THEN** a confirmation mail goes to new@example.nl, and notifications still go to old@example.nl
+- @e2e exclude covered by PortalContactAddressServiceTest::testAChangedAddressWaitsForTheLinkAndNotificationsStayOnTheOldOne (phpunit)
 
 #### Scenario: Following the link confirms the address
 - **GIVEN** a confirmation mail sent to new@example.nl
@@ -63,6 +64,7 @@ notifications go to.
 - **GIVEN** a resident who just added c@example.nl and has not confirmed it
 - **WHEN** they try to mark it preferred
 - **THEN** the portal refuses and reads "Confirm this address first."
+- @e2e exclude covered by PortalContactAddressServiceTest::testAnUnconfirmedAddressCannotBePreferred (phpunit)
 
 ### Requirement: You choose how the organisation contacts you (REQ-IPP-004)
 
@@ -75,6 +77,7 @@ organisation and the channel.
 - **GIVEN** a resident whose contact channel is portal only
 - **WHEN** they choose post on "My account"
 - **THEN** the account records post and one `PortalContactDetailsChangedEvent` is dispatched naming post
+- @e2e exclude covered by PortalContactAddressServiceTest::testChoosingPostIsRecordedAndAnnouncedOnce (phpunit)
 
 ### Requirement: You are asked for an e-mail address when there is none (REQ-IPP-005)
 
@@ -87,6 +90,7 @@ and SHALL be dismissible for the rest of the session.
 - **GIVEN** a resident signing in for the first time, with no e-mail address on the account
 - **WHEN** the portal opens
 - **THEN** they see "Voeg een e-mailadres toe. Dan laten we u weten als er iets verandert." (board MyOverview) with a link to "Mijn account"
+- @e2e exclude covered by tests/portal-texts.spec.mjs 'a je-portal words the e-mail prompt with je, a u-portal keeps u' (node)
 
 ### Requirement: You can remove your own account and keep your cases (REQ-IPP-006)
 
@@ -107,4 +111,3 @@ A signed-in resident SHALL be able to change the name the portal uses for them f
 - **GIVEN** a resident signed in whose account reads "J. Jansen"
 - **WHEN** they change the name to "Jan Jansen" on their account page and save
 - **THEN** the portal greets them as "Jan Jansen" from then on
-@e2e no browser test changes the name yet (tests/e2e/identity-profile-page.spec.ts only reads it); Unit: tests/Unit/Service/Identity/PortalSelfServiceUpdateDetailsTest.php, tests/Unit/Controller/PortalAccountSelfControllerTest.php

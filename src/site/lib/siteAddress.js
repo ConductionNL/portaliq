@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -37,15 +37,39 @@ const LONG_ADDRESS = /^(.*\/apps\/portaliq\/site)(\/.*)?$/
  * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function addressingOf(config, pathname) {
-	const declared = (config && config.addressing) || {}
+	const declared = declaredAddressing(config)
 	const long = LONG_ADDRESS.exec(String(pathname || ''))
 	return {
 		root: declared.root === true && !long,
-		longBase: long ? long[1] : '',
-		longRest: long ? long[2] || '' : '',
-		landingRoute:
-			typeof declared.landingRoute === 'string' ? declared.landingRoute : '',
+		longBase: groupOf(long, 1),
+		longRest: groupOf(long, 2),
+		landingRoute: stringOf(declared.landingRoute),
 	}
+}
+
+/**
+ * @param {object} config The runtime config.
+ * @return {object} The `addressing` the server declared, or {}.
+ */
+function declaredAddressing(config) {
+	return (config && config.addressing) || {}
+}
+
+/**
+ * @param {Array<string>|null} match A regular-expression match.
+ * @param {number} index The group.
+ * @return {string} The group, '' when there is no match or the group is empty.
+ */
+function groupOf(match, index) {
+	return (match && match[index]) || ''
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} The value when it is a string, else ''.
+ */
+function stringOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -97,9 +121,9 @@ function pathOfRoute(route) {
  * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function routeOfLocation(location, config) {
-	const explicit = new URLSearchParams(location.search || '').get('route')
+	const explicit = explicitRoute(location.search)
 	if (explicit) {
-		return explicit.startsWith('/') ? explicit : `/${explicit}`
+		return explicit
 	}
 
 	const addressing = addressingOf(config, location.pathname)
@@ -111,6 +135,48 @@ export function routeOfLocation(location, config) {
 	}
 
 	return addressing.landingRoute || '/'
+}
+
+/**
+ * Whether a browser location names no route of its own: no `?route=` and no
+ * page path, the bare address of the site. A host's landing page does not
+ * count: it is what the bare address opens, not something the address names.
+ *
+ * @param {{pathname: string, search: string}} location The browser location.
+ * @param {object} config The runtime config.
+ * @return {boolean} True on the bare address.
+ * @spec openspec/changes/closed-portal/specs/portal-scoping-and-auth/spec.md#requirement-a-portal-may-be-closed-to-signed-out-visitors
+ */
+export function namesNoRoute(location, config) {
+	if (explicitRoute(location.search)) {
+		return false
+	}
+	const addressing = addressingOf(config, location.pathname)
+	return (
+		routeOfPath(addressing.root ? location.pathname : addressing.longRest)
+		=== '/'
+	)
+}
+
+/**
+ * @param {string} search The query string of the location.
+ * @return {string} The route `?route=` names, with a leading slash, or ''.
+ */
+function explicitRoute(search) {
+	const explicit = new URLSearchParams(search || '').get('route')
+	if (!explicit) {
+		return ''
+	}
+	return explicit.startsWith('/') ? explicit : `/${explicit}`
+}
+
+/**
+ * @param {string} route The route.
+ * @param {boolean} always Whether home is written too.
+ * @return {boolean} Whether the route goes in `?route=`.
+ */
+function wantsRouteParam(route, always) {
+	return Boolean(always || (route && route !== '/'))
 }
 
 /**
@@ -135,7 +201,7 @@ function withRoute(url, route, config, always) {
 	if (addressing.longBase) {
 		url.pathname = addressing.longBase
 	}
-	if (always || (route && route !== '/')) {
+	if (wantsRouteParam(route, always)) {
 		url.searchParams.set('route', route)
 	}
 

@@ -64,6 +64,29 @@ class PortalSessionScopeTest extends TestCase {
 	}//end testNoServingPortalAdmitsAndAFailedResolutionRefuses()
 
 	/**
+	 * On a host that serves no portal by itself (two portals on one host, told
+	 * apart by `?portal=`), a bound session is refused when the request names
+	 * another portal, by query or by the `X-Portaliq-Portal` header, and kept
+	 * when it names its own.
+	 *
+	 * @return void
+	 */
+	public function testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal(): void {
+		$asked = [];
+		$this->assertFalse(condition: $this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-a', asked: $asked)->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $this->scope(serving: null, named: 'portal-b', asked: $asked)->admits(portal: '', trust: 'low'));
+
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->with('X-Portaliq-Portal')->willReturn(value: 'portal-b');
+		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver->method('resolveForCollector')->willReturn(value: null);
+		$scope = new PortalSessionScope(request: $request, portals: $resolver);
+		$this->assertFalse(condition: $scope->admits(portal: 'portal-a'));
+		$this->assertTrue(condition: $scope->admits(portal: 'portal-b'));
+	}//end testNoServingPortalRefusesABoundSessionOnAnotherNamedPortal()
+
+	/**
 	 * A session bound to no portal is admitted without resolving anything.
 	 *
 	 * @return void

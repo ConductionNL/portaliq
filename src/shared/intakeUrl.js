@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,7 +23,7 @@
 export function intakeUrl(base, path, query = {}) {
 	const params = new URLSearchParams()
 	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined && value !== null && value !== '') {
+		if (![undefined, null, ''].includes(value)) {
 			params.set(key, String(value))
 		}
 	}

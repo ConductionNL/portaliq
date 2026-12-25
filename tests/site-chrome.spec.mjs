@@ -172,7 +172,7 @@ test('signed in, the designed header shows the person chip and a sign-out link, 
 	assert.equal(count(html, 'site-header-search'), 0)
 })
 
-test('the account pill is named "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"', async () => {
+test('the account pill is named after its visible name, then "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"', async () => {
 	const props = {
 		searchBox: { enabled: false },
 		accountLabel: 'Mijn Zuiddrecht',
@@ -184,9 +184,12 @@ test('the account pill is named "Ingelogd als ..., naar ...", and without a name
 		...props,
 		session: { displayName: 'Sanne de Vries' },
 	})
+	// The wording follows the visible name, so the accessible name starts with
+	// what is on screen (WCAG 2.5.3); no aria-label replaces it.
+	assert.doesNotMatch(named, /aria-label="Ingelogd als/)
 	assert.match(
 		named,
-		/aria-label="Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht" data-testid="site-own-area"/,
+		/data-testid="site-own-area-hint">, Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht</,
 	)
 	assert.match(named, /class="pq-header-tools__initials" aria-hidden="true">SV</)
 	const nameless = await renderSfc('src/site/components/chrome/HeaderTools.vue', {
@@ -413,4 +416,36 @@ test('a designed header lists two or more portal languages before the search; on
 		/nl-language-nav/,
 		'an undesigned header keeps its markup',
 	)
+})
+
+test('a split sign-in page sets the panel as the brand half with a label, a lead, marks and a powered-by line', async () => {
+	const page = {
+		title: 'Inloggen op Mijn Conduction',
+		layout: 'split',
+		panel: {
+			tone: 'accent',
+			eyebrow: 'Mijn Conduction',
+			title: 'Je omgeving op één plek.',
+			text: 'Het portaal voor klanten.',
+			items: [{ title: 'Vraag hulp.', text: 'Een ticket.' }],
+			badges: ['ISO 27001', '', 'NEN 7510'],
+			poweredBy: 'powered by Conduction',
+		},
+	}
+	const routes = [{ mode: 'nextcloud', label: 'Inloggen', href: '/a', card: { title: 'Met je e-mailadres' } }]
+	const html = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page })
+	assert.match(html, /pq-signin--split/)
+	assert.match(html, /pq-signin__panel pq-signin__panel--accent|pq-signin__panel--accent pq-signin__panel/)
+	assert.match(html, /data-testid="site-signin-panel-eyebrow">[\s\S]*Mijn Conduction/)
+	assert.match(html, /data-testid="site-signin-panel-text">\s*Het portaal voor klanten\./)
+	assert.equal((html.match(/class="pq-signin__badge"/g) || []).length, 2, 'empty marks are left out')
+	assert.match(html, /data-testid="site-signin-panel-powered">\s*powered by Conduction/)
+	assert.match(html, /site-signin-card/, 'the ways in stay as they were')
+
+	const plain = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page: { ...page, layout: undefined } })
+	assert.doesNotMatch(plain, /pq-signin--split/)
+	assert.match(plain, /pq-signin--with-panel/)
+
+	const empty = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page: { layout: 'split' } })
+	assert.doesNotMatch(empty, /pq-signin--split/, 'no split without a panel')
 })

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/site-look/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -60,9 +61,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -74,7 +82,11 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param slug the portal slug
  * @param extra the portal's own settings
  */
-async function seedSite(api: APIRequestContext, slug: string, extra: Record<string, unknown>): Promise<void> {
+async function seedSite(
+	api: APIRequestContext,
+	slug: string,
+	extra: Record<string, unknown>,
+): Promise<void> {
 	await seed(api, 'portal', {
 		slug,
 		title: 'Basisschool De Kruimel',
@@ -92,14 +104,20 @@ async function seedSite(api: APIRequestContext, slug: string, extra: Record<stri
 			{ order: 2, name: 'Nieuws', link: '/zoeken' },
 		],
 	})
-	for (const [route, title] of [['/', 'Home'], ['/zoeken', 'Nieuws en documenten']]) {
+	for (const [route, title] of [
+		['/', 'Home'],
+		['/zoeken', 'Nieuws en documenten'],
+	]) {
 		await seed(api, 'page', {
 			portal: slug,
 			route,
 			title,
 			status: 'published',
 			locale: 'nl',
-			body: { type: 'markdown', markdown: `# ${title}\n\nDe pagina ${title}.` },
+			body: {
+				type: 'markdown',
+				markdown: `# ${title}\n\nDe pagina ${title}.`,
+			},
 		})
 	}
 }
@@ -132,19 +150,38 @@ test.use({
  * @param portal the portal slug
  */
 async function crumbsOnSearch(page: Page, portal: string): Promise<string[]> {
-	await page.goto(`/index.php/apps/portaliq/site?portal=${portal}&route=${encodeURIComponent('/zoeken')}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${portal}&route=${encodeURIComponent('/zoeken')}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
-	await expect(page.locator('#pq-main').getByRole('heading', { name: 'Nieuws en documenten' }).first()).toBeVisible()
-	const crumbs = page.locator('nav[aria-label*="ruimel" i], nav.utrecht-breadcrumb-nav, [data-testid="site-breadcrumb"]').first()
+	await expect(
+		page
+			.locator('#pq-main')
+			.getByRole('heading', { name: 'Nieuws en documenten' })
+			.first(),
+	).toBeVisible()
+	const crumbs = page
+		.locator(
+			'nav[aria-label*="ruimel" i], nav.utrecht-breadcrumb-nav, [data-testid="site-breadcrumb"]',
+		)
+		.first()
 	await expect(crumbs).toBeVisible()
-	return (await crumbs.innerText()).split(/[\n›>/]+/).map((word) => word.trim()).filter(Boolean)
+	return (await crumbs.innerText())
+		.split(/[\n›>/]+/)
+		.map((word) => word.trim())
+		.filter(Boolean)
 }
 
-test('with breadcrumb "page" the last crumb is the page\'s own title, not the menu\'s word', async ({ page }) => {
+test('with breadcrumb "page" the last crumb is the page\'s own title, not the menu\'s word', async ({
+	page,
+}) => {
 	// @e2e site-look::nieuws-en-documenten-on-a-school-portal
-	expect(await crumbsOnSearch(page, SCHOOL)).toEqual(['Home', 'Nieuws en documenten'])
+	expect(await crumbsOnSearch(page, SCHOOL)).toEqual([
+		'Home',
+		'Nieuws en documenten',
+	])
 })
 
-test('without breadcrumb the same page keeps the menu\'s word', async ({ page }) => {
+test("without breadcrumb the same page keeps the menu's word", async ({ page }) => {
 	expect(await crumbsOnSearch(page, PLAIN)).toEqual(['Home', 'Nieuws'])
 })

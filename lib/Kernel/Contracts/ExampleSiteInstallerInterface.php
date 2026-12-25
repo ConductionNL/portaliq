@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
+
 /**
  * Contract of ExampleSiteInstaller.
  *
@@ -40,13 +42,15 @@ interface ExampleSiteInstallerInterface {
 	/**
 	 * Write what the declaration holds and the instance lacks, then prove it.
 	 *
-	 * @param array<string, mixed> $site A declaration from ExampleSiteCatalogue.
+	 * @param array<string, mixed>       $site A declaration from ExampleSiteCatalogue.
+	 * @param ExampleSiteReloadMode|null $mode Reload over the installed site; null only adds what is missing.
 	 *
 	 * @return array<string, mixed> `site`, `portal`, `available`, `themeOffered`,
 	 *                              `types` (per schema: declared, created, kept,
-	 *                              arrived), `missing`, `lost` and `ok`.
+	 *                              arrived), `missing`, `lost` and `ok`; a reload
+	 *                              adds `replaced`, `edited` and `unrecorded`.
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function install(array $site): array;
+	public function install(array $site, ?ExampleSiteReloadMode $mode=null): array;
 }//end interface

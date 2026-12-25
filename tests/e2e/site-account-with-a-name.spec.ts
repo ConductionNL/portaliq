@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -71,7 +71,9 @@ test('an account with a name is shown by that name and its initials, never by it
 			status: 'active',
 		},
 	})
-	expect(created.ok(), `creating the account failed: ${created.status()}`).toBe(true)
+	expect(created.ok(), `creating the account failed: ${created.status()}`).toBe(
+		true,
+	)
 	const row = await created.json()
 	accountId = String(row['@self']?.id ?? row.id ?? '')
 	expect(accountId).toBeTruthy()
@@ -84,7 +86,10 @@ test('an account with a name is shown by that name and its initials, never by it
 	await expect(pill).toBeVisible()
 	await expect(pill.getByTestId('site-auth-subject')).toHaveText(NAME)
 	await expect(pill).toContainText('FH')
-	await expect(pill).toHaveAttribute('aria-label', `Ingelogd als ${NAME}, naar ${OWN_AREA}`)
+	await expect(pill).toHaveAttribute(
+		'aria-label',
+		`Ingelogd als ${NAME}, naar ${OWN_AREA}`,
+	)
 	await expect(page.getByTestId('site-auth-person-icon')).toHaveCount(0)
 	await expect(page.getByText(SUBJECT)).toHaveCount(0)
 })

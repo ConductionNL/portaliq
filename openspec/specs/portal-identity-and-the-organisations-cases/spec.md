@@ -27,11 +27,13 @@ SHALL offer only the kinds the case type declares.
 - **WHEN** a citizen asks for a reference link
 - **THEN** the route is not offered and no link is sent
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalReferenceLinkServiceTest::testAVergunningRefusesTheReferenceRouteAndIssuesNoLink (phpunit)
 
 #### Scenario: A portal only answers for the case types it declares
 - **GIVEN** a request naming a register, schema and case type the portal has published no form binding for
 - **WHEN** a citizen asks for a reference link
 - **THEN** the case type is never read and the answer is the same refusal an `account` only case type gets
+- @e2e exclude covered by PortalFormBindingResolverTest::testAPortalDeclaresOnlyTheCaseTypesItPublishedABindingFor (phpunit)
 
 #### Scenario: A reference link works once
 - **GIVEN** a reference link already used
@@ -58,12 +60,14 @@ SHALL name the mandate that grants it.
 - **WHEN** they open their case list
 - **THEN** neither case is listed
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by MyCasesControllerTest::testAColleagueWithNoMandateSeesNoOrganisationCases (phpunit)
 
 #### Scenario: A mandate narrower than the organisation
 - **GIVEN** an identity mandated for one case type only
 - **WHEN** they open their case list
 - **THEN** only cases of that type are listed
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalCaseListReaderTest::testAMandateNarrowerThanTheOrganisationListsOnlyItsOwnTypes (phpunit)
 
 #### Scenario: The view says why
 - **GIVEN** a case visible through an organisation mandate
@@ -94,6 +98,7 @@ sent, opened, accepted or expired. An invitation SHALL expire.
 - **GIVEN** an invitation past its expiry
 - **WHEN** it is opened
 - **THEN** access is refused and the state reads expired
+- @e2e exclude covered by PortalInvitationServiceTest::testAnExpiredInvitationReadsExpiredAndAdmitsNobody (phpunit)
 
 ### Requirement: Self-registration is governed by a policy (REQ-PIOC-004)
 
@@ -108,18 +113,21 @@ list that is not empty SHALL refuse an address outside it.
 - **WHEN** a stranger opens the registration page
 - **THEN** registration is not offered and no account is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalIdentityControllerTest::testRegistrationSwitchedOffCreatesNoAccount (phpunit)
 
 #### Scenario: An account waits for approval
 - **GIVEN** the policy `approval`
 - **WHEN** a stranger registers
 - **THEN** the account is pending and cannot sign in until it is approved
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalRegistrationPolicyServiceTest::testUnderApprovalTheAccountWaits (phpunit)
 
 #### Scenario: An address outside the list is refused
 - **GIVEN** an allowed domain list holding one domain
 - **WHEN** a registration arrives from another domain
 - **THEN** it is refused and no account is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalRegistrationPolicyServiceTest::testAnAddressOutsideTheAllowedDomainsIsRefused (phpunit)
 
 ### Requirement: The challenge runs here, not at a vendor (REQ-PIOC-005)
 
@@ -152,6 +160,7 @@ send the same pair indefinitely.
 - **WHEN** a submission arrives without a valid solution
 - **THEN** it is refused and no case is created
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalChallengeServiceTest::testASubmissionWithoutASolvedChallengeIsRefused (phpunit)
 
 #### Scenario: Nothing is sent to a third party
 - **GIVEN** the challenge enabled on either surface
@@ -178,6 +187,7 @@ carry that out: the account and its claims go, and the cases remain.
 - **THEN** the account and its claims are gone
 - **AND** the case still exists for the municipality
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalSelfServiceServiceTest::testTheAccountAndItsClaimsGoAndTheCaseStays (phpunit)
 
 ### Requirement: Asking for access is recorded, not mailed (REQ-PIOC-007)
 
@@ -197,6 +207,7 @@ with a grant or a refusal that the asker sees.
 - **WHEN** the owner refuses it
 - **THEN** the asker is told, and nothing new is visible to them
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
+- @e2e exclude covered by PortalAccessRequestServiceTest::testARefusalReachesTheAskerAndGrantsNothing (phpunit)
 
 ### Requirement: A person switches the organisation they act under, inside the session (REQ-PIOC-008)
 
@@ -211,6 +222,7 @@ mandate is active, and SHALL record it on every write made under it.
 - e2e: `tests/e2e/portal-identity-and-the-organisations-cases.spec.ts`
 
 #### Scenario: The write records the mandate
+@e2e exclude covered by CitizenWriteRecorderTest::testAWriteForAnEntityBelowTheMandateRecordsBoth (phpunit)
 - **GIVEN** an identity acting under one of two mandates
 - **WHEN** they write on a case
 - **THEN** the write records the mandate it was made under

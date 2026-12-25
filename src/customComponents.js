@@ -32,8 +32,8 @@
 
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
+import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import FormEmbedDialog from './dialogs/FormEmbedDialog.vue'
 import InviteDialog from './dialogs/InviteDialog.vue'
 import IssueAccountDialog from './dialogs/IssueAccountDialog.vue'
@@ -41,6 +41,8 @@ import LinkFormDialog from './dialogs/LinkFormDialog.vue'
 import MailTemplateDialog from './dialogs/MailTemplateDialog.vue'
 import NewPortalDialog from './dialogs/NewPortalDialog.vue'
 import NewsItemDialog from './dialogs/NewsItemDialog.vue'
+import PortalSettingsDialog from './dialogs/PortalSettingsDialog.vue'
+import ProvisionUserDialog from './dialogs/ProvisionUserDialog.vue'
 import RefuseAccessRequestDialog from './dialogs/RefuseAccessRequestDialog.vue'
 import RevealDecisionDialog from './dialogs/RevealDecisionDialog.vue'
 import RevealedContactDialog from './dialogs/RevealedContactDialog.vue'
@@ -69,9 +71,11 @@ import {
 	createPortalProvisioning,
 	createPortalProvisioningHandlers,
 } from './lib/portalProvisioning.js'
+import { portalOptionsOf, userOptionsOf } from './lib/provisionUserOptions.js'
 import { createPublicationReportHandlers } from './lib/publicationReportActions.js'
 import { createRevealHandlers } from './lib/revealActions.js'
 import { createSessionHandlers } from './lib/sessionActions.js'
+import { createSiteReloadHandlers } from './lib/siteReload.js'
 import {
 	createStaffAccountActions,
 	createStaffAccountHandlers,
@@ -171,6 +175,36 @@ const staffAccountHandlers = createStaffAccountHandlers({
 	}),
 	openIssue: (submit) => spawnLookDialog(IssueAccountDialog, { submit }),
 	openInvite: (submit) => spawnLookDialog(InviteDialog, { submit }),
+	// The twin of `occ portaliq:account:provision`: the portals come from
+	// OpenRegister's portal list, the users from Nextcloud's own autocomplete.
+	openProvisionUser: (submit) =>
+		spawnLookDialog(ProvisionUserDialog, {
+			submit,
+			loadPortals: async () =>
+				portalOptionsOf(
+					(
+						await axios.get(
+							generateUrl(
+								'/apps/openregister/api/objects/portaliq/portal',
+							) + '?_limit=200',
+						)
+					)?.data?.results,
+				),
+			searchUsers: async (query) =>
+				userOptionsOf(
+					(
+						await axios.get(generateOcsUrl('core/autocomplete/get'), {
+							params: {
+								search: query,
+								itemType: ' ',
+								itemId: ' ',
+								'shareTypes[]': 0,
+								limit: 20,
+							},
+						})
+					)?.data,
+				),
+		}),
 	confirmWithdrawInvitation: (row) =>
 		showConfirmation({
 			name: t('portaliq', 'Withdraw this invitation?'),
@@ -235,6 +269,34 @@ const submissionHandlers = createSubmissionHandlers({
 	translate: (text) => t('portaliq', text),
 	reload: () =>
 		refreshList('portaliq-portalSubmission') || window.location.reload(),
+})
+/**
+ * `Ontwerp opnieuw laden` on a portal's detail page (example-site-reload):
+ * loads the shipped site definition again, keeps what staff changed, asks
+ * before replacing objects installed before the install kept a record of them,
+ * and lets the administrator tick the portal fields that take the shipped value.
+ */
+const siteReloadHandlers = createSiteReloadHandlers({
+	post: (url, body) => axios.post(url, body),
+	generateUrl,
+	confirmUnrecorded: (count) =>
+		showConfirmation({
+			name: t('portaliq', 'Replace objects without a record?'),
+			text: n(
+				'portaliq',
+				'%n object was installed before changes were recorded. Replacing it also overwrites any change made to it.',
+				'%n objects were installed before changes were recorded. Replacing them also overwrites any change made to them.',
+				count,
+			),
+			labelConfirm: t('portaliq', 'Replace'),
+			labelReject: t('portaliq', 'Keep them'),
+		}),
+	choosePortalSettings: (fields) =>
+		spawnLookDialog(PortalSettingsDialog, { fields }),
+	reload: () => window.location.reload(),
+	translate: (text, vars) => t('portaliq', text, vars),
+	notifyError: showError,
+	notify: showSuccess,
 })
 /**
  * `Toestaan` and `Weigeren` on the Reveal requests page
@@ -396,6 +458,10 @@ export default {
 	 * The Submissions list's Talk and form-link row actions (submission-row-actions).
 	 */
 	...submissionHandlers,
+	/**
+	 * The portal detail page's `Ontwerp opnieuw laden` (example-site-reload).
+	 */
+	...siteReloadHandlers,
 	/**
 	 * The Reveal requests page's row actions (intake-report-pages T09).
 	 */

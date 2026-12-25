@@ -11,7 +11,10 @@
 	`progressFrom` (1 unless the binding says 0).
 -->
 <template>
-	<nav class="pq-step-line" :aria-label="label" data-testid="intake-form-step-line">
+	<nav
+		class="pq-step-line"
+		:aria-label="label"
+		data-testid="intake-form-step-line">
 		<ol class="pq-step-line__list">
 			<li
 				v-for="(step, index) in steps"
@@ -19,9 +22,16 @@
 				class="pq-step-line__item"
 				:class="{ 'pq-step-line__item--current': index === current }"
 				:aria-current="index === current ? 'step' : undefined">
-				<span class="pq-step-line__number" aria-hidden="true">{{ index + from }}</span>
+				<span class="pq-step-line__number" aria-hidden="true">{{
+					index + from
+				}}</span>
 				<span class="pq-step-line__title">{{ step.title }}</span>
-				<span v-if="index < steps.length - 1" class="pq-step-line__next" aria-hidden="true">›</span>
+				<span
+					v-if="index < steps.length - 1"
+					class="pq-step-line__next"
+					aria-hidden="true"
+					>›</span
+				>
 			</li>
 		</ol>
 	</nav>
@@ -60,7 +70,10 @@ export default {
 
 .pq-step-line__item {
 	align-items: center;
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, #535353));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, #535353)
+	);
 	display: inline-flex;
 	font-size: 0.875rem;
 	gap: 8px;

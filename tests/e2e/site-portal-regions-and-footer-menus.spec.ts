@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -196,15 +196,11 @@ test.afterAll(async () => {
  * @param title the page's title, to know it rendered
  */
 async function open(page: Page, route: string, title: string): Promise<void> {
-	await page.goto(
-		`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
-	)
+	await page.goto(`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
 	await expect(page.getByText(`Tekst van ${title}.`)).toBeVisible()
 }
 
-test('a page without header widgets shows the portal header', async ({
-	page,
-}) => {
+test('a page without header widgets shows the portal header', async ({ page }) => {
 	// @e2e portaliq-cms::a-page-inherits-the-portal-header
 	await open(page, PLAIN, 'Gewone pagina')
 	const header = page.getByTestId('site-header')
@@ -239,9 +235,13 @@ test('menus 0 to 3 are the header, two footer columns and the legal strip', asyn
 	const columns = page.getByTestId('site-footer-menu')
 	await expect(columns).toHaveCount(2)
 	await expect(columns.nth(0)).toContainText('Diensten')
-	await expect(columns.nth(0).getByRole('link', { name: 'Diensten een' })).toBeVisible()
+	await expect(
+		columns.nth(0).getByRole('link', { name: 'Diensten een' }),
+	).toBeVisible()
 	await expect(columns.nth(1)).toContainText('Organisatie')
-	await expect(columns.nth(1).getByRole('link', { name: 'Organisatie twee' })).toBeVisible()
+	await expect(
+		columns.nth(1).getByRole('link', { name: 'Organisatie twee' }),
+	).toBeVisible()
 	await expect(page.getByTestId('site-footer')).not.toContainText('Kop een')
 
 	const strip = page.getByTestId('site-subfooter-menu')

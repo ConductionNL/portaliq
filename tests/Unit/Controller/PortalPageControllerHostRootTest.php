@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Controller\PortalPageController;
 use OCA\Portaliq\Service\Cms\AccessibilityFraming;
 use OCA\Portaliq\Service\Cms\SiteHead;
@@ -383,12 +384,8 @@ class PortalPageControllerHostRootTest extends TestCase {
 
 		return new PortalPageController(
 			$request,
-			$config,
+			new SiteShell($request, $resolver, $themes, $urlGenerator, $head, $this->createMock(PortalNoticeReader::class), $config),
 			$urlGenerator,
-			$resolver,
-			$themes,
-			$head,
-			$this->createMock(PortalNoticeReader::class),
 			$framing,
 			withdrawn: ($withdrawnRead === null ? null : new WithdrawnPublication(publications: $withdrawnRead, portals: $resolver))
 		);

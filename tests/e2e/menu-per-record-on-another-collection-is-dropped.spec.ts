@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -45,7 +46,11 @@ const STAMP = Date.now()
 const SUBJECT = `subject-per-record-${STAMP}`
 const VERA = `Vera ${STAMP}`
 const SAM = `Sam ${STAMP}`
-const PAGES = { absence: `Afwezigheid ${STAMP}`, grades: `Cijfers ${STAMP}`, child: `Over het kind ${STAMP}` }
+const PAGES = {
+	absence: `Afwezigheid ${STAMP}`,
+	grades: `Cijfers ${STAMP}`,
+	child: `Over het kind ${STAMP}`,
+}
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -62,8 +67,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -99,59 +110,84 @@ test.describe('a page per record in the menu', () => {
 		}
 	})
 
-	test('a perRecord on the page\'s own collection repeats it per child; on another collection it is dropped', async ({
+	test("a perRecord on the page's own collection repeats it per child; on another collection it is dropped", async ({
 		page,
 		request,
 	}) => {
 		// @e2e portal-contribution-contract::a-perrecord-on-another-collection-is-dropped
 		// @e2e portal-contribution-contract::a-childs-page-under-mijn-kinderen
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-		await seed(request, 'portalCase', { ...base, reference: VERA, caseType: 'kind' })
-		await seed(request, 'portalCase', { ...base, reference: SAM, caseType: 'kind' })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: VERA,
+			caseType: 'kind',
+		})
+		await seed(request, 'portalCase', {
+			...base,
+			reference: SAM,
+			caseType: 'kind',
+		})
 		const kinderen = `kinderen-${STAMP}`
 		const cijfers = `cijfers-${STAMP}`
 		await seed(request, 'portalPage', {
 			label: `Gezin ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: kinderen,
-				kind: 'cases',
-				label: 'Kinderen',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'caseType'],
-				filter: { caseType: 'kind' },
-			}, {
-				id: cijfers,
-				kind: 'cases',
-				label: 'Cijfers',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'againstCaseId'],
-				filter: { caseType: 'cijfer' },
-			}],
-			pages: [{
-				id: `afwezigheid-${STAMP}`,
-				label: PAGES.absence,
-				record: { collection: kinderen, titleFields: ['reference'] },
-				perRecord: kinderen,
-				blocks: [{ type: 'richText', markdown: 'Afwezigheid van het gekozen kind.' }],
-			}, {
-				id: `cijfers-${STAMP}`,
-				label: PAGES.grades,
-				record: { collection: kinderen, titleFields: ['reference'] },
-				perRecord: cijfers,
-				blocks: [{ type: 'richText', markdown: 'Cijfers van het gekozen kind.' }],
-			}, {
-				id: `kind-${STAMP}`,
-				label: PAGES.child,
-				perRecord: kinderen,
-				records: { collection: kinderen, titleFields: ['reference'] },
-				blocks: [{ type: 'richText', markdown: 'Alles over dit kind.' }],
-			}],
+			collections: [
+				{
+					id: kinderen,
+					kind: 'cases',
+					label: 'Kinderen',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'caseType'],
+					filter: { caseType: 'kind' },
+				},
+				{
+					id: cijfers,
+					kind: 'cases',
+					label: 'Cijfers',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'againstCaseId'],
+					filter: { caseType: 'cijfer' },
+				},
+			],
+			pages: [
+				{
+					id: `afwezigheid-${STAMP}`,
+					label: PAGES.absence,
+					record: { collection: kinderen, titleFields: ['reference'] },
+					perRecord: kinderen,
+					blocks: [
+						{
+							type: 'richText',
+							markdown: 'Afwezigheid van het gekozen kind.',
+						},
+					],
+				},
+				{
+					id: `cijfers-${STAMP}`,
+					label: PAGES.grades,
+					record: { collection: kinderen, titleFields: ['reference'] },
+					perRecord: cijfers,
+					blocks: [
+						{
+							type: 'richText',
+							markdown: 'Cijfers van het gekozen kind.',
+						},
+					],
+				},
+				{
+					id: `kind-${STAMP}`,
+					label: PAGES.child,
+					perRecord: kinderen,
+					records: { collection: kinderen, titleFields: ['reference'] },
+					blocks: [{ type: 'richText', markdown: 'Alles over dit kind.' }],
+				},
+			],
 		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
@@ -160,16 +196,35 @@ test.describe('a page per record in the menu', () => {
 
 		// The page per child: under Vera and under Sam.
 		await expect(links(page, PAGES.absence)).toHaveCount(2, { timeout: 30_000 })
-		await expect(group(page, VERA).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.absence })).toHaveCount(1)
-		await expect(group(page, SAM).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.absence })).toHaveCount(1)
+		await expect(
+			group(page, VERA)
+				.getByTestId('site-resident-menu-link')
+				.filter({ hasText: PAGES.absence }),
+		).toHaveCount(1)
+		await expect(
+			group(page, SAM)
+				.getByTestId('site-resident-menu-link')
+				.filter({ hasText: PAGES.absence }),
+		).toHaveCount(1)
 
 		// The perRecord on the report cards was dropped: one link, under no child.
 		await expect(links(page, PAGES.grades)).toHaveCount(1)
-		await expect(group(page, VERA).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.grades })).toHaveCount(0)
-		await expect(group(page, SAM).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.grades })).toHaveCount(0)
+		await expect(
+			group(page, VERA)
+				.getByTestId('site-resident-menu-link')
+				.filter({ hasText: PAGES.grades }),
+		).toHaveCount(0)
+		await expect(
+			group(page, SAM)
+				.getByTestId('site-resident-menu-link')
+				.filter({ hasText: PAGES.grades }),
+		).toHaveCount(0)
 
 		// Vera's own page from the menu: her name, and no list to choose a child.
-		await group(page, VERA).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.child }).click()
+		await group(page, VERA)
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGES.child })
+			.click()
 		const main = page.getByTestId('contribution-page')
 		await expect(main).toContainText('Alles over dit kind.', { timeout: 30_000 })
 		await expect(main).toContainText(VERA)

@@ -13,3 +13,4 @@ Every Woo case of the Zuiddrecht fragment SHALL look up version 2 of the Woo req
 - **GIVEN** the set is installed on a dossiq with version 2
 - **WHEN** a handler opens the Lindelaan Woo case
 - **THEN** its progress reads Ontvangen, then In behandeling as the current step
+- @e2e exclude covered by ZuiddrechtWooFiveStepsTest::testTheLindelaanCasesShowTheBoardsSteps (phpunit)

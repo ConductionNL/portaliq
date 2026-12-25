@@ -12,7 +12,10 @@
 			{{ label }}
 		</h3>
 		<ul v-if="items.length > 0" class="pq-mijn-block-sample__items">
-			<li v-for="(item, index) in items" :key="index" class="pq-mijn-block-sample__item">
+			<li
+				v-for="(item, index) in items"
+				:key="index"
+				class="pq-mijn-block-sample__item">
 				{{ item }}
 			</li>
 		</ul>

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -111,15 +111,24 @@ export async function loadExcludedPaths(get, url, slug) {
 	}
 	try {
 		const { data } = await get(url, { params: { slug: name, _limit: 1 } })
-		const portal = (Array.isArray(data?.results) ? data.results : []).find(
-			(row) => String(row?.slug || '') === name,
-		)
-		if (!portal) {
-			return null
-		}
-		const paths = portal?.traffic?.excludedPaths
-		return Array.isArray(paths) ? paths.filter((p) => typeof p === 'string') : []
+		return excludedPathsOf(data, name)
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {object|null} data The portal list's answer.
+ * @param {string} name The portal's slug.
+ * @return {string[]|null} The excluded paths of that portal, null when it is not listed.
+ */
+function excludedPathsOf(data, name) {
+	const portal = (Array.isArray(data?.results) ? data.results : []).find(
+		(row) => String(row?.slug || '') === name,
+	)
+	if (!portal) {
+		return null
+	}
+	const paths = portal?.traffic?.excludedPaths
+	return Array.isArray(paths) ? paths.filter((p) => typeof p === 'string') : []
 }

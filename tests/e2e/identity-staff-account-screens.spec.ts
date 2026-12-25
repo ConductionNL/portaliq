@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -136,6 +136,62 @@ test.describe('identity-staff-account-screens', () => {
 		await expect(page.getByTestId('portal-account-withdraw-button')).toHaveCount(
 			0,
 		)
+	})
+
+	// @e2e portal-account-administration::staff-close-an-active-test-account
+	// @e2e portal-account-administration::closing-needs-a-reason-and-an-active-account
+	test('Close this account shows on an active account and closes it', async ({
+		page,
+		request,
+	}) => {
+		const provisioned = await request.post(
+			'/apps/portaliq/api/accounts/provision',
+			{
+				headers: STAFF_HEADERS,
+				data: {
+					audience: 'client',
+					organisation: 'dev-org',
+					email: `close-${Date.now()}@example.org`,
+					verifiedEmail: true,
+				},
+			},
+		)
+		const { subjectRef } = await provisioned.json()
+
+		// A pending account cannot be closed.
+		const early = await request.post('/apps/portaliq/api/accounts/close', {
+			headers: STAFF_HEADERS,
+			data: { subjectRef, reason: 'Test account' },
+		})
+		expect(early.status()).toBe(400)
+
+		// Make it active, as a first sign-in would.
+		const url = '/apps/openregister/api/objects/portaliq/portalAccount'
+		const found = await request.get(`${url}?subjectRef=${subjectRef}`, {
+			headers: STAFF_HEADERS,
+		})
+		const row = (await found.json()).results[0]
+		const body = { ...row, status: 'active' }
+		delete body['@self']
+		await request.put(`${url}/${row.id}`, {
+			headers: STAFF_HEADERS,
+			data: body,
+		})
+
+		await page.goto(`/apps/portaliq/accounts/${row.id}`)
+		await expect(page.getByTestId('portal-account-withdraw-button')).toHaveCount(
+			0,
+		)
+		await page.getByTestId('portal-account-close-button').click()
+		await page.getByTestId('void-account-reason').fill('Test account')
+		await page.getByTestId('void-account-confirm').click()
+		await expect(page.getByTestId('portal-account-close-button')).toHaveCount(0)
+		const after = await request.get(`${url}/${row.id}`, {
+			headers: STAFF_HEADERS,
+		})
+		const closed = await after.json()
+		expect(closed.status).toBe('void')
+		expect(closed.voidReason).toBe('Test account')
 	})
 
 	// @e2e portal-account-administration::a-registration-is-approved

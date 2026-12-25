@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -166,7 +166,12 @@ test('a signed-in resident on a page with the menu block sees no header menu, bu
 }) => {
 	// @e2e portaliq-cms::the-header-without-its-menu
 	// @e2e portaliq-cms::a-parent-scans-the-side-menu
-	const token = await devLogin(req, `subject-menublok-${STAMP}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		req,
+		`subject-menublok-${STAMP}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 	await open(page)
 
@@ -189,8 +194,13 @@ test('a signed-in resident on a page with the menu block sees no header menu, bu
 	await expect(headings.first()).toHaveText('Mijn omgeving')
 	await expect(headings.last()).toHaveText('Onze school')
 	await expect(block.getByRole('link', { name: 'Mijn gegevens' })).toBeVisible()
-	await expect(block.getByRole('link', { name: 'Informatie' })).toHaveAttribute('aria-current', 'page')
-	await expect(block.getByRole('link', { name: 'Schooltijden' })).not.toHaveAttribute('aria-current', 'page')
+	await expect(block.getByRole('link', { name: 'Informatie' })).toHaveAttribute(
+		'aria-current',
+		'page',
+	)
+	await expect(
+		block.getByRole('link', { name: 'Schooltijden' }),
+	).not.toHaveAttribute('aria-current', 'page')
 	await expect(block).toHaveAttribute('aria-label', 'Navigatie van de school')
 })
 
@@ -212,7 +222,10 @@ test('at phone width the groups fold behind a Menu button that reports its state
 	await expect(block.getByRole('heading', { name: 'Onze school' })).toBeVisible()
 	await expect(block.getByRole('link', { name: 'Schooltijden' })).toBeVisible()
 	// The page on screen is the current page in the block.
-	await expect(block.getByRole('link', { name: 'Informatie' })).toHaveAttribute('aria-current', 'page')
+	await expect(block.getByRole('link', { name: 'Informatie' })).toHaveAttribute(
+		'aria-current',
+		'page',
+	)
 
 	await toggle.click()
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false')

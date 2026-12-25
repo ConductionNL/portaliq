@@ -19,6 +19,7 @@ The portal SHALL offer the page "Mijn contacten" to a signed-in resident, listin
 #### Scenario: Another resident's contacts stay hidden
 - **WHEN** a resident requests the contact rows of another subjectRef
 - **THEN** the portal returns none of them
+- @e2e exclude covered by PortalContactServiceTest::testAnotherSubjectReadsNothingAndNoHashLeaves (phpunit)
 
 ### Requirement: Someone becomes a contact only after both sides approve (REQ-ROC-002)
 
@@ -27,6 +28,7 @@ A request from another account SHALL show under "Wacht op goedkeuring" with "Acc
 #### Scenario: Accepting a request
 - **WHEN** Ahmed Bakker asks to add Sanne and she chooses "Accepteren"
 - **THEN** both see each other under Uw contacten
+- @e2e exclude covered by PortalContactServiceTest::testApprovalAndDecline (phpunit)
 
 #### Scenario: A contact sees no cases
 - **WHEN** an approved contact opens the portal
@@ -44,6 +46,7 @@ The dialog "Iemand uitnodigen" SHALL take an e-mail address and an optional mess
 #### Scenario: The address already has an account
 - **WHEN** Sanne invites an address that belongs to an existing account
 - **THEN** no link is mailed and that account gets an approval request
+- @e2e exclude covered by PortalContactServiceTest::testAnExistingAccountGetsARequestOnBothSidesAndNoMail (phpunit)
 
 #### Scenario: The daily limit
 - **WHEN** a resident sends an eleventh invitation on one day

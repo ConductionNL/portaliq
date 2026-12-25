@@ -6,6 +6,7 @@
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Cms
+ * @copyright 2026 Conduction B.V.
  * @author   Conduction Development Team <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
@@ -112,7 +113,7 @@ class PreviewAccounts {
 	 *
 	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
-	public function find(array $portal, string $id): ?array {
+	public function offeredFor(array $portal, string $id): ?array {
 		if ($id === '') {
 			return null;
 		}
@@ -124,7 +125,7 @@ class PreviewAccounts {
 		}
 
 		return null;
-	}//end find()
+	}//end offeredFor()
 
 	/**
 	 * The portal's `previewAccounts` entries with an account id, at most

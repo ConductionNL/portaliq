@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -139,6 +139,68 @@ function asConflict(error) {
 }
 
 /**
+ * Refuse a stored grid that is not the one loaded.
+ *
+ * @param {object|null} stored The stored grid.
+ * @param {string} gridId The id read at load; '' when there was no grid.
+ * @param {string} version The marker read at load.
+ * @return {void}
+ * @throws {PageConflictError} When it was created, removed or saved since.
+ */
+function assertUnchanged(stored, gridId, version) {
+	const storedId = textOf(stored, 'id')
+	const updated = textOf(stored, 'updated')
+	if ((gridId === '') !== (storedId === '')) {
+		throw gridId === '' ? new GridExistsError(updated) : new GridGoneError()
+	}
+	if (isChanged(storedId, updated, gridId, version)) {
+		throw new PageConflictError(updated)
+	}
+}
+
+/**
+ * @param {object|null} stored The stored grid.
+ * @param {string} field The field.
+ * @return {string} The field as text.
+ */
+function textOf(stored, field) {
+	return String(stored?.[field] || '')
+}
+
+/**
+ * Whether the stored grid differs from the one loaded.
+ *
+ * @param {string} storedId The stored id.
+ * @param {string} updated The stored marker.
+ * @param {string} gridId The id read at load.
+ * @param {string} version The marker read at load.
+ * @return {boolean}
+ */
+function isChanged(storedId, updated, gridId, version) {
+	return storedId !== gridId || (storedId !== '' && updated !== version)
+}
+
+/**
+ * The page with the stored grid's body and draft.
+ *
+ * @param {object} page The page so far.
+ * @param {object} stored The stored grid.
+ * @param {() => object} firstDraft The first grid's body.
+ * @return {object} The page.
+ */
+function withStoredBody(page, stored, firstDraft) {
+	const out = { ...page }
+	if (stored.body) {
+		out.body = stored.body
+	}
+	out.draftBody = stored.draftBody || (stored.body ? null : firstDraft())
+	if (out.draftBody === null) {
+		delete out.draftBody
+	}
+	return out
+}
+
+/**
  * A grid loader and saver over injected calls.
  *
  * @param {object} deps The collaborators.
@@ -172,19 +234,7 @@ export function createGridSaver({
 	 */
 	const checked = async (version) => {
 		const stored = await readGrid()
-		const storedId = String(stored?.id || '')
-		if (gridId === '' && storedId !== '') {
-			throw new GridExistsError(String(stored?.updated || ''))
-		}
-		if (gridId !== '' && storedId === '') {
-			throw new GridGoneError()
-		}
-		if (storedId !== gridId) {
-			throw new PageConflictError(String(stored?.updated || ''))
-		}
-		if (storedId !== '' && String(stored?.updated || '') !== version) {
-			throw new PageConflictError(String(stored?.updated || ''))
-		}
+		assertUnchanged(stored, gridId, version)
 		return stored
 	}
 
@@ -201,14 +251,10 @@ export function createGridSaver({
 			if (gridId === '') {
 				return { page: { ...page, draftBody: firstDraft() }, version: '' }
 			}
-			if (stored.body) {
-				page.body = stored.body
+			return {
+				page: withStoredBody(page, stored, firstDraft),
+				version: String(stored.updated || ''),
 			}
-			page.draftBody = stored.draftBody || (stored.body ? null : firstDraft())
-			if (page.draftBody === null) {
-				delete page.draftBody
-			}
-			return { page, version: String(stored.updated || '') }
 		},
 
 		/**

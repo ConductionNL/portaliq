@@ -65,6 +65,24 @@ export function stepPosition(steps) {
 }
 
 /**
+ * @param {string} value An ISO date.
+ * @return {Date|null} The day, null when it is empty or not a date.
+ */
+function validDay(value) {
+	const date = value ? new Date(value) : null
+	return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+/**
+ * @param {Date} date A day.
+ * @param {Date|undefined} today Today, the current moment when absent.
+ * @return {boolean} Whether the day is in today's year.
+ */
+function isThisYear(date, today) {
+	return date.getFullYear() === (today || new Date()).getFullYear()
+}
+
+/**
  * A day in words: "30 oktober", with the year when it is not this year's or
  * when `withYear` asks for it.
  *
@@ -75,18 +93,15 @@ export function stepPosition(steps) {
  * @return {string} The words, or '' for no date.
  */
 export function dayInWords(value, today, locale, withYear = false) {
-	const date = value ? new Date(value) : null
-	if (!date || Number.isNaN(date.getTime())) {
+	const date = validDay(value)
+	if (!date) {
 		return ''
 	}
 	const options = { day: 'numeric', month: 'long' }
-	if (withYear || date.getFullYear() !== (today || new Date()).getFullYear()) {
+	if (withYear || !isThisYear(date, today)) {
 		options.year = 'numeric'
 	}
-	return date.toLocaleDateString(
-		formatTag(locale, CARRIED),
-		options,
-	)
+	return date.toLocaleDateString(formatTag(locale, CARRIED), options)
 }
 
 /**
@@ -143,26 +158,53 @@ export function caseCard(
 	{ tr, locale, today, steps = null, yourTurn = [] },
 ) {
 	const title = caseTitle(row)
-	const reference = referenceOf(row, title)
-	const position = stepPosition(steps)
 	const closed = isClosedCase(row, collection)
 	return {
 		title,
 		typeName: typeof row?._caseTypeName === 'string' ? row._caseTypeName : '',
 		status: caseStatus(row),
-		reference: reference ? tr('Case {reference}', { reference }) : '',
-		// The bare number for the board card, where "Zaak" is not repeated.
-		number: reference || '',
-		numberLabel: reference ? tr('Case number') : '',
+		...referenceWords(referenceOf(row, title), tr),
 		...dueWords(row, { collection, tr, locale, today }),
 		turn: turnSentence(row, collection),
 		yourTurn: isYourTurn(row, { collection, yourTurn }),
-		position: position
-			? { ...position, text: tr('Step {current} of {total}', position) }
-			: null,
+		position: positionWords(stepPosition(steps), tr),
 		closed,
 		outcome: closed ? outcomeLine(row, { tr, locale, today }) : '',
 	}
+}
+
+/**
+ * @param {string|undefined} reference The case's reference, when it has one.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {{reference: string, number: string, numberLabel: string}} The words; `number` is the bare number for the board card, where "Zaak" is not repeated.
+ */
+function referenceWords(reference, tr) {
+	return {
+		reference: reference ? tr('Case {reference}', { reference }) : '',
+		number: reference || '',
+		numberLabel: reference ? tr('Case number') : '',
+	}
+}
+
+/**
+ * @param {{current: number, total: number}|null} position The step position.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {object|null} The position with its words, null without one.
+ */
+function positionWords(position, tr) {
+	return position
+		? { ...position, text: tr('Step {current} of {total}', position) }
+		: null
+}
+
+/**
+ * @param {object} row The case row.
+ * @return {string} The result's public label, '' when unwritten.
+ */
+function resultOf(row) {
+	return typeof row?.resultPublicLabel === 'string'
+		? row.resultPublicLabel.trim()
+		: ''
 }
 
 /**
@@ -176,10 +218,7 @@ export function caseCard(
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
  */
 export function outcomeLine(row, { tr, locale, today }) {
-	const result =
-		typeof row?.resultPublicLabel === 'string'
-			? row.resultPublicLabel.trim()
-			: ''
+	const result = resultOf(row)
 	const date = dayInWords(row?.endDate, today, locale)
 	if (result !== '' && date !== '') {
 		return tr('{result} on {date}', { result, date })
@@ -254,20 +293,38 @@ function isYourTurn(row, { collection, yourTurn }) {
  */
 export function caseSegments(card) {
 	const total = Number(card?.position?.total) || 0
-	if (total <= 0 || total > 50) {
+	if (!isSegmentCount(total)) {
 		return []
 	}
 	if (card.closed) {
 		return Array.from({ length: total }, () => 'done')
 	}
 	const current = Math.min(Math.max(Number(card.position.current) || 1, 1), total)
-	return Array.from({ length: total }, (unused, index) => {
-		if (index < current - 1) {
-			return 'done'
-		}
-		if (index === current - 1) {
-			return card.yourTurn ? 'turn' : 'current'
-		}
-		return 'todo'
-	})
+	return Array.from({ length: total }, (unused, index) =>
+		segmentState(index, current, card.yourTurn),
+	)
+}
+
+/**
+ * @param {number} total The number of steps.
+ * @return {boolean} Whether a step bar is drawn for that many.
+ */
+function isSegmentCount(total) {
+	return total > 0 && total <= 50
+}
+
+/**
+ * @param {number} index The segment's place, from 0.
+ * @param {number} current The current step, from 1.
+ * @param {boolean} yourTurn Whether the resident must act.
+ * @return {string} `done`, `turn`, `current` or `todo`.
+ */
+function segmentState(index, current, yourTurn) {
+	if (index < current - 1) {
+		return 'done'
+	}
+	if (index === current - 1) {
+		return yourTurn ? 'turn' : 'current'
+	}
+	return 'todo'
 }

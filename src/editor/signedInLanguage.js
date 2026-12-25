@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,7 +7,8 @@
  * menu and the edit bar read in the same language.
  */
 
-import { editorLanguage } from './editorLanguage.js'
+import { runtimeConfig } from '../site/lib/contentApi.js'
+import { baseLanguage, editorLanguage } from './editorLanguage.js'
 import { instanceUrl } from './instanceUrl.js'
 
 /**
@@ -24,15 +25,45 @@ function fetchOcsJson(url) {
 }
 
 /**
+ * The signed-in user's language as the site shell sent it (`userLanguage` in
+ * the portal config), or null when this shell does not send it.
+ *
+ * The shell sends it so the site never has to ask `/ocs/v2.php/cloud/user`:
+ * on a portal host (mijn.conduction.nl) that path is not the site's, the host
+ * sends it on to the instance's own address, and the page's
+ * Content-Security-Policy blocks the call (portal-signed-in-load-1222).
+ *
+ * @return {string|null} The language ('' when signed out), or null.
+ */
+function shellLanguage() {
+	try {
+		const configured = runtimeConfig().userLanguage
+		return typeof configured === 'string' ? configured : null
+	} catch {
+		return null
+	}
+}
+
+/**
  * The signed-in editor's base language, such as `nl`.
  *
  * @param {string} fallback The language to use when the user's cannot be read, such as the page's.
  * @param {(url: string) => Promise<object|null>} [fetchJson] Reads a JSON document; the OCS reader by default.
+ * @param {string|null} [configured] The language the shell sent; read from the portal config by default.
  * @return {Promise<string>} The base language.
  *
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
-export function signedInLanguage(fallback, fetchJson = fetchOcsJson) {
+export function signedInLanguage(
+	fallback,
+	fetchJson = fetchOcsJson,
+	configured = shellLanguage(),
+) {
+	if (typeof configured === 'string') {
+		return Promise.resolve(
+			baseLanguage(configured) || baseLanguage(fallback) || 'en',
+		)
+	}
 	return editorLanguage({
 		fetchJson,
 		url: instanceUrl('/ocs/v2.php/cloud/user?format=json'),

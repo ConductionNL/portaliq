@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec openspec/specs/site-portal-parity/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { SITE_PATH } from './portal-nav.ts'
 
@@ -32,7 +33,9 @@ test.use({
 test.describe('with the service worker blocked', () => {
 	test.use({ serviceWorkers: 'block' })
 
-	test('the site renders with no Nextcloud global and sends no request token', async ({ page }) => {
+	test('the site renders with no Nextcloud global and sends no request token', async ({
+		page,
+	}) => {
 		// @e2e site-portal-parity::the-site-boots-with-no-nextcloud-global
 		const tokenHeaders: string[] = []
 		page.on('request', (request) => {
@@ -47,25 +50,33 @@ test.describe('with the service worker blocked', () => {
 		await expect(page.getByRole('main')).toBeVisible()
 		await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
-		expect(await page.evaluate(() => [
-			typeof (window as any).OC,
-			typeof (window as any).OCA,
-			typeof (window as any).OC?.requestToken,
-			document.head.dataset.requesttoken ?? null,
-		])).toEqual(['undefined', 'undefined', 'undefined', null])
+		expect(
+			await page.evaluate(() => [
+				typeof (window as any).OC,
+				typeof (window as any).OCA,
+				typeof (window as any).OC?.requestToken,
+				document.head.dataset.requesttoken ?? null,
+			]),
+		).toEqual(['undefined', 'undefined', 'undefined', null])
 		// The site keeps polling (notices, session), so it never goes network-idle:
 		// give the first reads after the mount time to go out.
 		await page.waitForTimeout(3000)
-		expect(tokenHeaders, 'no request carries a Nextcloud request token').toEqual([])
+		expect(tokenHeaders, 'no request carries a Nextcloud request token').toEqual(
+			[],
+		)
 	})
 
-	test('a callback fragment leaves the address and the session read sends it', async ({ page }) => {
+	test('a callback fragment leaves the address and the session read sends it', async ({
+		page,
+	}) => {
 		// @e2e site-portal-parity::a-callback-fragment-signs-the-resident-in
 		const bearer = 'e2e-fragment-bearer-abc'
-		const sessionRead = page.waitForRequest((request) =>
-			new URL(request.url()).pathname.endsWith('/session')
-			&& request.method() === 'GET'
-			&& (request.headers().authorization ?? '') === `Bearer ${bearer}`)
+		const sessionRead = page.waitForRequest(
+			(request) =>
+				new URL(request.url()).pathname.endsWith('/session')
+				&& request.method() === 'GET'
+				&& (request.headers().authorization ?? '') === `Bearer ${bearer}`,
+		)
 
 		await page.goto(`${SITE_PATH}?portal=${PORTAL}#token=${bearer}`)
 		await sessionRead
@@ -83,13 +94,20 @@ test.describe('with the service worker blocked', () => {
 
 		// The browser's own offer, as Chromium fires it.
 		await page.evaluate(() => {
-			const offer = new Event('beforeinstallprompt', { cancelable: true }) as any
+			const offer = new Event('beforeinstallprompt', {
+				cancelable: true,
+			}) as any
 			offer.prompt = () => Promise.resolve()
-			offer.userChoice = Promise.resolve({ outcome: 'dismissed', platform: 'web' })
+			offer.userChoice = Promise.resolve({
+				outcome: 'dismissed',
+				platform: 'web',
+			})
 			window.dispatchEvent(offer)
 		})
 		const banner = page.getByTestId('install-banner')
-		await expect(banner.getByRole('dialog', { name: 'App installeren' })).toBeVisible()
+		await expect(
+			banner.getByRole('dialog', { name: 'App installeren' }),
+		).toBeVisible()
 
 		await banner.getByRole('button', { name: 'Niet nu' }).click()
 		await expect(page.getByTestId('install-banner')).toHaveCount(0)
@@ -97,17 +115,24 @@ test.describe('with the service worker blocked', () => {
 	})
 })
 
-test('a browser that refuses the service worker still gets the site', async ({ page }) => {
+test('a browser that refuses the service worker still gets the site', async ({
+	page,
+}) => {
 	// @e2e site-portal-parity::registration-fails
 	await page.addInitScript(() => {
-		const refused = (window as any).__swAttempts = [] as string[]
+		const refused = ((window as any).__swAttempts = [] as string[])
 		const container = navigator.serviceWorker
 		if (container) {
 			Object.defineProperty(container, 'register', {
 				configurable: true,
 				value: (url: string) => {
 					refused.push(String(url))
-					return Promise.reject(new DOMException('Service workers are refused here', 'SecurityError'))
+					return Promise.reject(
+						new DOMException(
+							'Service workers are refused here',
+							'SecurityError',
+						),
+					)
 				},
 			})
 		}
@@ -120,13 +145,25 @@ test('a browser that refuses the service worker still gets the site', async ({ p
 	await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
 	// The site did ask, and was refused.
-	await expect.poll(() => page.evaluate(() => (window as any).__swAttempts.length)).toBeGreaterThan(0)
+	await expect
+		.poll(() => page.evaluate(() => (window as any).__swAttempts.length))
+		.toBeGreaterThan(0)
 	await page.waitForTimeout(2000)
-	expect(errors, 'the refusal does not surface as an error on the page').toEqual([])
+	expect(errors, 'the refusal does not surface as an error on the page').toEqual(
+		[],
+	)
 
 	// The site keeps working: a menu link still navigates.
-	const link = page.getByRole('banner').getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Afval', exact: true })
-	const route = new URL((await link.getAttribute('href'))!, page.url()).searchParams.get('route')
+	const link = page
+		.getByRole('banner')
+		.getByRole('navigation', { name: 'Hoofdmenu' })
+		.getByRole('link', { name: 'Afval', exact: true })
+	const route = new URL(
+		(await link.getAttribute('href'))!,
+		page.url(),
+	).searchParams.get('route')
 	await link.click()
-	await expect.poll(() => new URL(page.url()).searchParams.get('route')).toBe(route)
+	await expect
+		.poll(() => new URL(page.url()).searchParams.get('route'))
+		.toBe(route)
 })

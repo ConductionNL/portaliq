@@ -108,14 +108,22 @@ function evidenceLine(measurement, t, formatDate) {
  */
 function issueLine(issue, t) {
 	return {
-		rule: String(issue.rule || ''),
-		sentence: String(issue.sentence || issue.rule || ''),
+		rule: textOf(issue.rule),
+		sentence: textOf(issue.sentence || issue.rule),
 		detail: t('{impact}, on {pages} pages', {
 			impact: t(impactWord(issue.impact)),
 			pages: issue.pages || 0,
 		}),
-		helpUrl: String(issue.helpUrl || ''),
+		helpUrl: textOf(issue.helpUrl),
 	}
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} The value as text, '' when it is falsy.
+ */
+function textOf(value) {
+	return String(value || '')
 }
 
 /**

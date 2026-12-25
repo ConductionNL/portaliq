@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/portal-contribution-contract/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -60,8 +61,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -73,7 +80,10 @@ async function seed(
  * @param extra Keys to add.
  * @return The collection.
  */
-function certificates(id: string, extra: Record<string, unknown>): Record<string, unknown> {
+function certificates(
+	id: string,
+	extra: Record<string, unknown>,
+): Record<string, unknown> {
 	return {
 		id: `${id}-${STAMP}`,
 		kind: 'cases',
@@ -106,14 +116,37 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 			certificates('opnaam', {}),
 		],
 		pages: [
-			{ id: `rijen-${STAMP}`, label: PAGES.rows, blocks: [{ type: 'collection', collection: `opvolgorde-${STAMP}` }] },
-			{ id: `namen-${STAMP}`, label: PAGES.headings, blocks: [{ type: 'collection', collection: `opnaam-${STAMP}` }] },
+			{
+				id: `rijen-${STAMP}`,
+				label: PAGES.rows,
+				blocks: [{ type: 'collection', collection: `opvolgorde-${STAMP}` }],
+			},
+			{
+				id: `namen-${STAMP}`,
+				label: PAGES.headings,
+				blocks: [{ type: 'collection', collection: `opnaam-${STAMP}` }],
+			},
 		],
 	})
 	const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-	await seed(request, 'portalCase', { ...base, reference: `Jan ${STAMP}`, caseType: COURSES.brl, legalDecisionDate: '2028-03-01' })
-	await seed(request, 'portalCase', { ...base, reference: `Piet ${STAMP}`, caseType: COURSES.gas, legalDecisionDate: '2027-05-01' })
-	await seed(request, 'portalCase', { ...base, reference: `Kees ${STAMP}`, caseType: COURSES.brl, legalDecisionDate: '2028-09-01' })
+	await seed(request, 'portalCase', {
+		...base,
+		reference: `Jan ${STAMP}`,
+		caseType: COURSES.brl,
+		legalDecisionDate: '2028-03-01',
+	})
+	await seed(request, 'portalCase', {
+		...base,
+		reference: `Piet ${STAMP}`,
+		caseType: COURSES.gas,
+		legalDecisionDate: '2027-05-01',
+	})
+	await seed(request, 'portalCase', {
+		...base,
+		reference: `Kees ${STAMP}`,
+		caseType: COURSES.brl,
+		legalDecisionDate: '2028-09-01',
+	})
 }
 
 /**
@@ -124,12 +157,19 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
  * @param label The page's menu label.
  * @return The group headings.
  */
-async function groupHeadings(page: Page, request: APIRequestContext, label: string): Promise<Locator> {
+async function groupHeadings(
+	page: Page,
+	request: APIRequestContext,
+	label: string,
+): Promise<Locator> {
 	await seedOnce(request)
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: label }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: label })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 	const headings = page.getByTestId('contribution-page-group')
@@ -137,7 +177,7 @@ async function groupHeadings(page: Page, request: APIRequestContext, label: stri
 	return headings
 }
 
-test.describe('the order of a grouped table\'s groups', () => {
+test.describe("the order of a grouped table's groups", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.afterAll(async ({ request }) => {
@@ -146,7 +186,10 @@ test.describe('the order of a grouped table\'s groups', () => {
 		}
 	})
 
-	test('with groupOrder rows the certificate that expires first stands on top', async ({ page, request }) => {
+	test('with groupOrder rows the certificate that expires first stands on top', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-certificate-that-expires-first-stands-on-top
 		const headings = await groupHeadings(page, request, PAGES.rows)
 		await expect(headings).toHaveText([COURSES.gas, COURSES.brl])

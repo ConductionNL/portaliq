@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -67,6 +67,9 @@ export default {
 		'Loading…': 'Laden…',
 		'Mark as read': 'Markeren als gelezen',
 		'Mark as unread': 'Markeer als ongelezen',
+		Archive: 'Archiveer',
+		Archived: 'Gearchiveerd',
+		'Take out of the archive': 'Haal uit het archief',
 		'Read receipt requested': 'Leesbevestiging gevraagd',
 		'Maximum file size: {size} MB.': 'Maximale bestandsgrootte: {size} MB.',
 		Messages: 'Berichten',
@@ -183,6 +186,9 @@ export default {
 		'Mark all as read': 'Alles als gelezen markeren',
 		'Your answer has been sent.': 'Uw antwoord is verstuurd.',
 		'Filter messages': 'Berichten filteren',
+		'Search messages': 'Zoek in berichten',
+		'No messages match your search.':
+			'Geen berichten gevonden met deze zoekterm.',
 		'Back to messages': 'Terug naar berichten',
 		'Earlier in this conversation': 'Eerder in dit gesprek',
 		Reply: 'Reageren',
@@ -259,6 +265,9 @@ export default {
 		'Loading…': 'Loading…',
 		'Mark as read': 'Mark as read',
 		'Mark as unread': 'Mark as unread',
+		Archive: 'Archive',
+		Archived: 'Archived',
+		'Take out of the archive': 'Take out of the archive',
 		'Read receipt requested': 'Read receipt requested',
 		'Maximum file size: {size} MB.': 'Maximum file size: {size} MB.',
 		Messages: 'Messages',
@@ -374,6 +383,8 @@ export default {
 		'Mark all as read': 'Mark all as read',
 		'Your answer has been sent.': 'Your answer has been sent.',
 		'Filter messages': 'Filter messages',
+		'Search messages': 'Search messages',
+		'No messages match your search.': 'No messages match your search.',
 		'Back to messages': 'Back to messages',
 		'Earlier in this conversation': 'Earlier in this conversation',
 		Reply: 'Reply',

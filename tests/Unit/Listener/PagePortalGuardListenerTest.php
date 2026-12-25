@@ -46,11 +46,11 @@ class PagePortalGuardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGuardIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
-		$source = (string)file_get_contents(filename: __DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$source = (string)file_get_contents(filename: __DIR__ . '/../../../lib/Listener/ListenerRegistrar.php') . (string)file_get_contents(filename: __DIR__ . '/../../../lib/Listener/CmsWriteGuardListenerRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/as \$event\) \{\s+\$context->registerEventListener\(\$event, PageRouteGuardListener::class\);'
-				. '\s+\$context->registerEventListener\(\$event, PagePortalGuardListener::class\)/',
+			pattern: '/\[PageRouteGuardListener::class, PagePortalGuardListener::class\] as \$listener\) \{'
+				. '\s+\$bind->listenInOwnRegister\(\s+events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],/',
 			string: $source
 		);
 	}

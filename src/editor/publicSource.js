@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -112,18 +112,43 @@ export function withKind(source, kinds, value) {
 	if (!kind) {
 		return current.app ? undefined : source
 	}
-	const next = { app: kind.app, kind: kind.type }
-	for (const key of ['limit', 'range']) {
-		if (current[key] !== undefined) {
-			next[key] = current[key]
-		}
-	}
+	const next = { app: kind.app, kind: kind.type, ...keptRange(current) }
 	const categories = listOf(current.categories).filter((category) =>
 		kind.categories.includes(category),
 	)
 	if (categories.length > 0) {
 		next.categories = categories
 	}
+	const filters = keptFilters(current, kind)
+	if (Object.keys(filters).length > 0) {
+		next.filters = filters
+	}
+	return next
+}
+
+/**
+ * @param {object} current The current source.
+ * @return {{limit?: number, range?: string}} Its limit and range, those it has.
+ */
+function keptRange(current) {
+	const kept = {}
+	for (const key of ['limit', 'range']) {
+		if (current[key] !== undefined) {
+			kept[key] = current[key]
+		}
+	}
+	return kept
+}
+
+/**
+ * The source's filters the new kind still declares, with only the values it
+ * still offers (and the visitor's own).
+ *
+ * @param {object} current The current source.
+ * @param {object} kind The declared kind.
+ * @return {Object<string, string[]>} The filters kept.
+ */
+function keptFilters(current, kind) {
 	const filters = {}
 	for (const [label, values] of Object.entries(objectOf(current.filters))) {
 		const kept = listOf(values).filter(
@@ -134,10 +159,7 @@ export function withKind(source, kinds, value) {
 			filters[label] = kept
 		}
 	}
-	if (Object.keys(filters).length > 0) {
-		next.filters = filters
-	}
-	return next
+	return filters
 }
 
 /**
