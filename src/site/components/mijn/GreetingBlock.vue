@@ -194,7 +194,13 @@ import {
 	salutationOf,
 } from './greeting.js'
 import { siteHref } from './siteHref.js'
-import { statusLineIn, statusLineOf, statusLineSources } from './statusLine.js'
+import {
+	headingStateIn,
+	headingStateOf,
+	statusLineIn,
+	statusLineOf,
+	statusLineSources,
+} from './statusLine.js'
 import { mijnTranslator } from './translator.js'
 
 /**
@@ -286,11 +292,40 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
-			return greetingFor(this.session, this.now || new Date(), this.tr, {
+			const greeting = greetingFor(this.session, this.now || new Date(), this.tr, {
 				comma: this.comma,
 				salutation: this.salutation,
 				locale: this.locale,
 			})
+			const state = headingStateOf(this.headingState, {
+				rowsBySource: this.statusRows,
+				now: this.now || new Date(),
+			})
+			return state === '' ? greeting : `${greeting}, ${state}`
+		},
+
+		/**
+		 * The block's state after the greeting, in the page language (board
+		 * commonground/PtStart: "Goedemorgen Sanne, alles werkt").
+		 *
+		 * @return {object|null} The clause, or null without one.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		headingState() {
+			return headingStateIn(this.block?.headingState, this.locale)
+		},
+
+		/**
+		 * What the block reads from the client's rows: the status line's
+		 * sentences and the heading state as one more.
+		 *
+		 * @return {Array<Array<object>>} The clauses to read, per sentence.
+		 * @spec openspec/changes/greeting-heading-state/specs/site-mijn-omgeving/spec.md#requirement-a-greeting-may-say-a-state-after-the-name
+		 */
+		statusReads() {
+			return this.headingState
+				? [...this.statusSentences, [this.headingState]]
+				: this.statusSentences
 		},
 
 		/**
@@ -418,7 +453,7 @@ export default {
 	},
 
 	watch: {
-		statusSentences: { handler: 'loadStatus', immediate: true },
+		statusReads: { handler: 'loadStatus', immediate: true },
 	},
 
 	methods: {
@@ -434,7 +469,7 @@ export default {
 				return
 			}
 			await Promise.all(
-				statusLineSources(this.statusSentences).map(async (source) => {
+				statusLineSources(this.statusReads).map(async (source) => {
 					const collection = figureCollectionOf(source, this.contributions)
 					if (!collection) {
 						return

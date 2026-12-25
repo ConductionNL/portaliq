@@ -1000,6 +1000,30 @@
 				"eyebrow": "Overzicht",
 				"eyebrows": {
 					"en": "Overview"
+				},
+				"headingState": {
+					"source": {
+						"app": "stackiq",
+						"collection": "clientEnvironmentAvailability",
+						"field": "uptimePercent",
+						"aggregate": "mean"
+					},
+					"when": [
+						{
+							"from": 99.5,
+							"state": "alles werkt",
+							"states": {
+								"en": "everything works"
+							}
+						},
+						{
+							"below": 99.5,
+							"state": "er is een storing",
+							"states": {
+								"en": "there is an outage"
+							}
+						}
+					]
 				}
 			},
 			{
@@ -2193,6 +2217,7 @@
 				}
 			}
 		],
+		"greetingComma": false,
 		"greetingLine": "DAWO van {organisationName}",
 		"greetingLines": {
 			"en": "DAWO of {organisationName}"
