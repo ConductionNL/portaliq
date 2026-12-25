@@ -53,6 +53,9 @@
 			<InboxEmptyState
 				v-if="messages.length === 0 && emptyState"
 				:state="emptyState"
+				:portalSlug="String((portal && portal.slug) || '')"
+				:mijn="emptyAsideContext"
+				:locale="lang"
 				@navigate="go" />
 			<p v-else-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
@@ -924,6 +927,19 @@ function pageOrigin() {
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
+/**
+ * The contributions as a list, whether the aggregate or the list is given.
+ *
+ * @param {object|Array<object>|null} all The contributions aggregate or list.
+ * @return {Array<object>} The contributions.
+ */
+function contributionList(all) {
+	if (Array.isArray(all)) {
+		return all
+	}
+	return all?.contributions || []
+}
+
 // The word a fixed split-inbox tab carries when the portal names none.
 const SPLIT_TAB_WORDS = {
 	unread: 'New',
@@ -1072,6 +1088,26 @@ export default {
 		 */
 		split() {
 			return this.splitConfig !== null
+		},
+
+		/**
+		 * The signed-in context the empty inbox's side widget reads through, or
+		 * null without a session.
+		 *
+		 * @return {object|null} `{api, contributions, nav, t, locale}`.
+		 * @spec openspec/changes/inbox-empty-state/specs/portal-notifications-and-preferences/spec.md#requirement-the-empty-inbox-may-place-a-live-widget-beside-it
+		 */
+		emptyAsideContext() {
+			if (!this.session || !this.emptyState?.aside) {
+				return null
+			}
+			return {
+				api: this.api,
+				contributions: contributionList(this.contributions),
+				nav: this.nav,
+				t: this.t,
+				locale: this.lang,
+			}
 		},
 
 		/**
